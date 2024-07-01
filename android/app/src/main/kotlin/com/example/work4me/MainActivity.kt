@@ -1,4 +1,4 @@
-package com.example.work4me_mobile
+package com.example.work4me
 
 import io.flutter.embedding.android.FlutterActivity
 
