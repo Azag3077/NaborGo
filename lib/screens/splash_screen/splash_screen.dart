@@ -4,6 +4,7 @@ import 'package:work4me_mobile/constants/asset_path.dart';
 import 'package:work4me_mobile/constants/color_constants.dart';
 import 'package:work4me_mobile/constants/text_constants.dart';
 import 'package:work4me_mobile/screens/onboarding/onboarding.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -24,6 +25,12 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        toolbarHeight: 0,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+      ),
       body: Container(
         width: MediaQuery.of(context).size.width,
         height: MediaQuery.of(context).size.height,
@@ -31,8 +38,14 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(Work4MeAssetsPath.logo, height: 92.h, width: 102.w,),
-            SizedBox(height: 1.h,),
+            Image.asset(
+              Work4MeAssetsPath.logo,
+              height: 92.h,
+              width: 102.w,
+            ),
+            SizedBox(
+              height: 1.h,
+            ),
             Text(Work4MeText.work4Me,
                 style: TextStyle(
                   fontSize: 18.sp,

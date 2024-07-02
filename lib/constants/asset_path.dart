@@ -1,11 +1,21 @@
 class Work4MeAssetsPath {
+  // root_dir
+  static const _root = 'assets/images';
+
   // Fonts //
   static const work4MeFont = 'Inter';
 
   // Splash Screen Images
-  static const logo = 'assets/images/logo.png';
+  static const logo = '$_root/logo.png';
 
   // Onboarding Images
+  static const onboardingImage1 = '$_root/business-and-finance.png';
+  static const onboardingImage2 = '$_root/group.png';
+  static const onboardingImage3 = '$_root/calendar.png';
+
+  // User type
+  static const customer = '$_root/customer.png';
+  static const vendor = '$_root/vendor.png';
 
   // Signup Images
 
@@ -16,5 +26,4 @@ class Work4MeAssetsPath {
   // Bookings Images
 
   // Wallet Images
-
 }
