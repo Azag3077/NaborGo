@@ -4,9 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:work4me_mobile/constants/color_constants.dart';
 
 import '../../constants/asset_path.dart';
+import '../../constants/text_constants.dart';
 import '../select_user_type_screen/select_user_type_screen.dart';
+import 'components/page_indicator.dart';
+import 'components/page_view_content.dart';
 
 final _currentIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
+final _pageProvider = StateProvider.autoDispose<double>((ref) => 0);
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -16,86 +20,94 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final _pageContrller = PageController();
+  final _pageController = PageController();
+  final _duration = const Duration(milliseconds: 500);
+  final _curve = Curves.ease;
+
+  @override
+  void initState() {
+    _pageController.addListener(() =>
+        ref.read(_pageProvider.notifier).state = _pageController.page ?? 0);
+    super.initState();
+  }
 
   @override
   void dispose() {
-    _pageContrller.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(_currentIndexProvider);
-
-    return Scaffold(
-      backgroundColor: whiteText,
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: PageView(
-              controller: _pageContrller,
-              onPageChanged: (index) =>
-                  ref.read(_currentIndexProvider.notifier).state = index,
-              children: <Widget>[
-                PageViewContent(
-                  imageBackgroundColor: onboardingColor1,
-                  image: Work4MeAssetsPath.onboardingImage1,
-                  title: 'Your Nearby Services',
-                  subtitle: 'Effortlessly find and connect with the '
-                      'best local service providers in your area.',
-                ),
-                PageViewContent(
-                  imageBackgroundColor: onboardingColor2,
-                  image: Work4MeAssetsPath.onboardingImage2,
-                  title: 'Find What You Need',
-                  subtitle: 'From plumbers to electricians, discover '
-                      'a range of services in your neighborhood.',
-                ),
-                PageViewContent(
-                  imageBackgroundColor: onboardingColor3,
-                  image: Work4MeAssetsPath.onboardingImage3,
-                  title: 'Hassle-Free Booking',
-                  subtitle: 'Securely book appointments and have a '
-                      'seamless journey from search to service.',
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(20.0.h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                TextButton(
-                  onPressed: _onSkip,
-                  style: TextButton.styleFrom(
-                    foregroundColor: hintColor,
+    final page = ref.watch(_pageProvider);
+ 
+    return PopScope(
+      canPop: currentIndex == 0,
+      onPopInvoked: (_) => _onPrevious(),
+      child: Scaffold(
+        backgroundColor: whiteText,
+        appBar: AppBar(
+          toolbarHeight: 0,
+        ),
+        body: Column(
+          children: <Widget>[
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (index) =>
+                    ref.read(_currentIndexProvider.notifier).state = index,
+                children: <Widget>[
+                  PageViewContent(
+                    imageBackgroundColor: onboardingColor1,
+                    image: Work4MeAssetsPath.onboardingImage1,
+                    title: Work4MeText.onboardingTitle1,
+                    subtitle: Work4MeText.onboardingSubtitle1,
                   ),
-                  child: const Text('Skip'),
-                ),
-                Row(
-                  children: List.generate(3, (index) {
-                    return TabPageSelectorIndicator(
-                      backgroundColor:
-                          index == currentIndex ? epicBlue : hintColor,
-                      borderColor: Colors.transparent,
-                      size: 8.h,
-                    );
-                  }),
-                ),
-                FilledButton(
-                  onPressed: _onNext,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlueSecondary,
-                    foregroundColor: epicBlue,
+                  PageViewContent(
+                    imageBackgroundColor: onboardingColor2,
+                    image: Work4MeAssetsPath.onboardingImage2,
+                    title: Work4MeText.onboardingTitle2,
+                    subtitle: Work4MeText.onboardingSubtitle2,
                   ),
-                  child: const Text('Next'),
-                ),
-              ],
+                  PageViewContent(
+                    imageBackgroundColor: onboardingColor3,
+                    image: Work4MeAssetsPath.onboardingImage3,
+                    title: Work4MeText.onboardingTitle3,
+                    subtitle: Work4MeText.onboardingSubtitle3,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Padding(
+              padding: EdgeInsets.all(20.0.sp),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  TextButton(
+                    onPressed: _onSkip,
+                    style: TextButton.styleFrom(
+                      foregroundColor: hintColor,
+                    ),
+                    child: const Text(Work4MeText.onboardingSkip),
+                  ),
+                  PageIndicator(
+                    length: 3,
+                    currentPosition: page,
+                  ),
+                  FilledButton(
+                    onPressed: _onNext,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: epicBlueSecondary,
+                      foregroundColor: epicBlue,
+                    ),
+                    child: const Text(Work4MeText.onboardingNext),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -106,72 +118,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (index == 2) {
       _onSkip();
     } else {
-      const duration = Duration(milliseconds: 500);
-      const curve = Curves.ease;
-      _pageContrller.nextPage(duration: duration, curve: curve);
+      _pageController.nextPage(duration: _duration, curve: _curve);
     }
   }
+
+  void _onPrevious() =>
+      _pageController.previousPage(duration: _duration, curve: _curve);
 
   void _onSkip() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const SelectUserTypeScreen()),
-    );
-  }
-}
-
-class PageViewContent extends StatelessWidget {
-  const PageViewContent({
-    super.key,
-    required this.imageBackgroundColor,
-    required this.image,
-    required this.title,
-    required this.subtitle,
-  });
-  final Color imageBackgroundColor;
-  final String image;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(20.0.h),
-      child: Column(
-        children: <Widget>[
-          Expanded(
-            flex: 3,
-            child: Container(
-              // height: 464.h,
-              decoration: BoxDecoration(
-                color: imageBackgroundColor,
-                borderRadius: BorderRadius.circular(20.0.h),
-              ),
-              child: Image.asset(image),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              children: <Widget>[
-                SizedBox(height: 20.0.h),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: Work4MeAssetsPath.work4MeFont,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: const TextStyle(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

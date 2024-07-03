@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:work4me_mobile/constants/asset_path.dart';
 
-class VerificationScreen extends StatefulWidget {
+import '../../constants/text_constants.dart';
+import '../../constants/text_style_constants.dart';
+import '../../routers/routes.dart';
+import '../../utils/buttons.dart';
+import '../../utils/text_fields.dart';
+import '../../utils/validators.dart';
+import '../otp_verification_screen/otp_verification_screen.dart';
+
+final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
+
+class VerificationScreen extends ConsumerWidget {
   const VerificationScreen({super.key});
 
   @override
-  State<VerificationScreen> createState() => _VerificationScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phoneNumber = ref.watch(_phoneNumberProvider);
 
-class _VerificationScreenState extends State<VerificationScreen> {
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
       body: Padding(
@@ -19,29 +27,38 @@ class _VerificationScreenState extends State<VerificationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Verification',
-                    style: TextStyle(
-                        fontSize: 24,
-                        fontFamily: Work4MeAssetsPath.work4MeFont),
+                    Work4MeText.verificationTitle,
+                    style: Work4MeTextStyle.h6Medium,
                   ),
-                  Text('Enter your details to get started'),
+                  Text(
+                    Work4MeText.verificationSubtitle,
+                    style: Work4MeTextStyle.caption1Regular.copyWith(
+                      color: const Color(0XFF5A5A5A),
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  CustomTextField(
+                    labelText: 'Phone Number',
+                    keyboardType: TextInputType.phone,
+                    onChanged: (value) =>
+                        ref.read(_phoneNumberProvider.notifier).state = value,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  ),
                 ],
               ),
             ),
-            ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                minimumSize: Size.fromHeight(48.0.h),
-                backgroundColor: Colors.amberAccent,
-              ),
-              child: const Text('Submit'),
+            CustomFilledButton(
+              isDisabled: Validator.validatePhoneNumber(phoneNumber) != null,
+              text: Work4MeText.continueStr,
+              onPressed: () => pushTo(
+                  context, OtpVerificationScreen(phoneNumber: phoneNumber)),
             ),
-            SizedBox(height: 32.0.h),
+            SizedBox(height: 24.0.h),
           ],
         ),
       ),

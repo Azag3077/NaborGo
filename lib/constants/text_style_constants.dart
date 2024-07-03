@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'asset_path.dart';
+
+abstract class Work4MeTextStyle {
+  static TextStyle get caption1Regular => TextStyle(
+        color: const Color(0XFF595959),
+        fontSize: 14.sp,
+        fontWeight: FontWeight.w400,
+      );
+
+  static TextStyle get caption2Regular => TextStyle(
+        color: const Color(0XFF717171),
+        fontSize: 12.sp,
+        fontWeight: FontWeight.w400,
+      );
+
+  static TextStyle get body2Regular => TextStyle(
+        color: const Color(0XFF717171),
+        fontSize: 16.sp,
+      );
+
+  static TextStyle get body2Medium => TextStyle(
+        color: const Color(0XFF1F1F1F),
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w400,
+      );
+
+  static TextStyle get h6Regular => TextStyle(
+        color: const Color(0XFF1F1F1F),
+        fontSize: 32.sp,
+        fontWeight: FontWeight.w600,
+        fontFamily: Work4MeAssetsPath.work4MeFont,
+      );
+
+  static TextStyle get h6Medium => TextStyle(
+        color: const Color(0XFF1B1B1B),
+        fontSize: 24.sp,
+        fontWeight: FontWeight.w400,
+        fontFamily: Work4MeAssetsPath.work4MeFont,
+      );
+
+  static TextStyle get h6SemiBold => TextStyle(
+        color: const Color(0XFF1F1F1F),
+        fontSize: 24.sp,
+        fontWeight: FontWeight.w500,
+        fontFamily: Work4MeAssetsPath.work4MeFont,
+      );
+}
