@@ -9,3 +9,13 @@ Color onboardingColor1 = const Color(0XFFEBFFED);
 Color onboardingColor2 = const Color(0XFFFFF7EB);
 Color onboardingColor3 = const Color(0XFFFFEBFD);
 Color hintColor = const Color(0xFFD5D5D5);
+Color borderColor = const Color(0XFFE1E1E1);
+
+// Text colors
+Color caption1Regular = const Color(0XFF5A5A5A); // 14
+Color body2Regular = const Color(0XFF717171); // 16
+Color body2Medium = const Color(0XFF1F1F1F); // 16
+Color h6Medium = const Color(0XFF1B1B1B); // 24
+Color h5SemiBold = const Color(0XFF1F1F1F); // 32
+// Color body1 = const Color(0XFF);
+// Color body1 = const Color(0XFF);
