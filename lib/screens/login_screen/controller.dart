@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../routers/routes.dart';
+import '../../utils/spinner.dart';
+import '../navigation_bar_screen/screen.dart';
 import 'components/bottom_sheets.dart';
 import 'providers.dart';
 
@@ -24,15 +27,21 @@ mixin LoginController on Widget {
       ref.read(disableActionButtonProvider.notifier).state =
           nameController.text.isEmpty || passwordController.text.isEmpty;
 
-  void onLogin(WidgetRef ref) {
+  Future<void> onLogin(WidgetRef ref) async {
     ref.read(isValidatedProvider.notifier).state = true;
 
     if (!formKey.currentState!.validate()) {
       HapticFeedback.mediumImpact();
       return;
     }
-    // pushTo(ref.context, const SuccessfulScreen());
-    _showBiometricsBottomSheet(ref.context);
+
+    showSpinnerDialog(ref.context, canPop: false);
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (ref.context.mounted) {
+      pop(ref.context);
+      _showBiometricsBottomSheet(ref.context);
+    }
   }
 
   void _showBiometricsBottomSheet(BuildContext context) {
@@ -41,10 +50,18 @@ mixin LoginController on Widget {
       elevation: 0,
       clipBehavior: Clip.hardEdge,
       builder: (BuildContext context) {
-        return const BiometricsBottomSheet();
+        return BiometricsBottomSheet(
+          onLater: () => _onLater(context),
+          onEnable: () => _onEnable(context),
+        );
       },
     );
   }
+
+  void _onLater(BuildContext context) =>
+      pushAndRemoveUntil(context, const NavigationScreen());
+
+  void _onEnable(BuildContext context) {}
 
   void onSignIn(BuildContext context) {}
 }

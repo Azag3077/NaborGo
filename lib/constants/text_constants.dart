@@ -63,6 +63,9 @@ class Work4MeText {
   static const emailOrPhoneNumber = 'Email/Phone Number';
   static const password = 'Password';
   static const noAccountYet = 'Don’t have an account? Sign Up';
+  static const enableBiometrics = 'Enable Biometrics';
+  static const maybeLater = 'Maybe Later';
+  static const enable = 'Enable';
 
 // *****************  Home Screen Texts ************************
 

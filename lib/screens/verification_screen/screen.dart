@@ -34,7 +34,7 @@ class VerificationScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  CustomTextField(
+                  CustomTextFormField(
                     labelText: 'Phone Number',
                     keyboardType: TextInputType.phone,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
