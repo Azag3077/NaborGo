@@ -29,13 +29,11 @@ class CacheFailure extends Failure {
 }
 
 class CommonFailure extends Failure {
-  const CommonFailure(final String title, final String message)
-      : super(title, message);
+  const CommonFailure(super.title, super.message);
 }
 
 class InternetFailure extends Failure {
-  const InternetFailure(final String title, final String message)
-      : super(title, message);
+  const InternetFailure(super.title, super.message);
 }
 
 class AuthenticationFailure extends Failure {

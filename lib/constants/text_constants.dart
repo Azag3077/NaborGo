@@ -1,6 +1,6 @@
 class Work4MeText {
 // ****************** Splash Screen Text *******************
-  static const String work4Me = "work4Me";
+  static const String work4Me = 'work4Me';
 
 // *****************  Onboarding Texts *************************
   static const onboardingTitle1 = 'Your Nearby Services';
@@ -32,11 +32,37 @@ class Work4MeText {
 // ****************  OTP Verification Texts ************************
   static const otpVerificationTitle = 'OTP Verification';
   static const otpVerificationSubtitle = 'Please enter the code sent to';
-  // static const continueStr = 'Continue';
+  static const resendCodeIn = 'Resend code in';
+  static const resendCode = 'Resend code';
+  static const contactSupport = 'Need help? Contact Support';
+  static const pleaseWait = 'Please wait';
+  static const incorrectCode = 'Incorrect code';
+
+// ****************  Signup Texts ************************
+  static const customerReg = 'Customer registration';
+  static const customerRegSub = 'Enter your details to continue.';
+  static const firstName = 'First Name';
+  static const lastName = 'Last Name';
+  static const email = 'Email';
+  static const createPassword = 'Create Password';
+  static const confirmPassword = 'Confirm Password';
+  static const register = 'Register';
+  static const readAndAgreed = 'I have read and agreed to the ';
+  static const termsConditions = 'Terms, Conditions and Privacy Policy.';
+
+// ****************  Successful Texts ************************
+  static const registrationSuccessful = 'Registration Successful.';
+  static const registrationSuccessfulSub = 'Click on the button below to proceed to log in.';
+  static const login = 'Log in';
 
 // ****************  Signup Texts ************************
 
 // *******************  Login Texts ************************
+  static const loginTitle = 'Log in to your account';
+  static const loginSubitle = 'Kindly provide your log in details.';
+  static const emailOrPhoneNumber = 'Email/Phone Number';
+  static const password = 'Password';
+  static const noAccountYet = 'Don’t have an account? Sign Up';
 
 // *****************  Home Screen Texts ************************
 

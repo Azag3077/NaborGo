@@ -17,6 +17,8 @@ class Work4MeAssetsPath {
   static const customer = '$_root/customer.png';
   static const vendor = '$_root/vendor.png';
 
+  static const success = '$_root/success.png';
+  
   // Signup Images
 
   // Navigation Images
@@ -26,4 +28,13 @@ class Work4MeAssetsPath {
   // Bookings Images
 
   // Wallet Images
+}
+
+class Work4MeSvgAssets {
+  
+  static const _root = 'assets/svg_icons';
+
+  static const eye = '$_root/eye.svg';
+  static const eyeSlash = '$_root/eye-slash.svg';
+  static const biometric = '$_root/biometric.svg';
 }

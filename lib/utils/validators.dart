@@ -1,5 +1,7 @@
 // import '../extensions/string.dart';
 
+import '../core/extensions/string.dart';
+
 class Validator {
   static String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -26,9 +28,28 @@ class Validator {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email';
     }
-    // if (value.trim().isNotEmail) {
-      // return 'Please enter a valid email';
-    // }
+    if (value.trim().isNotEmail) {
+      return 'Please enter a valid email';
+    }
+    return null;
+  }
+
+  static String? validateEmailOrPhoneNumber(String? value) {
+    value = value?.trim();
+    if (value == null || value.isEmpty) {
+      return 'This field is required';
+    }
+
+    if (value.isDigits) {
+      if (value.isNotPhoneNumber) {
+        return 'Invalid email or phone number';
+      }
+      if (value.length != 11) {
+        return 'Phone number should be 11 in length';
+      }
+    } else if (value.isNotEmail) {
+      return 'Invalid email address';
+    }
     return null;
   }
 
@@ -36,6 +57,7 @@ class Validator {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your phone number';
     }
+
     if (value.trim().length != 11) {
       return 'Phone number should be 11 in length';
     }
@@ -78,13 +100,13 @@ class Validator {
     }
     String msg = 'Password must contain ;';
 
-    // if (value.trim().length < 6) msg += '\n - at least 7 characters';
-    // if (!value.trim().hasDigit) msg += '\n - at least one digit';
-    // if (!value.trim().hasLowercase) msg += '\n - at least one lowercase';
-    // if (!value.trim().hasUppercase) msg += '\n - at least one uppercase';
-    // if (!value.trim().hasSpecialCharacters) {
-    //   msg += '\n - at least one special character';
-    // }
+    if (value.trim().length < 6) msg += '\n - at least 7 characters';
+    if (!value.trim().hasDigit) msg += '\n - at least one digit';
+    if (!value.trim().hasLowercase) msg += '\n - at least one lowercase';
+    if (!value.trim().hasUppercase) msg += '\n - at least one uppercase';
+    if (!value.trim().hasSpecialCharacters) {
+      msg += '\n - at least one special character';
+    }
     if (msg.contains('\n')) return msg;
 
     return null;
@@ -115,5 +137,10 @@ class Validator {
     //   return 'Phone number should be 11 in length';
     // }
     return null;
+  }
+
+  static String? termsAndConditions(bool? value) {
+    if (value == true) return null;
+    return 'Please accept our terms and conditions.';
   }
 }

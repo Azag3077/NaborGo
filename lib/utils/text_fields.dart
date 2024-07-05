@@ -5,97 +5,138 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 
-class CustomTextField extends StatelessWidget {
+class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
     this.controller,
     this.keyboardType,
+    this.textInputAction,
     this.labelText,
     this.errorText,
     this.inputFormatters,
     this.validator,
     this.onChanged,
+    this.margin = EdgeInsets.zero,
+    this.suffixIcon,
+    this.obscureText = false,
+    this.obscuringCharacter = '*',
+    this.textCapitalization = TextCapitalization.none,
+    this.isValidated = false,
   });
   final TextEditingController? controller;
   final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
   final String? labelText;
   final String? errorText;
   final List<TextInputFormatter>? inputFormatters;
   final FormFieldValidator<String>? validator;
   final Function(String)? onChanged;
+  final EdgeInsets margin;
+  final Widget? suffixIcon;
+  final bool obscureText;
+  final String obscuringCharacter;
+  final TextCapitalization textCapitalization;
+  final bool isValidated;
+
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool _isValidated = false;
 
   @override
   Widget build(BuildContext context) {
-    return FormField<String>(
-      validator: validator,
-      builder: (FormFieldState<String> state) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6.0.r),
-                    border: Border.all(
-                      color: state.hasError
-                          ? Theme.of(context).colorScheme.error
-                          : borderColor,
-                    ),
-                  ),
-                  child: TextField(
-                    controller: controller,
-                    keyboardType: keyboardType,
-                    inputFormatters: inputFormatters,
-                    style: Work4MeTextStyle.body2Medium,
-                    onChanged: (value) {
-                      state.didChange(value);
-                      onChanged?.call(value);
-                    },
-                    onTapOutside: (_) =>
-                        FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: InputDecoration(
-                      labelText: labelText,
-                      labelStyle: Work4MeTextStyle.body2Regular,
-                      floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                      border: InputBorder.none,
-                      isDense: true,
-                      // errorText: null,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.sp,
-                        vertical: 8.0.sp,
+    return Padding(
+      padding: widget.margin,
+      child: FormField<String>(
+        validator: widget.validator,
+        builder: (FormFieldState<String> state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6.0.r),
+                      border: Border.all(
+                        color: state.hasError
+                            ? Theme.of(context).colorScheme.error
+                            : borderColor,
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            if (state.hasError && state.errorText != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.error,
-                      size: 18.sp,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    SizedBox(width: 8.0.w),
-                    Expanded(
-                      child: Text(
-                        state.errorText!,
-                        style: Work4MeTextStyle.caption2Regular.copyWith(
-                          color: Theme.of(context).colorScheme.error,
+                    child: TextField(
+                      controller: widget.controller,
+                      keyboardType: widget.keyboardType,
+                      textInputAction: widget.textInputAction,
+                      inputFormatters: widget.inputFormatters,
+                      style: Work4MeTextStyle.body2Medium,
+                      obscureText: widget.obscureText,
+                      obscuringCharacter: widget.obscuringCharacter,
+                      textCapitalization: widget.textCapitalization,
+                      onChanged: (value) => _onChanged(value, state),
+                      onSubmitted: (_) => _onSubmitted(state),
+                      onTapOutside: (_) => _onTapOutside(),
+                      decoration: InputDecoration(
+                        labelText: widget.labelText,
+                        labelStyle: Work4MeTextStyle.body2Regular,
+                        floatingLabelStyle: Work4MeTextStyle.caption1Regular,
+                        border: InputBorder.none,
+                        isDense: true,
+                        suffixIcon: widget.suffixIcon,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.sp,
+                          vertical: 8.0.sp,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-          ],
-        );
-      },
+              if (state.hasError && state.errorText != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.error,
+                        size: 18.sp,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      SizedBox(width: 8.0.w),
+                      Expanded(
+                        child: Text(
+                          state.errorText!,
+                          style: Work4MeTextStyle.caption2Regular.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
+
+  void _onChanged(String value, FormFieldState<String> state) {
+    state.didChange(value);
+    widget.onChanged?.call(value);
+
+    if (_isValidated || widget.isValidated) {
+      state.validate();
+    }
+  }
+
+  void _onSubmitted(FormFieldState<String> state) {
+    state.validate();
+    _isValidated = true;
+  }
+
+  void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 }

@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:work4me_mobile/core/network/network_info.dart';
-import 'package:work4me_mobile/core/network/network_request.dart';
-import 'package:work4me_mobile/core/network/network_retry.dart';
+
+import '../core/network/network_info.dart';
+import '../core/network/network_request.dart';
+import '../core/network/network_retry.dart';
 
 
 final networkInfoProvider = Provider<NetworkInfo>((ref) => NetworkInfoImpl());
