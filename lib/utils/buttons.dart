@@ -1,6 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+class CustomOutlinedButton extends StatelessWidget {
+  const CustomOutlinedButton({
+    super.key,
+    this.isDisabled = false,
+    required this.text,
+    this.onPressed,
+  });
+  final bool isDisabled;
+  final String text;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: isDisabled ? null : onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size.fromHeight(42.0.h),
+        foregroundColor: Theme.of(context).primaryColor,
+        disabledBackgroundColor: Color(0XFFF5F5F5),
+        side: BorderSide(
+          color: Theme.of(context).primaryColor,
+        ),
+      ),
+      child: Text(text),
+    );
+  }
+}
+
 class CustomFilledButton extends StatelessWidget {
   const CustomFilledButton({
     super.key,
@@ -23,6 +51,33 @@ class CustomFilledButton extends StatelessWidget {
         side: BorderSide(
           color: Theme.of(context).highlightColor,
         ),
+      ),
+      child: Text(text),
+    );
+  }
+}
+
+class CustomTextButton extends StatelessWidget {
+  const CustomTextButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+  });
+  final String text;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: Theme.of(context).primaryColor,
+        minimumSize: Size.zero,
+        padding: EdgeInsets.symmetric(
+          horizontal: 12.0.sp,
+          vertical: 4.0.sp,
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       child: Text(text),
     );

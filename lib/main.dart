@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:work4me_mobile/constants/color_constants.dart';
-import 'package:work4me_mobile/screens/splash_screen/splash_screen.dart';
+
+import 'constants/color_constants.dart';
+import 'screens/splash_screen/screen.dart';
 
 void main() => runApp(const ProviderScope(child: MyApp()));
 

@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
 import '../../routers/routes.dart';
+import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
 import '../../utils/validators.dart';
-import '../otp_verification_screen/otp_verification_screen.dart';
+import '../otp_verification_screen/screen.dart';
 
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
 
@@ -21,9 +21,12 @@ class VerificationScreen extends ConsumerWidget {
     final phoneNumber = ref.watch(_phoneNumberProvider);
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const CustomAppBar(
+        title: Work4MeText.verificationTitle,
+        subtitle: Work4MeText.verificationSubtitle,
+      ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.0.h),
+        padding: EdgeInsets.all(20.0.sp),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -31,23 +34,12 @@ class VerificationScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    Work4MeText.verificationTitle,
-                    style: Work4MeTextStyle.h6Medium,
-                  ),
-                  Text(
-                    Work4MeText.verificationSubtitle,
-                    style: Work4MeTextStyle.caption1Regular.copyWith(
-                      color: const Color(0XFF5A5A5A),
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
                   CustomTextField(
                     labelText: 'Phone Number',
                     keyboardType: TextInputType.phone,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (value) =>
                         ref.read(_phoneNumberProvider.notifier).state = value,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
                 ],
               ),
@@ -58,7 +50,6 @@ class VerificationScreen extends ConsumerWidget {
               onPressed: () => pushTo(
                   context, OtpVerificationScreen(phoneNumber: phoneNumber)),
             ),
-            SizedBox(height: 24.0.h),
           ],
         ),
       ),

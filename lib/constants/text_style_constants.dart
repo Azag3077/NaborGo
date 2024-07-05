@@ -37,7 +37,7 @@ abstract class Work4MeTextStyle {
   static TextStyle get h6Medium => TextStyle(
         color: const Color(0XFF1B1B1B),
         fontSize: 24.sp,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w500,
         fontFamily: Work4MeAssetsPath.work4MeFont,
       );
 

@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/routes.dart';
-import '../verification_screen/verification_screen.dart';
+import '../../utils/buttons.dart';
+import '../verification_screen/screen.dart';
 
 enum UserType { customer, vendor }
 
@@ -52,12 +52,9 @@ class SelectUserTypeScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 const Text(Work4MeText.alreadyHaveAccount),
-                TextButton(
+                CustomTextButton(
+                  text: Work4MeText.signIn,
                   onPressed: () {},
-                  style: TextButton.styleFrom(
-                    foregroundColor: epicBlue,
-                  ),
-                  child: const Text(Work4MeText.signIn),
                 ),
               ],
             ),

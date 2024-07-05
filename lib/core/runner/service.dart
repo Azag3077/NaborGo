@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
-import 'package:work4me_mobile/core/failures/failures.dart';
+
+import '../failures/failures.dart';
 import '../network/network_info.dart';
 
 ///this service runner is used to shorten the repository code.
@@ -66,7 +67,7 @@ class ServiceRunner<Failure, T> {
       } on Exception catch (e) {
         //handle logic to log user out
         // if (e.toString().contains("Bad request")) {
-        if (e.toString().contains("401") || e.toString() == "401") {
+        if (e.toString().contains('401') || e.toString() == '401') {
           //we can also refresh the token by making a request to
           //refresh and then retrying the last request but this
           //will slow the active request down. and the user won't be logged out.

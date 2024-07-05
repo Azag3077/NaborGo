@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:work4me_mobile/constants/color_constants.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
-import '../select_user_type_screen/select_user_type_screen.dart';
+import '../../constants/color_constants.dart';
+import '../select_user_type_screen/screen.dart';
 import 'components/page_indicator.dart';
 import 'components/page_view_content.dart';
 
