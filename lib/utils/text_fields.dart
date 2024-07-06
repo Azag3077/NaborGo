@@ -16,13 +16,13 @@ class CustomTextFormField extends StatefulWidget {
     this.inputFormatters,
     this.validator,
     this.onChanged,
-    this.margin = EdgeInsets.zero,
+    EdgeInsets? margin,
     this.suffixIcon,
     this.obscureText = false,
     this.obscuringCharacter = '*',
     this.textCapitalization = TextCapitalization.none,
     this.isValidated = false,
-  });
+  }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -48,7 +48,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: widget.margin,
+      padding: widget.margin.dg,
       child: FormField<String>(
         validator: widget.validator,
         builder: (FormFieldState<String> state) {
@@ -60,7 +60,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 children: <Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6.0.r),
+                      borderRadius: BorderRadius.circular(6.0.r.r),
                       border: Border.all(
                         color: state.hasError
                             ? Theme.of(context).colorScheme.error

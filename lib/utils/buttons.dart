@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../constants/color_constants.dart';
+
 class CustomOutlinedButton extends StatelessWidget {
   const CustomOutlinedButton({
     super.key,
@@ -19,7 +21,7 @@ class CustomOutlinedButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: Size.fromHeight(42.0.h),
         foregroundColor: Theme.of(context).primaryColor,
-        disabledBackgroundColor: Color(0XFFF5F5F5),
+        disabledBackgroundColor: disabledBorderColor,
         side: BorderSide(
           color: Theme.of(context).primaryColor,
         ),
@@ -47,7 +49,7 @@ class CustomFilledButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         minimumSize: Size.fromHeight(42.0.h),
         backgroundColor: Theme.of(context).primaryColor,
-        disabledBackgroundColor: Color(0XFFF5F5F5),
+        disabledBackgroundColor: disabledBorderColor,
         side: BorderSide(
           color: Theme.of(context).highlightColor,
         ),

@@ -18,7 +18,7 @@ class Work4MeText {
 // ****************  Select Customer Type Texts ******************
   static const selectCustomerType = 'Select Customer type';
   static const customer = 'Your Nearby Services';
-  static const customerSub = 'I want to request for skilled personnels.';
+  static const customerSub = 'I want to request for skilled personnel.';
   static const vendor = 'Vendor (Service Provider)';
   static const vendorSub = 'I want to offer my services.';
   static const signIn = 'Sign In';
@@ -38,7 +38,7 @@ class Work4MeText {
   static const pleaseWait = 'Please wait';
   static const incorrectCode = 'Incorrect code';
 
-// ****************  Signup Texts ************************
+// ****************  SignUp Texts ************************
   static const customerReg = 'Customer registration';
   static const customerRegSub = 'Enter your details to continue.';
   static const firstName = 'First Name';
@@ -55,17 +55,16 @@ class Work4MeText {
   static const registrationSuccessfulSub = 'Click on the button below to proceed to log in.';
   static const login = 'Log in';
 
-// ****************  Signup Texts ************************
-
 // *******************  Login Texts ************************
   static const loginTitle = 'Log in to your account';
-  static const loginSubitle = 'Kindly provide your log in details.';
+  static const loginSubtitle = 'Kindly provide your log in details.';
   static const emailOrPhoneNumber = 'Email/Phone Number';
   static const password = 'Password';
   static const noAccountYet = 'Don’t have an account?';
   static const enableBiometrics = 'Enable Biometrics';
   static const maybeLater = 'Maybe Later';
   static const enable = 'Enable';
+  static const signUp = 'Sign Up';
 
 // *****************  Home Screen Texts ************************
 

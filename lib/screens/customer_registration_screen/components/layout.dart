@@ -25,8 +25,7 @@ class TermsAndConditionLayout extends StatelessWidget {
     onPressed();
 
     if (isValidated) {
-     state.validate();
-
+      state.validate();
     }
   }
 
@@ -43,7 +42,9 @@ class TermsAndConditionLayout extends StatelessWidget {
               elevation: 0,
               highlightElevation: 0,
               padding: EdgeInsets.symmetric(vertical: 4.sp),
-              color: state.hasError ? Colors.red.withOpacity(.08) : greyColor,
+              color: state.hasError
+                  ? Colors.red.withOpacity(.08)
+                  : disabledBorderColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.0.r),
               ),

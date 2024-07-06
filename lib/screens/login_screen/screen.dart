@@ -41,7 +41,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       appBar: const CustomAppBar(
         title: Work4MeText.loginTitle,
-        subtitle: Work4MeText.loginSubitle,
+        subtitle: Work4MeText.loginSubtitle,
       ),
       body: Padding(
         padding: EdgeInsets.all(20.sp),
@@ -95,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: <Widget>[
                 const Text(Work4MeText.noAccountYet),
                 CustomTextButton(
-                  text: Work4MeText.signIn,
+                  text: Work4MeText.signUp,
                   onPressed: () => widget.onSignIn(context),
                 ),
               ],
