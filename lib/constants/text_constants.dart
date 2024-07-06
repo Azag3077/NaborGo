@@ -62,7 +62,7 @@ class Work4MeText {
   static const loginSubitle = 'Kindly provide your log in details.';
   static const emailOrPhoneNumber = 'Email/Phone Number';
   static const password = 'Password';
-  static const noAccountYet = 'Don’t have an account? Sign Up';
+  static const noAccountYet = 'Don’t have an account?';
   static const enableBiometrics = 'Enable Biometrics';
   static const maybeLater = 'Maybe Later';
   static const enable = 'Enable';
