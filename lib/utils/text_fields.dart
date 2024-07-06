@@ -4,6 +4,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
+import '../routers/routes.dart';
+
+class FormFieldItemData {
+  FormFieldItemData({
+    required this.title,
+    this.items,
+  });
+  final String title;
+  final List<String>? items;
+}
 
 class CustomTextFormField extends StatefulWidget {
   const CustomTextFormField({
@@ -17,12 +27,18 @@ class CustomTextFormField extends StatefulWidget {
     this.validator,
     this.onChanged,
     EdgeInsets? margin,
-    this.suffixIcon,
+    Widget? suffixIcon,
     this.obscureText = false,
     this.obscuringCharacter = '*',
     this.textCapitalization = TextCapitalization.none,
     this.isValidated = false,
-  }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
+    bool readOnly = false,
+    this.onTap,
+    this.itemData,
+  })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
+        readOnly = itemData != null ? true : readOnly,
+        suffixIcon = suffixIcon ??
+            (itemData == null ? null : const Icon(Icons.expand_more));
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -37,6 +53,9 @@ class CustomTextFormField extends StatefulWidget {
   final String obscuringCharacter;
   final TextCapitalization textCapitalization;
   final bool isValidated;
+  final bool readOnly;
+  final GestureTapCallback? onTap;
+  final FormFieldItemData? itemData;
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -60,7 +79,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 children: <Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6.0.r.r),
+                      borderRadius: BorderRadius.circular(6.0.r),
                       border: Border.all(
                         color: state.hasError
                             ? Theme.of(context).colorScheme.error
@@ -68,6 +87,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       ),
                     ),
                     child: TextField(
+                      readOnly: widget.readOnly,
                       controller: widget.controller,
                       keyboardType: widget.keyboardType,
                       textInputAction: widget.textInputAction,
@@ -79,6 +99,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       onChanged: (value) => _onChanged(value, state),
                       onSubmitted: (_) => _onSubmitted(state),
                       onTapOutside: (_) => _onTapOutside(),
+                      onTap: () => _onTap(state),
                       decoration: InputDecoration(
                         labelText: widget.labelText,
                         labelStyle: Work4MeTextStyle.body2Regular,
@@ -122,6 +143,34 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         },
       ),
     );
+  }
+
+  void _onTap(FormFieldState<String> state) {
+    widget.onTap?.call();
+
+    if (widget.itemData != null) {
+      showModalBottomSheet(
+        context: context,
+        elevation: 0,
+        builder: _buildBottomSheet,
+      ).then((value) {
+        _onTapOutside();
+        if (value != null) {
+          _onSelected(value, state);
+        }
+      });
+    }
+  }
+
+  Widget _buildBottomSheet(BuildContext context) {
+    return Azag(
+      itemData: widget.itemData!,
+    );
+  }
+
+  void _onSelected(String value, FormFieldState<String> state) {
+    widget.controller?.text = value;
+    _onChanged(value, state);
   }
 
   void _onChanged(String value, FormFieldState<String> state) {
@@ -216,6 +265,79 @@ class CustomTextField extends StatelessWidget {
             color: whiteText,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class Azag extends StatelessWidget {
+  const Azag({
+    super.key,
+    required this.itemData,
+  });
+  final FormFieldItemData itemData;
+
+  final double _minHeight = 300;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(
+        minHeight: _minHeight.h,
+        minWidth: double.infinity,
+      ),
+      padding: const EdgeInsets.all(16.0).dg,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            itemData.title,
+            style: Work4MeTextStyle.h6Medium,
+          ),
+          if (itemData.items != null)
+            if (itemData.items!.isNotEmpty) _buildItems else _buildNoItemLayout
+          else
+            _buildSpinner,
+        ],
+      ),
+    );
+  }
+
+  Widget get _buildNoItemLayout {
+    return SizedBox(
+      height: _minHeight.h,
+      child: const Center(
+        child: Text('No item to select from'),
+      ),
+    );
+  }
+
+  Widget get _buildSpinner {
+    return SizedBox(
+      height: _minHeight.h,
+      child: Center(
+        child: CircularProgressIndicator(
+          backgroundColor: epicBlue,
+          color: epicBlueSecondary,
+          strokeWidth: 3,
+        ),
+      ),
+    );
+  }
+
+  Widget get _buildItems {
+    return Flexible(
+      child: ListView.builder(
+        shrinkWrap: true,
+        itemCount: itemData.items!.length,
+        itemBuilder: (BuildContext context, int index) {
+          final item = itemData.items!.elementAt(index);
+          return ListTile(
+            onTap: () => pop(context, item),
+            title: Text(item),
+          );
+        },
       ),
     );
   }

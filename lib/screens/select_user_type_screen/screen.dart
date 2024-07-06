@@ -7,11 +7,8 @@ import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/routes.dart';
 import '../../utils/buttons.dart';
+import '../login_screen/screen.dart';
 import '../verification_screen/screen.dart';
-
-enum UserType { customer, vendor }
-
-final userTypeProvider = StateProvider<UserType?>((ref) => null);
 
 class SelectUserTypeScreen extends ConsumerWidget {
   const SelectUserTypeScreen({super.key});
@@ -28,24 +25,26 @@ class SelectUserTypeScreen extends ConsumerWidget {
         ),
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 20.0.sp,
-          vertical: 10.0.sp,
-        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 20.0,
+          vertical: 10.0,
+        ).dg,
         child: Column(
           children: <Widget>[
             _buildTypeCard(
               title: Work4MeText.customer,
               subtitle: Work4MeText.customerSub,
               image: Work4MeAssetsPath.customer,
-              onPressed: () => _gotoNextPage(ref, UserType.customer),
+              onPressed: () => pushTo(
+                  ref.context, const VerificationScreen(isCustomer: true)),
             ),
             SizedBox(height: 30.0.h),
             _buildTypeCard(
               title: Work4MeText.vendor,
               subtitle: Work4MeText.vendorSub,
               image: Work4MeAssetsPath.vendor,
-              onPressed: () => _gotoNextPage(ref, UserType.vendor),
+              onPressed: () => pushTo(
+                  ref.context, const VerificationScreen(isCustomer: false)),
             ),
             const Spacer(),
             Row(
@@ -54,7 +53,7 @@ class SelectUserTypeScreen extends ConsumerWidget {
                 const Text(Work4MeText.alreadyHaveAccount),
                 CustomTextButton(
                   text: Work4MeText.signIn,
-                  onPressed: () {},
+                  onPressed: () => pushTo(context, LoginScreen()),
                 ),
               ],
             ),
@@ -101,10 +100,5 @@ class SelectUserTypeScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  void _gotoNextPage(WidgetRef ref, UserType userType) {
-    ref.read(userTypeProvider.notifier).state = userType;
-    pushTo(ref.context, const VerificationScreen());
   }
 }

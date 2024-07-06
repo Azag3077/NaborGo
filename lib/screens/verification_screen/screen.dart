@@ -14,7 +14,11 @@ import '../otp_verification_screen/screen.dart';
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
 
 class VerificationScreen extends ConsumerWidget {
-  const VerificationScreen({super.key});
+  const VerificationScreen({
+    super.key,
+    required this.isCustomer,
+  });
+  final bool isCustomer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +52,7 @@ class VerificationScreen extends ConsumerWidget {
               isDisabled: Validator.validatePhoneNumber(phoneNumber) != null,
               text: Work4MeText.continueStr,
               onPressed: () => pushTo(
-                  context, OtpVerificationScreen(phoneNumber: phoneNumber)),
+                  context, OtpVerificationScreen(phoneNumber: phoneNumber, isCustomer: isCustomer)),
             ),
           ],
         ),

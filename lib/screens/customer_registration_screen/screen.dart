@@ -13,15 +13,17 @@ import 'components/layout.dart';
 import 'controller.dart';
 import 'providers.dart';
 
-class RegistrationScreen extends ConsumerStatefulWidget
+class CustomerRegistrationScreen extends ConsumerStatefulWidget
     with RegistrationController {
-  RegistrationScreen({super.key});
+  CustomerRegistrationScreen({super.key});
 
   @override
-  ConsumerState<RegistrationScreen> createState() => _RegistrationScreenState();
+  ConsumerState<CustomerRegistrationScreen> createState() =>
+      _CustomerRegistrationScreenState();
 }
 
-class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
+class _CustomerRegistrationScreenState
+    extends ConsumerState<CustomerRegistrationScreen> {
   @override
   void initState() {
     widget.initializeTextEditingListener(ref);
@@ -60,7 +62,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       CustomTextFormField(
                         labelText: Work4MeText.firstName,
                         controller: widget.firstNameController,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateName,
                         isValidated: isValidated,

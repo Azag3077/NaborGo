@@ -17,7 +17,7 @@ class Work4MeText {
 
 // ****************  Select Customer Type Texts ******************
   static const selectCustomerType = 'Select Customer type';
-  static const customer = 'Your Nearby Services';
+  static const customer = 'Customer';
   static const customerSub = 'I want to request for skilled personnel.';
   static const vendor = 'Vendor (Service Provider)';
   static const vendorSub = 'I want to offer my services.';
@@ -38,7 +38,7 @@ class Work4MeText {
   static const pleaseWait = 'Please wait';
   static const incorrectCode = 'Incorrect code';
 
-// ****************  SignUp Texts ************************
+// **************** Customer SignUp Texts ************************
   static const customerReg = 'Customer registration';
   static const customerRegSub = 'Enter your details to continue.';
   static const firstName = 'First Name';
@@ -50,9 +50,26 @@ class Work4MeText {
   static const readAndAgreed = 'I have read and agreed to the ';
   static const termsConditions = 'Terms, Conditions and Privacy Policy.';
 
+// **************** Vendor SignUp Texts ************************
+  static const vendorReg = 'Vendor registration';
+  static const vendorRegSub = 'Enter your details to get orders to fulfil.';
+  static const businessName = 'Business Name';
+  static const typeOfService = 'Type of Service';
+  static const state = 'State';
+  static const localGovernment = 'Local Government';
+  static const streetAddress = 'Street Address';
+  static const identityVerification = 'Identity Verification';
+  static const uploadDocument = 'Click this area to upload document';
+  static const takeAPictureOrUploadPhoto = 'Please take a picture or upload a photograph of you to complete your KYC.';
+  static const takeAPicture = 'Take a Picture';
+  static const keepYourFaceAtTheCenter = 'Keep your face at the center of the scan area above for a better result.';
+  static const save = 'Save';
+  static const retake = 'Retake';
+
 // ****************  Successful Texts ************************
   static const registrationSuccessful = 'Registration Successful.';
-  static const registrationSuccessfulSub = 'Click on the button below to proceed to log in.';
+  static const registrationSuccessfulSub =
+      'Click on the button below to proceed to log in.';
   static const login = 'Log in';
 
 // *******************  Login Texts ************************

@@ -17,8 +17,10 @@ class OtpVerificationScreen extends ConsumerWidget
   const OtpVerificationScreen({
     super.key,
     required this.phoneNumber,
+    required this.isCustomer,
   });
   final String phoneNumber;
+  final bool isCustomer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +53,7 @@ class OtpVerificationScreen extends ConsumerWidget
                     keyboardType: TextInputType.number,
                     errorTextSpace: 0,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onCompleted: (code) => onValidate(ref, code),
+                    onCompleted: (code) => onValidate(ref, code, isCustomer),
                     pinTheme: PinTheme(
                       shape: PinCodeFieldShape.box,
                       fieldWidth: 49.w,
