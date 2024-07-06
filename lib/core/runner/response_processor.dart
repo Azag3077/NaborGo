@@ -5,7 +5,7 @@ import 'package:http/http.dart';
 Future<T> processResponse<T>({
   required Response response,
 
-  // this is the function used to do the setrialization
+  // this is the function used to do the serialization
   required T Function(dynamic) serializer,
 
   // This is the code to check for in the response

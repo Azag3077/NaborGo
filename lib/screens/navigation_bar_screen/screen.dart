@@ -14,53 +14,73 @@ class NavigationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentPageIndex = ref.watch(_currentPageIndexProvider);
 
-    return Scaffold(
-      body: const <Widget>[
-        HomeScreen(),
-        Placeholder(),
-        Placeholder(),
-        Placeholder(),
-      ][currentPageIndex],
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.grey.shade200,
-              blurRadius: 5.5,
-              spreadRadius: .5,
-              offset: const Offset(0.0, -1.0),
+    return PopScope(
+      canPop: currentPageIndex == 0,
+      onPopInvoked: (_) =>
+          ref.read(_currentPageIndexProvider.notifier).state = 0,
+      child: Scaffold(
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 500),
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: child,
+            );
+          },
+          child: <Widget>[
+            const HomeScreen(),
+            Container(
+              color: Colors.red,
             ),
-          ],
+            Container(
+              color: Colors.green,
+            ),
+            Container(
+              color: Colors.blue,
+            ),
+          ][currentPageIndex],
         ),
-        child: NavigationBar(
-          elevation: 0,
-          selectedIndex: currentPageIndex,
-          indicatorColor: Colors.transparent,
-          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-          onDestinationSelected: (int index) =>
-              ref.read(_currentPageIndexProvider.notifier).state = index,
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              selectedIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.homeOutline),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              selectedIcon: SvgPicture.asset(Work4MeSvgAssets.walletFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.walletOutline),
-              label: 'Wallet',
-            ),
-            NavigationDestination(
-              selectedIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
-              label: 'Bookings',
-            ),
-            NavigationDestination(
-              selectedIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.profileOutline),
-              label: 'Profile',
-            ),
-          ],
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.grey.shade200,
+                blurRadius: 5.5,
+                spreadRadius: .5,
+                offset: const Offset(0.0, -1.0),
+              ),
+            ],
+          ),
+          child: NavigationBar(
+            elevation: 0,
+            selectedIndex: currentPageIndex,
+            indicatorColor: Colors.transparent,
+            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+            onDestinationSelected: (int index) =>
+                ref.read(_currentPageIndexProvider.notifier).state = index,
+            destinations: <NavigationDestination>[
+              NavigationDestination(
+                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
+                icon: SvgPicture.asset(Work4MeSvgAssets.homeOutline),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.walletFill),
+                icon: SvgPicture.asset(Work4MeSvgAssets.walletOutline),
+                label: 'Wallet',
+              ),
+              NavigationDestination(
+                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
+                icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
+                label: 'Bookings',
+              ),
+              NavigationDestination(
+                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),
+                icon: SvgPicture.asset(Work4MeSvgAssets.profileOutline),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
     );

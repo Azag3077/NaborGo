@@ -9,23 +9,23 @@ import 'providers.dart';
 
 mixin RegistrationController on Widget {
   final formKey = GlobalKey<FormState>();
-  final firstnameController = TextEditingController();
-  final lastnameController = TextEditingController();
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
   final emailController = TextEditingController();
   final password1Controller = TextEditingController();
   final password2Controller = TextEditingController();
 
   void initializeTextEditingListener(WidgetRef ref) {
-    firstnameController.addListener(() => _textEditingListener(ref));
-    lastnameController.addListener(() => _textEditingListener(ref));
+    firstNameController.addListener(() => _textEditingListener(ref));
+    lastNameController.addListener(() => _textEditingListener(ref));
     emailController.addListener(() => _textEditingListener(ref));
     password1Controller.addListener(() => _textEditingListener(ref));
     password2Controller.addListener(() => _textEditingListener(ref));
   }
 
   void disposeTextEditingControllers() {
-    firstnameController.dispose();
-    lastnameController.dispose();
+    firstNameController.dispose();
+    lastNameController.dispose();
     emailController.dispose();
     password1Controller.dispose();
     password2Controller.dispose();
@@ -33,8 +33,8 @@ mixin RegistrationController on Widget {
 
   void _textEditingListener(WidgetRef ref) =>
       ref.read(disableActionButtonProvider.notifier).state =
-          firstnameController.text.isEmpty ||
-              lastnameController.text.isEmpty ||
+          firstNameController.text.isEmpty ||
+              lastNameController.text.isEmpty ||
               emailController.text.isEmpty ||
               password1Controller.text.isEmpty ||
               password2Controller.text.isEmpty;

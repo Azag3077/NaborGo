@@ -20,7 +20,7 @@ mixin OtpVerificationController on Widget {
     }
   }
 
-  void onResendcode(WidgetRef ref) {
+  void onResendCode(WidgetRef ref) {
     ref.read(timerProvider.notifier).resetTimer();
   }
 

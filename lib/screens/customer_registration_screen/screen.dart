@@ -59,7 +59,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                     children: <Widget>[
                       CustomTextFormField(
                         labelText: Work4MeText.firstName,
-                        controller: widget.firstnameController,
+                        controller: widget.firstNameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateName,
@@ -68,7 +68,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.lastName,
-                        controller: widget.lastnameController,
+                        controller: widget.lastNameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         textCapitalization: TextCapitalization.words,

@@ -10,7 +10,7 @@ import '../network/network_info.dart';
 ///example of usage:
 ///``` ServiceRunner<Failure, bool> sR = ServiceRunner(networkInfo);
 ///
-///``` return  sR.tryRemoteandCatch(
+///``` return  sR.tryRemoteAndCatch(
 /// call: remoteDataSource.logout(user: user),
 /// errorTitle: ErrorStrings.LOG_OUT_ERROR);
 class ServiceRunner<Failure, T> {
@@ -22,7 +22,7 @@ class ServiceRunner<Failure, T> {
   ///This is used for catching errors from local data source.
   /// [call] runs a function that returns the required [Future] type.
   /// [errorTitle] string is used as the error title for all exceptions
-  Future<Either<Failure, T>> tryLocalandCatch({
+  Future<Either<Failure, T>> tryLocalAndCatch({
     required Future<T> call,
     required String errorTitle,
   }) async {
@@ -41,11 +41,11 @@ class ServiceRunner<Failure, T> {
   /// this is used for catching errors from remote data source.
   /// [call] runs a function that returns the required [Future] type.
   /// [errorTitle] string is used as the error title for all exceptions
-  Future<Either<Failure, T>> tryRemoteandCatch({
+  Future<Either<Failure, T>> tryRemoteAndCatch({
     required Future<T> call,
     required String errorTitle,
     bool stopTimeOut = false,
-    bool navigateout = true,
+    bool navigateOut = true,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -78,7 +78,7 @@ class ServiceRunner<Failure, T> {
           //This delete the saved user so app logs out.
           // AuthManager.instance.clearAuthenticatedUser();
           // navigateReplace(context, const LogInScreen());
-          if (navigateout) {
+          if (navigateOut) {
             // navigatorKey.currentState?.pushReplacement(
             //     MaterialPageRoute(builder: (context) => const LogInScreen()));
           }

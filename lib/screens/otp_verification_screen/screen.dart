@@ -88,7 +88,7 @@ class OtpVerificationScreen extends ConsumerWidget
                   else ...[
                     CustomTextButton(
                       text: Work4MeText.resendCode,
-                      onPressed: () => onResendcode(ref),
+                      onPressed: () => onResendCode(ref),
                     ),
                     CustomTextButton(
                       text: Work4MeText.contactSupport,
