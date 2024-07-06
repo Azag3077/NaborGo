@@ -61,7 +61,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         validator: Validator.validateEmailOrPhoneNumber,
                         isValidated: isValidated,
                       ),
-                      SizedBox(height: 20.h),
                       CustomTextFormField(
                         labelText: Work4MeText.password,
                         controller: widget.passwordController,

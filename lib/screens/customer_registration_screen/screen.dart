@@ -66,7 +66,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         isValidated: isValidated,
                         textCapitalization: TextCapitalization.words,
                       ),
-                      SizedBox(height: 20.h),
                       CustomTextFormField(
                         labelText: Work4MeText.lastName,
                         controller: widget.lastnameController,
@@ -76,7 +75,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         validator: Validator.validateName,
                         isValidated: isValidated,
                       ),
-                      SizedBox(height: 20.h),
                       CustomTextFormField(
                         labelText: Work4MeText.email,
                         controller: widget.emailController,
@@ -85,7 +83,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         validator: Validator.validateEmail,
                         isValidated: isValidated,
                       ),
-                      SizedBox(height: 20.h),
                       CustomTextFormField(
                         labelText: Work4MeText.createPassword,
                         controller: widget.password1Controller,
@@ -102,7 +99,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                               : Work4MeSvgAssets.eye),
                         ),
                       ),
-                      SizedBox(height: 20.h),
                       CustomTextFormField(
                         labelText: Work4MeText.confirmPassword,
                         controller: widget.password2Controller,
@@ -120,7 +116,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                               : Work4MeSvgAssets.eye),
                         ),
                       ),
-                      SizedBox(height: 20.h),
                       TermsAndConditionLayout(
                         value: checkboxValue,
                         isValidated: isValidated,
