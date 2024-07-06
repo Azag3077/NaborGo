@@ -37,4 +37,15 @@ class Work4MeSvgAssets {
   static const eye = '$_root/eye.svg';
   static const eyeSlash = '$_root/eye-slash.svg';
   static const biometric = '$_root/biometric.svg';
+  static const calendarFill = '$_root/calendar-fill.svg';
+  static const calendarOutline = '$_root/calendar-outline.svg';
+  static const homeFill = '$_root/home-fill.svg';
+  static const homeOutline = '$_root/home-outline.svg';
+  static const profileFill = '$_root/profile-fill.svg';
+  static const profileOutline = '$_root/profile-outline.svg';
+  static const walletFill = '$_root/wallet-fill.svg';
+  static const walletOutline = '$_root/wallet-outline.svg';
+  static const search = '$_root/search.svg';
+  static const bell = '$_root/bell.svg';
+  static const filter = '$_root/filter.svg';
 }

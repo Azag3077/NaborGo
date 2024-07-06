@@ -53,16 +53,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   key: widget.formKey,
                   child: Column(
                     children: <Widget>[
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.emailOrPhoneNumber,
                         controller: widget.nameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateEmailOrPhoneNumber,
                         isValidated: isValidated,
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.password,
                         controller: widget.passwordController,
                         textInputAction: TextInputAction.next,
@@ -77,7 +76,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
                       SizedBox(height: 40.h),
                     ],

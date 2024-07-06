@@ -41,15 +41,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(_currentIndexProvider);
     final page = ref.watch(_pageProvider);
- 
+
     return PopScope(
       canPop: currentIndex == 0,
       onPopInvoked: (_) => _onPrevious(),
       child: Scaffold(
         backgroundColor: whiteText,
-        appBar: AppBar(
-          toolbarHeight: 0,
-        ),
+        appBar: AppBar(toolbarHeight: 0),
         body: Column(
           children: <Widget>[
             Expanded(

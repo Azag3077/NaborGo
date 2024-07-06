@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/routes.dart';
+import '../../utils/spinner.dart';
 import '../successful_screen/screen.dart';
 import 'providers.dart';
 
@@ -38,13 +39,19 @@ mixin RegistrationController on Widget {
               password1Controller.text.isEmpty ||
               password2Controller.text.isEmpty;
 
-  void onRegister(WidgetRef ref) {
+  Future<void> onRegister(WidgetRef ref) async {
     ref.read(isValidatedProvider.notifier).state = true;
 
     if (!formKey.currentState!.validate()) {
       HapticFeedback.mediumImpact();
       return;
     }
-    pushTo(ref.context, const SuccessfulScreen());
+
+    showSpinnerDialog(ref.context, canPop: false);
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (ref.context.mounted) {
+      pushReplacement(ref.context, const SuccessfulScreen());
+    }
   }
 }

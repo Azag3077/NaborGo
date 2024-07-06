@@ -5,8 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 
-class CustomTextField extends StatefulWidget {
-  const CustomTextField({
+class CustomTextFormField extends StatefulWidget {
+  const CustomTextFormField({
     super.key,
     this.controller,
     this.keyboardType,
@@ -39,10 +39,10 @@ class CustomTextField extends StatefulWidget {
   final bool isValidated;
 
   @override
-  State<CustomTextField> createState() => _CustomTextFieldState();
+  State<CustomTextFormField> createState() => _CustomTextFormFieldState();
 }
 
-class _CustomTextFieldState extends State<CustomTextField> {
+class _CustomTextFormFieldState extends State<CustomTextFormField> {
   bool _isValidated = false;
 
   @override
@@ -139,4 +139,84 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
+}
+
+class CustomTextField extends StatelessWidget {
+  const CustomTextField({
+    super.key,
+    this.controller,
+    this.keyboardType,
+    this.textInputAction,
+    this.hintText,
+    this.errorText,
+    this.inputFormatters,
+    this.validator,
+    this.onChanged,
+    this.margin = EdgeInsets.zero,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.obscureText = false,
+    this.obscuringCharacter = '*',
+    this.textCapitalization = TextCapitalization.none,
+    this.isValidated = false,
+  });
+  final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final String? hintText;
+  final String? errorText;
+  final List<TextInputFormatter>? inputFormatters;
+  final FormFieldValidator<String>? validator;
+  final Function(String)? onChanged;
+  final EdgeInsets margin;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final bool obscureText;
+  final String obscuringCharacter;
+  final TextCapitalization textCapitalization;
+  final bool isValidated;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      inputFormatters: inputFormatters,
+      style: Work4MeTextStyle.body2Medium,
+      obscureText: obscureText,
+      obscuringCharacter: obscuringCharacter,
+      textCapitalization: textCapitalization,
+      // onChanged: (value) => _onChanged(value, state),
+      // onSubmitted: (_) => _onSubmitted(state),
+      // onTapOutside: (_) => _onTapOutside(),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+          color: whiteText,
+        ),
+        floatingLabelStyle: Work4MeTextStyle.caption1Regular,
+        isDense: true,
+        prefixIcon: prefixIcon,
+        suffixIcon: suffixIcon,
+        prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+        suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 16.sp,
+          vertical: 12.0.sp,
+        ),
+        border: OutlineInputBorder(
+          borderSide: BorderSide(
+            color: whiteText,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(
+            color: whiteText,
+          ),
+        ),
+      ),
+    );
+  }
 }

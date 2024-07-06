@@ -57,7 +57,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   key: widget.formKey,
                   child: Column(
                     children: <Widget>[
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.firstName,
                         controller: widget.firstnameController,
                         keyboardType: TextInputType.name,
@@ -65,9 +65,8 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         validator: Validator.validateName,
                         isValidated: isValidated,
                         textCapitalization: TextCapitalization.words,
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.lastName,
                         controller: widget.lastnameController,
                         keyboardType: TextInputType.name,
@@ -75,18 +74,16 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         textCapitalization: TextCapitalization.words,
                         validator: Validator.validateName,
                         isValidated: isValidated,
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.email,
                         controller: widget.emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateEmail,
                         isValidated: isValidated,
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.createPassword,
                         controller: widget.password1Controller,
                         textInputAction: TextInputAction.next,
@@ -101,9 +98,8 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
-                      CustomTextField(
+                      CustomTextFormField(
                         labelText: Work4MeText.confirmPassword,
                         controller: widget.password2Controller,
                         textInputAction: TextInputAction.done,
@@ -119,7 +115,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
-                        margin: EdgeInsets.only(bottom: 16.h),
                       ),
                       TermsAndConditionLayout(
                         value: checkboxValue,

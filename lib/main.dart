@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'constants/color_constants.dart';
+import 'constants/text_style_constants.dart';
 import 'screens/splash_screen/screen.dart';
 
 void main() => runApp(const ProviderScope(child: MyApp()));
@@ -21,6 +22,17 @@ class MyApp extends StatelessWidget {
           theme: ThemeData(
             primaryColor: epicBlue,
             useMaterial3: true,
+            navigationBarTheme: NavigationBarThemeData(
+              indicatorColor: Colors.blue,
+              labelTextStyle:
+                  MaterialStateProperty.resolveWith<TextStyle?>((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return Work4MeTextStyle.caption1Regular
+                      .copyWith(color: epicBlue);
+                }
+                return const TextStyle();
+              }),
+            ),
             textTheme: TextTheme(
               // bodySmall: TextStyle(
               //   height: 1.4,
