@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/color_constants.dart';
-import '../select_user_type_screen/screen.dart';
+import '../../routers/app_routes.dart';
 import 'components/page_indicator.dart';
 import 'components/page_view_content.dart';
 
@@ -123,10 +123,5 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _onPrevious() =>
       _pageController.previousPage(duration: _duration, curve: _curve);
 
-  void _onSkip() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SelectUserTypeScreen()),
-    );
-  }
+  void _onSkip() => pushNamed(context, AppRoutes.selectUserType.routeName);
 }

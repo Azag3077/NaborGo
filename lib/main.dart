@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
-import 'screens/splash_screen/screen.dart';
+import 'routers/app_routes.dart';
 
 void main() => runApp(const ProviderScope(child: MyApp()));
 
@@ -63,7 +63,7 @@ class MyApp extends StatelessWidget {
               // ),
             ),
           ),
-          home: const SplashScreen(),
+          routes: appRoutes,
         );
       },
     );

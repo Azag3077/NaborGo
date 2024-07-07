@@ -12,7 +12,7 @@ import 'controller.dart';
 import 'providers.dart';
 
 class VendorRegistrationScreen extends ConsumerStatefulWidget
-    with RegistrationController {
+    with VendorRegistrationController {
   VendorRegistrationScreen({super.key});
 
   @override

@@ -12,18 +12,23 @@ import '../../utils/buttons.dart';
 import 'components/providers.dart';
 import 'controller.dart';
 
-class OtpVerificationScreen extends ConsumerWidget
-    with OtpVerificationController {
-  const OtpVerificationScreen({
-    super.key,
+class OtpVerificationArgs {
+  OtpVerificationArgs({
     required this.phoneNumber,
     required this.isCustomer,
   });
   final String phoneNumber;
   final bool isCustomer;
+}
+
+class OtpVerificationScreen extends ConsumerWidget
+    with OtpVerificationController {
+  const OtpVerificationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as OtpVerificationArgs;
     final isLoading = ref.watch(isLoadingProvider);
     final hasError = ref.watch(hasErrorProvider);
     final countdown = ref.watch(timerProvider);
@@ -32,7 +37,8 @@ class OtpVerificationScreen extends ConsumerWidget
     return Scaffold(
       appBar: CustomAppBar(
         title: Work4MeText.otpVerificationTitle,
-        subtitle: '${Work4MeText.otpVerificationSubtitle} +234$phoneNumber',
+        subtitle:
+            '${Work4MeText.otpVerificationSubtitle} +234${args.phoneNumber}',
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0.h),
@@ -53,7 +59,8 @@ class OtpVerificationScreen extends ConsumerWidget
                     keyboardType: TextInputType.number,
                     errorTextSpace: 0,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onCompleted: (code) => onValidate(ref, code, isCustomer),
+                    onCompleted: (code) =>
+                        onValidate(ref, code, args.isCustomer),
                     pinTheme: PinTheme(
                       shape: PinCodeFieldShape.box,
                       fieldWidth: 49.w,

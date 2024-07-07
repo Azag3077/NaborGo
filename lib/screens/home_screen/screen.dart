@@ -57,7 +57,12 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      
+      body: Padding(
+        padding: const EdgeInsets.all(20.0).dg,
+        child: const Column(children: [
+          
+        ]),
+      ),
     );
   }
 }

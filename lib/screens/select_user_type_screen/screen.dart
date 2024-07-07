@@ -5,10 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../routers/routes.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/buttons.dart';
-import '../login_screen/screen.dart';
-import '../verification_screen/screen.dart';
 
 class SelectUserTypeScreen extends ConsumerWidget {
   const SelectUserTypeScreen({super.key});
@@ -35,16 +33,22 @@ class SelectUserTypeScreen extends ConsumerWidget {
               title: Work4MeText.customer,
               subtitle: Work4MeText.customerSub,
               image: Work4MeAssetsPath.customer,
-              onPressed: () => pushTo(
-                  ref.context, const VerificationScreen(isCustomer: true)),
+              onPressed: () => pushNamed(
+                ref.context,
+                AppRoutes.verification.routeName,
+                arguments: true,
+              ),
             ),
             SizedBox(height: 30.0.h),
             _buildTypeCard(
               title: Work4MeText.vendor,
               subtitle: Work4MeText.vendorSub,
               image: Work4MeAssetsPath.vendor,
-              onPressed: () => pushTo(
-                  ref.context, const VerificationScreen(isCustomer: false)),
+              onPressed: () => pushNamed(
+                ref.context,
+                AppRoutes.verification.routeName,
+                arguments: false,
+              ),
             ),
             const Spacer(),
             Row(
@@ -53,7 +57,8 @@ class SelectUserTypeScreen extends ConsumerWidget {
                 const Text(Work4MeText.alreadyHaveAccount),
                 CustomTextButton(
                   text: Work4MeText.signIn,
-                  onPressed: () => pushTo(context, LoginScreen()),
+                  onPressed: () =>
+                      pushNamed(context, AppRoutes.login.routeName),
                 ),
               ],
             ),

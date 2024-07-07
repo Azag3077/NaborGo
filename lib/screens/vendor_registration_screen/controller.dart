@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../routers/routes.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/spinner.dart';
-import '../successful_screen/screen.dart';
 import 'providers.dart';
 
-mixin RegistrationController on Widget {
+mixin VendorRegistrationController on Widget {
   final formKey = GlobalKey<FormState>();
   final businessNameController = TextEditingController();
   final typeOfServiceController = TextEditingController();
@@ -51,7 +50,7 @@ mixin RegistrationController on Widget {
     await Future.delayed(const Duration(seconds: 2));
 
     if (ref.context.mounted) {
-      pushReplacement(ref.context, const SuccessfulScreen());
+      pushReplacementNamed(ref.context, AppRoutes.successful.routeName);
     }
   }
 }

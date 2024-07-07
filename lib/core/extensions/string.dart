@@ -10,16 +10,20 @@ extension StringUtils on String {
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get isNotEmail => !isEmail;
+
   bool get isPhoneNumber {
     const String pattern = r'^\+?[1-9]\d{1,14}$';
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get isNotPhoneNumber => !isPhoneNumber;
+
   bool get isDigits => RegExp(r'^\d+$').hasMatch(this);
 
-  bool get isNumber => RegExp(r'^[+-]?\d+(\.\d+)?$').hasMatch(this);
-
   bool get isNotDigits => !isDigits;
+
+  bool get isNumber => RegExp(r'^[+-]?\d+(\.\d+)?$').hasMatch(this);
 
   bool get isNotNumber => !isNumber;
 
@@ -31,9 +35,8 @@ extension StringUtils on String {
     }).join(' ');
   }
 
-  bool get isNotEmail => !isEmail;
-
-  bool get isNotPhoneNumber => !isPhoneNumber;
+  String get lowerCamelCaseToLowerSnakeCase =>
+      split(RegExp(r'(?<=[a-z])(?=[A-Z])')).join('_').toLowerCase();
 
   bool get hasDigit => RegExp(r'\d').hasMatch(this);
 

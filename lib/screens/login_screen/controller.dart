@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../routers/routes.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/spinner.dart';
-import '../navigation_bar_screen/screen.dart';
 import 'components/bottom_sheets.dart';
 import 'providers.dart';
 
@@ -59,9 +58,10 @@ mixin LoginController on Widget {
   }
 
   void _onLater(BuildContext context) =>
-      pushAndRemoveUntil(context, const NavigationScreen());
+      pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
 
   void _onEnable(BuildContext context) {}
 
-  void onSignIn(BuildContext context) {}
+  void onSignIn(BuildContext context) =>
+      popUntil(context, AppRoutes.selectUserType.routeName);
 }

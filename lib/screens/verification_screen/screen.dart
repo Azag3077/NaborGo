@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/text_constants.dart';
-import '../../routers/routes.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
@@ -14,14 +14,11 @@ import '../otp_verification_screen/screen.dart';
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
 
 class VerificationScreen extends ConsumerWidget {
-  const VerificationScreen({
-    super.key,
-    required this.isCustomer,
-  });
-  final bool isCustomer;
+  const VerificationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isCustomer = ModalRoute.of(context)!.settings.arguments as bool;
     final phoneNumber = ref.watch(_phoneNumberProvider);
 
     return Scaffold(
@@ -51,8 +48,14 @@ class VerificationScreen extends ConsumerWidget {
             CustomFilledButton(
               isDisabled: Validator.validatePhoneNumber(phoneNumber) != null,
               text: Work4MeText.continueStr,
-              onPressed: () => pushTo(
-                  context, OtpVerificationScreen(phoneNumber: phoneNumber, isCustomer: isCustomer)),
+              onPressed: () => pushNamed(
+                context,
+                AppRoutes.otpVerification.routeName,
+                arguments: OtpVerificationArgs(
+                  phoneNumber: phoneNumber,
+                  isCustomer: isCustomer,
+                ),
+              ),
             ),
           ],
         ),

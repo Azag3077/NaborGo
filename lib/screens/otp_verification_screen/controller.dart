@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../routers/routes.dart';
-import '../customer_registration_screen/screen.dart';
-import '../vendor_registration_screen/screen.dart';
+import '../../routers/app_routes.dart';
 import 'components/providers.dart';
 
 mixin OtpVerificationController on Widget {
@@ -17,10 +15,11 @@ mixin OtpVerificationController on Widget {
     if (code != '123456') {
       ref.read(hasErrorProvider.notifier).state = true;
     } else if (ref.context.mounted) {
-      pushTo(
-        ref.context,
-        isCustomer ? CustomerRegistrationScreen() : VendorRegistrationScreen(),
-      );
+      final routeName = isCustomer
+          ? AppRoutes.customerReg.routeName
+          : AppRoutes.vendorReg.routeName;
+
+      pushNamed(ref.context, routeName);
     }
   }
 
