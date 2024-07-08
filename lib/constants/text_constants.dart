@@ -60,9 +60,11 @@ class Work4MeText {
   static const streetAddress = 'Street Address';
   static const identityVerification = 'Identity Verification';
   static const uploadDocument = 'Click this area to upload document';
-  static const takeAPictureOrUploadPhoto = 'Please take a picture or upload a photograph of you to complete your KYC.';
+  static const takeAPictureOrUploadPhoto =
+      'Please take a picture or upload a photograph of you to complete your KYC.';
   static const takeAPicture = 'Take a Picture';
-  static const keepYourFaceAtTheCenter = 'Keep your face at the center of the scan area above for a better result.';
+  static const keepYourFaceAtTheCenter =
+      'Keep your face at the center of the scan area above for a better result.';
   static const save = 'Save';
   static const retake = 'Retake';
 
@@ -86,6 +88,24 @@ class Work4MeText {
 // *****************  Home Screen Texts ************************
 
 // ******************* Bookings Texts ****************************
+  static const myBookings = 'My Bookings';
+  static const pending = 'Pending';
+  static const ongoing = 'Ongoing';
+  static const completed = 'Completed';
+  static const cancelled = 'Cancelled';
 
-// ******************* Wallet Texts *************************
+// ******************* Wallet Texts *****************************
+  static const wallet = 'Wallet';
+  static const walletBalance = 'WALLET BALANCE';
+  static const balance = 'N 500,000';
+  static const addFunds = 'Add Funds';
+  static const transactionHistory = 'Transaction History';
+  static const seeAll = 'See all';
+  static const walletFunding = 'Wallet Funding';
+  static const dashes = '--';
+  static const inflow = '+ 200,000 NGN';
+  static const glitzMakeupStudio = 'Glitz Makeup Studio';
+  static const jobDone = 'Job done.';
+  static const outflow = '- 40,000 NGN';
+  static const search = 'Search';
 }
