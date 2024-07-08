@@ -37,8 +37,7 @@ class _WalletTransactionHistoryScreenState extends State<WalletTransactionHistor
               /////////////////////////////////////////////////////////
               Row(
                 children: [
-                  SizedBox(
-                    width: 273.w,
+                  Expanded(
                     child: CustomTextField(
                       hintText: Work4MeText.search,
                       prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
