@@ -7,14 +7,14 @@ import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
+import '../../utils/layout.dart';
 import '../../utils/text_fields.dart';
 import '../../utils/validators.dart';
-import 'components/layout.dart';
 import 'controller.dart';
 import 'providers.dart';
 
 class CustomerRegistrationScreen extends ConsumerStatefulWidget
-    with RegistrationController {
+    with CustomerRegistrationController {
   CustomerRegistrationScreen({super.key});
 
   @override
@@ -61,6 +61,7 @@ class _CustomerRegistrationScreenState
                     children: <Widget>[
                       CustomTextFormField(
                         labelText: Work4MeText.firstName,
+                        hintText: Work4MeText.firstName,
                         controller: widget.firstNameController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -70,6 +71,7 @@ class _CustomerRegistrationScreenState
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.lastName,
+                        hintText: Work4MeText.lastName,
                         controller: widget.lastNameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
@@ -79,6 +81,7 @@ class _CustomerRegistrationScreenState
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.email,
+                        hintText: 'example@gmail.com',
                         controller: widget.emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,

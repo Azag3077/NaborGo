@@ -50,4 +50,5 @@ class Work4MeSvgAssets {
   static const search = '$_root/search.svg';
   static const bell = '$_root/bell.svg';
   static const filter = '$_root/filter.svg';
+  static const docUpload = '$_root/doc-upload.svg';
 }
