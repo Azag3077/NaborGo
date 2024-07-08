@@ -11,6 +11,7 @@ import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
 import '../screens/vendor_registration_screen/screen.dart';
 import '../screens/verification_screen/screen.dart';
+import '../screens/wallet_screen/wallet_transaction_history.dart';
 
 export 'router.dart';
 
@@ -26,6 +27,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.selectUserType.routeName: (context) => const SelectUserTypeScreen(),
   AppRoutes.successful.routeName: (context) => const SuccessfulScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
+  AppRoutes.walletTransactionHistory.routeName: (context) => const WalletTransactionHistoryScreen(),
 };
 
 enum AppRoutes {
@@ -38,6 +40,7 @@ enum AppRoutes {
   selectUserType,
   successful,
   navigation,
+  walletTransactionHistory,
   login;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
