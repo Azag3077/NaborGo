@@ -12,6 +12,7 @@ Color hintColor = const Color(0xFFD5D5D5);
 Color borderColor = const Color(0XFFE1E1E1);
 Color colorBorder = const Color(0XFFD9D9D9);
 Color disabledBorderColor = const Color(0XFFF5F5F5);
+Color peacefulRainColor = const Color(0xffEFFAEF);
 
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
