@@ -28,6 +28,8 @@ class Work4MeAssetsPath {
   // Bookings Images
 
   // Wallet Images
+  static const arrowUp = '$_root/arrow_up.png';
+  static const arrowDown = '$_root/arrow_down.png';
 }
 
 class Work4MeSvgAssets {
