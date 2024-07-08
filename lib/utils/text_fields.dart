@@ -22,6 +22,7 @@ class CustomTextFormField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.labelText,
+    this.hintText,
     this.errorText,
     this.inputFormatters,
     this.validator,
@@ -43,6 +44,7 @@ class CustomTextFormField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final String? labelText;
+  final String? hintText;
   final String? errorText;
   final List<TextInputFormatter>? inputFormatters;
   final FormFieldValidator<String>? validator;
@@ -70,6 +72,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       padding: widget.margin.dg,
       child: FormField<String>(
         validator: widget.validator,
+        initialValue: widget.controller?.text,
         builder: (FormFieldState<String> state) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,6 +105,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       onTap: () => _onTap(state),
                       decoration: InputDecoration(
                         labelText: widget.labelText,
+                        hintText: widget.hintText,
                         labelStyle: Work4MeTextStyle.body2Regular,
                         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
                         border: InputBorder.none,

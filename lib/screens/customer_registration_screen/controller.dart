@@ -6,7 +6,7 @@ import '../../routers/app_routes.dart';
 import '../../utils/spinner.dart';
 import 'providers.dart';
 
-mixin RegistrationController on Widget {
+mixin CustomerRegistrationController on Widget {
   final formKey = GlobalKey<FormState>();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();

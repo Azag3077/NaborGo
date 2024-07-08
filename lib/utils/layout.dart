@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
-import '../../../constants/text_style_constants.dart';
-import '../../../utils/validators.dart';
+import '../constants/color_constants.dart';
+import '../constants/text_constants.dart';
+import '../constants/text_style_constants.dart';
+import 'validators.dart';
 
 class TermsAndConditionLayout extends StatelessWidget {
   const TermsAndConditionLayout({
@@ -33,6 +33,7 @@ class TermsAndConditionLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormField<bool>(
       validator: Validator.termsAndConditions,
+      initialValue: value,
       builder: (FormFieldState<bool> state) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,9 +61,9 @@ class TermsAndConditionLayout extends StatelessWidget {
                       activeColor: epicBlue,
                       fillColor:
                           value ? null : MaterialStateProperty.all(whiteText),
-                      side: BorderSide(
+                      side: BorderSide( 
                         width: 2.0.w,
-                        color: colorBorder,
+                        color: borderColor,
                       ),
                     ),
                   ),
@@ -70,7 +71,7 @@ class TermsAndConditionLayout extends StatelessWidget {
                   Expanded(
                     child: RichText(
                       text: TextSpan(
-                        text: 'Work4MeText.readAndAgreed',
+                        text: Work4MeText.readAndAgreed,
                         style: Work4MeTextStyle.caption2Regular.copyWith(
                           height: 1.5,
                         ),

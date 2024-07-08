@@ -10,7 +10,7 @@ Color onboardingColor2 = const Color(0XFFFFF7EB);
 Color onboardingColor3 = const Color(0XFFFFEBFD);
 Color hintColor = const Color(0xFFD5D5D5);
 Color borderColor = const Color(0XFFE1E1E1);
-Color colorBorder = const Color(0XFFD9D9D9);
+Color containerColor = const Color(0XFFFAFAFA);
 Color disabledBorderColor = const Color(0XFFF5F5F5);
 
 // Text colors

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/app_routes.dart';
@@ -7,38 +8,48 @@ import '../../utils/spinner.dart';
 import 'providers.dart';
 
 mixin VendorRegistrationController on Widget {
-  final formKey = GlobalKey<FormState>();
-  final businessNameController = TextEditingController();
-  final typeOfServiceController = TextEditingController();
-  final stateController = TextEditingController();
-  final localGovernmentController = TextEditingController();
-  final streetAddressController = TextEditingController();
+  final _duration = const Duration(milliseconds: 300);
+  final _curve = Curves.ease;
 
-  void initializeTextEditingListener(WidgetRef ref) {
-    businessNameController.addListener(() => _textEditingListener(ref));
-    typeOfServiceController.addListener(() => _textEditingListener(ref));
-    stateController.addListener(() => _textEditingListener(ref));
-    localGovernmentController.addListener(() => _textEditingListener(ref));
-    streetAddressController.addListener(() => _textEditingListener(ref));
+  void gotoNextPage(PageController pageController) =>
+      pageController.nextPage(duration: _duration, curve: _curve);
+
+  void gotoPreviousPage(PageController pageController) =>
+      pageController.previousPage(duration: _duration, curve: _curve);
+
+  Future<void> onContinue(
+    WidgetRef ref,
+    GlobalKey<FormState> formKey,
+    PageController pageController,
+  ) async {
+    final currentIndex = ref.read(currentIndexProvider);
+
+    if (currentIndex == 0) {
+      _validatePage1(ref, formKey, pageController);
+    } else if (currentIndex == 1) {
+      // _validatePage2();
+    }
   }
 
-  void disposeTextEditingControllers() {
-    businessNameController.dispose();
-    typeOfServiceController.dispose();
-    stateController.dispose();
-    localGovernmentController.dispose();
-    streetAddressController.dispose();
+  void _validatePage1(
+    WidgetRef ref,
+    GlobalKey<FormState> formKey,
+    PageController pageController,
+  ) {
+    ref.read(isValidatedProvider.notifier).state = true;
+
+    if (!formKey.currentState!.validate()) {
+      HapticFeedback.mediumImpact();
+      return;
+    }
+
+    gotoNextPage(pageController);
+
+    ref.read(isValidatedProvider.notifier).state = false;
   }
 
-  void _textEditingListener(WidgetRef ref) =>
-      ref.read(disableActionButtonProvider.notifier).state =
-          businessNameController.text.isEmpty ||
-              typeOfServiceController.text.isEmpty ||
-              stateController.text.isEmpty ||
-              localGovernmentController.text.isEmpty ||
-              streetAddressController.text.isEmpty;
-
-  Future<void> onRegister(WidgetRef ref) async {
+  Future<void> _validatePage2(
+      WidgetRef ref, GlobalKey<FormState> formKey) async {
     ref.read(isValidatedProvider.notifier).state = true;
 
     if (!formKey.currentState!.validate()) {

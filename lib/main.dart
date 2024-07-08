@@ -22,6 +22,7 @@ class MyApp extends StatelessWidget {
           theme: ThemeData(
             primaryColor: epicBlue,
             useMaterial3: true,
+            scaffoldBackgroundColor: whiteText,
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.blue,
               labelTextStyle:
