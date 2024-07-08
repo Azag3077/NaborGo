@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import '../bookings_screen/bookings.dart';
 
 import '../../constants/asset_path.dart';
 import '../home_screen/screen.dart';
+import '../wallet_screen/wallet.dart';
 
 final _currentPageIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
 
@@ -29,12 +31,8 @@ class NavigationScreen extends ConsumerWidget {
           },
           child: <Widget>[
             const HomeScreen(),
-            Container(
-              color: Colors.red,
-            ),
-            Container(
-              color: Colors.green,
-            ),
+            const WalletScreen(),
+            const BookingScreen(),
             Container(
               color: Colors.blue,
             ),
