@@ -93,6 +93,13 @@ class Work4MeText {
   static const ongoing = 'Ongoing';
   static const completed = 'Completed';
   static const cancelled = 'Cancelled';
+  static const dateAndTime = 'Date and Time:';
+  static const dec24th = ' Dec 24, 09:00AM';
+  static const location = 'Location:';
+  static const lekki = ' Lekki Phase 1';
+  static const cancel = 'Cancel';
+  static const complete = 'Complete';
+  static const cancelBooking = 'Cancel Booking';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
