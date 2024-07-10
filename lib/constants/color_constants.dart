@@ -13,6 +13,10 @@ Color borderColor = const Color(0XFFE1E1E1);
 Color containerColor = const Color(0XFFFAFAFA);
 Color disabledBorderColor = const Color(0XFFF5F5F5);
 Color peacefulRainColor = const Color(0xffEFFAEF);
+Color placeboBlueColor = const Color(0XFFEBF3FF);
+Color greenColor = const Color(0XFF34B233);
+Color salmonRedColor = const Color(0XFFEE5D5D);
+Color selfidWhiteColor = const Color(0XFFFFF0F0);
 
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
