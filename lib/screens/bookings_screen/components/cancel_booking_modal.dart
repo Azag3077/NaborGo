@@ -51,14 +51,14 @@ class CancelBookingModalSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: BookingsOutlinedButton(
-                    text: 'No',
+                    text: Work4MeText.no,
                     onPressed: () {},
                   ),
                 ),
                 SizedBox(width: 15.sp),
                 Expanded(
                   child: BookingsFilledButton(
-                    text: 'Cancel booking',
+                    text: Work4MeText.cancelBookingII,
                     backgroundColor: salmonRedColor,
                     side: BorderSide(color: salmonRedColor),
                     color: whiteText,
