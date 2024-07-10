@@ -7,6 +7,7 @@ import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import 'components/bookings_button.dart';
 import 'components/bookings_richtext.dart';
+import 'components/cancel_booking_modal.dart';
 
 class PendingBookingsWidget extends StatelessWidget {
   const PendingBookingsWidget({
@@ -76,8 +77,23 @@ class PendingBookingsWidget extends StatelessWidget {
                   Expanded(
                     child: BookingsFilledButton(
                       text: Work4MeText.cancelBooking,
+                      backgroundColor: selfidWhiteColor,
+                      side: BorderSide(color: selfidWhiteColor),
+                      color: salmonRedColor,
                       fontSize: 20.sp,
-                      onPressed: () {},
+                      onPressed: () {
+                        showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: whiteText,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(30.r),
+                            )),
+                            builder: (BuildContext context) {
+                              return const CancelBookingModalSheet();
+                            });
+                      },
                     ),
                   ),
                 ],
