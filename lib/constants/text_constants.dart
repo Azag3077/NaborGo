@@ -100,6 +100,8 @@ class Work4MeText {
   static const cancel = 'Cancel';
   static const complete = 'Complete';
   static const cancelBooking = 'Cancel Booking';
+  static const no = 'No';
+  static const cancelBookingII = 'Cancel booking';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
