@@ -26,7 +26,8 @@ class Work4MeAssetsPath {
   // Home Screen Images
 
   // Bookings Images
-
+  static const makeupArtist = '$_root/makeup_artist.png';
+  
   // Wallet Images
   static const arrowUp = '$_root/arrow_up.png';
   static const arrowDown = '$_root/arrow_down.png';
