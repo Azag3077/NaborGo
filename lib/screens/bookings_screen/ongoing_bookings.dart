@@ -78,6 +78,9 @@ class OngoingBookingsWidget extends StatelessWidget {
                         Expanded(
                           child: BookingsFilledButton(
                             text: Work4MeText.cancel,
+                            backgroundColor: selfidWhiteColor,
+                            side: BorderSide(color: selfidWhiteColor),
+                            color: salmonRedColor,
                             fontSize: 18.sp,
                             onPressed: () {},
                           ),
@@ -138,7 +141,7 @@ class OngoingBookingsWidget extends StatelessWidget {
                             const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th),
 
                             SizedBox(height: 10.h,),
-                            
+
                             const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
                           ],
                         ),
