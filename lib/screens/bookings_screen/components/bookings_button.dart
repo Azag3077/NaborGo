@@ -42,11 +42,17 @@ class BookingsFilledButton extends StatelessWidget {
     this.isDisabled = false,
     required this.text,
     required this.fontSize,
+    required this.backgroundColor,
+    required this.side,
+    required this.color,
     this.onPressed,
   });
   final bool isDisabled;
   final String text;
   final double? fontSize;
+  final Color? backgroundColor;
+  final BorderSide? side;
+  final Color? color;
   final VoidCallback? onPressed;
 
   @override
@@ -55,16 +61,14 @@ class BookingsFilledButton extends StatelessWidget {
       onPressed: isDisabled ? null : onPressed,
       style: FilledButton.styleFrom(
         minimumSize: Size.fromHeight(56.0.h),
-        backgroundColor: selfidWhiteColor,
+        backgroundColor: backgroundColor,
         disabledBackgroundColor: disabledBorderColor,
-        side: BorderSide(
-          color: selfidWhiteColor,
-        ),
+        side: side,
       ),
       child: Text(
         text,
         style: Work4MeTextStyle.caption1Regular.copyWith(
-            color: salmonRedColor,
+            color: color,
             fontWeight: FontWeight.w400,
             fontSize: fontSize),
       ),
