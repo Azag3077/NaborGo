@@ -3,6 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import 'cancelled_bookings.dart';
+import 'completed_bookings.dart';
+import 'ongoing_bookings.dart';
+import 'pending_bookings.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
@@ -29,7 +33,7 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
             ),
           ),
-          title: Text(Work4MeText.myBookings, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
+          title: Text(Work4MeText.myBookings,style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
           // leadingWidth: 50.w,
           bottom: TabBar(
             labelStyle: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 11.sp),
@@ -47,10 +51,10 @@ class _BookingScreenState extends State<BookingScreen> {
         ),
         body: const TabBarView(
           children: [
-            Center(child: Text('Pending'),),
-            Center(child: Text('Ongoing'),),
-            Center(child: Text('Completed'),),
-            Center(child: Text('Cancelled'),),
+            PendingBookingsWidget(),
+            OngoingBookingsWidget(),
+            CompletedBookingsWidget(),
+            CancelledBookingsWidget(),
           ],
         ),
       ),
