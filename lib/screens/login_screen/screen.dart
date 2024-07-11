@@ -9,34 +9,15 @@ import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
 import '../../utils/validators.dart';
-import 'controller.dart';
 import 'providers.dart';
 
-class LoginScreen extends ConsumerStatefulWidget with LoginController {
-  LoginScreen({super.key});
+class LoginScreen extends ConsumerWidget {
+  const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends ConsumerState<LoginScreen> {
-  @override
-  void initState() {
-    widget.initializeTextEditingListener(ref);
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    widget.disposeTextEditingControllers();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isValidated = ref.watch(isValidatedProvider);
-    final passwordObscureText = ref.watch(passwordObscureTextProvider);
-    final disableActionButton = ref.watch(disableActionButtonProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(loginNotifierProvider);
+    final notifier = ref.watch(loginNotifierProvider.notifier);
 
     return Scaffold(
       appBar: const CustomAppBar(
@@ -50,29 +31,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Expanded(
               child: SingleChildScrollView(
                 child: Form(
-                  key: widget.formKey,
+                  key: notifier.formKey,
                   child: Column(
                     children: <Widget>[
                       CustomTextFormField(
                         labelText: Work4MeText.emailOrPhoneNumber,
-                        controller: widget.nameController,
+                        controller: notifier.nameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
-                        validator: Validator.validateEmailOrPhoneNumber,
-                        isValidated: isValidated,
+                        validator: (_) => Validator.validateEmailOrPhoneNumber(
+                            notifier.nameController.text),
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.password,
-                        controller: widget.passwordController,
-                        textInputAction: TextInputAction.next,
-                        validator: Validator.validateLoginPassword,
-                        isValidated: isValidated,
-                        obscureText: passwordObscureText,
+                        controller: notifier.passwordController,
+                        validator: (_) => Validator.validateLoginPassword(
+                            notifier.passwordController.text),
+                        obscureText: state.passwordObscureText,
                         suffixIcon: IconButton(
-                          onPressed: () => ref
-                              .read(passwordObscureTextProvider.notifier)
-                              .update((state) => !state),
-                          icon: SvgPicture.asset(passwordObscureText
+                          onPressed: notifier.toggleObscureText,
+                          icon: SvgPicture.asset(state.passwordObscureText
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
@@ -86,8 +64,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             SizedBox(height: 12.0.h),
             CustomFilledButton(
               text: Work4MeText.login,
-              isDisabled: disableActionButton,
-              onPressed: () => widget.onLogin(ref),
+              isDisabled: state.disableActionButton,
+              disabledToastMessage: 'Please fill all required filled',
+              onPressed: () => notifier.onLogin(context),
+              onTap: () => notifier.onTap(context),
             ),
             SizedBox(height: 16.0.h),
             Row(
@@ -96,7 +76,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Text(Work4MeText.noAccountYet),
                 CustomTextButton(
                   text: Work4MeText.signUp,
-                  onPressed: () => widget.onSignIn(context),
+                  onPressed: () => notifier.onSignIn(context),
                 ),
               ],
             ),

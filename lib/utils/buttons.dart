@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
+import 'toast.dart';
 
 class CustomOutlinedButton extends StatelessWidget {
   const CustomOutlinedButton({
@@ -36,25 +37,39 @@ class CustomFilledButton extends StatelessWidget {
     super.key,
     this.isDisabled = false,
     required this.text,
+    this.onTap,
+    this.disabledToastMessage,
     this.onPressed,
   });
   final bool isDisabled;
   final String text;
+  final String? disabledToastMessage;
+  final VoidCallback? onTap;
   final VoidCallback? onPressed;
+
+  void _onTap() {
+    if (disabledToastMessage != null) {
+      showToast(disabledToastMessage!);
+    }
+    onTap?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: isDisabled ? null : onPressed,
-      style: FilledButton.styleFrom(
-        minimumSize: Size.fromHeight(42.0.h),
-        backgroundColor: Theme.of(context).primaryColor,
-        disabledBackgroundColor: disabledBorderColor,
-        side: BorderSide(
-          color: Theme.of(context).highlightColor,
+    return GestureDetector(
+      onTap: _onTap,
+      child: FilledButton(
+        onPressed: isDisabled ? null : onPressed,
+        style: FilledButton.styleFrom(
+          minimumSize: Size.fromHeight(42.0.h),
+          backgroundColor: Theme.of(context).primaryColor,
+          disabledBackgroundColor: disabledBorderColor,
+          side: BorderSide(
+            color: Theme.of(context).highlightColor,
+          ),
         ),
+        child: Text(text),
       ),
-      child: Text(text),
     );
   }
 }

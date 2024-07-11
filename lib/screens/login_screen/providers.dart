@@ -1,7 +1,193 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final isValidatedProvider = StateProvider.autoDispose<bool>((ref) => false);
-final passwordObscureTextProvider =
-    StateProvider.autoDispose<bool>((ref) => true);
-final disableActionButtonProvider =
-    StateProvider.autoDispose<bool>((ref) => true);
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../core/extensions/string.dart';
+import '../../routers/app_routes.dart';
+import '../../utils/authenticator.dart';
+import '../../utils/buttons.dart';
+import '../../utils/spinner.dart';
+import 'components/bottom_sheets.dart';
+
+final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
+    (ref) => LoginStateNotifier());
+
+class _State {
+  _State({
+    this.isValidated = false,
+    this.passwordObscureText = true,
+    this.disableActionButton = true,
+  });
+  final bool isValidated;
+  final bool passwordObscureText;
+  final bool disableActionButton;
+
+  _State copyWith({
+    bool? isValidated,
+    bool? passwordObscureText,
+    bool? disableActionButton,
+  }) {
+    return _State(
+      isValidated: isValidated ?? this.isValidated,
+      passwordObscureText: passwordObscureText ?? this.passwordObscureText,
+      disableActionButton: disableActionButton ?? this.disableActionButton,
+    );
+  }
+}
+
+class LoginStateNotifier extends StateNotifier<_State> {
+  LoginStateNotifier() : super(_State()) {
+    _initState();
+  }
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  void _initState() {
+    nameController.addListener(_textEditingListener);
+    passwordController.addListener(_textEditingListener);
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  void _textEditingListener() {
+    final value =
+        nameController.text.isEmpty || passwordController.text.isEmpty;
+
+    state = state.copyWith(disableActionButton: value);
+  }
+
+  void toggleObscureText() =>
+      state = state.copyWith(passwordObscureText: !state.passwordObscureText);
+
+  void onTap(BuildContext context) {
+    if (kDebugMode) {
+      // Auto fill textfields to pass validation.
+      nameController.text = 'debugemail@gmail.com';
+      passwordController.text = '01234567890';
+      onLogin(context);
+    }
+  }
+
+  Future<void> onLogin(BuildContext context) async {
+    state = state.copyWith(isValidated: true);
+
+    if (!formKey.currentState!.validate()) {
+      HapticFeedback.mediumImpact();
+      return;
+    }
+
+    showSpinnerDialog(context, canPop: false);
+    await Future.delayed(const Duration(seconds: 2));
+
+    // TODO: Check if user already enrolled
+    const isEnrolled = false;
+
+    if (context.mounted) {
+      pop(context);
+
+      // ignore: dead_code
+      if (isEnrolled) {
+        _gotoHomePage(context);
+      } else {
+        _showBiometricsBottomSheet(context);
+      }
+    }
+  }
+
+  void _showBiometricsBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      clipBehavior: Clip.hardEdge,
+      builder: (_) {
+        return BiometricsBottomSheet(
+          onLater: () => _onLater(context),
+          onEnable: () => _onEnable(context),
+        );
+      },
+    );
+  }
+
+  void _onLater(BuildContext context) => _gotoHomePage(context);
+
+  void _gotoHomePage(BuildContext context) =>
+      pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+
+  Future<void> _onEnable(BuildContext context) async {
+    pop(context);
+    final result = await authenticate();
+
+    late final String message;
+    String pryActionButtonText = 'Retry now';
+    String? secActionButtonText = 'Proceed to Dashboard';
+    Function(BuildContext) pryActionButtonCallback = _onEnable;
+    Function(BuildContext) secActionButtonCallback = _gotoHomePage;
+
+    switch (result) {
+      case AuthResult.canNotCheckBiometrics:
+        message = 'Can not check biometric at '
+            'the moment, please try again later.';
+      case AuthResult.deviceNotSupported:
+        message = 'This device does not support biometric';
+        pryActionButtonText = 'Proceed to Dashboard';
+        pryActionButtonCallback = _gotoHomePage;
+        secActionButtonText = null;
+      case AuthResult.noBiometricsAvailable:
+        message = "We couldn't find any biometrics available "
+            'on this. You can proceed to login or try again';
+      case AuthResult.success:
+        message = 'The enrollment was successful. Login faster '
+            'the next time you sign-in using your biometric.';
+        pryActionButtonText = 'Proceed to Dashboard';
+        pryActionButtonCallback = _gotoHomePage;
+        secActionButtonText = null;
+      case AuthResult.canceled:
+        message = 'You canceled the enrollment process. '
+            'Would you still like to enable biometric?';
+        pryActionButtonText = 'Yes, re-enroll';
+      case AuthResult.failed:
+        message = 'An unexpected error occurred. '
+            "We could try again when you're ready.";
+    }
+
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        builder: (_) {
+          return PopScope(
+            canPop: false,
+            child: AlertDialog(
+              title: Text(result.name.title),
+              content: Text(message),
+              actions: <Widget>[
+                CustomFilledButton(
+                  text: pryActionButtonText,
+                  onPressed: () => pryActionButtonCallback.call(context),
+                ),
+                if (secActionButtonText != null) ...[
+                  SizedBox(height: 10.0.h),
+                  CustomOutlinedButton(
+                    text: secActionButtonText,
+                    onPressed: () => secActionButtonCallback.call(context),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      );
+    }
+  }
+
+  void onSignIn(BuildContext context) =>
+      popUntil(context, AppRoutes.selectUserType.routeName);
+}

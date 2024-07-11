@@ -15,7 +15,7 @@ class FormFieldItemData {
   final List<String>? items;
 }
 
-class CustomTextFormField extends StatefulWidget {
+class CustomTextFormField extends StatelessWidget {
   const CustomTextFormField({
     super.key,
     this.controller,
@@ -35,6 +35,7 @@ class CustomTextFormField extends StatefulWidget {
     this.isValidated = false,
     bool readOnly = false,
     this.onTap,
+    dynamic az,
     this.itemData,
   })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
         readOnly = itemData != null ? true : readOnly,
@@ -60,19 +61,12 @@ class CustomTextFormField extends StatefulWidget {
   final FormFieldItemData? itemData;
 
   @override
-  State<CustomTextFormField> createState() => _CustomTextFormFieldState();
-}
-
-class _CustomTextFormFieldState extends State<CustomTextFormField> {
-  bool _isValidated = false;
-
-  @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: widget.margin.dg,
+      padding: margin.dg,
       child: FormField<String>(
-        validator: widget.validator,
-        initialValue: widget.controller?.text,
+        validator: validator,
+        initialValue: controller?.text,
         builder: (FormFieldState<String> state) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,31 +80,31 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       border: Border.all(
                         color: state.hasError
                             ? Theme.of(context).colorScheme.error
-                            : borderColor,
+                            : textFieldBorderColor,
                       ),
                     ),
                     child: TextField(
-                      readOnly: widget.readOnly,
-                      controller: widget.controller,
-                      keyboardType: widget.keyboardType,
-                      textInputAction: widget.textInputAction,
-                      inputFormatters: widget.inputFormatters,
+                      readOnly: readOnly,
+                      controller: controller,
+                      keyboardType: keyboardType,
+                      textInputAction: textInputAction,
+                      inputFormatters: inputFormatters,
                       style: Work4MeTextStyle.body2Medium,
-                      obscureText: widget.obscureText,
-                      obscuringCharacter: widget.obscuringCharacter,
-                      textCapitalization: widget.textCapitalization,
+                      obscureText: obscureText,
+                      obscuringCharacter: obscuringCharacter,
+                      textCapitalization: textCapitalization,
                       onChanged: (value) => _onChanged(value, state),
                       onSubmitted: (_) => _onSubmitted(state),
                       onTapOutside: (_) => _onTapOutside(),
-                      onTap: () => _onTap(state),
+                      onTap: () => _onTap(context, state),
                       decoration: InputDecoration(
-                        labelText: widget.labelText,
-                        hintText: widget.hintText,
+                        labelText: labelText,
+                        hintText: hintText,
                         labelStyle: Work4MeTextStyle.body2Regular,
                         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
                         border: InputBorder.none,
                         isDense: true,
-                        suffixIcon: widget.suffixIcon,
+                        suffixIcon: suffixIcon,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16.sp,
                           vertical: 8.0.sp,
@@ -149,10 +143,10 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     );
   }
 
-  void _onTap(FormFieldState<String> state) {
-    widget.onTap?.call();
+  void _onTap(BuildContext context, FormFieldState<String> state) {
+    onTap?.call();
 
-    if (widget.itemData != null) {
+    if (itemData != null) {
       showModalBottomSheet(
         context: context,
         elevation: 0,
@@ -168,27 +162,27 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
 
   Widget _buildBottomSheet(BuildContext context) {
     return Azag(
-      itemData: widget.itemData!,
+      itemData: itemData!,
     );
   }
 
   void _onSelected(String value, FormFieldState<String> state) {
-    widget.controller?.text = value;
+    controller?.text = value;
     _onChanged(value, state);
   }
 
   void _onChanged(String value, FormFieldState<String> state) {
     state.didChange(value);
-    widget.onChanged?.call(value);
+    onChanged?.call(value);
 
-    if (_isValidated || widget.isValidated) {
+    if (state.hasError) {
       state.validate();
     }
   }
 
   void _onSubmitted(FormFieldState<String> state) {
     state.validate();
-    _isValidated = true;
+    // AutovalidateMode asd = AutovalidateMode.onUserInteraction;
   }
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
@@ -260,13 +254,13 @@ class CustomTextField extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderSide: BorderSide(
-            color: whiteText,
+            color: textFieldBorderColor,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(
-            color: whiteText,
+            color: textFieldBorderColor,
           ),
         ),
       ),

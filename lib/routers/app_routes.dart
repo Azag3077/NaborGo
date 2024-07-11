@@ -18,7 +18,7 @@ export 'router.dart';
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   AppRoutes.onboarding.routeName: (context) => const OnboardingScreen(),
-  AppRoutes.login.routeName: (context) => LoginScreen(),
+  AppRoutes.login.routeName: (context) => const LoginScreen(),
   AppRoutes.customerReg.routeName: (context) => CustomerRegistrationScreen(),
   AppRoutes.vendorReg.routeName: (context) => VendorRegistrationScreen(),
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
