@@ -10,7 +10,7 @@ Color onboardingColor2 = const Color(0XFFFFF7EB);
 Color onboardingColor3 = const Color(0XFFFFEBFD);
 Color hintColor = const Color(0xFFD5D5D5);
 Color borderColor = const Color(0XFFE1E1E1);
-Color textFieldBorderColor = Color(0XFFD6D6D6);
+Color textFieldBorderColor = const Color(0XFFD6D6D6);
 Color containerColor = const Color(0XFFFAFAFA);
 Color disabledBorderColor = const Color(0XFFF5F5F5);
 Color peacefulRainColor = const Color(0xffEFFAEF);
@@ -18,6 +18,9 @@ Color placeboBlueColor = const Color(0XFFEBF3FF);
 Color greenColor = const Color(0XFF34B233);
 Color salmonRedColor = const Color(0XFFEE5D5D);
 Color selfidWhiteColor = const Color(0XFFFFF0F0);
+Color crowsHeadColor = const Color(0XFF1A1700);
+Color springHeatColor = const Color(0xFFFFFCDD);
+Color mithrilColor = const Color(0XFF878787);
 
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
