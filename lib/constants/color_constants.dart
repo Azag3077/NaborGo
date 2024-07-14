@@ -22,6 +22,18 @@ Color crowsHeadColor = const Color(0XFF1A1700);
 Color springHeatColor = const Color(0xFFFFFCDD);
 Color mithrilColor = const Color(0XFF878787);
 
+// Home card colors
+Color homeCardColor1 = const Color(0XFFF4ECFF);
+Color homeCardColor2 = const Color(0XFFFFF7EB);
+Color homeCardColor3 = const Color(0XFFEFF3FF);
+Color homeCardColor4 = const Color(0XFFFFF2F2);
+Color homeCardColor5 = const Color(0XFFF1F9F1);
+Color homeCardColor6 = const Color(0XFFEBFAFC);
+Color homeCardColor7 = const Color(0XFFF4ECFF);
+Color homeCardColor8 = const Color(0XFFFFFBED);
+
+Color cardColor = const Color(0XFFEDEDED);
+
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
 Color body2Regular = const Color(0XFF717171); // 16
