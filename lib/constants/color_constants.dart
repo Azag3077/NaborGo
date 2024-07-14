@@ -10,7 +10,7 @@ Color onboardingColor2 = const Color(0XFFFFF7EB);
 Color onboardingColor3 = const Color(0XFFFFEBFD);
 Color hintColor = const Color(0xFFD5D5D5);
 Color borderColor = const Color(0XFFE1E1E1);
-Color textFieldBorderColor = Color(0XFFD6D6D6);
+Color textFieldBorderColor = const Color(0XFFD6D6D6);
 Color containerColor = const Color(0XFFFAFAFA);
 Color disabledBorderColor = const Color(0XFFF5F5F5);
 Color peacefulRainColor = const Color(0xffEFFAEF);
@@ -18,6 +18,18 @@ Color placeboBlueColor = const Color(0XFFEBF3FF);
 Color greenColor = const Color(0XFF34B233);
 Color salmonRedColor = const Color(0XFFEE5D5D);
 Color selfidWhiteColor = const Color(0XFFFFF0F0);
+
+// Home card colors
+Color homeCardColor1 = const Color(0XFFF4ECFF);
+Color homeCardColor2 = const Color(0XFFFFF7EB);
+Color homeCardColor3 = const Color(0XFFEFF3FF);
+Color homeCardColor4 = const Color(0XFFFFF2F2);
+Color homeCardColor5 = const Color(0XFFF1F9F1);
+Color homeCardColor6 = const Color(0XFFEBFAFC);
+Color homeCardColor7 = const Color(0XFFF4ECFF);
+Color homeCardColor8 = const Color(0XFFFFFBED);
+
+Color cardColor = const Color(0XFFEDEDED);
 
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14

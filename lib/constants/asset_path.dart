@@ -22,6 +22,7 @@ class Work4MeAssetsPath {
   // Signup Images
 
   // Navigation Images
+  static const profileImg = '$_root/profile-img.png';
 
   // Home Screen Images
 
@@ -52,4 +53,16 @@ class Work4MeSvgAssets {
   static const bell = '$_root/bell.svg';
   static const filter = '$_root/filter.svg';
   static const docUpload = '$_root/doc-upload.svg';
+
+  // Navigation Images
+  static const laundry = '$_root/laundry.svg';
+  static const cleaning = '$_root/cleaning.svg';
+  static const movers = '$_root/movers.svg';
+  static const plumber = '$_root/plumber.svg';
+  static const pestControl = '$_root/pest-control.svg';
+  static const painting = '$_root/painting.svg';
+  static const repair = '$_root/repair.svg';
+  static const more = '$_root/more.svg';
+
+  static const heart = '$_root/heart.svg';
 }
