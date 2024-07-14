@@ -102,6 +102,20 @@ class Work4MeText {
   static const cancelBooking = 'Cancel Booking';
   static const no = 'No';
   static const cancelBookingII = 'Cancel booking';
+  static const makePayment = 'Make Payment';
+  static const ensure =
+      'Ensure this is the negotiated price with the vendor to protect customers right in case of disputes; don\'t agree if the price is incorrect.';
+  static const totalNegotiatedAmount = 'TOTAL NEGOTIATED AMOUNT';
+  static const negotiatedAmount = 'N 40,000';
+  static const pricingBreakdown = 'Pricing Breakdown';
+  static const serviceFee = 'Service Fee';
+  static const serviceFeeAmount = 'N12,000';
+  static const materialOne = 'Material 1';
+  static const materialOneAmount = 'N28,000';
+  static const confirmPrice = 'Confirm Price';
+  static const paymentOptions = 'Payment Options';
+  static const cards = 'Cards';
+  static const otherPaymentOptions = 'Other Payment Options';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
