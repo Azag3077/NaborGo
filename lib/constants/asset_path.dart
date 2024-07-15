@@ -28,6 +28,7 @@ class Work4MeAssetsPath {
 
   // Bookings Images
   static const makeupArtist = '$_root/makeup_artist.png';
+  static const makeupArtistNoRadius = '$_root/makeup-artist-no-radius.png';
   
   // Wallet Images
   static const arrowUp = '$_root/arrow_up.png';
