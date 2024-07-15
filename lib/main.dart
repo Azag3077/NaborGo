@@ -26,8 +26,8 @@ class MyApp extends StatelessWidget {
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.blue,
               labelTextStyle:
-                  MaterialStateProperty.resolveWith<TextStyle?>((states) {
-                if (states.contains(MaterialState.selected)) {
+                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
+                if (states.contains(WidgetState.selected)) {
                   return Work4MeTextStyle.caption1Regular
                       .copyWith(color: epicBlue);
                 }
