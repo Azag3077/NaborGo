@@ -176,6 +176,7 @@ class Work4MeText {
   static const review = 'Review';
   static const leaveReview = 'Leave Review';
   static const a = 'A';
+  static const armenSargsyan = 'Armen Sargsyan';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
