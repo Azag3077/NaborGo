@@ -69,8 +69,7 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
               ),
 
               SizedBox(height: 50.h),
-              Text(Work4MeText.pricingBreakdown, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),
-              ),
+              Text(Work4MeText.pricingBreakdown, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),),
               SizedBox(height: 20.h),
               CustomTextFormField(
                 hintText: Work4MeText.serviceFeeAmount,
@@ -88,9 +87,7 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
                 textCapitalization: TextCapitalization.words,
                 labelText: Work4MeText.materialOne,
               ),
-              SizedBox(
-                height: 150.h,
-              ),
+              SizedBox(height: 150.h,),
               //////////////////////////////////////////////////////////
               /// CONFIRM PRICE BUTTON
               /////////////////////////////////////////////////////////
