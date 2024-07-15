@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../utils/text_fields.dart';
+import 'bookings_button.dart';
+
+class SuccessfulPaymentModalSheet extends StatefulWidget {
+  const SuccessfulPaymentModalSheet({
+    super.key,
+  });
+
+  @override
+  State<SuccessfulPaymentModalSheet> createState() => _SuccessfulPaymentModalSheetState();
+}
+
+class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalSheet> {
+  final reviewController = TextEditingController();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 555.h,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: whiteText,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(30.r),
+          topRight: Radius.circular(30.r),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(20.sp),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: Text(Work4MeText.paymentSuccessful, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.bold),)),
+            SizedBox(height: 10.h),
+            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 14.sp, fontWeight: FontWeight.w300),)),
+
+            SizedBox(height: 20.sp),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  height: 32.h,
+                  width: 32.w,
+                  decoration: BoxDecoration(
+                    color: epicBlue,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),)),
+                ),
+              ],
+            ),
+            Text(Work4MeText.score, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 18.sp, fontWeight: FontWeight.w400),),
+            SizedBox(height: 10.sp),
+
+            //////////////////////////////////////////////////////////
+            /// STAR RATING
+            //////////////////////////////////////////////////////////
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                SizedBox(width: 15.w),
+                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                SizedBox(width: 15.w),
+                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                SizedBox(width: 15.w),
+                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                SizedBox(width: 15.w),
+                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+              ],
+            ),
+
+            SizedBox(height: 20.sp,),
+
+            //////////////////////////////////////////////////////////
+            /// REVIEW FIELDS
+            //////////////////////////////////////////////////////////
+            CustomTextFormField(
+              // hintText: Work4MeText.johnDoe,
+              controller: reviewController,
+              keyboardType: TextInputType.name,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              labelText: Work4MeText.review,
+            ),
+            SizedBox(height: 20.h),
+            //////////////////////////////////////////////////////////
+            /// LEAVE REVIEW BUTTON
+            /////////////////////////////////////////////////////////
+            BookingsFilledButton(
+              text: Work4MeText.leaveReview,
+              backgroundColor: epicBlue,
+              side: BorderSide(color: epicBlue),
+              color: whiteText,
+              fontSize: 18.sp,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
