@@ -27,6 +27,9 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.w400,
       );
 
+  static TextStyle get body2SemiBold =>
+      body2Medium.copyWith(fontWeight: FontWeight.w500);
+
   static TextStyle get h6Regular => TextStyle(
         color: const Color(0XFF1F1F1F),
         fontSize: 32.sp,

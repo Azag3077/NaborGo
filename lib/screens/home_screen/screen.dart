@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
@@ -71,7 +74,7 @@ class HomeScreen extends StatelessWidget {
           children: <Widget>[
             Text(
               'Quick Requests',
-              style: Work4MeTextStyle.body2Medium,
+              style: Work4MeTextStyle.body2SemiBold,
             ),
             SizedBox(height: 8.0.h),
             GridView(
@@ -133,7 +136,7 @@ class HomeScreen extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'Top Services',
-                  style: Work4MeTextStyle.body2Medium,
+                  style: Work4MeTextStyle.body2SemiBold,
                 ),
                 CustomTextButton(
                   text: 'See more',
@@ -141,7 +144,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12.0.h),
+            SizedBox(height: 10.0.h),
             ListView.separated(
               itemCount: 5,
               shrinkWrap: true,
@@ -150,67 +153,79 @@ class HomeScreen extends StatelessWidget {
               itemBuilder: (BuildContext context, int index) {
                 return Container(
                   padding: EdgeInsets.all(12.0.sp),
+                  height: 92.0.h,
                   decoration: BoxDecoration(
                     color: cardColor,
                     borderRadius: BorderRadius.circular(24.0.r),
                   ),
                   child: Row(
                     children: <Widget>[
-                      SizedBox.square(
-                        dimension: 92.w,
-                        child: Image.asset(Work4MeAssetsPath.makeupArtist),
+                      Container(
+                        width: 92.w,
+                        height: 92.h,
+                        clipBehavior: Clip.hardEdge,
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(12.0).r,
+                          image: const DecorationImage(
+                            image: AssetImage(
+                              Work4MeAssetsPath.makeupArtistNoRadius,
+                            ),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
                       SizedBox(width: 12.0.w),
                       Expanded(
-                        child: SizedBox(
-                          height: 92.0.h - 24,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  const Expanded(
-                                    child: Text('Glitz Makeup Studio'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    'Glitz Makeup Studio',
+                                    style: Work4MeTextStyle.body2SemiBold,
                                   ),
-                                  SizedBox(width: 4.0.w),
-                                  SvgPicture.asset(Work4MeSvgAssets.heart)
-                                ],
-                              ),
-                              Row(
-                                children: <Widget>[
-                                  const Text('Starts from'),
-                                  SizedBox(width: 4.0.w),
-                                  Text(
-                                    'N25,000',
-                                    style: Work4MeTextStyle.caption2Regular
-                                        .copyWith(
-                                      color: epicBlue,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                ],
-                              ),
-                              Row(
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.star,
-                                    color: Colors.amber,
-                                    size: 16.0.sp,
+                                ),
+                                SizedBox(width: 4.0.w),
+                                SvgPicture.asset(Work4MeSvgAssets.heart)
+                              ],
+                            ),
+                            Row(
+                              children: <Widget>[
+                                const Text('Starts from'),
+                                SizedBox(width: 4.0.w),
+                                Text(
+                                  'N25,000',
+                                  style:
+                                      Work4MeTextStyle.caption2Regular.copyWith(
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  SizedBox(width: 4.0.w),
-                                  Text(
-                                    '4.7 (7.932 reviews)',
-                                    style: Work4MeTextStyle.caption2Regular
-                                        .copyWith(
-                                      color: epicBlue,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
+                                )
+                              ],
+                            ),
+                            Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.star,
+                                  color: Colors.amber,
+                                  size: 16.0.sp,
+                                ),
+                                SizedBox(width: 4.0.w),
+                                Text(
+                                  '4.7 (7.932 reviews)',
+                                  style:
+                                      Work4MeTextStyle.caption2Regular.copyWith(
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
