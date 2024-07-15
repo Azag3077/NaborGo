@@ -21,6 +21,7 @@ Color selfidWhiteColor = const Color(0XFFFFF0F0);
 Color crowsHeadColor = const Color(0XFF1A1700);
 Color springHeatColor = const Color(0xFFFFFCDD);
 Color mithrilColor = const Color(0XFF878787);
+Color veilingWaterfallsColor = const Color(0XFFD2EAFF);
 
 // Home card colors
 Color homeCardColor1 = const Color(0XFFF4ECFF);
