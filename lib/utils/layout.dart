@@ -60,8 +60,8 @@ class TermsAndConditionLayout extends StatelessWidget {
                       ),
                       activeColor: epicBlue,
                       fillColor:
-                          value ? null : WidgetStateProperty.all(whiteText),
-                      side: BorderSide( 
+                          value ? null : MaterialStateProperty.all(whiteText),
+                      side: BorderSide(
                         width: 2.0.w,
                         color: borderColor,
                       ),

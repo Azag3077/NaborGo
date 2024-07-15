@@ -1,20 +1,74 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../models/review.dart';
+import '../../models/service.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
 import 'components/home_card.dart';
+import 'components/home_service_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Dummy data
+    const about =
+        'Glitz Make Up Studio is a lorem ipsum text that goes for long. '
+        'Glitz Make Up Studio is a lorem ipsum text that goes for long. '
+        'Glitz Make Up Studio is a lorem ipsum text that goes for long. '
+        '\n\nAddress: Glitz Make Up Studio is a lorem ipsum text that.';
+
+    final reviews = List.generate(
+      5,
+      (index) => Review(
+        id: 'Review-$index',
+        userId: 'userId',
+        fullname: 'Armen Sargsyan',
+        comment: 'Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done.',
+        rating: 4,
+      ),
+    );
+
+    final services = List.generate(
+      3,
+      (index) => [
+        Service(
+          id: 'service1-$index',
+          imageUrl: Work4MeAssetsPath.makeupArtistNoRadius,
+          title: 'Glitz Makeup Studio',
+          about: about,
+          price: 25000,
+          averageRating: 4.7,
+          reviewCount: 7932,
+          reviews: reviews,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+        Service(
+          id: 'service2-$index',
+          imageUrl: Work4MeAssetsPath.thePainter,
+          title: 'Akeem d Painter',
+          about: about,
+          price: 32000,
+          averageRating: 4.9,
+          reviewCount: 332,
+          reviews: reviews,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      ],
+    ).expand((element) => element);
+
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
@@ -38,7 +92,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Hello, Welcome  🎉',
+                        Work4MeText.homeWelcome,
                         style: Work4MeTextStyle.caption1Regular
                             .copyWith(color: whiteText),
                       ),
@@ -55,7 +109,7 @@ class HomeScreen extends StatelessWidget {
             ),
             SizedBox(height: 24.0.h),
             CustomTextField(
-              hintText: 'Search service',
+              hintText: Work4MeText.searchService,
               prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
               suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
             ),
@@ -63,13 +117,13 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0).dg,
+        padding: const EdgeInsets.all(16.0).dg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Quick Requests',
-              style: Work4MeTextStyle.body2Medium,
+              Work4MeText.quickRequests,
+              style: Work4MeTextStyle.body2SemiBold,
             ),
             SizedBox(height: 8.0.h),
             GridView(
@@ -80,48 +134,47 @@ class HomeScreen extends StatelessWidget {
                 crossAxisSpacing: 16.0.w,
                 mainAxisSpacing: 8.h,
                 childAspectRatio: 0.7,
-                // mainAxisExtent: 120,
               ),
               children: <Widget>[
                 HomeCard(
                   assetPath: Work4MeSvgAssets.laundry,
-                  color: homeCardColor1,
-                  text: 'Laundry',
+                  color: serviceColor1,
+                  text: Work4MeText.service1,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.cleaning,
-                  color: homeCardColor2,
-                  text: 'Cleaning',
+                  color: serviceColor2,
+                  text: Work4MeText.service2,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.movers,
-                  color: homeCardColor3,
-                  text: 'Movers',
+                  color: serviceColor3,
+                  text: Work4MeText.service3,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.plumber,
-                  color: homeCardColor4,
-                  text: 'Plumber',
+                  color: serviceColor4,
+                  text: Work4MeText.service4,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.pestControl,
-                  color: homeCardColor5,
-                  text: 'Pest Control',
+                  color: serviceColor5,
+                  text: Work4MeText.service5,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.painting,
-                  color: homeCardColor6,
-                  text: 'Painting',
+                  color: serviceColor6,
+                  text: Work4MeText.service6,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.repair,
-                  color: homeCardColor7,
-                  text: 'Repairs',
+                  color: serviceColor7,
+                  text: Work4MeText.service7,
                 ),
                 HomeCard(
                   assetPath: Work4MeSvgAssets.more,
-                  color: homeCardColor8,
-                  text: 'More',
+                  color: serviceColor8,
+                  text: Work4MeText.service8,
                 ),
               ],
             ),
@@ -130,88 +183,29 @@ class HomeScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Text(
-                  'Top Services',
-                  style: Work4MeTextStyle.body2Medium,
+                  Work4MeText.topServices,
+                  style: Work4MeTextStyle.body2SemiBold,
                 ),
                 CustomTextButton(
-                  text: 'See more',
+                  text: Work4MeText.seeMore,
                   onPressed: () {},
                 ),
               ],
             ),
-            SizedBox(height: 12.0.h),
+            SizedBox(height: 10.0.h),
             ListView.separated(
-              itemCount: 5,
+              itemCount: services.length,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               separatorBuilder: (_, __) => SizedBox(height: 12.0.h),
               itemBuilder: (BuildContext context, int index) {
-                return Container(
-                  padding: EdgeInsets.all(12.0.sp),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: BorderRadius.circular(24.0.r),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      SizedBox.square(
-                        dimension: 92.w,
-                        child: Image.asset(Work4MeAssetsPath.makeupArtist),
-                      ),
-                      SizedBox(width: 12.0.w),
-                      Expanded(
-                        child: SizedBox(
-                          height: 92.0.h - 24,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  const Expanded(
-                                    child: Text('Glitz Makeup Studio'),
-                                  ),
-                                  SizedBox(width: 4.0.w),
-                                  SvgPicture.asset(Work4MeSvgAssets.heart)
-                                ],
-                              ),
-                              Row(
-                                children: <Widget>[
-                                  const Text('Starts from'),
-                                  SizedBox(width: 4.0.w),
-                                  Text(
-                                    'N25,000',
-                                    style: Work4MeTextStyle.caption2Regular
-                                        .copyWith(
-                                      color: epicBlue,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                ],
-                              ),
-                              Row(
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.star,
-                                    color: Colors.amber,
-                                    size: 16.0.sp,
-                                  ),
-                                  SizedBox(width: 4.0.w),
-                                  Text(
-                                    '4.7 (7.932 reviews)',
-                                    style: Work4MeTextStyle.caption2Regular
-                                        .copyWith(
-                                      color: epicBlue,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                final service = services.elementAt(index);
+                return HomeServiceCard(
+                  service: service,
+                  onPressed: () => pushNamed(
+                    context,
+                    AppRoutes.vendorProfile.routeName,
+                    arguments: service,
                   ),
                 );
               },

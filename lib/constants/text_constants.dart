@@ -86,6 +86,31 @@ class Work4MeText {
   static const signUp = 'Sign Up';
 
 // *****************  Home Screen Texts ************************
+  static const homeWelcome = 'Hello, Welcome  🎉';
+  static const searchService = 'Search service';
+  static const quickRequests = 'Quick Requests';
+  static const service1 = 'Laundry';
+  static const service2 = 'Cleaning';
+  static const service3 = 'Movers';
+  static const service4 = 'Plumber';
+  static const service5 = 'Pest Control';
+  static const service6 = 'Painting';
+  static const service7 = 'Repairs';
+  static const service8 = 'More';
+  static const topServices = 'Top Services';
+  static const seeMore = 'See more';
+  static const startsFrom = 'Starts from';
+
+// *****************  Vendor Profile Screen Texts ************************
+  static const profile = 'Profile';
+  static const aboutMe = 'About me';
+  static const media = 'Media';
+  static const reviews = 'Reviews';
+  static const contact = 'Contact';
+  static const request = 'Request';
+  static const callVendor = 'Call Vendor';
+  static const inAppCall = 'In-App Call';
+  static const dialNumber = 'Dial Number';
 
 // ******************* Bookings Texts ****************************
   static const myBookings = 'My Bookings';

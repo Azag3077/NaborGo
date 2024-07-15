@@ -16,6 +16,10 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.w400,
       );
 
+  static TextStyle get caption2Medium => caption2Regular.copyWith(
+    color: const Color(0XFF878787)
+  );
+
   static TextStyle get body2Regular => TextStyle(
         color: const Color(0XFF717171),
         fontSize: 16.sp,
@@ -26,6 +30,9 @@ abstract class Work4MeTextStyle {
         fontSize: 16.sp,
         fontWeight: FontWeight.w400,
       );
+
+  static TextStyle get body2SemiBold =>
+      body2Medium.copyWith(fontWeight: FontWeight.w500);
 
   static TextStyle get h6Regular => TextStyle(
         color: const Color(0XFF1F1F1F),
