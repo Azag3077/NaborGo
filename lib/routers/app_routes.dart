@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
-import '../screens/bookings_screen/cancelled_bookings.dart';
 import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/payment_options.dart';
 import '../screens/customer_registration_screen/screen.dart';
