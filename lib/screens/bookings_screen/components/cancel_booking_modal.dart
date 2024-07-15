@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
+// import '../../../routers/app_routes.dart';
 import 'bookings_button.dart';
 
 class CancelBookingModalSheet extends StatelessWidget {
@@ -33,16 +34,28 @@ class CancelBookingModalSheet extends StatelessWidget {
               width: 24.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: blackText, width: 2.w, style: BorderStyle.solid),
+                border: Border.all(
+                    color: blackText, width: 2.w, style: BorderStyle.solid),
               ),
-              child: Icon(Icons.close, color: blackText,),
+              child: Icon(
+                Icons.close,
+                color: blackText,
+              ),
             ),
 
             SizedBox(height: 20.sp),
 
-            Text(Work4MeText.cancelBooking, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 24.sp,),),
+            Text(
+              Work4MeText.cancelBooking,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText,
+                fontSize: 24.sp,
+              ),
+            ),
 
-            SizedBox(height: 40.sp,),
+            SizedBox(
+              height: 40.sp,
+            ),
 
             //////////////////////////////////////////////////////////
             /// NO AND CANCEL BOOKING BUTTONS
@@ -52,7 +65,9 @@ class CancelBookingModalSheet extends StatelessWidget {
                 Expanded(
                   child: BookingsOutlinedButton(
                     text: Work4MeText.no,
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                   ),
                 ),
                 SizedBox(width: 15.sp),
@@ -63,7 +78,9 @@ class CancelBookingModalSheet extends StatelessWidget {
                     side: BorderSide(color: salmonRedColor),
                     color: whiteText,
                     fontSize: 15.sp,
-                    onPressed: () {},
+                    onPressed: () {
+                      // pushNamed(context, AppRoutes.cancelledBookings.routeName);
+                    },
                   ),
                 ),
               ],

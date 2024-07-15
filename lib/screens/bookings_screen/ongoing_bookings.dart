@@ -5,6 +5,7 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../routers/app_routes.dart';
 import 'components/bookings_button.dart';
 import 'components/bookings_richtext.dart';
 
@@ -55,13 +56,9 @@ class OngoingBookingsWidget extends StatelessWidget {
                                 ),
                               ],
                             ),
-
                             SizedBox(height: 20.h),
-
                             const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th,),
-
                             SizedBox(height: 10.h,),
-
                             const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
                           ],
                         ),
@@ -89,7 +86,9 @@ class OngoingBookingsWidget extends StatelessWidget {
                         Expanded(
                           child: BookingsOutlinedButton(
                             text: Work4MeText.complete,
-                            onPressed: () {},
+                            onPressed: () {
+                              pushNamed(context, AppRoutes.makePayment.routeName);
+                            },
                           ),
                         ),
                       ],
@@ -97,9 +96,7 @@ class OngoingBookingsWidget extends StatelessWidget {
                   ]),
             ),
           ),
-
           SizedBox(height: 20.h),
-
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -109,45 +106,40 @@ class OngoingBookingsWidget extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(10.sp),
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h,  width: 92.w,),
-                        SizedBox(width: 10.w,),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
-                                SizedBox(width: 10.w,),
-                                Container(
-                                  height: 20.h,
-                                  width: 20.w,
-                                  decoration: BoxDecoration(
-                                    color: epicBlue,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(Icons.expand_more_outlined, size: 18.sp,  color: whiteText,),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h, width: 92.w,),
+                      SizedBox(width: 10.w,),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
+                              SizedBox(width: 10.w,),
+                              Container(
+                                height: 20.h,
+                                width: 20.w,
+                                decoration: BoxDecoration(
+                                  color: epicBlue,
+                                  shape: BoxShape.circle,
                                 ),
-                              ],
-                            ),
-
-                            SizedBox(height: 20.h),
-
-                            const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th),
-
-                            SizedBox(height: 10.h,),
-
-                            const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
+                                child: Icon(Icons.expand_more_outlined, size: 18.sp, color: whiteText,),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 20.h),
+                          const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th),
+                          SizedBox(height: 10.h,),
+                          const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
