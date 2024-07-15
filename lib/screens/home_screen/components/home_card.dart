@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -36,7 +35,10 @@ class HomeCard extends StatelessWidget {
                 child: Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: Work4MeTextStyle.caption2Regular.copyWith(height: 1.2),
+                  style: Work4MeTextStyle.body2Medium.copyWith(
+                    height: 1.2,
+                    fontSize: 12.sp,
+                  ),
                 ),
               ),
             ),

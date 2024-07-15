@@ -21,14 +21,15 @@ class Work4MeAssetsPath {
 
   // Signup Images
 
-  // Navigation Images
+  // Navigation Images TODO: To be remove when in production
   static const profileImg = '$_root/profile-img.png';
 
   // Home Screen Images
 
-  // Bookings Images
+  // Bookings Images TODO: To be remove when in production
   static const makeupArtist = '$_root/makeup_artist.png';
   static const makeupArtistNoRadius = '$_root/makeup-artist-no-radius.png';
+  static const thePainter = '$_root/the-painter.png';
   
   static const mastercard = '$_root/mastercard.png';
   static const bank = '$_root/bank.png';
@@ -57,6 +58,8 @@ class Work4MeSvgAssets {
   static const bell = '$_root/bell.svg';
   static const filter = '$_root/filter.svg';
   static const docUpload = '$_root/doc-upload.svg';
+  static const call = '$_root/call.svg';
+  static const chat = '$_root/chat.svg';
 
   // Navigation Images
   static const laundry = '$_root/laundry.svg';

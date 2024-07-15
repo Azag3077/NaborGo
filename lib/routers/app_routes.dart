@@ -11,9 +11,11 @@ import '../screens/otp_verification_screen/screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
+import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/vendor_registration_screen/screen.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
+import '../screens/chat/chat_screen.dart';
 
 export 'router.dart';
 
@@ -29,15 +31,20 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.selectUserType.routeName: (context) => const SelectUserTypeScreen(),
   AppRoutes.successful.routeName: (context) => const SuccessfulScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
-  AppRoutes.walletTransactionHistory.routeName: (context) => const WalletTransactionHistoryScreen(),
+  AppRoutes.walletTransactionHistory.routeName: (context) =>
+      const WalletTransactionHistoryScreen(),
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
+  AppRoutes.vendorProfile.routeName: (context) => const VendorProfilePage(),
   // AppRoutes.cancelledBookings.routeName: (context) => const CancelledBookingsWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
+  AppRoutes.chat.routeName: (context) => const ChatScreen(),
+  AppRoutes.chat.routeName: (context) => const ChatScreen(),
 };
 
 enum AppRoutes {
   splash,
   onboarding,
+  login,
   customerReg,
   vendorReg,
   verification,
@@ -49,7 +56,8 @@ enum AppRoutes {
   makePayment,
   // cancelledBookings,
   paymentOptions,
-  login;
+  vendorProfile,
+  chat;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }
