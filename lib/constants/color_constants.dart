@@ -24,6 +24,7 @@ Color crowsHeadColor = const Color(0XFF1A1700);
 Color springHeatColor = const Color(0xFFFFFCDD);
 Color mithrilColor = const Color(0XFF878787);
 Color veilingWaterfallsColor = const Color(0XFFD2EAFF);
+Color deepGreenColor = const Color(0XFF23A26D);
 
 // Home card colors
 Color serviceColor1 = const Color(0XFFF4ECFF);
