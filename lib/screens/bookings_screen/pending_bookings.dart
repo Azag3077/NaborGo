@@ -83,13 +83,11 @@ class PendingBookingsWidget extends StatelessWidget {
                       fontSize: 20.sp,
                       onPressed: () {
                         showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: whiteText,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(30.r),
-                            )),
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: whiteText,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(30.r),),),
                             builder: (BuildContext context) {
                               return const CancelBookingModalSheet();
                             });
