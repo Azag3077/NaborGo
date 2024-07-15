@@ -131,6 +131,26 @@ class Work4MeText {
   static const monthValidity = 'Valid Through (Month)';
   static const cardHoldersName = 'Card Holder\'s Name';
   static const cardNumber = 'Card Number';
+  static const completeTransaction = 'Complete Transaction';
+  static const proceed =
+      'Please proceed to your bank app to complete this transaction.';
+  static const accountInfo =
+      'This account information is valid for this particular transaction alone.';
+  static const madeTransfer = 'I have made this transfer';
+  static const beneficiaryName = 'Beneficiary Name';
+  static const olusayo = 'Olusayo Chinyere Halimat';
+  static const bank = 'Bank';
+  static const zenith = 'Zenith Bank PLC';
+  static const accountNumber = 'Account Number';
+  static const accountNumberDetails = '1234567890';
+  static const amount = 'Amount';
+  static const transferAmount = 'N40,000.00';
+  static const paymentSuccessful = 'Payment Successful!';
+  static const order = 'This order is complete.';
+  static const score = 'Score';
+  static const review = 'Review';
+  static const leaveReview = 'Leave Review';
+  static const a = 'A';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
