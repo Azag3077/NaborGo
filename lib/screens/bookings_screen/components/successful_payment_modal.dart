@@ -21,7 +21,7 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 555.h,
+      height: 506.h,
       width: double.infinity,
       decoration: BoxDecoration(
         color: whiteText,
@@ -35,9 +35,31 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                height: 56.h,
+                width: 56.w,
+                decoration: BoxDecoration(
+                  color: peacefulRainColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Container(
+                    height: 32.h,
+                    width: 32.w,
+                    decoration: BoxDecoration(
+                      color: deepGreenColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.done, color: whiteText, size: 20.sp),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 20.h,),
             Center(child: Text(Work4MeText.paymentSuccessful, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.bold),)),
             SizedBox(height: 10.h),
-            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 14.sp, fontWeight: FontWeight.w300),)),
+            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),)),
 
             SizedBox(height: 20.sp),
             Row(
@@ -52,10 +74,13 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
                   ),
                   child: Center(child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),)),
                 ),
+                SizedBox(width: 5.w),
+                Text(Work4MeText.armenSargsyan, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
               ],
             ),
+            SizedBox(height: 20.h),
             Text(Work4MeText.score, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 18.sp, fontWeight: FontWeight.w400),),
-            SizedBox(height: 10.sp),
+            SizedBox(height: 5.sp),
 
             //////////////////////////////////////////////////////////
             /// STAR RATING
@@ -63,15 +88,15 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                Icon(Icons.star, color: mithrilColor, size: 25.sp),
                 SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                Icon(Icons.star, color: mithrilColor, size: 25.sp),
                 SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                Icon(Icons.star, color: mithrilColor, size: 25.sp),
                 SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                Icon(Icons.star, color: mithrilColor, size: 25.sp),
                 SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 20.sp),
+                Icon(Icons.star, color: mithrilColor, size: 25.sp),
               ],
             ),
 
@@ -89,6 +114,7 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
               labelText: Work4MeText.review,
             ),
             SizedBox(height: 20.h),
+
             //////////////////////////////////////////////////////////
             /// LEAVE REVIEW BUTTON
             /////////////////////////////////////////////////////////
@@ -99,6 +125,13 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
               color: whiteText,
               fontSize: 18.sp,
               onPressed: () {},
+            ),
+            SizedBox(height: 10.sp),
+            Center(
+              child: TextButton(
+                onPressed: () {},
+                child: Text(Work4MeText.onboardingSkip, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 18.sp, color: epicBlue),),
+              ),
             ),
           ],
         ),
