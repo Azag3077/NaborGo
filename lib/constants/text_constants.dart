@@ -116,6 +116,21 @@ class Work4MeText {
   static const paymentOptions = 'Payment Options';
   static const cards = 'Cards';
   static const otherPaymentOptions = 'Other Payment Options';
+  static const payWithWallet = 'Pay with wallet';
+  static const addNewCard = 'Add New Card';
+  static const axisBank = 'Axis Bank **** **** **** 8395';
+  static const hdfcBank = 'HDFC Bank **** **** **** 6246';
+  static const bankTransfer = 'Bank Transfer';
+  static const addCard = 'Add Card';
+  static const johnDoe = 'John Doe';
+  static const dryCleaning = 'Dry Cleaning';
+  static const oneToThree = '123';
+  static const cardDetails = '1234 5678 9012';
+  static const cvv = 'CVV';
+  static const yearValidity = 'Valid Through (Year)';
+  static const monthValidity = 'Valid Through (Month)';
+  static const cardHoldersName = 'Card Holder\'s Name';
+  static const cardNumber = 'Card Number';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
