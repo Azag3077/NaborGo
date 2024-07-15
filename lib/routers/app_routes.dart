@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../screens/bookings_screen/bank_transfer.dart';
 import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/payment_options.dart';
 import '../screens/customer_registration_screen/screen.dart';
@@ -33,6 +34,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
   // AppRoutes.cancelledBookings.routeName: (context) => const CancelledBookingsWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
+  AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
 };
 
 enum AppRoutes {
@@ -49,6 +51,7 @@ enum AppRoutes {
   makePayment,
   // cancelledBookings,
   paymentOptions,
+  bankTransfer,
   login;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
