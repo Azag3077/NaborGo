@@ -192,4 +192,8 @@ class Work4MeText {
   static const jobDone = 'Job done.';
   static const outflow = '- 40,000 NGN';
   static const search = 'Search';
+  static const timePeriod = 'Time Period';
+  static const selectTimePeriod = 'Select Time Period';
+  static const selectTime = 'Select time';
+  static const filter = 'Filter';
 }
