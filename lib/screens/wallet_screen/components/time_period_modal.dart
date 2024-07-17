@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 
 class TimePeriodModalSheet extends StatefulWidget {
@@ -18,11 +19,11 @@ class TimePeriodModalSheet extends StatefulWidget {
 class _TimePeriodModalSheetState extends State<TimePeriodModalSheet> {
   String selectedTimePeriod = '';
   final List<String> timePeriod = [
-    'Custom',
-    'This Week',
-    'This Month',
-    'Last Three Months',
-    'This Year',
+    Work4MeText.custom,
+    Work4MeText.thisWeek,
+    Work4MeText.thisMonth,
+    Work4MeText.lastThreeMonths,
+    Work4MeText.thisYear,
   ];
 
   @override
