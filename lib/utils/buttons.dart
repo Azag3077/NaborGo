@@ -20,7 +20,7 @@ class CustomOutlinedButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: isDisabled ? null : onPressed,
       style: OutlinedButton.styleFrom(
-        minimumSize: Size.fromHeight(42.0.h),
+        minimumSize: Size.fromHeight(48.0.h),
         foregroundColor: Theme.of(context).primaryColor,
         disabledBackgroundColor: disabledBorderColor,
         side: BorderSide(
@@ -61,7 +61,7 @@ class CustomFilledButton extends StatelessWidget {
       child: FilledButton(
         onPressed: isDisabled ? null : onPressed,
         style: FilledButton.styleFrom(
-          minimumSize: Size.fromHeight(42.0.h),
+          minimumSize: Size.fromHeight(48.0.h),
           backgroundColor: Theme.of(context).primaryColor,
           disabledBackgroundColor: disabledBorderColor,
           side: BorderSide(

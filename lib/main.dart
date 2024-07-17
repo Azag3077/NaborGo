@@ -23,6 +23,14 @@ class MyApp extends StatelessWidget {
             primaryColor: epicBlue,
             useMaterial3: true,
             scaffoldBackgroundColor: whiteText,
+            appBarTheme: AppBarTheme(
+              centerTitle: true,
+              titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.blue,
               labelTextStyle:

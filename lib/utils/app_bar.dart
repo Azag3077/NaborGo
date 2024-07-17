@@ -21,8 +21,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       toolbarHeight: 108.0.h,
       titleSpacing: 10.0.w,
-      leadingWidth: 0,
-      leading: const SizedBox.shrink(),
+      centerTitle: false,
+      automaticallyImplyLeading: false,
       foregroundColor: Colors.white,
       backgroundColor: Theme.of(context).primaryColor,
       title: Column(

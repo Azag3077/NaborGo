@@ -28,7 +28,6 @@ class VendorProfilePage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(Work4MeText.profile),
-          centerTitle: true,
         ),
         body: Column(
           children: <Widget>[

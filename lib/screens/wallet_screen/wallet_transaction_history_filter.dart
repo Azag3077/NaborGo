@@ -6,9 +6,8 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
-import '../bookings_screen/components/bookings_button.dart';
-import 'components/time_period_modal.dart';
 
 class WalletTransactionHistoryFilterScreen extends StatefulWidget {
   const WalletTransactionHistoryFilterScreen({super.key});
@@ -20,90 +19,114 @@ class WalletTransactionHistoryFilterScreen extends StatefulWidget {
 
 class _WalletTransactionHistoryFilterScreenState
     extends State<WalletTransactionHistoryFilterScreen> {
-    final selectTimeController = TextEditingController();
+  final selectTimeController = TextEditingController();
+
+  @override
+  void dispose() {
+    selectTimeController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        automaticallyImplyLeading: true,
-        title: Text(Work4MeText.transactionHistory, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 18.sp, fontWeight: FontWeight.w500),),
-      ),
+      appBar: AppBar(title: const Text(Work4MeText.transactionHistory)),
       body: Padding(
-        padding: EdgeInsets.only(left: 20.sp, right: 20.sp, top: 20.sp),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              //////////////////////////////////////////////////////////
-              /// SEARCH FIELD
-              /////////////////////////////////////////////////////////
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomTextField(
-                      hintText: Work4MeText.search,
-                      prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
-                    ),
-                  ),
-                  SizedBox(width: 5.w,),
-                  Container(
-                    height: 42.h,
-                    width: 42.w,
-                    decoration: BoxDecoration(
-                      color: epicBlue,
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Icon(Icons.filter_list_outlined, color: whiteText,),
-                  ),
-                ],
-              ),
-              SizedBox(height: 30.h),
-              Text(Work4MeText.timePeriod, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),),
-              Divider(color: mithrilColor,),
-              SizedBox(height: 20.h,),
-              Text(Work4MeText.selectTimePeriod, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.w400),),
-              SizedBox(height: 5.h,),
-              CustomTextFormField(
-                // hintText: 'Select time',
-                controller: selectTimeController,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
-                labelText: Work4MeText.selectTime,
-                suffixIcon: GestureDetector(
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: whiteText,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(30.r),
-                        ),
+        padding: EdgeInsets.all(20.0.sp),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            //////////////////////////////////////////////////////////
+            /// SEARCH FIELD
+            /////////////////////////////////////////////////////////
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: CustomTextField(
+                    hintText: Work4MeText.search,
+                    prefixIcon: SvgPicture.asset(
+                      Work4MeSvgAssets.search,
+                      colorFilter: ColorFilter.mode(
+                        textFieldBorderColor,
+                        BlendMode.srcIn,
                       ),
-                      builder: (BuildContext context) {
-                        return TimePeriodModalSheet(controller: selectTimeController);
-                      }
-                    );
-                  },
-                  child: Icon(Icons.keyboard_arrow_down_outlined, size: 30.sp, color: mithrilColor,)),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                IconButton(
+                  onPressed: () {},
+                  style: IconButton.styleFrom(
+                    backgroundColor: epicBlue,
+                    foregroundColor: whiteText,
+                    minimumSize: Size(46.w, 40.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.0.r),
+                    ),
+                  ),
+                  icon: const Icon(Icons.filter_list_outlined),
+                ),
+              ],
+            ),
+            SizedBox(height: 24.0.h),
+            Text(
+              Work4MeText.timePeriod,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: mithrilColor,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w400,
               ),
-              SizedBox(height: 280.h,),
-              //////////////////////////////////////////////////////////
-              /// FILTER BUTTON
-              /////////////////////////////////////////////////////////
-              BookingsFilledButton(
-                text: Work4MeText.filter,
-                backgroundColor: epicBlue,
-                side: BorderSide(color: epicBlue),
-                color: whiteText,
-                fontSize: 18.sp,
-                onPressed: () {},
+            ),
+            Divider(color: mithrilColor),
+            SizedBox(height: 20.h),
+            Text(
+              Work4MeText.selectTimePeriod,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w400,
               ),
-              
-            ],
-          ),
+            ),
+            SizedBox(height: 5.h),
+            Expanded(
+              child: SingleChildScrollView(
+                child: CustomTextFormField(
+                  controller: selectTimeController,
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  radius: 12.0.r,
+                  labelText: Work4MeText.selectTime,
+                  hideLabelText: true,
+                  itemData: FormFieldItemData(
+                    title: 'Select Time Period',
+                    items: <String>[
+                      Work4MeText.custom,
+                      Work4MeText.thisWeek,
+                      Work4MeText.thisMonth,
+                      Work4MeText.lastThreeMonths,
+                      Work4MeText.thisYear,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            //////////////////////////////////////////////////////////
+            /// FILTER BUTTON
+            /////////////////////////////////////////////////////////
+            // BookingsFilledButton(
+            //   text: Work4MeText.filter,
+            //   backgroundColor: epicBlue,
+            //   side: BorderSide(color: epicBlue),
+            //   color: whiteText,
+            //   fontSize: 18.sp,
+            //   onPressed: () {},
+            // ),
+            CustomFilledButton(
+              text: Work4MeText.filter,
+              onPressed: () {},
+            ),
+          ],
         ),
       ),
     );

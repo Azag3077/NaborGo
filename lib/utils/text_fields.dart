@@ -5,14 +5,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 import '../routers/router.dart';
+import 'bottom_sheet_layout.dart';
 
 class FormFieldItemData {
   FormFieldItemData({
     required this.title,
     this.items,
+    this.isDismissible = true,
   });
   final String title;
   final List<String>? items;
+  final bool isDismissible;
 }
 
 class CustomTextFormField extends StatelessWidget {
@@ -35,8 +38,9 @@ class CustomTextFormField extends StatelessWidget {
     this.isValidated = false,
     bool readOnly = false,
     this.onTap,
-    dynamic az,
     this.itemData,
+    this.radius = 6.0,
+    this.hideLabelText = false,
   })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
         readOnly = itemData != null ? true : readOnly,
         suffixIcon = suffixIcon ??
@@ -59,9 +63,13 @@ class CustomTextFormField extends StatelessWidget {
   final bool readOnly;
   final GestureTapCallback? onTap;
   final FormFieldItemData? itemData;
+  final double radius;
+  final bool hideLabelText;
 
   @override
   Widget build(BuildContext context) {
+    final shouldHideLabel =
+        hideLabelText && (controller?.text.isNotEmpty ?? false);
     return Padding(
       padding: margin.dg,
       child: FormField<String>(
@@ -74,13 +82,14 @@ class CustomTextFormField extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  DecoratedBox(
+                  Container(
+                    padding: shouldHideLabel ? EdgeInsets.only(top: 3.h) : null,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6.0.r),
+                      borderRadius: BorderRadius.circular(radius.r),
                       border: Border.all(
                         color: state.hasError
                             ? Theme.of(context).colorScheme.error
-                            : textFieldBorderColor,
+                            : textFormFieldBorderColor,
                       ),
                     ),
                     child: TextField(
@@ -98,16 +107,21 @@ class CustomTextFormField extends StatelessWidget {
                       onTapOutside: (_) => _onTapOutside(),
                       onTap: () => _onTap(context, state),
                       decoration: InputDecoration(
-                        labelText: labelText,
+                        labelText: shouldHideLabel ? null : labelText,
+                        // labelText: labelText,
                         hintText: hintText,
                         labelStyle: Work4MeTextStyle.body2Regular,
                         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
                         border: InputBorder.none,
+                        // border: itemData != null &&
+                        //         (controller?.text.isNotEmpty ?? false)
+                        //     ? OutlineInputBorder()
+                        //     : InputBorder.none,
                         isDense: true,
                         suffixIcon: suffixIcon,
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.sp,
-                          vertical: 8.0.sp,
+                          horizontal: 16.w,
+                          vertical: labelText == null ? 12.0.h : 6.0.h,
                         ),
                       ),
                     ),
@@ -150,20 +164,22 @@ class CustomTextFormField extends StatelessWidget {
       showModalBottomSheet(
         context: context,
         elevation: 0,
-        builder: _buildBottomSheet,
-      ).then((value) {
+        isDismissible: itemData!.isDismissible,
+        isScrollControlled: true,
+        builder: (_) {
+          return TextFieldBottomSheet(
+            value: controller?.text,
+            itemData: itemData!,
+            onSelected: (value) {
+              _onSelected(value, state);
+              pop(context);
+            },
+          );
+        },
+      ).whenComplete(() {
         _onTapOutside();
-        if (value != null) {
-          _onSelected(value, state);
-        }
       });
     }
-  }
-
-  Widget _buildBottomSheet(BuildContext context) {
-    return Azag(
-      itemData: itemData!,
-    );
   }
 
   void _onSelected(String value, FormFieldState<String> state) {
@@ -180,10 +196,7 @@ class CustomTextFormField extends StatelessWidget {
     }
   }
 
-  void _onSubmitted(FormFieldState<String> state) {
-    state.validate();
-    // AutovalidateMode asd = AutovalidateMode.onUserInteraction;
-  }
+  void _onSubmitted(FormFieldState<String> state) => state.validate();
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 }
@@ -240,7 +253,7 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-          color: whiteText,
+          color: textFieldBorderColor,
         ),
         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
         isDense: true,
@@ -253,58 +266,52 @@ class CustomTextField extends StatelessWidget {
           vertical: 12.0.sp,
         ),
         border: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: textFieldBorderColor,
-          ),
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: textFieldBorderColor),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: BorderSide(
-            color: textFieldBorderColor,
-          ),
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: textFieldBorderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: epicBlue),
         ),
       ),
     );
   }
 }
 
-class Azag extends StatelessWidget {
-  const Azag({
+class TextFieldBottomSheet extends StatelessWidget {
+  const TextFieldBottomSheet({
     super.key,
+    this.value,
     required this.itemData,
+    required this.onSelected,
   });
+  final String? value;
   final FormFieldItemData itemData;
-
-  final double _minHeight = 300;
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(
-        minHeight: _minHeight.h,
-        minWidth: double.infinity,
-      ),
-      padding: const EdgeInsets.all(16.0).dg,
-      child: Column(
+    return BottomSheetLayout(
+      title: itemData.title,
+      content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            itemData.title,
-            style: Work4MeTextStyle.h6Medium,
-          ),
           if (itemData.items != null)
             if (itemData.items!.isNotEmpty) _buildItems else _buildNoItemLayout
           else
-            _buildSpinner,
+            _buildSpinner
         ],
       ),
     );
   }
 
   Widget get _buildNoItemLayout {
-    return SizedBox(
-      height: _minHeight.h,
+    return Padding(
+      padding: EdgeInsets.all(50.0.sp),
       child: const Center(
         child: Text('No item to select from'),
       ),
@@ -312,8 +319,8 @@ class Azag extends StatelessWidget {
   }
 
   Widget get _buildSpinner {
-    return SizedBox(
-      height: _minHeight.h,
+    return Padding(
+      padding: EdgeInsets.all(50.0.sp),
       child: Center(
         child: CircularProgressIndicator(
           backgroundColor: epicBlue,
@@ -332,8 +339,15 @@ class Azag extends StatelessWidget {
         itemBuilder: (BuildContext context, int index) {
           final item = itemData.items!.elementAt(index);
           return ListTile(
-            onTap: () => pop(context, item),
+            onTap: () => onSelected(item),
             title: Text(item),
+            trailing: IgnorePointer(
+              child: Radio(
+                value: item,
+                groupValue: value,
+                onChanged: (_) {},
+              ),
+            ),
           );
         },
       ),

@@ -30,7 +30,7 @@ class Work4MeAssetsPath {
   static const makeupArtist = '$_root/makeup_artist.png';
   static const makeupArtistNoRadius = '$_root/makeup-artist-no-radius.png';
   static const thePainter = '$_root/the-painter.png';
-  
+
   static const mastercard = '$_root/mastercard.png';
   static const bank = '$_root/bank.png';
   static const visa = '$_root/visa.png';

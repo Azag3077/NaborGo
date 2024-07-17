@@ -21,11 +21,7 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        automaticallyImplyLeading: true,
-        title: Text(Work4MeText.makePayment, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 18.sp, fontWeight: FontWeight.w500),),
-      ),
+      appBar: AppBar(title: const Text(Work4MeText.makePayment)),
       body: Padding(
         padding: EdgeInsets.only(left: 20.sp, right: 20.sp, top: 20.sp),
         child: SingleChildScrollView(
@@ -45,7 +41,12 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
                 child: Center(
                   child: SizedBox(
                     width: 300.w,
-                    child: Text(Work4MeText.ensure, style: Work4MeTextStyle.caption1Regular.copyWith(color: crowsHeadColor, fontSize: 12.sp, fontWeight: FontWeight.w300),
+                    child: Text(
+                      Work4MeText.ensure,
+                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                          color: crowsHeadColor,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w300),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -62,14 +63,26 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(Work4MeText.totalNegotiatedAmount, style: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 14.sp, color: mithrilColor),),
-                    Text(Work4MeText.negotiatedAmount, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),),
+                    Text(
+                      Work4MeText.totalNegotiatedAmount,
+                      style: Work4MeTextStyle.h6SemiBold
+                          .copyWith(fontSize: 14.sp, color: mithrilColor),
+                    ),
+                    Text(
+                      Work4MeText.negotiatedAmount,
+                      style: Work4MeTextStyle.h6SemiBold.copyWith(
+                          color: blackText, fontWeight: FontWeight.w500),
+                    ),
                   ],
                 ),
               ),
 
               SizedBox(height: 50.h),
-              Text(Work4MeText.pricingBreakdown, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),),
+              Text(
+                Work4MeText.pricingBreakdown,
+                style: Work4MeTextStyle.h6SemiBold
+                    .copyWith(color: blackText, fontWeight: FontWeight.w500),
+              ),
               SizedBox(height: 20.h),
               CustomTextFormField(
                 hintText: Work4MeText.serviceFeeAmount,
@@ -87,7 +100,9 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
                 textCapitalization: TextCapitalization.words,
                 labelText: Work4MeText.materialOne,
               ),
-              SizedBox(height: 150.h,),
+              SizedBox(
+                height: 150.h,
+              ),
               //////////////////////////////////////////////////////////
               /// CONFIRM PRICE BUTTON
               /////////////////////////////////////////////////////////

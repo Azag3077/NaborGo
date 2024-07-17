@@ -5,7 +5,6 @@ import 'package:flutter_svg/svg.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/text_fields.dart';
 import 'components/inflow.dart';
@@ -15,18 +14,16 @@ class WalletTransactionHistoryScreen extends StatefulWidget {
   const WalletTransactionHistoryScreen({super.key});
 
   @override
-  State<WalletTransactionHistoryScreen> createState() => _WalletTransactionHistoryScreenState();
+  State<WalletTransactionHistoryScreen> createState() =>
+      _WalletTransactionHistoryScreenState();
 }
 
-class _WalletTransactionHistoryScreenState extends State<WalletTransactionHistoryScreen> {
+class _WalletTransactionHistoryScreenState
+    extends State<WalletTransactionHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        automaticallyImplyLeading: true,
-        title: Text(Work4MeText.transactionHistory, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 18.sp, fontWeight: FontWeight.w500),),
-      ),
+      appBar: AppBar(title: const Text(Work4MeText.transactionHistory)),
       body: Padding(
         padding: EdgeInsets.only(left: 20.sp, right: 20.sp, top: 20.sp),
         child: SingleChildScrollView(
@@ -37,26 +34,34 @@ class _WalletTransactionHistoryScreenState extends State<WalletTransactionHistor
               /// WALLET BALANCE
               /////////////////////////////////////////////////////////
               Row(
-                children: [
+                children: <Widget>[
                   Expanded(
                     child: CustomTextField(
                       hintText: Work4MeText.search,
-                      prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
+                      prefixIcon: SvgPicture.asset(
+                        Work4MeSvgAssets.search,
+                        colorFilter: ColorFilter.mode(
+                          textFieldBorderColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                     ),
                   ),
-                  SizedBox(width: 5.w,),
-                  Container(
-                    height: 42.h,
-                    width: 42.w,
-                    decoration: BoxDecoration(
-                      color: epicBlue,
-                      borderRadius: BorderRadius.circular(8.r),
+                  SizedBox(width: 8.w),
+                  IconButton(
+                    onPressed: () {
+                      pushNamed(context,
+                          AppRoutes.walletTransactionHistoryFilter.routeName);
+                    },
+                    style: IconButton.styleFrom(
+                      backgroundColor: epicBlue,
+                      foregroundColor: whiteText,
+                      minimumSize: Size(46.w, 40.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                      ),
                     ),
-                    child: GestureDetector(
-                      onTap: () {
-                        pushNamed(context, AppRoutes.walletTransactionHistoryFilter.routeName);
-                      },
-                      child: Icon(Icons.filter_list_outlined, color: whiteText,),),
+                    icon: const Icon(Icons.filter_list_outlined),
                   ),
                 ],
               ),

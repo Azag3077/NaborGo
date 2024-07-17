@@ -19,11 +19,7 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        automaticallyImplyLeading: true,
-        title: Text(Work4MeText.bankTransfer, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 18.sp, fontWeight: FontWeight.w500),),
-      ),
+      appBar: AppBar(title: const Text(Work4MeText.bankTransfer)),
       body: Padding(
         padding: EdgeInsets.only(left: 20.sp, right: 20.sp, top: 20.sp),
         child: SingleChildScrollView(
@@ -33,9 +29,19 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
               //////////////////////////////////////////////////////////
               /// BANK TRANSFER INFO
               /////////////////////////////////////////////////////////
-              Text(Work4MeText.completeTransaction, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),),
+              Text(
+                Work4MeText.completeTransaction,
+                style: Work4MeTextStyle.h6SemiBold
+                    .copyWith(color: blackText, fontWeight: FontWeight.w500),
+              ),
               SizedBox(height: 10.h),
-              Text(Work4MeText.proceed, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontWeight: FontWeight.w400, fontSize: 18.sp),),
+              Text(
+                Work4MeText.proceed,
+                style: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: mithrilColor,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 18.sp),
+              ),
               SizedBox(height: 30.h),
               Container(
                 // height: 144.h,
@@ -49,13 +55,21 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const BankTransferTransactionDetails(leftText: Work4MeText.beneficiaryName, rightText: Work4MeText.olusayo),
+                      const BankTransferTransactionDetails(
+                          leftText: Work4MeText.beneficiaryName,
+                          rightText: Work4MeText.olusayo),
                       SizedBox(height: 20.h),
-                      const BankTransferTransactionDetails(leftText: Work4MeText.bank, rightText: Work4MeText.zenith),
+                      const BankTransferTransactionDetails(
+                          leftText: Work4MeText.bank,
+                          rightText: Work4MeText.zenith),
                       SizedBox(height: 20.h),
-                      const BankTransferTransactionDetails(leftText: Work4MeText.accountNumber, rightText: Work4MeText.accountNumberDetails),
+                      const BankTransferTransactionDetails(
+                          leftText: Work4MeText.accountNumber,
+                          rightText: Work4MeText.accountNumberDetails),
                       SizedBox(height: 20.h),
-                      const BankTransferTransactionDetails(leftText: Work4MeText.amount, rightText: Work4MeText.transferAmount),
+                      const BankTransferTransactionDetails(
+                          leftText: Work4MeText.amount,
+                          rightText: Work4MeText.transferAmount),
                     ],
                   ),
                 ),
@@ -71,11 +85,20 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                 child: Center(
                   child: SizedBox(
                     width: 300.w,
-                    child: Text(Work4MeText.accountInfo, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 12.sp, fontWeight: FontWeight.w400), textAlign: TextAlign.center,),
+                    child: Text(
+                      Work4MeText.accountInfo,
+                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                          color: blackText,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w400),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: 160.h,),
+              SizedBox(
+                height: 160.h,
+              ),
               //////////////////////////////////////////////////////////
               /// I HAVE MADE THIS TRANSFER BUTTON
               /////////////////////////////////////////////////////////
@@ -87,17 +110,17 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                 fontSize: 18.sp,
                 onPressed: () {
                   showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: whiteText,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(30.r),
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: whiteText,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(30.r),
+                        ),
                       ),
-                    ),
-                    builder: (BuildContext context) {
+                      builder: (BuildContext context) {
                         return const SuccessfulPaymentModalSheet();
-                    });
+                      });
                 },
               ),
             ],
