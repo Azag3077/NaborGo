@@ -8,6 +8,7 @@ import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../utils/text_fields.dart';
 import '../bookings_screen/components/bookings_button.dart';
+import 'components/time_period_modal.dart';
 
 class WalletTransactionHistoryFilterScreen extends StatefulWidget {
   const WalletTransactionHistoryFilterScreen({super.key});
@@ -70,7 +71,23 @@ class _WalletTransactionHistoryFilterScreenState
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
                 labelText: Work4MeText.selectTime,
-                suffixIcon: Icon(Icons.keyboard_arrow_down_outlined, size: 30.sp, color: mithrilColor,),
+                suffixIcon: GestureDetector(
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: whiteText,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(30.r),
+                        ),
+                      ),
+                      builder: (BuildContext context) {
+                        return TimePeriodModalSheet(controller: selectTimeController);
+                      }
+                    );
+                  },
+                  child: Icon(Icons.keyboard_arrow_down_outlined, size: 30.sp, color: mithrilColor,)),
               ),
               SizedBox(height: 280.h,),
               //////////////////////////////////////////////////////////
