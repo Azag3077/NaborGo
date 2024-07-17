@@ -196,4 +196,9 @@ class Work4MeText {
   static const selectTimePeriod = 'Select Time Period';
   static const selectTime = 'Select time';
   static const filter = 'Filter';
+  static const custom = 'Custom';
+  static const thisWeek = 'This Week';
+  static const thisMonth = 'This Month';
+  static const lastThreeMonths = 'Last Three Months';
+  static const thisYear = 'This Year';
 }
