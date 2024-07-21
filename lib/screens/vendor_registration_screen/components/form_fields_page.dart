@@ -1,36 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/text_constants.dart';
+import '../../../utils/layout.dart';
 import '../../../utils/text_fields.dart';
 import '../../../utils/validators.dart';
-import '../../../utils/layout.dart';
+import '../providers.dart';
 
-class FormFieldsPage extends StatelessWidget {
-  const FormFieldsPage({
-    super.key,
-    required this.isValidated,
-    required this.checkboxValue,
-    required this.onCheckBoxButton,
-    required this.formKey,
-    required this.businessNameController,
-    required this.typeOfServiceController,
-    required this.stateController,
-    required this.localGovernmentController,
-    required this.streetAddressController,
-  });
-  final bool isValidated;
-  final bool checkboxValue;
-  final VoidCallback onCheckBoxButton;
-  final GlobalKey<FormState> formKey;
-  final TextEditingController businessNameController;
-  final TextEditingController typeOfServiceController;
-  final TextEditingController stateController;
-  final TextEditingController localGovernmentController;
-  final TextEditingController streetAddressController;
+class FormFieldsPage extends ConsumerWidget {
+  const FormFieldsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(vendorRegistrationNotifierProvider);
+    final notifier = ref.read(vendorRegistrationNotifierProvider.notifier);
+
     return Padding(
       padding: const EdgeInsets.all(20.0).dg,
       child: Column(
@@ -38,24 +23,24 @@ class FormFieldsPage extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               child: Form(
-                key: formKey,
+                key: notifier.formKey,
                 child: Column(
                   children: <Widget>[
                     CustomTextFormField(
                       labelText: Work4MeText.businessName,
-                      controller: businessNameController,
+                      controller: notifier.businessNameController,
                       keyboardType: TextInputType.name,
                       textInputAction: TextInputAction.next,
                       validator: Validator.validateName,
-                      isValidated: isValidated,
+                      isValidated: state.isValidated,
                       textCapitalization: TextCapitalization.words,
                     ),
                     CustomTextFormField(
                       labelText: Work4MeText.typeOfService,
-                      controller: typeOfServiceController,
+                      controller: notifier.typeOfServiceController,
                       textInputAction: TextInputAction.next,
                       validator: Validator.validateName,
-                      isValidated: isValidated,
+                      isValidated: state.isValidated,
                       itemData: FormFieldItemData(
                         title: 'Select Service type',
                         items: List.generate(
@@ -64,10 +49,10 @@ class FormFieldsPage extends StatelessWidget {
                     ),
                     CustomTextFormField(
                       labelText: Work4MeText.state,
-                      controller: stateController,
+                      controller: notifier.stateController,
                       textInputAction: TextInputAction.next,
                       validator: Validator.validateName,
-                      isValidated: isValidated,
+                      isValidated: state.isValidated,
                       itemData: FormFieldItemData(
                         title: 'Select State',
                         items:
@@ -76,10 +61,10 @@ class FormFieldsPage extends StatelessWidget {
                     ),
                     CustomTextFormField(
                       labelText: Work4MeText.localGovernment,
-                      controller: localGovernmentController,
+                      controller: notifier.localGovernmentController,
                       textInputAction: TextInputAction.next,
                       validator: Validator.validateName,
-                      isValidated: isValidated,
+                      isValidated: state.isValidated,
                       itemData: FormFieldItemData(
                         title: 'Select Local Government',
                         items: List.generate(
@@ -89,17 +74,17 @@ class FormFieldsPage extends StatelessWidget {
                     CustomTextFormField(
                       labelText: Work4MeText.streetAddress,
                       hintText: Work4MeText.streetAddress,
-                      controller: streetAddressController,
+                      controller: notifier.streetAddressController,
                       keyboardType: TextInputType.name,
                       textInputAction: TextInputAction.done,
                       validator: Validator.validateAddress,
-                      isValidated: isValidated,
+                      isValidated: state.isValidated,
                     ),
                     TermsAndConditionLayout(
-                      value: checkboxValue,
-                      isValidated: isValidated,
+                      value: state.checkboxValue,
+                      isValidated: state.isValidated,
                       onHypertextTap: () {},
-                      onPressed: onCheckBoxButton,
+                      onPressed: notifier.toggleCheckBox,
                     ),
                   ],
                 ),

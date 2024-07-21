@@ -60,6 +60,7 @@ class Work4MeSvgAssets {
   static const docUpload = '$_root/doc-upload.svg';
   static const call = '$_root/call.svg';
   static const chat = '$_root/chat.svg';
+  static const camera = '$_root/camera.svg';
 
   // Navigation Images
   static const laundry = '$_root/laundry.svg';

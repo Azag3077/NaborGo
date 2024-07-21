@@ -60,9 +60,11 @@ class Work4MeText {
   static const streetAddress = 'Street Address';
   static const identityVerification = 'Identity Verification';
   static const uploadDocument = 'Click this area to upload document';
+  static const replaceDocument = 'Click this area to replace image';
   static const takeAPictureOrUploadPhoto =
       'Please take a picture or upload a photograph of you to complete your KYC.';
   static const takeAPicture = 'Take a Picture';
+  static const upload = 'Upload';
   static const keepYourFaceAtTheCenter =
       'Keep your face at the center of the scan area above for a better result.';
   static const save = 'Save';
