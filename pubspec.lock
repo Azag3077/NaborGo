@@ -624,6 +624,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.0"
+  qoreidsdk:
+    dependency: "direct main"
+    description:
+      name: qoreidsdk
+      sha256: "42cf359e019c82e24e568be71eaac80d0de025ad9d29d96f6e921476c456ec05"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.0"
   retry:
     dependency: "direct main"
     description:
@@ -910,5 +918,5 @@ packages:
     source: hosted
     version: "3.1.2"
 sdks:
-  dart: ">=3.4.1 <4.0.0"
+  dart: ">=3.4.3 <4.0.0"
   flutter: ">=3.19.0"

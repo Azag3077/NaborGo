@@ -41,6 +41,7 @@ class CustomTextFormField extends StatelessWidget {
     this.itemData,
     this.radius = 6.0,
     this.hideLabelText = false,
+    this.canRequestFocus = true,
   })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
         readOnly = itemData != null ? true : readOnly,
         suffixIcon = suffixIcon ??
@@ -65,6 +66,7 @@ class CustomTextFormField extends StatelessWidget {
   final FormFieldItemData? itemData;
   final double radius;
   final bool hideLabelText;
+  final bool canRequestFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +104,7 @@ class CustomTextFormField extends StatelessWidget {
                       obscureText: obscureText,
                       obscuringCharacter: obscuringCharacter,
                       textCapitalization: textCapitalization,
+                      canRequestFocus: canRequestFocus,
                       onChanged: (value) => _onChanged(value, state),
                       onSubmitted: (_) => _onSubmitted(state),
                       onTapOutside: (_) => _onTapOutside(),
