@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../routers/router.dart';
 import '../../utils/toast.dart';
 import 'components/bottom_sheet.dart';
 
@@ -159,9 +160,12 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     );
   }
 
-  void _onTakeAPicture(BuildContext context) {}
+  void _onTakeAPicture(BuildContext context) {
+    pop(context);
+  }
 
   Future<void> _onUpload(BuildContext context) async {
+    pop(context);
     final result = await FilePicker.platform.pickFiles(type: FileType.image);
 
     if (result != null) {}
