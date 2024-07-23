@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
@@ -20,10 +21,24 @@ class WalletTransactionHistoryFilterScreen extends StatefulWidget {
 class _WalletTransactionHistoryFilterScreenState
     extends State<WalletTransactionHistoryFilterScreen> {
   final selectTimeController = TextEditingController();
+  final dateController = TextEditingController();
+  String selectedTimePeriod = '';
+
+  onTapFunction({required BuildContext context}) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate == null) return;
+    dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+  }
 
   @override
   void dispose() {
     selectTimeController.dispose();
+    dateController.dispose();
     super.dispose();
   }
 
@@ -99,7 +114,7 @@ class _WalletTransactionHistoryFilterScreenState
                   labelText: Work4MeText.selectTime,
                   hideLabelText: true,
                   itemData: FormFieldItemData(
-                    title: 'Select Time Period',
+                    title: Work4MeText.selectTimePeriod,
                     items: <String>[
                       Work4MeText.custom,
                       Work4MeText.thisWeek,
@@ -108,20 +123,29 @@ class _WalletTransactionHistoryFilterScreenState
                       Work4MeText.thisYear,
                     ],
                   ),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedTimePeriod = value;
+                    });
+                  },
                 ),
               ),
             ),
+            if (selectedTimePeriod == Work4MeText.custom)
+            SingleChildScrollView(
+              child: CustomTextFormField(
+                controller: dateController,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.datetime,
+                radius: 12.0.r,
+                labelText: Work4MeText.startDate,
+                suffixIcon: GestureDetector(onTap: () => onTapFunction(context: context), child: const Icon(Icons.calendar_today_outlined),),
+              ),
+            ),
+            SizedBox(height: 250.h),
             //////////////////////////////////////////////////////////
             /// FILTER BUTTON
             /////////////////////////////////////////////////////////
-            // BookingsFilledButton(
-            //   text: Work4MeText.filter,
-            //   backgroundColor: epicBlue,
-            //   side: BorderSide(color: epicBlue),
-            //   color: whiteText,
-            //   fontSize: 18.sp,
-            //   onPressed: () {},
-            // ),
             CustomFilledButton(
               text: Work4MeText.filter,
               onPressed: () {},
