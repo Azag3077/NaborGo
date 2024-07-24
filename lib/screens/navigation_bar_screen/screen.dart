@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import '../bookings_screen/bookings.dart';
 
 import '../../constants/asset_path.dart';
+import '../bookings_screen/bookings.dart';
 import '../home_screen/screen.dart';
 import '../wallet_screen/wallet.dart';
 
@@ -53,6 +53,7 @@ class NavigationScreen extends ConsumerWidget {
             elevation: 0,
             selectedIndex: currentPageIndex,
             indicatorColor: Colors.transparent,
+            backgroundColor: Colors.white,
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             onDestinationSelected: (int index) =>
                 ref.read(_currentPageIndexProvider.notifier).state = index,

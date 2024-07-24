@@ -32,8 +32,8 @@ class VendorRegistrationScreen extends ConsumerWidget {
                 controller: notifier.pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: notifier.updatePageIndex,
-                children: <Widget>[
-                  const FormFieldsPage(),
+                children: const <Widget>[
+                  FormFieldsPage(),
                   DocumentPage(),
                 ],
               ),
@@ -42,7 +42,6 @@ class VendorRegistrationScreen extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: 20.0.w),
               child: CustomFilledButton(
                 text: Work4MeText.continueStr,
-                // isDisabled: !checkboxValue || disableActionButton,
                 isDisabled: notifier.shouldDisable,
                 onPressed: () => notifier.onContinue(context),
               ),

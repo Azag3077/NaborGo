@@ -4,6 +4,7 @@ import '../core/extensions/string.dart';
 import '../screens/bookings_screen/bank_transfer.dart';
 import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/payment_options.dart';
+import '../screens/chat/chat_screen.dart';
 import '../screens/customer_registration_screen/screen.dart';
 import '../screens/login_screen/screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
@@ -16,7 +17,6 @@ import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/vendor_registration_screen/screen.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
-import '../screens/chat/chat_screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history_filter.dart';
 
 export 'router.dart';
@@ -26,7 +26,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.onboarding.routeName: (context) => const OnboardingScreen(),
   AppRoutes.login.routeName: (context) => const LoginScreen(),
   AppRoutes.customerReg.routeName: (context) => CustomerRegistrationScreen(),
-  AppRoutes.vendorReg.routeName: (context) => VendorRegistrationScreen(),
+  AppRoutes.vendorReg.routeName: (context) => const VendorRegistrationScreen(),
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
@@ -41,7 +41,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.chat.routeName: (context) => const ChatScreen(),
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
-  AppRoutes.walletTransactionHistoryFilter.routeName: (context) => const WalletTransactionHistoryFilterScreen(),
+  AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
+      const WalletTransactionHistoryFilterScreen(),
 };
 
 enum AppRoutes {

@@ -1,49 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../core/extensions/datetime.dart';
 import '../../utils/buttons.dart';
 import '../../utils/text_fields.dart';
+import 'provider.dart';
 
-class WalletTransactionHistoryFilterScreen extends StatefulWidget {
-  const WalletTransactionHistoryFilterScreen({super.key});
+class CustomChevronButton extends StatelessWidget {
+  const CustomChevronButton({
+    super.key,
+    required this.onPressed,
+    this.startDate,
+    this.endDate,
+  });
 
-  @override
-  State<WalletTransactionHistoryFilterScreen> createState() =>
-      _WalletTransactionHistoryFilterScreenState();
-}
-
-class _WalletTransactionHistoryFilterScreenState
-    extends State<WalletTransactionHistoryFilterScreen> {
-  final selectTimeController = TextEditingController();
-  final dateController = TextEditingController();
-  String selectedTimePeriod = '';
-
-  onTapFunction({required BuildContext context}) async {
-    DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (pickedDate == null) return;
-    dateController.text = DateFormat('dd MMM yyyy').format(pickedDate);
-  }
-
-  @override
-  void dispose() {
-    selectTimeController.dispose();
-    dateController.dispose();
-    super.dispose();
-  }
+  final VoidCallback onPressed;
+  final DateTime? startDate;
+  final DateTime? endDate;
 
   @override
   Widget build(BuildContext context) {
+    return MaterialButton(
+      onPressed: onPressed,
+      padding: EdgeInsets.all(14.0.dg),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+        side: BorderSide(color: textFormFieldBorderColor),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  startDate?.toStr() ?? 'Start date',
+                  style: Work4MeTextStyle.body2Medium.copyWith(
+                      color: startDate != null ? null : textFieldBorderColor),
+                ),
+                Icon(
+                  Icons.compare_arrows,
+                  size: 18.0.sp,
+                  color: startDate != null ? null : textFieldBorderColor,
+                ),
+                Text(
+                  endDate?.toStr() ?? 'End date',
+                  style: Work4MeTextStyle.body2Medium.copyWith(
+                      color: endDate != null ? null : textFieldBorderColor),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 16.0.w),
+          Icon(
+            Icons.calendar_today_outlined,
+            size: 14.0.sp,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
+  const WalletTransactionHistoryFilterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(walletTransactionHistoryFilterNotifierProvider);
+    final notifier =
+        ref.read(walletTransactionHistoryFilterNotifierProvider.notifier);
+
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.transactionHistory)),
       body: Padding(
@@ -107,10 +140,7 @@ class _WalletTransactionHistoryFilterScreenState
                   ),
                   SizedBox(height: 5.h),
                   CustomTextFormField(
-                    controller: selectTimeController,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.next,
-                    textCapitalization: TextCapitalization.words,
+                    controller: notifier.selectTimeController,
                     radius: 12.0.r,
                     labelText: Work4MeText.selectTime,
                     hideLabelText: true,
@@ -124,33 +154,21 @@ class _WalletTransactionHistoryFilterScreenState
                         Work4MeText.thisYear,
                       ],
                     ),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedTimePeriod = value;
-                      });
-                    },
+                    onChanged: notifier.updatedSelectedTimePeriod,
                   ),
                   AnimatedSize(
                     duration: const Duration(milliseconds: 300),
-                    child: SizedBox(
-                      height:
-                          selectedTimePeriod == Work4MeText.custom ? null : 0,
-                      child: CustomTextFormField(
-                        controller: dateController,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: TextInputType.datetime,
-                        radius: 12.0.r,
-                        labelText: Work4MeText.startDate,
-                        canRequestFocus: false,
-                        onTap: () => onTapFunction(context: context),
-                        suffixIcon: Icon(
-                          Icons.calendar_today_outlined,
-                          size: 14.0.sp,
-                        ),
-                      ),
+                    child: Container(
+                      child: state.selectedTimePeriod == Work4MeText.custom
+                          ? CustomChevronButton(
+                              startDate: state.startDate,
+                              endDate: state.endDate,
+                              onPressed: () =>
+                                  notifier.openDatePickerDialog(context),
+                            )
+                          : null,
                     ),
                   ),
-                  CustomChevronButton(),
                 ],
               ),
             ),
@@ -163,44 +181,6 @@ class _WalletTransactionHistoryFilterScreenState
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class CustomChevronButton extends StatelessWidget {
-  const CustomChevronButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialButton(
-      onPressed: () {},
-      padding: EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 12.0.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6.0.r),
-        side: BorderSide(color: textFormFieldBorderColor),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Start date'),
-                Icon(
-                  Icons.compare_arrows,
-                  size: 18.0.sp,
-                ),
-                Text('Start date'),
-              ],
-            ),
-          ),
-          SizedBox(width: 16.0.w),
-          Icon(
-            Icons.calendar_today_outlined,
-            size: 14.0.sp,
-          ),
-        ],
       ),
     );
   }
