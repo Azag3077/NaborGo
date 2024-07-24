@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
@@ -87,11 +88,11 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     streetAddressController.dispose();
 
     // Dispose controllers listener
-    businessNameController.addListener(_textEditingListener);
-    typeOfServiceController.addListener(_textEditingListener);
-    stateController.addListener(_textEditingListener);
-    localGovernmentController.addListener(_textEditingListener);
-    streetAddressController.addListener(_textEditingListener);
+    businessNameController.removeListener(_textEditingListener);
+    typeOfServiceController.removeListener(_textEditingListener);
+    stateController.removeListener(_textEditingListener);
+    localGovernmentController.removeListener(_textEditingListener);
+    streetAddressController.removeListener(_textEditingListener);
     super.dispose();
   }
 
@@ -125,17 +126,13 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   Future<void> onContinue(BuildContext context) async {
     if (state.pageIndex == 0) {
-      _validatePage1(context, formKey, pageController);
+      _validatePage1(context);
     } else if (state.pageIndex == 1) {
       _validatePage2(context);
     }
   }
 
-  void _validatePage1(
-    BuildContext context,
-    GlobalKey<FormState> formKey,
-    PageController pageController,
-  ) {
+  void _validatePage1(BuildContext context) {
     state = state.copyWith(isValidated: true);
 
     if (!formKey.currentState!.validate()) {
@@ -180,10 +177,11 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _openFilePicker(BuildContext context) async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image);
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-    if (result != null) {
-      state = state.copyWith(documentPath: result.paths.first);
+    if (image != null) {
+      state = state.copyWith(documentPath: image.path);
     }
   }
 }
