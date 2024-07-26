@@ -50,6 +50,7 @@ dependencies:
   calendar_date_picker2: ^1.1.5
   image_picker: ^1.1.2
   omni_datetime_picker: ^2.0.3
+  country_state_city: ^0.1.6
 
 flutter_icons:
   android: "launcher_icon"

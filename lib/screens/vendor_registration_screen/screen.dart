@@ -7,7 +7,7 @@ import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
 import 'components/document_page.dart';
 import 'components/form_fields_page.dart';
-import 'providers.dart';
+import 'provider.dart';
 
 class VendorRegistrationScreen extends ConsumerWidget {
   const VendorRegistrationScreen({super.key});

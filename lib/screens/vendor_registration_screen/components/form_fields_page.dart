@@ -6,7 +6,7 @@ import '../../../constants/text_constants.dart';
 import '../../../utils/layout.dart';
 import '../../../utils/text_fields.dart';
 import '../../../utils/validators.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class FormFieldsPage extends ConsumerWidget {
   const FormFieldsPage({super.key});
@@ -22,72 +22,64 @@ class FormFieldsPage extends ConsumerWidget {
         children: <Widget>[
           Expanded(
             child: SingleChildScrollView(
-              child: Form(
-                key: notifier.formKey,
-                child: Column(
-                  children: <Widget>[
-                    CustomTextFormField(
-                      labelText: Work4MeText.businessName,
-                      controller: notifier.businessNameController,
-                      keyboardType: TextInputType.name,
-                      textInputAction: TextInputAction.next,
-                      validator: Validator.validateName,
-                      isValidated: state.isValidated,
-                      textCapitalization: TextCapitalization.words,
+              child: Column(
+                children: <Widget>[
+                  CustomTextFormField(
+                    labelText: Work4MeText.businessName,
+                    hintText: Work4MeText.businessName,
+                    controller: notifier.businessNameController,
+                    keyboardType: TextInputType.name,
+                    textInputAction: TextInputAction.next,
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  CustomTextFormField(
+                    labelText: Work4MeText.typeOfService,
+                    controller: notifier.serviceTypeController,
+                    itemData: FormFieldItemData(
+                      title: 'Select Service type',
+                      onSelected: notifier.updateServiceType,
+                      items:
+                          List.generate(10, (index) => 'Service ${index + 1}'),
                     ),
-                    CustomTextFormField(
-                      labelText: Work4MeText.typeOfService,
-                      controller: notifier.typeOfServiceController,
-                      textInputAction: TextInputAction.next,
-                      validator: Validator.validateName,
-                      isValidated: state.isValidated,
-                      itemData: FormFieldItemData(
-                        title: 'Select Service type',
-                        items: List.generate(
-                            10, (index) => 'Service ${index + 1}'),
-                      ),
+                  ),
+                  CustomTextFormField(
+                    labelText: Work4MeText.state,
+                    controller: notifier.stateController,
+                    itemData: FormFieldItemData(
+                      title: 'Select State',
+                      onSelected: notifier.updateState,
+                      items: notifier.statesAsyncValue.value
+                          ?.map((e) => e.name)
+                          .toList(),
                     ),
-                    CustomTextFormField(
-                      labelText: Work4MeText.state,
-                      controller: notifier.stateController,
-                      textInputAction: TextInputAction.next,
-                      validator: Validator.validateName,
-                      isValidated: state.isValidated,
-                      itemData: FormFieldItemData(
-                        title: 'Select State',
-                        items:
-                            List.generate(10, (index) => 'State ${index + 1}'),
-                      ),
+                  ),
+                  CustomTextFormField(
+                    labelText: Work4MeText.localGovernment,
+                    controller: notifier.cityController,
+                    canRequestFocus: state.selectedState.isNotEmpty,
+                    onTap: notifier.onTapLocalGovernment,
+                    itemData: FormFieldItemData(
+                      title: 'Select Local Government',
+                      items: notifier.citiesAsyncValue?.value
+                          ?.map((e) => e.name)
+                          .toList(),
+                      onSelected: notifier.updateCity,
                     ),
-                    CustomTextFormField(
-                      labelText: Work4MeText.localGovernment,
-                      controller: notifier.localGovernmentController,
-                      textInputAction: TextInputAction.next,
-                      validator: Validator.validateName,
-                      isValidated: state.isValidated,
-                      itemData: FormFieldItemData(
-                        title: 'Select Local Government',
-                        items: List.generate(
-                            10, (index) => 'Local Government ${index + 1}'),
-                      ),
-                    ),
-                    CustomTextFormField(
-                      labelText: Work4MeText.streetAddress,
-                      hintText: Work4MeText.streetAddress,
-                      controller: notifier.streetAddressController,
-                      keyboardType: TextInputType.name,
-                      textInputAction: TextInputAction.done,
-                      validator: Validator.validateAddress,
-                      isValidated: state.isValidated,
-                    ),
-                    TermsAndConditionLayout(
-                      value: state.checkboxValue,
-                      isValidated: state.isValidated,
-                      onHypertextTap: () {},
-                      onPressed: notifier.toggleCheckBox,
-                    ),
-                  ],
-                ),
+                  ),
+                  CustomTextFormField(
+                    labelText: Work4MeText.streetAddress,
+                    hintText: Work4MeText.streetAddress,
+                    controller: notifier.streetAddressController,
+                    keyboardType: TextInputType.name,
+                    textInputAction: TextInputAction.done,
+                    validator: Validator.validateAddress,
+                  ),
+                  TermsAndConditionLayout(
+                    value: state.checkboxValue,
+                    onHypertextTap: () {},
+                    onPressed: notifier.toggleCheckBox,
+                  ),
+                ],
               ),
             ),
           ),

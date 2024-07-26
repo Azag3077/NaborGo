@@ -12,10 +12,13 @@ class FormFieldItemData {
     required this.title,
     this.items,
     this.isDismissible = true,
+    this.onSelected,
   });
+
   final String title;
   final List<String>? items;
   final bool isDismissible;
+  final ValueChanged<String>? onSelected;
 }
 
 class CustomTextFormField extends StatelessWidget {
@@ -163,6 +166,10 @@ class CustomTextFormField extends StatelessWidget {
   void _onTap(BuildContext context, FormFieldState<String> state) {
     onTap?.call();
 
+    if (!canRequestFocus) {
+      return;
+    }
+
     if (itemData != null) {
       showModalBottomSheet(
         context: context,
@@ -176,6 +183,7 @@ class CustomTextFormField extends StatelessWidget {
             onSelected: (value) {
               _onSelected(value, state);
               pop(context);
+              itemData?.onSelected?.call(value);
             },
           );
         },
@@ -223,6 +231,7 @@ class CustomTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.isValidated = false,
   });
+
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -292,6 +301,7 @@ class TextFieldBottomSheet extends StatelessWidget {
     required this.itemData,
     required this.onSelected,
   });
+
   final String? value;
   final FormFieldItemData itemData;
   final ValueChanged<String> onSelected;

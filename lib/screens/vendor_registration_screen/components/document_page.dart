@@ -12,7 +12,7 @@ import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../utils/text_fields.dart';
 import '../../../utils/validators.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class DocumentPage extends ConsumerWidget {
   const DocumentPage({super.key});
@@ -28,13 +28,13 @@ class DocumentPage extends ConsumerWidget {
         children: <Widget>[
           CustomTextFormField(
             labelText: Work4MeText.identityVerification,
-            controller: notifier.identityController,
+            controller: notifier.documentTypeController,
             textInputAction: TextInputAction.next,
             validator: Validator.validateName,
-            isValidated: state.isValidated,
             itemData: FormFieldItemData(
               title: 'Choose Identity Type',
               items: List.generate(5, (index) => 'Identity ${index + 1}'),
+              onSelected: notifier.updateDocumentType,
             ),
           ),
           DottedBorderContainer(
@@ -45,33 +45,32 @@ class DocumentPage extends ConsumerWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
-                  if (state.documentPath != null)
+                  if (state.document != null)
                     Image.file(
-                      File(state.documentPath!),
+                      File(state.document!.path),
                       fit: BoxFit.cover,
                       width: double.infinity,
                     ),
                   Container(
-                    color: state.documentPath == null ? null : Colors.black38,
+                    color: state.document == null ? null : Colors.black38,
                     width: double.infinity,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
                         SvgPicture.asset(
                           Work4MeSvgAssets.docUpload,
-                          colorFilter: state.documentPath == null
+                          colorFilter: state.document == null
                               ? null
                               : ColorFilter.mode(whiteText, BlendMode.srcIn),
                         ),
                         SizedBox(height: 10.0.h),
                         Text(
-                          state.documentPath == null
+                          state.document == null
                               ? Work4MeText.uploadDocument
                               : Work4MeText.replaceDocument,
                           style: Work4MeTextStyle.caption1Regular.copyWith(
-                              color: state.documentPath == null
-                                  ? null
-                                  : whiteText),
+                            color: state.document == null ? null : whiteText,
+                          ),
                         ),
                       ],
                     ),
