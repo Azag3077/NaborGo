@@ -1,5 +1,4 @@
 import 'package:country_state_city/country_state_city.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -195,7 +194,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   Future<void> _onUpload(BuildContext context) async {
     pop(context);
-    final result = await FilePicker.platform.pickFiles(type: FileType.image);
+    final result = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     if (result != null) {}
   }

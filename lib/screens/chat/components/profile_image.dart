@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../constants/color_constants.dart';
+import '../../../core/extensions/string.dart';
+
+class ProfileImage extends StatelessWidget {
+  const ProfileImage({
+    super.key,
+    required this.imageUrl,
+    required this.isActive,
+    this.onTap,
+  });
+
+  final String imageUrl;
+  final bool isActive;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        children: <Widget>[
+          CircleAvatar(
+            radius: 22.r,
+            backgroundImage:
+                imageUrl.isUrl ? NetworkImage(imageUrl) : AssetImage(imageUrl),
+          ),
+          Positioned(
+            right: 1.w,
+            bottom: 1.h,
+            child: Container(
+              padding: EdgeInsets.all(1.2.sp),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).scaffoldBackgroundColor,
+              ),
+              child: SizedBox.square(
+                dimension: 8.0.w,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isActive ? activeColor : hintColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

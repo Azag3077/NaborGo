@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
@@ -34,7 +33,8 @@ class HomeScreen extends StatelessWidget {
         id: 'Review-$index',
         userId: 'userId',
         fullname: 'Armen Sargsyan',
-        comment: 'Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done.',
+        comment:
+            'Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done.',
         rating: 4,
       ),
     );
@@ -44,6 +44,7 @@ class HomeScreen extends StatelessWidget {
       (index) => [
         Service(
           id: 'service1-$index',
+          userId: 'userId1-$index',
           imageUrl: Work4MeAssetsPath.makeupArtistNoRadius,
           title: 'Glitz Makeup Studio',
           about: about,
@@ -56,6 +57,7 @@ class HomeScreen extends StatelessWidget {
         ),
         Service(
           id: 'service2-$index',
+          userId: 'userId2-$index',
           imageUrl: Work4MeAssetsPath.thePainter,
           title: 'Akeem d Painter',
           about: about,

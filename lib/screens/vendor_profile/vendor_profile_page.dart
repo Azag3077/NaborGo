@@ -64,7 +64,7 @@ class VendorProfilePage extends StatelessWidget {
                           icon: SvgPicture.asset(Work4MeSvgAssets.call),
                         ),
                         IconButton(
-                          onPressed: () => _onChat(context),
+                          onPressed: () => _onChat(context, service.userId),
                           style: IconButton.styleFrom(
                             backgroundColor: placeboBlueColor,
                           ),
@@ -231,8 +231,8 @@ class VendorProfilePage extends StatelessWidget {
     );
   }
 
-  void _onChat(BuildContext context) =>
-      pushNamed(context, AppRoutes.chat.routeName);
+  void _onChat(BuildContext context, String userId) =>
+      pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
 
   void _onContact(BuildContext context) {
     showModalBottomSheet(

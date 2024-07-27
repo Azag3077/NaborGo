@@ -23,6 +23,7 @@ class Work4MeAssetsPath {
 
   // Navigation Images TODO: To be remove when in production
   static const profileImg = '$_root/profile-img.png';
+  static const chatProfileImg = '$_root/chat-frd-profile-img.png';
 
   // Home Screen Images
 
@@ -59,6 +60,7 @@ class Work4MeSvgAssets {
   static const filter = '$_root/filter.svg';
   static const docUpload = '$_root/doc-upload.svg';
   static const call = '$_root/call.svg';
+  static const callOutline = '$_root/call-outline.svg';
   static const chat = '$_root/chat.svg';
   static const camera = '$_root/camera.svg';
 

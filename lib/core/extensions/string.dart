@@ -10,6 +10,12 @@ extension StringUtils on String {
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get isUrl {
+    const String pattern =
+        r"^((((H|h)(T|t)|(F|f))(T|t)(P|p)((S|s)?))\://)?(www.|[a-zA-Z0-9].)[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,6}(\:[0-9]{1,5})*(/($|[a-zA-Z0-9\.\,\;\?\'\\\+&amp;%\$#\=~_\-]+))*$";
+    return RegExp(pattern).hasMatch(this);
+  }
+
   bool get isNotEmail => !isEmail;
 
   bool get isPhoneNumber {

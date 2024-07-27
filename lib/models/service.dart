@@ -3,6 +3,7 @@ import 'review.dart';
 class Service {
   Service({
     required this.id,
+    required this.userId,
     required this.imageUrl,
     required this.title,
     required this.about,
@@ -13,7 +14,9 @@ class Service {
     required this.createdAt,
     required this.updatedAt,
   });
+
   final String id;
+  final String userId;
   final String imageUrl;
   final String title;
   final String about;
