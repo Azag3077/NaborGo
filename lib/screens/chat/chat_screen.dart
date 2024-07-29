@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,8 +18,12 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiverId = ModalRoute.of(context)!.settings.arguments as String;
-    final state = ref.watch(chatNotifierProvider(receiverId));
-    final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
+    final state = ref.watch(chatNotifierProviderAz(receiverId));
+    final notifier = ref.read(chatNotifierProviderAz(receiverId).notifier);
+
+    const dimension = 64.0;
+    const margin = 8.0;
+    const boxHeight = dimension + (margin * 2);
 
     return Scaffold(
       appBar: AppBar(
@@ -53,6 +59,7 @@ class ChatScreen extends ConsumerWidget {
       ),
       body: Column(
         children: <Widget>[
+          // THE CHAT BOX
           Expanded(
             child: AnimatedList(
               key: notifier.listKey,
@@ -74,8 +81,15 @@ class ChatScreen extends ConsumerWidget {
               },
             ),
           ),
-          Container(
-            padding: EdgeInsets.symmetric(vertical: 16.0.h),
+
+          // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
+          // 1. Media/Attachment Scrollable Row
+          // 2. Major Interactive Row, Which contains;
+          // 2.1. Attachment Button
+          // 2.2. Text Field
+          // 2.3. Media Button and
+          // 2.4. Send/Audio Record Button.
+          DecoratedBox(
             decoration: BoxDecoration(
               color: whiteText,
               boxShadow: <BoxShadow>[
@@ -87,65 +101,147 @@ class ChatScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            child: Row(
-              children: <Widget>[
-                IconButton(
-                  onPressed: notifier.onAttachment,
-                  icon: const Icon(
-                    Icons.attachment,
-                    color: Colors.black54,
-                  ),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: notifier.messageController,
-                    cursorColor: epicBlue.withOpacity(.5),
-                    maxLines: 5,
-                    minLines: 1,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: 'Send a message',
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12.0,
-                        vertical: 8.0.h,
-                      ),
-                      isCollapsed: true,
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.r),
-                        borderSide: BorderSide(
-                          color: epicBlue,
-                          width: 1.4.w,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.r),
-                        borderSide: BorderSide(
-                          color: textFieldBorderColor,
-                          width: 1.4.w,
-                        ),
-                      ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.0.h),
+              child: Column(
+                children: <Widget>[
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    height: state.medias.isEmpty ? 0 : boxHeight.h,
+                    child: ListView.builder(
+                      itemCount: state.medias.length,
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                      itemBuilder: (BuildContext context, int index) {
+                        final media = state.medias.elementAt(index);
+                        return Stack(
+                          alignment: Alignment.topRight,
+                          children: <Widget>[
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: margin.h,
+                                right: margin.w,
+                              ),
+                              child: SizedBox.square(
+                                dimension: dimension.h,
+                                child: Container(
+                                  clipBehavior: Clip.hardEdge,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12.0.r),
+                                    border: Border.all(
+                                      color: epicBlue.withAlpha(150),
+                                      width: 1.5.w,
+                                    ),
+                                  ),
+                                  padding: EdgeInsets.all(1.5.r),
+                                  child: Container(
+                                    clipBehavior: Clip.hardEdge,
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.circular(10.5.r),
+                                    ),
+                                    child: Image.file(
+                                      File(media.path),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.all(2.0.sp),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: whiteText,
+                              ),
+                              child: IconButton(
+                                onPressed: () => notifier.removeMedia(index),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: epicBlue.withAlpha(180),
+                                  foregroundColor: whiteText,
+                                  padding: EdgeInsets.all(4.0.sp),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                iconSize: 16.0.sp,
+                                icon: const Icon(Icons.close),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: notifier.onPhoto,
-                  icon: const Icon(
-                    Icons.add_photo_alternate_outlined,
-                    color: Colors.black54,
+                  Row(
+                    children: <Widget>[
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 400),
+                        child: Container(
+                          child: state.medias.isEmpty
+                              ? IconButton(
+                                  onPressed: notifier.onAttachment,
+                                  icon: const Icon(
+                                    Icons.attachment,
+                                    color: Colors.black54,
+                                  ),
+                                )
+                              : SizedBox(width: 12.0.w),
+                        ),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: notifier.messageController,
+                          cursorColor: epicBlue.withOpacity(.5),
+                          maxLines: 5,
+                          minLines: 1,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: 'Send a message',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12.0,
+                              vertical: 8.0.h,
+                            ),
+                            isCollapsed: true,
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30.r),
+                              borderSide: BorderSide(
+                                color: epicBlue,
+                                width: 1.4.w,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30.r),
+                              borderSide: BorderSide(
+                                color: textFieldBorderColor,
+                                width: 1.4.w,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: notifier.onMedia,
+                        icon: const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: Colors.black54,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: notifier.onSend,
+                        style: IconButton.styleFrom(
+                          backgroundColor: epicBlue,
+                          foregroundColor: whiteText,
+                        ),
+                        icon: Icon(notifier.canSend
+                            ? Icons.send
+                            : Icons.mic_none_outlined),
+                      ),
+                      SizedBox(width: 4.0.w),
+                    ],
                   ),
-                ),
-                IconButton(
-                  onPressed: notifier.onSend,
-                  style: IconButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    foregroundColor: whiteText,
-                  ),
-                  icon: Icon(state.message.trim().isEmpty
-                      ? Icons.mic_none_outlined
-                      : Icons.send),
-                ),
-                SizedBox(width: 4.0.w),
-              ],
+                ],
+              ),
             ),
           ),
         ],

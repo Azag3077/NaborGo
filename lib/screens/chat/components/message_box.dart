@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -9,14 +11,14 @@ import '../../../models/message.dart';
 class ChatBox extends StatelessWidget {
   const ChatBox({
     super.key,
-    required this.currentUserId,
+    this.currentUserId,
     required this.animation,
     required this.item,
     this.nextItem,
     this.onTap,
   });
 
-  final String currentUserId;
+  final String? currentUserId;
   final Animation<double> animation;
   final MessageData item;
   final MessageData? nextItem;
@@ -94,8 +96,122 @@ class ChatBox extends StatelessWidget {
     );
   }
 
+  Widget _buildMedia({required BuildContext context, required int index}) {
+    return GestureDetector(
+      onTap: () => _onMediaTap(context, index),
+      child: Hero(
+        tag: item.medias.elementAt(index).path,
+        child: Image.file(
+          File(item.medias.elementAt(index).path),
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
+
+  void _onMediaTap(BuildContext context, int index) {
+    // final heroTag = item.medias.elementAt(index).path;
+    // pushNamed(context, AppRoutes.vendorReg.routeName);
+  }
+
+  Widget _buildMediaWidget({
+    required BuildContext context,
+    required double width,
+  }) {
+    final gap = 2.0.h;
+    final mediaLen = item.medias.length;
+    final extra = mediaLen - 4;
+
+    return Container(
+      width: width - 25.w,
+      height: 200.0.h,
+      decoration: _decoration,
+      padding: EdgeInsets.all(gap),
+      child: Container(
+        clipBehavior: Clip.hardEdge,
+        decoration: _decoration.copyWith(
+          borderRadius: _decoration.borderRadius?.subtract(
+            BorderRadius.circular(gap),
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                children: <Widget>[
+                  Expanded(child: _buildMedia(context: context, index: 0)),
+                  if (mediaLen != 1 && mediaLen != 3) ...[
+                    SizedBox(height: gap),
+                    Expanded(
+                      child: _buildMedia(
+                          context: context, index: mediaLen == 2 ? 1 : 2),
+                    ),
+                  ]
+                ],
+              ),
+            ),
+            if (mediaLen > 2) ...[
+              SizedBox(width: gap),
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Expanded(child: _buildMedia(context: context, index: 1)),
+                    SizedBox(height: gap),
+                    Expanded(
+                      child: extra < 0
+                          ? _buildMedia(
+                              context: context,
+                              index: mediaLen == 3 ? 2 : 3,
+                            )
+                          : Stack(
+                              alignment: Alignment.center,
+                              children: <Widget>[
+                                _buildMedia(context: context, index: 3),
+                                SizedBox.square(
+                                  dimension: 40.0.h,
+                                  child: DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.black26,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        '+$extra',
+                                        style: TextStyle(
+                                          fontSize: 18.0.sp,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w500,
+                                          shadows: const <Shadow>[
+                                            BoxShadow(
+                                              color: Colors.black,
+                                              spreadRadius: 3,
+                                              blurRadius: 4,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ]
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final maxWidth = MediaQuery.sizeOf(context).width * .67;
+
     return SizeTransition(
       sizeFactor: animation,
       child: GestureDetector(
@@ -106,24 +222,23 @@ class ChatBox extends StatelessWidget {
           child: Column(
             crossAxisAlignment: _crossAxisAlignment,
             children: <Widget>[
-              Container(
-                decoration: _decoration,
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery
-                      .sizeOf(context)
-                      .width * .65,
+              if (item.text.isNotEmpty)
+                Container(
+                  decoration: _decoration,
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  margin: EdgeInsets.only(bottom: 4.0.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.0.w,
+                    vertical: 8.0.h,
+                  ),
+                  child: Text(
+                    item.text,
+                    style: Work4MeTextStyle.caption1Regular
+                        .copyWith(color: Colors.black),
+                  ),
                 ),
-                margin: EdgeInsets.only(bottom: 4.0.h),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16.0.w,
-                  vertical: 8.0.h,
-                ),
-                child: Text(
-                  item.text,
-                  style: Work4MeTextStyle.caption1Regular
-                      .copyWith(color: Colors.black),
-                ),
-              ),
+              if (item.medias.isNotEmpty)
+                _buildMediaWidget(context: context, width: maxWidth),
               if (shouldBuildTime) _buildTimeWidget(),
             ],
           ),
