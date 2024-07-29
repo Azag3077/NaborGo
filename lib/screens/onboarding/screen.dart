@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
-import '../../constants/text_constants.dart';
 import '../../constants/color_constants.dart';
+import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
 import 'components/page_indicator.dart';
 import 'components/page_view_content.dart';

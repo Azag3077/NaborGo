@@ -1,11 +1,13 @@
+import 'package:image_picker/image_picker.dart';
+
 class MessageData {
   MessageData({
     required this.id,
     required this.senderId,
     required this.receiverId,
     this.text = '',
-    this.attachment,
-    this.media,
+    this.attachments = const [],
+    this.medias = const [],
     this.audio,
     this.isRead = false,
     required this.sentTime,
@@ -15,8 +17,8 @@ class MessageData {
   final String senderId;
   final String receiverId;
   final String text;
-  final String? attachment;
-  final String? media;
+  final List<XFile> attachments;
+  final List<XFile> medias;
   final String? audio;
   final bool isRead;
   final DateTime sentTime;
