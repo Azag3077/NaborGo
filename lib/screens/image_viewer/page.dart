@@ -4,8 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 
-import '../../components/place_holders.dart';
 import '../../core/extensions/string.dart';
+import '../../utils/place_holders.dart';
 import 'provider.dart';
 
 class ImageViewerPageArgs {
@@ -15,6 +15,7 @@ class ImageViewerPageArgs {
     required this.images,
     this.initialPageIndex = 0,
   });
+
   final String? title;
   final List<String> images;
   final String heroTag;
@@ -120,6 +121,7 @@ class CheckerPainter extends CustomPainter {
     super.repaint,
     required this.color,
   });
+
   final Color color;
 
   @override

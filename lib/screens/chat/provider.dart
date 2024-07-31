@@ -3,7 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../constants/asset_path.dart';
 import '../../models/message.dart';
+import '../../routers/app_routes.dart';
+import '../image_viewer/page.dart';
 import 'components/message_box.dart';
 import 'model.dart';
 
@@ -69,7 +72,17 @@ class ChatNotifier extends StateNotifier<_State> {
       state.medias.isNotEmpty ||
       state.attachments.isNotEmpty;
 
-  void onTapProfileImage() {}
+  void onTapProfileImage(BuildContext context) {
+    pushNamed(
+      context,
+      AppRoutes.imageViewer.routeName,
+      arguments: ImageViewerPageArgs(
+        title: 'Glitz Makeup Studio',
+        heroTag: 'heroTag',
+        images: [Work4MeAssetsPath.chatProfileImg],
+      ),
+    );
+  }
 
   void onCall() {}
 

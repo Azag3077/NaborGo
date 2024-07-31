@@ -6,6 +6,7 @@ import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/payment_options.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/customer_registration_screen/screen.dart';
+import '../screens/image_viewer/page.dart';
 import '../screens/login_screen/screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
@@ -43,6 +44,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
+  AppRoutes.imageViewer.routeName: (context) => const ImageViewerPage(),
 };
 
 enum AppRoutes {
@@ -63,7 +65,8 @@ enum AppRoutes {
   vendorProfile,
   bankTransfer,
   walletTransactionHistoryFilter,
-  chat;
+  chat,
+  imageViewer;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

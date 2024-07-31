@@ -34,7 +34,7 @@ class ChatScreen extends ConsumerWidget {
             ProfileImage(
               imageUrl: Work4MeAssetsPath.chatProfileImg,
               isActive: true,
-              onTap: notifier.onTapProfileImage,
+              onTap: () => notifier.onTapProfileImage(context),
             ),
             SizedBox(width: 8.0.w),
             Column(
