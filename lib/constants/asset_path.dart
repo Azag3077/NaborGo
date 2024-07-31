@@ -6,7 +6,7 @@ class Work4MeAssetsPath {
   static const work4MeFont = 'Inter';
 
   // Splash Screen Images
-  static const logo = '$_root/logo.png';
+  static const logo = '$_root/launcher-icon.png';
 
   // Onboarding Images
   static const onboardingImage1 = '$_root/business-and-finance.png';
