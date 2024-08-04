@@ -190,33 +190,56 @@ class ChatScreen extends ConsumerWidget {
                         ),
                       ),
                       Expanded(
-                        child: TextField(
-                          controller: notifier.messageController,
-                          cursorColor: epicBlue.withOpacity(.5),
-                          maxLines: 5,
-                          minLines: 1,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: InputDecoration(
-                            hintText: 'Send a message',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12.0,
-                              vertical: 8.0.h,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30.r),
+                            border: Border.all(
+                              color: textFieldBorderColor,
+                              width: 1.4.w,
                             ),
-                            isCollapsed: true,
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30.r),
-                              borderSide: BorderSide(
-                                color: epicBlue,
-                                width: 1.4.w,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              IconButton(
+                                onPressed: () {},
+                                icon: Icon(
+                                  Icons.emoji_emotions,
+                                  color: textFieldBorderColor,
+                                ),
                               ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30.r),
-                              borderSide: BorderSide(
-                                color: textFieldBorderColor,
-                                width: 1.4.w,
+                              Expanded(
+                                child: TextField(
+                                  controller: notifier.messageController,
+                                  cursorColor: epicBlue.withOpacity(.5),
+                                  maxLines: 5,
+                                  minLines: 1,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  decoration: InputDecoration(
+                                    hintText: 'Send a message',
+                                    contentPadding: EdgeInsets.symmetric(
+                                      vertical: 10.0.h,
+                                    ),
+                                    isCollapsed: true,
+                                    border: InputBorder.none,
+                                    // focusedBorder: OutlineInputBorder(
+                                    //   borderRadius: BorderRadius.circular(30.r),
+                                    //   borderSide: BorderSide(
+                                    //     color: epicBlue,
+                                    //     width: 1.4.w,
+                                    //   ),
+                                    // ),
+                                    // enabledBorder: OutlineInputBorder(
+                                    //   borderRadius: BorderRadius.circular(30.r),
+                                    //   borderSide: BorderSide(
+                                    //     color: textFieldBorderColor,
+                                    //     width: 1.4.w,
+                                    //   ),
+                                    // ),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
