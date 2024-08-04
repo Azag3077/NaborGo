@@ -11,6 +11,7 @@ import '../screens/login_screen/screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
 import '../screens/otp_verification_screen/screen.dart';
+import '../screens/profile_screen/change_password.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
@@ -41,6 +42,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   // AppRoutes.cancelledBookings.routeName: (context) => const CancelledBookingsWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.chat.routeName: (context) => const ChatScreen(),
+  AppRoutes.changePassword.routeName: (context) => const ChangePasswordScreen(),
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
@@ -65,6 +67,7 @@ enum AppRoutes {
   vendorProfile,
   bankTransfer,
   walletTransactionHistoryFilter,
+  changePassword,
   chat,
   imageViewer;
 
