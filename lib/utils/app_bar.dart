@@ -10,6 +10,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.subtitle,
   });
+
   final String title;
   final String subtitle;
 
@@ -23,8 +24,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 10.0.w,
       centerTitle: false,
       automaticallyImplyLeading: false,
-      foregroundColor: Colors.white,
-      backgroundColor: Theme.of(context).primaryColor,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -39,16 +38,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: Work4MeTextStyle.h6Medium.copyWith(
-                    color: Colors.white,
-                  ),
+                  style: Work4MeTextStyle.h6Medium,
                 ),
                 SizedBox(height: 4.0.h),
                 Text(
                   subtitle,
-                  style: Work4MeTextStyle.caption1Regular.copyWith(
-                    color: Colors.white,
-                  ),
+                  style: Work4MeTextStyle.caption1Regular,
                 ),
               ],
             ),
