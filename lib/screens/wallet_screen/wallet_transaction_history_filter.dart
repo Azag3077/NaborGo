@@ -95,13 +95,7 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
                       Expanded(
                         child: CustomTextField(
                           hintText: Work4MeText.search,
-                          prefixIcon: SvgPicture.asset(
-                            Work4MeSvgAssets.search,
-                            colorFilter: ColorFilter.mode(
-                              textFieldBorderColor,
-                              BlendMode.srcIn,
-                            ),
-                          ),
+                          prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
                         ),
                       ),
                       SizedBox(width: 8.w),

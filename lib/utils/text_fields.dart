@@ -248,6 +248,8 @@ class CustomTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final bool isValidated;
 
+  void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -261,7 +263,7 @@ class CustomTextField extends StatelessWidget {
       textCapitalization: textCapitalization,
       // onChanged: (value) => _onChanged(value, state),
       // onSubmitted: (_) => _onSubmitted(state),
-      // onTapOutside: (_) => _onTapOutside(),
+      onTapOutside: (_) => _onTapOutside(),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
@@ -279,15 +281,15 @@ class CustomTextField extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: textFieldBorderColor),
+          borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: textFieldBorderColor),
+          borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: epicBlue),
+          borderSide: BorderSide(color: epicBlue, width: 1.4.w),
         ),
       ),
     );

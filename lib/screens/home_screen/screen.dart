@@ -74,19 +74,26 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
-        foregroundColor: whiteText,
-        backgroundColor: epicBlue,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(20.0.r),
-          ),
-        ),
+        surfaceTintColor: Colors.transparent,
         title: Column(
           children: <Widget>[
             Row(
               children: <Widget>[
-                const CircleAvatar(
-                  backgroundImage: AssetImage(Work4MeAssetsPath.profileImg),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.grey.shade300,
+                        spreadRadius: 1.0,
+                        blurRadius: 2.0,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: const CircleAvatar(
+                    backgroundImage: AssetImage(Work4MeAssetsPath.profileImg),
+                  ),
                 ),
                 SizedBox(width: 8.0.w),
                 Expanded(
@@ -95,18 +102,20 @@ class HomeScreen extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         Work4MeText.homeWelcome,
-                        style: Work4MeTextStyle.caption1Regular
-                            .copyWith(color: whiteText),
+                        style: Work4MeTextStyle.caption1Regular,
                       ),
                       Text(
                         'Deji-David',
                         style: Work4MeTextStyle.h6SemiBold
-                            .copyWith(color: whiteText, fontSize: 18.sp),
+                            .copyWith(fontSize: 18.sp),
                       ),
                     ],
                   ),
                 ),
-                SvgPicture.asset(Work4MeSvgAssets.bell),
+                IconButton(
+                  onPressed: () {},
+                  icon: SvgPicture.asset(Work4MeSvgAssets.bell),
+                ),
               ],
             ),
             SizedBox(height: 24.0.h),
