@@ -204,4 +204,24 @@ class Work4MeText {
   static const lastThreeMonths = 'Last Three Months';
   static const thisYear = 'This Year';
   static const startDate = 'Start date';
+
+  // ******************* Profile Texts *****************************
+  static const user = 'Chukwuemeka Iheonye';
+  static const edit = 'Edit Profile';
+  static const biometric = 'Biometric Sign In';
+  static const pushNotification = 'Push Notification';
+  static const changePassword = 'Change Password';
+  static const contactSupport1 = 'Contact Support';
+  static const about = 'About Work For Me';
+  static const logout = 'Logout';
+  static const aboutWork4Me =
+      'Work for me is a registered company recognized by the necessary bodies in Nigeria to protect consumers rights.';
+  static const viewLicense = 'View License';
+  static const version = 'V 2.0';
+
+  // ******************* Change Password Texts *****************************
+  static const fill = 'Fill the fields below to change your password.';
+  static const oldPassword = 'Old Password';
+  static const newPassword = 'New Password';
+  static const confirmNewPassword = 'Confirm New Password';
 }
