@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../constants/asset_path.dart';
 import '../bookings_screen/bookings.dart';
 import '../home_screen/screen.dart';
+import '../profile_screen/profile.dart';
 import '../wallet_screen/wallet.dart';
 
 final _currentPageIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
@@ -33,9 +34,7 @@ class NavigationScreen extends ConsumerWidget {
             const HomeScreen(),
             const WalletScreen(),
             const BookingScreen(),
-            Container(
-              color: Colors.blue,
-            ),
+            const ProfileScreen(),
           ][currentPageIndex],
         ),
         bottomNavigationBar: DecoratedBox(
