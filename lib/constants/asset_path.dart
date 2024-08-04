@@ -39,6 +39,11 @@ class Work4MeAssetsPath {
   // Wallet Images
   static const arrowUp = '$_root/arrow_up.png';
   static const arrowDown = '$_root/arrow_down.png';
+
+  // Profile Images
+  static const profile = '$_root/profile.png';
+  static const edit = '$_root/edit.png';
+  static const about = '$_root/about.png';
 }
 
 class Work4MeSvgAssets {
