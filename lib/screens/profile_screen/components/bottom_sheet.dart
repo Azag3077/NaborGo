@@ -17,7 +17,7 @@ class ContactBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomSheetLayout(
-      title: Work4MeText.callVendor,
+      title: Work4MeText.contactSupport1,
       bottomPadding: 0,
       content: Padding(
         padding: const EdgeInsets.all(16.0),
