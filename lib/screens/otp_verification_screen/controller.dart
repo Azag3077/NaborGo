@@ -5,7 +5,7 @@ import '../../routers/app_routes.dart';
 import 'components/providers.dart';
 
 mixin OtpVerificationController on Widget {
-  Future<void> onValidate(WidgetRef ref, String code, bool isCustomer) async {
+  Future<void> onValidate(WidgetRef ref, String code, String routeName) async {
     ref.read(isLoadingProvider.notifier).state = true;
     ref.read(hasErrorProvider.notifier).state = false;
 
@@ -15,11 +15,7 @@ mixin OtpVerificationController on Widget {
     if (code != '123456') {
       ref.read(hasErrorProvider.notifier).state = true;
     } else if (ref.context.mounted) {
-      final routeName = isCustomer
-          ? AppRoutes.customerReg.routeName
-          : AppRoutes.vendorReg.routeName;
-
-      pushNamed(ref.context, routeName);
+      pushReplacementNamed(ref.context, routeName);
     }
   }
 

@@ -145,7 +145,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     final states =
         statesAsyncValue.value?.where((e) => e.name == state.selectedState);
 
-    if (states?.isEmpty ?? false) {
+    if (states?.isEmpty ?? true) {
       return null;
     }
     return _ref.read(_citiesFutureProvider(states!.first));

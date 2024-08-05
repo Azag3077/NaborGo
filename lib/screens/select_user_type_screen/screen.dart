@@ -36,7 +36,7 @@ class SelectUserTypeScreen extends ConsumerWidget {
               onPressed: () => pushNamed(
                 ref.context,
                 AppRoutes.verification.routeName,
-                arguments: true,
+                arguments: AppRoutes.customerReg.routeName,
               ),
             ),
             SizedBox(height: 30.0.h),
@@ -47,7 +47,7 @@ class SelectUserTypeScreen extends ConsumerWidget {
               onPressed: () => pushNamed(
                 ref.context,
                 AppRoutes.verification.routeName,
-                arguments: false,
+                arguments: AppRoutes.vendorReg.routeName,
               ),
             ),
             const Spacer(),

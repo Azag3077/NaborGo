@@ -1,13 +1,16 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/app_routes.dart';
+import '../otp_verification_screen/screen.dart';
+import 'components/bottom_sheet.dart';
 
 class _State {
   _State({
     this.bioSignIn = false,
     this.pushNotification = true,
   });
+
   final bool bioSignIn;
   final bool pushNotification;
 
@@ -33,10 +36,28 @@ class ProfileNotifier extends StateNotifier<_State> {
 
   void onEditProfile(BuildContext context) {}
 
-  void onChangePassword(BuildContext context) =>
-      pushNamed(context, AppRoutes.changePassword.routeName);
+  void onChangePassword(BuildContext context) {
+    pushNamed(
+      context,
+      AppRoutes.otpVerification.routeName,
+      arguments: OtpVerificationArgs(
+        phoneNumber: '01234567891',
+        routeName: AppRoutes.changePassword.routeName,
+      ),
+    );
+  }
 
-  void onContactSupport(BuildContext context) {}
+  void onContactSupport(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return ContactBottomSheet(
+          onInAppCall: () {},
+          onDialNumber: () => {},
+        );
+      },
+    );
+  }
 
   void onAbout(BuildContext context) {}
 

@@ -1,38 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../utils/app_bar.dart';
 import '../../utils/buttons.dart';
-import 'components/providers.dart';
-import 'controller.dart';
+import 'provider.dart';
 
 class OtpVerificationArgs {
   OtpVerificationArgs({
     required this.phoneNumber,
-    required this.isCustomer,
+    required this.routeName,
   });
+
   final String phoneNumber;
-  final bool isCustomer;
+  final String routeName;
 }
 
-class OtpVerificationScreen extends ConsumerWidget
-    with OtpVerificationController {
+class OtpVerificationScreen extends ConsumerWidget {
   const OtpVerificationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(otpVerificationNotifierProvider);
+    final notifier = ref.read(otpVerificationNotifierProvider.notifier);
+
     final args =
         ModalRoute.of(context)!.settings.arguments as OtpVerificationArgs;
-    final isLoading = ref.watch(isLoadingProvider);
-    final hasError = ref.watch(hasErrorProvider);
-    final countdown = ref.watch(timerProvider);
-    final countdownStr = '00:${countdown.toString().padLeft(2, '0')}s';
+    // final countdown = ref.watch(timerProvider);
+    final countdownStr = '00:${state.countdown.toString().padLeft(2, '0')}s';
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -54,26 +54,26 @@ class OtpVerificationScreen extends ConsumerWidget
                     appContext: context,
                     length: 6,
                     autoFocus: true,
-                    enabled: !isLoading,
+                    enabled: !state.isLoading,
                     cursorColor: epicBlue,
                     keyboardType: TextInputType.number,
                     errorTextSpace: 0,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onCompleted: (code) =>
-                        onValidate(ref, code, args.isCustomer),
+                        notifier.onValidate(ref, code, args.routeName),
                     pinTheme: PinTheme(
                       shape: PinCodeFieldShape.box,
                       fieldWidth: 49.w,
                       fieldHeight: 56.h,
                       activeFillColor: whiteText,
                       activeColor:
-                          hasError ? Colors.red : epicBlue.withAlpha(150),
+                          state.hasError ? Colors.red : epicBlue.withAlpha(150),
                       inactiveColor: borderColor,
                       selectedColor: epicBlue,
                       borderRadius: BorderRadius.circular(4.0.r),
                     ),
                   ),
-                  if (hasError) ...[
+                  if (state.hasError) ...[
                     SizedBox(height: 8.h),
                     Row(
                       children: <Widget>[
@@ -92,20 +92,20 @@ class OtpVerificationScreen extends ConsumerWidget
                     ),
                   ],
                   SizedBox(height: 14.h),
-                  if (countdown > 0)
+                  if (state.countdown > 0)
                     Text('${Work4MeText.resendCodeIn} $countdownStr')
                   else ...[
                     CustomTextButton(
                       text: Work4MeText.resendCode,
-                      onPressed: () => onResendCode(ref),
+                      onPressed: notifier.onResendCode,
                     ),
                     CustomTextButton(
                       text: Work4MeText.contactSupport,
-                      onPressed: () => onContactSupport(context),
+                      onPressed: () => notifier.onContactSupport(context),
                     ),
                   ],
                   SizedBox(height: 40.h),
-                  if (isLoading)
+                  if (state.isLoading)
                     Center(
                       child: Column(
                         children: <Widget>[

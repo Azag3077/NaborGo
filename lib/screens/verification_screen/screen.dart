@@ -18,7 +18,7 @@ class VerificationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isCustomer = ModalRoute.of(context)!.settings.arguments as bool;
+    final routeName = ModalRoute.of(context)!.settings.arguments as String;
     final phoneNumber = ref.watch(_phoneNumberProvider);
 
     return Scaffold(
@@ -53,7 +53,7 @@ class VerificationScreen extends ConsumerWidget {
                 AppRoutes.otpVerification.routeName,
                 arguments: OtpVerificationArgs(
                   phoneNumber: phoneNumber,
-                  isCustomer: isCustomer,
+                  routeName: routeName,
                 ),
               ),
             ),
