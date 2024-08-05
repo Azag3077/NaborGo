@@ -11,7 +11,7 @@ import '../screens/login_screen/screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
 import '../screens/otp_verification_screen/screen.dart';
-import '../screens/profile_screen/change_password.dart';
+import '../screens/change_password/change_password_screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';

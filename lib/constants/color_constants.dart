@@ -46,6 +46,7 @@ Color starHintColor = const Color(0XFFB3B3B3);
 Color profilePicBgColor = const Color(0XFF01579b);
 Color activeColor = const Color(0XFF2BEF83);
 Color chatBoxColor = const Color(0XFFECEBEB);
+Color iconButtonBgColor = const Color(0XFFF0F0F0);
 
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
