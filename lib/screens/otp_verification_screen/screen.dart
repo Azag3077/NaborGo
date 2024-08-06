@@ -19,6 +19,17 @@ class OtpVerificationArgs {
 
   final String phoneNumber;
   final String routeName;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (runtimeType != other.runtimeType) return false;
+    final obj = other as OtpVerificationArgs;
+    return phoneNumber == obj.phoneNumber && routeName == obj.routeName;
+  }
+
+  @override
+  int get hashCode => phoneNumber.hashCode ^ routeName.hashCode;
 }
 
 class OtpVerificationScreen extends ConsumerWidget {
@@ -26,12 +37,11 @@ class OtpVerificationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(otpVerificationNotifierProvider);
-    final notifier = ref.read(otpVerificationNotifierProvider.notifier);
-
     final args =
         ModalRoute.of(context)!.settings.arguments as OtpVerificationArgs;
-    // final countdown = ref.watch(timerProvider);
+    final state = ref.watch(otpVerificationNotifierProvider(args));
+    final notifier = ref.read(otpVerificationNotifierProvider(args).notifier);
+
     final countdownStr = '00:${state.countdown.toString().padLeft(2, '0')}s';
 
     return Scaffold(
@@ -53,14 +63,13 @@ class OtpVerificationScreen extends ConsumerWidget {
                   PinCodeTextField(
                     appContext: context,
                     length: 6,
-                    autoFocus: true,
+                    // autoFocus: true,
                     enabled: !state.isLoading,
                     cursorColor: epicBlue,
                     keyboardType: TextInputType.number,
                     errorTextSpace: 0,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onCompleted: (code) =>
-                        notifier.onValidate(ref, code, args.routeName),
+                    onCompleted: (code) => notifier.onValidate(context, code),
                     pinTheme: PinTheme(
                       shape: PinCodeFieldShape.box,
                       fieldWidth: 49.w,

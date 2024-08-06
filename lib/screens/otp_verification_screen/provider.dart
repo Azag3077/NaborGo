@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/app_routes.dart';
+import 'screen.dart';
 
 class _State {
   _State({
@@ -30,23 +31,52 @@ class _State {
 }
 
 class OTPVerificationNotifier extends StateNotifier<_State> {
-  OTPVerificationNotifier() : super(_State()) {
-    startTimer();
+  OTPVerificationNotifier(this._ref, this._pageArgs) : super(_State()) {
+    _initState();
   }
 
-  Timer? _timer;
+  final StateNotifierProviderRef _ref;
+  final OtpVerificationArgs _pageArgs;
 
-  void startTimer() {
-    print('Azag');
-    _timer?.cancel();
-    const duration = Duration(seconds: 1);
-    _timer = Timer.periodic(duration, _callback);
+  Timer? _timer;
+  bool _completed = false;
+
+  void _initState() {
+    _onStart();
+    _ref.onResume(_onResume);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _onStart() {
+    _sendOtpToUser();
+    _startTimer();
+  }
+
+  void _sendOtpToUser() {
+    debugPrint('Sending OTP to: ${_pageArgs.phoneNumber}');
+  }
+
+  void _startTimer() {
+    debugPrint('Timer started..');
+    _timer?.cancel(); // Stop timer even it not counting
+    state = state.copyWith(countdown: 30); // Reset
+    const duration = Duration(seconds: 1);
+    _timer = Timer.periodic(duration, _callback);
+  }
+
+  void _onResume() {
+    debugPrint('Page resumed');
+    if (_completed) {
+      _completed = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onStart();
+      });
+    }
   }
 
   void _callback(Timer timer) {
@@ -57,17 +87,7 @@ class OTPVerificationNotifier extends StateNotifier<_State> {
     }
   }
 
-  void _stopTimer() => _timer?.cancel();
-
-  void _resetTimer([int seconds = 30]) =>
-      state = state.copyWith(countdown: seconds);
-
-  void _stopAndResetTimer([int seconds = 30]) {
-    _stopTimer();
-    _resetTimer(seconds);
-  }
-
-  Future<void> onValidate(WidgetRef ref, String code, String routeName) async {
+  Future<void> onValidate(BuildContext context, String code) async {
     state = state.copyWith(isLoading: true, hasError: false);
 
     await Future.delayed(const Duration(seconds: 2));
@@ -75,18 +95,17 @@ class OTPVerificationNotifier extends StateNotifier<_State> {
 
     if (code != '123456') {
       state = state.copyWith(hasError: true);
-    } else if (ref.context.mounted) {
-      _stopAndResetTimer();
-      state = state.copyWith(countdown: 30);
-      pushReplacementNamed(ref.context, routeName);
+    } else if (context.mounted) {
+      _completed = true;
+      pushReplacementNamed(context, _pageArgs.routeName);
     }
   }
 
-  void onResendCode() => _resetTimer();
+  void onResendCode() => _startTimer();
 
   void onContactSupport(BuildContext context) {}
 }
 
-final otpVerificationNotifierProvider =
-    StateNotifierProvider<OTPVerificationNotifier, _State>(
-        (_) => OTPVerificationNotifier());
+final otpVerificationNotifierProvider = StateNotifierProvider.family<
+        OTPVerificationNotifier, _State, OtpVerificationArgs>(
+    (ref, pageArgs) => OTPVerificationNotifier(ref, pageArgs));

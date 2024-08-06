@@ -10,6 +10,8 @@ import 'components/custom_switch.dart';
 import 'components/profile_list_tile.dart';
 import 'provider.dart';
 
+// final userTypeProvider = Provider<UserType?>((ref) => null);
+
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -17,6 +19,13 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(profileNotifierProvider);
     final notifier = ref.read(profileNotifierProvider.notifier);
+
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) {
+        // final userType = ref.watch(userTypeProvider);
+        return Text('Azag');
+      },
+    );
 
     return Scaffold(
       appBar: AppBar(
