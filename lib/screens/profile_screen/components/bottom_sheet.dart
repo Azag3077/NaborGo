@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/bottom_sheet_layout.dart';
+import '../../../components/buttons.dart';
 import '../../../constants/text_constants.dart';
-import '../../../utils/bottom_sheet_layout.dart';
-import '../../../utils/buttons.dart';
 
 class ContactBottomSheet extends StatelessWidget {
   const ContactBottomSheet({
@@ -11,6 +11,7 @@ class ContactBottomSheet extends StatelessWidget {
     required this.onInAppCall,
     required this.onDialNumber,
   });
+
   final VoidCallback onInAppCall;
   final VoidCallback onDialNumber;
 

@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../components/app_bar.dart';
+import '../../components/buttons.dart';
+import '../../components/layout.dart';
+import '../../components/text_fields.dart';
+import '../../components/validators.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
-import '../../utils/app_bar.dart';
-import '../../utils/buttons.dart';
-import '../../utils/layout.dart';
-import '../../utils/text_fields.dart';
-import '../../utils/validators.dart';
 import 'controller.dart';
 import 'providers.dart';
 

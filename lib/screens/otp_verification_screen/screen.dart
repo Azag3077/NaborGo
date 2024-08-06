@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
+import '../../components/app_bar.dart';
+import '../../components/buttons.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../utils/app_bar.dart';
-import '../../utils/buttons.dart';
 import 'provider.dart';
 
 class OtpVerificationArgs {

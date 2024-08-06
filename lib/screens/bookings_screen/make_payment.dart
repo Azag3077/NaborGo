@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/buttons.dart';
+import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/buttons.dart';
-import '../../utils/text_fields.dart';
 
 class MakePaymentScreen extends StatefulWidget {
   const MakePaymentScreen({super.key});
@@ -18,6 +18,7 @@ class MakePaymentScreen extends StatefulWidget {
 class _MakePaymentScreenState extends State<MakePaymentScreen> {
   final serviceFeeController = TextEditingController();
   final materialController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +6,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/authenticator.dart';
-import '../../utils/buttons.dart';
-import '../../utils/spinner.dart';
+import '../../components/authenticator.dart';
+import '../../components/buttons.dart';
+import '../../components/spinner.dart';
 import 'components/bottom_sheets.dart';
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
@@ -21,6 +20,7 @@ class _State {
     this.passwordObscureText = true,
     this.disableActionButton = true,
   });
+
   final bool isValidated;
   final bool passwordObscureText;
   final bool disableActionButton;
@@ -42,6 +42,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   LoginStateNotifier() : super(_State()) {
     _initState();
   }
+
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
   final passwordController = TextEditingController();

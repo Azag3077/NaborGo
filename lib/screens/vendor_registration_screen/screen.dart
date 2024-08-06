@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/app_bar.dart';
+import '../../components/buttons.dart';
 import '../../constants/text_constants.dart';
-import '../../utils/app_bar.dart';
-import '../../utils/buttons.dart';
 import 'components/document_page.dart';
 import 'components/form_fields_page.dart';
 import 'provider.dart';

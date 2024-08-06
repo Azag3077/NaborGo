@@ -4,15 +4,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../components/buttons.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../utils/buttons.dart';
 
 class BiometricsBottomSheet extends StatelessWidget {
   const BiometricsBottomSheet({
-    super.key, required this.onLater, required this.onEnable,
+    super.key,
+    required this.onLater,
+    required this.onEnable,
   });
+
   final VoidCallback onLater;
   final VoidCallback onEnable;
 

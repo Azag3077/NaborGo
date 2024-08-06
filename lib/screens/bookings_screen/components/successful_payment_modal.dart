@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../utils/text_fields.dart';
 import 'bookings_button.dart';
 
 class SuccessfulPaymentModalSheet extends StatefulWidget {
@@ -13,11 +13,14 @@ class SuccessfulPaymentModalSheet extends StatefulWidget {
   });
 
   @override
-  State<SuccessfulPaymentModalSheet> createState() => _SuccessfulPaymentModalSheetState();
+  State<SuccessfulPaymentModalSheet> createState() =>
+      _SuccessfulPaymentModalSheetState();
 }
 
-class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalSheet> {
+class _SuccessfulPaymentModalSheetState
+    extends State<SuccessfulPaymentModalSheet> {
   final reviewController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -57,9 +60,16 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
               ),
             ),
             SizedBox(height: 20.h,),
-            Center(child: Text(Work4MeText.paymentSuccessful, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.bold),)),
+            Center(child: Text(Work4MeText.paymentSuccessful,
+              style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.bold),)),
             SizedBox(height: 10.h),
-            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),)),
+            Center(child: Text(Work4MeText.order,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: mithrilColor,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400),)),
 
             SizedBox(height: 20.sp),
             Row(
@@ -72,14 +82,25 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
                     color: epicBlue,
                     shape: BoxShape.circle,
                   ),
-                  child: Center(child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),)),
+                  child: Center(child: Text(Work4MeText.a,
+                    style: Work4MeTextStyle.h6SemiBold.copyWith(
+                        color: whiteText,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold),)),
                 ),
                 SizedBox(width: 5.w),
-                Text(Work4MeText.armenSargsyan, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
+                Text(Work4MeText.armenSargsyan,
+                  style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold),),
               ],
             ),
             SizedBox(height: 20.h),
-            Text(Work4MeText.score, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 18.sp, fontWeight: FontWeight.w400),),
+            Text(Work4MeText.score,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: mithrilColor,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w400),),
             SizedBox(height: 5.sp),
 
             //////////////////////////////////////////////////////////
@@ -130,7 +151,9 @@ class _SuccessfulPaymentModalSheetState extends State<SuccessfulPaymentModalShee
             Center(
               child: TextButton(
                 onPressed: () {},
-                child: Text(Work4MeText.onboardingSkip, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 18.sp, color: epicBlue),),
+                child: Text(Work4MeText.onboardingSkip,
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                      fontSize: 18.sp, color: epicBlue),),
               ),
             ),
           ],

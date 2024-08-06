@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../utils/text_fields.dart';
 import 'bookings_button.dart';
 
 class AddNewCardModalSheet extends StatefulWidget {
@@ -25,6 +25,7 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
   final monthValidityController = TextEditingController();
   final yearValidityController = TextEditingController();
   final cvvController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -51,17 +52,29 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
                 width: 24.h,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: blackText, width: 2.w, style: BorderStyle.solid),
+                  border: Border.all(
+                      color: blackText, width: 2.w, style: BorderStyle.solid),
                 ),
-                child: Icon(Icons.close, color: blackText,),
+                child: Icon(
+                  Icons.close,
+                  color: blackText,
+                ),
               ),
             ),
 
             SizedBox(height: 20.sp),
 
-            Text(Work4MeText.addNewCard, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.w500),),
+            Text(
+              Work4MeText.addNewCard,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: blackText,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w500),
+            ),
 
-            SizedBox(height: 40.sp,),
+            SizedBox(
+              height: 40.sp,
+            ),
 
             //////////////////////////////////////////////////////////
             /// ADD NEW CARD FIELDS
@@ -89,7 +102,11 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               labelText: Work4MeText.monthValidity,
-              suffixIcon: Icon(Icons.keyboard_arrow_down_outlined, size: 30.sp, color: mithrilColor,),
+              suffixIcon: Icon(
+                Icons.keyboard_arrow_down_outlined,
+                size: 30.sp,
+                color: mithrilColor,
+              ),
             ),
             CustomTextFormField(
               hintText: Work4MeText.dryCleaning,
@@ -98,7 +115,11 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               labelText: Work4MeText.yearValidity,
-              suffixIcon: Icon(Icons.keyboard_arrow_down_outlined, size: 30.sp, color: mithrilColor,),
+              suffixIcon: Icon(
+                Icons.keyboard_arrow_down_outlined,
+                size: 30.sp,
+                color: mithrilColor,
+              ),
             ),
             CustomTextFormField(
               obscureText: _isSecurePassword,

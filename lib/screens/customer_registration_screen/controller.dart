@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/spinner.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/spinner.dart';
 import 'providers.dart';
 
 mixin CustomerRegistrationController on Widget {

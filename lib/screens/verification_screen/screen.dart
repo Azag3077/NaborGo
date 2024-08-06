@@ -5,10 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/app_bar.dart';
-import '../../utils/buttons.dart';
-import '../../utils/text_fields.dart';
-import '../../utils/validators.dart';
+import '../../components/app_bar.dart';
+import '../../components/buttons.dart';
+import '../../components/text_fields.dart';
+import '../../components/validators.dart';
 import '../otp_verification_screen/screen.dart';
 
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
