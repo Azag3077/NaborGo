@@ -5,7 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../constants/asset_path.dart';
 import '../bookings_screen/bookings.dart';
 import '../home_screen/screen.dart';
-import '../profile_screen/profile.dart';
+import '../profile/profile_screen.dart';
 import '../wallet_screen/wallet.dart';
 
 final _currentPageIndexProvider = StateProvider.autoDispose<int>((ref) => 0);

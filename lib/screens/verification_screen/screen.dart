@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../constants/text_constants.dart';
-import '../../routers/app_routes.dart';
 import '../../components/app_bar.dart';
 import '../../components/buttons.dart';
 import '../../components/text_fields.dart';
 import '../../components/validators.dart';
+import '../../constants/text_constants.dart';
+import '../../routers/app_routes.dart';
 import '../otp_verification_screen/screen.dart';
 
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
@@ -18,7 +18,6 @@ class VerificationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final routeName = ModalRoute.of(context)!.settings.arguments as String;
     final phoneNumber = ref.watch(_phoneNumberProvider);
 
     return Scaffold(
@@ -53,7 +52,7 @@ class VerificationScreen extends ConsumerWidget {
                 AppRoutes.otpVerification.routeName,
                 arguments: OtpVerificationArgs(
                   phoneNumber: phoneNumber,
-                  routeName: routeName,
+                  routeName: AppRoutes.registration.routeName,
                 ),
               ),
             ),

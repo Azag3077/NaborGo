@@ -7,6 +7,8 @@ import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/enums.dart';
+import '../../utils/providers.dart';
 
 class SelectUserTypeScreen extends ConsumerWidget {
   const SelectUserTypeScreen({super.key});
@@ -33,22 +35,14 @@ class SelectUserTypeScreen extends ConsumerWidget {
               title: Work4MeText.customer,
               subtitle: Work4MeText.customerSub,
               image: Work4MeAssetsPath.customer,
-              onPressed: () => pushNamed(
-                ref.context,
-                AppRoutes.verification.routeName,
-                arguments: AppRoutes.customerReg.routeName,
-              ),
+              onPressed: () => _onSelect(ref, true),
             ),
             SizedBox(height: 30.0.h),
             _buildTypeCard(
               title: Work4MeText.vendor,
               subtitle: Work4MeText.vendorSub,
               image: Work4MeAssetsPath.vendor,
-              onPressed: () => pushNamed(
-                ref.context,
-                AppRoutes.verification.routeName,
-                arguments: AppRoutes.vendorReg.routeName,
-              ),
+              onPressed: () => _onSelect(ref, false),
             ),
             const Spacer(),
             Row(
@@ -104,6 +98,16 @@ class SelectUserTypeScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _onSelect(WidgetRef ref, bool isCustomer) {
+    ref.read(userTypeStateProvider.notifier).state =
+        isCustomer ? UserType.customer : UserType.vendor;
+
+    pushNamed(
+      ref.context,
+      AppRoutes.verification.routeName,
     );
   }
 }

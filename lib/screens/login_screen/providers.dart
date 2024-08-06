@@ -4,15 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/extensions/string.dart';
-import '../../routers/app_routes.dart';
 import '../../components/authenticator.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
+import '../../core/extensions/string.dart';
+import '../../routers/app_routes.dart';
+import '../../utils/enums.dart';
+import '../../utils/providers.dart';
 import 'components/bottom_sheets.dart';
-
-final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
-    (ref) => LoginStateNotifier());
 
 class _State {
   _State({
@@ -39,9 +38,11 @@ class _State {
 }
 
 class LoginStateNotifier extends StateNotifier<_State> {
-  LoginStateNotifier() : super(_State()) {
+  LoginStateNotifier(this._ref) : super(_State()) {
     _initState();
   }
+
+  final StateNotifierProviderRef _ref;
 
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
@@ -89,13 +90,16 @@ class LoginStateNotifier extends StateNotifier<_State> {
     showSpinnerDialog(context, canPop: false);
     await Future.delayed(const Duration(seconds: 2));
 
+    // Get the type of user and set it to the provider.
+    const userType = UserType.customer;
+    _ref.read(userTypeStateProvider.notifier).state = userType;
+
     // TODO: Check if user already enrolled
-    const isEnrolled = false;
+    const isEnrolled = false == true;
 
     if (context.mounted) {
       pop(context);
 
-      // ignore: dead_code
       if (isEnrolled) {
         _gotoHomePage(context);
       } else {
@@ -192,3 +196,6 @@ class LoginStateNotifier extends StateNotifier<_State> {
   void onSignIn(BuildContext context) =>
       popUntil(context, AppRoutes.selectUserType.routeName);
 }
+
+final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
+    (ref) => LoginStateNotifier(ref));

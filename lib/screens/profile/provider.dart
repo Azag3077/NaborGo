@@ -7,19 +7,23 @@ import 'components/bottom_sheet.dart';
 
 class _State {
   _State({
+    this.availabilityStatus = false,
     this.bioSignIn = false,
     this.pushNotification = true,
   });
 
+  final bool availabilityStatus;
   final bool bioSignIn;
   final bool pushNotification;
 
   _State copyWith({
+    bool? availabilityStatus,
     bool? bioSignIn,
     bool? pushNotification,
   }) {
     return _State(
       bioSignIn: bioSignIn ?? this.bioSignIn,
+      availabilityStatus: availabilityStatus ?? this.availabilityStatus,
       pushNotification: pushNotification ?? this.pushNotification,
     );
   }
@@ -27,6 +31,9 @@ class _State {
 
 class ProfileNotifier extends StateNotifier<_State> {
   ProfileNotifier() : super(_State());
+
+  void toggleAvailabilityStatus() =>
+      state = state.copyWith(availabilityStatus: !state.availabilityStatus);
 
   void toggleBioSignInSwitch() =>
       state = state.copyWith(bioSignIn: !state.bioSignIn);

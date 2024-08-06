@@ -63,7 +63,7 @@ class OtpVerificationScreen extends ConsumerWidget {
                   PinCodeTextField(
                     appContext: context,
                     length: 6,
-                    // autoFocus: true,
+                    autoFocus: true,
                     enabled: !state.isLoading,
                     cursorColor: epicBlue,
                     keyboardType: TextInputType.number,

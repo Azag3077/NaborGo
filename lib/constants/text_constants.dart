@@ -208,6 +208,7 @@ class Work4MeText {
   // ******************* Profile Texts *****************************
   static const user = 'Chukwuemeka Iheonye';
   static const edit = 'Edit Profile';
+  static const availabilityStatus = 'Availability Status';
   static const biometric = 'Biometric Sign In';
   static const pushNotification = 'Push Notification';
   static const changePassword = 'Change Password';
