@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
-import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
-import 'components/custom_switch.dart';
-import 'components/profile_list_tile.dart';
-import 'provider.dart';
+import '../../../constants/asset_path.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../components/custom_switch.dart';
+import '../components/profile_list_tile.dart';
+import '../provider.dart';
 
-class CustomerProfileScreen extends ConsumerWidget {
-  const CustomerProfileScreen({super.key});
+class VendorProfileScreen extends ConsumerWidget {
+  const VendorProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,6 +72,20 @@ class CustomerProfileScreen extends ConsumerWidget {
                       onTap: () => notifier.onEditProfile(context),
                       leadingIconPath: Work4MeAssetsPath.edit,
                       titleText: Work4MeText.edit,
+                    ),
+                    ProfileListTile(
+                      onTap: notifier.toggleAvailabilityStatus,
+                      leadingIconData: Icons.notifications_none_outlined,
+                      titleText: Work4MeText.availabilityStatus,
+                      trailing: CustomSwitch(
+                        value: state.availabilityStatus,
+                      ),
+                      contentPadding: EdgeInsets.fromLTRB(
+                        16.0.w,
+                        4.0.h,
+                        8.0.w,
+                        4.0.h,
+                      ),
                     ),
                     ProfileListTile(
                       onTap: notifier.toggleBioSignInSwitch,

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../utils/enums.dart';
 import '../../utils/providers.dart';
-import 'customer_profile.dart';
-import 'vendor_profile.dart';
+import 'screens/customer_profile.dart';
+import 'screens/vendor_profile.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -14,8 +14,6 @@ class ProfileScreen extends StatelessWidget {
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
         final userType = ref.read(userTypeStateProvider)!;
-
-        print(userType);
 
         switch (userType) {
           case UserType.customer:
