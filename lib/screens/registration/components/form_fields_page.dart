@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
-import '../../../components/validators.dart';
 import '../../../constants/text_constants.dart';
+import '../../../utils/validators.dart';
 import '../provider.dart';
 
 class FormFieldsPage extends ConsumerWidget {

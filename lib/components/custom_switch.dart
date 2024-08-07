@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants/color_constants.dart';
+import '../constants/color_constants.dart';
 
 class CustomSwitch extends StatelessWidget {
   const CustomSwitch({
@@ -8,6 +8,7 @@ class CustomSwitch extends StatelessWidget {
     required this.value,
     this.onChanged,
   });
+
   final bool value;
   final ValueChanged<bool>? onChanged;
 

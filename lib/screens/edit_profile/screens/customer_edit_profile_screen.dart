@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../components/app_bar.dart';
+import '../../../components/list_tile.dart';
+import '../../../constants/asset_path.dart';
+import '../../../constants/text_constants.dart';
+import '../edit_profile_provider.dart';
+
+class CustomerEditProfileScreen extends ConsumerWidget {
+  const CustomerEditProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(customerEditProfileNotifierProvider);
+    final notifier = ref.read(customerEditProfileNotifierProvider.notifier);
+
+    return Scaffold(
+      appBar: const CustomAppBar(
+        title: Work4MeText.editProfile,
+        subtitle: Work4MeText.editProfileSub,
+      ),
+      body: Column(
+        children: <Widget>[
+          CustomListTile(
+            onTap: () => notifier.onMyService(context),
+            leadingSvgIconPath: Work4MeSvgAssets.suitcase,
+            titleText: Work4MeText.myService,
+          ),
+          CustomListTile(
+            onTap: () => notifier.onBankAccountDetails(context),
+            leadingSvgIconPath: Work4MeSvgAssets.bank,
+            titleText: Work4MeText.bankAccountDetails,
+          ),
+          CustomListTile(
+            onTap: () => notifier.onEditProfile(context),
+            leadingSvgIconPath: Work4MeSvgAssets.document,
+            titleText: Work4MeText.validDocumentUpload,
+          ),
+        ],
+      ),
+    );
+  }
+}

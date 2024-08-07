@@ -7,11 +7,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../components/text_fields.dart';
-import '../../../components/validators.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../utils/validators.dart';
 import '../provider.dart';
 
 class DocumentPage extends ConsumerWidget {

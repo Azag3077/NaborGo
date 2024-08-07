@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
-import 'toast.dart';
+import '../utils/toast.dart';
 
 class CustomOutlinedButton extends StatelessWidget {
   const CustomOutlinedButton({
@@ -11,6 +11,7 @@ class CustomOutlinedButton extends StatelessWidget {
     required this.text,
     this.onPressed,
   });
+
   final bool isDisabled;
   final String text;
   final VoidCallback? onPressed;
@@ -41,6 +42,7 @@ class CustomFilledButton extends StatelessWidget {
     this.disabledToastMessage,
     this.onPressed,
   });
+
   final bool isDisabled;
   final String text;
   final String? disabledToastMessage;
@@ -80,6 +82,7 @@ class CustomTextButton extends StatelessWidget {
     required this.text,
     this.onPressed,
   });
+
   final String text;
   final VoidCallback? onPressed;
 

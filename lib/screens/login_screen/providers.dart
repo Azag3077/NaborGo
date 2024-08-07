@@ -4,11 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/authenticator.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/authenticator.dart';
 import '../../utils/enums.dart';
 import '../../utils/providers.dart';
 import 'components/bottom_sheets.dart';

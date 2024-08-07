@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_constants.dart';
 import '../constants/text_style_constants.dart';
-import 'validators.dart';
+import '../utils/validators.dart';
 
 class TermsAndConditionLayout extends StatelessWidget {
   const TermsAndConditionLayout({
@@ -15,6 +15,7 @@ class TermsAndConditionLayout extends StatelessWidget {
     required this.onPressed,
     required this.onHypertextTap,
   });
+
   final bool value;
   final bool isValidated;
   final VoidCallback onPressed;

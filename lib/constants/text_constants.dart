@@ -110,9 +110,19 @@ class Work4MeText {
   static const reviews = 'Reviews';
   static const contact = 'Contact';
   static const request = 'Request';
+  static const requestVendor = 'Request Vendor';
+  static const immediately = 'Immediately';
+  static const bookADate = 'Book a Date';
   static const callVendor = 'Call Vendor';
   static const inAppCall = 'In-App Call';
+  static const inAppChat = 'In-App Chat';
   static const dialNumber = 'Dial Number';
+  static const additionalComments = 'Additional comments (optional)';
+  static const confirmBooking = 'Confirm Booking';
+  static const backToHome = 'Back to Home';
+  static const date = 'Date';
+  static const chooseDate = 'Choose Date';
+  static const bookingSuccessful = 'Booking Successful!';
 
 // ******************* Bookings Texts ****************************
   static const myBookings = 'My Bookings';
@@ -225,4 +235,11 @@ class Work4MeText {
   static const oldPassword = 'Old Password';
   static const newPassword = 'New Password';
   static const confirmNewPassword = 'Confirm New Password';
+
+  // ******************* Edit Profile Texts *****************************
+  static const editProfile = 'Edit Profile';
+  static const editProfileSub = 'Please complete the following required steps.';
+  static const myService = 'My Service';
+  static const bankAccountDetails = 'Bank Account Details';
+  static const validDocumentUpload = 'Valid Document Upload';
 }

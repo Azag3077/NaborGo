@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/bottom_sheet_layout.dart';
+import '../../utils/dail_contact.dart';
+import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
 import '../otp_verification_screen/screen.dart';
-import 'components/bottom_sheet.dart';
 
 class _State {
   _State({
@@ -41,7 +43,8 @@ class ProfileNotifier extends StateNotifier<_State> {
   void togglePushNotificationSwitch() =>
       state = state.copyWith(pushNotification: !state.pushNotification);
 
-  void onEditProfile(BuildContext context) {}
+  void onEditProfile(BuildContext context) =>
+      pushNamed(context, AppRoutes.editProfile.routeName);
 
   void onChangePassword(BuildContext context) {
     pushNamed(
@@ -58,9 +61,15 @@ class ProfileNotifier extends StateNotifier<_State> {
     showModalBottomSheet(
       context: context,
       builder: (_) {
-        return ContactBottomSheet(
-          onInAppCall: () {},
-          onDialNumber: () => {},
+        return BottomSheetLayout(
+          title: Work4MeText.contactSupport1,
+          pryButtonText: Work4MeText.inAppChat,
+          secButtonText: Work4MeText.dialNumber,
+          onPryButton: () {},
+          onSecButton: () {
+            pop(context);
+            dialContact('123456789');
+          },
         );
       },
     );

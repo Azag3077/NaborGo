@@ -80,4 +80,10 @@ class Work4MeSvgAssets {
   static const more = '$_root/more.svg';
 
   static const heart = '$_root/heart.svg';
+
+  // Edit Profile Images
+  static const suitcase = '$_root/suitcase.svg';
+  static const bank = '$_root/bank.svg';
+  static const document = '$_root/document.svg';
+  static const successCheckmark = '$_root/success-checkmark.svg';
 }

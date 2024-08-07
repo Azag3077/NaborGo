@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../components/buttons.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/num.dart';
 import '../../models/service.dart';
-import '../../routers/app_routes.dart';
-import '../../components/buttons.dart';
-import '../../components/dailer.dart';
 import 'components/about_me_tab.dart';
-import 'components/bottom_sheet.dart';
 import 'components/media_tab.dart';
 import 'components/reviews_tab.dart';
+import 'vendor_profile_provider.dart';
 
-class VendorProfilePage extends StatelessWidget {
-  const VendorProfilePage({super.key});
+class VendorProfileScreen extends ConsumerWidget {
+  const VendorProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(vendorProfileNotifierProvider);
+    final notifier = ref.read(vendorProfileNotifierProvider.notifier);
     final service = ModalRoute.of(context)!.settings.arguments as Service;
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(Work4MeText.profile),
-        ),
+        appBar: AppBar(title: const Text(Work4MeText.profile)),
+        resizeToAvoidBottomInset: false,
         body: Column(
           children: <Widget>[
             Expanded(
@@ -36,7 +36,11 @@ class VendorProfilePage extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16.0.sp),
                 child: Column(
                   children: <Widget>[
-                    _buildProfileInfoLayout(service),
+                    _buildProfileInfoLayout(
+                      service: service,
+                      onTap: () =>
+                          notifier.onTapImage(context, service.imageUrl),
+                    ),
                     SizedBox(height: 8.0.h),
                     Row(
                       children: <Widget>[
@@ -57,14 +61,15 @@ class VendorProfilePage extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: () => _onContact(context),
+                          onPressed: () => notifier.onContact(context),
                           style: IconButton.styleFrom(
                             backgroundColor: placeboBlueColor,
                           ),
                           icon: SvgPicture.asset(Work4MeSvgAssets.call),
                         ),
                         IconButton(
-                          onPressed: () => _onChat(context, service.userId),
+                          onPressed: () =>
+                              notifier.onChat(context, service.userId),
                           style: IconButton.styleFrom(
                             backgroundColor: placeboBlueColor,
                           ),
@@ -86,9 +91,24 @@ class VendorProfilePage extends StatelessWidget {
                 ),
               ),
             ),
-            _buildBaseButtons(
-              onContact: () => _onContact(context),
-              onRequest: () => _onRequest(context),
+            // The base button
+            Container(
+              padding: EdgeInsets.all(16.0.sp),
+              decoration: BoxDecoration(
+                color: whiteText,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: borderColor,
+                    spreadRadius: 2,
+                    blurRadius: 5,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: CustomOutlinedButton(
+                text: Work4MeText.request,
+                onPressed: () => notifier.onRequest(context),
+              ),
             ),
           ],
         ),
@@ -96,18 +116,27 @@ class VendorProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileInfoLayout(Service service) {
+  Widget _buildProfileInfoLayout({
+    required Service service,
+    required VoidCallback onTap,
+  }) {
     return ColoredBox(
       color: cardColor,
       child: Column(
         children: <Widget>[
-          Container(
-            height: 198.0.h,
-            clipBehavior: Clip.hardEdge,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(service.imageUrl),
-                fit: BoxFit.cover,
+          GestureDetector(
+            onTap: onTap,
+            child: Hero(
+              tag: service.imageUrl,
+              child: Container(
+                height: 198.0.h,
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage(service.imageUrl),
+                    fit: BoxFit.cover,
+                  ),
+                ),
               ),
             ),
           ),
@@ -193,58 +222,4 @@ class VendorProfilePage extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildBaseButtons({
-    required VoidCallback onContact,
-    required VoidCallback onRequest,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(16.0.sp),
-      decoration: BoxDecoration(
-        color: whiteText,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: borderColor,
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: CustomOutlinedButton(
-              text: Work4MeText.contact,
-              onPressed: onContact,
-            ),
-          ),
-          SizedBox(width: 16.0.w),
-          Expanded(
-            child: CustomOutlinedButton(
-              text: Work4MeText.request,
-              onPressed: onRequest,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _onChat(BuildContext context, String userId) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
-
-  void _onContact(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return ContactBottomSheet(
-          onInAppCall: () {},
-          onDialNumber: () => dialContact('123456789'),
-        );
-      },
-    );
-  }
-
-  void _onRequest(BuildContext context) {}
 }

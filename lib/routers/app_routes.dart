@@ -5,6 +5,7 @@ import '../screens/bookings_screen/bank_transfer.dart';
 import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/payment_options.dart';
 import '../screens/chat/chat_screen.dart';
+import '../screens/edit_profile/edit_profile_screen.dart';
 import '../screens/image_viewer/page.dart';
 import '../screens/login_screen/screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
@@ -36,7 +37,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.walletTransactionHistory.routeName: (context) =>
       const WalletTransactionHistoryScreen(),
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
-  AppRoutes.vendorProfile.routeName: (context) => const VendorProfilePage(),
+  AppRoutes.vendorProfile.routeName: (context) => const VendorProfileScreen(),
   // AppRoutes.cancelledBookings.routeName: (context) => const CancelledBookingsWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.chat.routeName: (context) => const ChatScreen(),
@@ -45,6 +46,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
   AppRoutes.imageViewer.routeName: (context) => const ImageViewerPage(),
+  AppRoutes.editProfile.routeName: (context) => const EditProfileScreen(),
 };
 
 enum AppRoutes {
@@ -66,7 +68,8 @@ enum AppRoutes {
   walletTransactionHistoryFilter,
   changePassword,
   chat,
-  imageViewer;
+  imageViewer,
+  editProfile;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

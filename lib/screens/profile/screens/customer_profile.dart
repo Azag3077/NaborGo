@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/custom_switch.dart';
+import '../../../components/list_tile.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../components/custom_switch.dart';
-import '../components/profile_list_tile.dart';
-import '../provider.dart';
+import '../profile_provider.dart';
 
 class CustomerProfileScreen extends ConsumerWidget {
   const CustomerProfileScreen({super.key});
@@ -68,12 +68,12 @@ class CustomerProfileScreen extends ConsumerWidget {
                     //////////////////////////////////////////////////////////
                     /// PROFILE PAGE
                     /////////////////////////////////////////////////////////
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: () => notifier.onEditProfile(context),
-                      leadingIconPath: Work4MeAssetsPath.edit,
+                      leadingPngIconPath: Work4MeAssetsPath.edit,
                       titleText: Work4MeText.edit,
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: notifier.toggleBioSignInSwitch,
                       leadingIconData: Icons.fingerprint_outlined,
                       titleText: Work4MeText.biometric,
@@ -87,7 +87,7 @@ class CustomerProfileScreen extends ConsumerWidget {
                         4.0.h,
                       ),
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: notifier.togglePushNotificationSwitch,
                       leadingIconData: Icons.notifications_none_outlined,
                       titleText: Work4MeText.pushNotification,
@@ -101,22 +101,22 @@ class CustomerProfileScreen extends ConsumerWidget {
                         4.0.h,
                       ),
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: () => notifier.onChangePassword(context),
                       leadingIconData: Icons.verified_user,
                       titleText: Work4MeText.changePassword,
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: () => notifier.onContactSupport(context),
                       leadingIconData: Icons.headset_mic_outlined,
                       titleText: Work4MeText.contactSupport1,
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: () => notifier.onAbout(context),
-                      leadingIconPath: Work4MeAssetsPath.about,
+                      leadingPngIconPath: Work4MeAssetsPath.about,
                       titleText: Work4MeText.about,
                     ),
-                    ProfileListTile(
+                    CustomListTile(
                       onTap: () => notifier.onLogout(context),
                       leadingIconData: Icons.logout_outlined,
                       titleText: Work4MeText.logout,

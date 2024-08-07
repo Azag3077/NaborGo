@@ -3,16 +3,16 @@ import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../components/toast.dart';
+import '../../utils/toast.dart';
 import '../../routers/app_routes.dart';
 import 'components/bottom_sheet.dart';
 
 final _statesFutureProvider =
-FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
+    FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
 
 final _citiesFutureProvider = FutureProvider.family<List<City>, State>(
-        (ref, state) async =>
-    await getStateCities(state.countryCode, state.isoCode));
+    (ref, state) async =>
+        await getStateCities(state.countryCode, state.isoCode));
 
 class _State {
   _State({
@@ -143,7 +143,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   AsyncValue<List<City>>? get citiesAsyncValue {
     final states =
-    statesAsyncValue.value?.where((e) => e.name == state.selectedState);
+        statesAsyncValue.value?.where((e) => e.name == state.selectedState);
 
     if (states?.isEmpty ?? true) {
       return null;
@@ -218,5 +218,5 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 }
 
 final vendorRegistrationNotifierProvider =
-StateNotifierProvider.autoDispose<VendorRegistrationNotifier, _State>(
+    StateNotifierProvider.autoDispose<VendorRegistrationNotifier, _State>(
         (ref) => VendorRegistrationNotifier(ref));

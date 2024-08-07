@@ -20,10 +20,8 @@ class KYCBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomSheetLayout(
-      constraints: const BoxConstraints(),
       titleContentSpace: 0,
-      bottomPadding: 16.0.h,
-      contentPadding: EdgeInsets.symmetric(horizontal: 24.0.w),
+      contentActionSpace: 16.0.h,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -35,6 +33,7 @@ class KYCBottomSheet extends StatelessWidget {
           SizedBox(height: 10.0.h),
         ],
       ),
+      fillPryButton: true,
       pryButtonText: Work4MeText.takeAPicture,
       onPryButton: onTakeAPicture,
       secButtonText: Work4MeText.upload,

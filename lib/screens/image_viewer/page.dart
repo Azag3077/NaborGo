@@ -61,6 +61,7 @@ class ImageViewerPage extends ConsumerWidget {
                   imageProvider: image.isUrl
                       ? CachedNetworkImageProvider(image)
                       : Image.file(File(image)).image,
+                  // : Image.asset(image).image,
                 ),
               );
             },

@@ -10,53 +10,62 @@ class BottomSheetLayout extends StatelessWidget {
   const BottomSheetLayout({
     super.key,
     this.title,
-    required this.content,
+    this.content,
     this.constraints,
     this.titlePadding,
-    this.contentPadding,
-    this.actionPadding,
+    this.contentPadding = const EdgeInsets.symmetric(horizontal: 24.0),
+    this.actionPadding = const EdgeInsets.symmetric(horizontal: 24.0),
     this.titleContentSpace = 8.0,
-    this.bottomPadding = 8.0,
+    this.contentActionSpace = 16.0,
+    this.bottomPadding = 24.0,
     this.pryButtonText,
     this.secButtonText,
     this.onPryButton,
     this.onSecButton,
+    this.fillPryButton = false,
+    this.showCancelButton = true,
   });
 
   final String? title;
-  final Widget content;
+  final Widget? content;
   final EdgeInsets? titlePadding;
-  final EdgeInsets? contentPadding;
-  final EdgeInsets? actionPadding;
+  final EdgeInsets contentPadding;
+  final EdgeInsets actionPadding;
   final BoxConstraints? constraints;
   final double titleContentSpace;
+  final double contentActionSpace;
   final double bottomPadding;
   final String? pryButtonText;
   final String? secButtonText;
   final VoidCallback? onPryButton;
   final VoidCallback? onSecButton;
+  final bool fillPryButton;
+  final bool showCancelButton;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       constraints: constraints ??
           BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * .73,
+            maxHeight: MediaQuery
+                .sizeOf(context)
+                .height * .73,
           ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(left: 8.0.w, top: 20.0.h),
-            child: IconButton(
-              onPressed: () => pop(context),
-              icon: Icon(
-                Icons.cancel_outlined,
-                color: blackText,
+          if (showCancelButton)
+            Padding(
+              padding: EdgeInsets.only(left: 8.0.w, top: 20.0.h),
+              child: IconButton(
+                onPressed: () => pop(context),
+                icon: Icon(
+                  Icons.cancel_outlined,
+                  color: blackText,
+                ),
               ),
             ),
-          ),
           if (title != null)
             Padding(
               padding: titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
@@ -68,19 +77,23 @@ class BottomSheetLayout extends StatelessWidget {
           SizedBox(height: titleContentSpace.h),
           Flexible(
             child: Padding(
-              padding: contentPadding ?? EdgeInsets.all(8.0.sp),
+              padding: contentPadding.dg,
               child: content,
             ),
           ),
-          SizedBox(height: bottomPadding.h),
-          if (pryButtonText != null)
+          if (pryButtonText != null) ...[
+            SizedBox(height: contentActionSpace.h),
             Padding(
-              padding:
-                  actionPadding ?? contentPadding ?? EdgeInsets.all(8.0.sp),
+              padding: actionPadding.dg,
               child: Row(
                 children: <Widget>[
                   Expanded(
-                    child: CustomFilledButton(
+                    child: fillPryButton
+                        ? CustomFilledButton(
+                      text: pryButtonText!,
+                      onPressed: onPryButton,
+                    )
+                        : CustomOutlinedButton(
                       text: pryButtonText!,
                       onPressed: onPryButton,
                     ),
@@ -96,7 +109,8 @@ class BottomSheetLayout extends StatelessWidget {
                   ]
                 ],
               ),
-            ),
+            )
+          ],
           SizedBox(height: bottomPadding.h),
         ],
       ),
