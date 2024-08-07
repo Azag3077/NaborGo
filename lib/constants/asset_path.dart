@@ -27,7 +27,7 @@ class Work4MeAssetsPath {
 
   // Home Screen Images
 
-  // Bookings Images TODO: To be remove when in production
+  // Bookings Images
   static const makeupArtist = '$_root/makeup_artist.png';
   static const makeupArtistNoRadius = '$_root/makeup-artist-no-radius.png';
   static const thePainter = '$_root/the-painter.png';
