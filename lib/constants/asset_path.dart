@@ -7,6 +7,7 @@ class Work4MeAssetsPath {
 
   // Splash Screen Images
   static const logo = 'assets/icons/logo.png';
+  static const launcherIcon = 'assets/icons/launcher_icon.png';
 
   // Onboarding Images
   static const onboardingImage1 = '$_root/business-and-finance.png';
