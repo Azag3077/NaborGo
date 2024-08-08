@@ -62,7 +62,7 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   remove_alpha_ios: true
-  image_path: "assets/icons/launcher-icon.png"
+  image_path: "assets/icons/launcher_icon.png"
 
 dev_dependencies:
   flutter_test:
