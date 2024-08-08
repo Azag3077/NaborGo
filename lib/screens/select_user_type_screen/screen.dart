@@ -17,18 +17,19 @@ class SelectUserTypeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 0,
-        leading: const SizedBox.shrink(),
+        titleSpacing: 24.0.w,
+        centerTitle: false,
+        automaticallyImplyLeading: false,
         title: Text(
           Work4MeText.selectCustomerType,
           style: Work4MeTextStyle.h6SemiBold,
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20.0,
-          vertical: 10.0,
-        ).dg,
+        padding: EdgeInsets.symmetric(
+          horizontal: 20.0.w,
+          vertical: 10.0.h,
+        ),
         child: Column(
           children: <Widget>[
             _buildTypeCard(

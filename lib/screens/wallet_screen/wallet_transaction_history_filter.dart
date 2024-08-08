@@ -12,62 +12,6 @@ import '../../constants/text_style_constants.dart';
 import '../../core/extensions/datetime.dart';
 import 'provider.dart';
 
-class CustomChevronButton extends StatelessWidget {
-  const CustomChevronButton({
-    super.key,
-    required this.onPressed,
-    this.startDate,
-    this.endDate,
-  });
-
-  final VoidCallback onPressed;
-  final DateTime? startDate;
-  final DateTime? endDate;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialButton(
-      onPressed: onPressed,
-      padding: EdgeInsets.all(14.0.dg),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0.r),
-        side: BorderSide(color: textFormFieldBorderColor),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  startDate?.toStr() ?? 'Start date',
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                      color: startDate != null ? null : textFieldBorderColor),
-                ),
-                Icon(
-                  Icons.compare_arrows,
-                  size: 18.0.sp,
-                  color: startDate != null ? null : textFieldBorderColor,
-                ),
-                Text(
-                  endDate?.toStr() ?? 'End date',
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                      color: endDate != null ? null : textFieldBorderColor),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 16.0.w),
-          Icon(
-            Icons.calendar_today_outlined,
-            size: 14.0.sp,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
   const WalletTransactionHistoryFilterScreen({super.key});
 
@@ -154,11 +98,29 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
                     duration: const Duration(milliseconds: 300),
                     child: Container(
                       child: state.selectedTimePeriod == Work4MeText.custom
-                          ? CustomChevronButton(
-                              startDate: state.startDate,
-                              endDate: state.endDate,
-                              onPressed: () =>
-                                  notifier.openDatePickerDialog(context),
+                          ? Column(
+                              children: <Widget>[
+                                CustomButton(
+                                  labelText: Work4MeText.startDate,
+                                  prefixIconData: Icons.calendar_month,
+                                  hintText: Work4MeText.chooseStartDate,
+                                  text: state.startDate?.toStr(),
+                                  errorText: state.startDateErrorText,
+                                  onPressed: () => notifier
+                                      .openDatePickerDialog(context, true),
+                                ),
+                                SizedBox(height: 16.0.h),
+                                CustomButton(
+                                  labelText: Work4MeText.endDate,
+                                  prefixIconData: Icons.calendar_month,
+                                  hintText: Work4MeText.chooseEndDate,
+                                  text: state.endDate?.toStr(),
+                                  errorText: state.endDateErrorText,
+                                  onPressed: () => notifier
+                                      .openDatePickerDialog(context, false),
+                                ),
+                                SizedBox(height: 16.0.h),
+                              ],
                             )
                           : null,
                     ),

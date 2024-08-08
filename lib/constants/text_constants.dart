@@ -124,6 +124,11 @@ class Work4MeText {
   static const chooseDate = 'Choose Date';
   static const bookingSuccessful = 'Booking Successful!';
 
+  static const startDate = 'Start Date';
+  static const endDate = 'End Date';
+  static const chooseStartDate = 'Choose start date';
+  static const chooseEndDate = 'Choose end date';
+
 // ******************* Bookings Texts ****************************
   static const myBookings = 'My Bookings';
   static const pending = 'Pending';
@@ -213,7 +218,6 @@ class Work4MeText {
   static const thisMonth = 'This Month';
   static const lastThreeMonths = 'Last Three Months';
   static const thisYear = 'This Year';
-  static const startDate = 'Start date';
 
   // ******************* Profile Texts *****************************
   static const user = 'Chukwuemeka Iheonye';

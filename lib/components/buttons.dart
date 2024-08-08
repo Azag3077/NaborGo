@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
+import '../constants/text_style_constants.dart';
 import '../utils/toast.dart';
 
 class CustomOutlinedButton extends StatelessWidget {
@@ -100,6 +101,100 @@ class CustomTextButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       child: Text(text),
+    );
+  }
+}
+
+class CustomButton extends StatelessWidget {
+  const CustomButton({
+    super.key,
+    this.labelText,
+    this.hintText,
+    this.text,
+    this.errorText,
+    this.prefixIconData,
+    required this.onPressed,
+  });
+
+  final String? labelText;
+  final String? hintText;
+  final String? text;
+  final String? errorText;
+  final IconData? prefixIconData;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (labelText != null)
+          Padding(
+            padding: EdgeInsets.only(left: 4.0.w, bottom: 4.0.h),
+            child: Text(labelText!, style: Work4MeTextStyle.body2SemiBold),
+          ),
+        MaterialButton(
+          onPressed: onPressed,
+          padding: EdgeInsets.symmetric(
+            horizontal: 16.0.w,
+            vertical: 14.0.h,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0.r),
+            side: BorderSide(
+              width: 1.6.w,
+              color: errorText != null && errorText!.isNotEmpty
+                  ? salmonRedColor
+                  : textFormFieldBorderColor,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              if (prefixIconData != null) ...[
+                Icon(
+                  prefixIconData,
+                  color: textFieldBorderColor,
+                ),
+                SizedBox(width: 8.0.w),
+              ],
+              if (text != null)
+                Expanded(
+                  child: Text(
+                    text!,
+                    style: Work4MeTextStyle.body2Regular,
+                  ),
+                )
+              else if (hintText != null)
+                Expanded(
+                  child: Text(
+                    hintText!,
+                    style: Work4MeTextStyle.body2Regular
+                        .copyWith(color: textFieldBorderColor),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (errorText != null && errorText!.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(left: 4.0.w, top: 4.0.h),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Icons.error,
+                  size: 16.0.sp,
+                  color: salmonRedColor,
+                ),
+                SizedBox(width: 4.0.w),
+                Expanded(
+                  child: Text(errorText!,
+                      style: Work4MeTextStyle.caption2Regular
+                          .copyWith(color: salmonRedColor)),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

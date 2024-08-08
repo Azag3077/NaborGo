@@ -79,6 +79,15 @@ class BookADateBottomSheet extends ConsumerWidget {
                 ],
               ),
             ),
+            CustomButton(
+              labelText: Work4MeText.date,
+              prefixIconData: Icons.calendar_month,
+              hintText: Work4MeText.chooseDate,
+              text: selectedDate?.toStr(),
+              onPressed: () => ref
+                  .read(_showCalendarStateProvider.notifier)
+                  .state = !showCalendarState,
+            ),
             AnimatedSize(
               duration: const Duration(milliseconds: 300),
               reverseDuration: Duration.zero,
