@@ -206,7 +206,7 @@ class VendorProfileScreen extends ConsumerWidget {
                         color: greenColorPrimary,
                       ),
                       child: Text(
-                        'Available',
+                        Work4MeText.available,
                         style: Work4MeTextStyle.caption2Regular.copyWith(
                           color: greenColor1,
                           fontSize: 10.sp,
