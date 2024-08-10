@@ -34,28 +34,16 @@ class CancelBookingModalSheet extends StatelessWidget {
               width: 24.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                    color: blackText, width: 2.w, style: BorderStyle.solid),
+                border: Border.all(color: blackText, width: 2.w, style: BorderStyle.solid),
               ),
-              child: Icon(
-                Icons.close,
-                color: blackText,
-              ),
+              child: Icon(Icons.close, color: blackText,),
             ),
 
             SizedBox(height: 20.sp),
 
-            Text(
-              Work4MeText.cancelBooking,
-              style: Work4MeTextStyle.caption1Regular.copyWith(
-                color: blackText,
-                fontSize: 24.sp,
-              ),
-            ),
+            Text(Work4MeText.cancelBooking, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 24.sp,),),
 
-            SizedBox(
-              height: 40.sp,
-            ),
+            SizedBox(height: 40.sp,),
 
             //////////////////////////////////////////////////////////
             /// NO AND CANCEL BOOKING BUTTONS
