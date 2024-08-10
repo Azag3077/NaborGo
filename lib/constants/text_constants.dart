@@ -121,6 +121,7 @@ class Work4MeText {
   static const confirmBooking = 'Confirm Booking';
   static const backToHome = 'Back to Home';
   static const date = 'Date';
+  static const available = 'Available';
   static const chooseDate = 'Choose Date';
   static const bookingSuccessful = 'Booking Successful!';
 
