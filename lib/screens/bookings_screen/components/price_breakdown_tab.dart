@@ -20,26 +20,28 @@ class _PriceBreakdownTabState extends State<PriceBreakdownTab> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(top: 20.sp),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomTextFormField(
-            hintText: Work4MeText.serviceFeeAmount,
-            controller: serviceFeeController,
-            keyboardType: TextInputType.text,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.words,
-            labelText: Work4MeText.serviceFee,
-          ),
-          CustomTextFormField(
-            hintText: Work4MeText.materialOneAmount,
-            controller: materialController,
-            keyboardType: TextInputType.text,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.words,
-            labelText: Work4MeText.materialOne,
-          ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomTextFormField(
+              hintText: Work4MeText.serviceFeeAmount,
+              controller: serviceFeeController,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              labelText: Work4MeText.serviceFee,
+            ),
+            CustomTextFormField(
+              hintText: Work4MeText.materialOneAmount,
+              controller: materialController,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              labelText: Work4MeText.materialOne,
+            ),
+          ],
+        ),
       ),
     );
   }
