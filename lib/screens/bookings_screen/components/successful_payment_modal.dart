@@ -5,6 +5,7 @@ import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../routers/app_routes.dart';
 import 'bookings_button.dart';
 
 class SuccessfulPaymentModalSheet extends StatefulWidget {
@@ -61,15 +62,9 @@ class _SuccessfulPaymentModalSheetState
             ),
             SizedBox(height: 20.h,),
             Center(child: Text(Work4MeText.paymentSuccessful,
-              style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold),)),
+              style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.bold),),),
             SizedBox(height: 10.h),
-            Center(child: Text(Work4MeText.order,
-              style: Work4MeTextStyle.caption1Regular.copyWith(
-                  color: mithrilColor,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w400),)),
+            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),),),
 
             SizedBox(height: 20.sp),
             Row(
@@ -82,25 +77,14 @@ class _SuccessfulPaymentModalSheetState
                     color: epicBlue,
                     shape: BoxShape.circle,
                   ),
-                  child: Center(child: Text(Work4MeText.a,
-                    style: Work4MeTextStyle.h6SemiBold.copyWith(
-                        color: whiteText,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold),)),
+                  child: Center(child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),),),
                 ),
                 SizedBox(width: 5.w),
-                Text(Work4MeText.armenSargsyan,
-                  style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold),),
+                Text(Work4MeText.armenSargsyan, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
               ],
             ),
             SizedBox(height: 20.h),
-            Text(Work4MeText.score,
-              style: Work4MeTextStyle.caption1Regular.copyWith(
-                  color: mithrilColor,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w400),),
+            Text(Work4MeText.score, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 18.sp, fontWeight: FontWeight.w400),),
             SizedBox(height: 5.sp),
 
             //////////////////////////////////////////////////////////
@@ -145,7 +129,9 @@ class _SuccessfulPaymentModalSheetState
               side: BorderSide(color: epicBlue),
               color: whiteText,
               fontSize: 18.sp,
-              onPressed: () {},
+              onPressed: () {
+                pushNamed(context, AppRoutes.orderDetailsPage.routeName);
+              },
             ),
             SizedBox(height: 10.sp),
             Center(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/extensions/string.dart';
 import '../screens/bookings_screen/bank_transfer.dart';
 import '../screens/bookings_screen/make_payment.dart';
+import '../screens/bookings_screen/order_details_page.dart';
 import '../screens/bookings_screen/payment_options.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/edit_profile/edit_profile_screen.dart';
@@ -47,6 +48,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const WalletTransactionHistoryFilterScreen(),
   AppRoutes.imageViewer.routeName: (context) => const ImageViewerPage(),
   AppRoutes.editProfile.routeName: (context) => const EditProfileScreen(),
+  AppRoutes.orderDetailsPage.routeName: (context) => const OrderDetailsPageScreen(),
 };
 
 enum AppRoutes {
@@ -66,6 +68,7 @@ enum AppRoutes {
   vendorProfile,
   bankTransfer,
   walletTransactionHistoryFilter,
+  orderDetailsPage,
   changePassword,
   chat,
   imageViewer,
