@@ -150,6 +150,7 @@ class Work4MeText {
   static const totalNegotiatedAmount = 'TOTAL NEGOTIATED AMOUNT';
   static const negotiatedAmount = 'N 40,000';
   static const pricingBreakdown = 'Pricing Breakdown';
+  static const priceBreakdown = 'Price Breakdown';
   static const serviceFee = 'Service Fee';
   static const serviceFeeAmount = 'N12,000';
   static const materialOne = 'Material 1';
