@@ -6,6 +6,7 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import 'components/price_breakdown_tab.dart';
+import 'components/review_tab.dart';
 
 class OrderDetailsPageScreen extends StatefulWidget {
   const OrderDetailsPageScreen({super.key});
@@ -43,6 +44,43 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                   ),
                 ),
               ),
+              Container(
+                // height: 70.h,
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  color: iconButtonBgColor,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(10.sp),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(Work4MeText.johnDoe, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
+                          Text(Work4MeText.orderDate, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 12.sp, fontWeight: FontWeight.w500),),
+                        ],
+                      ),
+                      SizedBox(height: 5.h),
+                      RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: Work4MeText.amount1,
+                            style: Work4MeTextStyle.caption1Regular.copyWith(color: caption1Regular, fontWeight: FontWeight.w500, fontSize: 13.sp),
+                          ),
+                          TextSpan(
+                            text: Work4MeText.twentyFiveThousand,
+                            style: Work4MeTextStyle.caption1Regular.copyWith(color: epicBlue, fontWeight: FontWeight.w600, fontSize: 13.sp),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ],
+                  ),
+                ),
+              ),
               SizedBox(height: 20.0.h),
               TabBar(
                 labelColor: epicBlue,
@@ -62,19 +100,11 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                   ),),
                 ],
               ),
-              Expanded(
+              const Expanded(
                 child: TabBarView(
                   children: [
-                    const PriceBreakdownTab(),
-                    Padding(
-                      padding: EdgeInsets.only(top: 8.sp),
-                      child:const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Hey'),
-                        ],
-                      ),
-                    ),
+                    PriceBreakdownTab(),
+                    ReviewTab(),
                   ],
                 ),
               ),
@@ -85,5 +115,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
     );
   }
 }
+
+
 
 
