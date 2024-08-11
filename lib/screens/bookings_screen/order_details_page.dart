@@ -29,7 +29,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
           title: Text(Work4MeText.myBookings, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
         ),
         body: Padding(
-          padding: EdgeInsets.only(left: 20.sp, right: 20.sp, top: 20.sp),
+          padding: EdgeInsets.only(left: 20.sp, right: 20.sp),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -81,7 +81,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 20.0.h),
+              SizedBox(height: 15.0.h),
               TabBar(
                 labelColor: epicBlue,
                 indicatorColor: epicBlue,
