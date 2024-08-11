@@ -45,7 +45,7 @@ class HomeScreen extends StatelessWidget {
         Service(
           id: 'service1-$index',
           userId: 'userId1-$index',
-          imageUrl: Work4MeAssetsPath.makeupArtistNoRadius,
+          imageUrl: Work4MeAssetsPath.order,
           title: 'Glitz Makeup Studio',
           about: about,
           price: 25000,
