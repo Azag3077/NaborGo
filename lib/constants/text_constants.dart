@@ -198,6 +198,9 @@ class Work4MeText {
   static const armenSargsyan = 'Armen Sargsyan';
   static const reviewComment =
       'Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done.';
+  static const amount1 = 'Amount:';
+  static const orderDate = 'Date: 11-12-2024';
+  static const twentyFiveThousand = ' N25,000';
 
 // ******************* Wallet Texts *****************************
   static const wallet = 'Wallet';
