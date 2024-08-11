@@ -40,7 +40,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                 height: 198.0.h,
                 clipBehavior: Clip.hardEdge,
                 decoration: const BoxDecoration(
-                  image: DecorationImage(image: AssetImage(Work4MeAssetsPath.makeupArtist), fit: BoxFit.cover,
+                  image: DecorationImage(image: AssetImage(Work4MeAssetsPath.order), fit: BoxFit.cover,
                   ),
                 ),
               ),
