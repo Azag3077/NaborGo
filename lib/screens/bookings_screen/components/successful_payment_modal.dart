@@ -91,18 +91,15 @@ class _SuccessfulPaymentModalSheetState
             /// STAR RATING
             //////////////////////////////////////////////////////////
             Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Icon(Icons.star, color: mithrilColor, size: 25.sp),
-                SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 25.sp),
-                SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 25.sp),
-                SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 25.sp),
-                SizedBox(width: 15.w),
-                Icon(Icons.star, color: mithrilColor, size: 25.sp),
-              ],
+              children: List.generate(
+                5,
+                (index) => Row(
+                  children: [
+                    Icon(Icons.star, size: 25.sp, color: mithrilColor,),
+                    if (index < 4) SizedBox(width: 15.sp),
+                  ],
+                ),
+              ),
             ),
 
             SizedBox(height: 20.sp,),
@@ -130,7 +127,7 @@ class _SuccessfulPaymentModalSheetState
               color: whiteText,
               fontSize: 18.sp,
               onPressed: () {
-                pushNamed(context, AppRoutes.orderDetailsPage.routeName);
+                pushNamed(context, AppRoutes.orderDetailsPage.routeName,);
               },
             ),
             SizedBox(height: 10.sp),
