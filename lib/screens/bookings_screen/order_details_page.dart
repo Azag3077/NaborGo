@@ -82,6 +82,10 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                 ),
               ),
               SizedBox(height: 15.0.h),
+
+              //////////////////////////////////////////////////////////
+              /// TAB BAR VIEW
+              /////////////////////////////////////////////////////////
               TabBar(
                 labelColor: epicBlue,
                 indicatorColor: epicBlue,
