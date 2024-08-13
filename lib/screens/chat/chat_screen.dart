@@ -1,13 +1,17 @@
 import 'dart:io';
 
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../components/video_thumbnail.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../core/extensions/string.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
@@ -17,13 +21,19 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiverId = ModalRoute.of(context)!.settings.arguments as String;
-    final state = ref.watch(chatNotifierProviderAz(receiverId));
-    final notifier = ref.read(chatNotifierProviderAz(receiverId).notifier);
+    final receiverId = ModalRoute
+        .of(context)!
+        .settings
+        .arguments as String;
+    final state = ref.watch(chatNotifierProvider(receiverId));
+    final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
 
     const dimension = 64.0;
     const margin = 8.0;
     const boxHeight = dimension + (margin * 2);
+
+    // bool isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    // print(MediaQuery.of(context).viewInsets.bottom);
 
     return Scaffold(
       appBar: AppBar(
@@ -66,11 +76,9 @@ class ChatScreen extends ConsumerWidget {
               initialItemCount: notifier.list.length,
               padding: EdgeInsets.all(16.0.sp),
               reverse: true,
-              itemBuilder: (
-                BuildContext context,
-                int index,
-                Animation<double> animation,
-              ) {
+              itemBuilder: (BuildContext context,
+                  int index,
+                  Animation<double> animation,) {
                 return ChatBox(
                   currentUserId: notifier.currentUserId,
                   animation: animation,
@@ -138,12 +146,14 @@ class ChatScreen extends ConsumerWidget {
                                     clipBehavior: Clip.hardEdge,
                                     decoration: BoxDecoration(
                                       borderRadius:
-                                          BorderRadius.circular(10.5.r),
+                                      BorderRadius.circular(10.5.r),
                                     ),
-                                    child: Image.file(
-                                      File(media.path),
+                                    child: media.isImageFile
+                                        ? Image.file(
+                                      File(media),
                                       fit: BoxFit.cover,
-                                    ),
+                                    )
+                                        : VideoThumbnailWidget(media),
                                   ),
                                 ),
                               ),
@@ -162,7 +172,7 @@ class ChatScreen extends ConsumerWidget {
                                   padding: EdgeInsets.all(4.0.sp),
                                   minimumSize: Size.zero,
                                   tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                                  MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 iconSize: 16.0.sp,
                                 icon: const Icon(Icons.close),
@@ -175,20 +185,7 @@ class ChatScreen extends ConsumerWidget {
                   ),
                   Row(
                     children: <Widget>[
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 400),
-                        child: Container(
-                          child: state.medias.isEmpty
-                              ? IconButton(
-                                  onPressed: notifier.onAttachment,
-                                  icon: const Icon(
-                                    Icons.attachment,
-                                    color: Colors.black54,
-                                  ),
-                                )
-                              : SizedBox(width: 12.0.w),
-                        ),
-                      ),
+                      SizedBox(width: 8.0.w),
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
@@ -201,7 +198,11 @@ class ChatScreen extends ConsumerWidget {
                           child: Row(
                             children: <Widget>[
                               IconButton(
-                                onPressed: () {},
+                                onPressed: () => notifier.onEmoji(context),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                                ),
                                 icon: Icon(
                                   Icons.emoji_emotions,
                                   color: textFieldBorderColor,
@@ -209,12 +210,14 @@ class ChatScreen extends ConsumerWidget {
                               ),
                               Expanded(
                                 child: TextField(
+                                  focusNode: notifier.focusNode,
                                   controller: notifier.messageController,
                                   cursorColor: epicBlue.withOpacity(.5),
                                   maxLines: 5,
                                   minLines: 1,
+                                  onTap: notifier.onTapTextField,
                                   textCapitalization:
-                                      TextCapitalization.sentences,
+                                  TextCapitalization.sentences,
                                   decoration: InputDecoration(
                                     hintText: 'Send a message',
                                     contentPadding: EdgeInsets.symmetric(
@@ -222,21 +225,18 @@ class ChatScreen extends ConsumerWidget {
                                     ),
                                     isCollapsed: true,
                                     border: InputBorder.none,
-                                    // focusedBorder: OutlineInputBorder(
-                                    //   borderRadius: BorderRadius.circular(30.r),
-                                    //   borderSide: BorderSide(
-                                    //     color: epicBlue,
-                                    //     width: 1.4.w,
-                                    //   ),
-                                    // ),
-                                    // enabledBorder: OutlineInputBorder(
-                                    //   borderRadius: BorderRadius.circular(30.r),
-                                    //   borderSide: BorderSide(
-                                    //     color: textFieldBorderColor,
-                                    //     width: 1.4.w,
-                                    //   ),
-                                    // ),
                                   ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: notifier.onAttachment,
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                icon: Icon(
+                                  Icons.attachment,
+                                  color: Colors.black54,
                                 ),
                               ),
                             ],
@@ -256,14 +256,44 @@ class ChatScreen extends ConsumerWidget {
                           backgroundColor: epicBlue,
                           foregroundColor: whiteText,
                         ),
-                        icon: Icon(notifier.canSend
-                            ? Icons.send
-                            : Icons.mic_none_outlined),
+                        icon: Icon(
+                          notifier.canSend
+                              ? Icons.send
+                              : Icons.mic_none_outlined,
+                        ),
                       ),
                       SizedBox(width: 4.0.w),
                     ],
                   ),
                 ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            child: EmojiPicker(
+              textEditingController: notifier.messageController,
+              scrollController: notifier.scrollController,
+              config: Config(
+                height: state.emojiShowing &&
+                    !(MediaQuery
+                        .of(context)
+                        .viewInsets
+                        .bottom < 0)
+                    ? 280.0.h
+                    : 0,
+                emojiViewConfig: EmojiViewConfig(
+                  columns: 8,
+                  // Issue: https://github.com/flutter/flutter/issues/28894
+                  emojiSizeMax: 28 *
+                      (defaultTargetPlatform == TargetPlatform.iOS ? 1.2 : 1.0),
+                ),
+                // skinToneConfig: const SkinToneConfig(),
+                categoryViewConfig: const CategoryViewConfig(),
+                bottomActionBarConfig: const BottomActionBarConfig(
+                  enabled: false,
+                ),
+                searchViewConfig: const SearchViewConfig(),
               ),
             ),
           ),

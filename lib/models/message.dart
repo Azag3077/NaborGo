@@ -18,7 +18,7 @@ class MessageData {
   final String receiverId;
   final String text;
   final List<XFile> attachments;
-  final List<XFile> medias;
+  final List<String> medias;
   final String? audio;
   final bool isRead;
   final DateTime sentTime;

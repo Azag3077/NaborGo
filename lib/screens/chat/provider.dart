@@ -13,21 +13,25 @@ import 'model.dart';
 class _State {
   _State({
     this.message = '',
+    this.emojiShowing = false,
     this.medias = const [],
     this.attachments = const [],
   });
 
   final String message;
-  final List<XFile> medias;
+  final bool emojiShowing;
+  final List<String> medias;
   final List<XFile> attachments;
 
   _State copyWith({
     String? message,
-    List<XFile>? medias,
+    bool? emojiShowing,
+    List<String>? medias,
     List<XFile>? attachments,
   }) {
     return _State(
       message: message ?? this.message,
+      emojiShowing: emojiShowing ?? this.emojiShowing,
       medias: medias ?? this.medias,
       attachments: attachments ?? this.attachments,
     );
@@ -42,11 +46,14 @@ class ChatNotifier extends StateNotifier<_State> {
   final String receiverId;
   final String currentUserId = 'Azag';
 
+  final focusNode = FocusNode();
+  final scrollController = ScrollController();
   final messageController = TextEditingController();
   final GlobalKey<AnimatedListState> listKey = GlobalKey<AnimatedListState>();
   late ListModel<MessageData> list;
 
   void _initState() {
+    focusNode.addListener(focusNodeListener);
     messageController.addListener(messageControllerListener);
     list = ListModel<MessageData>(
       listKey: listKey,
@@ -59,13 +66,34 @@ class ChatNotifier extends StateNotifier<_State> {
 
   @override
   void dispose() {
+    scrollController.dispose();
     messageController.dispose();
     messageController.removeListener(messageControllerListener);
     super.dispose();
   }
 
+  void focusNodeListener() {
+    print(focusNode.hasFocus);
+  }
+
   void messageControllerListener() =>
       state = state.copyWith(message: messageController.text);
+
+  void onEmoji(BuildContext context) {
+    focusNode.unfocus();
+    // Simulating a delay to ensure the keyboard is dismissed before showing the emoji picker
+    state = state.copyWith(emojiShowing: !state.emojiShowing);
+    Future.delayed(const Duration(milliseconds: 100), () {
+      // Show emoji picker
+    });
+  }
+
+  void onTapTextField() {
+    state = state.copyWith(emojiShowing: false);
+    Future.delayed(const Duration(milliseconds: 200), () {
+      // Show emoji picker
+    });
+  }
 
   bool get canSend =>
       state.message.trim().isNotEmpty ||
@@ -96,7 +124,7 @@ class ChatNotifier extends StateNotifier<_State> {
 
     if (result != null) {
       final medias = state.medias.toList();
-      medias.addAll(result.xFiles);
+      medias.addAll(result.xFiles.map((file) => file.path));
       state = state.copyWith(medias: medias);
     }
   }
@@ -129,6 +157,6 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 }
 
-final chatNotifierProviderAz =
+final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
         (_, receiverId) => ChatNotifier(receiverId));

@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../components/place_holders.dart';
+import '../../components/video_thumbnail.dart';
 import '../../core/extensions/string.dart';
 import 'provider.dart';
 
@@ -31,8 +33,9 @@ class ImageViewerPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final args = getPageArgs(context) as ImageViewerPageArgs;
     final index = args.initialPageIndex;
-    final state = ref.watch(imageViewerPageNotifierProvider(index));
-    final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
+    final state = ref.watch(imageViewerPageNotifierProviderAz(index));
+    final notifier =
+        ref.read(imageViewerPageNotifierProviderAz(index).notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -58,6 +61,8 @@ class ImageViewerPage extends ConsumerWidget {
               return Hero(
                 tag: args.heroTag,
                 child: PhotoView(
+                  minScale: PhotoViewComputedScale.contained,
+                  maxScale: PhotoViewComputedScale.contained * 5,
                   imageProvider: image.isUrl
                       ? CachedNetworkImageProvider(image)
                       : Image.file(File(image)).image,
@@ -85,15 +90,24 @@ class ImageViewerPage extends ConsumerWidget {
                     child: Stack(
                       alignment: Alignment.topRight,
                       children: <Widget>[
-                        ImageLoader(
-                          image,
-                          width: 56.0,
-                          fit: BoxFit.cover,
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            borderRadius: BorderRadius.circular(8.0),
+                        if (image.isImageFile)
+                          ImageLoader(
+                            image,
+                            width: 56.0,
+                            fit: BoxFit.cover,
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          )
+                        else
+                          SizedBox(
+                            width: 56.0,
+                            child: VideoThumbnailWidget(
+                              image,
+                              iconSize: 14.0.sp,
+                            ),
                           ),
-                        ),
                         if (index == state.pageIndex)
                           CustomPaint(
                             painter: CheckerPainter(

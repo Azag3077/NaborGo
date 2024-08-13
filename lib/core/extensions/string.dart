@@ -16,6 +16,14 @@ extension StringUtils on String {
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get isNotUrl => !isUrl;
+
+  bool get isImageFile =>
+      RegExp(r'\.(jpg|jpeg|png|gif|bmp|webp)$', caseSensitive: false)
+          .hasMatch(this);
+
+  bool get isNotImageFile => !isImageFile;
+
   bool get isNotEmail => !isEmail;
 
   bool get isPhoneNumber {

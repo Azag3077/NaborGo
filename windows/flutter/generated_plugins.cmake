@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
+  emoji_picker_flutter
   file_selector_windows
   local_auth_windows
   url_launcher_windows

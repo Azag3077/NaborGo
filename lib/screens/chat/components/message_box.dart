@@ -3,10 +3,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/place_holders.dart';
+import '../../../components/video_thumbnail.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../core/extensions/string.dart';
 import '../../../models/message.dart';
+import '../../../routers/app_routes.dart';
+import '../../image_viewer/page.dart';
 
 class ChatBox extends StatelessWidget {
   const ChatBox({
@@ -97,23 +102,43 @@ class ChatBox extends StatelessWidget {
   }
 
   Widget _buildMedia({required BuildContext context, required int index}) {
+    final media = item.medias.elementAt(index);
+    late final Widget child;
+
+    if (media.isUrl && media.isImageFile) {
+      child = ImageLoader(media);
+    } else if (media.isImageFile) {
+      child = Image.file(
+        File(media),
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+      );
+    } else {
+      child = VideoThumbnailWidget(media);
+    }
+
+    // final
     return GestureDetector(
       onTap: () => _onMediaTap(context, index),
       child: Hero(
-        tag: item.medias.elementAt(index).path,
-        child: Image.file(
-          File(item.medias.elementAt(index).path),
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-        ),
+        tag: item.medias.elementAt(index),
+        child: child,
       ),
     );
   }
 
   void _onMediaTap(BuildContext context, int index) {
-    // final heroTag = item.medias.elementAt(index).path;
-    // pushNamed(context, AppRoutes.vendorReg.routeName);
+    final media = item.medias.elementAt(index);
+    pushNamed(
+      context,
+      AppRoutes.imageViewer.routeName,
+      arguments: ImageViewerPageArgs(
+        heroTag: media,
+        images: item.medias,
+        initialPageIndex: index,
+      ),
+    );
   }
 
   Widget _buildMediaWidget({
@@ -160,7 +185,7 @@ class ChatBox extends StatelessWidget {
                     Expanded(child: _buildMedia(context: context, index: 1)),
                     SizedBox(height: gap),
                     Expanded(
-                      child: extra < 0
+                      child: extra <= 0
                           ? _buildMedia(
                               context: context,
                               index: mediaLen == 3 ? 2 : 3,

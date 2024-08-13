@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 export 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class _State {
   _State({this.pageIndex = 0});
+
   final int pageIndex;
 
   _State copyWith({int? pageIndex}) =>
@@ -11,10 +13,22 @@ class _State {
 }
 
 class ImageViewerPageNotifier extends StateNotifier<_State> {
-  ImageViewerPageNotifier(int initialPageIndex)
-      : super(_State(pageIndex: initialPageIndex));
+  ImageViewerPageNotifier(
+    this._initialPageIndex,
+  ) : super(_State()) {
+    _initState();
+  }
+
   late final pageController = PageController();
   bool _changePageFromButtonClick = false;
+  final int _initialPageIndex;
+
+  void _initState() {
+    state = state.copyWith(pageIndex: _initialPageIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      pageController.jumpToPage(_initialPageIndex);
+    });
+  }
 
   @override
   void dispose() {
@@ -38,6 +52,6 @@ class ImageViewerPageNotifier extends StateNotifier<_State> {
   }
 }
 
-final imageViewerPageNotifierProvider = StateNotifierProvider.autoDispose
+final imageViewerPageNotifierProviderAz = StateNotifierProvider.autoDispose
     .family<ImageViewerPageNotifier, _State, int>(
         (_, initialPageIndex) => ImageViewerPageNotifier(initialPageIndex));
