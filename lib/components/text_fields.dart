@@ -45,8 +45,8 @@ class CustomTextFormField extends StatelessWidget {
     this.radius = 6.0,
     this.hideLabelText = false,
     this.canRequestFocus = true,
-  })
-      : margin = margin ?? const EdgeInsets.only(bottom: 16),
+    this.showCursor = true,
+  })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
         readOnly = itemData != null ? true : readOnly,
         suffixIcon = suffixIcon ??
             (itemData == null ? null : const Icon(Icons.expand_more));
@@ -71,6 +71,7 @@ class CustomTextFormField extends StatelessWidget {
   final double radius;
   final bool hideLabelText;
   final bool canRequestFocus;
+  final bool showCursor;
 
   @override
   Widget build(BuildContext context) {
@@ -94,14 +95,14 @@ class CustomTextFormField extends StatelessWidget {
                       borderRadius: BorderRadius.circular(radius.r),
                       border: Border.all(
                         color: state.hasError
-                            ? Theme
-                            .of(context)
-                            .colorScheme
-                            .error
+                            ? Theme.of(context).colorScheme.error
                             : textFormFieldBorderColor,
                       ),
                     ),
                     child: TextField(
+                      showCursor: showCursor,
+                      selectionControls:
+                          showCursor ? EmptyTextSelectionControls() : null,
                       readOnly: readOnly,
                       controller: controller,
                       keyboardType: keyboardType,
@@ -146,20 +147,14 @@ class CustomTextFormField extends StatelessWidget {
                       Icon(
                         Icons.error,
                         size: 18.sp,
-                        color: Theme
-                            .of(context)
-                            .colorScheme
-                            .error,
+                        color: Theme.of(context).colorScheme.error,
                       ),
                       SizedBox(width: 8.0.w),
                       Expanded(
                         child: Text(
                           state.errorText!,
                           style: Work4MeTextStyle.caption2Regular.copyWith(
-                            color: Theme
-                                .of(context)
-                                .colorScheme
-                                .error,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                         ),
                       ),
@@ -289,10 +284,11 @@ class CustomTextField extends StatelessWidget {
         suffixIcon: suffixIcon,
         prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
         suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-        contentPadding: contentPadding ?? EdgeInsets.symmetric(
-          horizontal: 16.sp,
-          vertical: 12.0.sp,
-        ),
+        contentPadding: contentPadding ??
+            EdgeInsets.symmetric(
+              horizontal: 16.sp,
+              vertical: 12.0.sp,
+            ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius.r),
           borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
@@ -331,8 +327,7 @@ class TextFieldBottomSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (itemData.items != null)
-            if (itemData.items!.isNotEmpty) _buildItems else
-              _buildNoItemLayout
+            if (itemData.items!.isNotEmpty) _buildItems else _buildNoItemLayout
           else
             _buildSpinner
         ],

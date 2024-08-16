@@ -18,7 +18,12 @@ class SuccessfulScreen extends StatelessWidget {
         child: Column(
           children: <Widget>[
             const Spacer(),
-            Image.asset(Work4MeAssetsPath.success),
+            Image.asset(
+              Work4MeAssetsPath.successGif,
+              width: 300.0.w,
+              height: 300.0.h,
+              fit: BoxFit.cover,
+            ),
             const Spacer(),
             Text(
               Work4MeText.registrationSuccessful,

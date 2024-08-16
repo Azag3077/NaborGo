@@ -45,26 +45,19 @@ class FormFieldsPage extends ConsumerWidget {
                   CustomTextFormField(
                     labelText: Work4MeText.state,
                     controller: notifier.stateController,
-                    itemData: FormFieldItemData(
-                      title: 'Select State',
-                      onSelected: notifier.updateState,
-                      items: notifier.statesAsyncValue.value
-                          ?.map((e) => e.name)
-                          .toList(),
-                    ),
+                    keyboardType: TextInputType.none,
+                    suffixIcon: const Icon(Icons.expand_more),
+                    showCursor: false,
+                    onTap: () => notifier.onTapState(context),
                   ),
                   CustomTextFormField(
                     labelText: Work4MeText.localGovernment,
                     controller: notifier.cityController,
-                    canRequestFocus: state.selectedState.isNotEmpty,
-                    onTap: notifier.onTapLocalGovernment,
-                    itemData: FormFieldItemData(
-                      title: 'Select Local Government',
-                      items: notifier.citiesAsyncValue?.value
-                          ?.map((e) => e.name)
-                          .toList(),
-                      onSelected: notifier.updateCity,
-                    ),
+                    canRequestFocus: notifier.hasState,
+                    keyboardType: TextInputType.none,
+                    suffixIcon: const Icon(Icons.expand_more),
+                    showCursor: false,
+                    onTap: () => notifier.onTapLocalGovernment(context),
                   ),
                   CustomTextFormField(
                     labelText: Work4MeText.streetAddress,

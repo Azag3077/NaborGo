@@ -19,6 +19,7 @@ class Work4MeAssetsPath {
   static const vendor = '$_root/vendor.png';
 
   static const success = '$_root/success.png';
+  static const successGif = 'assets/gif/success-anim.gif';
 
   // Signup Images
 

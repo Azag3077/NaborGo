@@ -1,26 +1,35 @@
 import 'package:country_state_city/country_state_city.dart';
 import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:inapp_flutter_kyc/inapp_flutter_kyc.dart';
 
-import '../../utils/toast.dart';
+import '../../components/bottom_sheet_layout.dart';
+import '../../components/spinner.dart';
+import '../../constants/color_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/toast.dart';
 import 'components/bottom_sheet.dart';
 
 final _statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
 
-final _citiesFutureProvider = FutureProvider.family<List<City>, State>(
-    (ref, state) async =>
-        await getStateCities(state.countryCode, state.isoCode));
+final _citiesFutureProvider = FutureProvider<List<City>>((ref) async {
+  final state = ref.watch(_selectedStateProvider);
+  if (state == null) return List.empty();
+  return await getStateCities(state.countryCode, state.isoCode);
+});
+
+final _selectedStateProvider = StateProvider<State?>((_) => null);
+
+final _selectedCityProvider = StateProvider<City?>((_) => null);
 
 class _State {
   _State({
     this.pageIndex = 0,
     this.businessName = '',
     this.serviceType = '',
-    this.selectedState = '',
-    this.selectedCity = '',
     this.streetAddress = '',
     this.checkboxValue = false,
     this.documentType = '',
@@ -30,8 +39,6 @@ class _State {
   final int pageIndex;
   final String businessName;
   final String serviceType;
-  final String selectedState;
-  final String selectedCity;
   final String streetAddress;
   final bool checkboxValue;
   final String documentType;
@@ -41,8 +48,6 @@ class _State {
     int? pageIndex,
     String? businessName,
     String? serviceType,
-    String? selectedState,
-    String? selectedCity,
     String? streetAddress,
     bool? checkboxValue,
     String? documentType,
@@ -52,8 +57,6 @@ class _State {
       pageIndex: pageIndex ?? this.pageIndex,
       businessName: businessName ?? this.businessName,
       serviceType: serviceType ?? this.serviceType,
-      selectedState: selectedState ?? this.selectedState,
-      selectedCity: selectedCity ?? this.selectedCity,
       streetAddress: streetAddress ?? this.streetAddress,
       checkboxValue: checkboxValue ?? this.checkboxValue,
       documentType: documentType ?? this.documentType,
@@ -113,15 +116,6 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   void updateServiceType(String value) =>
       state = state.copyWith(serviceType: value);
 
-  void updateState(String value) {
-    if (state.selectedState != value) {
-      cityController.clear();
-      state = state.copyWith(selectedState: value, selectedCity: '');
-    }
-  }
-
-  void updateCity(String value) => state = state.copyWith(selectedCity: value);
-
   void updateDocumentType(String value) =>
       state = state.copyWith(documentType: value);
 
@@ -129,8 +123,8 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     if (state.pageIndex == 0) {
       return state.businessName.isEmpty ||
           state.serviceType.isEmpty ||
-          state.selectedState.isEmpty ||
-          state.selectedCity.isEmpty ||
+          _ref.read(_selectedStateProvider) == null ||
+          _ref.read(_selectedCityProvider) == null ||
           state.streetAddress.isEmpty ||
           !state.checkboxValue;
     }
@@ -138,22 +132,53 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     return state.document == null;
   }
 
-  AsyncValue<List<State>> get statesAsyncValue =>
-      _ref.read(_statesFutureProvider);
+  bool get hasState => _ref.read(_selectedStateProvider) != null;
 
-  AsyncValue<List<City>>? get citiesAsyncValue {
-    final states =
-        statesAsyncValue.value?.where((e) => e.name == state.selectedState);
-
-    if (states?.isEmpty ?? true) {
-      return null;
-    }
-    return _ref.read(_citiesFutureProvider(states!.first));
+  Future<void> onTapState(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return ListViewBottomSheet<State>(
+          title: 'Select State',
+          itemsAsyncValue: _statesFutureProvider,
+          initialValue: _ref.read(_selectedStateProvider),
+          textBuilder: (state) => state.name,
+          onSelected: (state) {
+            if (_ref.read(_selectedStateProvider) != state) {
+              _ref.read(_selectedStateProvider.notifier).state = state;
+              // _ref.read(_selectedCityProvider.notifier).state = null;
+              stateController.text = state.name;
+              cityController.text = '';
+            }
+          },
+        );
+      },
+    );
   }
 
-  void onTapLocalGovernment() {
-    if (state.selectedState.isEmpty) {
+  Future<void> onTapLocalGovernment(BuildContext context) async {
+    if (_ref.read(_selectedStateProvider) == null) {
       showToast('Please select a state first');
+    } else {
+      showModalBottomSheet(
+        context: context,
+        elevation: 0,
+        isScrollControlled: true,
+        builder: (_) {
+          return ListViewBottomSheet<City>(
+            title: 'Select Local Government',
+            itemsAsyncValue: _citiesFutureProvider,
+            initialValue: _ref.read(_selectedCityProvider),
+            textBuilder: (city) => city.name,
+            onSelected: (city) {
+              _ref.read(_selectedCityProvider.notifier).state = city;
+              cityController.text = city.name;
+            },
+          );
+        },
+      );
     }
   }
 
@@ -184,8 +209,31 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     }
   }
 
+  Future<void> _performKYC(BuildContext context) async {
+    final keyWordData = <String, bool>{
+      'Name': false,
+      'Date of Birth': true,
+      'NID No': false
+    };
+    // final az = await EkycServices().runFaceMatch(
+    //   'https://www.google.com',
+    //   'selfieImagePath',
+    //   'scannedImagePath',
+    // );
+    showSpinnerDialog(context, canPop: false);
+    final az = await EkycServices().livenessDetct();
+    // final az = await EkycServices().openImageScanner(keyWordData);
+    print(az);
+    await Future.delayed(const Duration(seconds: 2));
+    if (context.mounted) {
+      pushReplacementNamed(context, AppRoutes.successful.routeName);
+    }
+  }
+
   Future<void> _onTakeAPicture(BuildContext context) async {
     pop(context);
+    _performKYC(context);
+    return;
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.camera);
 
@@ -196,7 +244,18 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     pop(context);
     final result = await ImagePicker().pickImage(source: ImageSource.gallery);
 
-    if (result != null) {}
+    if (result != null && context.mounted) {
+      showSpinnerDialog(context, canPop: false);
+      await EkycServices().runFaceMatch(
+        'https://api-us.faceplusplus.com/facepp/v3/compare',
+        result.path,
+        state.document!.path,
+      );
+
+      if (context.mounted) {
+        pushReplacementNamed(context, AppRoutes.successful.routeName);
+      }
+    }
   }
 
   void onPickFile(BuildContext context) {
@@ -220,3 +279,198 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 final vendorRegistrationNotifierProvider =
     StateNotifierProvider.autoDispose<VendorRegistrationNotifier, _State>(
         (ref) => VendorRegistrationNotifier(ref));
+
+class Azag extends ConsumerWidget {
+  const Azag({
+    super.key,
+    required this.selectedState,
+    // required this.citiesAsyncValue,
+  });
+
+  final String selectedState;
+
+  // final AsyncValue<List<City>> citiesAsyncValue;
+
+  Widget _buildSpinner() {
+    return Padding(
+      padding: EdgeInsets.all(50.0.sp),
+      child: Center(
+        child: CircularProgressIndicator(
+          backgroundColor: epicBlue,
+          color: epicBlueSecondary,
+          strokeWidth: 3,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoItemLayout() {
+    return Container(
+      height: 200.0.h,
+      padding: EdgeInsets.all(50.0.sp),
+      alignment: Alignment.center,
+      child: const Text('No item to select from'),
+    );
+  }
+
+  Widget _buildError(Object obj, StackTrace stackTrace) {
+    return Container(
+      height: 200.0.h,
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(50.0.sp),
+      child: const Text(
+        'An error occurred while fetching the data. '
+        'Please try again',
+      ),
+    );
+  }
+
+  Widget _buildItems(List<City> cities) {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: cities.length,
+      itemBuilder: (BuildContext context, int index) {
+        final city = cities.elementAt(index);
+        return ListTile(
+          // onTap: () => onSelected(item),
+          title: Text(city.name),
+          trailing: IgnorePointer(
+            child: Radio(
+              value: city,
+              groupValue: selectedState,
+              onChanged: (_) {},
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final citiesAsyncValue = ref.watch(_citiesFutureProvider);
+    return BottomSheetLayout(
+      title: 'Select Local Government',
+      contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
+      content: citiesAsyncValue.when(
+        data: (cities) {
+          // Never going to occur because the button is block
+          // To Make sure user selects a state before proceeding.
+          if (cities == null) {
+            return Container(
+              height: 200.0.h,
+              alignment: Alignment.center,
+              padding: EdgeInsets.all(50.0.sp),
+              child: const Text('State has not be selected'),
+            );
+          }
+          if (cities.isEmpty) {
+            // if (true) {
+            return _buildNoItemLayout();
+          }
+          return _buildItems(cities);
+        },
+        error: _buildError,
+        loading: _buildSpinner,
+      ),
+    );
+  }
+}
+
+class ListViewBottomSheet<T> extends ConsumerWidget {
+  const ListViewBottomSheet({
+    super.key,
+    required this.title,
+    required this.itemsAsyncValue,
+    required this.onSelected,
+    required this.textBuilder,
+    required this.initialValue,
+  });
+
+  final String title;
+
+  // final AsyncValue<List<T>> itemsAsyncValue;
+  final FutureProvider<List<T>> itemsAsyncValue;
+  final ValueChanged<T> onSelected;
+  final String Function(T t) textBuilder;
+  final T? initialValue;
+
+  Widget _buildSpinner() {
+    return Padding(
+      padding: EdgeInsets.all(50.0.sp),
+      child: Center(
+        child: CircularProgressIndicator(
+          backgroundColor: epicBlue,
+          color: epicBlueSecondary,
+          strokeWidth: 3,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoItemLayout() {
+    return Container(
+      height: 200.0.h,
+      padding: EdgeInsets.all(50.0.sp),
+      alignment: Alignment.center,
+      child: const Text('No item to select from'),
+    );
+  }
+
+  Widget _buildError(Object obj, StackTrace stackTrace) {
+    return Container(
+      height: 200.0.h,
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(50.0.sp),
+      child: const Text(
+        'An error occurred while fetching the data. '
+        'Please try again',
+      ),
+    );
+  }
+
+  void _onSelected(BuildContext context, T item) {
+    onSelected.call(item);
+    pop(context);
+  }
+
+  Widget _buildItems(List<T> items) {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: items.length,
+      itemBuilder: (BuildContext context, int index) {
+        final item = items.elementAt(index);
+        return ListTile(
+          onTap: () => _onSelected(context, item),
+          title: Text(textBuilder(item)),
+          trailing: IgnorePointer(
+            child: Radio(
+              value: item,
+              groupValue: initialValue,
+              onChanged: (_) {},
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BottomSheetLayout(
+      title: title,
+      contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
+      content: ref.watch(itemsAsyncValue).when(
+            data: (items) {
+              if (items.isEmpty) {
+                return _buildNoItemLayout();
+              }
+              // return Text('Azag');
+              return _buildItems(items);
+            },
+            error: _buildError,
+            loading: _buildSpinner,
+          ),
+    );
+  }
+}
