@@ -53,7 +53,6 @@ class ChatNotifier extends StateNotifier<_State> {
   late ListModel<MessageData> list;
 
   void _initState() {
-    focusNode.addListener(focusNodeListener);
     messageController.addListener(messageControllerListener);
     list = ListModel<MessageData>(
       listKey: listKey,
@@ -70,10 +69,6 @@ class ChatNotifier extends StateNotifier<_State> {
     messageController.dispose();
     messageController.removeListener(messageControllerListener);
     super.dispose();
-  }
-
-  void focusNodeListener() {
-    print(focusNode.hasFocus);
   }
 
   void messageControllerListener() =>

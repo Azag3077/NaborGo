@@ -209,35 +209,24 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     }
   }
 
-  Future<void> _performKYC(BuildContext context) async {
-    final keyWordData = <String, bool>{
-      'Name': false,
-      'Date of Birth': true,
-      'NID No': false
-    };
+  Future<void> _onTakeAPicture(BuildContext context) async {
+    pop(context);
+    // final keyWordData = <String, bool>{
+    //   'Name': false,
+    //   'Date of Birth': true,
+    //   'NID No': false
+    // };
     // final az = await EkycServices().runFaceMatch(
     //   'https://www.google.com',
     //   'selfieImagePath',
     //   'scannedImagePath',
     // );
     showSpinnerDialog(context, canPop: false);
-    final az = await EkycServices().livenessDetct();
-    // final az = await EkycServices().openImageScanner(keyWordData);
-    print(az);
+    await EkycServices().livenessDetct();
     await Future.delayed(const Duration(seconds: 2));
     if (context.mounted) {
       pushReplacementNamed(context, AppRoutes.successful.routeName);
     }
-  }
-
-  Future<void> _onTakeAPicture(BuildContext context) async {
-    pop(context);
-    _performKYC(context);
-    return;
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
-
-    if (image != null) {}
   }
 
   Future<void> _onUpload(BuildContext context) async {
@@ -354,18 +343,7 @@ class Azag extends ConsumerWidget {
       contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
       content: citiesAsyncValue.when(
         data: (cities) {
-          // Never going to occur because the button is block
-          // To Make sure user selects a state before proceeding.
-          if (cities == null) {
-            return Container(
-              height: 200.0.h,
-              alignment: Alignment.center,
-              padding: EdgeInsets.all(50.0.sp),
-              child: const Text('State has not be selected'),
-            );
-          }
           if (cities.isEmpty) {
-            // if (true) {
             return _buildNoItemLayout();
           }
           return _buildItems(cities);
