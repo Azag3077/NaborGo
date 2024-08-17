@@ -234,7 +234,7 @@ class ChatScreen extends ConsumerWidget {
                                   tapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                icon: Icon(
+                                icon: const Icon(
                                   Icons.attachment,
                                   color: Colors.black54,
                                 ),
