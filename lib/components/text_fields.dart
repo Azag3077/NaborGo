@@ -46,6 +46,7 @@ class CustomTextFormField extends StatelessWidget {
     this.hideLabelText = false,
     this.canRequestFocus = true,
     this.showCursor = true,
+    this.maxLength,
   })  : margin = margin ?? const EdgeInsets.only(bottom: 16),
         readOnly = itemData != null ? true : readOnly,
         suffixIcon = suffixIcon ??
@@ -72,6 +73,7 @@ class CustomTextFormField extends StatelessWidget {
   final bool hideLabelText;
   final bool canRequestFocus;
   final bool showCursor;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -117,17 +119,20 @@ class CustomTextFormField extends StatelessWidget {
                       onSubmitted: (_) => _onSubmitted(state),
                       onTapOutside: (_) => _onTapOutside(),
                       onTap: () => _onTap(context, state),
+                      maxLength: maxLength,
+                      buildCounter: (
+                        _, {
+                        required int currentLength,
+                        required int? maxLength,
+                        required bool isFocused,
+                      }) =>
+                          null,
                       decoration: InputDecoration(
                         labelText: shouldHideLabel ? null : labelText,
-                        // labelText: labelText,
                         hintText: hintText,
                         labelStyle: Work4MeTextStyle.body2Regular,
                         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
                         border: InputBorder.none,
-                        // border: itemData != null &&
-                        //         (controller?.text.isNotEmpty ?? false)
-                        //     ? OutlineInputBorder()
-                        //     : InputBorder.none,
                         isDense: true,
                         suffixIcon: suffixIcon,
                         contentPadding: EdgeInsets.symmetric(
@@ -302,6 +307,106 @@ class CustomTextField extends StatelessWidget {
           borderSide: BorderSide(color: epicBlue, width: 1.4.w),
         ),
       ),
+    );
+  }
+}
+
+class ChevronButton extends StatelessWidget {
+  const ChevronButton({
+    super.key,
+    required this.onPressed,
+    required this.label,
+    this.text,
+    this.validator,
+    this.margin = const EdgeInsets.only(bottom: 16),
+  });
+
+  final VoidCallback onPressed;
+  final String label;
+  final String? text;
+  final FormFieldValidator<String>? validator;
+  final EdgeInsets margin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: margin.dg,
+      child: FormField<String>(
+          validator: validator,
+          initialValue: text,
+          builder: (FormFieldState<String> state) {
+            return Column(
+              children: <Widget>[
+                Container(
+                  constraints: BoxConstraints(minHeight: 48.0.h),
+                  child: MaterialButton(
+                    onPressed: onPressed,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.0.w,
+                      vertical: 8.0.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.0.r),
+                      side: BorderSide(color: textFormFieldBorderColor),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                label,
+                                style: text == null
+                                    ? Work4MeTextStyle.body2Regular.copyWith(
+                                        fontWeight: FontWeight.normal,
+                                      )
+                                    : Work4MeTextStyle.caption1Regular
+                                        .copyWith(fontSize: 12.0.sp),
+                              ),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 200),
+                                child: text == null
+                                    ? null
+                                    : Text(
+                                        text!,
+                                        style: Work4MeTextStyle.body2Medium,
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 8.0.w),
+                        const Icon(Icons.expand_more),
+                      ],
+                    ),
+                  ),
+                ),
+                if (state.hasError && state.errorText != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.error,
+                          size: 18.sp,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        SizedBox(width: 8.0.w),
+                        Expanded(
+                          child: Text(
+                            state.errorText!,
+                            style: Work4MeTextStyle.caption2Regular.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          }),
     );
   }
 }

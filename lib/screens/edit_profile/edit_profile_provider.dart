@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../routers/app_routes.dart';
+
 class _State {
   _State();
 
@@ -10,13 +12,16 @@ class _State {
 class CustomerEditProfileNotifier extends StateNotifier<_State> {
   CustomerEditProfileNotifier() : super(_State());
 
-  void onMyService(BuildContext context) {}
+  void onMyService(BuildContext context) =>
+      pushNamed(context, AppRoutes.myServices.routeName);
 
-  void onBankAccountDetails(BuildContext context) {}
+  void onBankAccountDetails(BuildContext context) =>
+      pushNamed(context, AppRoutes.bankAccountDetails.routeName);
 
-  void onEditProfile(BuildContext context) {}
+  void onValidDocUpload(BuildContext context) =>
+      pushNamed(context, AppRoutes.documentUpload.routeName);
 }
 
-final customerEditProfileNotifierProvider =
+final editProfileNotifierProvider =
     StateNotifierProvider<CustomerEditProfileNotifier, _State>(
         (_) => CustomerEditProfileNotifier());

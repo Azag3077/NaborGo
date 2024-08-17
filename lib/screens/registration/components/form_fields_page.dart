@@ -32,32 +32,23 @@ class FormFieldsPage extends ConsumerWidget {
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.words,
                   ),
-                  CustomTextFormField(
-                    labelText: Work4MeText.typeOfService,
-                    controller: notifier.serviceTypeController,
-                    itemData: FormFieldItemData(
-                      title: 'Select Service type',
-                      onSelected: notifier.updateServiceType,
-                      items:
-                          List.generate(10, (index) => 'Service ${index + 1}'),
-                    ),
+                  ChevronButton(
+                    label: Work4MeText.typeOfService,
+                    text: state.serviceType,
+                    validator: Validator.validateName,
+                    onPressed: () => notifier.onTapServiceType(context),
                   ),
-                  CustomTextFormField(
-                    labelText: Work4MeText.state,
-                    controller: notifier.stateController,
-                    keyboardType: TextInputType.none,
-                    suffixIcon: const Icon(Icons.expand_more),
-                    showCursor: false,
-                    onTap: () => notifier.onTapState(context),
+                  ChevronButton(
+                    label: Work4MeText.state,
+                    text: state.state,
+                    validator: Validator.validateName,
+                    onPressed: () => notifier.onTapState(context),
                   ),
-                  CustomTextFormField(
-                    labelText: Work4MeText.localGovernment,
-                    controller: notifier.cityController,
-                    canRequestFocus: notifier.hasState,
-                    keyboardType: TextInputType.none,
-                    suffixIcon: const Icon(Icons.expand_more),
-                    showCursor: false,
-                    onTap: () => notifier.onTapLocalGovernment(context),
+                  ChevronButton(
+                    label: Work4MeText.localGovernment,
+                    text: state.localGov,
+                    validator: Validator.validateName,
+                    onPressed: () => notifier.onTapLocalGovernment(context),
                   ),
                   CustomTextFormField(
                     labelText: Work4MeText.streetAddress,

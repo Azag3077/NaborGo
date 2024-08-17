@@ -139,6 +139,26 @@ class Validator {
     return null;
   }
 
+  static String? bvn(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your BVN';
+    }
+    if (value.length != 11) {
+      return 'BVN should be 11 in length';
+    }
+    return null;
+  }
+
+  static String? accountNumber(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter a amount';
+    }
+    if (value.length != 10) {
+      return 'Account number should be 10 in length';
+    }
+    return null;
+  }
+
   static String? termsAndConditions(bool? value) {
     if (value == true) return null;
     return 'Please accept our terms and conditions.';

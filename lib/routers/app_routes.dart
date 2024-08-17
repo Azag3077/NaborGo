@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/bookings_screen/bank_transfer.dart';
 import '../screens/bookings_screen/make_payment.dart';
 import '../screens/bookings_screen/order_details_page.dart';
 import '../screens/bookings_screen/payment_options.dart';
+import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
+import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/edit_profile/edit_profile_screen.dart';
 import '../screens/image_viewer/page.dart';
 import '../screens/login_screen/screen.dart';
+import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
 import '../screens/otp_verification_screen/screen.dart';
-import '../screens/change_password/change_password_screen.dart';
 import '../screens/registration/registration_page.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
@@ -48,7 +51,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const WalletTransactionHistoryFilterScreen(),
   AppRoutes.imageViewer.routeName: (context) => const ImageViewerPage(),
   AppRoutes.editProfile.routeName: (context) => const EditProfileScreen(),
-  AppRoutes.orderDetailsPage.routeName: (context) => const OrderDetailsPageScreen(),
+  AppRoutes.bankAccountDetails.routeName: (context) =>
+      const BankAccountDetailsScreen(),
+  AppRoutes.myServices.routeName: (context) => const MyServicesScreen(),
+  AppRoutes.documentUpload.routeName: (context) => const DocumentUploadScreen(),
+  AppRoutes.orderDetailsPage.routeName: (context) =>
+      const OrderDetailsPageScreen(),
 };
 
 enum AppRoutes {
@@ -72,7 +80,10 @@ enum AppRoutes {
   changePassword,
   chat,
   imageViewer,
-  editProfile;
+  editProfile,
+  bankAccountDetails,
+  myServices,
+  documentUpload;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

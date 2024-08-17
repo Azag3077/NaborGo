@@ -91,7 +91,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     await Future.delayed(const Duration(seconds: 2));
 
     // Get the type of user and set it to the provider.
-    const userType = UserType.customer;
+    const userType = UserType.vendor;
     _ref.read(userTypeStateProvider.notifier).state = userType;
 
     // TODO: Check if user already enrolled

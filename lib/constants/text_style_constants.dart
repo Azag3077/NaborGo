@@ -16,9 +16,8 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.w400,
       );
 
-  static TextStyle get caption2Medium => caption2Regular.copyWith(
-    color: const Color(0XFF878787)
-  );
+  static TextStyle get caption2Medium =>
+      caption2Regular.copyWith(color: const Color(0XFF878787));
 
   static TextStyle get body2Regular => TextStyle(
         color: const Color(0XFF717171),
@@ -31,8 +30,10 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.w400,
       );
 
-  static TextStyle get body2SemiBold =>
-      body2Medium.copyWith(fontWeight: FontWeight.w500);
+  static TextStyle get body2SemiBold => body2Medium.copyWith(
+        fontWeight: FontWeight.w500,
+        color: const Color(0XFF202020),
+      );
 
   static TextStyle get h6Regular => TextStyle(
         color: const Color(0XFF1F1F1F),
@@ -52,6 +53,13 @@ abstract class Work4MeTextStyle {
         color: const Color(0XFF1F1F1F),
         fontSize: 24.sp,
         fontWeight: FontWeight.w500,
+        fontFamily: Work4MeAssetsPath.work4MeFont,
+      );
+
+  static TextStyle get subHeadLine => TextStyle(
+        color: const Color(0XFF4A4A4A),
+        fontSize: 20.0.sp,
+        fontWeight: FontWeight.bold,
         fontFamily: Work4MeAssetsPath.work4MeFont,
       );
 }

@@ -12,8 +12,8 @@ class CustomerEditProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(customerEditProfileNotifierProvider);
-    final notifier = ref.read(customerEditProfileNotifierProvider.notifier);
+    ref.watch(editProfileNotifierProvider);
+    final notifier = ref.read(editProfileNotifierProvider.notifier);
 
     return Scaffold(
       appBar: const CustomAppBar(
@@ -33,9 +33,9 @@ class CustomerEditProfileScreen extends ConsumerWidget {
             titleText: Work4MeText.bankAccountDetails,
           ),
           CustomListTile(
-            onTap: () => notifier.onEditProfile(context),
+            onTap: () => notifier.onValidDocUpload(context),
             leadingSvgIconPath: Work4MeSvgAssets.document,
-            titleText: Work4MeText.validDocumentUpload,
+            titleText: Work4MeText.validDocUpload,
           ),
         ],
       ),

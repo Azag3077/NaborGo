@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
+import '../../utils/enums.dart';
+import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
-import '../home_screen/screen.dart';
-import '../profile/profile_screen.dart';
+import '../home_screen/screens/customer_home_screen.dart';
+import '../home_screen/screens/vendor_home_screen.dart';
+import '../profile/screens/customer_profile.dart';
+import '../profile/screens/vendor_profile.dart';
 import '../wallet_screen/wallet.dart';
 
 final _currentPageIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
@@ -16,6 +20,21 @@ class NavigationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentPageIndex = ref.watch(_currentPageIndexProvider);
+    final userType = ref.watch(userTypeStateProvider);
+
+    final screens = userType == UserType.customer
+        ? <Widget>[
+            const CustomerHomeScreen(),
+            const WalletScreen(),
+            const BookingScreen(),
+            const CustomerProfileScreen(),
+          ]
+        : <Widget>[
+            const VendorHomeScreen(),
+            const WalletScreen(),
+            const BookingScreen(),
+            const VendorProfileScreen(),
+          ];
 
     return PopScope(
       canPop: currentPageIndex == 0,
@@ -30,12 +49,7 @@ class NavigationScreen extends ConsumerWidget {
               child: child,
             );
           },
-          child: <Widget>[
-            const HomeScreen(),
-            const WalletScreen(),
-            const BookingScreen(),
-            const ProfileScreen(),
-          ][currentPageIndex],
+          child: screens[currentPageIndex],
         ),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
