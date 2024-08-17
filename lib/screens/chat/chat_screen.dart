@@ -21,10 +21,7 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiverId = ModalRoute
-        .of(context)!
-        .settings
-        .arguments as String;
+    final receiverId = ModalRoute.of(context)!.settings.arguments as String;
     final state = ref.watch(chatNotifierProvider(receiverId));
     final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
 
@@ -76,9 +73,11 @@ class ChatScreen extends ConsumerWidget {
               initialItemCount: notifier.list.length,
               padding: EdgeInsets.all(16.0.sp),
               reverse: true,
-              itemBuilder: (BuildContext context,
-                  int index,
-                  Animation<double> animation,) {
+              itemBuilder: (
+                BuildContext context,
+                int index,
+                Animation<double> animation,
+              ) {
                 return ChatBox(
                   currentUserId: notifier.currentUserId,
                   animation: animation,
@@ -146,13 +145,13 @@ class ChatScreen extends ConsumerWidget {
                                     clipBehavior: Clip.hardEdge,
                                     decoration: BoxDecoration(
                                       borderRadius:
-                                      BorderRadius.circular(10.5.r),
+                                          BorderRadius.circular(10.5.r),
                                     ),
                                     child: media.isImageFile
                                         ? Image.file(
-                                      File(media),
-                                      fit: BoxFit.cover,
-                                    )
+                                            File(media),
+                                            fit: BoxFit.cover,
+                                          )
                                         : VideoThumbnailWidget(media),
                                   ),
                                 ),
@@ -172,7 +171,7 @@ class ChatScreen extends ConsumerWidget {
                                   padding: EdgeInsets.all(4.0.sp),
                                   minimumSize: Size.zero,
                                   tapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 iconSize: 16.0.sp,
                                 icon: const Icon(Icons.close),
@@ -201,7 +200,7 @@ class ChatScreen extends ConsumerWidget {
                                 onPressed: () => notifier.onEmoji(context),
                                 style: IconButton.styleFrom(
                                   tapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 icon: Icon(
                                   Icons.emoji_emotions,
@@ -217,7 +216,7 @@ class ChatScreen extends ConsumerWidget {
                                   minLines: 1,
                                   onTap: notifier.onTapTextField,
                                   textCapitalization:
-                                  TextCapitalization.sentences,
+                                      TextCapitalization.sentences,
                                   decoration: InputDecoration(
                                     hintText: 'Send a message',
                                     contentPadding: EdgeInsets.symmetric(
@@ -232,7 +231,7 @@ class ChatScreen extends ConsumerWidget {
                                 onPressed: notifier.onAttachment,
                                 style: IconButton.styleFrom(
                                   tapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 icon: const Icon(
                                   Icons.attachment,
@@ -276,10 +275,7 @@ class ChatScreen extends ConsumerWidget {
               scrollController: notifier.scrollController,
               config: Config(
                 height: state.emojiShowing &&
-                    !(MediaQuery
-                        .of(context)
-                        .viewInsets
-                        .bottom < 0)
+                        !(MediaQuery.of(context).viewInsets.bottom < 0)
                     ? 280.0.h
                     : 0,
                 emojiViewConfig: EmojiViewConfig(

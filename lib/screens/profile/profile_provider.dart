@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/bottom_sheet_layout.dart';
-import '../../utils/dail_contact.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/dail_contact.dart';
 import '../otp_verification_screen/screen.dart';
 
 class _State {
@@ -43,8 +43,11 @@ class ProfileNotifier extends StateNotifier<_State> {
   void togglePushNotificationSwitch() =>
       state = state.copyWith(pushNotification: !state.pushNotification);
 
-  void onEditProfile(BuildContext context) =>
-      pushNamed(context, AppRoutes.editProfile.routeName);
+  void onEditProfile(BuildContext context) => pushNamed(
+        context,
+        AppRoutes.editProfile.routeName,
+        arguments: Work4MeText.editProfile,
+      );
 
   void onChangePassword(BuildContext context) {
     pushNamed(

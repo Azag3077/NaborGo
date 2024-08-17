@@ -3,20 +3,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../components/buttons.dart';
-import '../../components/text_fields.dart';
-import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
-import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
-import '../../models/review.dart';
-import '../../models/service.dart';
-import '../../routers/app_routes.dart';
-import 'components/home_card.dart';
-import 'components/home_service_card.dart';
+import '../../../components/buttons.dart';
+import '../../../components/text_fields.dart';
+import '../../../constants/asset_path.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../models/review.dart';
+import '../../../models/service.dart';
+import '../../../routers/app_routes.dart';
+import '../components/home_card.dart';
+import '../components/home_service_card.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class CustomerHomeScreen extends StatelessWidget {
+  const CustomerHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

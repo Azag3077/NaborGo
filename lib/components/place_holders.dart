@@ -14,17 +14,21 @@ class ImageLoader extends StatelessWidget {
     this.width,
     this.fit,
     this.decoration,
+    this.clipBehavior = Clip.none,
   });
+
   final String image;
   final double? height;
   final double? width;
   final BoxFit? fit;
   final Decoration? decoration;
+  final Clip clipBehavior;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: decoration,
+      clipBehavior: clipBehavior,
       child: image.isUrl
           ? CachedNetworkImage(
               imageUrl: image,
@@ -46,12 +50,19 @@ class ImageLoader extends StatelessWidget {
               ),
               errorWidget: (context, url, error) => const Icon(Icons.error),
             )
-          : Image.file(
-              File(image),
-              height: height,
-              width: width,
-              fit: fit,
-            ),
+          : image.pathIsAsset
+              ? Image.asset(
+                  image,
+                  height: height,
+                  width: width,
+                  fit: fit,
+                )
+              : Image.file(
+                  File(image),
+                  height: height,
+                  width: width,
+                  fit: fit,
+                ),
     );
   }
 }
@@ -67,6 +78,7 @@ class DataLoader extends StatelessWidget {
     this.highlightColor,
     this.child,
   });
+
   final double radius;
   final double? height;
   final double? width;

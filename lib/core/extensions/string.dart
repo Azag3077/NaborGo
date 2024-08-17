@@ -16,6 +16,8 @@ extension StringUtils on String {
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get pathIsAsset => startsWith('assets/');
+
   bool get isNotUrl => !isUrl;
 
   bool get isImageFile =>

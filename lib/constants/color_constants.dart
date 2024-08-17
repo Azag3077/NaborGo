@@ -48,6 +48,14 @@ Color activeColor = const Color(0XFF2BEF83);
 Color chatBoxColor = const Color(0XFFECEBEB);
 Color iconButtonBgColor = const Color(0XFFF0F0F0);
 
+Color announcementBGColor = const Color(0XFFF5F8FF);
+Color announcementCardBGColor = const Color(0XFFF8F8F8);
+
+Color acceptBtnBGColor = const Color(0XFFE9FEE4);
+Color acceptBtnFGColor = const Color(0XFF188E16);
+Color cancelBtnBGColor = const Color(0XFFFFF0F0);
+Color cancelBtnFGColor = const Color(0XFFEE5D5D);
+
 // Text colors
 Color caption1Regular = const Color(0XFF5A5A5A); // 14
 Color body2Regular = const Color(0XFF717171); // 16

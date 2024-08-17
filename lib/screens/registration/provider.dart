@@ -1,16 +1,30 @@
 import 'package:country_state_city/country_state_city.dart';
 import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:inapp_flutter_kyc/inapp_flutter_kyc.dart';
 
-import '../../components/bottom_sheet_layout.dart';
+import '../../components/list_view.dart';
 import '../../components/spinner.dart';
-import '../../constants/color_constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import 'components/bottom_sheet.dart';
+
+Future<List<String>> fetchServices() async {
+  await Future.delayed(const Duration(seconds: 2));
+  return List.generate(30, (index) => 'Service ${index + 1}');
+}
+
+Future<List<String>> fetchDocumentType() async {
+  await Future.delayed(const Duration(seconds: 2));
+  return List.generate(5, (index) => 'Identity ${index + 1}');
+}
+
+final _servicesFutureProvider =
+    FutureProvider<List<String>>((_) => fetchServices());
+
+final documentTypeFutureProvider =
+    FutureProvider<List<String>>((_) => fetchDocumentType());
 
 final _statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
@@ -27,36 +41,55 @@ final _selectedCityProvider = StateProvider<City?>((_) => null);
 
 class _State {
   _State({
+    // GENERAL
     this.pageIndex = 0,
+
+    // FOR PAGE 1
     this.businessName = '',
-    this.serviceType = '',
+    this.serviceType,
+    this.state,
+    this.localGov,
     this.streetAddress = '',
     this.checkboxValue = false,
-    this.documentType = '',
+
+    // FOR PAGE 2
+    this.documentType,
     this.document,
   });
 
+  // GENERAL
   final int pageIndex;
+
+  // FOR PAGE 1
   final String businessName;
-  final String serviceType;
+  final String? serviceType;
+  final String? state;
+  final String? localGov;
   final String streetAddress;
   final bool checkboxValue;
-  final String documentType;
+
+  // FOR PAGE 1
+  final String? documentType;
   final XFile? document;
 
   _State copyWith({
     int? pageIndex,
     String? businessName,
     String? serviceType,
+    String? state,
+    String? localGov,
     String? streetAddress,
     bool? checkboxValue,
     String? documentType,
     XFile? document,
+    bool removeCity = false,
   }) {
     return _State(
       pageIndex: pageIndex ?? this.pageIndex,
       businessName: businessName ?? this.businessName,
       serviceType: serviceType ?? this.serviceType,
+      state: state ?? this.state,
+      localGov: removeCity ? null : localGov ?? this.localGov,
       streetAddress: streetAddress ?? this.streetAddress,
       checkboxValue: checkboxValue ?? this.checkboxValue,
       documentType: documentType ?? this.documentType,
@@ -79,11 +112,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   // Page 1 Controllers
   final businessNameController = TextEditingController();
-  final serviceTypeController = TextEditingController();
-  final stateController = TextEditingController();
-  final cityController = TextEditingController();
   final streetAddressController = TextEditingController();
-  final documentTypeController = TextEditingController();
 
   void _initState() {
     businessNameController.addListener(_businessNameControllerListener);
@@ -95,11 +124,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     // Dispose controllers
     pageController.dispose();
     businessNameController.dispose();
-    serviceTypeController.dispose();
-    stateController.dispose();
-    cityController.dispose();
     streetAddressController.dispose();
-    documentTypeController.dispose();
 
     // Dispose controllers listener
     businessNameController.removeListener(_businessNameControllerListener);
@@ -122,9 +147,9 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   bool get shouldDisable {
     if (state.pageIndex == 0) {
       return state.businessName.isEmpty ||
-          state.serviceType.isEmpty ||
-          _ref.read(_selectedStateProvider) == null ||
-          _ref.read(_selectedCityProvider) == null ||
+          state.serviceType == null ||
+          state.state == null ||
+          state.localGov == null ||
           state.streetAddress.isEmpty ||
           !state.checkboxValue;
     }
@@ -132,7 +157,24 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     return state.document == null;
   }
 
-  bool get hasState => _ref.read(_selectedStateProvider) != null;
+  bool get hasState => state.state != null;
+
+  Future<void> onTapServiceType(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return ListViewBottomSheet<String>(
+          title: 'Select Service type',
+          itemsAsyncValue: _servicesFutureProvider,
+          initialValue: state.serviceType,
+          onSelected: (selectedService) =>
+              state = state.copyWith(serviceType: selectedService),
+        );
+      },
+    );
+  }
 
   Future<void> onTapState(BuildContext context) async {
     showModalBottomSheet(
@@ -148,9 +190,8 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
           onSelected: (state) {
             if (_ref.read(_selectedStateProvider) != state) {
               _ref.read(_selectedStateProvider.notifier).state = state;
-              // _ref.read(_selectedCityProvider.notifier).state = null;
-              stateController.text = state.name;
-              cityController.text = '';
+              this.state = this.state.copyWith(state: state.name);
+              this.state = this.state.copyWith(removeCity: true);
             }
           },
         );
@@ -159,7 +200,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onTapLocalGovernment(BuildContext context) async {
-    if (_ref.read(_selectedStateProvider) == null) {
+    if (state.state == null) {
       showToast('Please select a state first');
     } else {
       showModalBottomSheet(
@@ -174,12 +215,28 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
             textBuilder: (city) => city.name,
             onSelected: (city) {
               _ref.read(_selectedCityProvider.notifier).state = city;
-              cityController.text = city.name;
+              state = state.copyWith(localGov: city.name);
             },
           );
         },
       );
     }
+  }
+
+  Future<void> onTapDocumentType(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return ListViewBottomSheet<String>(
+          title: 'Choose Identity Type',
+          itemsAsyncValue: documentTypeFutureProvider,
+          initialValue: state.documentType,
+          onSelected: (value) => state = state.copyWith(documentType: value),
+        );
+      },
+    );
   }
 
   void updatePageIndex(int index) => state = state.copyWith(pageIndex: index);
@@ -209,35 +266,24 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     }
   }
 
-  Future<void> _performKYC(BuildContext context) async {
-    final keyWordData = <String, bool>{
-      'Name': false,
-      'Date of Birth': true,
-      'NID No': false
-    };
+  Future<void> _onTakeAPicture(BuildContext context) async {
+    pop(context);
+    // final keyWordData = <String, bool>{
+    //   'Name': false,
+    //   'Date of Birth': true,
+    //   'NID No': false
+    // };
     // final az = await EkycServices().runFaceMatch(
     //   'https://www.google.com',
     //   'selfieImagePath',
     //   'scannedImagePath',
     // );
     showSpinnerDialog(context, canPop: false);
-    final az = await EkycServices().livenessDetct();
-    // final az = await EkycServices().openImageScanner(keyWordData);
-    print(az);
+    await EkycServices().livenessDetct();
     await Future.delayed(const Duration(seconds: 2));
     if (context.mounted) {
       pushReplacementNamed(context, AppRoutes.successful.routeName);
     }
-  }
-
-  Future<void> _onTakeAPicture(BuildContext context) async {
-    pop(context);
-    _performKYC(context);
-    return;
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
-
-    if (image != null) {}
   }
 
   Future<void> _onUpload(BuildContext context) async {
@@ -259,7 +305,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   }
 
   void onPickFile(BuildContext context) {
-    if (state.documentType.isEmpty) {
+    if (state.documentType == null) {
       showToast('Please select a document type');
       return;
     }
@@ -279,198 +325,3 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 final vendorRegistrationNotifierProvider =
     StateNotifierProvider.autoDispose<VendorRegistrationNotifier, _State>(
         (ref) => VendorRegistrationNotifier(ref));
-
-class Azag extends ConsumerWidget {
-  const Azag({
-    super.key,
-    required this.selectedState,
-    // required this.citiesAsyncValue,
-  });
-
-  final String selectedState;
-
-  // final AsyncValue<List<City>> citiesAsyncValue;
-
-  Widget _buildSpinner() {
-    return Padding(
-      padding: EdgeInsets.all(50.0.sp),
-      child: Center(
-        child: CircularProgressIndicator(
-          backgroundColor: epicBlue,
-          color: epicBlueSecondary,
-          strokeWidth: 3,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoItemLayout() {
-    return Container(
-      height: 200.0.h,
-      padding: EdgeInsets.all(50.0.sp),
-      alignment: Alignment.center,
-      child: const Text('No item to select from'),
-    );
-  }
-
-  Widget _buildError(Object obj, StackTrace stackTrace) {
-    return Container(
-      height: 200.0.h,
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(50.0.sp),
-      child: const Text(
-        'An error occurred while fetching the data. '
-        'Please try again',
-      ),
-    );
-  }
-
-  Widget _buildItems(List<City> cities) {
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: cities.length,
-      itemBuilder: (BuildContext context, int index) {
-        final city = cities.elementAt(index);
-        return ListTile(
-          // onTap: () => onSelected(item),
-          title: Text(city.name),
-          trailing: IgnorePointer(
-            child: Radio(
-              value: city,
-              groupValue: selectedState,
-              onChanged: (_) {},
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final citiesAsyncValue = ref.watch(_citiesFutureProvider);
-    return BottomSheetLayout(
-      title: 'Select Local Government',
-      contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
-      content: citiesAsyncValue.when(
-        data: (cities) {
-          // Never going to occur because the button is block
-          // To Make sure user selects a state before proceeding.
-          if (cities == null) {
-            return Container(
-              height: 200.0.h,
-              alignment: Alignment.center,
-              padding: EdgeInsets.all(50.0.sp),
-              child: const Text('State has not be selected'),
-            );
-          }
-          if (cities.isEmpty) {
-            // if (true) {
-            return _buildNoItemLayout();
-          }
-          return _buildItems(cities);
-        },
-        error: _buildError,
-        loading: _buildSpinner,
-      ),
-    );
-  }
-}
-
-class ListViewBottomSheet<T> extends ConsumerWidget {
-  const ListViewBottomSheet({
-    super.key,
-    required this.title,
-    required this.itemsAsyncValue,
-    required this.onSelected,
-    required this.textBuilder,
-    required this.initialValue,
-  });
-
-  final String title;
-
-  // final AsyncValue<List<T>> itemsAsyncValue;
-  final FutureProvider<List<T>> itemsAsyncValue;
-  final ValueChanged<T> onSelected;
-  final String Function(T t) textBuilder;
-  final T? initialValue;
-
-  Widget _buildSpinner() {
-    return Padding(
-      padding: EdgeInsets.all(50.0.sp),
-      child: Center(
-        child: CircularProgressIndicator(
-          backgroundColor: epicBlue,
-          color: epicBlueSecondary,
-          strokeWidth: 3,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoItemLayout() {
-    return Container(
-      height: 200.0.h,
-      padding: EdgeInsets.all(50.0.sp),
-      alignment: Alignment.center,
-      child: const Text('No item to select from'),
-    );
-  }
-
-  Widget _buildError(Object obj, StackTrace stackTrace) {
-    return Container(
-      height: 200.0.h,
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(50.0.sp),
-      child: const Text(
-        'An error occurred while fetching the data. '
-        'Please try again',
-      ),
-    );
-  }
-
-  void _onSelected(BuildContext context, T item) {
-    onSelected.call(item);
-    pop(context);
-  }
-
-  Widget _buildItems(List<T> items) {
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: items.length,
-      itemBuilder: (BuildContext context, int index) {
-        final item = items.elementAt(index);
-        return ListTile(
-          onTap: () => _onSelected(context, item),
-          title: Text(textBuilder(item)),
-          trailing: IgnorePointer(
-            child: Radio(
-              value: item,
-              groupValue: initialValue,
-              onChanged: (_) {},
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return BottomSheetLayout(
-      title: title,
-      contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
-      content: ref.watch(itemsAsyncValue).when(
-            data: (items) {
-              if (items.isEmpty) {
-                return _buildNoItemLayout();
-              }
-              // return Text('Azag');
-              return _buildItems(items);
-            },
-            error: _buildError,
-            loading: _buildSpinner,
-          ),
-    );
-  }
-}

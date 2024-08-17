@@ -26,8 +26,10 @@ class Work4MeAssetsPath {
   // Navigation Images TODO: To be remove when in production
   static const profileImg = '$_root/profile-img.png';
   static const chatProfileImg = '$_root/chat-frd-profile-img.png';
+  static const johnDoe = '$_root/john-doe.png';
 
   // Home Screen Images
+  static const noAppointments = '$_root/no-appointments.png';
 
   // Bookings Images
   static const makeupArtist = '$_root/makeup_artist.png';

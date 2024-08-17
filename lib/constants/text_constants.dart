@@ -100,8 +100,16 @@ class Work4MeText {
   static const service7 = 'Repairs';
   static const service8 = 'More';
   static const topServices = 'Top Services';
+  static const ordersForYou = 'Orders For You';
   static const seeMore = 'See more';
   static const startsFrom = 'Starts from';
+  static const updateProfile = 'Update Profile';
+  static const announcement = 'Announcement';
+  static const announcementSubText =
+      'Please complete your profile to start enjoying this service.';
+  static const noOrder = 'No order placed yet.';
+  static const noOrderSubText = 'Please update your profile to receive orders.';
+  static const acceptBooking = 'Accept Booking';
 
 // *****************  Vendor Profile Screen Texts ************************
   static const profile = 'Profile';
@@ -139,7 +147,7 @@ class Work4MeText {
   static const dateAndTime = 'Date and Time:';
   static const dec24th = ' Dec 24, 09:00AM';
   static const location = 'Location:';
-  static const lekki = ' Lekki Phase 1';
+  static const lekki = 'Lekki Phase 1';
   static const cancel = 'Cancel';
   static const complete = 'Complete';
   static const cancelBooking = 'Cancel Booking';
@@ -249,8 +257,18 @@ class Work4MeText {
 
   // ******************* Edit Profile Texts *****************************
   static const editProfile = 'Edit Profile';
+  static const profileUpdate = 'Profile Update';
   static const editProfileSub = 'Please complete the following required steps.';
   static const myService = 'My Service';
+
+// ******************* Bank Account Details Texts *****************************
   static const bankAccountDetails = 'Bank Account Details';
-  static const validDocumentUpload = 'Valid Document Upload';
+  static const bankAccountDetailsSub =
+      'Please enter your account details for payments.';
+  static const bvn = 'BVN';
+  static const accountName = 'Account Name';
+  static const bankName = 'Bank Name';
+
+  static const validDocUpload = 'Valid Document Upload';
+  static const validDocUploadSub = 'Please upload a valid business document.';
 }

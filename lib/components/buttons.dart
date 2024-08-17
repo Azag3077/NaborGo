@@ -42,6 +42,9 @@ class CustomFilledButton extends StatelessWidget {
     this.onTap,
     this.disabledToastMessage,
     this.onPressed,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.showBorder = true,
   });
 
   final bool isDisabled;
@@ -49,6 +52,9 @@ class CustomFilledButton extends StatelessWidget {
   final String? disabledToastMessage;
   final VoidCallback? onTap;
   final VoidCallback? onPressed;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final bool showBorder;
 
   void _onTap() {
     if (disabledToastMessage != null) {
@@ -65,13 +71,14 @@ class CustomFilledButton extends StatelessWidget {
         onPressed: isDisabled ? null : onPressed,
         style: FilledButton.styleFrom(
           minimumSize: Size.fromHeight(48.0.h),
-          backgroundColor: Theme.of(context).primaryColor,
+          backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
+          foregroundColor: foregroundColor,
           disabledBackgroundColor: disabledBorderColor,
-          side: BorderSide(
-            color: Theme.of(context).highlightColor,
-          ),
+          side: showBorder
+              ? BorderSide(color: Theme.of(context).highlightColor)
+              : null,
         ),
-        child: Text(text),
+        child: FittedBox(child: Text(text)),
       ),
     );
   }
