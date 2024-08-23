@@ -11,7 +11,8 @@ import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/string.dart';
 import '../../../models/message.dart';
 import '../../../routers/app_routes.dart';
-import '../../image_viewer/page.dart';
+import '../../media_display/models/media.dart';
+import '../../media_display/page.dart';
 
 class ChatBox extends StatelessWidget {
   const ChatBox({
@@ -130,15 +131,20 @@ class ChatBox extends StatelessWidget {
 
   void _onMediaTap(BuildContext context, int index) {
     final media = item.medias.elementAt(index);
+
     pushNamed(
       context,
-      AppRoutes.imageViewer.routeName,
-      arguments: ImageViewerPageArgs(
+      AppRoutes.mediaDisplay.routeName,
+      arguments: MediaDisplayPageArgs(
         heroTag: media,
-        images: item.medias,
+        medias: item.medias
+            .map((m) => Media(title: m.split('/').last, path: m))
+            .toList(),
         initialPageIndex: index,
       ),
     );
+
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   Widget _buildMediaWidget({

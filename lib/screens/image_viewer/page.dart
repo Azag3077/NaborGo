@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../components/place_holders.dart';
+import '../../components/video_player/ui.dart';
 import '../../components/video_thumbnail.dart';
 import '../../core/extensions/string.dart';
 import 'provider.dart';
@@ -33,20 +34,21 @@ class ImageViewerPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final args = getPageArgs(context) as ImageViewerPageArgs;
     final index = args.initialPageIndex;
-    final state = ref.watch(imageViewerPageNotifierProvider(index));
-    final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
+    final state = ref.watch(imageViewerPageNotifierProviderAz(index));
+    final notifier =
+        ref.read(imageViewerPageNotifierProviderAz(index).notifier);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: args.title == null
-            ? null
-            : Text(
-                args.title!,
-                maxLines: 2,
-              ),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: Colors.black,
+      //   foregroundColor: Colors.white,
+      //   title: args.title == null
+      //       ? null
+      //       : Text(
+      //           args.title!,
+      //           maxLines: 2,
+      //         ),
+      // ),
       backgroundColor: Colors.black,
       body: Stack(
         alignment: Alignment.bottomCenter,
@@ -57,20 +59,40 @@ class ImageViewerPage extends ConsumerWidget {
             onPageChanged: notifier.onPageChange,
             itemBuilder: (BuildContext context, int index) {
               final image = args.images.elementAt(index);
-              return Hero(
-                tag: args.heroTag,
-                child: PhotoView(
-                  minScale: PhotoViewComputedScale.contained,
-                  maxScale: PhotoViewComputedScale.contained * 5,
-                  imageProvider: image.isUrl
-                      ? CachedNetworkImageProvider(image)
-                      : Image.file(File(image)).image,
-                  // : Image.asset(image).image,
-                ),
+              // return Hero(
+              return Container(
+                // tag: args.heroTag,
+                child: false
+                    ? PhotoView(
+                        minScale: PhotoViewComputedScale.contained,
+                        maxScale: PhotoViewComputedScale.contained * 5,
+                        imageProvider: image.isUrl
+                            ? CachedNetworkImageProvider(image)
+                            : Image.file(File(image)).image,
+                        // : Image.asset(image).image,
+                      )
+                    : VideoPlayer(image),
               );
             },
           ),
-          if (args.images.length > 1)
+
+          /// THE APP BAR
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: 100,
+              child: AppBar(
+                centerTitle: false,
+                title: const Text(
+                  'Video Player',
+                  style: TextStyle(color: Colors.white),
+                ),
+                backgroundColor: Colors.black38,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ),
+          if (args.images.length > 17777)
             Container(
               height: 72.0,
               padding: const EdgeInsets.all(10.0),

@@ -150,7 +150,7 @@ class VendorHomeScreen extends ConsumerWidget {
                         onPressed: () {},
                         isExpanded: notifier.appointmentCardIsExpanded(index),
                         onExpand: () => notifier.onExpandAppointmentCard(index),
-                        onCall: () => notifier.onCall(appointment.phoneNumber),
+                        onCall: () => notifier.onContact(context, appointment),
                         onChat: () =>
                             notifier.onChat(context, appointment.userId),
                         onAccept: () => notifier.onAccept(context),

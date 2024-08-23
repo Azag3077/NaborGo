@@ -5,7 +5,8 @@ import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
-import '../image_viewer/page.dart';
+import '../media_display/models/media.dart';
+import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
 
 class _State {
@@ -17,12 +18,18 @@ class _State {
 class VendorProfileScreenNotifier extends StateNotifier<_State> {
   VendorProfileScreenNotifier() : super(_State());
 
-  void onTapImage(BuildContext context, String imageUrl) =>
-      pushNamed(context, AppRoutes.imageViewer.routeName,
-          arguments: ImageViewerPageArgs(
-            heroTag: imageUrl,
-            images: [imageUrl],
-          ));
+  void onTapImage(BuildContext context, String imageUrl) {
+    pushNamed(
+      context,
+      AppRoutes.mediaDisplay.routeName,
+      arguments: MediaDisplayPageArgs(
+        heroTag: imageUrl,
+        medias: <Media>[
+          Media(title: 'Profile Image', path: imageUrl),
+        ],
+      ),
+    );
+  }
 
   void onChat(BuildContext context, String userId) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: userId);

@@ -52,6 +52,6 @@ class ImageViewerPageNotifier extends StateNotifier<_State> {
   }
 }
 
-final imageViewerPageNotifierProvider = StateNotifierProvider.autoDispose
+final imageViewerPageNotifierProviderAz = StateNotifierProvider.autoDispose
     .family<ImageViewerPageNotifier, _State, int>(
         (_, initialPageIndex) => ImageViewerPageNotifier(initialPageIndex));
