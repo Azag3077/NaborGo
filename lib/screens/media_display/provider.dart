@@ -76,6 +76,6 @@ class ImageViewerPageNotifier extends StateNotifier<_State> {
       showAppBarAndControlLayout: !state.showAppBarAndControlLayout);
 }
 
-final imageViewerPageNotifierProviderAz = StateNotifierProvider.autoDispose
+final imageViewerPageNotifierProvider = StateNotifierProvider.autoDispose
     .family<ImageViewerPageNotifier, _State, int>(
         (_, initialPageIndex) => ImageViewerPageNotifier(initialPageIndex));

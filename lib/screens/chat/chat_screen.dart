@@ -24,8 +24,8 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiverId = ModalRoute.of(context)!.settings.arguments as String;
-    final state = ref.watch(chatNotifierProvider(receiverId));
-    final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
+    final state = ref.watch(chatNotifierProviderAz(receiverId));
+    final notifier = ref.read(chatNotifierProviderAz(receiverId).notifier);
 
     const dimension = 64.0;
     const margin = 8.0;
@@ -231,17 +231,19 @@ class ChatScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
-                                IconButton(
-                                  onPressed: notifier.onAttachment,
-                                  style: IconButton.styleFrom(
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
+                                if (state.message.isEmpty &&
+                                    state.medias.isEmpty)
+                                  IconButton(
+                                    onPressed: notifier.onAttachment,
+                                    style: IconButton.styleFrom(
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.attachment,
+                                      color: Colors.black54,
+                                    ),
                                   ),
-                                  icon: const Icon(
-                                    Icons.attachment,
-                                    color: Colors.black54,
-                                  ),
-                                ),
                               ],
                             ),
                           ),

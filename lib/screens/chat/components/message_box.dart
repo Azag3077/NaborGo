@@ -239,6 +239,57 @@ class ChatBox extends StatelessWidget {
     );
   }
 
+  Widget _buildAttachmentsWidget({
+    required BuildContext context,
+    required double width,
+  }) {
+    return SizedBox(
+      width: width - 25.w,
+      child: ListView.builder(
+        shrinkWrap: true,
+        itemCount: item.attachments.length,
+        itemBuilder: (BuildContext context, int index) {
+          final attachment = item.attachments.elementAt(index);
+          return Container(
+            width: width - 25.w,
+            decoration: _decoration,
+            padding: EdgeInsets.all(2.0.h),
+            child: Container(
+              clipBehavior: Clip.hardEdge,
+              decoration: _decoration.copyWith(
+                borderRadius: _decoration.borderRadius?.subtract(
+                  BorderRadius.circular(2.0.r),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text('Img'),
+                  SizedBox(width: 4.0.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(attachment.split('/').last),
+                        Row(
+                          children: <Widget>[
+                            Text('File size'),
+                            Text('.'),
+                            Text('File Type'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final maxWidth = MediaQuery.sizeOf(context).width * .67;
@@ -270,6 +321,8 @@ class ChatBox extends StatelessWidget {
                 ),
               if (item.medias.isNotEmpty)
                 _buildMediaWidget(context: context, width: maxWidth),
+              if (item.attachments.isNotEmpty)
+                _buildAttachmentsWidget(context: context, width: maxWidth),
               if (shouldBuildTime) _buildTimeWidget(),
             ],
           ),

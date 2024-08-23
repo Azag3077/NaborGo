@@ -2,7 +2,6 @@ import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../constants/asset_path.dart';
 import '../../models/message.dart';
@@ -26,14 +25,14 @@ class _State {
   final String message;
   final bool emojiShowing;
   final List<String> medias;
-  final List<XFile> attachments;
+  final List<String> attachments;
   final RecorderController? audioController;
 
   _State copyWith({
     String? message,
     bool? emojiShowing,
     List<String>? medias,
-    List<XFile>? attachments,
+    List<String>? attachments,
     RecorderController? audioController,
   }) {
     return _State(
@@ -124,7 +123,16 @@ class ChatNotifier extends StateNotifier<_State> {
 
   void onCall() {}
 
-  void onAttachment() {}
+  Future<void> onAttachment() async {
+    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+
+    if (result != null) {
+      state = state.copyWith(
+          attachments: result.xFiles.map((file) => file.path).toList());
+
+      onSend();
+    }
+  }
 
   Future<void> onMedia() async {
     final result = await FilePicker.platform.pickFiles(
@@ -194,6 +202,6 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 }
 
-final chatNotifierProvider =
+final chatNotifierProviderAz =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
         (_, receiverId) => ChatNotifier(receiverId));

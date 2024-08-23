@@ -33,9 +33,8 @@ class MediaDisplayPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final args = getPageArgs(context) as MediaDisplayPageArgs;
     final index = args.initialPageIndex;
-    final state = ref.watch(imageViewerPageNotifierProviderAz(index));
-    final notifier =
-        ref.read(imageViewerPageNotifierProviderAz(index).notifier);
+    final state = ref.watch(imageViewerPageNotifierProvider(index));
+    final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
 
     return Scaffold(
       backgroundColor: Colors.black,
