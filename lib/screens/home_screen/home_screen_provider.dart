@@ -1,6 +1,7 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/bottom_sheet_layout.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../core/extensions/datetime.dart';
@@ -78,7 +79,23 @@ class HomeNotifier extends StateNotifier<_State> {
     }
   }
 
-  void onCall(String phoneNumber) => dialContact(phoneNumber);
+  void onContact(BuildContext context, Appointment appointment) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call ${appointment.username}',
+          pryButtonText: Work4MeText.inAppCall,
+          secButtonText: Work4MeText.dialNumber,
+          onPryButton: () {},
+          onSecButton: () {
+            pop(context);
+            dialContact(appointment.phoneNumber);
+          },
+        );
+      },
+    );
+  }
 
   void onChat(BuildContext context, String userId) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: userId);

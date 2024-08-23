@@ -1,5 +1,3 @@
-import 'package:image_picker/image_picker.dart';
-
 class MessageData {
   MessageData({
     required this.id,
@@ -17,7 +15,7 @@ class MessageData {
   final String senderId;
   final String receiverId;
   final String text;
-  final List<XFile> attachments;
+  final List<String> attachments;
   final List<String> medias;
   final String? audio;
   final bool isRead;

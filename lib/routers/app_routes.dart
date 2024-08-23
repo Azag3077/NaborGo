@@ -10,8 +10,8 @@ import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/edit_profile/edit_profile_screen.dart';
-import '../screens/image_viewer/page.dart';
 import '../screens/login_screen/screen.dart';
+import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
@@ -49,7 +49,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
-  AppRoutes.imageViewer.routeName: (context) => const ImageViewerPage(),
+  AppRoutes.mediaDisplay.routeName: (context) => const MediaDisplayPage(),
   AppRoutes.editProfile.routeName: (context) => const EditProfileScreen(),
   AppRoutes.bankAccountDetails.routeName: (context) =>
       const BankAccountDetailsScreen(),
@@ -79,7 +79,7 @@ enum AppRoutes {
   orderDetailsPage,
   changePassword,
   chat,
-  imageViewer,
+  mediaDisplay,
   editProfile,
   bankAccountDetails,
   myServices,

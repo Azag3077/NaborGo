@@ -1,12 +1,15 @@
+import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../constants/asset_path.dart';
 import '../../models/message.dart';
 import '../../routers/app_routes.dart';
-import '../image_viewer/page.dart';
+import '../../utils/toast.dart';
+import '../media_display/models/media.dart';
+import '../media_display/page.dart';
+import 'azag.dart';
 import 'components/message_box.dart';
 import 'model.dart';
 
@@ -16,24 +19,28 @@ class _State {
     this.emojiShowing = false,
     this.medias = const [],
     this.attachments = const [],
+    this.audioController,
   });
 
   final String message;
   final bool emojiShowing;
   final List<String> medias;
-  final List<XFile> attachments;
+  final List<String> attachments;
+  final RecorderController? audioController;
 
   _State copyWith({
     String? message,
     bool? emojiShowing,
     List<String>? medias,
-    List<XFile>? attachments,
+    List<String>? attachments,
+    RecorderController? audioController,
   }) {
     return _State(
       message: message ?? this.message,
       emojiShowing: emojiShowing ?? this.emojiShowing,
       medias: medias ?? this.medias,
       attachments: attachments ?? this.attachments,
+      audioController: audioController ?? this.audioController,
     );
   }
 }
@@ -44,13 +51,15 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   final String receiverId;
-  final String currentUserId = 'Azag';
+  final String currentUserId = 'UserUniqueId';
 
   final focusNode = FocusNode();
   final scrollController = ScrollController();
   final messageController = TextEditingController();
   final GlobalKey<AnimatedListState> listKey = GlobalKey<AnimatedListState>();
   late ListModel<MessageData> list;
+
+  final audioController = RecorderController();
 
   void _initState() {
     messageController.addListener(messageControllerListener);
@@ -67,6 +76,7 @@ class ChatNotifier extends StateNotifier<_State> {
   void dispose() {
     scrollController.dispose();
     messageController.dispose();
+    audioController.dispose();
     messageController.removeListener(messageControllerListener);
     super.dispose();
   }
@@ -98,18 +108,31 @@ class ChatNotifier extends StateNotifier<_State> {
   void onTapProfileImage(BuildContext context) {
     pushNamed(
       context,
-      AppRoutes.imageViewer.routeName,
-      arguments: ImageViewerPageArgs(
-        title: 'Glitz Makeup Studio',
+      AppRoutes.mediaDisplay.routeName,
+      arguments: MediaDisplayPageArgs(
         heroTag: 'heroTag',
-        images: [Work4MeAssetsPath.chatProfileImg],
+        medias: <Media>[
+          Media(
+            title: 'Glitz Makeup Studio',
+            path: Work4MeAssetsPath.chatProfileImg,
+          ),
+        ],
       ),
     );
   }
 
   void onCall() {}
 
-  void onAttachment() {}
+  Future<void> onAttachment() async {
+    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+
+    if (result != null) {
+      state = state.copyWith(
+          attachments: result.xFiles.map((file) => file.path).toList());
+
+      onSend();
+    }
+  }
 
   Future<void> onMedia() async {
     final result = await FilePicker.platform.pickFiles(
@@ -150,8 +173,35 @@ class ChatNotifier extends StateNotifier<_State> {
       list.insert(0, newMessage);
     }
   }
+
+  Future<void> azag() async {
+    await audioController.record(path: 'path'); // Record (path is optional)
+    final hasPermission = await audioController.checkPermission();
+    await audioController.pause(); // Pause recording
+    final path =
+        await audioController.stop(); // Stop recording and get the path
+    audioController.refresh(); // Refresh waveform to original position
+  }
+
+  Future<void> startAudioRecord() async {
+    final hasPermission = await audioController.checkPermission();
+
+    if (!await audioController.checkPermission()) {
+      showToast('Audio permission not granted');
+      return;
+    }
+    await audioController.record();
+  }
+
+  Future<void> stopAudioRecord(BuildContext context) async {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => Home(),
+    ));
+    final path = await audioController.stop();
+    print(path);
+  }
 }
 
-final chatNotifierProvider =
+final chatNotifierProviderAz =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
         (_, receiverId) => ChatNotifier(receiverId));
