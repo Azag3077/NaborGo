@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/cupertino.dart' hide Gradient;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Gradient;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../components/video_thumbnail.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../core/extensions/duration.dart';
 import '../../core/extensions/string.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
@@ -24,8 +26,8 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiverId = ModalRoute.of(context)!.settings.arguments as String;
-    final state = ref.watch(chatNotifierProviderAz(receiverId));
-    final notifier = ref.read(chatNotifierProviderAz(receiverId).notifier);
+    final state = ref.watch(chatNotifierProvider(receiverId));
+    final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
 
     const dimension = 64.0;
     const margin = 8.0;
@@ -98,206 +100,259 @@ class ChatScreen extends ConsumerWidget {
           // 2.2. Text Field
           // 2.3. Media Button and
           // 2.4. Send/Audio Record Button.
-          if (state.audioController == null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: whiteText,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.grey.shade200,
-                    blurRadius: 2.5,
-                    spreadRadius: .5,
-                    offset: const Offset(0.0, -1.0),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.0.h),
-                child: Column(
-                  children: <Widget>[
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 400),
-                      height: state.medias.isEmpty ? 0 : boxHeight.h,
-                      child: ListView.builder(
-                        itemCount: state.medias.length,
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                        itemBuilder: (BuildContext context, int index) {
-                          final media = state.medias.elementAt(index);
-                          return Stack(
-                            alignment: Alignment.topRight,
-                            children: <Widget>[
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: margin.h,
-                                  right: margin.w,
-                                ),
-                                child: SizedBox.square(
-                                  dimension: dimension.h,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: whiteText,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.grey.shade200,
+                  blurRadius: 2.5,
+                  spreadRadius: .5,
+                  offset: const Offset(0.0, -1.0),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.0.h),
+              child: Column(
+                children: <Widget>[
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    height: state.medias.isEmpty ? 0 : boxHeight.h,
+                    child: ListView.builder(
+                      itemCount: state.medias.length,
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                      itemBuilder: (BuildContext context, int index) {
+                        final media = state.medias.elementAt(index);
+                        return Stack(
+                          alignment: Alignment.topRight,
+                          children: <Widget>[
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: margin.h,
+                                right: margin.w,
+                              ),
+                              child: SizedBox.square(
+                                dimension: dimension.h,
+                                child: Container(
+                                  clipBehavior: Clip.hardEdge,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12.0.r),
+                                    border: Border.all(
+                                      color: epicBlue.withAlpha(150),
+                                      width: 1.5.w,
+                                    ),
+                                  ),
+                                  padding: EdgeInsets.all(1.5.r),
                                   child: Container(
                                     clipBehavior: Clip.hardEdge,
                                     decoration: BoxDecoration(
                                       borderRadius:
-                                          BorderRadius.circular(12.0.r),
-                                      border: Border.all(
-                                        color: epicBlue.withAlpha(150),
-                                        width: 1.5.w,
-                                      ),
+                                          BorderRadius.circular(10.5.r),
                                     ),
-                                    padding: EdgeInsets.all(1.5.r),
-                                    child: Container(
-                                      clipBehavior: Clip.hardEdge,
-                                      decoration: BoxDecoration(
-                                        borderRadius:
-                                            BorderRadius.circular(10.5.r),
-                                      ),
-                                      child: media.isImageFile
-                                          ? Image.file(
-                                              File(media),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : VideoThumbnailWidget(media),
-                                    ),
+                                    child: media.isImageFile
+                                        ? Image.file(
+                                            File(media),
+                                            fit: BoxFit.cover,
+                                          )
+                                        : VideoThumbnailWidget(media),
                                   ),
                                 ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.all(2.0.sp),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: whiteText,
-                                ),
-                                child: IconButton(
-                                  onPressed: () => notifier.removeMedia(index),
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: epicBlue.withAlpha(180),
-                                    foregroundColor: whiteText,
-                                    padding: EdgeInsets.all(4.0.sp),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  iconSize: 16.0.sp,
-                                  icon: const Icon(Icons.close),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    Row(
-                      children: <Widget>[
-                        SizedBox(width: 8.0.w),
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30.r),
-                              border: Border.all(
-                                color: textFieldBorderColor,
-                                width: 1.4.w,
                               ),
                             ),
-                            child: Row(
-                              children: <Widget>[
-                                IconButton(
-                                  onPressed: () => notifier.onEmoji(context),
-                                  style: IconButton.styleFrom(
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  icon: Icon(
-                                    Icons.emoji_emotions,
-                                    color: textFieldBorderColor,
-                                  ),
+                            Container(
+                              padding: EdgeInsets.all(2.0.sp),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: whiteText,
+                              ),
+                              child: IconButton(
+                                onPressed: () => notifier.removeMedia(index),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: epicBlue.withAlpha(180),
+                                  foregroundColor: whiteText,
+                                  padding: EdgeInsets.all(4.0.sp),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                Expanded(
-                                  child: TextField(
-                                    focusNode: notifier.focusNode,
-                                    controller: notifier.messageController,
-                                    cursorColor: epicBlue.withOpacity(.5),
-                                    maxLines: 5,
-                                    minLines: 1,
-                                    onTap: notifier.onTapTextField,
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
-                                    decoration: InputDecoration(
-                                      hintText: 'Send a message',
-                                      contentPadding: EdgeInsets.symmetric(
-                                        vertical: 10.0.h,
+                                iconSize: 16.0.sp,
+                                icon: const Icon(Icons.close),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: state.recorderState != RecorderState.recording &&
+                            state.recorderState != RecorderState.paused
+                        ? Row(
+                            children: <Widget>[
+                              SizedBox(width: 8.0.w),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(30.r),
+                                    border: Border.all(
+                                      color: textFieldBorderColor,
+                                      width: 1.4.w,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      IconButton(
+                                        onPressed: () =>
+                                            notifier.onEmoji(context),
+                                        style: IconButton.styleFrom(
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        icon: Icon(
+                                          Icons.emoji_emotions,
+                                          color: textFieldBorderColor,
+                                        ),
                                       ),
-                                      isCollapsed: true,
-                                      border: InputBorder.none,
-                                    ),
+                                      Expanded(
+                                        child: TextField(
+                                          focusNode: notifier.focusNode,
+                                          controller:
+                                              notifier.messageController,
+                                          cursorColor: epicBlue.withOpacity(.5),
+                                          maxLines: 5,
+                                          minLines: 1,
+                                          onTap: notifier.onTapTextField,
+                                          textCapitalization:
+                                              TextCapitalization.sentences,
+                                          decoration: InputDecoration(
+                                            hintText: 'Send a message',
+                                            contentPadding:
+                                                EdgeInsets.symmetric(
+                                              vertical: 10.0.h,
+                                            ),
+                                            isCollapsed: true,
+                                            border: InputBorder.none,
+                                          ),
+                                        ),
+                                      ),
+                                      if (state.message.isEmpty &&
+                                          state.medias.isEmpty)
+                                        IconButton(
+                                          onPressed: notifier.onAttachment,
+                                          style: IconButton.styleFrom(
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.attachment,
+                                            color: Colors.black54,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                                if (state.message.isEmpty &&
-                                    state.medias.isEmpty)
-                                  IconButton(
-                                    onPressed: notifier.onAttachment,
-                                    style: IconButton.styleFrom(
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    icon: const Icon(
-                                      Icons.attachment,
-                                      color: Colors.black54,
-                                    ),
+                              ),
+                              IconButton(
+                                onPressed: notifier.onMedia,
+                                icon: const Icon(
+                                  Icons.add_photo_alternate_outlined,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: notifier.onSend,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: epicBlue,
+                                  foregroundColor: whiteText,
+                                ),
+                                icon: Icon(
+                                  notifier.canSend
+                                      ? Icons.send
+                                      : Icons.mic_none_outlined,
+                                ),
+                              ),
+                              SizedBox(width: 4.0.w),
+                            ],
+                          )
+                        : Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6.0.w),
+                            child: Column(
+                              children: <Widget>[
+                                Padding(
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 6.0.w),
+                                  child: Row(
+                                    children: <Widget>[
+                                      Text(state.elapsedDuration?.toStr() ??
+                                          '__:__'),
+                                      SizedBox(width: 8.0.w),
+                                      Expanded(
+                                        child: AudioWaveforms(
+                                          size: Size.fromHeight(48.0.h),
+                                          recorderController:
+                                              notifier.audioController,
+                                          waveStyle: WaveStyle(
+                                            waveColor: Colors.red,
+                                            extendWaveform: true,
+                                            showMiddleLine: false,
+                                            gradient: Gradient.linear(
+                                              const Offset(70, 50),
+                                              Offset(
+                                                  MediaQuery.of(context)
+                                                          .size
+                                                          .width /
+                                                      2,
+                                                  0),
+                                              [Colors.red, Colors.green],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    IconButton(
+                                      onPressed: notifier.deleteRecording,
+                                      icon: const Icon(
+                                        CupertinoIcons.delete,
+                                        color: Colors.blueGrey,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: notifier.pauseOrResumeRecord,
+                                      icon: Icon(state.recorderState ==
+                                              RecorderState.recording
+                                          ? Icons.pause
+                                          : Icons.play_arrow),
+                                      color: Colors.blueGrey,
+                                      iconSize: 32.0.sp,
+                                    ),
+                                    IconButton(
+                                      onPressed: notifier.onSend,
+                                      style: IconButton.styleFrom(
+                                        backgroundColor: epicBlue,
+                                        foregroundColor: whiteText,
+                                        iconSize: 20.0.sp,
+                                      ),
+                                      icon: const Icon(Icons.send),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
-                        ),
-                        IconButton(
-                          onPressed: notifier.onMedia,
-                          icon: const Icon(
-                            Icons.add_photo_alternate_outlined,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        GestureDetector(
-                          onLongPress: notifier.startAudioRecord,
-                          onLongPressEnd: (_) =>
-                              notifier.stopAudioRecord(context),
-                          child: IconButton(
-                            onPressed: notifier.onSend,
-                            style: IconButton.styleFrom(
-                              backgroundColor: epicBlue,
-                              foregroundColor: whiteText,
-                            ),
-                            icon: Icon(
-                              notifier.canSend
-                                  ? Icons.send
-                                  : Icons.mic_none_outlined,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 4.0.w),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            AudioWaveforms(
-              size: Size(MediaQuery.of(context).size.width, 200.0),
-              recorderController: state.audioController!,
-              enableGesture: true,
-              waveStyle: WaveStyle(
-                waveColor: Colors.red,
-                showDurationLabel: true,
-                spacing: 8.0,
-                showBottom: false,
-                extendWaveform: true,
-                showMiddleLine: false,
-                gradient: Gradient.linear(
-                  const Offset(70, 50),
-                  Offset(MediaQuery.of(context).size.width / 2, 0),
-                  [Colors.red, Colors.green],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
           AnimatedSize(
             duration: const Duration(milliseconds: 300),
             child: EmojiPicker(

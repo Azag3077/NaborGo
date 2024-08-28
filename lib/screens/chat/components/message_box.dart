@@ -13,6 +13,7 @@ import '../../../models/message.dart';
 import '../../../routers/app_routes.dart';
 import '../../media_display/models/media.dart';
 import '../../media_display/page.dart';
+import 'audio_player.dart';
 
 class ChatBox extends StatelessWidget {
   const ChatBox({
@@ -290,11 +291,36 @@ class ChatBox extends StatelessWidget {
     );
   }
 
+  Widget _buildAudioWidget({
+    required BuildContext context,
+    required double width,
+  }) {
+    return SizedBox(
+      width: width - 25.w,
+      child: Container(
+        width: width - 25.w,
+        decoration: _decoration,
+        padding: EdgeInsets.all(2.0.h),
+        child: Container(
+          clipBehavior: Clip.hardEdge,
+          decoration: _decoration.copyWith(
+            borderRadius: _decoration.borderRadius?.subtract(
+              BorderRadius.circular(2.0.r),
+            ),
+          ),
+          child: AudioPlayer(item.audio!),
+          // child: WaveBubble(item.audio!),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final maxWidth = MediaQuery.sizeOf(context).width * .67;
 
     return SizeTransition(
+      key: GlobalKey(),
       sizeFactor: animation,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -323,6 +349,8 @@ class ChatBox extends StatelessWidget {
                 _buildMediaWidget(context: context, width: maxWidth),
               if (item.attachments.isNotEmpty)
                 _buildAttachmentsWidget(context: context, width: maxWidth),
+              if (item.audio?.isNotEmpty ?? false)
+                _buildAudioWidget(context: context, width: maxWidth),
               if (shouldBuildTime) _buildTimeWidget(),
             ],
           ),

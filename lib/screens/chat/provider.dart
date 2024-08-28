@@ -9,7 +9,6 @@ import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
-import 'azag.dart';
 import 'components/message_box.dart';
 import 'model.dart';
 
@@ -19,28 +18,32 @@ class _State {
     this.emojiShowing = false,
     this.medias = const [],
     this.attachments = const [],
-    this.audioController,
+    this.recorderState,
+    this.elapsedDuration,
   });
 
   final String message;
   final bool emojiShowing;
   final List<String> medias;
   final List<String> attachments;
-  final RecorderController? audioController;
+  final RecorderState? recorderState;
+  final Duration? elapsedDuration;
 
   _State copyWith({
     String? message,
     bool? emojiShowing,
     List<String>? medias,
     List<String>? attachments,
-    RecorderController? audioController,
+    RecorderState? recorderState,
+    Duration? elapsedDuration,
   }) {
     return _State(
       message: message ?? this.message,
       emojiShowing: emojiShowing ?? this.emojiShowing,
       medias: medias ?? this.medias,
       attachments: attachments ?? this.attachments,
-      audioController: audioController ?? this.audioController,
+      recorderState: recorderState ?? this.recorderState,
+      elapsedDuration: elapsedDuration ?? this.elapsedDuration,
     );
   }
 }
@@ -59,10 +62,11 @@ class ChatNotifier extends StateNotifier<_State> {
   final GlobalKey<AnimatedListState> listKey = GlobalKey<AnimatedListState>();
   late ListModel<MessageData> list;
 
-  final audioController = RecorderController();
+  final audioController = RecorderController()..bitRate = 16000;
 
   void _initState() {
-    messageController.addListener(messageControllerListener);
+    messageController.addListener(_messageControllerListener);
+    audioController.addListener(_audioControllerListener);
     list = ListModel<MessageData>(
       listKey: listKey,
       initialItems: <MessageData>[],
@@ -77,12 +81,20 @@ class ChatNotifier extends StateNotifier<_State> {
     scrollController.dispose();
     messageController.dispose();
     audioController.dispose();
-    messageController.removeListener(messageControllerListener);
+    messageController.removeListener(_messageControllerListener);
+    audioController.removeListener(_audioControllerListener);
     super.dispose();
   }
 
-  void messageControllerListener() =>
+  void _messageControllerListener() =>
       state = state.copyWith(message: messageController.text);
+
+  void _audioControllerListener() {
+    state = state.copyWith(
+      recorderState: audioController.recorderState,
+      elapsedDuration: audioController.elapsedDuration,
+    );
+  }
 
   void onEmoji(BuildContext context) {
     focusNode.unfocus();
@@ -153,8 +165,12 @@ class ChatNotifier extends StateNotifier<_State> {
     state = state.copyWith(medias: medias);
   }
 
-  void onSend() {
-    if (canSend) {
+  Future<void> onSend() async {
+    String? audioPath;
+    if (audioController.isRecording) {
+      audioPath = await audioController.stop(true);
+    }
+    if (canSend || audioPath != null) {
       final newMessage = MessageData(
         id: 'id',
         senderId: currentUserId,
@@ -162,46 +178,36 @@ class ChatNotifier extends StateNotifier<_State> {
         text: state.message,
         attachments: state.attachments.toList(),
         medias: state.medias.toList(),
-        // audio: 'audio',
+        audio: audioPath,
         sentTime: DateTime.now(),
       );
 
       messageController.clear();
+      audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
       list.insert(0, newMessage);
+    } else {
+      startAudioRecord();
     }
   }
 
-  Future<void> azag() async {
-    await audioController.record(path: 'path'); // Record (path is optional)
-    final hasPermission = await audioController.checkPermission();
-    await audioController.pause(); // Pause recording
-    final path =
-        await audioController.stop(); // Stop recording and get the path
-    audioController.refresh(); // Refresh waveform to original position
-  }
+  Future<void> deleteRecording() async => await audioController.stop(true);
+
+  void pauseOrResumeRecord() => audioController.isRecording
+      ? audioController.pause()
+      : audioController.record();
 
   Future<void> startAudioRecord() async {
-    final hasPermission = await audioController.checkPermission();
-
     if (!await audioController.checkPermission()) {
       showToast('Audio permission not granted');
       return;
     }
     await audioController.record();
   }
-
-  Future<void> stopAudioRecord(BuildContext context) async {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Home(),
-    ));
-    final path = await audioController.stop();
-    print(path);
-  }
 }
 
-final chatNotifierProviderAz =
+final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
         (_, receiverId) => ChatNotifier(receiverId));
