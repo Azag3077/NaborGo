@@ -59,6 +59,7 @@ dependencies:
   inapp_flutter_kyc: ^1.1.9
   cached_video_player_plus: ^3.0.3
   audio_waveforms: ^1.0.5
+  open_file: ^3.4.0
 
 flutter_launcher_icons:
   android: "launcher_icon"

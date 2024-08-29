@@ -86,11 +86,10 @@ class AudioPlayer extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Text(state.isPlaying.toString()),
         IconButton(
           onPressed: () => notifier.onPlayPause(context),
           icon: Icon(
-            state.isPlaying ? Icons.stop : Icons.play_arrow,
+            state.isPlaying ? Icons.pause : Icons.play_arrow,
           ),
           color: Colors.white,
           splashColor: Colors.transparent,
