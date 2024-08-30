@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:open_file/open_file.dart';
 
 import '../../../components/place_holders.dart';
 import '../../../components/video_thumbnail.dart';
@@ -13,6 +14,7 @@ import '../../../models/message.dart';
 import '../../../routers/app_routes.dart';
 import '../../media_display/models/media.dart';
 import '../../media_display/page.dart';
+import 'audio_player.dart';
 
 class ChatBox extends StatelessWidget {
   const ChatBox({
@@ -243,49 +245,101 @@ class ChatBox extends StatelessWidget {
     required BuildContext context,
     required double width,
   }) {
-    return SizedBox(
-      width: width - 25.w,
-      child: ListView.builder(
-        shrinkWrap: true,
-        itemCount: item.attachments.length,
-        itemBuilder: (BuildContext context, int index) {
-          final attachment = item.attachments.elementAt(index);
-          return Container(
-            width: width - 25.w,
-            decoration: _decoration,
-            padding: EdgeInsets.all(2.0.h),
-            child: Container(
-              clipBehavior: Clip.hardEdge,
-              decoration: _decoration.copyWith(
-                borderRadius: _decoration.borderRadius?.subtract(
-                  BorderRadius.circular(2.0.r),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text('Img'),
-                  SizedBox(width: 4.0.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(attachment.split('/').last),
-                        Row(
-                          children: <Widget>[
-                            Text('File size'),
-                            Text('.'),
-                            Text('File Type'),
-                          ],
-                        ),
-                      ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
+      child: SizedBox(
+        width: width - 25.w,
+        child: ListView.separated(
+          shrinkWrap: true,
+          itemCount: item.attachments.length,
+          separatorBuilder: (_, __) => SizedBox(height: 8.0.h),
+          itemBuilder: (BuildContext context, int index) {
+            final attachment = item.attachments.elementAt(index);
+            final file = File(attachment);
+            final fileSize = file.statSync().size.toString();
+
+            return GestureDetector(
+              onTap: () => OpenFile.open(attachment, linuxByProcess: true),
+              child: Container(
+                width: width - 25.w,
+                decoration: _decoration,
+                padding: EdgeInsets.all(8.0.sp),
+                child: Container(
+                  clipBehavior: Clip.hardEdge,
+                  decoration: _decoration.copyWith(
+                    borderRadius: _decoration.borderRadius?.subtract(
+                      BorderRadius.circular(2.0.r),
                     ),
                   ),
-                ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text('Img'),
+                      SizedBox(width: 4.0.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(attachment.split('/').last),
+                            Row(
+                              children: <Widget>[
+                                Text(
+                                  fileSize,
+                                  style: Work4MeTextStyle.caption2Regular,
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(6.0.sp),
+                                  child: SizedBox.square(
+                                    dimension: 4.0.w,
+                                    child: const DecoratedBox(
+                                      decoration: ShapeDecoration(
+                                        shape: CircleBorder(),
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  'File Type',
+                                  style: Work4MeTextStyle.caption2Regular,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAudioWidget({
+    required BuildContext context,
+    required double width,
+  }) {
+    return SizedBox(
+      width: width - 25.w,
+      child: Container(
+        width: width - 25.w,
+        decoration: _decoration,
+        padding: EdgeInsets.all(2.0.h),
+        child: Container(
+          clipBehavior: Clip.hardEdge,
+          decoration: _decoration.copyWith(
+            borderRadius: _decoration.borderRadius?.subtract(
+              BorderRadius.circular(2.0.r),
             ),
-          );
-        },
+          ),
+          child: AudioPlayer(item.audio!),
+          // child: WaveBubble(item.audio!),
+        ),
       ),
     );
   }
@@ -295,6 +349,7 @@ class ChatBox extends StatelessWidget {
     final maxWidth = MediaQuery.sizeOf(context).width * .67;
 
     return SizeTransition(
+      key: GlobalKey(),
       sizeFactor: animation,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -323,6 +378,8 @@ class ChatBox extends StatelessWidget {
                 _buildMediaWidget(context: context, width: maxWidth),
               if (item.attachments.isNotEmpty)
                 _buildAttachmentsWidget(context: context, width: maxWidth),
+              if (item.audio?.isNotEmpty ?? false)
+                _buildAudioWidget(context: context, width: maxWidth),
               if (shouldBuildTime) _buildTimeWidget(),
             ],
           ),
