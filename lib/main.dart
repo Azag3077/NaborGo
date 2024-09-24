@@ -6,7 +6,9 @@ import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'routers/app_routes.dart';
 
-void main() => runApp(const ProviderScope(child: MyApp()));
+void main() {
+  runApp(const ProviderScope(child: MyApp()));
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

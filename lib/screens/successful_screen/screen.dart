@@ -37,7 +37,8 @@ class SuccessfulScreen extends StatelessWidget {
             SizedBox(height: 32.h),
             CustomFilledButton(
               text: Work4MeText.login,
-              onPressed: () => pushNamed(context, AppRoutes.login.routeName),
+              onPressed: () =>
+                  pushReplacementNamed(context, AppRoutes.login.routeName),
             ),
           ],
         ),

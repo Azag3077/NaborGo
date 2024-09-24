@@ -35,6 +35,7 @@ class Validator {
   }
 
   static String? validateEmailOrPhoneNumber(String? value) {
+    print(value);
     value = value?.trim();
     if (value == null || value.isEmpty) {
       return 'This field is required';

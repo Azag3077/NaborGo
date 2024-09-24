@@ -67,7 +67,6 @@ class LoginScreen extends ConsumerWidget {
               isDisabled: state.disableActionButton,
               disabledToastMessage: 'Please fill all required filled',
               onPressed: () => notifier.onLogin(context),
-              onTap: () => notifier.onTap(context),
             ),
             SizedBox(height: 16.0.h),
             Row(

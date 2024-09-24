@@ -2,7 +2,8 @@ import 'package:country_state_city/country_state_city.dart';
 import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:inapp_flutter_kyc/inapp_flutter_kyc.dart';
+
+// import 'package:inapp_flutter_kyc/inapp_flutter_kyc.dart';
 
 import '../../components/list_view.dart';
 import '../../components/spinner.dart';
@@ -279,7 +280,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     //   'scannedImagePath',
     // );
     showSpinnerDialog(context, canPop: false);
-    await EkycServices().livenessDetct();
+    // await EkycServices().livenessDetct();
     await Future.delayed(const Duration(seconds: 2));
     if (context.mounted) {
       pushReplacementNamed(context, AppRoutes.successful.routeName);
@@ -292,11 +293,11 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
     if (result != null && context.mounted) {
       showSpinnerDialog(context, canPop: false);
-      await EkycServices().runFaceMatch(
-        'https://api-us.faceplusplus.com/facepp/v3/compare',
-        result.path,
-        state.document!.path,
-      );
+      // await EkycServices().runFaceMatch(
+      //   'https://api-us.faceplusplus.com/facepp/v3/compare',
+      //   result.path,
+      //   state.document!.path,
+      // );
 
       if (context.mounted) {
         pushReplacementNamed(context, AppRoutes.successful.routeName);

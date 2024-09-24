@@ -4,13 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../api_services/models/user.dart';
+import '../../api_services/service.dart';
+import '../../api_services/utils.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/authenticator.dart';
-import '../../utils/enums.dart';
 import '../../utils/providers.dart';
+import '../../utils/toast.dart';
 import 'components/bottom_sheets.dart';
 
 class _State {
@@ -70,44 +73,13 @@ class LoginStateNotifier extends StateNotifier<_State> {
   void toggleObscureText() =>
       state = state.copyWith(passwordObscureText: !state.passwordObscureText);
 
+  // NO LONGER IN USER TODO
   void onTap(BuildContext context) {
     if (kDebugMode) {
       // Auto fill textfields to pass validation.
       nameController.text = 'debugemail@gmail.com';
       passwordController.text = '01234567890';
       onLogin(context);
-    }
-  }
-
-  Future<void> onLogin(BuildContext context) async {
-    state = state.copyWith(isValidated: true);
-
-    if (!formKey.currentState!.validate()) {
-      HapticFeedback.mediumImpact();
-      return;
-    }
-
-    showSpinnerDialog(context, canPop: false);
-    await Future.delayed(const Duration(seconds: 2));
-
-    // Get the type of user and set it to the provider.
-    // const userType = UserType.customer;
-    const userType = UserType.vendor;
-    _ref
-        .read(userTypeStateProvider.notifier)
-        .state = userType;
-
-    // TODO: Check if user already enrolled
-    const isEnrolled = false == true;
-
-    if (context.mounted) {
-      pop(context);
-
-      if (isEnrolled) {
-        _gotoHomePage(context);
-      } else {
-        _showBiometricsBottomSheet(context);
-      }
     }
   }
 
@@ -196,9 +168,56 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
   }
 
+  Future<void> onLogin(BuildContext context) async {
+    state = state.copyWith(isValidated: true);
+
+    if (!formKey.currentState!.validate()) {
+      HapticFeedback.mediumImpact();
+      return;
+    }
+
+    showSpinnerDialog(context, canPop: false);
+    _handleLogin(context);
+  }
+
+  Future<void> _handleLogin(BuildContext context) async {
+    final response = await ApiServices.auth.login(
+      username: nameController.text.trim(),
+      password: passwordController.text.trim(),
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.data != null) {
+      return _handleSuccess(context, response.data!);
+    }
+
+    return _handleError(context, response);
+  }
+
+  void _handleSuccess(BuildContext context, UserProfile user) {
+    _ref.read(userProfileProvider.notifier).state = user;
+    nameController.clear();
+    passwordController.clear();
+
+    // TODO: Check if user already enrolled
+    const isEnrolled = false == true;
+
+    if (isEnrolled) {
+      _gotoHomePage(context);
+    } else {
+      _showBiometricsBottomSheet(context);
+    }
+  }
+
+  void _handleError(BuildContext context, ApiResponse response) {
+    showToast(response.message);
+  }
+
   void onSignIn(BuildContext context) =>
       popUntil(context, AppRoutes.selectUserType.routeName);
 }
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
-        (ref) => LoginStateNotifier(ref));
+    (ref) => LoginStateNotifier(ref));

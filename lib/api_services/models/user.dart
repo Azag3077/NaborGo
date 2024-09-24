@@ -1,0 +1,61 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../constants.dart';
+
+class UserProfile {
+  final String id;
+  final String firstName;
+  final String lastName;
+  final String email;
+  final String phoneNumber;
+  final DateTime createdOn;
+  final List<Role> roleNames;
+
+  UserProfile({
+    required this.id,
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    required this.phoneNumber,
+    required this.createdOn,
+    required this.roleNames,
+  });
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final roleNames = json['roleNames'].cast<String>().map<Role>((role) => Role
+        .values
+        .singleWhere((e) => e.name.toLowerCase() == role.toLowerCase()));
+
+    return UserProfile(
+      id: json['id'],
+      firstName: json['firstName'],
+      lastName: json['lastName'],
+      email: json['email'] ?? 'dummy@gmail.com',
+      phoneNumber: json['phoneNumber'] ?? '08012344567',
+      createdOn: DateTime.parse(json['createdOn']),
+      roleNames: roleNames.toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'firstName': firstName,
+      'lastName': lastName,
+      'email': email,
+      'phoneNumber': phoneNumber,
+      'createdOn': createdOn.toString(),
+      'roleNames': roleNames,
+    };
+  }
+
+  @override
+  String toString() => jsonEncode(toJson());
+
+  Future<void> save(FlutterSecureStorage storage) async =>
+      await const FlutterSecureStorage().write(key: user, value: toString());
+}
+
+enum Role { customer, vendor, admin }

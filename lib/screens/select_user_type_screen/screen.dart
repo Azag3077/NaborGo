@@ -106,9 +106,6 @@ class SelectUserTypeScreen extends ConsumerWidget {
     ref.read(userTypeStateProvider.notifier).state =
         isCustomer ? UserType.customer : UserType.vendor;
 
-    pushNamed(
-      ref.context,
-      AppRoutes.verification.routeName,
-    );
+    pushNamed(ref.context, AppRoutes.registration.routeName);
   }
 }

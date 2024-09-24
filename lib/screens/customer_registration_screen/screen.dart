@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -10,39 +11,15 @@ import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../utils/validators.dart';
-import 'controller.dart';
 import 'providers.dart';
 
-class CustomerRegistrationScreen extends ConsumerStatefulWidget
-    with CustomerRegistrationController {
-  CustomerRegistrationScreen({super.key});
+class CustomerRegistrationScreen extends ConsumerWidget {
+  const CustomerRegistrationScreen({super.key});
 
   @override
-  ConsumerState<CustomerRegistrationScreen> createState() =>
-      _CustomerRegistrationScreenState();
-}
-
-class _CustomerRegistrationScreenState
-    extends ConsumerState<CustomerRegistrationScreen> {
-  @override
-  void initState() {
-    widget.initializeTextEditingListener(ref);
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    widget.disposeTextEditingControllers();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isValidated = ref.watch(isValidatedProvider);
-    final checkboxValue = ref.watch(checkboxValueProvider);
-    final password1ObscureText = ref.watch(password1ObscureTextProvider);
-    final password2ObscureText = ref.watch(password2ObscureTextProvider);
-    final disableActionButton = ref.watch(disableActionButtonProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(customerRegistrationNotifierProvider);
+    final notifier = ref.read(customerRegistrationNotifierProvider.notifier);
 
     return Scaffold(
       appBar: const CustomAppBar(
@@ -56,78 +33,82 @@ class _CustomerRegistrationScreenState
             Expanded(
               child: SingleChildScrollView(
                 child: Form(
-                  key: widget.formKey,
+                  key: notifier.formKey,
                   child: Column(
                     children: <Widget>[
                       CustomTextFormField(
                         labelText: Work4MeText.firstName,
                         hintText: Work4MeText.firstName,
-                        controller: widget.firstNameController,
+                        controller: notifier.firstNameController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateName,
-                        isValidated: isValidated,
+                        isValidated: state.isValidated,
                         textCapitalization: TextCapitalization.words,
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.lastName,
                         hintText: Work4MeText.lastName,
-                        controller: widget.lastNameController,
+                        controller: notifier.lastNameController,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         textCapitalization: TextCapitalization.words,
                         validator: Validator.validateName,
-                        isValidated: isValidated,
+                        isValidated: state.isValidated,
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.email,
                         hintText: 'example@gmail.com',
-                        controller: widget.emailController,
+                        controller: notifier.emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validateEmail,
-                        isValidated: isValidated,
+                        isValidated: state.isValidated,
+                      ),
+                      CustomTextFormField(
+                        labelText: 'Phone Number',
+                        keyboardType: TextInputType.phone,
+                        controller: notifier.phoneNumberController,
+                        textInputAction: TextInputAction.next,
+                        maxLength: 11,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.createPassword,
-                        controller: widget.password1Controller,
+                        controller: notifier.password1Controller,
                         textInputAction: TextInputAction.next,
                         validator: Validator.validatePassword1,
-                        isValidated: isValidated,
-                        obscureText: password1ObscureText,
+                        isValidated: state.isValidated,
+                        obscureText: state.obscureText,
                         suffixIcon: IconButton(
-                          onPressed: () => ref
-                              .read(password1ObscureTextProvider.notifier)
-                              .update((state) => !state),
-                          icon: SvgPicture.asset(password1ObscureText
+                          onPressed: notifier.toggleObscureText,
+                          icon: SvgPicture.asset(state.obscureText
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
                       ),
                       CustomTextFormField(
                         labelText: Work4MeText.confirmPassword,
-                        controller: widget.password2Controller,
+                        controller: notifier.password2Controller,
                         textInputAction: TextInputAction.done,
                         validator: (value) => Validator.validatePassword2(
-                            value, widget.password1Controller.text),
-                        isValidated: isValidated,
-                        obscureText: password2ObscureText,
+                            value, notifier.password1Controller.text),
+                        isValidated: state.isValidated,
+                        obscureText: state.obscureText,
                         suffixIcon: IconButton(
-                          onPressed: () => ref
-                              .read(password2ObscureTextProvider.notifier)
-                              .state = !password2ObscureText,
-                          icon: SvgPicture.asset(password2ObscureText
+                          onPressed: notifier.toggleObscureText,
+                          icon: SvgPicture.asset(state.obscureText
                               ? Work4MeSvgAssets.eyeSlash
                               : Work4MeSvgAssets.eye),
                         ),
                       ),
                       TermsAndConditionLayout(
-                        value: checkboxValue,
-                        isValidated: isValidated,
+                        value: state.checkboxValue,
+                        isValidated: state.isValidated,
                         onHypertextTap: () {},
-                        onPressed: () => ref
-                            .read(checkboxValueProvider.notifier)
-                            .state = !checkboxValue,
+                        onPressed: notifier.toggleCheckbox,
                       ),
                       SizedBox(height: 40.h),
                     ],
@@ -138,8 +119,9 @@ class _CustomerRegistrationScreenState
             SizedBox(height: 12.0.h),
             CustomFilledButton(
               text: Work4MeText.register,
-              isDisabled: !checkboxValue || disableActionButton,
-              onPressed: () => widget.onRegister(ref),
+              isDisabled: !state.checkboxValue || state.disableActionButton,
+              onPressed: () => notifier.onRegister(context),
+              disabledToastMessage: 'Please fill all fields',
             ),
           ],
         ),
