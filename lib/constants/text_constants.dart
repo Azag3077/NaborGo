@@ -54,6 +54,8 @@ class Work4MeText {
   static const vendorReg = 'Vendor registration';
   static const vendorRegSub = 'Enter your details to get orders to fulfil.';
   static const businessName = 'Business Name';
+  static const gender = 'Gender';
+  static const dob = 'Date of birth';
   static const typeOfService = 'Type of Service';
   static const state = 'State';
   static const localGovernment = 'Local Government';

@@ -35,16 +35,12 @@ class Validator {
   }
 
   static String? validateEmailOrPhoneNumber(String? value) {
-    print(value);
     value = value?.trim();
     if (value == null || value.isEmpty) {
       return 'This field is required';
     }
 
     if (value.isDigits) {
-      if (value.isNotPhoneNumber) {
-        return 'Invalid email or phone number';
-      }
       if (value.length != 11) {
         return 'Phone number should be 11 in length';
       }

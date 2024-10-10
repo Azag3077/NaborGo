@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../components/list_view.dart';
+import '../../utils/providers.dart';
 import '../../utils/toast.dart';
-import '../registration/provider.dart';
 
 class _State {
   _State({
