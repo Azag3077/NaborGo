@@ -57,7 +57,7 @@ class AuthController {
     }
   }
 
-  Future<void> vendorRegistration({
+  Future<ApiResponse> vendorRegistration({
     required String address,
     required DateTime birthDate,
     required String city,
@@ -74,7 +74,7 @@ class AuthController {
     required String identificationDocumentFile,
     required List<int> servicesId,
   }) async {
-    var data = FormData.fromMap({
+    final data = FormData.fromMap({
       'IdentificationDocumentFile': await MultipartFile.fromFile(
           identificationDocumentFile,
           filename: identificationDocumentFile.split('/').last),
@@ -99,14 +99,32 @@ class AuthController {
 
     data.fields.map((e) => print([e.key, e.value])).toList();
 
-    var response = await _dio.post(vendors, data: data);
+    try {
+      final response = await _dio.post(vendors, data: data);
 
-    log(['Azag', response].toString());
+      return ApiResponse(
+        status: ResponseStatus.success,
+        message: response.data['Message'] ?? 'SUCCESSFUL',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      final errors = e.response?.data['errors'];
+      final title = e.response?.data['title'];
+      final msg = e.response?.data['Message'];
+      final message = errors?.values?.first?.first ?? title ?? msg;
 
-    if (response.statusCode == 200) {
-      print(json.encode(response.data));
-    } else {
-      print(response.statusMessage);
+      if (e.response != null) {
+        return ApiResponse(
+          status: ResponseStatus.failed,
+          message: message,
+          statusCode: e.response?.statusCode,
+        );
+      }
+      return ApiResponse(
+        status: ResponseStatus.unknown,
+        message: 'An unknown error occurred.',
+        statusCode: e.response?.statusCode,
+      );
     }
   }
 

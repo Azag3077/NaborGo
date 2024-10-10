@@ -5,7 +5,7 @@ import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/text_constants.dart';
 import '../../../utils/validators.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class DocumentPage extends ConsumerWidget {
   const DocumentPage({super.key});
@@ -15,19 +15,21 @@ class DocumentPage extends ConsumerWidget {
     final state = ref.watch(registrationNotifierProvider);
     final notifier = ref.read(registrationNotifierProvider.notifier);
 
-    return Column(
-      children: <Widget>[
-        ChevronButton(
-          label: Work4MeText.identityVerification,
-          text: state.documentType,
-          validator: Validator.validateName,
-          onPressed: () => notifier.onTapDocumentType(context),
-        ),
-        DocumentCardLayout(
-          onTap: () => notifier.onPickFile(context),
-          document: state.document?.path,
-        ),
-      ],
+    return SingleChildScrollView(
+      child: Column(
+        children: <Widget>[
+          ChevronButton(
+            label: Work4MeText.identityVerification,
+            text: state.documentType,
+            validator: Validator.validateName,
+            onPressed: () => notifier.onTapDocumentType(context),
+          ),
+          DocumentCardLayout(
+            onTap: () => notifier.onPickFile(context),
+            document: state.document?.path,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -6,14 +6,14 @@ import '../../../components/app_bar.dart';
 import '../../../components/buttons.dart';
 import '../../../constants/text_constants.dart';
 import '../components/registration_form_fields.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class CustomerRegistrationScreen extends ConsumerWidget {
   const CustomerRegistrationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(registrationNotifierProvider);
+    ref.watch(registrationNotifierProvider);
     final notifier = ref.read(registrationNotifierProvider.notifier);
 
     return Scaffold(
@@ -29,7 +29,7 @@ class CustomerRegistrationScreen extends ConsumerWidget {
             SizedBox(height: 12.0.h),
             CustomFilledButton(
               text: Work4MeText.register,
-              isDisabled: !state.checkboxValue || state.disableActionButton,
+              isDisabled: notifier.shouldDisable1,
               onPressed: () => notifier.onCustomerRegister(context),
               disabledToastMessage: 'Please fill all fields',
             ),

@@ -8,8 +8,12 @@ import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
+import '../../../core/extensions/datetime.dart';
+import '../../../core/extensions/string.dart';
+import '../../../utils/enums.dart';
+import '../../../utils/providers.dart';
 import '../../../utils/validators.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class RegistrationFormFields extends ConsumerWidget {
   const RegistrationFormFields({super.key});
@@ -18,6 +22,7 @@ class RegistrationFormFields extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(registrationNotifierProvider);
     final notifier = ref.read(registrationNotifierProvider.notifier);
+    final userType = ref.read(userTypeStateProvider)!;
 
     return SingleChildScrollView(
       child: Form(
@@ -61,6 +66,20 @@ class RegistrationFormFields extends ConsumerWidget {
               maxLength: 11,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
+            if (userType == UserType.vendor) ...[
+              ChevronButton(
+                label: Work4MeText.gender,
+                text: state.gender?.name.title,
+                validator: Validator.validateName,
+                onPressed: () => notifier.onTapGender(context),
+              ),
+              ChevronButton(
+                label: Work4MeText.dob,
+                text: state.dob?.toStr(),
+                validator: Validator.validateName,
+                onPressed: () => notifier.onTapDOB(context),
+              ),
+            ],
             CustomTextFormField(
               labelText: Work4MeText.createPassword,
               controller: notifier.password1Controller,

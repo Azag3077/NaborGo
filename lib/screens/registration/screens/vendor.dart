@@ -8,7 +8,7 @@ import '../../../constants/text_constants.dart';
 import '../components/document_page.dart';
 import '../components/form_fields_page.dart';
 import '../components/registration_form_fields.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class VendorRegistrationScreen extends ConsumerWidget {
   const VendorRegistrationScreen({super.key});
@@ -52,7 +52,7 @@ class VendorRegistrationScreen extends ConsumerWidget {
               SizedBox(height: 12.0.h),
               CustomFilledButton(
                 text: Work4MeText.continueStr,
-                isDisabled: notifier.shouldDisable,
+                isDisabled: notifier.shouldDisable2,
                 onPressed: () => notifier.onContinue(context),
               ),
             ],

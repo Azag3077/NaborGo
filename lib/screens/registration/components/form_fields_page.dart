@@ -7,10 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/text_constants.dart';
-import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/string.dart';
 import '../../../utils/validators.dart';
-import '../providers.dart';
+import '../provider.dart';
 
 class FormFieldsPage extends ConsumerWidget {
   const FormFieldsPage({super.key});
@@ -62,18 +60,6 @@ class FormFieldsPage extends ConsumerWidget {
               text: state.serviceType?.name,
               validator: Validator.validateName,
               onPressed: () => notifier.onTapServiceType(context),
-            ),
-            ChevronButton(
-              label: Work4MeText.gender,
-              text: state.gender?.name.title,
-              validator: Validator.validateName,
-              onPressed: () => notifier.onTapGender(context),
-            ),
-            ChevronButton(
-              label: Work4MeText.dob,
-              text: state.dob?.toStr(),
-              validator: Validator.validateName,
-              onPressed: () => notifier.onTapDOB(context),
             ),
             ChevronButton(
               label: Work4MeText.state,
