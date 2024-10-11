@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/extensions/duration.dart';
 import 'constants.dart';
 import 'controller/auth.dart';
+import 'controller/services.dart';
 
 class CustomInterceptors extends Interceptor {
   late DateTime _startTime;
@@ -28,17 +29,17 @@ class CustomInterceptors extends Interceptor {
   }
 
   @override
-  Future onError(DioException e, ErrorInterceptorHandler handler) async {
-    log('[ERROR-${e.response?.statusCode}] => DURATION: $_duration');
-    log(e.response?.data.toString() ?? '');
-    log(e.toString() ?? '');
-    log(e.type.toString() ?? '');
-    log(e.response?.data.toString() ?? '');
-    if (e.response?.data != null) {
+  Future onError(DioException err, ErrorInterceptorHandler handler) async {
+    log('[ERROR-${err.response?.statusCode}] => DURATION: $_duration');
+    log(err.response?.data.toString() ?? '');
+    log(err.toString());
+    log(err.type.toString());
+    log(err.response?.data.toString() ?? '');
+    if (err.response?.data != null) {
       // log(const JsonEncoder.withIndent('  ').convert(e.response!.data));
     }
 
-    switch (e.type) {
+    switch (err.type) {
       case DioExceptionType.connectionTimeout:
       // TODO: Handle this case.
       case DioExceptionType.sendTimeout:
@@ -56,14 +57,14 @@ class CustomInterceptors extends Interceptor {
       case DioExceptionType.unknown:
       // TODO: Handle this case.
     }
-    super.onError(e, handler);
+    super.onError(err, handler);
   }
 }
 
 final options = BaseOptions(
   baseUrl: baseUrl,
-  connectTimeout: const Duration(seconds: 5),
-  receiveTimeout: const Duration(seconds: 3),
+  connectTimeout: const Duration(seconds: 8),
+  receiveTimeout: const Duration(seconds: 8),
   queryParameters: {'api-version': apiVersion},
   headers: {
     'Content-Type': 'application/json',
@@ -77,8 +78,7 @@ class ApiServices {
   static const _storage = FlutterSecureStorage();
 
   static final auth = AuthController(_dio, _storage);
-// static final user = UserController(_dio, _storage);
-// static final admin = AdminController(_dio, _storage);
+  static final services = ServicesController(_dio);
 }
 
 // void main() {
@@ -115,23 +115,23 @@ void printYellow(String message) {
 
 void main() {
   final a = {
-    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-    "title": "One or more validation errors occurred.",
-    "status": 400,
-    "errors": {
-      "Email": [
-        "The Email field is required.",
-        "The email address is invalid."
+    'type': 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+    'title': 'One or more validation errors occurred.',
+    'status': 400,
+    'errors': {
+      'Email': [
+        'The Email field is required.',
+        'The email address is invalid.'
       ],
-      "LastName": ["The LastName field is required."],
-      "Password": ["The Password field is required."],
-      "FirstName": ["The FirstName field is required."],
-      "PhoneNumber": [
-        "The PhoneNumber field is required.",
-        "The phone number is invalid."
+      'LastName': ['The LastName field is required.'],
+      'Password': ['The Password field is required.'],
+      'FirstName': ['The FirstName field is required.'],
+      'PhoneNumber': [
+        'The PhoneNumber field is required.',
+        'The phone number is invalid.'
       ]
     },
-    "traceId": "00-65f1b56b78ccd7e477d2b3da13f63cf7-bdc6bd8e4bcd5800-00"
+    'traceId': '00-65f1b56b78ccd7e477d2b3da13f63cf7-bdc6bd8e4bcd5800-00'
   };
   final msg = const JsonEncoder.withIndent(' ').convert(a);
 

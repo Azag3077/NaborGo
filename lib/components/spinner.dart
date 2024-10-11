@@ -22,12 +22,13 @@ class SpinnerDialog extends StatelessWidget {
     super.key,
     this.canPop = true,
   });
+
   final bool canPop;
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: canPop,
+      // canPop: canPop,
       child: Center(
         child: Material(
           shape: RoundedRectangleBorder(

@@ -1,121 +1,147 @@
-import 'package:country_state_city/country_state_city.dart';
+import 'package:country_state_city/models/city.dart';
+import 'package:country_state_city/models/state.dart';
 import 'package:flutter/material.dart' hide State;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-// import 'package:inapp_flutter_kyc/inapp_flutter_kyc.dart';
-
+import '../../api_services/models/service.dart';
+import '../../api_services/models/user.dart';
+import '../../api_services/service.dart';
+import '../../api_services/utils.dart';
 import '../../components/list_view.dart';
 import '../../components/spinner.dart';
+import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/enums.dart';
+import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import 'components/bottom_sheet.dart';
-
-Future<List<String>> fetchServices() async {
-  await Future.delayed(const Duration(seconds: 2));
-  return List.generate(30, (index) => 'Service ${index + 1}');
-}
-
-Future<List<String>> fetchDocumentType() async {
-  await Future.delayed(const Duration(seconds: 2));
-  return List.generate(5, (index) => 'Identity ${index + 1}');
-}
-
-final _servicesFutureProvider =
-    FutureProvider<List<String>>((_) => fetchServices());
-
-final documentTypeFutureProvider =
-    FutureProvider<List<String>>((_) => fetchDocumentType());
-
-final _statesFutureProvider =
-    FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
-
-final _citiesFutureProvider = FutureProvider<List<City>>((ref) async {
-  final state = ref.watch(_selectedStateProvider);
-  if (state == null) return List.empty();
-  return await getStateCities(state.countryCode, state.isoCode);
-});
-
-final _selectedStateProvider = StateProvider<State?>((_) => null);
-
-final _selectedCityProvider = StateProvider<City?>((_) => null);
 
 class _State {
   _State({
     // GENERAL
+    this.form1IsValidated = false,
+    this.checkboxValue = false,
+    this.obscureText = true,
+    this.disableActionButton = true,
+
+    // GENERAL FOR VENDOR
     this.pageIndex = 0,
 
-    // FOR PAGE 1
+    // FOR VENDOR PAGE 1
     this.businessName = '',
     this.serviceType,
+    this.gender,
+    this.dob,
     this.state,
     this.localGov,
     this.streetAddress = '',
-    this.checkboxValue = false,
 
-    // FOR PAGE 2
+    // FOR VENDOR PAGE 2
     this.documentType,
+    this.profileImage,
     this.document,
   });
 
   // GENERAL
+  final bool form1IsValidated;
+  final bool checkboxValue;
+  final bool obscureText;
+  final bool disableActionButton;
+
+  // GENERAL FOR VENDOR
   final int pageIndex;
 
-  // FOR PAGE 1
+  // FOR VENDOR PAGE 1
   final String businessName;
-  final String? serviceType;
+  final Service? serviceType;
+  final Gender? gender;
+  final DateTime? dob;
   final String? state;
   final String? localGov;
   final String streetAddress;
-  final bool checkboxValue;
 
-  // FOR PAGE 1
+  // FOR VENDOR PAGE 2
   final String? documentType;
   final XFile? document;
+  final XFile? profileImage;
 
   _State copyWith({
+    bool? form1IsValidated,
+    bool? checkboxValue,
+    bool? obscureText,
+    bool? disableActionButton,
     int? pageIndex,
     String? businessName,
-    String? serviceType,
+    Service? serviceType,
+    Gender? gender,
+    DateTime? dob,
     String? state,
     String? localGov,
     String? streetAddress,
-    bool? checkboxValue,
     String? documentType,
     XFile? document,
+    XFile? profileImage,
     bool removeCity = false,
   }) {
     return _State(
+      form1IsValidated: form1IsValidated ?? this.form1IsValidated,
+      checkboxValue: checkboxValue ?? this.checkboxValue,
+      obscureText: obscureText ?? this.obscureText,
+      disableActionButton: disableActionButton ?? this.disableActionButton,
       pageIndex: pageIndex ?? this.pageIndex,
       businessName: businessName ?? this.businessName,
       serviceType: serviceType ?? this.serviceType,
+      gender: gender ?? this.gender,
+      dob: dob ?? this.dob,
       state: state ?? this.state,
       localGov: removeCity ? null : localGov ?? this.localGov,
       streetAddress: streetAddress ?? this.streetAddress,
-      checkboxValue: checkboxValue ?? this.checkboxValue,
       documentType: documentType ?? this.documentType,
+      profileImage: profileImage ?? this.profileImage,
       document: document ?? this.document,
     );
   }
 }
 
-class VendorRegistrationNotifier extends StateNotifier<_State> {
-  VendorRegistrationNotifier(this._ref) : super(_State()) {
+class RegistrationNotifier extends StateNotifier<_State> {
+  RegistrationNotifier(this._ref) : super(_State()) {
     _initState();
   }
 
   final StateNotifierProviderRef _ref;
 
-  final _duration = const Duration(milliseconds: 300);
-  final _curve = Curves.ease;
+  ////////////////////////////////////////////////////
+  /////////////////// GENERAL FIELDS /////////////////
+  ////////////////////////////////////////////////////
+  final formKey = GlobalKey<FormState>();
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneNumberController = TextEditingController();
+  final password1Controller = TextEditingController();
+  final password2Controller = TextEditingController();
 
+  ////////////////////////////////////////////////////
+  //////////// VENDOR REGISTRATION FIELDS ////////////
+  ////////////////////////////////////////////////////
   final pageController = PageController();
 
   // Page 1 Controllers
   final businessNameController = TextEditingController();
   final streetAddressController = TextEditingController();
 
+  //////////// VENDOR REGISTRATION FIELDS ////////////
+
   void _initState() {
+    firstNameController.addListener(_generalTextEditingListener);
+    lastNameController.addListener(_generalTextEditingListener);
+    emailController.addListener(_generalTextEditingListener);
+    phoneNumberController.addListener(_generalTextEditingListener);
+    password1Controller.addListener(_generalTextEditingListener);
+    password2Controller.addListener(_generalTextEditingListener);
+
     businessNameController.addListener(_businessNameControllerListener);
     streetAddressController.addListener(_streetAddressControllerListener);
   }
@@ -123,6 +149,13 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
   @override
   void dispose() {
     // Dispose controllers
+    firstNameController.dispose();
+    lastNameController.dispose();
+    emailController.dispose();
+    phoneNumberController.dispose();
+    password1Controller.dispose();
+    password2Controller.dispose();
+
     pageController.dispose();
     businessNameController.dispose();
     streetAddressController.dispose();
@@ -133,24 +166,96 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     super.dispose();
   }
 
+  void _generalTextEditingListener() {
+    final shouldDisable = firstNameController.text.isEmpty ||
+        lastNameController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        phoneNumberController.text.isEmpty ||
+        password1Controller.text.isEmpty ||
+        password2Controller.text.isEmpty;
+    state = state.copyWith(disableActionButton: shouldDisable);
+  }
+
+  Future<void> onCustomerRegister(BuildContext context) async {
+    state = state.copyWith(form1IsValidated: true);
+
+    if (!formKey.currentState!.validate()) {
+      HapticFeedback.mediumImpact();
+      return;
+    }
+
+    showSpinnerDialog(context, canPop: false);
+
+    _handleCustomerRegister(context);
+  }
+
+  Future<void> _handleCustomerRegister(BuildContext context) async {
+    final response = await ApiServices.auth.customerRegistration(
+      firstName: firstNameController.text.trim(),
+      lastName: lastNameController.text.trim(),
+      email: emailController.text.trim(),
+      phoneNumber: phoneNumberController.text.trim(),
+      password: password1Controller.text.trim(),
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.status == ResponseStatus.success) {
+      return _handleSuccess(context, response.data!);
+    }
+
+    return showToast(response.message);
+  }
+
+  void _handleSuccess(BuildContext context, UserProfile data) {
+    _ref.read(userProfileProvider.notifier).state = data;
+    pushReplacementNamed(context, AppRoutes.successful.routeName);
+  }
+
+  void toggleObscureText() =>
+      state = state.copyWith(obscureText: !state.obscureText);
+
+  void toggleCheckbox() =>
+      state = state.copyWith(checkboxValue: !state.checkboxValue);
+
+  /////////////////////////////////////////////////////
+  //////////////////// BREAK POINT ///////////////////
+  ///////////////////////////////////////////////////
+
+  final _duration = const Duration(milliseconds: 300);
+  final _curve = Curves.ease;
+
   void _businessNameControllerListener() =>
       state = state.copyWith(businessName: businessNameController.text);
 
   void _streetAddressControllerListener() =>
       state = state.copyWith(streetAddress: streetAddressController.text);
 
-  void updateServiceType(String value) =>
+  void updateServiceType(Service value) =>
       state = state.copyWith(serviceType: value);
 
   void updateDocumentType(String value) =>
       state = state.copyWith(documentType: value);
 
-  bool get shouldDisable {
+  bool get shouldDisable1 =>
+      !state.checkboxValue ||
+      state.disableActionButton ||
+      (_ref.read(userTypeStateProvider)! == UserType.vendor
+          ? state.gender == null || state.dob == null
+          : false);
+
+  bool get shouldDisable2 {
     if (state.pageIndex == 0) {
+      return !state.checkboxValue || state.disableActionButton;
+    }
+
+    if (state.pageIndex == 1) {
       return state.businessName.isEmpty ||
           state.serviceType == null ||
           state.state == null ||
           state.localGov == null ||
+          state.profileImage == null ||
           state.streetAddress.isEmpty ||
           !state.checkboxValue;
     }
@@ -166,16 +271,47 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
       elevation: 0,
       isScrollControlled: true,
       builder: (_) {
-        return ListViewBottomSheet<String>(
+        return ListViewBottomSheet<Service>(
           title: 'Select Service type',
-          itemsAsyncValue: _servicesFutureProvider,
+          itemsAsyncValue: servicesFutureProvider,
           initialValue: state.serviceType,
+          textBuilder: (s) => s.name,
           onSelected: (selectedService) =>
               state = state.copyWith(serviceType: selectedService),
         );
       },
     );
   }
+
+  Future<void> onTapGender(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return ListViewBottomSheet<Gender>(
+          title: 'Select gender',
+          itemsAsyncValue: FutureProvider<List<Gender>>((_) => Gender.values),
+          initialValue: state.gender,
+          textBuilder: (s) => s.name.title,
+          onSelected: (gender) => state = state.copyWith(gender: gender),
+        );
+      },
+    );
+  }
+
+  Future<void> onTapDOB(BuildContext context) async {
+    final result = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now().subtract(const Duration(days: 365 * 60)),
+      lastDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
+    );
+
+    state = state.copyWith(dob: result);
+  }
+
+  Future<void> onProfilePicture() async => state = state.copyWith(
+      profileImage: await ImagePicker().pickImage(source: ImageSource.gallery));
 
   Future<void> onTapState(BuildContext context) async {
     showModalBottomSheet(
@@ -185,12 +321,12 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
       builder: (_) {
         return ListViewBottomSheet<State>(
           title: 'Select State',
-          itemsAsyncValue: _statesFutureProvider,
-          initialValue: _ref.read(_selectedStateProvider),
+          itemsAsyncValue: statesFutureProvider,
+          initialValue: _ref.read(selectedStateProvider),
           textBuilder: (state) => state.name,
           onSelected: (state) {
-            if (_ref.read(_selectedStateProvider) != state) {
-              _ref.read(_selectedStateProvider.notifier).state = state;
+            if (_ref.read(selectedStateProvider) != state) {
+              _ref.read(selectedStateProvider.notifier).state = state;
               this.state = this.state.copyWith(state: state.name);
               this.state = this.state.copyWith(removeCity: true);
             }
@@ -211,11 +347,11 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
         builder: (_) {
           return ListViewBottomSheet<City>(
             title: 'Select Local Government',
-            itemsAsyncValue: _citiesFutureProvider,
-            initialValue: _ref.read(_selectedCityProvider),
+            itemsAsyncValue: citiesFutureProvider,
+            initialValue: _ref.read(selectedCityProvider),
             textBuilder: (city) => city.name,
             onSelected: (city) {
-              _ref.read(_selectedCityProvider.notifier).state = city;
+              _ref.read(selectedCityProvider.notifier).state = city;
               state = state.copyWith(localGov: city.name);
             },
           );
@@ -242,10 +378,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   void updatePageIndex(int index) => state = state.copyWith(pageIndex: index);
 
-  void toggleCheckBox() =>
-      state = state.copyWith(checkboxValue: !state.checkboxValue);
-
-  void gotoNextPage() =>
+  void _gotoNextPage() =>
       pageController.nextPage(duration: _duration, curve: _curve);
 
   void gotoPreviousPage() =>
@@ -253,8 +386,12 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
 
   Future<void> onContinue(BuildContext context) async {
     if (state.pageIndex == 0) {
-      gotoNextPage();
-    } else if (state.pageIndex == 1) {
+      if (!formKey.currentState!.validate()) return;
+      _gotoNextPage();
+    }
+    if (state.pageIndex == 1) {
+      _gotoNextPage();
+    } else if (state.pageIndex == 2) {
       showModalBottomSheet(
         context: context,
         builder: (_) {
@@ -279,11 +416,9 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     //   'selfieImagePath',
     //   'scannedImagePath',
     // );
-    showSpinnerDialog(context, canPop: false);
     // await EkycServices().livenessDetct();
-    await Future.delayed(const Duration(seconds: 2));
     if (context.mounted) {
-      pushReplacementNamed(context, AppRoutes.successful.routeName);
+      _handleVendorRegister(context);
     }
   }
 
@@ -292,7 +427,6 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     final result = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     if (result != null && context.mounted) {
-      showSpinnerDialog(context, canPop: false);
       // await EkycServices().runFaceMatch(
       //   'https://api-us.faceplusplus.com/facepp/v3/compare',
       //   result.path,
@@ -300,7 +434,7 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
       // );
 
       if (context.mounted) {
-        pushReplacementNamed(context, AppRoutes.successful.routeName);
+        _handleVendorRegister(context);
       }
     }
   }
@@ -313,16 +447,44 @@ class VendorRegistrationNotifier extends StateNotifier<_State> {
     _openFilePicker(context);
   }
 
-  Future<void> _openFilePicker(BuildContext context) async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.gallery);
+  void _openFilePicker(BuildContext context) async => state = state.copyWith(
+      document: await ImagePicker().pickImage(source: ImageSource.gallery));
 
-    if (image != null) {
-      state = state.copyWith(document: image);
+  Future<void> _handleVendorRegister(BuildContext context) async {
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await ApiServices.auth.vendorRegistration(
+      address: state.streetAddress,
+      birthDate: state.dob!,
+      city: state.localGov!,
+      email: emailController.text.trim(),
+      lastname: lastNameController.text.trim(),
+      firstname: firstNameController.text.trim(),
+      gender: state.gender!.name.title,
+      identificationType: state.documentType!.replaceAll(' ', ''),
+      password: password1Controller.text.trim(),
+      phoneNumber: phoneNumberController.text.trim(),
+      state: state.state!,
+      vendorName: state.businessName,
+      photoFile: state.profileImage!.path,
+      identificationDocumentFile: state.document!.path,
+      servicesId: [state.serviceType!.id],
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    showToast(response.message);
+
+    if (response.status == ResponseStatus.success) {
+      return _handleSuccess(context, response.data!);
     }
+
+    return showToast(response.message);
+    // pushReplacementNamed(context, AppRoutes.successful.routeName);
   }
 }
 
-final vendorRegistrationNotifierProvider =
-    StateNotifierProvider.autoDispose<VendorRegistrationNotifier, _State>(
-        (ref) => VendorRegistrationNotifier(ref));
+final registrationNotifierProvider =
+    StateNotifierProvider.autoDispose<RegistrationNotifier, _State>(
+        (ref) => RegistrationNotifier(ref));

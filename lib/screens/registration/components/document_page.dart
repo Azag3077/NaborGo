@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
@@ -13,11 +12,10 @@ class DocumentPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(vendorRegistrationNotifierProvider);
-    final notifier = ref.read(vendorRegistrationNotifierProvider.notifier);
+    final state = ref.watch(registrationNotifierProvider);
+    final notifier = ref.read(registrationNotifierProvider.notifier);
 
-    return Padding(
-      padding: const EdgeInsets.all(20.0).dg,
+    return SingleChildScrollView(
       child: Column(
         children: <Widget>[
           ChevronButton(

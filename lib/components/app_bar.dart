@@ -9,10 +9,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    this.onArrowBack,
+    this.actions,
   });
 
   final String title;
   final String subtitle;
+  final VoidCallback? onArrowBack;
+  final List<Widget>? actions;
 
   @override
   Size get preferredSize => Size.fromHeight(108.0.h);
@@ -20,7 +24,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      toolbarHeight: 108.0.h,
+      toolbarHeight: preferredSize.height,
       titleSpacing: 10.0.w,
       centerTitle: false,
       automaticallyImplyLeading: false,
@@ -28,7 +32,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           IconButton(
-            onPressed: () => pop(context),
+            onPressed: onArrowBack ?? () => pop(context),
             icon: const Icon(Icons.arrow_back),
           ),
           Padding(
@@ -50,6 +54,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
+      actions: actions,
     );
   }
 }

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../utils/enums.dart';
 import '../../utils/providers.dart';
-import '../customer_registration_screen/screen.dart';
-import 'vendor_registration_screen.dart';
+import 'screens/customer.dart';
+import 'screens/vendor.dart';
 
 class RegistrationScreen extends StatelessWidget {
   const RegistrationScreen({super.key});
@@ -17,7 +17,7 @@ class RegistrationScreen extends StatelessWidget {
 
         switch (userType) {
           case UserType.customer:
-            return CustomerRegistrationScreen();
+            return const CustomerRegistrationScreen();
           case UserType.vendor:
             return const VendorRegistrationScreen();
         }

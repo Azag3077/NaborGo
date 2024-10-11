@@ -33,11 +33,6 @@ class AuthController {
         }),
       );
 
-      response.data['firstName'] = firstName;
-      response.data['lastName'] = lastName;
-      response.data['email'] = email;
-      response.data['phoneNumber'] = phoneNumber;
-
       return ApiResponse(
         status: ResponseStatus.success,
         message: response.data['Message'] ?? 'SUCCESSFUL',
@@ -60,10 +55,77 @@ class AuthController {
         statusCode: e.response?.statusCode,
       );
     }
-    return ApiResponse(
-      status: ResponseStatus.failed,
-      message: 'An unknown error occurred.',
-    );
+  }
+
+  Future<ApiResponse> vendorRegistration({
+    required String address,
+    required DateTime birthDate,
+    required String city,
+    required String email,
+    required String lastname,
+    required String firstname,
+    required String gender,
+    required String identificationType,
+    required String password,
+    required String phoneNumber,
+    required String state,
+    required String vendorName,
+    required String photoFile,
+    required String identificationDocumentFile,
+    required List<int> servicesId,
+  }) async {
+    final data = FormData.fromMap({
+      'IdentificationDocumentFile': await MultipartFile.fromFile(
+          identificationDocumentFile,
+          filename: identificationDocumentFile.split('/').last),
+      'PhotoFile': await MultipartFile.fromFile(photoFile,
+          filename: photoFile.split('/').last),
+      'Address': address,
+      'BirthDate': birthDate,
+      'City': city,
+      'Email': email,
+      'LastName': lastname,
+      'FirstName': firstname,
+      'Gender': gender,
+      'IdentificationType': identificationType,
+      'Password': password,
+      'PhoneNumber': phoneNumber,
+      'State': state,
+      'VendorName': vendorName,
+      // 'BankAccountNumber': '<string>',
+      // 'BankCode': '<string>',
+      'ServiceIds': servicesId,
+    });
+
+    data.fields.map((e) => print([e.key, e.value])).toList();
+
+    try {
+      final response = await _dio.post(vendors, data: data);
+
+      return ApiResponse(
+        status: ResponseStatus.success,
+        message: response.data['Message'] ?? 'SUCCESSFUL',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      final errors = e.response?.data['errors'];
+      final title = e.response?.data['title'];
+      final msg = e.response?.data['Message'];
+      final message = errors?.values?.first?.first ?? title ?? msg;
+
+      if (e.response != null) {
+        return ApiResponse(
+          status: ResponseStatus.failed,
+          message: message,
+          statusCode: e.response?.statusCode,
+        );
+      }
+      return ApiResponse(
+        status: ResponseStatus.unknown,
+        message: 'An unknown error occurred.',
+        statusCode: e.response?.statusCode,
+      );
+    }
   }
 
   Future<ApiResponse<UserProfile?>> login({
@@ -123,9 +185,5 @@ class AuthController {
         statusCode: e.response?.statusCode,
       );
     }
-    return ApiResponse(
-      status: ResponseStatus.failed,
-      message: 'An unknown error occurred.',
-    );
   }
 }
