@@ -1,12 +1,10 @@
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../constants.dart';
 import '../models/user.dart';
-import '../utils.dart';
 
 class AuthController {
   final Dio _dio;
@@ -14,7 +12,7 @@ class AuthController {
 
   AuthController(this._dio, this._storage);
 
-  Future<ApiResponse<UserProfile>> customerRegistration({
+  Future<Response<UserProfile?>> customerRegistration({
     required String firstName,
     required String lastName,
     required String email,
@@ -33,31 +31,29 @@ class AuthController {
         }),
       );
 
-      return ApiResponse(
-        status: ResponseStatus.success,
-        message: response.data['Message'] ?? 'SUCCESSFUL',
-        statusCode: response.statusCode,
+      return Response<UserProfile>(
+        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
+        data: UserProfile.fromJson(response.data['user']),
+        requestOptions: response.requestOptions,
       );
     } on DioException catch (e) {
-      final title = e.response?.data['title'];
-      final msg = e.response?.data['Message'];
-      final message = title ?? msg;
+      String? message;
       if (e.response != null) {
-        return ApiResponse(
-          status: ResponseStatus.failed,
-          message: message,
-          statusCode: e.response?.statusCode,
-        );
+        final title = e.response?.data['title'];
+        final msg = e.response?.data['Message'];
+        message = title ?? msg;
       }
-      return ApiResponse(
-        status: ResponseStatus.unknown,
-        message: 'An unknown error occurred.',
-        statusCode: e.response?.statusCode,
+
+      message ??= e.message ?? 'An unknown error occurred.';
+
+      return Response(
+        statusMessage: message,
+        requestOptions: e.requestOptions,
       );
     }
   }
 
-  Future<ApiResponse> vendorRegistration({
+  Future<Response<UserProfile?>> vendorRegistration({
     required String address,
     required DateTime birthDate,
     required String city,
@@ -97,38 +93,32 @@ class AuthController {
       'ServiceIds': servicesId,
     });
 
-    data.fields.map((e) => print([e.key, e.value])).toList();
-
     try {
       final response = await _dio.post(vendors, data: data);
 
-      return ApiResponse(
-        status: ResponseStatus.success,
-        message: response.data['Message'] ?? 'SUCCESSFUL',
-        statusCode: response.statusCode,
+      return Response<UserProfile>(
+        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
+        data: UserProfile.fromJson(response.data['user']),
+        requestOptions: response.requestOptions,
       );
     } on DioException catch (e) {
-      final errors = e.response?.data['errors'];
-      final title = e.response?.data['title'];
-      final msg = e.response?.data['Message'];
-      final message = errors?.values?.first?.first ?? title ?? msg;
-
+      String? message;
       if (e.response != null) {
-        return ApiResponse(
-          status: ResponseStatus.failed,
-          message: message,
-          statusCode: e.response?.statusCode,
-        );
+        final title = e.response?.data['title'];
+        final msg = e.response?.data['Message'];
+        message = title ?? msg;
       }
-      return ApiResponse(
-        status: ResponseStatus.unknown,
-        message: 'An unknown error occurred.',
-        statusCode: e.response?.statusCode,
+
+      message ??= e.message ?? 'An unknown error occurred.';
+
+      return Response(
+        statusMessage: message,
+        requestOptions: e.requestOptions,
       );
     }
   }
 
-  Future<ApiResponse<UserProfile?>> login({
+  Future<Response<UserProfile?>> login({
     required String username,
     required String password,
   }) async {
@@ -142,47 +132,41 @@ class AuthController {
       );
 
       await _storage.write(
-        key: accessToken,
+        key: accessTokenKey,
         value: response.data['accessToken'],
       );
       await _storage.write(
-        key: refreshToken,
+        key: refreshTokenKey,
         value: response.data['refreshToken'],
       );
       await _storage.write(
-        key: accessTokenExpirationDate,
+        key: accessTokenExpirationDateKey,
         value: response.data['accessTokenExpirationDate'],
       );
 
       await _storage.write(
-        key: user,
+        key: userKey,
         value: jsonEncode(response.data['user']),
       );
 
-      final az = const JsonEncoder.withIndent('  ').convert(response.data);
-      log(az);
-
-      return ApiResponse<UserProfile>(
-        status: ResponseStatus.success,
-        message: response.data['Message'] ?? 'SUCCESSFUL',
-        statusCode: response.statusCode,
+      return Response<UserProfile>(
+        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
         data: UserProfile.fromJson(response.data['user']),
+        requestOptions: response.requestOptions,
       );
     } on DioException catch (e) {
-      final title = e.response?.data['title'];
-      final msg = e.response?.data['Message'];
-      final message = title ?? msg;
+      String? message;
       if (e.response != null) {
-        return ApiResponse(
-          status: ResponseStatus.failed,
-          message: message,
-          statusCode: e.response?.statusCode,
-        );
+        final title = e.response?.data['title'];
+        final msg = e.response?.data['Message'];
+        message = title ?? msg;
       }
-      return ApiResponse(
-        status: ResponseStatus.unknown,
-        message: 'An unknown error occurred.',
-        statusCode: e.response?.statusCode,
+
+      message ??= e.message ?? 'An unknown error occurred.';
+
+      return Response(
+        statusMessage: message,
+        requestOptions: e.requestOptions,
       );
     }
   }

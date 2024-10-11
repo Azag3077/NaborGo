@@ -5,9 +5,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/extensions/duration.dart';
+import '../core/extensions/string.dart';
+import '../utils/debug_log.dart';
 import 'constants.dart';
 import 'controller/auth.dart';
 import 'controller/services.dart';
+import 'controller/user.dart';
 
 class CustomInterceptors extends Interceptor {
   late DateTime _startTime;
@@ -25,37 +28,33 @@ class CustomInterceptors extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     log('[RESPONSE-${response.statusCode}] ${response.statusMessage} => DURATION: $_duration');
+    debugLog(response.data);
     super.onResponse(response, handler);
   }
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
-    log('[ERROR-${err.response?.statusCode}] => DURATION: $_duration');
-    log(err.response?.data.toString() ?? '');
-    log(err.toString());
-    log(err.type.toString());
-    log(err.response?.data.toString() ?? '');
-    if (err.response?.data != null) {
-      // log(const JsonEncoder.withIndent('  ').convert(e.response!.data));
-    }
+    log('[${err.type.name.title}] => DURATION: $_duration');
+    debugLog(err.response?.data);
 
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.sendTimeout:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.receiveTimeout:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.badCertificate:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.badResponse:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.cancel:
-      // TODO: Handle this case.
+        break;
       case DioExceptionType.connectionError:
-      // TODO: Handle this case.
+        var msg = 'Connection error. Please check your internet and try again.';
+        return handler.next(err.copyWith(message: msg));
       case DioExceptionType.unknown:
-      // TODO: Handle this case.
+        break;
     }
     super.onError(err, handler);
   }
@@ -78,42 +77,17 @@ class ApiServices {
   static const _storage = FlutterSecureStorage();
 
   static final auth = AuthController(_dio, _storage);
+  static final user = UserController(_dio, _storage);
   static final services = ServicesController(_dio);
 }
 
-// void main() {
-//   // ANSI escape codes
-//   const String reset = '\x1B[0m';
-//   const String green = '\x1B[32m';
-//   const String blue = '\x1B[34m';
-//   const String red = '\x1B[31m';
-//
-//   // Example Dart object
-//   Map<String, dynamic> data = {
-//     'name': 'John',
-//     'age': 30,
-//     'city': 'New York',
-//     'isStudent': false,
-//   };
-//
-//   // Convert to JSON string
-//   String jsonString = jsonEncode(data);
-//
-//   // Print colored JSON
-//   print('$green{\n'); // Start of JSON
-//   jsonString.split(',').forEach((element) {
-//     print('  $red${element.trim()},');
-//   });
-//   print('$green}'); // End of JSON
-// }
-
 void printYellow(String message) {
-  const String yellow = '\x1B[33m';
-  const String reset = '\x1B[0m';
-  print('$yellow$message$reset');
+  // const String yellow = '\x1B[33m';
+  // const String reset = '\x1B[0m';
+  // print('$yellow$message$reset');
 }
 
-void main() {
+void azag() {
   final a = {
     'type': 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
     'title': 'One or more validation errors occurred.',

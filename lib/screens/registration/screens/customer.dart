@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../api_services/models/user.dart';
 import '../../../components/app_bar.dart';
 import '../../../components/buttons.dart';
 import '../../../constants/text_constants.dart';
@@ -25,7 +26,7 @@ class CustomerRegistrationScreen extends ConsumerWidget {
         padding: EdgeInsets.all(20.sp),
         child: Column(
           children: <Widget>[
-            const Expanded(child: RegistrationFormFields()),
+            const Expanded(child: RegistrationFormFields(Role.customer)),
             SizedBox(height: 12.0.h),
             CustomFilledButton(
               text: Work4MeText.register,

@@ -9,7 +9,7 @@ import '../api_services/service.dart';
 import '../core/extensions/string.dart';
 import 'enums.dart';
 
-final userTypeStateProvider = StateProvider<UserType?>((_) => null);
+// final userTypeStateProvider = StateProvider<UserType?>((_) => null);
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 

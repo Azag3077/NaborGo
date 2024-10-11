@@ -7,9 +7,9 @@ const authenticate = '/authenticate';
 const services = '/services';
 
 //  //  // TOKEN KEYS //  //  //
-const accessToken = 'access-token';
-const refreshToken = 'refresh-token';
-const accessTokenExpirationDate = 'access-token-expiration-date';
+const accessTokenKey = 'access-token';
+const refreshTokenKey = 'refresh-token';
+const accessTokenExpirationDateKey = 'access-token-expiration-date';
 
 // // USER KEYS // //
-const user = 'user';
+const userKey = 'user';

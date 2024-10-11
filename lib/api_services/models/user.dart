@@ -47,7 +47,7 @@ class UserProfile {
       'email': email,
       'phoneNumber': phoneNumber,
       'createdOn': createdOn.toString(),
-      'roleNames': roleNames,
+      'roleNames': roleNames.toString(),
     };
   }
 
@@ -55,7 +55,13 @@ class UserProfile {
   String toString() => jsonEncode(toJson());
 
   Future<void> save(FlutterSecureStorage storage) async =>
-      await const FlutterSecureStorage().write(key: user, value: toString());
+      await const FlutterSecureStorage().write(key: userKey, value: toString());
+
+  static Future<UserProfile?> get fromStorage async {
+    final user = await const FlutterSecureStorage().read(key: userKey);
+    if (user != null) return UserProfile.fromJson(jsonDecode(user));
+    return null;
+  }
 }
 
 enum Role { customer, vendor, admin }

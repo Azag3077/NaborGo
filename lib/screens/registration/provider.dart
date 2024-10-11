@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../api_services/models/service.dart';
 import '../../api_services/models/user.dart';
 import '../../api_services/service.dart';
-import '../../api_services/utils.dart';
 import '../../components/list_view.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
@@ -198,14 +197,13 @@ class RegistrationNotifier extends StateNotifier<_State> {
       password: password1Controller.text.trim(),
     );
 
+    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    if (response.status == ResponseStatus.success) {
+    if (response.data != null) {
       return _handleSuccess(context, response.data!);
     }
-
-    return showToast(response.message);
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {
@@ -238,16 +236,11 @@ class RegistrationNotifier extends StateNotifier<_State> {
   void updateDocumentType(String value) =>
       state = state.copyWith(documentType: value);
 
-  bool get shouldDisable1 =>
-      !state.checkboxValue ||
-      state.disableActionButton ||
-      (_ref.read(userTypeStateProvider)! == UserType.vendor
-          ? state.gender == null || state.dob == null
-          : false);
+  bool get shouldDisable1 => !state.checkboxValue || state.disableActionButton;
 
   bool get shouldDisable2 {
     if (state.pageIndex == 0) {
-      return !state.checkboxValue || state.disableActionButton;
+      return shouldDisable1 || state.gender == null || state.dob == null;
     }
 
     if (state.pageIndex == 1) {
@@ -381,6 +374,11 @@ class RegistrationNotifier extends StateNotifier<_State> {
   void _gotoNextPage() =>
       pageController.nextPage(duration: _duration, curve: _curve);
 
+  void onArrowBack(BuildContext context) {
+    if (state.pageIndex == 0) return pop(context);
+    gotoPreviousPage();
+  }
+
   void gotoPreviousPage() =>
       pageController.previousPage(duration: _duration, curve: _curve);
 
@@ -471,17 +469,13 @@ class RegistrationNotifier extends StateNotifier<_State> {
       servicesId: [state.serviceType!.id],
     );
 
+    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    showToast(response.message);
-
-    if (response.status == ResponseStatus.success) {
+    if (response.data != null) {
       return _handleSuccess(context, response.data!);
     }
-
-    return showToast(response.message);
-    // pushReplacementNamed(context, AppRoutes.successful.routeName);
   }
 }
 

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../utils/enums.dart';
-import '../../utils/providers.dart';
+import '../../api_services/models/user.dart';
 import 'screens/customer.dart';
 import 'screens/vendor.dart';
 
@@ -13,14 +12,12 @@ class RegistrationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
-        final userType = ref.read(userTypeStateProvider)!;
+        final role = ModalRoute.of(context)!.settings.arguments as Role;
 
-        switch (userType) {
-          case UserType.customer:
-            return const CustomerRegistrationScreen();
-          case UserType.vendor:
-            return const VendorRegistrationScreen();
+        if (role == Role.customer) {
+          return const CustomerRegistrationScreen();
         }
+        return const VendorRegistrationScreen();
       },
     );
   }

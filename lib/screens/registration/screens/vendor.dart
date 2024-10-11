@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../api_services/models/user.dart';
 import '../../../components/app_bar.dart';
 import '../../../components/buttons.dart';
 import '../../../constants/text_constants.dart';
@@ -25,7 +26,7 @@ class VendorRegistrationScreen extends ConsumerWidget {
         appBar: CustomAppBar(
           title: Work4MeText.vendorReg,
           subtitle: Work4MeText.vendorRegSub,
-          onArrowBack: notifier.gotoPreviousPage,
+          onArrowBack: () => notifier.onArrowBack(context),
           actions: <Widget>[
             Padding(
               padding: EdgeInsets.only(bottom: 48.0.h, right: 12.0.h),
@@ -43,7 +44,7 @@ class VendorRegistrationScreen extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   onPageChanged: notifier.updatePageIndex,
                   children: const <Widget>[
-                    RegistrationFormFields(),
+                    RegistrationFormFields(Role.vendor),
                     FormFieldsPage(),
                     DocumentPage(),
                   ],
