@@ -187,6 +187,9 @@ class CustomTextField extends StatelessWidget {
     this.isValidated = false,
     this.radius = 16.0,
     this.contentPadding,
+    this.onTap,
+    this.canRequestFocus = true,
+    this.autofocus = false,
   });
 
   final TextEditingController? controller;
@@ -206,6 +209,9 @@ class CustomTextField extends StatelessWidget {
   final bool isValidated;
   final double radius;
   final EdgeInsets? contentPadding;
+  final VoidCallback? onTap;
+  final bool canRequestFocus;
+  final bool autofocus;
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 
@@ -220,6 +226,9 @@ class CustomTextField extends StatelessWidget {
       obscureText: obscureText,
       obscuringCharacter: obscuringCharacter,
       textCapitalization: textCapitalization,
+      canRequestFocus: canRequestFocus,
+      autofocus: autofocus,
+      onTap: onTap,
       // onChanged: (value) => _onChanged(value, state),
       // onSubmitted: (_) => _onSubmitted(state),
       onTapOutside: (_) => _onTapOutside(),

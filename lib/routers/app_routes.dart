@@ -17,9 +17,11 @@ import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/registration/registration_page.dart';
+import '../screens/search_screen/search_screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
+import '../screens/vendor_list_screen/vendor_list_screen.dart';
 import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
@@ -57,6 +59,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.documentUpload.routeName: (context) => const DocumentUploadScreen(),
   AppRoutes.orderDetailsPage.routeName: (context) =>
       const OrderDetailsPageScreen(),
+  AppRoutes.search.routeName: (context) => const SearchScreen(),
+  AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
 };
 
 enum AppRoutes {
@@ -83,7 +87,10 @@ enum AppRoutes {
   editProfile,
   bankAccountDetails,
   myServices,
-  documentUpload;
+  documentUpload,
+  search,
+  vendorList,
+  ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

@@ -123,6 +123,8 @@ class CustomerHomeScreen extends StatelessWidget {
               hintText: Work4MeText.searchService,
               prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
               suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
+              canRequestFocus: false,
+              onTap: () => pushNamed(context, AppRoutes.search.routeName),
             ),
           ],
         ),
