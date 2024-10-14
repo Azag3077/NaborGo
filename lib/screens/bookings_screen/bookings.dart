@@ -23,10 +23,6 @@ class _BookingScreenState extends State<BookingScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          leading: Padding(
-            padding: EdgeInsets.only(left: 10.sp),
-            child: Image.asset(Work4MeAssetsPath.launcherIcon),
-          ),
           title: Text(Work4MeText.myBookings,style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
           // leadingWidth: 50.w,
           bottom: TabBar(
