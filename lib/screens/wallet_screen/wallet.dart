@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../constants/asset_path.dart';
 import '../../routers/app_routes.dart';
 
 import '../../constants/color_constants.dart';
