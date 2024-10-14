@@ -8,23 +8,23 @@ void printYellow(String message) {
 
 void main() {
   final a = {
-    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-    "title": "One or more validation errors occurred.",
-    "status": 400,
-    "errors": {
-      "Email": [
-        "The Email field is required.",
-        "The email address is invalid."
+    'type': 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+    'title': 'One or more validation errors occurred.',
+    'status': 400,
+    'errors': {
+      'Email': [
+        'The Email field is required.',
+        'The email address is invalid.'
       ],
-      "LastName": ["The LastName field is required."],
-      "Password": ["The Password field is required."],
-      "FirstName": ["The FirstName field is required."],
-      "PhoneNumber": [
-        "The PhoneNumber field is required.",
-        "The phone number is invalid."
+      'LastName': ['The LastName field is required.'],
+      'Password': ['The Password field is required.'],
+      'FirstName': ['The FirstName field is required.'],
+      'PhoneNumber': [
+        'The PhoneNumber field is required.',
+        'The phone number is invalid.'
       ]
     },
-    "traceId": "00-65f1b56b78ccd7e477d2b3da13f63cf7-bdc6bd8e4bcd5800-00"
+    'traceId': '00-65f1b56b78ccd7e477d2b3da13f63cf7-bdc6bd8e4bcd5800-00'
   };
   final msg = const JsonEncoder.withIndent(' ').convert(a);
 

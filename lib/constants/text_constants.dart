@@ -273,4 +273,12 @@ class Work4MeText {
 
   static const validDocUpload = 'Valid Document Upload';
   static const validDocUploadSub = 'Please upload a valid business document.';
+
+// ******************* Search Service Texts *****************************
+//   static const searchService = 'Search Service';
+
+// ******************* Search Service Texts *****************************
+  static const vendorList = 'Vendor List';
+  static const vendorListSubtitle =
+      'Based on your location and order requirements, we found these vendors for you.';
 }

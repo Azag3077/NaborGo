@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../api_services/service.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
@@ -81,6 +82,7 @@ class ProfileNotifier extends StateNotifier<_State> {
   void onAbout(BuildContext context) {}
 
   void onLogout(BuildContext context) {
+    ApiServices.user.logout();
     pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
   }
 

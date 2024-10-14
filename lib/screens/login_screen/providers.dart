@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../api_services/models/user.dart';
 import '../../api_services/service.dart';
-import '../../api_services/utils.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
@@ -186,20 +185,21 @@ class LoginStateNotifier extends StateNotifier<_State> {
       password: passwordController.text.trim(),
     );
 
+    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
     if (response.data != null) {
       return _handleSuccess(context, response.data!);
     }
-
-    return _handleError(context, response);
   }
 
   void _handleSuccess(BuildContext context, UserProfile user) {
     _ref.read(userProfileProvider.notifier).state = user;
-    nameController.clear();
-    passwordController.clear();
+    // _ref.read(userTypeStateProvider.notifier).state = user.roleNames.first;
+
+    print(user);
+    print(user.roleNames);
 
     // TODO: Check if user already enrolled
     const isEnrolled = false == true;
@@ -211,13 +211,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
   }
 
-  void _handleError(BuildContext context, ApiResponse response) {
-    showToast(response.message);
-  }
-
   void onSignIn(BuildContext context) =>
       popUntil(context, AppRoutes.selectUserType.routeName);
 }
 
-final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
-    (ref) => LoginStateNotifier(ref));
+final loginNotifierProvider =
+    StateNotifierProvider.autoDispose<LoginStateNotifier, _State>(
+        (ref) => LoginStateNotifier(ref));

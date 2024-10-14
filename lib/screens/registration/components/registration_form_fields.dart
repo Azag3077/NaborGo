@@ -4,25 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../api_services/models/user.dart';
 import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/string.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/providers.dart';
 import '../../../utils/validators.dart';
 import '../provider.dart';
 
 class RegistrationFormFields extends ConsumerWidget {
-  const RegistrationFormFields({super.key});
+  const RegistrationFormFields(this.role, {super.key});
+
+  final Role role;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(registrationNotifierProvider);
     final notifier = ref.read(registrationNotifierProvider.notifier);
-    final userType = ref.read(userTypeStateProvider)!;
 
     return SingleChildScrollView(
       child: Form(
@@ -66,7 +66,7 @@ class RegistrationFormFields extends ConsumerWidget {
               maxLength: 11,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
-            if (userType == UserType.vendor) ...[
+            if (role == Role.vendor) ...[
               ChevronButton(
                 label: Work4MeText.gender,
                 text: state.gender?.name.title,
