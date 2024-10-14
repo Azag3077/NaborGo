@@ -1,11 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
-
 void printYellow(String message) {
   const String yellow = '\x1B[33m';
   const String reset = '\x1B[0m';
-  debugPrint('$yellow$message$reset\nAzag');
+  print('$yellow$message$reset\nAzag');
 }
 
 void azag() {
@@ -34,5 +32,9 @@ void azag() {
 }
 
 void main() {
-  azag();
+  final now = DateTime.now();
+  final date = DateTime.parse('2024-10-13T11:27:47Z');
+  print(now.isAfter(date));
+  print(date.isBefore(now));
+  print(DateTime.now().isAfter(date));
 }

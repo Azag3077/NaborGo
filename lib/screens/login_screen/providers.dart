@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../api_services/models/user.dart';
-import '../../api_services/service.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
+import '../../services/models/user.dart';
+import '../../services/service.dart';
 import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -20,21 +20,25 @@ class _State {
     this.isValidated = false,
     this.passwordObscureText = true,
     this.disableActionButton = true,
+    this.showBioSigninButton = false,
   });
 
   final bool isValidated;
   final bool passwordObscureText;
   final bool disableActionButton;
+  final bool showBioSigninButton;
 
   _State copyWith({
     bool? isValidated,
     bool? passwordObscureText,
     bool? disableActionButton,
+    bool? showBioSigninButton,
   }) {
     return _State(
       isValidated: isValidated ?? this.isValidated,
       passwordObscureText: passwordObscureText ?? this.passwordObscureText,
       disableActionButton: disableActionButton ?? this.disableActionButton,
+      showBioSigninButton: showBioSigninButton ?? this.showBioSigninButton,
     );
   }
 }
@@ -196,10 +200,6 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void _handleSuccess(BuildContext context, UserProfile user) {
     _ref.read(userProfileProvider.notifier).state = user;
-    // _ref.read(userTypeStateProvider.notifier).state = user.roleNames.first;
-
-    print(user);
-    print(user.roleNames);
 
     // TODO: Check if user already enrolled
     const isEnrolled = false == true;
@@ -211,8 +211,14 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
   }
 
-  void onSignIn(BuildContext context) =>
-      popUntil(context, AppRoutes.selectUserType.routeName);
+  final ass = ApiServices();
+
+  void onSignIn(BuildContext context) {
+    final a = ApiServices.auth.isOnBoarded;
+    print(a);
+    print(a.hashCode);
+    // popUntil(context, AppRoutes.selectUserType.routeName);
+  }
 }
 
 final loginNotifierProvider =

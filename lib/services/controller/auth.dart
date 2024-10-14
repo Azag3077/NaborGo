@@ -170,4 +170,22 @@ class AuthController {
       );
     }
   }
+
+  Future<bool> get accessTokenIsStillValid async {
+    final dateString = await _storage.read(key: accessTokenExpirationDateKey);
+    print(dateString);
+    if (dateString == null) return false;
+
+    final date = DateTime.parse(dateString);
+
+    print(date);
+    return true;
+  }
+
+  Future<bool> get hasTokens async =>
+      await _storage.containsKey(key: accessTokenKey) &&
+      await _storage.containsKey(key: refreshTokenKey);
+
+  Future<bool> get isOnBoarded async =>
+      await _storage.read(key: isOnBoardedKey) == 'true';
 }

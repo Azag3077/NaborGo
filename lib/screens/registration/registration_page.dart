@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../api_services/models/user.dart';
+import '../../services/models/user.dart';
 import 'screens/customer.dart';
 import 'screens/vendor.dart';
 

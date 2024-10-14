@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../api_services/models/user.dart';
 import '../../constants/asset_path.dart';
+import '../../services/models/user.dart';
 import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
 import '../home_screen/screens/customer_home_screen.dart';

@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import '../core/extensions/duration.dart';
 import '../core/extensions/string.dart';
@@ -73,7 +74,9 @@ final options = BaseOptions(
 );
 
 class ApiServices {
-  static final _dio = Dio(options)..interceptors.add(CustomInterceptors());
+  static final _dio = Dio(options)
+    ..interceptors.add(CustomInterceptors())
+    ..interceptors.add(PrettyDioLogger());
   static const _storage = FlutterSecureStorage();
 
   static final auth = AuthController(_dio, _storage);

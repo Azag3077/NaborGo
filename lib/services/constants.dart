@@ -13,3 +13,4 @@ const accessTokenExpirationDateKey = 'access-token-expiration-date';
 
 // // USER KEYS // //
 const userKey = 'user';
+const isOnBoardedKey = 'is-onboarded';

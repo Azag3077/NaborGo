@@ -3,13 +3,11 @@ import 'package:country_state_city/utils/city_utils.dart';
 import 'package:country_state_city/utils/state_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../api_services/models/service.dart';
-import '../api_services/models/user.dart';
-import '../api_services/service.dart';
 import '../core/extensions/string.dart';
+import '../services/models/service.dart';
+import '../services/models/user.dart';
+import '../services/service.dart';
 import 'enums.dart';
-
-// final userTypeStateProvider = StateProvider<UserType?>((_) => null);
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 

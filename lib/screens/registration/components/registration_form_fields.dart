@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../api_services/models/user.dart';
+import '../../../services/models/user.dart';
 import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';

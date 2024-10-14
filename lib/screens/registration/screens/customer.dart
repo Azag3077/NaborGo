@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../api_services/models/user.dart';
 import '../../../components/app_bar.dart';
 import '../../../components/buttons.dart';
 import '../../../constants/text_constants.dart';
+import '../../../services/models/user.dart';
 import '../components/registration_form_fields.dart';
 import '../provider.dart';
 
