@@ -1,8 +1,7 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import '../core/extensions/duration.dart';
@@ -61,56 +60,26 @@ class CustomInterceptors extends Interceptor {
   }
 }
 
-final options = BaseOptions(
-  baseUrl: baseUrl,
-  connectTimeout: const Duration(seconds: 8),
-  receiveTimeout: const Duration(seconds: 8),
-  queryParameters: {'api-version': apiVersion},
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'text/plain',
-    'Authorization': apiKey,
-  },
-);
-
 class ApiServices {
-  static final _dio = Dio(options)
+  static final _dio = Dio()
+    ..options = BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 8),
+      queryParameters: {'api-version': apiVersion},
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'text/plain',
+        'Authorization': apiKey,
+      },
+    )
     ..interceptors.add(CustomInterceptors())
-    ..interceptors.add(PrettyDioLogger());
-  static const _storage = FlutterSecureStorage();
+    ..interceptors.add(PrettyDioLogger(
+      enabled: kDebugMode,
+      logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
+    ));
 
-  static final auth = AuthController(_dio, _storage);
-  static final user = UserController(_dio, _storage);
+  static final auth = AuthController(_dio);
+  static final user = UserController(_dio);
   static final services = ServicesController(_dio);
-}
-
-void printYellow(String message) {
-  // const String yellow = '\x1B[33m';
-  // const String reset = '\x1B[0m';
-  // print('$yellow$message$reset');
-}
-
-void azag() {
-  final a = {
-    'type': 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
-    'title': 'One or more validation errors occurred.',
-    'status': 400,
-    'errors': {
-      'Email': [
-        'The Email field is required.',
-        'The email address is invalid.'
-      ],
-      'LastName': ['The LastName field is required.'],
-      'Password': ['The Password field is required.'],
-      'FirstName': ['The FirstName field is required.'],
-      'PhoneNumber': [
-        'The PhoneNumber field is required.',
-        'The phone number is invalid.'
-      ]
-    },
-    'traceId': '00-65f1b56b78ccd7e477d2b3da13f63cf7-bdc6bd8e4bcd5800-00'
-  };
-  final msg = const JsonEncoder.withIndent(' ').convert(a);
-
-  printYellow(msg);
 }

@@ -27,9 +27,10 @@ class VendorRegistrationScreen extends ConsumerWidget {
           title: Work4MeText.vendorReg,
           subtitle: Work4MeText.vendorRegSub,
           onArrowBack: () => notifier.onArrowBack(context),
+          onSkip: () => notifier.onSkip(context, Role.vendor),
           actions: <Widget>[
             Padding(
-              padding: EdgeInsets.only(bottom: 48.0.h, right: 12.0.h),
+              padding: EdgeInsets.only(right: 12.0.h),
               child: Text('${state.pageIndex + 1}/3'),
             ),
           ],

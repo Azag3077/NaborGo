@@ -7,10 +7,10 @@ import '../constants.dart';
 import '../models/user.dart';
 
 class AuthController {
-  final Dio _dio;
-  final FlutterSecureStorage _storage;
+  AuthController(this._dio);
 
-  AuthController(this._dio, this._storage);
+  final Dio _dio;
+  final _storage = const FlutterSecureStorage();
 
   Future<Response<UserProfile?>> customerRegistration({
     required String firstName,
@@ -121,33 +121,38 @@ class AuthController {
   Future<Response<UserProfile?>> login({
     required String username,
     required String password,
-  }) async {
-    try {
-      final response = await _dio.post(
-        authenticate,
-        data: json.encode({
-          'username': username,
-          'password': password,
-        }),
-      );
+  }) async =>
+      await _loginWithCredentialsOrTokens(
+          username: username, password: password);
 
-      await _storage.write(
-        key: accessTokenKey,
-        value: response.data['accessToken'],
-      );
-      await _storage.write(
-        key: refreshTokenKey,
-        value: response.data['refreshToken'],
-      );
-      await _storage.write(
-        key: accessTokenExpirationDateKey,
-        value: response.data['accessTokenExpirationDate'],
-      );
+  Future<Response<UserProfile?>> loginWithTokens() async =>
+      await _loginWithCredentialsOrTokens();
+
+  Future<Response<UserProfile?>> _loginWithCredentialsOrTokens({
+    String? username,
+    String? password,
+  }) async {
+    late final Response response;
+    try {
+      if (username != null && password != null) {
+        response = await _dio.post(
+          authenticate,
+          data: json.encode({
+            'username': username,
+            'password': password,
+          }),
+        );
+        _updateTokens(response);
+      } else {
+        response = await _refreshToken();
+      }
 
       await _storage.write(
         key: userKey,
         value: jsonEncode(response.data['user']),
       );
+
+      await _storage.write(key: isOnBoardedKey, value: 'true');
 
       return Response<UserProfile>(
         statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
@@ -171,15 +176,45 @@ class AuthController {
     }
   }
 
-  Future<bool> get accessTokenIsStillValid async {
-    final dateString = await _storage.read(key: accessTokenExpirationDateKey);
-    print(dateString);
-    if (dateString == null) return false;
+  Future<Response> _refreshToken() async {
+    final accessToken = await _storage.read(key: accessTokenKey);
+    final refreshToken = await _storage.read(key: refreshTokenKey);
 
-    final date = DateTime.parse(dateString);
+    final response = await _dio.post(
+      refreshTokensEndpoint,
+      data: json.encode({
+        'accessToken': accessToken,
+        'refreshToken': refreshToken,
+      }),
+    );
 
-    print(date);
-    return true;
+    await _updateTokens(response);
+    return response;
+  }
+
+  Future<void> _updateTokens(Response response) async {
+    await _storage.write(
+      key: accessTokenKey,
+      value: response.data['accessToken'],
+    );
+    await _storage.write(
+      key: refreshTokenKey,
+      value: response.data['refreshToken'],
+    );
+    await _storage.write(
+      key: accessTokenExpirationDateKey,
+      value: response.data['accessTokenExpirationDate'],
+    );
+
+    await _storage.write(
+      key: userKey,
+      value: jsonEncode(response.data['user']),
+    );
+  }
+
+  Future<bool> get tokensStillValid async {
+    final dateStr = await _storage.read(key: accessTokenExpirationDateKey);
+    return DateTime.tryParse(dateStr ?? '')?.isAfter(DateTime.now()) ?? false;
   }
 
   Future<bool> get hasTokens async =>
@@ -188,4 +223,19 @@ class AuthController {
 
   Future<bool> get isOnBoarded async =>
       await _storage.read(key: isOnBoardedKey) == 'true';
+
+  Future<bool> get biometricEnabled async =>
+      await _storage.read(key: biometricEnabledKey) == 'true';
+
+  Future<void> enableBiometric() async =>
+      await _storage.write(key: biometricEnabledKey, value: 'true');
+
+  Future<String?> getAccessToken() async {
+    if (!await hasTokens) return null;
+    if (!await tokensStillValid) {
+      await _refreshToken();
+    }
+
+    return await _storage.read(key: accessTokenKey);
+  }
 }

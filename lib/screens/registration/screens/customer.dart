@@ -18,9 +18,10 @@ class CustomerRegistrationScreen extends ConsumerWidget {
     final notifier = ref.read(registrationNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: const CustomAppBar(
+      appBar: CustomAppBar(
         title: Work4MeText.customerReg,
         subtitle: Work4MeText.customerRegSub,
+        onSkip: () => notifier.onSkip(context, Role.customer),
       ),
       body: Padding(
         padding: EdgeInsets.all(20.sp),

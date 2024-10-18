@@ -82,8 +82,8 @@ class ProfileNotifier extends StateNotifier<_State> {
   void onAbout(BuildContext context) {}
 
   void onLogout(BuildContext context) {
-    ApiServices.user.logout();
-    pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
+    ApiServices.user.updateCoordinates(latitude: 0, longitude: 0);
+    // pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
   }
 
   void onViewLicense(BuildContext context) {}

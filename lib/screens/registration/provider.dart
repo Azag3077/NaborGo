@@ -207,9 +207,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {
-    _ref
-        .read(userProfileProvider.notifier)
-        .state = data;
+    _ref.read(userProfileProvider.notifier).state = data;
     pushReplacementNamed(context, AppRoutes.successful.routeName);
   }
 
@@ -272,7 +270,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
           initialValue: state.serviceType,
           textBuilder: (s) => s.name,
           onSelected: (selectedService) =>
-          state = state.copyWith(serviceType: selectedService),
+              state = state.copyWith(serviceType: selectedService),
         );
       },
     );
@@ -305,10 +303,8 @@ class RegistrationNotifier extends StateNotifier<_State> {
     state = state.copyWith(dob: result);
   }
 
-  Future<void> onProfilePicture() async =>
-      state = state.copyWith(
-          profileImage: await ImagePicker().pickImage(
-              source: ImageSource.gallery));
+  Future<void> onProfilePicture() async => state = state.copyWith(
+      profileImage: await ImagePicker().pickImage(source: ImageSource.gallery));
 
   Future<void> onTapState(BuildContext context) async {
     showModalBottomSheet(
@@ -323,9 +319,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
           textBuilder: (state) => state.name,
           onSelected: (state) {
             if (_ref.read(selectedStateProvider) != state) {
-              _ref
-                  .read(selectedStateProvider.notifier)
-                  .state = state;
+              _ref.read(selectedStateProvider.notifier).state = state;
               this.state = this.state.copyWith(state: state.name);
               this.state = this.state.copyWith(removeCity: true);
             }
@@ -350,9 +344,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
             initialValue: _ref.read(selectedCityProvider),
             textBuilder: (city) => city.name,
             onSelected: (city) {
-              _ref
-                  .read(selectedCityProvider.notifier)
-                  .state = city;
+              _ref.read(selectedCityProvider.notifier).state = city;
               state = state.copyWith(localGov: city.name);
             },
           );
@@ -453,9 +445,8 @@ class RegistrationNotifier extends StateNotifier<_State> {
     _openFilePicker(context);
   }
 
-  void _openFilePicker(BuildContext context) async =>
-      state = state.copyWith(
-          document: await ImagePicker().pickImage(source: ImageSource.gallery));
+  void _openFilePicker(BuildContext context) async => state = state.copyWith(
+      document: await ImagePicker().pickImage(source: ImageSource.gallery));
 
   Future<void> _handleVendorRegister(BuildContext context) async {
     showSpinnerDialog(context, canPop: false);
@@ -486,8 +477,13 @@ class RegistrationNotifier extends StateNotifier<_State> {
       return _handleSuccess(context, response.data!);
     }
   }
+
+  void onSkip(BuildContext context, Role role) {
+    _ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  }
 }
 
 final registrationNotifierProvider =
-StateNotifierProvider.autoDispose<RegistrationNotifier, _State>(
+    StateNotifierProvider.autoDispose<RegistrationNotifier, _State>(
         (ref) => RegistrationNotifier(ref));

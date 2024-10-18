@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
@@ -12,14 +13,15 @@ import '../../../constants/text_style_constants.dart';
 import '../../../models/review.dart';
 import '../../../models/service.dart';
 import '../../../routers/app_routes.dart';
+import '../../../utils/providers.dart';
 import '../components/home_card.dart';
 import '../components/home_service_card.dart';
 
-class CustomerHomeScreen extends StatelessWidget {
+class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Dummy data
     const about =
         'Glitz Make Up Studio is a lorem ipsum text that goes for long. '
@@ -71,6 +73,8 @@ class CustomerHomeScreen extends StatelessWidget {
       ],
     ).expand((element) => element);
 
+    final userProfile = ref.watch(userProfileProvider)!;
+    final username = '${userProfile.firstName}-${userProfile.lastName}';
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
@@ -105,7 +109,7 @@ class CustomerHomeScreen extends StatelessWidget {
                         style: Work4MeTextStyle.caption1Regular,
                       ),
                       Text(
-                        'Deji-David',
+                        username,
                         style: Work4MeTextStyle.h6SemiBold
                             .copyWith(fontSize: 18.sp),
                       ),

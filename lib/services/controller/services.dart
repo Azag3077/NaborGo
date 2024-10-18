@@ -4,9 +4,9 @@ import '../constants.dart';
 import '../models/service.dart';
 
 class ServicesController {
-  final Dio _dio;
-
   ServicesController(this._dio);
+
+  final Dio _dio;
 
   Future<List<Service>?> getServices([String? searchTerm]) async {
     final response = await _dio.get(

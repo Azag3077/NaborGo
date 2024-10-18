@@ -25,7 +25,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<void> _getNextScreen() async =>
       _gotoNextScreen(!await ApiServices.auth.isOnBoarded
           ? AppRoutes.onboarding.routeName
-          : AppRoutes.login.routeName);
+          : AppRoutes.onboarding.routeName);
+
+  // : AppRoutes.login.routeName);
 
   // final userProfile = await UserProfile.fromStorage;
   // print(await ApiServices.auth.accessTokenIsStillValid);

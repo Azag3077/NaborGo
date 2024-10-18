@@ -1,11 +1,41 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../constants.dart';
+import '../service.dart';
 
 class UserController {
-  final Dio dio;
-  final FlutterSecureStorage _storage;
+  UserController(this._dio);
 
-  UserController(this.dio, this._storage);
+  final Dio _dio;
+  final _auth = ApiServices.auth;
 
-  Future<void> logout() async => await _storage.deleteAll();
+  Future<void> updateCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final accessToken = await _auth.getAccessToken();
+    try {
+      await _dio.put(
+        coordinatesEndpoint,
+        data: json.encode({
+          'latitude': latitude,
+          'longitude': longitude,
+        }),
+        options: Options(headers: {
+          'Authorization': 'Bearer $accessToken',
+        }),
+      );
+    } on DioException catch (e) {
+      String? message;
+      if (e.response != null) {
+        final title = e.response?.data['title'];
+        final msg = e.response?.data['Message'];
+        message = title ?? msg;
+      }
+
+      message ??= e.message ?? 'An unknown error occurred.';
+    }
+  }
 }
