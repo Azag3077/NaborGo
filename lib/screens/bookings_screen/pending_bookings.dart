@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/buttons.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import 'components/bookings_button.dart';
 import 'components/bookings_richtext.dart';
 import 'components/cancel_booking_modal.dart';
 
@@ -72,17 +72,16 @@ class PendingBookingsWidget extends StatelessWidget {
                   SizedBox(height: 20.h),
 
                   //////////////////////////////////////////////////////////
-                  /// CANCEL BOOKING
+                  /// CANCEL & ACCEPT BOOKINGS BUTTONS
                   //////////////////////////////////////////////////////////
-                  Expanded(
-                    child: BookingsFilledButton(
-                      text: Work4MeText.cancelBooking,
-                      backgroundColor: selfidWhiteColor,
-                      side: BorderSide(color: selfidWhiteColor),
-                      color: salmonRedColor,
-                      fontSize: 20.sp,
-                      onPressed: () {
-                        showModalBottomSheet(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CustomFilledButton(
+                          text: 'Cancel Booking',
+                          backgroundColor: salmonRedColor,
+                          onPressed: () {
+                            showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: whiteText,
@@ -91,8 +90,22 @@ class PendingBookingsWidget extends StatelessWidget {
                             builder: (BuildContext context) {
                               return const CancelBookingModalSheet();
                             });
-                      },
-                    ),
+                          },
+                          foregroundColor: whiteText,
+                        ),
+                      ),
+
+                      SizedBox(width: 15.0.sp),
+
+                      Expanded(
+                        child: CustomFilledButton(
+                          text: 'Accept Booking',
+                          backgroundColor: epicBlue,
+                          foregroundColor: whiteText,
+                          onPressed: () {},
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
