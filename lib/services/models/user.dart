@@ -9,6 +9,7 @@ class UserProfile {
   final String firstName;
   final String lastName;
   final String email;
+  final bool isGuest;
   final String phoneNumber;
   final DateTime createdOn;
   final List<Role> roleNames;
@@ -18,6 +19,7 @@ class UserProfile {
     required this.firstName,
     required this.lastName,
     required this.email,
+    this.isGuest = false,
     required this.phoneNumber,
     required this.createdOn,
     required this.roleNames,
@@ -36,6 +38,19 @@ class UserProfile {
       phoneNumber: json['phoneNumber'] ?? '08012344567',
       createdOn: DateTime.parse(json['createdOn']),
       roleNames: roleNames.toList(),
+    );
+  }
+
+  factory UserProfile.guestUser(Role role) {
+    return UserProfile(
+      id: 'guestUser',
+      firstName: 'Guest',
+      lastName: 'User',
+      isGuest: true,
+      email: 'dummy@gmail.com',
+      phoneNumber: '080xxxxxxx',
+      createdOn: DateTime.now(),
+      roleNames: <Role>[role],
     );
   }
 

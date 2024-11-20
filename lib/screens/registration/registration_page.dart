@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../api_services/models/user.dart';
-import 'screens/customer.dart';
-import 'screens/vendor.dart';
+import '../../services/models/user.dart';
+import 'customer/screen.dart';
+import 'vendor/screen.dart';
 
 class RegistrationScreen extends StatelessWidget {
   const RegistrationScreen({super.key});

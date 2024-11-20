@@ -77,6 +77,7 @@ class Work4MeText {
   static const registrationSuccessfulSub =
       'Click on the button below to proceed to log in.';
   static const login = 'Log in';
+  static const loginWithBiometric = 'Log in with biometric';
 
 // *******************  Login Texts ************************
   static const loginTitle = 'Log in to your account';

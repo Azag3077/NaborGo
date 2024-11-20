@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/text_style_constants.dart';
+import '../constants/color_constants.dart';
 import '../routers/router.dart';
+import 'buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -31,12 +33,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          IconButton(
-            onPressed: onArrowBack ?? () => pop(context),
-            icon: const Icon(Icons.arrow_back),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              IconButton(
+                onPressed: onArrowBack ?? () => pop(context),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              if (actions != null) ...actions!,
+            ],
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0.sp),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -54,7 +62,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: actions,
     );
   }
 }

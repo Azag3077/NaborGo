@@ -49,6 +49,9 @@ class ImageLoader extends StatelessWidget {
                 ),
               ),
               errorWidget: (context, url, error) => const Icon(Icons.error),
+              errorListener: (_) {
+                print('AZAG GOT HERE');
+              },
             )
           : image.pathIsAsset
               ? Image.asset(

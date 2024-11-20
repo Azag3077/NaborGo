@@ -18,8 +18,7 @@ class Work4MeAssetsPath {
   static const customer = '$_root/customer.png';
   static const vendor = '$_root/vendor.png';
 
-  static const success = '$_root/success.png';
-  static const successGif = 'assets/gif/success-anim.gif';
+  static const checkmarkAnim = 'assets/json/checkmark-anim.json';
 
   // Signup Images
 

@@ -1,21 +1,20 @@
 import 'package:country_state_city/models/city.dart';
 import 'package:country_state_city/models/state.dart';
 import 'package:flutter/material.dart' hide State;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../api_services/models/service.dart';
-import '../../api_services/models/user.dart';
-import '../../api_services/service.dart';
-import '../../components/list_view.dart';
-import '../../components/spinner.dart';
-import '../../core/extensions/string.dart';
-import '../../routers/app_routes.dart';
-import '../../utils/enums.dart';
-import '../../utils/providers.dart';
-import '../../utils/toast.dart';
-import 'components/bottom_sheet.dart';
+import '../../../../components/list_view.dart';
+import '../../../../components/spinner.dart';
+import '../../../../core/extensions/string.dart';
+import '../../../../routers/app_routes.dart';
+import '../../../../services/models/service.dart';
+import '../../../../services/models/user.dart';
+import '../../../../utils/enums.dart';
+import '../../../../utils/providers.dart';
+import '../../../../utils/toast.dart';
+import 'components/bottom_sheets/azag.dart';
+import 'components/bottom_sheets/bottom_sheet.dart';
 
 class _State {
   _State({
@@ -30,7 +29,7 @@ class _State {
 
     // FOR VENDOR PAGE 1
     this.businessName = '',
-    this.serviceType,
+    this.services = const {},
     this.gender,
     this.dob,
     this.state,
@@ -54,7 +53,7 @@ class _State {
 
   // FOR VENDOR PAGE 1
   final String businessName;
-  final Service? serviceType;
+  final Set<Service> services;
   final Gender? gender;
   final DateTime? dob;
   final String? state;
@@ -73,7 +72,7 @@ class _State {
     bool? disableActionButton,
     int? pageIndex,
     String? businessName,
-    Service? serviceType,
+    Set<Service>? services,
     Gender? gender,
     DateTime? dob,
     String? state,
@@ -91,7 +90,7 @@ class _State {
       disableActionButton: disableActionButton ?? this.disableActionButton,
       pageIndex: pageIndex ?? this.pageIndex,
       businessName: businessName ?? this.businessName,
-      serviceType: serviceType ?? this.serviceType,
+      services: services ?? this.services,
       gender: gender ?? this.gender,
       dob: dob ?? this.dob,
       state: state ?? this.state,
@@ -104,12 +103,13 @@ class _State {
   }
 }
 
-class RegistrationNotifier extends StateNotifier<_State> {
-  RegistrationNotifier(this._ref) : super(_State()) {
+class _Notifier extends StateNotifier<_State> {
+  _Notifier(this._ref) : super(_State()) {
     _initState();
   }
 
   final StateNotifierProviderRef _ref;
+  late final _auth = _ref.read(apiServiceProvider).auth;
 
   ////////////////////////////////////////////////////
   /////////////////// GENERAL FIELDS /////////////////
@@ -175,42 +175,6 @@ class RegistrationNotifier extends StateNotifier<_State> {
     state = state.copyWith(disableActionButton: shouldDisable);
   }
 
-  Future<void> onCustomerRegister(BuildContext context) async {
-    state = state.copyWith(form1IsValidated: true);
-
-    if (!formKey.currentState!.validate()) {
-      HapticFeedback.mediumImpact();
-      return;
-    }
-
-    showSpinnerDialog(context, canPop: false);
-
-    _handleCustomerRegister(context);
-  }
-
-  Future<void> _handleCustomerRegister(BuildContext context) async {
-    final response = await ApiServices.auth.customerRegistration(
-      firstName: firstNameController.text.trim(),
-      lastName: lastNameController.text.trim(),
-      email: emailController.text.trim(),
-      phoneNumber: phoneNumberController.text.trim(),
-      password: password1Controller.text.trim(),
-    );
-
-    showToast(response.statusMessage!);
-    if (!context.mounted) return;
-    pop(context);
-
-    if (response.data != null) {
-      return _handleSuccess(context, response.data!);
-    }
-  }
-
-  void _handleSuccess(BuildContext context, UserProfile data) {
-    _ref.read(userProfileProvider.notifier).state = data;
-    pushReplacementNamed(context, AppRoutes.successful.routeName);
-  }
-
   void toggleObscureText() =>
       state = state.copyWith(obscureText: !state.obscureText);
 
@@ -230,9 +194,6 @@ class RegistrationNotifier extends StateNotifier<_State> {
   void _streetAddressControllerListener() =>
       state = state.copyWith(streetAddress: streetAddressController.text);
 
-  void updateServiceType(Service value) =>
-      state = state.copyWith(serviceType: value);
-
   void updateDocumentType(String value) =>
       state = state.copyWith(documentType: value);
 
@@ -245,7 +206,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
 
     if (state.pageIndex == 1) {
       return state.businessName.isEmpty ||
-          state.serviceType == null ||
+          state.services.isEmpty ||
           state.state == null ||
           state.localGov == null ||
           state.profileImage == null ||
@@ -264,13 +225,9 @@ class RegistrationNotifier extends StateNotifier<_State> {
       elevation: 0,
       isScrollControlled: true,
       builder: (_) {
-        return ListViewBottomSheet<Service>(
-          title: 'Select Service type',
-          itemsAsyncValue: servicesFutureProvider,
-          initialValue: state.serviceType,
-          textBuilder: (s) => s.name,
-          onSelected: (selectedService) =>
-              state = state.copyWith(serviceType: selectedService),
+        return AzagBottomSheet(
+          initialValues: state.services,
+          onNext: (services) => state = state.copyWith(services: services),
         );
       },
     );
@@ -451,7 +408,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
   Future<void> _handleVendorRegister(BuildContext context) async {
     showSpinnerDialog(context, canPop: false);
 
-    final response = await ApiServices.auth.vendorRegistration(
+    final response = await _auth.vendorRegistration(
       address: state.streetAddress,
       birthDate: state.dob!,
       city: state.localGov!,
@@ -466,7 +423,7 @@ class RegistrationNotifier extends StateNotifier<_State> {
       vendorName: state.businessName,
       photoFile: state.profileImage!.path,
       identificationDocumentFile: state.document!.path,
-      servicesId: [state.serviceType!.id],
+      servicesId: state.services.map((s) => s.id).toList(),
     );
 
     showToast(response.statusMessage!);
@@ -477,8 +434,18 @@ class RegistrationNotifier extends StateNotifier<_State> {
       return _handleSuccess(context, response.data!);
     }
   }
+
+  void _handleSuccess(BuildContext context, UserProfile data) {
+    _ref.read(userProfileProvider.notifier).state = data;
+    pushReplacementNamed(context, AppRoutes.successful.routeName);
+  }
+
+  void onSkip(BuildContext context, Role role) {
+    _ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  }
 }
 
-final registrationNotifierProvider =
-    StateNotifierProvider.autoDispose<RegistrationNotifier, _State>(
-        (ref) => RegistrationNotifier(ref));
+final vendorRegistrationNotifierProvider =
+    StateNotifierProvider.autoDispose<_Notifier, _State>(
+        (ref) => _Notifier(ref));

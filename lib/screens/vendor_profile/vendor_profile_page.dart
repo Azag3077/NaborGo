@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
 import '../../components/buttons.dart';
-import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
@@ -42,39 +40,16 @@ class VendorProfileScreen extends ConsumerWidget {
                           notifier.onTapImage(context, service.imageUrl),
                     ),
                     SizedBox(height: 8.0.h),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: TabBar(
-                            labelColor: epicBlue,
-                            indicatorColor: epicBlue,
-                            isScrollable: true,
-                            tabAlignment: TabAlignment.start,
-                            unselectedLabelColor: unselectedLabelColor,
-                            labelStyle: Work4MeTextStyle.caption2Medium
-                                .copyWith(fontSize: 14.sp),
-                            tabs: const <Tab>[
-                              Tab(text: Work4MeText.aboutMe),
-                              Tab(text: Work4MeText.media),
-                              Tab(text: Work4MeText.reviews),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => notifier.onContact(context),
-                          style: IconButton.styleFrom(
-                            backgroundColor: placeboBlueColor,
-                          ),
-                          icon: SvgPicture.asset(Work4MeSvgAssets.call),
-                        ),
-                        IconButton(
-                          onPressed: () =>
-                              notifier.onChat(context, service.userId),
-                          style: IconButton.styleFrom(
-                            backgroundColor: placeboBlueColor,
-                          ),
-                          icon: SvgPicture.asset(Work4MeSvgAssets.chat),
-                        ),
+                    TabBar(
+                      labelColor: epicBlue,
+                      indicatorColor: epicBlue,
+                      unselectedLabelColor: unselectedLabelColor,
+                      labelStyle: Work4MeTextStyle.caption2Medium
+                          .copyWith(fontSize: 14.sp),
+                      tabs: const <Tab>[
+                        Tab(text: Work4MeText.aboutMe),
+                        Tab(text: Work4MeText.media),
+                        Tab(text: Work4MeText.reviews),
                       ],
                     ),
                     SizedBox(height: 8.0.h),

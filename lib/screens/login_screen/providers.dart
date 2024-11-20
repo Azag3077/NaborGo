@@ -1,15 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../api_services/models/user.dart';
-import '../../api_services/service.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
+import '../../services/models/user.dart';
 import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -20,21 +18,25 @@ class _State {
     this.isValidated = false,
     this.passwordObscureText = true,
     this.disableActionButton = true,
+    this.showBioSigninButton = false,
   });
 
   final bool isValidated;
   final bool passwordObscureText;
   final bool disableActionButton;
+  final bool showBioSigninButton;
 
   _State copyWith({
     bool? isValidated,
     bool? passwordObscureText,
     bool? disableActionButton,
+    bool? showBioSigninButton,
   }) {
     return _State(
       isValidated: isValidated ?? this.isValidated,
       passwordObscureText: passwordObscureText ?? this.passwordObscureText,
       disableActionButton: disableActionButton ?? this.disableActionButton,
+      showBioSigninButton: showBioSigninButton ?? this.showBioSigninButton,
     );
   }
 }
@@ -49,17 +51,54 @@ class LoginStateNotifier extends StateNotifier<_State> {
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
   final passwordController = TextEditingController();
+  bool _isInitialized = false;
 
-  void _initState() {
-    nameController.addListener(_textEditingListener);
-    passwordController.addListener(_textEditingListener);
-  }
+  late final _auth = _ref.read(apiServiceProvider).auth;
 
   @override
   void dispose() {
     nameController.dispose();
     passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _initState() async {
+    nameController.addListener(_textEditingListener);
+    passwordController.addListener(_textEditingListener);
+  }
+
+  Future<void> initState(BuildContext context) async {
+    if (_isInitialized) return;
+
+    final showBioSigninButton =
+        await _auth.hasTokens && await _auth.biometricEnabled;
+    // await _auth.tokensStillValid;
+    state = state.copyWith(showBioSigninButton: showBioSigninButton);
+
+    if (!state.showBioSigninButton) return;
+    Future.delayed(const Duration(seconds: 1),
+        () => shouldShowLocalAuthBottomSheet(context));
+  }
+
+  Future<void> shouldShowLocalAuthBottomSheet(BuildContext context) async {
+    if (!context.mounted || !state.showBioSigninButton) return;
+    showLocalAuthBottomSheet(context);
+    _isInitialized = true;
+  }
+
+  Future<void> showLocalAuthBottomSheet(BuildContext context) async {
+    if (await authenticate() != AuthResult.success && context.mounted) return;
+
+    showSpinnerDialog(context, canPop: false);
+    final response = await _auth.loginWithTokens();
+
+    showToast(response.statusMessage!);
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.data != null) {
+      return _handleSuccess(context, response.data!);
+    }
   }
 
   void _textEditingListener() {
@@ -71,16 +110,6 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void toggleObscureText() =>
       state = state.copyWith(passwordObscureText: !state.passwordObscureText);
-
-  // NO LONGER IN USER TODO
-  void onTap(BuildContext context) {
-    if (kDebugMode) {
-      // Auto fill textfields to pass validation.
-      nameController.text = 'debugemail@gmail.com';
-      passwordController.text = '01234567890';
-      onLogin(context);
-    }
-  }
 
   void _showBiometricsBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -98,8 +127,13 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void _onLater(BuildContext context) => _gotoHomePage(context);
 
-  void _gotoHomePage(BuildContext context) =>
-      pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  void _gotoHomePage(BuildContext context) {
+    _isInitialized = false;
+    state = _State();
+    nameController.clear();
+    passwordController.clear();
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  }
 
   Future<void> _onEnable(BuildContext context) async {
     pop(context);
@@ -129,6 +163,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         pryActionButtonText = 'Proceed to Dashboard';
         pryActionButtonCallback = _gotoHomePage;
         secActionButtonText = null;
+        _auth.enableBiometric();
       case AuthResult.canceled:
         message = 'You canceled the enrollment process. '
             'Would you still like to enable biometric?';
@@ -138,33 +173,33 @@ class LoginStateNotifier extends StateNotifier<_State> {
             "We could try again when you're ready.";
     }
 
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        builder: (_) {
-          return PopScope(
-            canPop: false,
-            child: AlertDialog(
-              title: Text(result.name.title),
-              content: Text(message),
-              actions: <Widget>[
-                CustomFilledButton(
-                  text: pryActionButtonText,
-                  onPressed: () => pryActionButtonCallback.call(context),
+    if (!context.mounted) return;
+
+    return showDialog(
+      context: context,
+      builder: (_) {
+        return PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: Text(result.name.title),
+            content: Text(message),
+            actions: <Widget>[
+              CustomFilledButton(
+                text: pryActionButtonText,
+                onPressed: () => pryActionButtonCallback.call(context),
+              ),
+              if (secActionButtonText != null) ...[
+                SizedBox(height: 10.0.h),
+                CustomOutlinedButton(
+                  text: secActionButtonText,
+                  onPressed: () => secActionButtonCallback.call(context),
                 ),
-                if (secActionButtonText != null) ...[
-                  SizedBox(height: 10.0.h),
-                  CustomOutlinedButton(
-                    text: secActionButtonText,
-                    onPressed: () => secActionButtonCallback.call(context),
-                  ),
-                ],
               ],
-            ),
-          );
-        },
-      );
-    }
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> onLogin(BuildContext context) async {
@@ -180,7 +215,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _handleLogin(BuildContext context) async {
-    final response = await ApiServices.auth.login(
+    final response = await _auth.login(
       username: nameController.text.trim(),
       password: passwordController.text.trim(),
     );
@@ -196,15 +231,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void _handleSuccess(BuildContext context, UserProfile user) {
     _ref.read(userProfileProvider.notifier).state = user;
-    // _ref.read(userTypeStateProvider.notifier).state = user.roleNames.first;
 
-    print(user);
-    print(user.roleNames);
-
-    // TODO: Check if user already enrolled
-    const isEnrolled = false == true;
-
-    if (isEnrolled) {
+    if (state.showBioSigninButton) {
       _gotoHomePage(context);
     } else {
       _showBiometricsBottomSheet(context);
@@ -215,6 +243,5 @@ class LoginStateNotifier extends StateNotifier<_State> {
       popUntil(context, AppRoutes.selectUserType.routeName);
 }
 
-final loginNotifierProvider =
-    StateNotifierProvider.autoDispose<LoginStateNotifier, _State>(
-        (ref) => LoginStateNotifier(ref));
+final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
+    (ref) => LoginStateNotifier(ref));

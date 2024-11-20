@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/layout.dart';
-import '../../../components/text_fields.dart';
-import '../../../constants/text_constants.dart';
-import '../../../utils/validators.dart';
+import '../../../../../components/layout.dart';
+import '../../../../../components/text_fields.dart';
+import '../../../../../constants/text_constants.dart';
+import '../../../../../utils/validators.dart';
 import '../provider.dart';
 
 class DocumentPage extends ConsumerWidget {
@@ -12,8 +12,8 @@ class DocumentPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(registrationNotifierProvider);
-    final notifier = ref.read(registrationNotifierProvider.notifier);
+    final state = ref.watch(vendorRegistrationNotifierProvider);
+    final notifier = ref.read(vendorRegistrationNotifierProvider.notifier);
 
     return SingleChildScrollView(
       child: Column(
