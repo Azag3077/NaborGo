@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
-import '../../services/service.dart';
 import '../../utils/dail_contact.dart';
 import '../otp_verification_screen/screen.dart';
 
@@ -82,8 +81,8 @@ class ProfileNotifier extends StateNotifier<_State> {
   void onAbout(BuildContext context) {}
 
   void onLogout(BuildContext context) {
-    ApiServices.user.updateCoordinates(latitude: 0, longitude: 0);
-    // pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
+    // ApiServices.user.updateCoordinates(latitude: 0, longitude: 0);
+    pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
   }
 
   void onViewLicense(BuildContext context) {}

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../components/buttons.dart';
-import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
@@ -20,12 +20,7 @@ class SuccessfulScreen extends StatelessWidget {
           child: Column(
             children: <Widget>[
               const Spacer(),
-              Image.asset(
-                Work4MeAssetsPath.successGif,
-                width: 300.0.w,
-                height: 300.0.h,
-                fit: BoxFit.cover,
-              ),
+              Lottie.asset('assets/jsons/checkmark-anim.json'),
               const Spacer(),
               Text(
                 Work4MeText.registrationSuccessful,

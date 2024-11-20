@@ -2,28 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../components/place_holders.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../routers/app_routes.dart';
 
-class HomeCard extends StatelessWidget {
-  const HomeCard({
+class QuickRequestCard extends StatelessWidget {
+  const QuickRequestCard({
     super.key,
-    required this.assetPath,
+    this.id,
+    required this.iconUrl,
     required this.color,
     required this.text,
+    required this.onPressed,
   });
 
-  final String assetPath;
+  final int? id;
+  final String iconUrl;
   final Color color;
   final String text;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return GestureDetector(
-          onTap: () => pushNamed(context, AppRoutes.vendorList.routeName,
-              arguments: text),
+          onTap: onPressed,
           child: Column(
             children: <Widget>[
               Container(
@@ -33,7 +36,9 @@ class HomeCard extends StatelessWidget {
                   color: color,
                   borderRadius: BorderRadius.circular(8.0.r),
                 ),
-                child: SvgPicture.asset(assetPath),
+                child: id == null
+                    ? SvgPicture.asset(iconUrl)
+                    : ImageLoader(iconUrl),
               ),
               Expanded(
                 child: Center(

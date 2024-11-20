@@ -5,7 +5,8 @@ const customers = '/customers';
 const vendors = '/vendors';
 const authenticate = '/authenticate';
 const refreshTokensEndpoint = '/refresh-tokens';
-const services = '/services';
+const servicesEndpoint = '/services';
+const vendorServicesEndpoint = '/vendor-services';
 const coordinatesEndpoint = '/users/me/coordinates';
 
 //  //  // TOKEN KEYS //  //  //

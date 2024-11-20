@@ -12,14 +12,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.subtitle,
     this.onArrowBack,
-    this.onSkip,
     this.actions,
   });
 
   final String title;
   final String subtitle;
   final VoidCallback? onArrowBack;
-  final VoidCallback? onSkip;
   final List<Widget>? actions;
 
   @override
@@ -46,37 +44,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           Padding(
-            padding: EdgeInsets.only(left: 16.0.w, right: 8.0.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: Work4MeTextStyle.h6Medium,
-                      ),
-                    ),
-                    if (onSkip != null)
-                      FilledButton(
-                        onPressed: onSkip,
-                        child: Text(
-                          'Skip',
-                          style: TextStyle(fontSize: 12.0.sp),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: epicBlue.withOpacity(.08),
-                          foregroundColor: epicBlue,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.0.w,
-                            vertical: 4.0.h,
-                          ),
-                        ),
-                      ),
-                  ],
+                Text(
+                  title,
+                  style: Work4MeTextStyle.h6Medium,
                 ),
                 SizedBox(height: 4.0.h),
                 Text(

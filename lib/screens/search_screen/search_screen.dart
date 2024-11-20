@@ -8,6 +8,29 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
+import '../home_screen/components/home_card.dart';
 import 'search_screen_provider.dart';
 
 class SearchScreen extends ConsumerWidget {
@@ -43,125 +66,149 @@ class SearchScreen extends ConsumerWidget {
                     childAspectRatio: 0.7,
                   ),
                   children: <Widget>[
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor1,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.cleaning,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.cleaning,
                       color: serviceColor2,
                       text: Work4MeText.service2,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.movers,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.movers,
                       color: serviceColor3,
                       text: Work4MeText.service3,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.plumber,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.plumber,
                       color: serviceColor4,
                       text: Work4MeText.service4,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.pestControl,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.pestControl,
                       color: serviceColor5,
                       text: Work4MeText.service5,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.painting,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.painting,
                       color: serviceColor6,
                       text: Work4MeText.service6,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.repair,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.repair,
                       color: serviceColor7,
                       text: Work4MeText.service7,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor8,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor1,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.cleaning,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.cleaning,
                       color: serviceColor2,
                       text: Work4MeText.service2,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.movers,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.movers,
                       color: serviceColor3,
                       text: Work4MeText.service3,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.plumber,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.plumber,
                       color: serviceColor4,
                       text: Work4MeText.service4,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.pestControl,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.pestControl,
                       color: serviceColor5,
                       text: Work4MeText.service5,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.painting,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.painting,
                       color: serviceColor6,
                       text: Work4MeText.service6,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.repair,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.repair,
                       color: serviceColor7,
                       text: Work4MeText.service7,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor8,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor1,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.cleaning,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.cleaning,
                       color: serviceColor2,
                       text: Work4MeText.service2,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.movers,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.movers,
                       color: serviceColor3,
                       text: Work4MeText.service3,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.plumber,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.plumber,
                       color: serviceColor4,
                       text: Work4MeText.service4,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.pestControl,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.pestControl,
                       color: serviceColor5,
                       text: Work4MeText.service5,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.painting,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.painting,
                       color: serviceColor6,
                       text: Work4MeText.service6,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.repair,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.repair,
                       color: serviceColor7,
                       text: Work4MeText.service7,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
-                    HomeCard(
-                      assetPath: Work4MeSvgAssets.laundry,
+                    QuickRequestCard(
+                      iconUrl: Work4MeSvgAssets.laundry,
                       color: serviceColor8,
                       text: Work4MeText.service1,
+                      onPressed: () => notifier.onQuickRequest(context, 10),
                     ),
                   ],
                 ),

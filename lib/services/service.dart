@@ -4,39 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
-import '../core/extensions/duration.dart';
-import '../core/extensions/string.dart';
-import '../utils/debug_log.dart';
 import 'constants.dart';
 import 'controller/auth.dart';
 import 'controller/services.dart';
 import 'controller/user.dart';
 
 class CustomInterceptors extends Interceptor {
-  late DateTime _startTime;
-
-  String get _duration => DateTime.now().difference(_startTime).toStr();
-
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final url = '${options.baseUrl}${options.path}';
-    log('[${options.method}] $url');
-    _startTime = DateTime.now();
-    super.onRequest(options, handler);
-  }
-
-  @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) {
-    log('[RESPONSE-${response.statusCode}] ${response.statusMessage} => DURATION: $_duration');
-    debugLog(response.data);
-    super.onResponse(response, handler);
-  }
-
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
-    log('[${err.type.name.title}] => DURATION: $_duration');
-    debugLog(err.response?.data);
-
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
         break;
@@ -75,11 +50,14 @@ class ApiServices {
     )
     ..interceptors.add(CustomInterceptors())
     ..interceptors.add(PrettyDioLogger(
+      requestHeader: true,
+      requestBody: true,
+      responseHeader: true,
       enabled: kDebugMode,
       logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
     ));
 
-  static final auth = AuthController(_dio);
-  static final user = UserController(_dio);
-  static final services = ServicesController(_dio);
+  final auth = AuthController(_dio);
+  late final user = UserController(_dio, auth);
+  final services = ServicesController(_dio);
 }

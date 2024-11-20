@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../constants.dart';
-import '../service.dart';
+import 'auth.dart';
 
 class UserController {
-  UserController(this._dio);
+  UserController(this._dio, this._auth);
 
   final Dio _dio;
-  final _auth = ApiServices.auth;
+  final AuthController _auth;
 
   Future<void> updateCoordinates({
     required double latitude,

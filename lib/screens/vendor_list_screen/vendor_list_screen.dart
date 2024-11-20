@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/error_widget.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
+import '../../constants/text_style_constants.dart';
 import '../../models/review.dart';
 import '../../models/service.dart';
 import '../../routers/app_routes.dart';
@@ -16,9 +18,8 @@ class VendorListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(vendorListScreenNotifierProvider);
-    ref.read(vendorListScreenNotifierProvider.notifier);
-    ModalRoute.of(context)!.settings.arguments as String;
+    final serviceId = ModalRoute.of(context)!.settings.arguments as int;
+    final state = ref.watch(vendorListFutureNotifierProvider(serviceId));
 
     // Dummy data
     const about =
@@ -73,45 +74,87 @@ class VendorListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.vendorList)),
-      body: SingleChildScrollView(
+      body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(8.0.sp),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8.0.r),
-                color: epicBlue.withOpacity(.08),
-              ),
-              child: Text(
-                Work4MeText.vendorListSubtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: epicBlue),
-              ),
-            ),
-            SizedBox(height: 10.0.h),
-            ListView.separated(
-              itemCount: services.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              separatorBuilder: (_, __) => SizedBox(height: 12.0.h),
-              itemBuilder: (BuildContext context, int index) {
-                final service = services.elementAt(index);
-                return HomeServiceCard(
-                  service: service,
-                  onPressed: () => pushNamed(
-                    context,
-                    AppRoutes.vendorProfile.routeName,
-                    arguments: service,
+        child: state.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (Object error, StackTrace stackTrace) {
+            return FutureErrorWidget(
+              error: error,
+              stackTrace: stackTrace,
+              actionCallback: () =>
+                  ref.refresh(vendorListFutureNotifierProvider(serviceId)),
+            );
+          },
+          data: (data) {
+            if (data.vendorServices.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16.0.sp),
+                  child: Column(
+                    children: <Widget>[
+                      const SizedBox(height: 64.0),
+                      Icon(
+                        Icons.blinds_closed,
+                        color: Colors.grey.shade300,
+                        size: 96.0,
+                      ),
+                      Text(
+                        'Nothing found',
+                        style: Work4MeTextStyle.subHeadLine,
+                      ),
+                      const Text(
+                        'We found no near by vendor for this service. '
+                        'Please check back later.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
-          ],
+                ),
+              );
+            }
+            return CustomScrollView(
+              slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: Container(
+                    padding: EdgeInsets.all(8.0.sp),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.0.r),
+                      color: epicBlue.withOpacity(.08),
+                    ),
+                    child: Text(
+                      Work4MeText.vendorListSubtitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: epicBlue),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: 10.0.h)),
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    childCount: services.length,
+                    (context, index) {
+                      final service = services.elementAt(index);
+                      return Padding(
+                        padding: EdgeInsets.only(top: index == 0 ? 0 : 12.0.h),
+                        child: HomeServiceCard(
+                          service: service,
+                          onPressed: () => pushNamed(
+                            context,
+                            AppRoutes.vendorProfile.routeName,
+                            arguments: service,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

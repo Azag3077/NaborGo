@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/layout.dart';
-import '../../../components/text_fields.dart';
-import '../../../constants/text_constants.dart';
-import '../../../utils/validators.dart';
+import '../../../../../components/layout.dart';
+import '../../../../../components/text_fields.dart';
+import '../../../../../constants/text_constants.dart';
+import '../../../../../utils/validators.dart';
 import '../provider.dart';
 
 class FormFieldsPage extends ConsumerWidget {
@@ -15,8 +15,8 @@ class FormFieldsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(registrationNotifierProvider);
-    final notifier = ref.read(registrationNotifierProvider.notifier);
+    final state = ref.watch(vendorRegistrationNotifierProvider);
+    final notifier = ref.read(vendorRegistrationNotifierProvider.notifier);
 
     return SingleChildScrollView(
       child: Form(
@@ -57,7 +57,9 @@ class FormFieldsPage extends ConsumerWidget {
             ),
             ChevronButton(
               label: Work4MeText.typeOfService,
-              text: state.serviceType?.name,
+              text: state.services.isEmpty
+                  ? null
+                  : state.services.map((s) => s.name).join(', '),
               validator: Validator.validateName,
               onPressed: () => notifier.onTapServiceType(context),
             ),

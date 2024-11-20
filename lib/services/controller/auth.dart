@@ -72,10 +72,13 @@ class AuthController {
   }) async {
     final data = FormData.fromMap({
       'IdentificationDocumentFile': await MultipartFile.fromFile(
-          identificationDocumentFile,
-          filename: identificationDocumentFile.split('/').last),
-      'PhotoFile': await MultipartFile.fromFile(photoFile,
-          filename: photoFile.split('/').last),
+        identificationDocumentFile,
+        filename: identificationDocumentFile.split('/').last,
+      ),
+      'PhotoFile': await MultipartFile.fromFile(
+        photoFile,
+        filename: photoFile.split('/').last,
+      ),
       'Address': address,
       'BirthDate': birthDate,
       'City': city,
@@ -90,7 +93,7 @@ class AuthController {
       'VendorName': vendorName,
       // 'BankAccountNumber': '<string>',
       // 'BankCode': '<string>',
-      'ServiceIds': servicesId,
+      'ServiceId': servicesId,
     });
 
     try {

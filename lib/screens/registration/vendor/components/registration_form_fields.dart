@@ -4,25 +4,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../services/models/user.dart';
-import '../../../components/layout.dart';
-import '../../../components/text_fields.dart';
-import '../../../constants/asset_path.dart';
-import '../../../constants/text_constants.dart';
-import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/string.dart';
-import '../../../utils/validators.dart';
+import '../../../../../components/layout.dart';
+import '../../../../../components/text_fields.dart';
+import '../../../../../constants/asset_path.dart';
+import '../../../../../constants/text_constants.dart';
+import '../../../../../core/extensions/datetime.dart';
+import '../../../../../core/extensions/string.dart';
+import '../../../../../utils/validators.dart';
 import '../provider.dart';
 
 class RegistrationFormFields extends ConsumerWidget {
-  const RegistrationFormFields(this.role, {super.key});
-
-  final Role role;
+  const RegistrationFormFields({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(registrationNotifierProvider);
-    final notifier = ref.read(registrationNotifierProvider.notifier);
+    final state = ref.watch(vendorRegistrationNotifierProvider);
+    final notifier = ref.read(vendorRegistrationNotifierProvider.notifier);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,20 +67,18 @@ class RegistrationFormFields extends ConsumerWidget {
                     maxLength: 11,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
-                  if (role == Role.vendor) ...[
-                    ChevronButton(
-                      label: Work4MeText.gender,
-                      text: state.gender?.name.title,
-                      validator: Validator.validateName,
-                      onPressed: () => notifier.onTapGender(context),
-                    ),
-                    ChevronButton(
-                      label: Work4MeText.dob,
-                      text: state.dob?.toStr(),
-                      validator: Validator.validateName,
-                      onPressed: () => notifier.onTapDOB(context),
-                    ),
-                  ],
+                  ChevronButton(
+                    label: Work4MeText.gender,
+                    text: state.gender?.name.title,
+                    validator: Validator.validateName,
+                    onPressed: () => notifier.onTapGender(context),
+                  ),
+                  ChevronButton(
+                    label: Work4MeText.dob,
+                    text: state.dob?.toStr(),
+                    validator: Validator.validateName,
+                    onPressed: () => notifier.onTapDOB(context),
+                  ),
                   CustomTextFormField(
                     labelText: Work4MeText.createPassword,
                     controller: notifier.password1Controller,

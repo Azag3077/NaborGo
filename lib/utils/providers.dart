@@ -9,10 +9,12 @@ import '../services/models/user.dart';
 import '../services/service.dart';
 import 'enums.dart';
 
+final apiServiceProvider = Provider<ApiServices>((_) => ApiServices());
+
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
-final servicesFutureProvider = FutureProvider<List<Service>>(
-    (_) async => await ApiServices.services.getServices() ?? []);
+final servicesFutureProvider = FutureProvider<ServicesModel>(
+    (ref) async => await ref.read(apiServiceProvider).services.getServices());
 
 final statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));

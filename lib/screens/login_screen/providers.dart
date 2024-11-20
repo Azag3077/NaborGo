@@ -8,7 +8,6 @@ import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../routers/app_routes.dart';
 import '../../services/models/user.dart';
-import '../../services/service.dart';
 import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -54,6 +53,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
   final passwordController = TextEditingController();
   bool _isInitialized = false;
 
+  late final _auth = _ref.read(apiServiceProvider).auth;
+
   @override
   void dispose() {
     nameController.dispose();
@@ -69,9 +70,9 @@ class LoginStateNotifier extends StateNotifier<_State> {
   Future<void> initState(BuildContext context) async {
     if (_isInitialized) return;
 
-    final showBioSigninButton = await ApiServices.auth.hasTokens &&
-        await ApiServices.auth.biometricEnabled;
-    // await ApiServices.auth.tokensStillValid;
+    final showBioSigninButton =
+        await _auth.hasTokens && await _auth.biometricEnabled;
+    // await _auth.tokensStillValid;
     state = state.copyWith(showBioSigninButton: showBioSigninButton);
 
     if (!state.showBioSigninButton) return;
@@ -89,7 +90,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (await authenticate() != AuthResult.success && context.mounted) return;
 
     showSpinnerDialog(context, canPop: false);
-    final response = await ApiServices.auth.loginWithTokens();
+    final response = await _auth.loginWithTokens();
 
     showToast(response.statusMessage!);
     if (!context.mounted) return;
@@ -162,7 +163,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         pryActionButtonText = 'Proceed to Dashboard';
         pryActionButtonCallback = _gotoHomePage;
         secActionButtonText = null;
-        ApiServices.auth.enableBiometric();
+        _auth.enableBiometric();
       case AuthResult.canceled:
         message = 'You canceled the enrollment process. '
             'Would you still like to enable biometric?';
@@ -214,7 +215,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _handleLogin(BuildContext context) async {
-    final response = await ApiServices.auth.login(
+    final response = await _auth.login(
       username: nameController.text.trim(),
       password: passwordController.text.trim(),
     );
