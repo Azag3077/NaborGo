@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../constants.dart';
 import '../models/service.dart';
+import '../models/vendor_profile.dart';
 import '../models/vendor_service.dart';
 
 class ServicesController {
@@ -26,7 +27,7 @@ class ServicesController {
     return ServicesModel.fromJson(response.data);
   }
 
-  Future<List<VendorService>> getVendorServices({
+  Future<VendorServiceResponse> getVendorServices({
     required int serviceId,
     double? latitude,
     double? longitude,
@@ -46,8 +47,12 @@ class ServicesController {
       },
     );
 
-    return response.data
-        .map<VendorService>((json) => VendorService.fromJson(json))
-        .toList();
+    return VendorServiceResponse.fromJson(response.data);
+  }
+
+  Future<VendorProfile> getVendorProfile(String serviceId) async {
+    final response = await _dio.get('$vendorServicesEndpoint/$serviceId');
+
+    return VendorProfile.fromJson(response.data);
   }
 }

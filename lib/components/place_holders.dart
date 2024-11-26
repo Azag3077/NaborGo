@@ -29,11 +29,11 @@ class ImageLoader extends StatelessWidget {
     return Container(
       decoration: decoration,
       clipBehavior: clipBehavior,
+      height: height,
+      width: width,
       child: image.isUrl
           ? CachedNetworkImage(
               imageUrl: image,
-              height: height,
-              width: width,
               fit: fit,
               placeholder: (context, url) => Shimmer.fromColors(
                 baseColor: Colors.grey.shade200,
@@ -48,10 +48,10 @@ class ImageLoader extends StatelessWidget {
                   ),
                 ),
               ),
-              errorWidget: (context, url, error) => const Icon(Icons.error),
-              errorListener: (_) {
-                print('AZAG GOT HERE');
-              },
+              errorWidget: (_, __, ___) => Icon(
+                Icons.error,
+                color: Colors.red.shade300,
+              ),
             )
           : image.pathIsAsset
               ? Image.asset(

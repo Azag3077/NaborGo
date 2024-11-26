@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/place_holders.dart';
 import '../../../constants/text_style_constants.dart';
 
 class QuickRequestCard extends StatelessWidget {
@@ -38,7 +37,7 @@ class QuickRequestCard extends StatelessWidget {
                 ),
                 child: id == null
                     ? SvgPicture.asset(iconUrl)
-                    : ImageLoader(iconUrl),
+                    : SvgPicture.network(iconUrl),
               ),
               Expanded(
                 child: Center(

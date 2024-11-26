@@ -279,7 +279,8 @@ class Work4MeText {
 //   static const searchService = 'Search Service';
 
 // ******************* Search Service Texts *****************************
-  static const vendorList = 'Vendor List';
+//   static const vendorList = 'Vendor List';
+  static const selectAVendor = 'Select a Vendor';
   static const vendorListSubtitle =
       'Based on your location and order requirements, we found these vendors for you.';
 }

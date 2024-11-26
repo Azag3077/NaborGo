@@ -6,6 +6,8 @@ import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'routers/app_routes.dart';
 
+final navigatorKey = GlobalKey<NavigatorState>();
+
 void main() => runApp(const ProviderScope(child: MyApp()));
 
 class MyApp extends StatelessWidget {
@@ -51,6 +53,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
           routes: appRoutes,
+          navigatorKey: navigatorKey,
         );
       },
     );

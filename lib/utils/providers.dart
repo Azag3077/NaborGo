@@ -2,16 +2,25 @@ import 'package:country_state_city/models/models.dart';
 import 'package:country_state_city/utils/city_utils.dart';
 import 'package:country_state_city/utils/state_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../core/extensions/string.dart';
 import '../services/models/service.dart';
 import '../services/models/user.dart';
 import '../services/service.dart';
 import 'enums.dart';
+import 'geolocator_handler.dart';
 
 final apiServiceProvider = Provider<ApiServices>((_) => ApiServices());
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
+
+final positionStreamProvider =
+    StreamProvider<Position?>((_) => GeolocatorHandler.getPositionStream());
+
+final positionFutureProvider = FutureProvider<Position?>((ref) async =>
+    ref.read(positionStreamProvider).value ??
+    await ref.read(positionStreamProvider.future));
 
 final servicesFutureProvider = FutureProvider<ServicesModel>(
     (ref) async => await ref.read(apiServiceProvider).services.getServices());

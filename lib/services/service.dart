@@ -14,20 +14,25 @@ class CustomInterceptors extends Interceptor {
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
-        break;
       case DioExceptionType.sendTimeout:
-        break;
       case DioExceptionType.receiveTimeout:
+        const msg = "We couldn't complete the request because "
+            'the request timed-out. Please try again.';
+        err = err.copyWith(message: msg);
         break;
+
+      case DioExceptionType.connectionError:
+        const msg = 'Connection error. Please '
+            'check your internet and try again.';
+        err = err.copyWith(message: msg);
+        break;
+
       case DioExceptionType.badCertificate:
         break;
       case DioExceptionType.badResponse:
         break;
       case DioExceptionType.cancel:
         break;
-      case DioExceptionType.connectionError:
-        var msg = 'Connection error. Please check your internet and try again.';
-        return handler.next(err.copyWith(message: msg));
       case DioExceptionType.unknown:
         break;
     }
@@ -45,14 +50,12 @@ class ApiServices {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'text/plain',
-        'Authorization': apiKey,
       },
     )
     ..interceptors.add(CustomInterceptors())
     ..interceptors.add(PrettyDioLogger(
+      request: false,
       requestHeader: true,
-      requestBody: true,
-      responseHeader: true,
       enabled: kDebugMode,
       logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
     ));

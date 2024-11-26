@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/bottom_sheet_layout.dart';
-import '../../components/buttons.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../services/models/vendor_profile.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
+import 'components/dialog.dart';
 
-class _State {
-  _State();
-
-  _State copyWith() => _State();
-}
-
-class VendorProfileScreenNotifier extends Notifier<_State> {
+class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
-  _State build() {
-    return _State();
+  Future<VendorProfile> build(String arg) async {
+    final servicesRequest = ref.read(apiServiceProvider).services;
+    return await servicesRequest.getVendorProfile(arg);
   }
 
   void onTapImage(BuildContext context, String imageUrl) {
@@ -64,9 +59,7 @@ class VendorProfileScreenNotifier extends Notifier<_State> {
     if (user!.isGuest) {
       return showAdaptiveDialog(
         context: context,
-        builder: (_) {
-          return GuestSigninDialog();
-        },
+        builder: (_) => const GuestSigninDialog(),
       );
     }
 
@@ -121,30 +114,6 @@ class VendorProfileScreenNotifier extends Notifier<_State> {
   }
 }
 
-final vendorProfileNotifierProvider =
-    NotifierProvider<VendorProfileScreenNotifier, _State>(
-        VendorProfileScreenNotifier.new);
-
-class GuestSigninDialog extends StatelessWidget {
-  const GuestSigninDialog({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Acton required'),
-      content: Text('You have to be signed-in before you can make any request'),
-      actions: <Widget>[
-        CustomFilledButton(
-          text: 'Yes, Sign me up now',
-          onPressed: () =>
-              popUntil(context, AppRoutes.selectUserType.routeName),
-        ),
-        SizedBox(height: 12.0.h),
-        CustomOutlinedButton(
-          text: 'No, do this later',
-          onPressed: () => pop(context),
-        ),
-      ],
-    );
-  }
-}
+final vendorListFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncNotifier, VendorProfile, String>(
+        _AsyncNotifier.new);

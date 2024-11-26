@@ -6,7 +6,7 @@ import '../../constants/asset_path.dart';
 import '../../services/models/user.dart';
 import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
-import '../home_screen/screens/customer/screen.dart';
+import '../home_screen/customer/screen.dart';
 import '../home_screen/screens/vendor_home_screen.dart';
 import '../profile/screens/customer_profile.dart';
 import '../profile/screens/vendor_profile.dart';
@@ -19,6 +19,7 @@ class NavigationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(positionStreamProvider);
     final currentPageIndex = ref.watch(_currentPageIndexProvider);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
 

@@ -11,6 +11,7 @@ class UserProfile {
   final String email;
   final bool isGuest;
   final String phoneNumber;
+  final String photoFileUri;
   final DateTime createdOn;
   final List<Role> roleNames;
 
@@ -21,6 +22,7 @@ class UserProfile {
     required this.email,
     this.isGuest = false,
     required this.phoneNumber,
+    required this.photoFileUri,
     required this.createdOn,
     required this.roleNames,
   });
@@ -36,6 +38,7 @@ class UserProfile {
       lastName: json['lastName'],
       email: json['email'] ?? 'dummy@gmail.com',
       phoneNumber: json['phoneNumber'] ?? '08012344567',
+      photoFileUri: json['photoFileUri'],
       createdOn: DateTime.parse(json['createdOn']),
       roleNames: roleNames.toList(),
     );
@@ -49,6 +52,7 @@ class UserProfile {
       isGuest: true,
       email: 'dummy@gmail.com',
       phoneNumber: '080xxxxxxx',
+      photoFileUri: '',
       createdOn: DateTime.now(),
       roleNames: <Role>[role],
     );
