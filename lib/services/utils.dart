@@ -2,13 +2,11 @@ class ApiResponse<T> {
   ApiResponse({
     required this.message,
     required this.status,
-    this.statusCode,
     this.data,
     this.error,
   });
 
   final String message;
-  final int? statusCode;
   final ResponseStatus status;
   final T? data;
   final T? error;
@@ -16,7 +14,6 @@ class ApiResponse<T> {
   ApiResponse failed() {
     return ApiResponse(
       message: message,
-      statusCode: statusCode,
       status: ResponseStatus.pending,
     );
   }
@@ -29,7 +26,6 @@ class ApiResponse<T> {
   }) {
     return ApiResponse<T>(
       message: message ?? this.message,
-      statusCode: statusCode ?? this.statusCode,
       status: status ?? this.status,
       data: data ?? this.data,
     );

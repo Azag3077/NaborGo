@@ -4,19 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../services/models/vendor_profile.dart';
 import '../../utils/dail_contact.dart';
+import '../../utils/providers.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
+import 'components/dialog.dart';
 
-class _State {
-  _State();
-
-  _State copyWith() => _State();
-}
-
-class VendorProfileScreenNotifier extends StateNotifier<_State> {
-  VendorProfileScreenNotifier() : super(_State());
+class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
+  @override
+  Future<VendorProfile> build(String arg) async {
+    final servicesRequest = ref.read(apiServiceProvider).services;
+    return await servicesRequest.getVendorProfile(arg);
+  }
 
   void onTapImage(BuildContext context, String imageUrl) {
     pushNamed(
@@ -53,6 +54,15 @@ class VendorProfileScreenNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onRequest(BuildContext context) async {
+    final user = ref.read(userProfileProvider);
+
+    if (user!.isGuest) {
+      return showAdaptiveDialog(
+        context: context,
+        builder: (_) => const GuestSigninDialog(),
+      );
+    }
+
     showModalBottomSheet(
       context: context,
       builder: (_) {
@@ -104,6 +114,6 @@ class VendorProfileScreenNotifier extends StateNotifier<_State> {
   }
 }
 
-final vendorProfileNotifierProvider =
-    StateNotifierProvider<VendorProfileScreenNotifier, _State>(
-        (_) => VendorProfileScreenNotifier());
+final vendorListFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncNotifier, VendorProfile, String>(
+        _AsyncNotifier.new);

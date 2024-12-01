@@ -4,45 +4,55 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../../constants/text_style_constants.dart';
 
-class HomeCard extends StatelessWidget {
-  const HomeCard({
+class QuickRequestCard extends StatelessWidget {
+  const QuickRequestCard({
     super.key,
-    required this.assetPath,
+    this.id,
+    required this.iconUrl,
     required this.color,
     required this.text,
+    required this.onPressed,
   });
-  final String assetPath;
+
+  final int? id;
+  final String iconUrl;
   final Color color;
   final String text;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return Column(
-          children: <Widget>[
-            Container(
-              height: constraints.maxWidth,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(8.0.r),
+        return GestureDetector(
+          onTap: onPressed,
+          child: Column(
+            children: <Widget>[
+              Container(
+                height: constraints.maxWidth,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(8.0.r),
+                ),
+                child: id == null
+                    ? SvgPicture.asset(iconUrl)
+                    : SvgPicture.network(iconUrl),
               ),
-              child: SvgPicture.asset(assetPath),
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                    height: 1.2,
-                    fontSize: 12.sp,
+              Expanded(
+                child: Center(
+                  child: Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: Work4MeTextStyle.body2Medium.copyWith(
+                      height: 1.2,
+                      fontSize: 12.sp,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

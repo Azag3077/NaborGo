@@ -22,10 +22,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          leading: Padding(
-            padding: EdgeInsets.only(left: 10.sp),
-            child: Image.asset(Work4MeAssetsPath.launcherIcon),
-          ),
+          automaticallyImplyLeading: false,
           title: Text(Work4MeText.myBookings, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
         ),
         body: Padding(

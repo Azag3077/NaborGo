@@ -2,35 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../api_services/models/user.dart';
-import '../../api_services/service.dart';
-import '../../api_services/utils.dart';
-import '../../components/spinner.dart';
-import '../../routers/app_routes.dart';
-import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../../../components/spinner.dart';
+import '../../../../routers/app_routes.dart';
+import '../../../../services/models/user.dart';
+import '../../../../utils/providers.dart';
+import '../../../../utils/toast.dart';
 
 class _State {
   _State({
-    this.isValidated = false,
+    this.form1IsValidated = false,
     this.checkboxValue = false,
     this.obscureText = true,
     this.disableActionButton = true,
   });
 
-  final bool isValidated;
+  final bool form1IsValidated;
   final bool checkboxValue;
   final bool obscureText;
   final bool disableActionButton;
 
   _State copyWith({
-    bool? isValidated,
+    bool? form1IsValidated,
     bool? checkboxValue,
     bool? obscureText,
     bool? disableActionButton,
   }) {
     return _State(
-      isValidated: isValidated ?? this.isValidated,
+      form1IsValidated: form1IsValidated ?? this.form1IsValidated,
       checkboxValue: checkboxValue ?? this.checkboxValue,
       obscureText: obscureText ?? this.obscureText,
       disableActionButton: disableActionButton ?? this.disableActionButton,
@@ -38,12 +36,14 @@ class _State {
   }
 }
 
-class CustomerRegistrationNotifier extends StateNotifier<_State> {
-  CustomerRegistrationNotifier(this._ref) : super(_State()) {
-    _initializeTextEditingListener();
+class _Notifier extends StateNotifier<_State> {
+  _Notifier(this._ref) : super(_State()) {
+    _initState();
   }
 
   final StateNotifierProviderRef _ref;
+  late final _auth = _ref.read(apiServiceProvider).auth;
+
   final formKey = GlobalKey<FormState>();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
@@ -52,17 +52,18 @@ class CustomerRegistrationNotifier extends StateNotifier<_State> {
   final password1Controller = TextEditingController();
   final password2Controller = TextEditingController();
 
-  void _initializeTextEditingListener() {
-    firstNameController.addListener(_textEditingListener);
-    lastNameController.addListener(_textEditingListener);
-    emailController.addListener(_textEditingListener);
-    phoneNumberController.addListener(_textEditingListener);
-    password1Controller.addListener(_textEditingListener);
-    password2Controller.addListener(_textEditingListener);
+  void _initState() {
+    firstNameController.addListener(_generalTextEditingListener);
+    lastNameController.addListener(_generalTextEditingListener);
+    emailController.addListener(_generalTextEditingListener);
+    phoneNumberController.addListener(_generalTextEditingListener);
+    password1Controller.addListener(_generalTextEditingListener);
+    password2Controller.addListener(_generalTextEditingListener);
   }
 
   @override
   void dispose() {
+    // Dispose controllers
     firstNameController.dispose();
     lastNameController.dispose();
     emailController.dispose();
@@ -72,18 +73,32 @@ class CustomerRegistrationNotifier extends StateNotifier<_State> {
     super.dispose();
   }
 
-  void _textEditingListener() {
+  void _generalTextEditingListener() {
     final shouldDisable = firstNameController.text.isEmpty ||
         lastNameController.text.isEmpty ||
         emailController.text.isEmpty ||
         phoneNumberController.text.isEmpty ||
         password1Controller.text.isEmpty ||
         password2Controller.text.isEmpty;
+
     state = state.copyWith(disableActionButton: shouldDisable);
   }
 
-  Future<void> onRegister(BuildContext context) async {
-    state = state.copyWith(isValidated: true);
+  void toggleObscureText() =>
+      state = state.copyWith(obscureText: !state.obscureText);
+
+  void toggleCheckbox() =>
+      state = state.copyWith(checkboxValue: !state.checkboxValue);
+
+  bool get shouldDisable1 => !state.checkboxValue || state.disableActionButton;
+
+  void onSkip(BuildContext context, Role role) {
+    _ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  }
+
+  Future<void> onCustomerRegister(BuildContext context) async {
+    state = state.copyWith(form1IsValidated: true);
 
     if (!formKey.currentState!.validate()) {
       HapticFeedback.mediumImpact();
@@ -92,11 +107,11 @@ class CustomerRegistrationNotifier extends StateNotifier<_State> {
 
     showSpinnerDialog(context, canPop: false);
 
-    _handleRegister(context);
+    _handleCustomerRegister(context);
   }
 
-  Future<void> _handleRegister(BuildContext context) async {
-    final response = await ApiServices.auth.customerRegistration(
+  Future<void> _handleCustomerRegister(BuildContext context) async {
+    final response = await _auth.customerRegistration(
       firstName: firstNameController.text.trim(),
       lastName: lastNameController.text.trim(),
       email: emailController.text.trim(),
@@ -104,32 +119,21 @@ class CustomerRegistrationNotifier extends StateNotifier<_State> {
       password: password1Controller.text.trim(),
     );
 
+    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
     if (response.data != null) {
       return _handleSuccess(context, response.data!);
     }
-
-    return _handleError(context, response);
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {
     _ref.read(userProfileProvider.notifier).state = data;
     pushReplacementNamed(context, AppRoutes.successful.routeName);
   }
-
-  void _handleError(BuildContext context, ApiResponse response) {
-    showToast(response.message);
-  }
-
-  void toggleObscureText() =>
-      state = state.copyWith(obscureText: !state.obscureText);
-
-  void toggleCheckbox() =>
-      state = state.copyWith(checkboxValue: !state.checkboxValue);
 }
 
 final customerRegistrationNotifierProvider =
-    StateNotifierProvider.autoDispose<CustomerRegistrationNotifier, _State>(
-        (ref) => CustomerRegistrationNotifier(ref));
+    StateNotifierProvider.autoDispose<_Notifier, _State>(
+        (ref) => _Notifier(ref));

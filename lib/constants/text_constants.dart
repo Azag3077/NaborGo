@@ -54,6 +54,8 @@ class Work4MeText {
   static const vendorReg = 'Vendor registration';
   static const vendorRegSub = 'Enter your details to get orders to fulfil.';
   static const businessName = 'Business Name';
+  static const gender = 'Gender';
+  static const dob = 'Date of birth';
   static const typeOfService = 'Type of Service';
   static const state = 'State';
   static const localGovernment = 'Local Government';
@@ -75,6 +77,7 @@ class Work4MeText {
   static const registrationSuccessfulSub =
       'Click on the button below to proceed to log in.';
   static const login = 'Log in';
+  static const loginWithBiometric = 'Log in with biometric';
 
 // *******************  Login Texts ************************
   static const loginTitle = 'Log in to your account';
@@ -271,4 +274,13 @@ class Work4MeText {
 
   static const validDocUpload = 'Valid Document Upload';
   static const validDocUploadSub = 'Please upload a valid business document.';
+
+// ******************* Search Service Texts *****************************
+//   static const searchService = 'Search Service';
+
+// ******************* Search Service Texts *****************************
+//   static const vendorList = 'Vendor List';
+  static const selectAVendor = 'Select a Vendor';
+  static const vendorListSubtitle =
+      'Based on your location and order requirements, we found these vendors for you.';
 }

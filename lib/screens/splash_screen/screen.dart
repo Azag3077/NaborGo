@@ -1,26 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
+    Future.delayed(const Duration(seconds: 5), _getNextScreen);
     super.initState();
-    Future.delayed(const Duration(seconds: 5), () {
-      pushReplacementNamed(context, AppRoutes.onboarding.routeName);
-    });
   }
+
+  Future<void> _getNextScreen() async =>
+      _gotoNextScreen(!await ref.read(apiServiceProvider).auth.isOnBoarded
+          ? AppRoutes.onboarding.routeName
+          : AppRoutes.onboarding.routeName);
+
+  // : AppRoutes.login.routeName);
+
+  // final userProfile = await UserProfile.fromStorage;
+  // print(await ApiServices.auth.accessTokenIsStillValid);
+  // if (userProfile == null) {
+  //   _gotoNextScreen(AppRoutes.onboarding.routeName);
+  // } else {
+  //   ref.read(userProfileProvider.notifier).state = userProfile;
+  //   _gotoNextScreen(AppRoutes.navigation.routeName);
+  // }
+
+  void _gotoNextScreen(String routeName) =>
+      pushReplacementNamed(context, routeName);
 
   @override
   Widget build(BuildContext context) {

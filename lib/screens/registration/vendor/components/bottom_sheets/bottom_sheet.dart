@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/bottom_sheet_layout.dart';
-import '../../../constants/asset_path.dart';
-import '../../../constants/text_constants.dart';
-import '../../../constants/text_style_constants.dart';
+import '../../../../../components/bottom_sheet_layout.dart';
+import '../../../../../constants/asset_path.dart';
+import '../../../../../constants/text_constants.dart';
+import '../../../../../constants/text_style_constants.dart';
 
 class KYCBottomSheet extends StatelessWidget {
   const KYCBottomSheet({

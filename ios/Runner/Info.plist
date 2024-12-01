@@ -49,5 +49,10 @@
 	<string>Authenticate to access your account securely.</string>
 	<key>NSMicrophoneUsageDescription</key>
     <string>This app requires Mic permission.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need your location to provide better services.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>We need your location to provide better services.</string>
+
 </dict>
 </plist>

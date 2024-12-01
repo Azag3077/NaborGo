@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
 import '../../components/buttons.dart';
-import '../../constants/asset_path.dart';
+import '../../components/error_widget.dart';
+import '../../components/place_holders.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../core/extensions/num.dart';
-import '../../models/service.dart';
+import '../../services/models/vendor_profile.dart';
 import 'components/about_me_tab.dart';
 import 'components/media_tab.dart';
 import 'components/reviews_tab.dart';
@@ -20,104 +19,100 @@ class VendorProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(vendorProfileNotifierProvider);
-    final notifier = ref.read(vendorProfileNotifierProvider.notifier);
-    final service = ModalRoute.of(context)!.settings.arguments as Service;
+    final id = ModalRoute.of(context)!.settings.arguments as String;
+    final stateAsyncValue = ref.watch(vendorListFutureNotifierProvider(id));
+    final notifier = ref.read(vendorListFutureNotifierProvider(id).notifier);
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(title: const Text(Work4MeText.profile)),
-        resizeToAvoidBottomInset: false,
-        body: Column(
-          children: <Widget>[
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0.sp),
-                child: Column(
-                  children: <Widget>[
-                    _buildProfileInfoLayout(
-                      service: service,
-                      onTap: () =>
-                          notifier.onTapImage(context, service.imageUrl),
-                    ),
-                    SizedBox(height: 8.0.h),
-                    Row(
+    return stateAsyncValue.when(
+      skipLoadingOnRefresh: false,
+      loading: () =>
+          const Material(child: Center(child: CircularProgressIndicator())),
+      error: (Object error, StackTrace stackTrace) {
+        return Material(
+          child: FutureErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: () =>
+                ref.invalidate(vendorListFutureNotifierProvider),
+          ),
+        );
+      },
+      data: (service) {
+        return DefaultTabController(
+          length: 3,
+          child: Scaffold(
+            appBar: AppBar(title: const Text(Work4MeText.profile)),
+            resizeToAvoidBottomInset: false,
+            body: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0.sp),
+                    child: Column(
                       children: <Widget>[
-                        Expanded(
-                          child: TabBar(
-                            labelColor: epicBlue,
-                            indicatorColor: epicBlue,
-                            isScrollable: true,
-                            tabAlignment: TabAlignment.start,
-                            unselectedLabelColor: unselectedLabelColor,
-                            labelStyle: Work4MeTextStyle.caption2Medium
-                                .copyWith(fontSize: 14.sp),
-                            tabs: const <Tab>[
-                              Tab(text: Work4MeText.aboutMe),
-                              Tab(text: Work4MeText.media),
-                              Tab(text: Work4MeText.reviews),
+                        _buildProfileInfoLayout(
+                          service: service,
+                          onTap: () => notifier.onTapImage(
+                              context, service.vendor.user.photoFileUri),
+                        ),
+                        SizedBox(height: 8.0.h),
+                        TabBar(
+                          labelColor: epicBlue,
+                          indicatorColor: epicBlue,
+                          unselectedLabelColor: unselectedLabelColor,
+                          labelStyle: Work4MeTextStyle.caption2Medium
+                              .copyWith(fontSize: 14.sp),
+                          tabs: const <Tab>[
+                            Tab(text: Work4MeText.aboutMe),
+                            Tab(text: Work4MeText.media),
+                            Tab(text: Work4MeText.reviews),
+                          ],
+                        ),
+                        SizedBox(height: 8.0.h),
+                        const Expanded(
+                          child: TabBarView(
+                            children: <Widget>[
+                              // AboutMeTab(about: service.about),
+                              AboutMeTab(about: ''),
+                              MediaTab(),
+                              // ReviewsTab(reviews: service.reviews),
+                              ReviewsTab(reviews: []),
                             ],
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => notifier.onContact(context),
-                          style: IconButton.styleFrom(
-                            backgroundColor: placeboBlueColor,
-                          ),
-                          icon: SvgPicture.asset(Work4MeSvgAssets.call),
-                        ),
-                        IconButton(
-                          onPressed: () =>
-                              notifier.onChat(context, service.userId),
-                          style: IconButton.styleFrom(
-                            backgroundColor: placeboBlueColor,
-                          ),
-                          icon: SvgPicture.asset(Work4MeSvgAssets.chat),
-                        ),
                       ],
                     ),
-                    SizedBox(height: 8.0.h),
-                    Expanded(
-                      child: TabBarView(
-                        children: <Widget>[
-                          AboutMeTab(about: service.about),
-                          const MediaTab(),
-                          ReviewsTab(reviews: service.reviews),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // The base button
-            Container(
-              padding: EdgeInsets.all(16.0.sp),
-              decoration: BoxDecoration(
-                color: whiteText,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: borderColor,
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
                   ),
-                ],
-              ),
-              child: CustomOutlinedButton(
-                text: Work4MeText.request,
-                onPressed: () => notifier.onRequest(context),
-              ),
+                ),
+                // The base button
+                Container(
+                  padding: EdgeInsets.all(16.0.sp),
+                  decoration: BoxDecoration(
+                    color: whiteText,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: borderColor,
+                        spreadRadius: 2,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: CustomOutlinedButton(
+                    text: Work4MeText.request,
+                    onPressed: () => notifier.onRequest(context),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildProfileInfoLayout({
-    required Service service,
+    required VendorProfile service,
     required VoidCallback onTap,
   }) {
     return ColoredBox(
@@ -127,16 +122,11 @@ class VendorProfileScreen extends ConsumerWidget {
           GestureDetector(
             onTap: onTap,
             child: Hero(
-              tag: service.imageUrl,
-              child: Container(
+              tag: service.vendor.user.photoFileUri,
+              child: ImageLoader(
+                service.vendor.user.photoFileUri,
                 height: 198.0.h,
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage(service.imageUrl),
-                    fit: BoxFit.cover,
-                  ),
-                ),
+                fit: BoxFit.cover,
               ),
             ),
           ),
@@ -148,7 +138,7 @@ class VendorProfileScreen extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        service.title,
+                        service.vendor.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Work4MeTextStyle.body2SemiBold
@@ -164,14 +154,14 @@ class VendorProfileScreen extends ConsumerWidget {
                           size: 18.0.sp,
                         ),
                         SizedBox(width: 6.0.w),
-                        Text(
-                          '${service.averageRating} '
-                          '(${service.reviewCount.delimitate()} '
-                          'review${service.reviewCount > 1 ? 's' : ''})',
-                          style: Work4MeTextStyle.body2SemiBold.copyWith(
-                            fontSize: 13.sp,
-                          ),
-                        )
+                        // Text(
+                        //   '${service.averageRating} '
+                        //   '(${service.reviewCount.delimitate()} '
+                        //   'review${service.reviewCount > 1 ? 's' : ''})',
+                        //   style: Work4MeTextStyle.body2SemiBold.copyWith(
+                        //     fontSize: 13.sp,
+                        //   ),
+                        // )
                       ],
                     ),
                   ],
@@ -187,13 +177,13 @@ class VendorProfileScreen extends ConsumerWidget {
                           style: Work4MeTextStyle.caption2Medium,
                         ),
                         SizedBox(width: 4.0.w),
-                        Text(
-                          service.price.toPrice(),
-                          style: Work4MeTextStyle.caption2Regular.copyWith(
-                            color: epicBlue,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        // Text(
+                        //   service.price.toPrice(),
+                        //   style: Work4MeTextStyle.caption2Regular.copyWith(
+                        //     color: epicBlue,
+                        //     fontWeight: FontWeight.bold,
+                        //   ),
+                        // ),
                       ],
                     ),
                     Container(

@@ -21,14 +21,10 @@ Future<AuthResult> authenticate() async {
   }
 
   try {
-    const reason = 'Please authenticate to show account balance';
-    const options = AuthenticationOptions(
-      biometricOnly: true,
-      stickyAuth: true,
-    );
+    const reason = 'Please authenticate to sign-in';
     final didAuthenticate = await auth.authenticate(
+      options: const AuthenticationOptions(stickyAuth: true),
       localizedReason: reason,
-      options: options,
     );
     return didAuthenticate ? AuthResult.success : AuthResult.canceled;
   } on PlatformException catch (e) {

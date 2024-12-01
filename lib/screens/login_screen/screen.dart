@@ -11,13 +11,27 @@ import '../../constants/text_constants.dart';
 import '../../utils/validators.dart';
 import 'providers.dart';
 
-class LoginScreen extends ConsumerWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  @override
+  void initState() {
+    final notifier = ref.read(loginNotifierProvider.notifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) notifier.initState(context);
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(loginNotifierProvider);
-    final notifier = ref.watch(loginNotifierProvider.notifier);
+    final notifier = ref.read(loginNotifierProvider.notifier);
 
     return Scaffold(
       appBar: const CustomAppBar(
@@ -33,6 +47,7 @@ class LoginScreen extends ConsumerWidget {
                 child: Form(
                   key: notifier.formKey,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       CustomTextFormField(
                         labelText: Work4MeText.emailOrPhoneNumber,
@@ -55,7 +70,12 @@ class LoginScreen extends ConsumerWidget {
                               : Work4MeSvgAssets.eye),
                         ),
                       ),
-                      SizedBox(height: 40.h),
+                      if (state.showBioSigninButton)
+                        CustomTextButton(
+                          text: Work4MeText.loginWithBiometric,
+                          onPressed: () =>
+                              notifier.showLocalAuthBottomSheet(context),
+                        ),
                     ],
                   ),
                 ),

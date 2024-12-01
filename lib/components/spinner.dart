@@ -22,6 +22,7 @@ class SpinnerDialog extends StatelessWidget {
     super.key,
     this.canPop = true,
   });
+
   final bool canPop;
 
   @override

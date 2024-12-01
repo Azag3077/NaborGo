@@ -7,8 +7,7 @@ import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/enums.dart';
-import '../../utils/providers.dart';
+import '../../services/models/user.dart';
 
 class SelectUserTypeScreen extends ConsumerWidget {
   const SelectUserTypeScreen({super.key});
@@ -103,9 +102,7 @@ class SelectUserTypeScreen extends ConsumerWidget {
   }
 
   void _onSelect(WidgetRef ref, bool isCustomer) {
-    ref.read(userTypeStateProvider.notifier).state =
-        isCustomer ? UserType.customer : UserType.vendor;
-
-    pushNamed(ref.context, AppRoutes.registration.routeName);
+    final role = isCustomer ? Role.customer : Role.vendor;
+    pushNamed(ref.context, AppRoutes.registration.routeName, arguments: role);
   }
 }

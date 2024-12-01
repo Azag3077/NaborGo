@@ -2,17 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/text_style_constants.dart';
+import '../constants/color_constants.dart';
 import '../routers/router.dart';
+import 'buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
     super.key,
     required this.title,
     required this.subtitle,
+    this.onArrowBack,
+    this.actions,
   });
 
   final String title;
   final String subtitle;
+  final VoidCallback? onArrowBack;
+  final List<Widget>? actions;
 
   @override
   Size get preferredSize => Size.fromHeight(108.0.h);
@@ -20,19 +26,25 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      toolbarHeight: 108.0.h,
+      toolbarHeight: preferredSize.height,
       titleSpacing: 10.0.w,
       centerTitle: false,
       automaticallyImplyLeading: false,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          IconButton(
-            onPressed: () => pop(context),
-            icon: const Icon(Icons.arrow_back),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              IconButton(
+                onPressed: onArrowBack ?? () => pop(context),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              if (actions != null) ...actions!,
+            ],
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0.sp),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

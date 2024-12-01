@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
-import '../../utils/enums.dart';
+import '../../services/models/user.dart';
 import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
-import '../home_screen/screens/customer_home_screen.dart';
+import '../home_screen/customer/screen.dart';
 import '../home_screen/screens/vendor_home_screen.dart';
 import '../profile/screens/customer_profile.dart';
 import '../profile/screens/vendor_profile.dart';
@@ -19,10 +19,11 @@ class NavigationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(positionStreamProvider);
     final currentPageIndex = ref.watch(_currentPageIndexProvider);
-    final userType = ref.watch(userTypeStateProvider);
+    final role = ref.watch(userProfileProvider)!.roleNames.first;
 
-    final screens = userType == UserType.customer
+    final screens = role == Role.customer
         ? <Widget>[
             const CustomerHomeScreen(),
             const WalletScreen(),

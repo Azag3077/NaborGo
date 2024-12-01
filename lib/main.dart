@@ -8,6 +8,8 @@ import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'routers/app_routes.dart';
 
+final navigatorKey = GlobalKey<NavigatorState>();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   Firebase.initializeApp();
@@ -69,6 +71,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
           routes: appRoutes,
+          navigatorKey: navigatorKey,
         );
       },
     );
