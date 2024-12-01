@@ -2,10 +2,13 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'constants.dart';
 import 'controller/auth.dart';
+import 'controller/device_token_controller.dart';
 import 'controller/services.dart';
 import 'controller/user.dart';
 
@@ -41,7 +44,10 @@ class CustomInterceptors extends Interceptor {
 }
 
 class ApiServices {
-  static final _dio = Dio()
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+
+  // Static Dio instance (shared configuration)
+  static final Dio _dio = Dio()
     ..options = BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 8),
@@ -53,14 +59,32 @@ class ApiServices {
       },
     )
     ..interceptors.add(CustomInterceptors())
-    ..interceptors.add(PrettyDioLogger(
-      request: false,
-      requestHeader: true,
-      enabled: kDebugMode,
-      logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
-    ));
+    ..interceptors.add(
+      PrettyDioLogger(
+        request: false,
+        requestHeader: true,
+        enabled: kDebugMode,
+        logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
+      ),
+    );
+  late final AuthController auth;
+  late final UserController user;
+  late final ServicesController services;
+  late final DeviceTokenController deviceTokens;
 
-  final auth = AuthController(_dio);
-  late final user = UserController(_dio, auth);
-  final services = ServicesController(_dio);
+  // Initialize API services
+  ApiServices();
+
+  Future<void> initialize() async {
+    auth = AuthController(_dio);
+
+    final accessToken = await _storage.read(key: accessTokenKey);
+
+    if (accessToken != null) {
+      _dio.options.headers['Authorization'] = 'Bearer $accessToken';
+    }
+    user = UserController(_dio, auth);
+    services = ServicesController(_dio);
+    deviceTokens = DeviceTokenController(_dio);
+  }
 }

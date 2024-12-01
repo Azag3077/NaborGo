@@ -15,8 +15,8 @@ import 'components/dialog.dart';
 class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
-    final servicesRequest = ref.read(apiServiceProvider).services;
-    return await servicesRequest.getVendorProfile(arg);
+    final apiService = await ref.read(apiServiceProvider.future);
+    return await apiService.services.getVendorProfile(arg);
   }
 
   void onTapImage(BuildContext context, String imageUrl) {

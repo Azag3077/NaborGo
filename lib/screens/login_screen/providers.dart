@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
+import '../../providers/push_notification_provider.dart';
 import '../../routers/app_routes.dart';
+import '../../services/controller/auth.dart';
 import '../../services/models/user.dart';
 import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
@@ -52,8 +55,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
   final nameController = TextEditingController();
   final passwordController = TextEditingController();
   bool _isInitialized = false;
+  bool _authInitialized = false;
 
-  late final _auth = _ref.read(apiServiceProvider).auth;
+  //late final _auth = _ref.read(apiServiceProvider).auth;
+  late final AuthController _auth;
 
   @override
   void dispose() {
@@ -63,13 +68,22 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _initState() async {
+    //await _initializeAuth();
     nameController.addListener(_textEditingListener);
     passwordController.addListener(_textEditingListener);
   }
 
-  Future<void> initState(BuildContext context) async {
-    if (_isInitialized) return;
+  Future<void> _initializeAuth() async {
+    if (_authInitialized) return;
+    final apiServices = await _ref.read(apiServiceProvider.future);
+    _auth = apiServices.auth;
+    _authInitialized = true;
+  }
 
+  Future<void> initState(BuildContext context) async {
+
+    if (_isInitialized) return;
+    await _initializeAuth();
     final showBioSigninButton =
         await _auth.hasTokens && await _auth.biometricEnabled;
     // await _auth.tokensStillValid;
@@ -241,6 +255,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void onSignIn(BuildContext context) =>
       popUntil(context, AppRoutes.selectUserType.routeName);
+
 }
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(

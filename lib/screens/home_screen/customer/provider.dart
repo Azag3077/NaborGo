@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../services/models/service.dart';
 import '../../../../utils/providers.dart';
+import '../../../services/controller/services.dart';
 
 class _State {
   _State({
@@ -23,13 +24,18 @@ class _State {
 
 class _AsyncNotifier extends AutoDisposeAsyncNotifier<_State> {
   late final apiService = ref.read(apiServiceProvider);
-
+  late ServicesController _quickServices;
   @override
   Future<_State> build() async {
-    final quickServices = await apiService.services.getServices();
+    _quickServices = await _initializeAuth();
     return _State(
-      quickServices: quickServices,
+      quickServices: await _quickServices.getServices(),
     );
+  }
+
+  Future<ServicesController> _initializeAuth() async {
+    final apiServices = await ref.read(apiServiceProvider.future);
+    return apiServices.services;
   }
 
   void onQuickRequest(BuildContext context, int id) =>

@@ -6,32 +6,53 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
+import 'providers/push_notification_provider.dart';
 import 'routers/app_routes.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
+      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
+      messagingSenderId: '560488732660',
+      projectId: 'work4me-56f81',
+      storageBucket: 'work4me-56f81.firebasestorage.app',
+    )
+  );
+  requestPermissions();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(const ProviderScope(child: MyApp()));
 }
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print('Handling a background message: ${message.messageId}');
+  //print('Handling a background message: ${message.messageId}');
 }
 
-class MyApp extends StatelessWidget {
+void requestPermissions() {
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+    provisional: false,
+  );
+}
+
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       //print('Received a message while the app is in foreground: ${message.notification?.title}');
     });
 
-    setupToken();
+    updateDeviceToken(ref);
     
     return ScreenUtilInit(
       minTextAdapt: true,
@@ -77,26 +98,14 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  Future<void> setupToken() async {
-    // Get the token each time the application loads
+  Future<void> updateDeviceToken(WidgetRef ref) async {
     String? token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await ref.read(deviceTokenProvider.notifier).updateToken(token);
+    }
 
-    // Save the initial token to the database
-    await saveTokenToDatabase(token!);
-
-    // Any time the token refreshes, store this in the database too.
-    FirebaseMessaging.instance.onTokenRefresh.listen(saveTokenToDatabase);
-  }
-
-  Future<void> saveTokenToDatabase(String token) async {
-  // Assume user is logged in for this example
-  String userId = FirebaseAuth.instance.currentUser.uid;
-
-  await FirebaseFirestore.instance
-    .collection('users')
-    .doc(userId)
-    .update({
-      'tokens': FieldValue.arrayUnion([token]),
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      ref.read(deviceTokenProvider.notifier).updateToken(newToken);
     });
-}
+  }
 }
