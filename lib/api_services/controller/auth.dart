@@ -60,10 +60,6 @@ class AuthController {
         statusCode: e.response?.statusCode,
       );
     }
-    return ApiResponse(
-      status: ResponseStatus.failed,
-      message: 'An unknown error occurred.',
-    );
   }
 
   Future<ApiResponse<UserProfile?>> login({
@@ -123,9 +119,5 @@ class AuthController {
         statusCode: e.response?.statusCode,
       );
     }
-    return ApiResponse(
-      status: ResponseStatus.failed,
-      message: 'An unknown error occurred.',
-    );
   }
 }
