@@ -1,4 +1,4 @@
-package com.example.work4me
+package com.inchperfy.work4me
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

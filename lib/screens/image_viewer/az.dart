@@ -56,7 +56,7 @@ class _VideoPlayerState extends State<VideoPlayerAz> {
       backgroundColor: Colors.black,
       body: GestureDetector(
         onTap: () {
-          print("AZAG");
+          print('AZAG');
         },
         onDoubleTapDown: (value) {
           print('Azag');
@@ -98,7 +98,7 @@ class _VideoPlayerState extends State<VideoPlayerAz> {
                   padding: EdgeInsets.all(12.0.sp),
                   iconSize: 40.0.sp,
                 ),
-                icon: Icon(Icons.play_arrow),
+                icon: const Icon(Icons.play_arrow),
               ),
             ),
 

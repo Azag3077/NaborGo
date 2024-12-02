@@ -109,7 +109,17 @@ class _Notifier extends StateNotifier<_State> {
   }
 
   final StateNotifierProviderRef _ref;
-  late final _auth = _ref.read(apiServiceProvider).auth;
+  late final _auth = _ref.watch(apiServiceProvider).maybeWhen(
+    data: (apiServices) => apiServices.auth,
+    orElse: () => throw StateError('ApiServices not yet available'),
+  );
+
+
+  final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
+    final apiServices = await ref.read(apiServiceProvider.future);
+    
+    return await apiServices.services.getServices();
+  });
 
   ////////////////////////////////////////////////////
   /////////////////// GENERAL FIELDS /////////////////

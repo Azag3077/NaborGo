@@ -7,6 +7,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../services/models/user.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../services/controller/auth.dart';
 
 class _State {
   _State({
@@ -42,7 +43,7 @@ class _Notifier extends StateNotifier<_State> {
   }
 
   final StateNotifierProviderRef _ref;
-  late final _auth = _ref.read(apiServiceProvider).auth;
+  late AuthController _auth;
 
   final formKey = GlobalKey<FormState>();
   final firstNameController = TextEditingController();
@@ -52,7 +53,8 @@ class _Notifier extends StateNotifier<_State> {
   final password1Controller = TextEditingController();
   final password2Controller = TextEditingController();
 
-  void _initState() {
+  Future<void> _initState() async {
+    await _initializeAuth();
     firstNameController.addListener(_generalTextEditingListener);
     lastNameController.addListener(_generalTextEditingListener);
     emailController.addListener(_generalTextEditingListener);
@@ -71,6 +73,11 @@ class _Notifier extends StateNotifier<_State> {
     password1Controller.dispose();
     password2Controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _initializeAuth() async {
+    final apiServices = await _ref.read(apiServiceProvider.future);
+    _auth = apiServices.auth;
   }
 
   void _generalTextEditingListener() {

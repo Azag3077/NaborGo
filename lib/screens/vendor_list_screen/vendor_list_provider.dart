@@ -24,9 +24,9 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
       latitude = position?.latitude;
       longitude = position?.longitude;
     }
-
-    final servicesRequest = ref.read(apiServiceProvider).services;
-    final result = await servicesRequest.getVendorServices(
+    
+    final apiService = await ref.read(apiServiceProvider.future);
+    final result = await apiService.services.getVendorServices(
       serviceId: arg,
       latitude: latitude,
       longitude: longitude,
