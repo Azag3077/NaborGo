@@ -37,7 +37,7 @@ class QuickRequestCard extends StatelessWidget {
                 ),
                 child: id == null
                     ? SvgPicture.asset(iconUrl)
-                    : SvgPicture.network(iconUrl),
+                    : SvgPicture.network(iconUrl, width: 24.0.w),
               ),
               Expanded(
                 child: Center(

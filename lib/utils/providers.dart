@@ -19,8 +19,8 @@ final positionStreamProvider =
     StreamProvider<Position?>((_) => GeolocatorHandler.getPositionStream());
 
 final positionFutureProvider = FutureProvider<Position?>((ref) async =>
-    ref.read(positionStreamProvider).value ??
-    await ref.read(positionStreamProvider.future));
+    ref.watch(positionStreamProvider).value ??
+    await ref.watch(positionStreamProvider.future));
 
 final servicesFutureProvider = FutureProvider<ServicesModel>(
     (ref) async => await ref.read(apiServiceProvider).services.getServices());

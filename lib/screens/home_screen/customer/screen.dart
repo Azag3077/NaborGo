@@ -28,6 +28,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     final userProfile = ref.watch(userProfileProvider)!;
     final username = '${userProfile.firstName}-${userProfile.lastName}';
 
+    final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
 
@@ -90,13 +91,14 @@ class CustomerHomeScreen extends ConsumerWidget {
         ),
       ),
       body: stateAsyncValue.when(
-        skipLoadingOnRefresh: false,
+        skipLoadingOnRefresh: skipLoading,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) {
+          ref.read(skipLoadingStateProvider.notifier).state = false;
           return FutureErrorWidget(
             error: error,
             stackTrace: stackTrace,
-            actionCallback: () => ref.refresh(customerHomeFutureProvider),
+            actionCallback: () => ref.invalidate(customerHomeFutureProvider),
           );
         },
         data: (state) {
@@ -108,122 +110,85 @@ class CustomerHomeScreen extends ConsumerWidget {
 
           final showMoreButton = len > max;
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0).dg,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  Work4MeText.quickRequests,
-                  style: Work4MeTextStyle.body2SemiBold,
-                ),
-                SizedBox(height: 8.0.h),
-                GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 16.0.w,
-                    mainAxisSpacing: 8.h,
-                    childAspectRatio: 0.7,
+          return RefreshIndicator(
+            onRefresh: notifier.onRefresh,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0).dg,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    Work4MeText.quickRequests,
+                    style: Work4MeTextStyle.body2SemiBold,
                   ),
-                  // children: <Widget>[
-                  //   HomeCard(
-                  //     assetPath: Work4MeSvgAssets.laundry,
-                  //     color: serviceColor1,
-                  //     text: 'Electrician', // Work4MeText.service1,
-                  //   ),
-                  //   HomeCard(
-                  //     assetPath: Work4MeSvgAssets.cleaning,
-                  //     color: serviceColor2,
-                  //     text: 'Furniture', // Work4MeText.service2,
-                  //   ),
-                  //   HomeCard(
-                  //     assetPath: Work4MeSvgAssets.movers,
-                  //     color: serviceColor3,
-                  //     text: 'Carpenter2', // Work4MeText.service3,
-                  //   ),
-                  //   // HomeCard(
-                  //   //   assetPath: Work4MeSvgAssets.plumber,
-                  //   //   color: serviceColor4,
-                  //   //   text: Work4MeText.service4,
-                  //   // ),
-                  //   // HomeCard(
-                  //   //   assetPath: Work4MeSvgAssets.pestControl,
-                  //   //   color: serviceColor5,
-                  //   //   text: Work4MeText.service5,
-                  //   // ),
-                  //   // HomeCard(
-                  //   //   assetPath: Work4MeSvgAssets.painting,
-                  //   //   color: serviceColor6,
-                  //   //   text: Work4MeText.service6,
-                  //   // ),
-                  //   // HomeCard(
-                  //   //   assetPath: Work4MeSvgAssets.repair,
-                  //   //   color: serviceColor7,
-                  //   //   text: Work4MeText.service7,
-                  //   // ),
-                  //   // HomeCard(
-                  //   //   assetPath: Work4MeSvgAssets.more,
-                  //   //   color: serviceColor8,
-                  //   //   text: Work4MeText.service8,
-                  //   // ),
-                  // ],
-                  children: <Widget>[
-                    ...sublist.map(
-                      (service) => QuickRequestCard(
-                        key: ValueKey<int>(service.id),
-                        id: service.id,
-                        iconUrl: service.iconUrl,
-                        color: service.iconBgColor,
-                        text: service.name,
-                        onPressed: () =>
-                            notifier.onQuickRequest(context, service.id),
-                      ),
+                  SizedBox(height: 8.0.h),
+                  GridView(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 16.0.w,
+                      mainAxisSpacing: 8.h,
+                      childAspectRatio: 0.7,
                     ),
-                    if (showMoreButton)
-                      QuickRequestCard(
-                        key: const ValueKey<int>(-1),
-                        iconUrl: Work4MeSvgAssets.more,
-                        color: serviceColor8,
-                        text: Work4MeText.service8,
-                        onPressed: () => notifier.onMoreQuickRequest(context),
+                    children: <Widget>[
+                      ...sublist.map(
+                        (service) {
+                          return QuickRequestCard(
+                            key: ValueKey<int>(service.id),
+                            id: service.id,
+                            iconUrl: service.iconUrl,
+                            color: service.iconBgColor,
+                            text: service.name,
+                            onPressed: () =>
+                                notifier.onQuickRequest(context, service.id),
+                          );
+                        },
                       ),
-                  ],
-                ),
-                SizedBox(height: 24.0.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      Work4MeText.topServices,
-                      style: Work4MeTextStyle.body2SemiBold,
-                    ),
-                    CustomTextButton(
-                      text: Work4MeText.seeMore,
-                      onPressed: () {},
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10.0.h),
-                ListView.separated(
-                  itemCount: services.length,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  separatorBuilder: (_, __) => SizedBox(height: 12.0.h),
-                  itemBuilder: (BuildContext context, int index) {
-                    final service = services.elementAt(index);
-                    return HomeServiceCard(
-                      service: service,
-                      onPressed: () => pushNamed(
-                        context,
-                        AppRoutes.vendorProfile.routeName,
-                        arguments: service,
+                      if (showMoreButton)
+                        QuickRequestCard(
+                          key: const ValueKey<int>(-1),
+                          iconUrl: Work4MeSvgAssets.more,
+                          color: serviceColor8,
+                          text: Work4MeText.service8,
+                          onPressed: () => notifier.onMoreQuickRequest(context),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: 24.0.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        Work4MeText.topServices,
+                        style: Work4MeTextStyle.body2SemiBold,
                       ),
-                    );
-                  },
-                ),
-              ],
+                      CustomTextButton(
+                        text: Work4MeText.seeMore,
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10.0.h),
+                  ListView.separated(
+                    itemCount: services.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    separatorBuilder: (_, __) => SizedBox(height: 12.0.h),
+                    itemBuilder: (BuildContext context, int index) {
+                      final service = services.elementAt(index);
+                      return HomeServiceCard(
+                        service: service,
+                        onPressed: () => pushNamed(
+                          context,
+                          AppRoutes.vendorProfile.routeName,
+                          arguments: service,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -241,9 +206,8 @@ const about = 'Glitz Make Up Studio is a lorem ipsum text that goes for long. '
 final reviews = List.generate(
   5,
   (index) => Review(
-    id: 'Review-$index',
-    userId: 'userId',
-    fullname: 'Armen Sargsyan',
+    firstname: 'userId',
+    lastname: 'Armen Sargsyan',
     comment:
         'Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done. Great job done.',
     rating: 4,

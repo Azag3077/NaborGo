@@ -17,10 +17,12 @@ class VendorServiceCard extends StatelessWidget {
   final VendorService service;
   final VoidCallback onPressed;
 
+  bool _showHalfFillStar(int index) =>
+      service.vendorRating! > index &&
+      service.vendorRating! - service.vendorRating!.floor() > .4;
+
   @override
   Widget build(BuildContext context) {
-    const rating = 2.45;
-
     return SizedBox(
       height: 100.0.h,
       child: MaterialButton(
@@ -56,12 +58,13 @@ class VendorServiceCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Work4MeTextStyle.body2SemiBold.copyWith(height: 1.2),
                   ),
-                  Text(
-                    '${service.minutesToArrive} '
-                    'min${service.minutesToArrive > 1 ? 's' : ''} '
-                    'away from you.',
-                    style: Work4MeTextStyle.caption2Regular,
-                  ),
+                  if (service.minutesToArrive != null)
+                    Text(
+                      '${service.minutesToArrive} '
+                      'min${service.minutesToArrive! > 1 ? 's' : ''} '
+                      'away from you.',
+                      style: Work4MeTextStyle.caption2Regular,
+                    ),
                   if (service.completedJobCount > 0)
                     Text(
                       '${service.completedJobCount} '
@@ -72,14 +75,14 @@ class VendorServiceCard extends StatelessWidget {
                   else
                     Divider(color: dividerColor),
                   const Spacer(),
-                  if (service.vendorRating == null)
+                  if (service.vendorRating != null)
                     Row(
                       children: <Widget>[
                         for (var index = 0; index < 5; index++)
                           Icon(
-                            rating.floor() > index
+                            service.vendorRating!.floor() > index
                                 ? CupertinoIcons.star_fill
-                                : rating > index && rating - rating.floor() > .4
+                                : _showHalfFillStar(index)
                                     ? CupertinoIcons.star_lefthalf_fill
                                     : CupertinoIcons.star,
                             color: Colors.amber.shade400,

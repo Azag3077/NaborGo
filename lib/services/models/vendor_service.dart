@@ -21,7 +21,7 @@ class VendorService {
   VendorService({
     required this.id,
     required this.name,
-    required this.minutesToArrive,
+    this.minutesToArrive,
     required this.vendorRating,
     required this.totalReviewCount,
     required this.photoUri,
@@ -30,7 +30,7 @@ class VendorService {
 
   final String id;
   final String name;
-  final int minutesToArrive;
+  final int? minutesToArrive;
   final double? vendorRating;
   final int totalReviewCount;
   final String photoUri;

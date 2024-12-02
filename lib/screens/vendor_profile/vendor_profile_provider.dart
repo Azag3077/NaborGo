@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
+import '../../models/review.dart';
 import '../../routers/app_routes.dart';
 import '../../services/models/vendor_profile.dart';
 import '../../utils/dail_contact.dart';
@@ -12,7 +13,7 @@ import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
 import 'components/dialog.dart';
 
-class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
+class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
     final servicesRequest = ref.read(apiServiceProvider).services;
@@ -63,6 +64,11 @@ class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       );
     }
 
+    Future<void> book() async {
+      final servicesRequest = ref.read(apiServiceProvider).services;
+      await servicesRequest.orderVendor(arg);
+    }
+
     showModalBottomSheet(
       context: context,
       builder: (_) {
@@ -70,7 +76,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           title: Work4MeText.requestVendor,
           pryButtonText: Work4MeText.immediately,
           secButtonText: Work4MeText.bookADate,
-          onPryButton: () {},
+          onPryButton: book,
           onSecButton: () => _onBookADate(context),
         );
       },
@@ -114,6 +120,55 @@ class _AsyncNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   }
 }
 
-final vendorListFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncNotifier, VendorProfile, String>(
-        _AsyncNotifier.new);
+final vendorProfileFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncProfileNotifier, VendorProfile, String>(
+        _AsyncProfileNotifier.new);
+
+class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
+  int _totalCount = 0;
+  int _pageNumber = 0;
+  final int _pageSize = 20;
+  final int _threshold = 200;
+
+  @override
+  Future<List<Review>> build(String arg) async {
+    final servicesRequest = ref.read(apiServiceProvider).services;
+    final result = await servicesRequest.getVendorReviews(
+      id: arg,
+      // searchTerm: searchTerm,
+      pageNumber: _pageNumber,
+      pageSize: _pageSize,
+    );
+
+    _pageNumber++;
+    _totalCount = result.totalCount;
+    return [...state.value ?? [], ...result.reviews];
+  }
+
+  bool onNotification(ScrollNotification scrollNotification) {
+    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
+    if (scrollNotification.metrics.pixels >= limit &&
+        state.value!.length != _totalCount &&
+        !state.isRefreshing) {
+      ref.invalidate(vendorReviewsFutureNotifierProvider);
+    }
+    return true;
+  }
+
+  void refresh() {
+    state = const AsyncLoading();
+    ref.invalidate(vendorReviewsFutureNotifierProvider);
+  }
+
+  Future<void> onService(BuildContext context, String id) async {
+    pushNamed(
+      context,
+      AppRoutes.vendorProfile.routeName,
+      arguments: id,
+    );
+  }
+}
+
+final vendorReviewsFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncReviewsNotifier, List<Review>, String>(
+        _AsyncReviewsNotifier.new);

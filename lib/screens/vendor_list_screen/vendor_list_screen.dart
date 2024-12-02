@@ -105,8 +105,9 @@ class VendorListScreen extends ConsumerWidget {
                         }
 
                         return Padding(
-                          padding:
-                              EdgeInsets.only(top: index == 0 ? 0 : 12.0.h),
+                          padding: EdgeInsets.only(
+                            top: index == 0 ? 0 : 12.0.h,
+                          ),
                           child: VendorServiceCard(
                             service: service,
                             onPressed: () =>

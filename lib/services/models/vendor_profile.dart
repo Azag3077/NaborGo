@@ -1,4 +1,3 @@
-import '../../utils/enums.dart';
 import 'user.dart';
 
 class VendorProfile {
@@ -6,20 +5,17 @@ class VendorProfile {
     required this.id,
     required this.vendor,
     required this.medias,
-    required this.reviews,
   });
 
   final String id;
   final Vendor vendor;
   final List<String> medias;
-  final List<String> reviews;
 
   factory VendorProfile.fromJson(Map<String, dynamic> json) {
     return VendorProfile(
       id: json['id'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: json['medias'].cast<String>(),
-      reviews: json['reviews'].cast<String>(),
     );
   }
 }
@@ -27,14 +23,10 @@ class VendorProfile {
 class Vendor {
   Vendor({
     required this.id,
-    required this.name,
     required this.user,
-    required this.gender,
   });
 
   final int id;
-  final String name;
-  final Gender gender;
   final UserProfile user;
 
   factory Vendor.fromJson(Map<String, dynamic> json) {
@@ -54,13 +46,12 @@ class Vendor {
       photoFileUri: user['photoFileUri'],
       createdOn: DateTime.parse(user['createdOn']),
       roleNames: roleNames,
+      // gender: Gender.values
+      //     .singleWhere((e) => e.name == json['gender'].toLowerCase()),
     );
     return Vendor(
       id: json['id'],
-      name: json['name'],
       user: userProfile,
-      gender: Gender.values
-          .singleWhere((e) => e.name == json['gender'].toLowerCase()),
     );
   }
 }

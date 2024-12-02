@@ -5,16 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants.dart';
 
 class UserProfile {
-  final String id;
-  final String firstName;
-  final String lastName;
-  final String email;
-  final bool isGuest;
-  final String phoneNumber;
-  final String photoFileUri;
-  final DateTime createdOn;
-  final List<Role> roleNames;
-
   UserProfile({
     required this.id,
     required this.firstName,
@@ -26,6 +16,18 @@ class UserProfile {
     required this.createdOn,
     required this.roleNames,
   });
+
+  final String id;
+  final String firstName;
+  final String lastName;
+  final String email;
+  final bool isGuest;
+  final String phoneNumber;
+  final String photoFileUri;
+  final DateTime createdOn;
+  final List<Role> roleNames;
+
+  String get fullname => '$firstName $lastName';
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final roleNames = json['roleNames'].cast<String>().map<Role>((role) => Role

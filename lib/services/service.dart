@@ -62,5 +62,5 @@ class ApiServices {
 
   final auth = AuthController(_dio);
   late final user = UserController(_dio, auth);
-  final services = ServicesController(_dio);
+  late final services = ServicesController(_dio, auth);
 }

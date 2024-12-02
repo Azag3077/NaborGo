@@ -24,6 +24,9 @@ class ImageLoader extends StatelessWidget {
   final Decoration? decoration;
   final Clip clipBehavior;
 
+  String get _image =>
+      image.isEmpty ? 'https://via.placeholder.com/400' : image;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,9 +34,9 @@ class ImageLoader extends StatelessWidget {
       clipBehavior: clipBehavior,
       height: height,
       width: width,
-      child: image.isUrl
+      child: _image.isUrl
           ? CachedNetworkImage(
-              imageUrl: image,
+              imageUrl: _image,
               fit: fit,
               placeholder: (context, url) => Shimmer.fromColors(
                 baseColor: Colors.grey.shade200,
@@ -53,15 +56,15 @@ class ImageLoader extends StatelessWidget {
                 color: Colors.red.shade300,
               ),
             )
-          : image.pathIsAsset
+          : _image.pathIsAsset
               ? Image.asset(
-                  image,
+                  _image,
                   height: height,
                   width: width,
                   fit: fit,
                 )
               : Image.file(
-                  File(image),
+                  File(_image),
                   height: height,
                   width: width,
                   fit: fit,

@@ -7,7 +7,9 @@ const authenticate = '/authenticate';
 const refreshTokensEndpoint = '/refresh-tokens';
 const servicesEndpoint = '/services';
 const vendorServicesEndpoint = '/vendor-services';
+const vendorReviewsEndpoint = '/reviews';
 const coordinatesEndpoint = '/users/me/coordinates';
+const orderEndpoint = '/orders';
 
 //  //  // TOKEN KEYS //  //  //
 const accessTokenKey = 'access-token';
