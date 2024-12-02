@@ -8,29 +8,6 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
-import '../home_screen/components/home_card.dart';
 import 'search_screen_provider.dart';
 
 class SearchScreen extends ConsumerWidget {
@@ -38,8 +15,9 @@ class SearchScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(searchScreenNotifierProvider);
-    final notifier = ref.read(searchScreenNotifierProvider.notifier);
+    final searchTerm = ref.watch(searchTermStateProvider);
+    final state = ref.watch(searchScreenFutureNotifierProvider);
+    final notifier = ref.read(searchScreenFutureNotifierProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.searchService)),
@@ -49,6 +27,7 @@ class SearchScreen extends ConsumerWidget {
           children: <Widget>[
             CustomTextField(
               hintText: Work4MeText.searchService,
+              controller: notifier.controller,
               prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
               suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
               autofocus: true,

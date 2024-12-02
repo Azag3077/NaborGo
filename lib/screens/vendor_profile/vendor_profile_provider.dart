@@ -1,27 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/bottom_sheet_layout.dart';
-import '../../components/buttons.dart';
 import '../../constants/text_constants.dart';
+import '../../models/review.dart';
 import '../../routers/app_routes.dart';
+import '../../services/models/vendor_profile.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
+import 'components/dialog.dart';
 
-class _State {
-  _State();
-
-  _State copyWith() => _State();
-}
-
-class VendorProfileScreenNotifier extends Notifier<_State> {
+class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
-  _State build() {
-    return _State();
+  Future<VendorProfile> build(String arg) async {
+    final apiService = await ref.read(apiServiceProvider.future);
+    return await apiService.services.getVendorProfile(arg);
   }
 
   void onTapImage(BuildContext context, String imageUrl) {
@@ -64,10 +60,13 @@ class VendorProfileScreenNotifier extends Notifier<_State> {
     if (user!.isGuest) {
       return showAdaptiveDialog(
         context: context,
-        builder: (_) {
-          return GuestSigninDialog();
-        },
+        builder: (_) => const GuestSigninDialog(),
       );
+    }
+
+    Future<void> book() async {
+      final apiService = await ref.read(apiServiceProvider.future);
+      await apiService.services.orderVendor(arg);
     }
 
     showModalBottomSheet(
@@ -77,7 +76,7 @@ class VendorProfileScreenNotifier extends Notifier<_State> {
           title: Work4MeText.requestVendor,
           pryButtonText: Work4MeText.immediately,
           secButtonText: Work4MeText.bookADate,
-          onPryButton: () {},
+          onPryButton: book,
           onSecButton: () => _onBookADate(context),
         );
       },
@@ -121,30 +120,55 @@ class VendorProfileScreenNotifier extends Notifier<_State> {
   }
 }
 
-final vendorProfileNotifierProvider =
-    NotifierProvider<VendorProfileScreenNotifier, _State>(
-        VendorProfileScreenNotifier.new);
+final vendorProfileFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncProfileNotifier, VendorProfile, String>(
+        _AsyncProfileNotifier.new);
 
-class GuestSigninDialog extends StatelessWidget {
-  const GuestSigninDialog({super.key});
+class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
+  int _totalCount = 0;
+  int _pageNumber = 0;
+  final int _pageSize = 20;
+  final int _threshold = 200;
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Acton required'),
-      content: Text('You have to be signed-in before you can make any request'),
-      actions: <Widget>[
-        CustomFilledButton(
-          text: 'Yes, Sign me up now',
-          onPressed: () =>
-              popUntil(context, AppRoutes.selectUserType.routeName),
-        ),
-        SizedBox(height: 12.0.h),
-        CustomOutlinedButton(
-          text: 'No, do this later',
-          onPressed: () => pop(context),
-        ),
-      ],
+  Future<List<Review>> build(String arg) async {
+    final apiService = await ref.read(apiServiceProvider.future);
+    final result = await apiService.services.getVendorReviews(
+      id: arg,
+      // searchTerm: searchTerm,
+      pageNumber: _pageNumber,
+      pageSize: _pageSize,
+    );
+
+    _pageNumber++;
+    _totalCount = result.totalCount;
+    return [...state.value ?? [], ...result.reviews];
+  }
+
+  bool onNotification(ScrollNotification scrollNotification) {
+    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
+    if (scrollNotification.metrics.pixels >= limit &&
+        state.value!.length != _totalCount &&
+        !state.isRefreshing) {
+      ref.invalidate(vendorReviewsFutureNotifierProvider);
+    }
+    return true;
+  }
+
+  void refresh() {
+    state = const AsyncLoading();
+    ref.invalidate(vendorReviewsFutureNotifierProvider);
+  }
+
+  Future<void> onService(BuildContext context, String id) async {
+    pushNamed(
+      context,
+      AppRoutes.vendorProfile.routeName,
+      arguments: id,
     );
   }
 }
+
+final vendorReviewsFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncReviewsNotifier, List<Review>, String>(
+        _AsyncReviewsNotifier.new);

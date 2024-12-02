@@ -10,8 +10,12 @@ import '../../../../../routers/router.dart';
 import '../../../../../services/models/service.dart';
 import '../../../../../utils/providers.dart';
 
-final servicesFutureProvider = FutureProvider<ServicesModel>(
-    (ref) async => await ref.read(apiServiceProvider).services.getServices());
+final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
+  final apiServices = await ref.read(apiServiceProvider.future);
+  
+  return await apiServices.services.getServices();
+});
+
 
 final _selectedServicesStateProvider =
     StateProvider.autoDispose<Set<Service>>((_) => {});

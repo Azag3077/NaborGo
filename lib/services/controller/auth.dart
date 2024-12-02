@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../constants.dart';
@@ -146,6 +147,7 @@ class AuthController {
           }),
         );
         _updateTokens(response);
+        await _updateDeviceToken();
       } else {
         response = await _refreshToken();
       }
@@ -213,6 +215,18 @@ class AuthController {
       key: userKey,
       value: jsonEncode(response.data['user']),
     );
+  }
+
+  Future<void> _updateDeviceToken() async {
+    String? token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await _dio.post(
+      deviceTokens,
+      data: {
+        'token': token,
+      },
+    );
+    }
   }
 
   Future<bool> get tokensStillValid async {

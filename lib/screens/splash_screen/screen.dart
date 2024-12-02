@@ -22,10 +22,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     super.initState();
   }
 
-  Future<void> _getNextScreen() async =>
-      _gotoNextScreen(!await ref.read(apiServiceProvider).auth.isOnBoarded
-          ? AppRoutes.onboarding.routeName
-          : AppRoutes.onboarding.routeName);
+  Future<void> _getNextScreen() async{
+    final apiService = await ref.read(apiServiceProvider.future);
+    final isOnBoarded = await apiService.auth.isOnBoarded;
+    _gotoNextScreen(isOnBoarded ? AppRoutes.onboarding.routeName : AppRoutes.onboarding.routeName);
+  }
 
   // : AppRoutes.login.routeName);
 

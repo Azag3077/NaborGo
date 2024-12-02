@@ -1,0 +1,57 @@
+import 'user.dart';
+
+class VendorProfile {
+  VendorProfile({
+    required this.id,
+    required this.vendor,
+    required this.medias,
+  });
+
+  final String id;
+  final Vendor vendor;
+  final List<String> medias;
+
+  factory VendorProfile.fromJson(Map<String, dynamic> json) {
+    return VendorProfile(
+      id: json['id'],
+      vendor: Vendor.fromJson(json['vendor']),
+      medias: json['medias'].cast<String>(),
+    );
+  }
+}
+
+class Vendor {
+  Vendor({
+    required this.id,
+    required this.user,
+  });
+
+  final int id;
+  final UserProfile user;
+
+  factory Vendor.fromJson(Map<String, dynamic> json) {
+    final roleNames = json['roleNames'] == null
+        ? [Role.vendor]
+        : json['roleNames'].cast<String>().map<Role>((role) => Role.values
+            .singleWhere((e) => e.name.toLowerCase() == role.toLowerCase()));
+
+    final user = json['user'];
+    final userProfile = UserProfile(
+      id: user['id'],
+      firstName: user['firstName'],
+      lastName: user['lastName'],
+      email: user['email'] ?? 'dummyemail@gmail.com',
+      // TODO: TBR
+      phoneNumber: user['phoneNumber'],
+      photoFileUri: user['photoFileUri'],
+      createdOn: DateTime.parse(user['createdOn']),
+      roleNames: roleNames,
+      // gender: Gender.values
+      //     .singleWhere((e) => e.name == json['gender'].toLowerCase()),
+    );
+    return Vendor(
+      id: json['id'],
+      user: userProfile,
+    );
+  }
+}

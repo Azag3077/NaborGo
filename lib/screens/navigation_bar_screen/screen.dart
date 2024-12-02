@@ -6,20 +6,20 @@ import '../../constants/asset_path.dart';
 import '../../services/models/user.dart';
 import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
-import '../home_screen/screens/customer/screen.dart';
+import '../home_screen/customer/screen.dart';
 import '../home_screen/screens/vendor_home_screen.dart';
 import '../profile/screens/customer_profile.dart';
 import '../profile/screens/vendor_profile.dart';
 import '../wallet_screen/wallet.dart';
-
-final _currentPageIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
+import 'provider.dart';
 
 class NavigationScreen extends ConsumerWidget {
   const NavigationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentPageIndex = ref.watch(_currentPageIndexProvider);
+    final currentPageIndex = ref.watch(navigationScreenProvider);
+    final notifier = ref.read(navigationScreenProvider.notifier);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
 
     final screens = role == Role.customer
@@ -38,8 +38,7 @@ class NavigationScreen extends ConsumerWidget {
 
     return PopScope(
       canPop: currentPageIndex == 0,
-      onPopInvoked: (_) =>
-          ref.read(_currentPageIndexProvider.notifier).state = 0,
+      onPopInvoked: (_) => notifier.updatePageIndex(0),
       child: Scaffold(
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 500),
@@ -68,8 +67,7 @@ class NavigationScreen extends ConsumerWidget {
             indicatorColor: Colors.transparent,
             backgroundColor: Colors.white,
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-            onDestinationSelected: (int index) =>
-                ref.read(_currentPageIndexProvider.notifier).state = index,
+            onDestinationSelected: notifier.updatePageIndex,
             destinations: <NavigationDestination>[
               NavigationDestination(
                 selectedIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
