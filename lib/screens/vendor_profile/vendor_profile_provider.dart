@@ -16,8 +16,8 @@ import 'components/dialog.dart';
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
-    final servicesRequest = ref.read(apiServiceProvider).services;
-    return await servicesRequest.getVendorProfile(arg);
+    final apiService = await ref.read(apiServiceProvider.future);
+    return await apiService.services.getVendorProfile(arg);
   }
 
   void onTapImage(BuildContext context, String imageUrl) {
@@ -65,8 +65,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     }
 
     Future<void> book() async {
-      final servicesRequest = ref.read(apiServiceProvider).services;
-      await servicesRequest.orderVendor(arg);
+      final apiService = await ref.read(apiServiceProvider.future);
+      await apiService.services.orderVendor(arg);
     }
 
     showModalBottomSheet(
@@ -132,8 +132,8 @@ class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
 
   @override
   Future<List<Review>> build(String arg) async {
-    final servicesRequest = ref.read(apiServiceProvider).services;
-    final result = await servicesRequest.getVendorReviews(
+    final apiService = await ref.read(apiServiceProvider.future);
+    final result = await apiService.services.getVendorReviews(
       id: arg,
       // searchTerm: searchTerm,
       pageNumber: _pageNumber,

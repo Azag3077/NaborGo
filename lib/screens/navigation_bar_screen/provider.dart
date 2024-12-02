@@ -8,7 +8,7 @@ final streamProvider = StreamProvider<int>((ref) async* {
 });
 
 class _Notifier extends AutoDisposeNotifier<int> {
-  late final apiService = ref.read(apiServiceProvider);
+  // late final apiService = ref.read(apiServiceProvider.future);
 
   @override
   int build() {
@@ -19,6 +19,8 @@ class _Notifier extends AutoDisposeNotifier<int> {
   Future<void> _updateUserCoordinate(_, AsyncValue<Position?> next) async {
     final isGuest = ref.watch(userProfileProvider)!.isGuest;
     if (isGuest || next.value == null) return;
+
+    final apiService = await ref.read(apiServiceProvider.future);
 
     final _ = await apiService.user.updateCoordinates(
       latitude: next.value!.latitude,

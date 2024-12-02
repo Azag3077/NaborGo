@@ -11,7 +11,11 @@ import '../services/service.dart';
 import 'enums.dart';
 import 'geolocator_handler.dart';
 
-final apiServiceProvider = Provider<ApiServices>((_) => ApiServices());
+final apiServiceProvider = FutureProvider<ApiServices>((ref) async {
+  final apiServices = ApiServices();
+  await apiServices.initialize();
+  return apiServices;
+});
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
@@ -22,8 +26,11 @@ final positionFutureProvider = FutureProvider<Position?>((ref) async =>
     ref.watch(positionStreamProvider).value ??
     await ref.watch(positionStreamProvider.future));
 
-final servicesFutureProvider = FutureProvider<ServicesModel>(
-    (ref) async => await ref.read(apiServiceProvider).services.getServices());
+final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
+  final apiServices = await ref.read(apiServiceProvider.future);
+  
+  return await apiServices.services.getServices();
+});
 
 final statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
