@@ -6,16 +6,12 @@ import '../../../../../components/bottom_sheet_layout.dart';
 import '../../../../../components/buttons.dart';
 import '../../../../../components/error_widget.dart';
 import '../../../../../constants/color_constants.dart';
+import '../../../../../data/network/api_services/services.dart';
 import '../../../../../routers/router.dart';
 import '../../../../../services/models/service.dart';
-import '../../../../../utils/providers.dart';
 
-final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
-  final apiServices = await ref.read(apiServiceProvider.future);
-  
-  return await apiServices.services.getServices();
-});
-
+final servicesFutureProvider = FutureProvider<ServicesModel>(
+    (ref) async => await ServicesController().getServices());
 
 final _selectedServicesStateProvider =
     StateProvider.autoDispose<Set<Service>>((_) => {});

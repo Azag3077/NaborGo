@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../utils/providers.dart';
+import '../../data/network/api_services/user.dart';
 
 final streamProvider = StreamProvider<int>((ref) async* {
   yield* Stream.periodic(const Duration(seconds: 1), (count) => count);
@@ -20,9 +21,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
     final isGuest = ref.watch(userProfileProvider)!.isGuest;
     if (isGuest || next.value == null) return;
 
-    final apiService = await ref.read(apiServiceProvider.future);
-
-    final _ = await apiService.user.updateCoordinates(
+    final _ = await UserApiService.updateCoordinates(
       latitude: next.value!.latitude,
       longitude: next.value!.longitude,
     );

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/network/api_services/services.dart';
 import '../../routers/app_routes.dart';
 import '../../services/models/service.dart';
-import '../../utils/providers.dart';
 
 final searchTermStateProvider = StateProvider((_) => '');
 
@@ -19,8 +19,7 @@ class _AsyncNotifier extends AsyncNotifier<List<Service>> {
 
   @override
   Future<List<Service>> build() async {
-    final apiService = await ref.read(apiServiceProvider.future);
-    final result = await apiService.services.getServices(
+    final result = await ServicesController().getServices(
       searchTerm: ref.read(searchTermStateProvider),
       pageNumber: _pageNumber,
       pageSize: _pageSize,

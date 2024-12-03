@@ -58,14 +58,12 @@ class ApiServices {
       },
     )
     ..interceptors.add(CustomInterceptors())
-    ..interceptors.add(
-      PrettyDioLogger(
-        request: false,
-        requestHeader: true,
-        enabled: kDebugMode,
-        logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
-      ),
-    );
+    ..interceptors.add(PrettyDioLogger(
+      request: false,
+      requestHeader: true,
+      enabled: kDebugMode,
+      logPrint: (msg) => log(msg.toString(), name: 'debugLog'),
+    ));
   late final AuthController auth;
   late final UserController user;
   late final ServicesController services;

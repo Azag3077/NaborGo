@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/network/api_services/services.dart';
 import '../../routers/app_routes.dart';
 import '../../services/models/vendor_service.dart';
 import '../../utils/providers.dart';
@@ -24,9 +25,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
       latitude = position?.latitude;
       longitude = position?.longitude;
     }
-    
-    final apiService = await ref.read(apiServiceProvider.future);
-    final result = await apiService.services.getVendorServices(
+
+    final result = await ServicesController().getVendorServices(
       serviceId: arg,
       latitude: latitude,
       longitude: longitude,

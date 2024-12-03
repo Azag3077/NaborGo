@@ -5,8 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
+import '../../data/network/api_services/auth.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -22,10 +22,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     super.initState();
   }
 
-  Future<void> _getNextScreen() async{
-    final apiService = await ref.read(apiServiceProvider.future);
-    final isOnBoarded = await apiService.auth.isOnBoarded;
-    _gotoNextScreen(isOnBoarded ? AppRoutes.onboarding.routeName : AppRoutes.onboarding.routeName);
+  Future<void> _getNextScreen() async {
+    final isOnBoarded = await AuthApiService().isOnBoarded;
+    _gotoNextScreen(isOnBoarded
+        ? AppRoutes.onboarding.routeName
+        : AppRoutes.onboarding.routeName);
   }
 
   // : AppRoutes.login.routeName);

@@ -13,6 +13,8 @@ import '../../../../services/models/user.dart';
 import '../../../../utils/enums.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../data/network/api_services/auth.dart';
+import '../../../data/network/api_services/services.dart';
 import 'components/bottom_sheets/azag.dart';
 import 'components/bottom_sheets/bottom_sheet.dart';
 
@@ -109,17 +111,9 @@ class _Notifier extends StateNotifier<_State> {
   }
 
   final StateNotifierProviderRef _ref;
-  late final _auth = _ref.watch(apiServiceProvider).maybeWhen(
-    data: (apiServices) => apiServices.auth,
-    orElse: () => throw StateError('ApiServices not yet available'),
-  );
 
-
-  final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
-    final apiServices = await ref.read(apiServiceProvider.future);
-    
-    return await apiServices.services.getServices();
-  });
+  final servicesFutureProvider = FutureProvider<ServicesModel>(
+      (ref) async => await ServicesController().getServices());
 
   ////////////////////////////////////////////////////
   /////////////////// GENERAL FIELDS /////////////////
@@ -418,7 +412,7 @@ class _Notifier extends StateNotifier<_State> {
   Future<void> _handleVendorRegister(BuildContext context) async {
     showSpinnerDialog(context, canPop: false);
 
-    final response = await _auth.vendorRegistration(
+    final response = await AuthApiService().vendorRegistration(
       address: state.streetAddress,
       birthDate: state.dob!,
       city: state.localGov!,

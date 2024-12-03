@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../routers/app_routes.dart';
 import '../../../../services/models/service.dart';
-import '../../../../utils/providers.dart';
-import '../../../services/controller/services.dart';
+import '../../../data/network/api_services/services.dart';
 
 class _State {
   _State({
@@ -23,19 +22,15 @@ class _State {
 }
 
 class _AsyncNotifier extends AsyncNotifier<_State> {
-  late final apiService = ref.read(apiServiceProvider);
-  late ServicesController _quickServices;
-
   @override
   Future<_State> build() async {
 // <<<<<<< HEAD
 //     final quickServices = await apiService.services.getServices();
 //
 // =======
-    _quickServices = await _initializeAuth();
 // >>>>>>> a8165641f51321b1cf15c62100419fcf6fdafe1e
     return _State(
-      quickServices: await _quickServices.getServices(),
+      quickServices: await ServicesController().getServices(),
     );
   }
 
@@ -57,10 +52,6 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
 //     pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
 //   }
 // =======
-  Future<ServicesController> _initializeAuth() async {
-    final apiServices = await ref.read(apiServiceProvider.future);
-    return apiServices.services;
-  }
 
   void onQuickRequest(BuildContext context, int id) =>
       pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
