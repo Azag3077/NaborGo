@@ -5,17 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../core/extensions/string.dart';
-import '../services/models/service.dart';
 import '../services/models/user.dart';
-import '../services/service.dart';
 import 'enums.dart';
 import 'geolocator_handler.dart';
 
-final apiServiceProvider = FutureProvider<ApiServices>((ref) async {
-  final apiServices = ApiServices();
-  await apiServices.initialize();
-  return apiServices;
-});
+// final apiServiceProvider = FutureProvider<ApiServices>((ref) async {
+//   final apiServices = ApiServices();
+//   await apiServices.initialize();
+//   return apiServices;
+// });
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
@@ -25,12 +23,6 @@ final positionStreamProvider =
 final positionFutureProvider = FutureProvider<Position?>((ref) async =>
     ref.watch(positionStreamProvider).value ??
     await ref.watch(positionStreamProvider.future));
-
-final servicesFutureProvider = FutureProvider<ServicesModel>((ref) async {
-  final apiServices = await ref.read(apiServiceProvider.future);
-  
-  return await apiServices.services.getServices();
-});
 
 final statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));

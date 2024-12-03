@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
-import '../../providers/push_notification_provider.dart';
+import '../../data/network/api_services/auth.dart';
 import '../../routers/app_routes.dart';
-import '../../services/controller/auth.dart';
 import '../../services/models/user.dart';
 import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
@@ -45,9 +43,7 @@ class _State {
 }
 
 class LoginStateNotifier extends StateNotifier<_State> {
-  LoginStateNotifier(this._ref) : super(_State()) {
-    _initState();
-  }
+  LoginStateNotifier(this._ref) : super(_State());
 
   final StateNotifierProviderRef _ref;
 
@@ -55,10 +51,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
   final nameController = TextEditingController();
   final passwordController = TextEditingController();
   bool _isInitialized = false;
-  bool _authInitialized = false;
 
-  //late final _auth = _ref.read(apiServiceProvider).auth;
-  late final AuthController _auth;
+  final _auth = AuthApiService();
 
   @override
   void dispose() {
@@ -67,26 +61,11 @@ class LoginStateNotifier extends StateNotifier<_State> {
     super.dispose();
   }
 
-  Future<void> _initState() async {
-    //await _initializeAuth();
+  Future<void> initState(BuildContext context) async {
+    if (_isInitialized) return;
     nameController.addListener(_textEditingListener);
     passwordController.addListener(_textEditingListener);
-  }
-
-  Future<void> _initializeAuth() async {
-    if (_authInitialized) return;
-    final apiServices = await _ref.read(apiServiceProvider.future);
-    _auth = apiServices.auth;
-    _authInitialized = true;
-  }
-
-  Future<void> initState(BuildContext context) async {
-
-    if (_isInitialized) return;
-    await _initializeAuth();
-    final showBioSigninButton =
-        await _auth.hasTokens && await _auth.biometricEnabled;
-    // await _auth.tokensStillValid;
+    final showBioSigninButton = _auth.hasTokens && await _auth.biometricEnabled;
     state = state.copyWith(showBioSigninButton: showBioSigninButton);
 
     if (!state.showBioSigninButton) return;
@@ -177,7 +156,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         pryActionButtonText = 'Proceed to Dashboard';
         pryActionButtonCallback = _gotoHomePage;
         secActionButtonText = null;
-        _auth.enableBiometric();
+        await _auth.enableBiometric();
       case AuthResult.canceled:
         message = 'You canceled the enrollment process. '
             'Would you still like to enable biometric?';
@@ -229,7 +208,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _handleLogin(BuildContext context) async {
-    final response = await _auth.login(
+    final response = await _auth.loginWithCredentials(
       username: nameController.text.trim(),
       password: passwordController.text.trim(),
     );
@@ -255,7 +234,6 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   void onSignIn(BuildContext context) =>
       popUntil(context, AppRoutes.selectUserType.routeName);
-
 }
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(

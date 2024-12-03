@@ -66,7 +66,7 @@ class ServicesController {
   Future<VendorProfile> orderVendor(String id) async {
     final response = await _dio.post(
       orderEndpoint,
-      data: {'VendorServiceId': id},
+      queryParameters: {'VendorServiceId': id},
     );
 
     return VendorProfile.fromJson(response.data);

@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
+import 'data/network/dio_client.dart';
 import 'providers/push_notification_provider.dart';
 import 'routers/app_routes.dart';
 
@@ -13,15 +14,15 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await DioClient().initializeClient();
   await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
-      messagingSenderId: '560488732660',
-      projectId: 'work4me-56f81',
-      storageBucket: 'work4me-56f81.firebasestorage.app',
-    )
-  );
+      options: const FirebaseOptions(
+    apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
+    appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
+    messagingSenderId: '560488732660',
+    projectId: 'work4me-56f81',
+    storageBucket: 'work4me-56f81.firebasestorage.app',
+  ));
   requestPermissions();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
@@ -53,7 +54,7 @@ class MyApp extends ConsumerWidget {
     });
 
     updateDeviceToken(ref);
-    
+
     return ScreenUtilInit(
       minTextAdapt: true,
       splitScreenMode: true,
@@ -105,6 +106,7 @@ class MyApp extends ConsumerWidget {
     }
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      print('Got new token: $newToken');
       ref.read(deviceTokenProvider.notifier).updateToken(newToken);
     });
   }
