@@ -1,14 +1,14 @@
 import '../../../models/review.dart';
+import '../../../models/vendor_profile.dart';
+import '../../../models/vendor_service.dart';
 import '../../../services/constants.dart';
 import '../../../services/models/service.dart';
-import '../../../services/models/vendor_profile.dart';
-import '../../../services/models/vendor_service.dart';
 import '../dio_client.dart';
 
-class ServicesController {
-  final _dio = DioClient().dio;
+abstract class ServicesController {
+  static final _dio = DioClient().dio;
 
-  Future<ServicesModel> getServices({
+  static Future<Services> getServices({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -22,10 +22,10 @@ class ServicesController {
       },
     );
 
-    return ServicesModel.fromJson(response.data);
+    return Services.fromJson(response.data);
   }
 
-  Future<VendorServiceResponse> getVendorServices({
+  static Future<VendorServices> getVendorServices({
     required int serviceId,
     double? latitude,
     double? longitude,
@@ -45,16 +45,16 @@ class ServicesController {
       },
     );
 
-    return VendorServiceResponse.fromJson(response.data);
+    return VendorServices.fromJson(response.data);
   }
 
-  Future<VendorProfile> getVendorProfile(String serviceId) async {
+  static Future<VendorProfile> getVendorProfile(String serviceId) async {
     final response = await _dio.get('$vendorServicesEndpoint/$serviceId');
 
     return VendorProfile.fromJson(response.data);
   }
 
-  Future<VendorProfile> orderVendor(String id) async {
+  static Future<VendorProfile> orderVendor(String id) async {
     final response = await _dio.post(
       orderEndpoint,
       queryParameters: {'VendorServiceId': id},
@@ -63,7 +63,7 @@ class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
-  Future<Reviews> getVendorReviews({
+  static Future<Reviews> getVendorReviews({
     required String id,
     String? searchTerm,
     int? pageNumber,

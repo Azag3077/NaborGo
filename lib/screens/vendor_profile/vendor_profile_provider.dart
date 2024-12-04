@@ -5,8 +5,8 @@ import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../data/network/api_services/services.dart';
 import '../../models/review.dart';
+import '../../models/vendor_profile.dart';
 import '../../routers/app_routes.dart';
-import '../../services/models/vendor_profile.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
 import '../media_display/models/media.dart';
@@ -17,7 +17,7 @@ import 'components/dialog.dart';
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
-    return await ServicesController().getVendorProfile(arg);
+    return await ServicesController.getVendorProfile(arg);
   }
 
   void onTapImage(BuildContext context, String imageUrl) {
@@ -65,7 +65,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     }
 
     Future<void> book() async {
-      await ServicesController().orderVendor(arg);
+      await ServicesController.orderVendor(arg);
     }
 
     showModalBottomSheet(
@@ -131,7 +131,7 @@ class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
 
   @override
   Future<List<Review>> build(String arg) async {
-    final result = await ServicesController().getVendorReviews(
+    final result = await ServicesController.getVendorReviews(
       id: arg,
       // searchTerm: searchTerm,
       pageNumber: _pageNumber,

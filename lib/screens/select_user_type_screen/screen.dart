@@ -6,8 +6,8 @@ import '../../components/buttons.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../models/user.dart';
 import '../../routers/app_routes.dart';
-import '../../services/models/user.dart';
 
 class SelectUserTypeScreen extends ConsumerWidget {
   const SelectUserTypeScreen({super.key});

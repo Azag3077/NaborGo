@@ -10,8 +10,8 @@ import '../../../../components/layout.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/text_constants.dart';
-import '../../../../services/models/user.dart';
 import '../../../../utils/validators.dart';
+import '../../../models/user.dart';
 import 'provider.dart';
 
 class CustomerRegistrationScreen extends ConsumerWidget {

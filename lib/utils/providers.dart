@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../core/extensions/string.dart';
-import '../services/models/user.dart';
+import '../models/user.dart';
 import 'enums.dart';
 import 'geolocator_handler.dart';
 

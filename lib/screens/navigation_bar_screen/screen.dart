@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
-import '../../services/models/user.dart';
+import '../../models/user.dart';
 import '../../utils/providers.dart';
 import '../bookings_screen/bookings.dart';
 import '../home_screen/customer/screen.dart';

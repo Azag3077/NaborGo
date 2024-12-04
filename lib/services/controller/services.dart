@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 
 import '../../models/review.dart';
+import '../../models/vendor_profile.dart';
+import '../../models/vendor_service.dart';
 import '../constants.dart';
 import '../models/service.dart';
-import '../models/vendor_profile.dart';
-import '../models/vendor_service.dart';
 import 'auth.dart';
 
 class ServicesController {
@@ -13,7 +13,7 @@ class ServicesController {
   final Dio _dio;
   final AuthController _auth;
 
-  Future<ServicesModel> getServices({
+  Future<Services> getServices({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -31,10 +31,10 @@ class ServicesController {
       }),
     );
 
-    return ServicesModel.fromJson(response.data);
+    return Services.fromJson(response.data);
   }
 
-  Future<VendorServiceResponse> getVendorServices({
+  Future<VendorServices> getVendorServices({
     required int serviceId,
     double? latitude,
     double? longitude,
@@ -54,7 +54,7 @@ class ServicesController {
       },
     );
 
-    return VendorServiceResponse.fromJson(response.data);
+    return VendorServices.fromJson(response.data);
   }
 
   Future<VendorProfile> getVendorProfile(String serviceId) async {
