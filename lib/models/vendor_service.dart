@@ -1,5 +1,5 @@
-class VendorServiceResponse {
-  const VendorServiceResponse({
+class VendorServices {
+  const VendorServices({
     this.totalCount = 0,
     this.services = const [],
   });
@@ -7,8 +7,8 @@ class VendorServiceResponse {
   final int totalCount;
   final List<VendorService> services;
 
-  factory VendorServiceResponse.fromJson(Map<String, dynamic> json) {
-    return VendorServiceResponse(
+  factory VendorServices.fromJson(Map<String, dynamic> json) {
+    return VendorServices(
       totalCount: json['totalCount'],
       services: json['data']
           .map<VendorService>((json) => VendorService.fromJson(json))

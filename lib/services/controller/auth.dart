@@ -4,8 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../models/user.dart';
 import '../constants.dart';
-import '../models/user.dart';
 
 class AuthController {
   AuthController(this._dio);
@@ -221,11 +221,11 @@ class AuthController {
     String? token = await FirebaseMessaging.instance.getToken();
     if (token != null) {
       await _dio.post(
-      deviceTokens,
-      data: {
-        'token': token,
-      },
-    );
+        deviceTokens,
+        data: {
+          'token': token,
+        },
+      );
     }
   }
 

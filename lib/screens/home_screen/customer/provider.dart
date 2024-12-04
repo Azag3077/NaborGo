@@ -7,13 +7,13 @@ import '../../../data/network/api_services/services.dart';
 
 class _State {
   _State({
-    this.quickServices = const ServicesModel(),
+    this.quickServices = const Services(),
   });
 
-  final ServicesModel quickServices;
+  final Services quickServices;
 
   _State copyWith({
-    ServicesModel? quickServices,
+    Services? quickServices,
   }) {
     return _State(
       quickServices: quickServices ?? this.quickServices,
@@ -24,39 +24,27 @@ class _State {
 class _AsyncNotifier extends AsyncNotifier<_State> {
   @override
   Future<_State> build() async {
-// <<<<<<< HEAD
-//     final quickServices = await apiService.services.getServices();
-//
-// =======
-// >>>>>>> a8165641f51321b1cf15c62100419fcf6fdafe1e
     return _State(
-      quickServices: await ServicesController().getServices(),
+      quickServices: await ServicesController.getServices(),
     );
   }
 
-// <<<<<<< HEAD
-//   void onQuickRequest(BuildContext context, int id) {
-//     final List<Service> services = state.value!.quickServices.services;
-//     final service = services.singleWhere((s) => s.id == id);
-//     services.remove(service);
-//     final newServices = <Service>[
-//       service,
-//       ...services,
-//     ];
-//     final value = _State(
-//         quickServices: ServicesModel(
-//       services: newServices,
-//       totalCount: state.value!.quickServices.totalCount,
-//     ));
-//     state = AsyncData(value);
-//     pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
-//   }
-// =======
-
-  void onQuickRequest(BuildContext context, int id) =>
-      pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
-
-// >>>>>>> a8165641f51321b1cf15c62100419fcf6fdafe1e
+  void onQuickRequest(BuildContext context, int id) {
+    final List<Service> services = state.value!.quickServices.services;
+    final service = services.singleWhere((s) => s.id == id);
+    services.remove(service);
+    final newServices = <Service>[
+      service,
+      ...services,
+    ];
+    final value = _State(
+        quickServices: Services(
+      services: newServices,
+      totalCount: state.value!.quickServices.totalCount,
+    ));
+    state = AsyncData(value);
+    pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
+  }
 
   void onMoreQuickRequest(BuildContext context) =>
       pushNamed(context, AppRoutes.search.routeName);

@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../services/models/user.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../data/network/api_services/auth.dart';
+import '../../../models/user.dart';
 
 class _State {
   _State({

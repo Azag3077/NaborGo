@@ -28,8 +28,8 @@ class Service {
   }
 }
 
-class ServicesModel {
-  const ServicesModel({
+class Services {
+  const Services({
     this.totalCount = 0,
     this.services = const [],
   });
@@ -37,8 +37,8 @@ class ServicesModel {
   final int totalCount;
   final List<Service> services;
 
-  factory ServicesModel.fromJson(Map<String, dynamic> json) {
-    return ServicesModel(
+  factory Services.fromJson(Map<String, dynamic> json) {
+    return Services(
       totalCount: json['totalCount'],
       services:
           json['data'].map<Service>((json) => Service.fromJson(json)).toList(),

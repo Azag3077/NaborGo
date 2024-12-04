@@ -8,7 +8,7 @@ import '../../components/place_holders.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../services/models/vendor_profile.dart';
+import '../../models/vendor_profile.dart';
 import 'components/about_me_tab.dart';
 import 'components/media_tab.dart';
 import 'components/reviews_tab.dart';

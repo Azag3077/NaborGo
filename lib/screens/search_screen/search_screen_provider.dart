@@ -19,7 +19,7 @@ class _AsyncNotifier extends AsyncNotifier<List<Service>> {
 
   @override
   Future<List<Service>> build() async {
-    final result = await ServicesController().getServices(
+    final result = await ServicesController.getServices(
       searchTerm: ref.read(searchTermStateProvider),
       pageNumber: _pageNumber,
       pageSize: _pageSize,

@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../services/constants.dart';
 import '../dio_client.dart';
 
-class UserApiService {
+abstract class UserApiService {
   static final _dio = DioClient().dio;
 
   static Future<void> updateCoordinates({

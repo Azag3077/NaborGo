@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../models/user.dart';
 import '../../../services/constants.dart';
-import '../../../services/models/user.dart';
 import '../dio_client.dart';
 
 class AuthApiService {

@@ -9,12 +9,12 @@ import '../../../../components/spinner.dart';
 import '../../../../core/extensions/string.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../services/models/service.dart';
-import '../../../../services/models/user.dart';
 import '../../../../utils/enums.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../models/user.dart';
 import 'components/bottom_sheets/azag.dart';
 import 'components/bottom_sheets/bottom_sheet.dart';
 
@@ -112,8 +112,8 @@ class _Notifier extends StateNotifier<_State> {
 
   final StateNotifierProviderRef _ref;
 
-  final servicesFutureProvider = FutureProvider<ServicesModel>(
-      (ref) async => await ServicesController().getServices());
+  final servicesFutureProvider = FutureProvider<Services>(
+      (ref) async => await ServicesController.getServices());
 
   ////////////////////////////////////////////////////
   /////////////////// GENERAL FIELDS /////////////////
