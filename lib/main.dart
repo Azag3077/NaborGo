@@ -16,15 +16,16 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DioClient().initializeClient();
   await Firebase.initializeApp(
-      options: const FirebaseOptions(
-    apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-    appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
-    messagingSenderId: '560488732660',
-    projectId: 'work4me-56f81',
-    storageBucket: 'work4me-56f81.firebasestorage.app',
-  ));
-  requestPermissions();
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    options: const FirebaseOptions(
+      apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
+      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
+      messagingSenderId: '560488732660',
+      projectId: 'work4me-56f81',
+      storageBucket: 'work4me-56f81.firebasestorage.app',
+    ),
+  );
+  // requestPermissions();
+  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(const ProviderScope(child: MyApp()));
 }
@@ -49,11 +50,11 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      //print('Received a message while the app is in foreground: ${message.notification?.title}');
-    });
-
-    updateDeviceToken(ref);
+    // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    //   //print('Received a message while the app is in foreground: ${message.notification?.title}');
+    // });
+    //
+    // updateDeviceToken(ref);
 
     return ScreenUtilInit(
       minTextAdapt: true,
@@ -105,9 +106,9 @@ class MyApp extends ConsumerWidget {
       await ref.read(deviceTokenProvider.notifier).updateToken(token);
     }
 
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      print('Got new token: $newToken');
-      ref.read(deviceTokenProvider.notifier).updateToken(newToken);
-    });
+    // FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+    //   print('Got new token: $newToken');
+    //   ref.read(deviceTokenProvider.notifier).updateToken(newToken);
+    // });
   }
 }

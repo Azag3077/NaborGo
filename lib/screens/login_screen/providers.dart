@@ -6,10 +6,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/buttons.dart';
 import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
+import '../../core/services/authenticator.dart';
+import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
-import '../../models/user.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/authenticator.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import 'components/bottom_sheets.dart';
@@ -83,13 +83,16 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (await authenticate() != AuthResult.success && context.mounted) return;
 
     showSpinnerDialog(context, canPop: false);
-    final response = await _auth.loginWithTokens();
+    final response = await AuthApiService.loginWithTokens();
 
-    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != null) {
+    if (response.hasError) {
+      return showToast(response.error!.message);
+    }
+
+    if (response.hasData) {
       return _handleSuccess(context, response.data!);
     }
   }
@@ -208,16 +211,19 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> _handleLogin(BuildContext context) async {
-    final response = await _auth.loginWithCredentials(
+    final response = await AuthApiService.loginWithCredentials(
       username: nameController.text.trim(),
       password: passwordController.text.trim(),
     );
 
-    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != null) {
+    if (response.hasError) {
+      return showToast(response.error!.message);
+    }
+
+    if (response.hasData) {
       return _handleSuccess(context, response.data!);
     }
   }

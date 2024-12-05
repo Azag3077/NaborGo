@@ -1,19 +1,17 @@
-import '../../../models/review.dart';
-import '../../../models/vendor_profile.dart';
-import '../../../models/vendor_service.dart';
-import '../../../services/constants.dart';
-import '../../../services/models/service.dart';
+import '../../models/review.dart';
+import '../../models/service.dart';
+import '../../models/vendor_profile.dart';
+import '../../models/vendor_service.dart';
+import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class ServicesController {
-  static final _dio = DioClient().dio;
-
   static Future<Services> getServices({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
   }) async {
-    final response = await _dio.get(
+    final response = await DioClient.dio.get(
       servicesEndpoint,
       queryParameters: {
         'SearchTerm': searchTerm,
@@ -21,7 +19,6 @@ abstract class ServicesController {
         'PageSize': pageSize,
       },
     );
-
     return Services.fromJson(response.data);
   }
 
@@ -33,7 +30,7 @@ abstract class ServicesController {
     int? pageNumber,
     int? pageSize,
   }) async {
-    final response = await _dio.get(
+    final response = await DioClient.dio.get(
       vendorServicesEndpoint,
       queryParameters: {
         'ServiceId': serviceId,
@@ -49,13 +46,14 @@ abstract class ServicesController {
   }
 
   static Future<VendorProfile> getVendorProfile(String serviceId) async {
-    final response = await _dio.get('$vendorServicesEndpoint/$serviceId');
+    final response =
+        await DioClient.dio.get('$vendorServicesEndpoint/$serviceId');
 
     return VendorProfile.fromJson(response.data);
   }
 
   static Future<VendorProfile> orderVendor(String id) async {
-    final response = await _dio.post(
+    final response = await DioClient.dio.post(
       orderEndpoint,
       queryParameters: {'VendorServiceId': id},
     );
@@ -69,7 +67,7 @@ abstract class ServicesController {
     int? pageNumber,
     int? pageSize,
   }) async {
-    final response = await _dio.get(
+    final response = await DioClient.dio.get(
       vendorReviewsEndpoint,
       queryParameters: {
         'VendorServiceId': id,

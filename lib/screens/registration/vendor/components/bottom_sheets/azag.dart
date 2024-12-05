@@ -8,7 +8,7 @@ import '../../../../../components/error_widget.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../data/network/api_services/services.dart';
 import '../../../../../routers/router.dart';
-import '../../../../../services/models/service.dart';
+import '../../../../../data/models/service.dart';
 
 final servicesFutureProvider = FutureProvider<Services>(
     (ref) async => await ServicesController.getServices());

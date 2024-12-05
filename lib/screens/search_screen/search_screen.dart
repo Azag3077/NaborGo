@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../components/error_widget.dart';
 import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../home_screen/components/home_card.dart';
 import 'search_screen_provider.dart';
@@ -15,186 +15,70 @@ class SearchScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final searchTerm = ref.watch(searchTermStateProvider);
-    final state = ref.watch(searchScreenFutureNotifierProvider);
-    final notifier = ref.read(searchScreenFutureNotifierProvider.notifier);
+    final skipLoading = ref.watch(skipLoadingStateProvider);
+    final stateAsyncValue = ref.watch(searchServicesFutureNotifierProvider);
+    final notifier = ref.read(searchServicesFutureNotifierProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.searchService)),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          children: <Widget>[
-            CustomTextField(
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: CustomTextField(
               hintText: Work4MeText.searchService,
-              controller: notifier.controller,
+              onChanged: notifier.onChanged,
               prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
               suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
               autofocus: true,
             ),
-            SizedBox(height: 24.0.h),
-            Expanded(
-              child: SingleChildScrollView(
-                child: GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 16.0.w,
-                    mainAxisSpacing: 8.h,
-                    childAspectRatio: 0.7,
+          ),
+          SizedBox(height: 8.0.h),
+          Expanded(
+            child: stateAsyncValue.when(
+              skipLoadingOnRefresh: skipLoading,
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (Object error, StackTrace stackTrace) {
+                // ref.read(skipLoadingStateProvider.notifier).state = false;
+                return FutureErrorWidget(
+                  error: error,
+                  stackTrace: stackTrace,
+                  actionCallback: () =>
+                      ref.invalidate(searchServicesFutureNotifierProvider),
+                );
+              },
+              data: (data) {
+                return RefreshIndicator(
+                  onRefresh: notifier.onRefresh,
+                  child: GridView(
+                    padding: const EdgeInsets.all(16.0).dg,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 16.0.w,
+                      mainAxisSpacing: 8.h,
+                      childAspectRatio: 0.7,
+                    ),
+                    children: <Widget>[
+                      ...data.map(
+                        (service) {
+                          return QuickRequestCard(
+                            key: ValueKey<int>(service.id),
+                            id: service.id,
+                            iconUrl: service.iconUrl,
+                            color: service.iconBgColor,
+                            text: service.name,
+                            onPressed: () =>
+                                notifier.onQuickRequest(context, service.id),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  children: <Widget>[
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor1,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.cleaning,
-                      color: serviceColor2,
-                      text: Work4MeText.service2,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.movers,
-                      color: serviceColor3,
-                      text: Work4MeText.service3,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.plumber,
-                      color: serviceColor4,
-                      text: Work4MeText.service4,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.pestControl,
-                      color: serviceColor5,
-                      text: Work4MeText.service5,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.painting,
-                      color: serviceColor6,
-                      text: Work4MeText.service6,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.repair,
-                      color: serviceColor7,
-                      text: Work4MeText.service7,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor8,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor1,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.cleaning,
-                      color: serviceColor2,
-                      text: Work4MeText.service2,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.movers,
-                      color: serviceColor3,
-                      text: Work4MeText.service3,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.plumber,
-                      color: serviceColor4,
-                      text: Work4MeText.service4,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.pestControl,
-                      color: serviceColor5,
-                      text: Work4MeText.service5,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.painting,
-                      color: serviceColor6,
-                      text: Work4MeText.service6,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.repair,
-                      color: serviceColor7,
-                      text: Work4MeText.service7,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor8,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor1,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.cleaning,
-                      color: serviceColor2,
-                      text: Work4MeText.service2,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.movers,
-                      color: serviceColor3,
-                      text: Work4MeText.service3,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.plumber,
-                      color: serviceColor4,
-                      text: Work4MeText.service4,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.pestControl,
-                      color: serviceColor5,
-                      text: Work4MeText.service5,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.painting,
-                      color: serviceColor6,
-                      text: Work4MeText.service6,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.repair,
-                      color: serviceColor7,
-                      text: Work4MeText.service7,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                    QuickRequestCard(
-                      iconUrl: Work4MeSvgAssets.laundry,
-                      color: serviceColor8,
-                      text: Work4MeText.service1,
-                      onPressed: () => notifier.onQuickRequest(context, 10),
-                    ),
-                  ],
-                ),
-              ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

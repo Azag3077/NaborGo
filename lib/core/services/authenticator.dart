@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
 Future<AuthResult> authenticate() async {
-  final LocalAuthentication auth = LocalAuthentication();
+  final auth = LocalAuthentication();
 
   if (!await auth.canCheckBiometrics) {
     return AuthResult.canNotCheckBiometrics;

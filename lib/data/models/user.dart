@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../services/constants.dart';
+import '../network/constants.dart';
 
 class UserProfile {
   UserProfile({

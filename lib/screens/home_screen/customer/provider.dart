@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../routers/app_routes.dart';
-import '../../../../services/models/service.dart';
+import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
 
 class _State {
@@ -24,9 +24,7 @@ class _State {
 class _AsyncNotifier extends AsyncNotifier<_State> {
   @override
   Future<_State> build() async {
-    return _State(
-      quickServices: await ServicesController.getServices(),
-    );
+    return _State(quickServices: await ServicesController.getServices());
   }
 
   void onQuickRequest(BuildContext context, int id) {

@@ -7,7 +7,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/num.dart';
-import '../../../models/service.dart';
+import '../../../data/models/service_dummy.dart';
 
 class HomeServiceCard extends StatelessWidget {
   const HomeServiceCard({

@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../core/extensions/string.dart';
-import '../models/user.dart';
+import '../core/services/geolocator_handler.dart';
+import '../data/models/user.dart';
 import 'enums.dart';
-import 'geolocator_handler.dart';
 
 // final apiServiceProvider = FutureProvider<ApiServices>((ref) async {
 //   final apiServices = ApiServices();

@@ -1,9 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/text_style_constants.dart';
-import '../core/extensions/string.dart';
+import '../data/network/api_response.dart';
 
 class FutureErrorWidget extends StatelessWidget {
   const FutureErrorWidget({
@@ -21,14 +20,15 @@ class FutureErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String errorTitle = 'Unknown error';
-    String errorMessage = 'Oops!!! An un expected '
+    String title = 'Unknown error';
+    String message = 'Oops!!! An un expected '
         'error occurred. Please try again';
 
-    if (error is DioException) {
-      errorTitle = (error as DioException).type.name.camelCaseToWords;
-      errorMessage = (error as DioException).message ?? errorMessage;
+    if (error is ApiError) {
+      title = (error as ApiError).title;
+      message = (error as ApiError).message;
     }
+
     return Center(
       child: Padding(
         padding: EdgeInsets.all(24.0.sp),
@@ -36,13 +36,13 @@ class FutureErrorWidget extends StatelessWidget {
           children: <Widget>[
             SizedBox(height: 24.0.h),
             Text(
-              errorTitle,
+              title,
               style: Work4MeTextStyle.subHeadLine,
             ),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(
-                  errorMessage,
+                  message,
                   textAlign: TextAlign.center,
                 ),
               ),

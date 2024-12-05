@@ -229,7 +229,7 @@ class CustomTextField extends StatelessWidget {
       canRequestFocus: canRequestFocus,
       autofocus: autofocus,
       onTap: onTap,
-      // onChanged: (value) => _onChanged(value, state),
+      onChanged: onChanged,
       // onSubmitted: (_) => _onSubmitted(state),
       onTapOutside: (_) => _onTapOutside(),
       decoration: InputDecoration(

@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/place_holders.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../models/vendor_service.dart';
+import '../../../data/models/vendor_service.dart';
 
 class VendorServiceCard extends StatelessWidget {
   const VendorServiceCard({

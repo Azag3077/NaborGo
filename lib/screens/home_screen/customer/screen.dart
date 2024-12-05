@@ -12,8 +12,8 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
-import '../../../../models/review.dart';
-import '../../../../models/service.dart';
+import '../../../../data/models/review.dart';
+import '../../../../data/models/service_dummy.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../components/home_card.dart';
@@ -26,8 +26,6 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final username = '${userProfile.firstName}-${userProfile.lastName}';
-
     final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
@@ -66,7 +64,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                         style: Work4MeTextStyle.caption1Regular,
                       ),
                       Text(
-                        username,
+                        userProfile.fullname,
                         style: Work4MeTextStyle.h6SemiBold
                             .copyWith(fontSize: 18.sp),
                       ),

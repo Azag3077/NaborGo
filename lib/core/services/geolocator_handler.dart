@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../components/buttons.dart';
-import '../../main.dart';
-import '../../routers/router.dart';
+import '../../../components/buttons.dart';
+import '../../../main.dart';
+import '../../../routers/router.dart';
 
 class GeolocatorHandler with WidgetsBindingObserver {
   static final _instance = GeolocatorHandler._();
@@ -86,7 +86,7 @@ class GeolocatorHandler with WidgetsBindingObserver {
 
     /// Start yielding new user position updates.
     final positionStream = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(distanceFilter: 50),
+      locationSettings: const LocationSettings(distanceFilter: 100),
     );
     await for (final position in positionStream) {
       debugPrint('Yielding an updated position.');

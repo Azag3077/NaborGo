@@ -1,16 +1,12 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 
-import '../../../models/user.dart';
-import '../../../services/constants.dart';
+import '../../models/user.dart';
+import '../api_response.dart';
+import '../constants.dart';
 import '../dio_client.dart';
 
 class AuthApiService {
-  final _dioClient = DioClient();
-  late final _dio = _dioClient.dio;
-
-  Future<Response<UserProfile?>> customerRegistration({
+  static Future<ApiResponse<UserProfile>> customerRegistration({
     required String firstName,
     required String lastName,
     required String email,
@@ -18,40 +14,30 @@ class AuthApiService {
     required String password,
   }) async {
     try {
-      final response = await _dio.post(
+      final response = await DioClient.dio.post(
         customers,
-        data: json.encode({
+        data: {
           'firstName': firstName,
           'lastName': lastName,
           'email': email,
           'phoneNumber': phoneNumber,
           'password': password,
-        }),
+        },
       );
 
-      return Response<UserProfile>(
-        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
-        data: UserProfile.fromJson(response.data['user']),
-        requestOptions: response.requestOptions,
-      );
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
-      String? message;
-      if (e.response != null) {
-        final title = e.response?.data['title'];
-        final msg = e.response?.data['Message'];
-        message = title ?? msg;
+      ApiError error = e.error as ApiError;
+      if (e.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Already Registered');
       }
 
-      message ??= e.message ?? 'An unknown error occurred.';
-
-      return Response(
-        statusMessage: message,
-        requestOptions: e.requestOptions,
-      );
+      return ApiResponse(error: error);
     }
   }
 
-  Future<Response<UserProfile?>> vendorRegistration({
+  static Future<ApiResponse<UserProfile>> vendorRegistration({
     required String address,
     required DateTime birthDate,
     required String city,
@@ -95,109 +81,70 @@ class AuthApiService {
     });
 
     try {
-      final response = await _dio.post(vendors, data: data);
+      final response = await DioClient.dio.post(vendors, data: data);
 
-      return Response<UserProfile>(
-        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
-        data: UserProfile.fromJson(response.data['user']),
-        requestOptions: response.requestOptions,
-      );
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
-      String? message;
-      if (e.response != null) {
-        final title = e.response?.data['title'];
-        final msg = e.response?.data['Message'];
-        message = title ?? msg;
+      ApiError error = e.error as ApiError;
+      if (e.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Already Registered');
       }
 
-      message ??= e.message ?? 'An unknown error occurred.';
-
-      return Response(
-        statusMessage: message,
-        requestOptions: e.requestOptions,
-      );
+      return ApiResponse(error: error);
     }
   }
 
-  Future<Response<UserProfile?>> loginWithCredentials({
+  static Future<ApiResponse<UserProfile>> loginWithCredentials({
     required String username,
     required String password,
   }) async {
     try {
-      final response = await _dio.post(
-        authenticate,
-        data: json.encode({
-          'username': username,
-          'password': password,
-        }),
-      );
+      final data = {'username': username, 'password': password};
+      final response = await DioClient.dio.post(authenticate, data: data);
 
-      return Response<UserProfile>(
-        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
-        data: UserProfile.fromJson(response.data['user']),
-        requestOptions: response.requestOptions,
-      );
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
-      String? message;
-      if (e.response != null) {
-        final title = e.response?.data['title'];
-        final msg = e.response?.data['Message'];
-        message = title ?? msg;
+      ApiError error = e.error as ApiError;
+      if (e.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
       }
 
-      message ??= e.message ?? 'An unknown error occurred.';
-
-      return Response(
-        statusMessage: message,
-        requestOptions: e.requestOptions,
-      );
+      return ApiResponse(error: error);
     }
   }
 
-  Future<Response<UserProfile?>> loginWithTokens() async {
-    print({
-      'accessToken': _dioClient.tokens?.access,
-      'refreshToken': _dioClient.tokens?.refresh,
-    });
+  static Future<ApiResponse<UserProfile>> loginWithTokens() async {
     try {
-      final response = await _dio.post(
+      final response = await DioClient.dio.post(
         refreshTokensEndpoint,
-        data: json.encode({
-          'accessToken': _dioClient.tokens?.access,
-          'refreshToken': _dioClient.tokens?.refresh,
-        }),
+        data: {
+          'accessToken': DioClient.tokens?.access,
+          'refreshToken': DioClient.tokens?.refresh,
+        },
       );
 
-      return Response<UserProfile>(
-        statusMessage: response.data['Message'] ?? 'SUCCESSFUL',
-        data: UserProfile.fromJson(response.data['user']),
-        requestOptions: response.requestOptions,
-      );
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
-      String? message;
-      if (e.response != null) {
-        final title = e.response?.data['title'];
-        final msg = e.response?.data['Message'];
-        message = title ?? msg;
+      ApiError error = e.error as ApiError;
+      if (e.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
       }
 
-      message ??= e.message ?? 'An unknown error occurred.';
-
-      return Response(
-        statusMessage: message,
-        requestOptions: e.requestOptions,
-      );
+      return ApiResponse(error: error);
     }
   }
 
-  bool get hasTokens => _dioClient.tokens != null;
+  bool get hasTokens => DioClient.tokens != null;
 
   Future<bool> get isOnBoarded async =>
-      await _dioClient.readStorage(isOnBoardedKey) == 'true';
+      await DioClient.readStorage(isOnBoardedKey) == 'true';
 
   Future<bool> get biometricEnabled async =>
-      await _dioClient.readStorage(biometricEnabledKey) == 'true';
+      await DioClient.readStorage(biometricEnabledKey) == 'true';
 
   Future<void> enableBiometric() async =>
-      await _dioClient.updateStorageKeys({biometricEnabledKey: true});
+      await DioClient.updateStorageKeys({biometricEnabledKey: true});
 }

@@ -2,9 +2,35 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../core/extensions/string.dart';
+
+class _ImagePlaceHolder extends StatelessWidget {
+  _ImagePlaceHolder({this.baseColor})
+      : _baseColor = baseColor ?? Colors.grey.shade200;
+  final Color? baseColor;
+  final Color _baseColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: _baseColor,
+      highlightColor: Colors.grey.shade100,
+      enabled: true,
+      child: SizedBox.expand(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12.0),
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class ImageLoader extends StatelessWidget {
   const ImageLoader(
@@ -38,19 +64,7 @@ class ImageLoader extends StatelessWidget {
           ? CachedNetworkImage(
               imageUrl: _image,
               fit: fit,
-              placeholder: (context, url) => Shimmer.fromColors(
-                baseColor: Colors.grey.shade200,
-                highlightColor: Colors.grey.shade100,
-                enabled: true,
-                child: SizedBox.expand(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12.0),
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+              placeholder: (context, url) => _ImagePlaceHolder(),
               errorWidget: (_, __, ___) => Icon(
                 Icons.error,
                 color: Colors.red.shade300,
@@ -69,6 +83,42 @@ class ImageLoader extends StatelessWidget {
                   width: width,
                   fit: fit,
                 ),
+    );
+  }
+}
+
+class CachedSvgImage extends StatelessWidget {
+  const CachedSvgImage(
+    this.url, {
+    super.key,
+    this.width,
+    this.height,
+    this.baseColor,
+  });
+
+  final String url;
+  final double? width;
+  final double? height;
+  final Color? baseColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<File>(
+      future: DefaultCacheManager().getSingleFile(url),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _ImagePlaceHolder(baseColor: baseColor);
+        } else if (snapshot.hasError || !snapshot.hasData) {
+          return const Icon(Icons.error);
+        } else {
+          final file = snapshot.data!;
+          return SvgPicture.file(
+            file,
+            width: width,
+            height: height,
+          );
+        }
+      },
     );
   }
 }

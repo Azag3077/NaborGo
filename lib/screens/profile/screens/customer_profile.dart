@@ -8,6 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../utils/providers.dart';
 import '../profile_provider.dart';
 
 class CustomerProfileScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class CustomerProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(profileNotifierProvider);
     final notifier = ref.read(profileNotifierProvider.notifier);
 
@@ -33,14 +35,24 @@ class CustomerProfileScreen extends ConsumerWidget {
                 width: 48.w,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  image: DecorationImage(image: AssetImage(Work4MeAssetsPath.profile),
+                  image: DecorationImage(
+                    image: AssetImage(Work4MeAssetsPath.profile),
                   ),
                 ),
               ),
               SizedBox(width: 10.0.w),
-              Text(Work4MeText.user, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 16.sp, color: blackText, fontWeight: FontWeight.w500),),
+              Text(
+                userProfile.fullname,
+                style: Work4MeTextStyle.caption1Regular.copyWith(
+                    fontSize: 16.sp,
+                    color: blackText,
+                    fontWeight: FontWeight.w500),
+              ),
               const Spacer(),
-              Icon(Icons.verified, color: epicBlue,),
+              Icon(
+                Icons.verified,
+                color: epicBlue,
+              ),
             ],
           ),
         ),
@@ -67,15 +79,29 @@ class CustomerProfileScreen extends ConsumerWidget {
                       onTap: notifier.toggleBioSignInSwitch,
                       leadingIconData: Icons.fingerprint_outlined,
                       titleText: Work4MeText.biometric,
-                      trailing: CustomSwitch(value: state.bioSignIn,),
-                      contentPadding: EdgeInsets.fromLTRB(16.0.w, 4.0.h, 8.0.w, 4.0.h,),
+                      trailing: CustomSwitch(
+                        value: state.bioSignIn,
+                      ),
+                      contentPadding: EdgeInsets.fromLTRB(
+                        16.0.w,
+                        4.0.h,
+                        8.0.w,
+                        4.0.h,
+                      ),
                     ),
                     CustomListTile(
                       onTap: notifier.togglePushNotificationSwitch,
                       leadingIconData: Icons.notifications_none_outlined,
                       titleText: Work4MeText.pushNotification,
-                      trailing: CustomSwitch(value: state.pushNotification,),
-                      contentPadding: EdgeInsets.fromLTRB(16.0.w, 4.0.h, 8.0.w, 4.0.h,),
+                      trailing: CustomSwitch(
+                        value: state.pushNotification,
+                      ),
+                      contentPadding: EdgeInsets.fromLTRB(
+                        16.0.w,
+                        4.0.h,
+                        8.0.w,
+                        4.0.h,
+                      ),
                     ),
                     CustomListTile(
                       onTap: () => notifier.onChangePassword(context),
@@ -101,17 +127,40 @@ class CustomerProfileScreen extends ConsumerWidget {
                     SizedBox(height: 24.0.h),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 36.0.w),
-                      child: Text(Work4MeText.aboutWork4Me, textAlign: TextAlign.center, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 12.5.sp, color: blackText, fontWeight: FontWeight.w400,),),
+                      child: Text(
+                        Work4MeText.aboutWork4Me,
+                        textAlign: TextAlign.center,
+                        style: Work4MeTextStyle.caption1Regular.copyWith(
+                          fontSize: 12.5.sp,
+                          color: blackText,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
                     ),
                     SizedBox(height: 4.0.h),
                     TextButton(
                       onPressed: () => notifier.onViewLicense(context),
                       child: Text(
                         Work4MeText.viewLicense,
-                        style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 16.sp, color: epicBlue, fontWeight: FontWeight.w400, decoration: TextDecoration.underline, decorationColor: epicBlue, decorationThickness: 2.0,),),
+                        style: Work4MeTextStyle.caption1Regular.copyWith(
+                          fontSize: 16.sp,
+                          color: epicBlue,
+                          fontWeight: FontWeight.w400,
+                          decoration: TextDecoration.underline,
+                          decorationColor: epicBlue,
+                          decorationThickness: 2.0,
+                        ),
+                      ),
                     ),
                     SizedBox(height: 12.h),
-                    Text(Work4MeText.version, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 16.sp, color: mithrilColor, fontWeight: FontWeight.w400,),),
+                    Text(
+                      Work4MeText.version,
+                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                        fontSize: 16.sp,
+                        color: mithrilColor,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
                     SizedBox(height: 10.0.h),
                   ],
                 ),
