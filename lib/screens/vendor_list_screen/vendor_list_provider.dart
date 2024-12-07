@@ -54,7 +54,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
     ref.invalidate(vendorListFutureNotifierProvider);
   }
 
-  Future<void> onService(BuildContext context, String id) async {
+  Future<void> onVendorService(BuildContext context, String id) async {
     pushNamed(
       context,
       AppRoutes.vendorProfile.routeName,

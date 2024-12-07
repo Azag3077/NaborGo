@@ -20,7 +20,7 @@ import '../components/home_card.dart';
 import '../components/home_service_card.dart';
 import 'provider.dart';
 
-class CustomerHomeScreen extends ConsumerWidget {
+class CustomerHomeScreen extends ConsumerWidget with RouteAware {
   const CustomerHomeScreen({super.key});
 
   @override
@@ -29,7 +29,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
-
+    //ref.listen(context);
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
@@ -138,9 +138,9 @@ class CustomerHomeScreen extends ConsumerWidget {
                             iconUrl: service.iconUrl,
                             color: service.iconBgColor,
                             text: service.name,
-                            onPressed: () =>
-                                notifier.onQuickRequest(context, service.id),
-                          );
+                          onPressed: () {
+                            notifier.onQuickRequest(context, service.id);
+                          });
                         },
                       ),
                       if (showMoreButton)

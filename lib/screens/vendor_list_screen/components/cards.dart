@@ -10,16 +10,16 @@ import '../../../data/models/vendor_service.dart';
 class VendorServiceCard extends StatelessWidget {
   const VendorServiceCard({
     super.key,
-    required this.service,
+    required this.vendorService,
     required this.onPressed,
   });
 
-  final VendorService service;
+  final VendorService vendorService;
   final VoidCallback onPressed;
 
   bool _showHalfFillStar(int index) =>
-      service.vendorRating! > index &&
-      service.vendorRating! - service.vendorRating!.floor() > .4;
+      vendorService.rating! > index &&
+      vendorService.rating! - vendorService.rating!.floor() > .4;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class VendorServiceCard extends StatelessWidget {
         child: Row(
           children: <Widget>[
             ImageLoader(
-              service.photoUri,
+              vendorService.photoUri,
               width: 100.w,
               height: 100.h,
               fit: BoxFit.cover,
@@ -53,34 +53,34 @@ class VendorServiceCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
                   Text(
-                    service.name,
+                    vendorService.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Work4MeTextStyle.body2SemiBold.copyWith(height: 1.2),
                   ),
-                  if (service.minutesToArrive != null)
+                  if (vendorService.minutesToArrive != null)
                     Text(
-                      '${service.minutesToArrive} '
-                      'min${service.minutesToArrive! > 1 ? 's' : ''} '
+                      '${vendorService.minutesToArrive} '
+                      'min${vendorService.minutesToArrive! > 1 ? 's' : ''} '
                       'away from you.',
                       style: Work4MeTextStyle.caption2Regular,
                     ),
-                  if (service.completedJobCount > 0)
+                  if (vendorService.completedJobCount > 0)
                     Text(
-                      '${service.completedJobCount} '
-                      'Job${service.completedJobCount > 1 ? 's' : ''} '
+                      '${vendorService.completedJobCount} '
+                      'Job${vendorService.completedJobCount > 1 ? 's' : ''} '
                       'completed.',
                       style: Work4MeTextStyle.caption2Regular,
                     )
                   else
                     Divider(color: dividerColor),
                   const Spacer(),
-                  if (service.vendorRating != null)
+                  if (vendorService.rating != null)
                     Row(
                       children: <Widget>[
                         for (var index = 0; index < 5; index++)
                           Icon(
-                            service.vendorRating!.floor() > index
+                            vendorService.rating!.floor() > index
                                 ? CupertinoIcons.star_fill
                                 : _showHalfFillStar(index)
                                     ? CupertinoIcons.star_lefthalf_fill
@@ -90,8 +90,8 @@ class VendorServiceCard extends StatelessWidget {
                           ),
                         SizedBox(width: 6.0.w),
                         Text(
-                          '${service.vendorRating} '
-                          '(${service.totalReviewCount})',
+                          '${vendorService.rating} '
+                          '(${vendorService.totalReviewCount})',
                           style: Work4MeTextStyle.body2SemiBold.copyWith(
                             fontSize: 13.sp,
                           ),

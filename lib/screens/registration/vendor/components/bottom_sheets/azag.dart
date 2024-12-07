@@ -10,7 +10,7 @@ import '../../../../../data/network/api_services/services.dart';
 import '../../../../../routers/router.dart';
 import '../../../../../data/models/service.dart';
 
-final servicesFutureProvider = FutureProvider<Services>(
+final servicesFutureProvider = FutureProvider<ServicesData>(
     (ref) async => await ServicesController.getServices());
 
 final _selectedServicesStateProvider =
