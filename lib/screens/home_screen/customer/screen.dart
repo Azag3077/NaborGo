@@ -29,7 +29,6 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
     final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
-    //ref.listen(context);
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
