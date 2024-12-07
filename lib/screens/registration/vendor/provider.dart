@@ -112,7 +112,7 @@ class _Notifier extends StateNotifier<_State> {
 
   final StateNotifierProviderRef _ref;
 
-  final servicesFutureProvider = FutureProvider<Services>(
+  final servicesFutureProvider = FutureProvider<ServicesData>(
       (ref) async => await ServicesController.getServices());
 
   ////////////////////////////////////////////////////

@@ -22,7 +22,7 @@ class VendorService {
     required this.id,
     required this.name,
     this.minutesToArrive,
-    required this.vendorRating,
+    required this.rating,
     required this.totalReviewCount,
     required this.photoUri,
     required this.completedJobCount,
@@ -31,7 +31,7 @@ class VendorService {
   final String id;
   final String name;
   final int? minutesToArrive;
-  final double? vendorRating;
+  final double? rating;
   final int totalReviewCount;
   final String photoUri;
   final int completedJobCount;
@@ -41,7 +41,7 @@ class VendorService {
       id: json['vendorServiceId'],
       name: json['name'],
       minutesToArrive: json['minutesToArrive'],
-      vendorRating: json['vendorRating'],
+      rating: json['rating'],
       totalReviewCount: json['totalReviewCount'],
       photoUri: json['photoUri'],
       completedJobCount: json['completedJobCount'],

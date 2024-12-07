@@ -89,7 +89,7 @@ class VendorListScreen extends ConsumerWidget {
                     delegate: SliverChildBuilderDelegate(
                       childCount: data.length + (isRefreshing ? 1 : 0),
                       (context, index) {
-                        final service = data.elementAt(index);
+                        final vendorService = data.elementAt(index);
                         if (index == data.length && isRefreshing) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 16.0.h),
@@ -109,9 +109,9 @@ class VendorListScreen extends ConsumerWidget {
                             top: index == 0 ? 0 : 12.0.h,
                           ),
                           child: VendorServiceCard(
-                            service: service,
+                            vendorService: vendorService,
                             onPressed: () =>
-                                notifier.onService(context, service.id),
+                                notifier.onVendorService(context, vendorService.id),
                           ),
                         );
                       },

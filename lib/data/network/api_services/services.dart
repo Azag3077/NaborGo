@@ -6,7 +6,7 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class ServicesController {
-  static Future<Services> getServices({
+  static Future<ServicesData> getServices({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -19,7 +19,7 @@ abstract class ServicesController {
         'PageSize': pageSize,
       },
     );
-    return Services.fromJson(response.data);
+    return ServicesData.fromJson(response.data);
   }
 
   static Future<VendorServices> getVendorServices({
@@ -55,7 +55,7 @@ abstract class ServicesController {
   static Future<VendorProfile> orderVendor(String id) async {
     final response = await DioClient.dio.post(
       orderEndpoint,
-      queryParameters: {'VendorServiceId': id},
+      data: {'VendorServiceId': id}
     );
 
     return VendorProfile.fromJson(response.data);
