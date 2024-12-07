@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
+import '../../data/models/review.dart';
+import '../../data/models/vendor_profile.dart';
 import '../../data/network/api_services/services.dart';
-import '../../models/review.dart';
-import '../../models/vendor_profile.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';

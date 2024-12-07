@@ -12,26 +12,23 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
-import '../../../../models/review.dart';
-import '../../../../models/service.dart';
+import '../../../../data/models/review.dart';
+import '../../../../data/models/service_dummy.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../components/home_card.dart';
 import '../components/home_service_card.dart';
 import 'provider.dart';
 
-class CustomerHomeScreen extends ConsumerWidget {
+class CustomerHomeScreen extends ConsumerWidget with RouteAware {
   const CustomerHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final username = '${userProfile.firstName}-${userProfile.lastName}';
-
     final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
-
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 132.0.h,
@@ -66,7 +63,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                         style: Work4MeTextStyle.caption1Regular,
                       ),
                       Text(
-                        username,
+                        userProfile.fullname,
                         style: Work4MeTextStyle.h6SemiBold
                             .copyWith(fontSize: 18.sp),
                       ),
@@ -140,9 +137,9 @@ class CustomerHomeScreen extends ConsumerWidget {
                             iconUrl: service.iconUrl,
                             color: service.iconBgColor,
                             text: service.name,
-                            onPressed: () =>
-                                notifier.onQuickRequest(context, service.id),
-                          );
+                          onPressed: () {
+                            notifier.onQuickRequest(context, service.id);
+                          });
                         },
                       ),
                       if (showMoreButton)

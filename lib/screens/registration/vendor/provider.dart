@@ -8,13 +8,13 @@ import '../../../../components/list_view.dart';
 import '../../../../components/spinner.dart';
 import '../../../../core/extensions/string.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../services/models/service.dart';
 import '../../../../utils/enums.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../data/models/service.dart';
+import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/services.dart';
-import '../../../models/user.dart';
 import 'components/bottom_sheets/azag.dart';
 import 'components/bottom_sheets/bottom_sheet.dart';
 
@@ -112,7 +112,7 @@ class _Notifier extends StateNotifier<_State> {
 
   final StateNotifierProviderRef _ref;
 
-  final servicesFutureProvider = FutureProvider<Services>(
+  final servicesFutureProvider = FutureProvider<ServicesData>(
       (ref) async => await ServicesController.getServices());
 
   ////////////////////////////////////////////////////
@@ -412,7 +412,7 @@ class _Notifier extends StateNotifier<_State> {
   Future<void> _handleVendorRegister(BuildContext context) async {
     showSpinnerDialog(context, canPop: false);
 
-    final response = await AuthApiService().vendorRegistration(
+    final response = await AuthApiService.vendorRegistration(
       address: state.streetAddress,
       birthDate: state.dob!,
       city: state.localGov!,
@@ -430,11 +430,14 @@ class _Notifier extends StateNotifier<_State> {
       servicesId: state.services.map((s) => s.id).toList(),
     );
 
-    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != null) {
+    if (response.hasError) {
+      return showToast(response.error!.message);
+    }
+
+    if (response.hasData) {
       return _handleSuccess(context, response.data!);
     }
   }

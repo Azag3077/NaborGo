@@ -5,21 +5,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
-import '../../services/constants.dart';
-import 'interceptors/error_interceptor.dart';
+import 'constants.dart';
+import 'interceptor.dart';
 
 class DioClient {
   static final DioClient _instance = DioClient._internal();
 
   factory DioClient() => _instance;
 
-  final Dio _dio = Dio();
+  static final Dio _dio = Dio();
 
-  Dio get dio => _dio;
+  static Dio get dio => _dio;
 
-  Tokens? tokens;
+  static Tokens? tokens;
   bool _isInitialized = false;
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
   DioClient._internal() {
     _dio.options = BaseOptions(
@@ -31,27 +31,10 @@ class DioClient {
 
     _dio.interceptors
       ..add(PrettyDioLogger(
-          request: false,
-          requestHeader: true,
+          requestBody: true,
           enabled: kDebugMode,
           logPrint: (msg) => log(msg.toString(), name: 'DioLog')))
-      ..add(InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          if (tokens != null) {
-            options.headers['Authorization'] = 'Bearer ${tokens!.access}';
-          }
-          return handler.next(options);
-        },
-        onResponse: (response, handler) async {
-          if (response.data is Map &&
-              response.data['accessToken']?.isNotEmpty) {
-            _updateTokens(response.data);
-          }
-
-          return handler.next(response);
-        },
-      ))
-      ..add(CustomInterceptors());
+      ..add(CustomInterceptor());
   }
 
   Future<void> initializeClient() async {
@@ -75,7 +58,7 @@ class DioClient {
       await _secureStorage.containsKey(key: accessTokenKey) &&
       await _secureStorage.containsKey(key: refreshTokenKey);
 
-  Future<void> _updateTokens(Map<String, dynamic> data) async {
+  static Future<void> updateTokens(Map<String, dynamic> data) async {
     tokens = Tokens(
       access: data['accessToken'],
       refresh: data['refreshToken'],
@@ -96,11 +79,16 @@ class DioClient {
     await _secureStorage.delete(key: accessTokenExpirationDateKey);
   }
 
-  Future<void> updateStorageKeys(Map<String, dynamic> data) async =>
-      data.entries.map((entry) async => await _secureStorage.write(
-          key: entry.key, value: entry.value.toString()));
+  static Future<void> updateStorageKeys(Map<String, dynamic> data) async {
+    for (var entry in data.entries) {
+      await _secureStorage.write(
+        key: entry.key,
+        value: entry.value.toString(),
+      );
+    }
+  }
 
-  Future<String?> readStorage(String key) async =>
+  static Future<String?> readStorage(String key) async =>
       await _secureStorage.read(key: key);
 }
 

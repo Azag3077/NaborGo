@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../utils/providers.dart';
+import '../../core/services/fcm_helper.dart';
 import '../../data/network/api_services/user.dart';
 
 final streamProvider = StreamProvider<int>((ref) async* {
@@ -9,11 +10,10 @@ final streamProvider = StreamProvider<int>((ref) async* {
 });
 
 class _Notifier extends AutoDisposeNotifier<int> {
-  // late final apiService = ref.read(apiServiceProvider.future);
-
   @override
   int build() {
     ref.listen(positionStreamProvider, _updateUserCoordinate);
+    FCMHelper.initialize();
     return 0;
   }
 

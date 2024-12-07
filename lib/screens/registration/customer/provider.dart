@@ -6,8 +6,8 @@ import '../../../../components/spinner.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
-import '../../../models/user.dart';
 
 class _State {
   _State({
@@ -111,7 +111,7 @@ class _Notifier extends StateNotifier<_State> {
   }
 
   Future<void> _handleCustomerRegister(BuildContext context) async {
-    final response = await AuthApiService().customerRegistration(
+    final response = await AuthApiService.customerRegistration(
       firstName: firstNameController.text.trim(),
       lastName: lastNameController.text.trim(),
       email: emailController.text.trim(),
@@ -119,11 +119,14 @@ class _Notifier extends StateNotifier<_State> {
       password: password1Controller.text.trim(),
     );
 
-    showToast(response.statusMessage!);
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != null) {
+    if (response.hasError) {
+      return showToast(response.error!.message);
+    }
+
+    if (response.hasData) {
       return _handleSuccess(context, response.data!);
     }
   }

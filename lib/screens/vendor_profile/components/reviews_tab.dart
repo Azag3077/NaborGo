@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../models/review.dart';
+import '../../../data/models/review.dart';
 import '../vendor_profile_provider.dart';
 
 class ReviewsTab extends ConsumerWidget {

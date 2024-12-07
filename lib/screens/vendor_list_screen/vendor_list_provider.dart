@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/models/vendor_service.dart';
 import '../../data/network/api_services/services.dart';
-import '../../models/vendor_service.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 
@@ -16,7 +16,6 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
 
   @override
   Future<List<VendorService>> build(int arg) async {
-    ref.onResume(() {});
     double? latitude;
     double? longitude;
     if (ref.read(userProfileProvider)!.isGuest) {
@@ -55,7 +54,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
     ref.invalidate(vendorListFutureNotifierProvider);
   }
 
-  Future<void> onService(BuildContext context, String id) async {
+  Future<void> onVendorService(BuildContext context, String id) async {
     pushNamed(
       context,
       AppRoutes.vendorProfile.routeName,

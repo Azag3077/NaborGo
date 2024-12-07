@@ -10,7 +10,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/string.dart';
-import '../../../models/message.dart';
+import '../../../data/models/message.dart';
 import '../../../routers/app_routes.dart';
 import '../../media_display/models/media.dart';
 import '../../media_display/page.dart';

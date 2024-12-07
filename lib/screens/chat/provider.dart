@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../constants/asset_path.dart';
-import '../../models/message.dart';
+import '../../data/models/message.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
