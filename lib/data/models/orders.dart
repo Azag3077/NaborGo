@@ -59,13 +59,17 @@ class OrderDetails {
 }
 
 enum OrderStatus {
-  pending('Pending'),
-  onGoing('On-Going'),
-  completed('Completed');
+  pending('Pending', 'Created'),
+  onGoing('On-Going', 'Accepted'),
+  completed('Completed', 'Completed');
 
-  const OrderStatus(this.title);
+  const OrderStatus(
+    this.title,
+    this.serverName,
+  );
 
   final String title;
+  final String serverName;
 
   static OrderStatus getStatus(String status) =>
       OrderStatus.values.firstWhere((e) => e.title == status);
