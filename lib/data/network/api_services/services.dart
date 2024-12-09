@@ -52,15 +52,6 @@ abstract class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
-  static Future<VendorProfile> orderVendor(String id) async {
-    final response = await DioClient.dio.post(
-      orderEndpoint,
-      data: {'VendorServiceId': id}
-    );
-
-    return VendorProfile.fromJson(response.data);
-  }
-
   static Future<Reviews> getVendorReviews({
     required String id,
     String? searchTerm,

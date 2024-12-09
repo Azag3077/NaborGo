@@ -1,50 +1,72 @@
-class VendorServices {
-  const VendorServices({
+class Orders {
+  const Orders({
     this.totalCount = 0,
-    this.services = const [],
+    this.orders = const [],
   });
 
   final int totalCount;
-  final List<VendorService> services;
+  final List<OrderDetails> orders;
 
-  factory VendorServices.fromJson(Map<String, dynamic> json) {
-    return VendorServices(
+  factory Orders.fromJson(Map<String, dynamic> json) {
+    return Orders(
       totalCount: json['totalCount'],
-      services: json['data']
-          .map<VendorService>((json) => VendorService.fromJson(json))
+      orders: (json['data'] as List)
+          .map<OrderDetails>((json) => OrderDetails.fromJson(json))
           .toList(),
     );
   }
 }
 
-class VendorService {
-  VendorService({
+class OrderDetails {
+  OrderDetails({
     required this.id,
-    required this.name,
-    this.minutesToArrive,
-    required this.rating,
-    required this.totalReviewCount,
-    required this.photoUri,
-    required this.completedJobCount,
+    required this.customerFirstName,
+    required this.customerLastName,
+    required this.photoFileUri,
+    required this.city,
+    required this.acceptedDate,
+    required this.completedDate,
+    required this.status,
+    required this.paymentDate,
+    required this.amount,
   });
 
   final String id;
-  final String name;
-  final int? minutesToArrive;
-  final double? rating;
-  final int totalReviewCount;
-  final String photoUri;
-  final int completedJobCount;
+  final String customerFirstName;
+  final String customerLastName;
+  final String photoFileUri;
+  final String city;
+  final OrderStatus status;
+  final num amount;
+  final DateTime acceptedDate;
+  final DateTime completedDate;
+  final DateTime paymentDate;
 
-  factory VendorService.fromJson(Map<String, dynamic> json) {
-    return VendorService(
-      id: json['vendorServiceId'],
-      name: json['name'],
-      minutesToArrive: json['minutesToArrive'],
-      rating: json['rating'],
-      totalReviewCount: json['totalReviewCount'],
-      photoUri: json['photoUri'],
-      completedJobCount: json['completedJobCount'],
+  factory OrderDetails.fromJson(Map<String, dynamic> json) {
+    return OrderDetails(
+      id: json['id'],
+      customerFirstName: json['customerFirstName'],
+      customerLastName: json['customerLastName'],
+      photoFileUri: json['photoFileUri'],
+      city: json['city'],
+      status: OrderStatus.getStatus(json['status']),
+      amount: json['amount'],
+      acceptedDate: DateTime.parse(json['acceptedDate']),
+      completedDate: DateTime.parse(json['completedDate']),
+      paymentDate: DateTime.parse(json['paymentDate']),
     );
   }
+}
+
+enum OrderStatus {
+  pending('Pending'),
+  onGoing('On-Going'),
+  completed('Completed');
+
+  const OrderStatus(this.title);
+
+  final String title;
+
+  static OrderStatus getStatus(String status) =>
+      OrderStatus.values.firstWhere((e) => e.title == status);
 }

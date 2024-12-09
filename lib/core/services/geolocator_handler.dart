@@ -13,6 +13,10 @@ class GeolocatorHandler with WidgetsBindingObserver {
 
   factory GeolocatorHandler() => _instance;
 
+  static Position? _position;
+
+  static const _locationSettings = LocationSettings(distanceFilter: 100);
+
   GeolocatorHandler._();
 
   Completer<void>? _resumeCompleter;
@@ -82,15 +86,21 @@ class GeolocatorHandler with WidgetsBindingObserver {
   static Stream<Position?> _positionStream() async* {
     /// Temporarily yield the user's last known position.
     debugPrint('Yielding the last known position.');
-    yield await Geolocator.getLastKnownPosition();
+    _position = await Geolocator.getLastKnownPosition();
+    yield _position;
 
     /// Start yielding new user position updates.
     final positionStream = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(distanceFilter: 100),
+      locationSettings: _locationSettings,
     );
     await for (final position in positionStream) {
-      debugPrint('Yielding an updated position.');
-      yield position;
+      final distance = _calculateDistance(position);
+      debugPrint('Yielding an updated position. [$distance]');
+
+      if (distance > 20) {
+        _position = position;
+        yield _position;
+      }
     }
   }
 
@@ -121,6 +131,15 @@ class GeolocatorHandler with WidgetsBindingObserver {
           ),
         );
       },
+    );
+  }
+
+  static double _calculateDistance(Position position) {
+    return Geolocator.distanceBetween(
+      position.latitude,
+      position.longitude,
+      _position!.latitude,
+      _position!.longitude,
     );
   }
 }

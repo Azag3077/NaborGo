@@ -6,7 +6,7 @@ import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/models/review.dart';
-import '../vendor_profile_provider.dart';
+import '../providers/vendor_reviews_provider.dart';
 
 class ReviewsTab extends ConsumerWidget {
   const ReviewsTab(this.id, {super.key});
@@ -78,7 +78,6 @@ class ReviewsTab extends ConsumerWidget {
                   // childCount: data.length + (isRefreshing ? 1 : 0),
                   childCount: 30,
                   (BuildContext context, int index) {
-                    return ListTile(title: Text('Azag item $index'));
                     final review = data.elementAt(index);
                     if (index == data.length && isRefreshing) {
                       return Padding(

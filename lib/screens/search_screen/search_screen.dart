@@ -15,7 +15,6 @@ class SearchScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(searchServicesFutureNotifierProvider);
     final notifier = ref.read(searchServicesFutureNotifierProvider.notifier);
 
@@ -36,10 +35,8 @@ class SearchScreen extends ConsumerWidget {
           SizedBox(height: 8.0.h),
           Expanded(
             child: stateAsyncValue.when(
-              skipLoadingOnRefresh: skipLoading,
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (Object error, StackTrace stackTrace) {
-                // ref.read(skipLoadingStateProvider.notifier).state = false;
                 return FutureErrorWidget(
                   error: error,
                   stackTrace: stackTrace,
@@ -49,7 +46,7 @@ class SearchScreen extends ConsumerWidget {
               },
               data: (data) {
                 return RefreshIndicator(
-                  onRefresh: notifier.onRefresh,
+                  onRefresh: notifier.retry,
                   child: GridView(
                     padding: const EdgeInsets.all(16.0).dg,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

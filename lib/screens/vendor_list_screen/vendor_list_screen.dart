@@ -90,6 +90,7 @@ class VendorListScreen extends ConsumerWidget {
                       childCount: data.length + (isRefreshing ? 1 : 0),
                       (context, index) {
                         final vendorService = data.elementAt(index);
+
                         if (index == data.length && isRefreshing) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 16.0.h),
@@ -110,8 +111,8 @@ class VendorListScreen extends ConsumerWidget {
                           ),
                           child: VendorServiceCard(
                             vendorService: vendorService,
-                            onPressed: () =>
-                                notifier.onVendorService(context, vendorService.id),
+                            onPressed: () => notifier.onVendorService(
+                                context, vendorService.id),
                           ),
                         );
                       },

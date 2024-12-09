@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../models/user.dart';
@@ -129,8 +131,11 @@ class AuthApiService {
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
       ApiError error = e.error as ApiError;
-      if (e.type == DioExceptionType.badResponse) {
-        error = error.copyWith(title: 'User Not Found');
+      if (error.message == 'Access token has not expired.') {
+        final userString = await DioClient.readStorage(userKey);
+        final user = UserProfile.fromJson(jsonDecode(userString!));
+
+        return ApiResponse<UserProfile>(data: user);
       }
 
       return ApiResponse(error: error);

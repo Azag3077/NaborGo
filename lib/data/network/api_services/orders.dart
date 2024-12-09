@@ -1,83 +1,123 @@
-import '../../models/review.dart';
-import '../../models/service.dart';
-import '../../models/vendor_profile.dart';
-import '../../models/vendor_service.dart';
+import 'package:dio/dio.dart';
+
+import '../../models/orders.dart';
+import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
 
-abstract class ServicesController {
-  static Future<ServicesData> getServices({
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      servicesEndpoint,
-      queryParameters: {
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-    return ServicesData.fromJson(response.data);
-  }
-
-  static Future<VendorServices> getVendorServices({
-    required int serviceId,
-    double? latitude,
-    double? longitude,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      vendorServicesEndpoint,
-      queryParameters: {
-        'ServiceId': serviceId,
-        'Latitude': latitude,
-        'Longitude': longitude,
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-
-    return VendorServices.fromJson(response.data);
-  }
-
-  static Future<VendorProfile> getVendorProfile(String serviceId) async {
-    final response =
-        await DioClient.dio.get('$vendorServicesEndpoint/$serviceId');
-
-    return VendorProfile.fromJson(response.data);
-  }
-
-  static Future<VendorProfile> orderVendor(String id) async {
-    print(DioClient.tokens?.access);
-    final response = await DioClient.dio.post(
-      orderEndpoint,
-      data: {'VendorServiceId': id},
-    );
-
-    return VendorProfile.fromJson(response.data);
-  }
-
-  static Future<Reviews> getVendorReviews({
+abstract class OrdersController {
+  static Future<ApiResponse<bool>> orderVendor({
     required String id,
+    DateTime? scheduledDate,
+    String? comment,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'VendorServiceId': id,
+        'ScheduledDate': scheduledDate,
+        'AdditionalComment': comment,
+      });
+      await DioClient.dio.post(orderEndpoint, data: formData);
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> acceptOrder(String id) async {
+    try {
+      await DioClient.dio.put('$orderEndpoint/$id/accept');
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> cancelOrder(String id) async {
+    try {
+      await DioClient.dio.put('$orderEndpoint/$id/cancel');
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> completeOrder({
+    required String id,
+    required num amount,
+  }) async {
+    try {
+      await DioClient.dio.put(
+        '$orderEndpoint/$id/complete',
+        queryParameters: {'amount': amount},
+      );
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> confirmCashPayment(String id) async {
+    try {
+      await DioClient.dio.put('$orderEndpoint/$id/confirm-cash-payment');
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<Orders> getCustomerOrders({
+    required String status,
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
   }) async {
     final response = await DioClient.dio.get(
-      vendorReviewsEndpoint,
+      customerOrderEndpoint,
       queryParameters: {
-        'VendorServiceId': id,
+        'OrderStatus': status,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
       },
     );
 
-    return Reviews.fromJson(response.data);
+    return Orders.fromJson(response.data);
+  }
+
+  static Future<OrderDetails> getCustomerOrderDetails(String id) async {
+    final response = await DioClient.dio.get('$customerOrderEndpoint/$id');
+
+    return OrderDetails.fromJson(response.data);
+  }
+
+  static Future<Orders> getVendorOrders({
+    required String status,
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      vendorOrderEndpoint,
+      queryParameters: {
+        'OrderStatus': status,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return Orders.fromJson(response.data);
+  }
+
+  static Future<OrderDetails> getVendorOrderDetails(String id) async {
+    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
+
+    return OrderDetails.fromJson(response.data);
   }
 }

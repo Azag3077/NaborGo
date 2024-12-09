@@ -26,7 +26,6 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final skipLoading = ref.watch(skipLoadingStateProvider);
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
     return Scaffold(
@@ -88,14 +87,12 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
         ),
       ),
       body: stateAsyncValue.when(
-        skipLoadingOnRefresh: skipLoading,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) {
-          ref.read(skipLoadingStateProvider.notifier).state = false;
           return FutureErrorWidget(
             error: error,
             stackTrace: stackTrace,
-            actionCallback: () => ref.invalidate(customerHomeFutureProvider),
+            actionCallback: notifier.retry,
           );
         },
         data: (state) {
@@ -108,7 +105,7 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
           final showMoreButton = len > max;
 
           return RefreshIndicator(
-            onRefresh: notifier.onRefresh,
+            onRefresh: () async => ref.refresh(customerHomeFutureProvider),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16.0).dg,
               child: Column(
@@ -132,14 +129,13 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                       ...sublist.map(
                         (service) {
                           return QuickRequestCard(
-                            key: ValueKey<int>(service.id),
-                            id: service.id,
-                            iconUrl: service.iconUrl,
-                            color: service.iconBgColor,
-                            text: service.name,
-                          onPressed: () {
-                            notifier.onQuickRequest(context, service.id);
-                          });
+                              key: ValueKey<int>(service.id),
+                              id: service.id,
+                              iconUrl: service.iconUrl,
+                              color: service.iconBgColor,
+                              text: service.name,
+                              onPressed: () =>
+                                  notifier.onQuickRequest(context, service.id));
                         },
                       ),
                       if (showMoreButton)

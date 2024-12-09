@@ -18,27 +18,18 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
-    Future.delayed(const Duration(seconds: 5), _getNextScreen);
+    Future.delayed(const Duration(seconds: 3), _getNextScreen);
     super.initState();
   }
 
   Future<void> _getNextScreen() async {
+    if (!mounted) return;
+
     final isOnBoarded = await AuthApiService().isOnBoarded;
     _gotoNextScreen(isOnBoarded
-        ? AppRoutes.onboarding.routeName
+        ? AppRoutes.login.routeName
         : AppRoutes.onboarding.routeName);
   }
-
-  // : AppRoutes.login.routeName);
-
-  // final userProfile = await UserProfile.fromStorage;
-  // print(await ApiServices.auth.accessTokenIsStillValid);
-  // if (userProfile == null) {
-  //   _gotoNextScreen(AppRoutes.onboarding.routeName);
-  // } else {
-  //   ref.read(userProfileProvider.notifier).state = userProfile;
-  //   _gotoNextScreen(AppRoutes.navigation.routeName);
-  // }
 
   void _gotoNextScreen(String routeName) =>
       pushReplacementNamed(context, routeName);

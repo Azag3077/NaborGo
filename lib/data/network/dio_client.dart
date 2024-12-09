@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
@@ -72,6 +73,9 @@ class DioClient {
     });
   }
 
+  static Future<void> updateUser(Map<String, dynamic> data) async =>
+      await updateStorageKeys({userKey: jsonEncode(data)});
+
   Future<void> clearToken() async {
     tokens = null;
     await _secureStorage.delete(key: accessTokenKey);
@@ -90,6 +94,36 @@ class DioClient {
 
   static Future<String?> readStorage(String key) async =>
       await _secureStorage.read(key: key);
+
+  static Future<void> refreshToken() async {
+    await dio.post(
+      refreshTokensEndpoint,
+      data: {
+        'accessToken': tokens?.access,
+        'refreshToken': tokens?.refresh,
+      },
+    );
+  }
+
+  static Future<Response> retry(RequestOptions requestOptions) async {
+    var data = requestOptions.data;
+
+    if (data is FormData) {
+      data = data.clone();
+    }
+
+    final retryResponse = await dio.request(
+      requestOptions.path,
+      data: data,
+      queryParameters: requestOptions.queryParameters,
+      options: Options(
+        method: requestOptions.method,
+        headers: requestOptions.headers,
+      ),
+    );
+
+    return retryResponse;
+  }
 }
 
 class Tokens {

@@ -16,8 +16,14 @@ class CustomInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (response.data is Map) {
-      final String? accessToken = response.data['accessToken'];
-      if (accessToken?.isNotEmpty ?? false) {
+      final user = response.data['user'];
+      final accessToken = response.data['accessToken'];
+
+      if (user != null) {
+        DioClient.updateUser(response.data['user']);
+      }
+
+      if (accessToken != null) {
         DioClient.updateTokens(response.data);
       }
     }
@@ -26,6 +32,16 @@ class CustomInterceptor extends Interceptor {
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
+    if (err.response?.statusCode == 401) {
+      try {
+        await DioClient.refreshToken();
+        final retryRequest = await DioClient.retry(err.requestOptions);
+        return handler.resolve(retryRequest);
+      } on DioException catch (e) {
+        err = e;
+      }
+    }
+
     String title = err.type.name.camelCaseToWords;
     String message = '';
     Map<String, dynamic>? errors;
