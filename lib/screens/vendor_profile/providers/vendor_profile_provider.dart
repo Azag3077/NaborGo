@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/bottom_sheet_layout.dart';
+import '../../components/spinner.dart';
 import '../../constants/text_constants.dart';
 import '../../data/models/review.dart';
 import '../../data/models/vendor_profile.dart';
+import '../../data/network/api_services/orders.dart';
 import '../../data/network/api_services/services.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
+import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
 import 'components/bottom_sheet.dart';
@@ -16,9 +19,8 @@ import 'components/dialog.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
-  Future<VendorProfile> build(String arg) async {
-    return await ServicesController.getVendorProfile(arg);
-  }
+  Future<VendorProfile> build(String arg) async =>
+      await ServicesController.getVendorProfile(arg);
 
   void onTapImage(BuildContext context, String imageUrl) {
     pushNamed(
@@ -33,9 +35,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
+  //TODO: Currently not in use
   void onChat(BuildContext context, String userId) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
 
+  //TODO: Currently not in use
   void onContact(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -64,10 +68,6 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       );
     }
 
-    Future<void> book() async {
-      await ServicesController.orderVendor(arg);
-    }
-
     showModalBottomSheet(
       context: context,
       builder: (_) {
@@ -75,7 +75,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           title: Work4MeText.requestVendor,
           pryButtonText: Work4MeText.immediately,
           secButtonText: Work4MeText.bookADate,
-          onPryButton: book,
+          onPryButton: () => _handleRequest(context),
           onSecButton: () => _onBookADate(context),
         );
       },
@@ -84,6 +84,28 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
   Future<void> _delay() async =>
       await Future.delayed(const Duration(milliseconds: 300));
+
+  Future<void> _handleRequest(
+    BuildContext context, [
+    DateTime? scheduledDate,
+    String? comment,
+  ]) async {
+    pop(context);
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.orderVendor(
+      id: arg,
+      comment: comment,
+      scheduledDate: scheduledDate,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    if (response.hasData) return _handleSuccess(context);
+  }
 
   Future<void> _onBookADate(BuildContext context) async {
     pop(context);
@@ -94,24 +116,19 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     await showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
         controller: controller,
-        onConfirmBooking: () => _onConfirmBooking(context),
+        onConfirmBooking: (selectedDate) =>
+            _handleRequest(context, selectedDate, controller.text),
       ),
     );
     await _delay();
     controller.dispose();
   }
 
-  Future<void> _onConfirmBooking(BuildContext context) async {
-    pop(context);
-    await _delay();
-    if (!context.mounted) return;
-
-    await showModalBottomSheet(
+  Future<void> _handleSuccess(BuildContext context) async {
+    showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       builder: (_) => SuccessfulBottomSheet(
         onBackToHome: () => popUntil(context, AppRoutes.navigation.routeName),
       ),
