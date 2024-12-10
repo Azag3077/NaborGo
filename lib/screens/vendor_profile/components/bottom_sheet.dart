@@ -25,7 +25,7 @@ class BookADateBottomSheet extends ConsumerWidget {
   });
 
   final TextEditingController controller;
-  final VoidCallback onConfirmBooking;
+  final ValueChanged<DateTime> onConfirmBooking;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,7 +101,7 @@ class BookADateBottomSheet extends ConsumerWidget {
               CustomFilledButton(
                 text: Work4MeText.confirmBooking,
                 isDisabled: selectedDate == null,
-                onPressed: onConfirmBooking,
+                onPressed: () => onConfirmBooking(selectedDate!),
               )
             ],
           ),
@@ -121,25 +121,28 @@ class SuccessfulBottomSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return BottomSheetLayout(
-      pryButtonText: Work4MeText.backToHome,
-      onPryButton: onBackToHome,
-      fillPryButton: true,
-      showCancelButton: false,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.0.h),
-            child: SvgPicture.asset(Work4MeSvgAssets.successCheckmark),
-          ),
-          Center(
-            child: Text(
-              Work4MeText.bookingSuccessful,
-              style: Work4MeTextStyle.h6SemiBold,
+    return PopScope(
+      canPop: false,
+      child: BottomSheetLayout(
+        pryButtonText: Work4MeText.backToHome,
+        onPryButton: onBackToHome,
+        fillPryButton: true,
+        showCancelButton: false,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.0.h),
+              child: SvgPicture.asset(Work4MeSvgAssets.successCheckmark),
             ),
-          ),
-        ],
+            Center(
+              child: Text(
+                Work4MeText.bookingSuccessful,
+                style: Work4MeTextStyle.h6SemiBold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,49 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import 'cancelled_bookings.dart';
-import 'completed_bookings.dart';
-import 'ongoing_bookings.dart';
-import 'pending_bookings.dart';
+import '../../data/models/orders.dart';
+import 'tab_bar_views/completed.dart';
+import 'tab_bar_views/on_going.dart';
+import 'tab_bar_views/pending.dart';
 
-class BookingScreen extends StatefulWidget {
+class BookingScreen extends StatelessWidget {
   const BookingScreen({super.key});
 
   @override
-  State<BookingScreen> createState() => _BookingScreenState();
-}
-
-class _BookingScreenState extends State<BookingScreen> {
-  @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: OrderStatus.values.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(Work4MeText.myBookings,style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
-          // leadingWidth: 50.w,
+          title: Text(
+            Work4MeText.myBookings,
+            style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),
+          ),
           bottom: TabBar(
-            labelStyle: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 11.sp),
-            labelColor: epicBlue,
-            dividerColor: whiteText,
-            unselectedLabelColor: caption1Regular,
-            tabs: const [
-              Tab(child: Text(Work4MeText.pending),),
-              Tab(child: Text(Work4MeText.ongoing),),
-              Tab(child: Text(Work4MeText.completed),),
-              // Tab(child: Text(Work4MeText.cancelled),),
-            ],
-            indicator: UnderlineTabIndicator(borderSide: BorderSide(color: epicBlue, width: 3.w, style: BorderStyle.solid),),
+            dividerColor: Colors.transparent,
+            tabs: OrderStatus.values
+                .map((status) => Tab(text: status.title))
+                .toList(),
           ),
         ),
         body: const TabBarView(
-          children: [
-            PendingBookingsWidget(),
-            OngoingBookingsWidget(),
-            CompletedBookingsWidget(),
-            // CancelledBookingsWidget(),
+          children: <Widget>[
+            PendingTabBarView(),
+            OnGoingTabBarView(),
+            CompletedTabBarView(),
           ],
         ),
       ),

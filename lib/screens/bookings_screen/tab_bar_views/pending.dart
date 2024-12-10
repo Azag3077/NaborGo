@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../components/error_widget.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../data/models/orders.dart';
+import '../provider.dart';
+
+class PendingTabBarView extends ConsumerWidget {
+  const PendingTabBarView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = OrderStatus.pending.serverName;
+    final stateAsyncValue = ref.watch(ordersFutureNotifierProvider(status));
+    final notifier = ref.read(ordersFutureNotifierProvider(status).notifier);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+      child: stateAsyncValue.when(
+        skipLoadingOnRefresh: false,
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (Object error, StackTrace stackTrace) {
+          return FutureErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: () => ref.invalidate(ordersFutureNotifierProvider),
+          );
+        },
+        data: (data) {
+          if (data.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.0.sp),
+                child: Column(
+                  children: <Widget>[
+                    const SizedBox(height: 64.0),
+                    Icon(
+                      Icons.blinds_closed,
+                      color: Colors.grey.shade300,
+                      size: 96.0,
+                    ),
+                    Text(
+                      'Nothing found',
+                      style: Work4MeTextStyle.subHeadLine,
+                    ),
+                    const Text(
+                      'We found no near by vendor for this service. '
+                      'Please check back later.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final isRefreshing = stateAsyncValue.isRefreshing;
+
+          return NotificationListener<ScrollNotification>(
+            onNotification: notifier.onNotification,
+            child: CustomScrollView(
+              slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: Container(
+                    padding: EdgeInsets.all(8.0.sp),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.0.r),
+                      color: epicBlue.withOpacity(.08),
+                    ),
+                    child: Text(
+                      Work4MeText.vendorListSubtitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: epicBlue),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    childCount: data.length + (isRefreshing ? 1 : 0),
+                    (context, index) {
+                      final orderDetails = data.elementAt(index);
+
+                      if (index == data.length && isRefreshing) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3.0.w,
+                              strokeCap: StrokeCap.round,
+                              backgroundColor: epicBlueSecondary,
+                              color: epicBlue,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          top: index == 0 ? 0 : 12.0.h,
+                        ),
+                        child: Text(orderDetails.customerFirstName),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
