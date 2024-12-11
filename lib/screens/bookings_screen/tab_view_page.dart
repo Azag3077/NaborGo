@@ -92,7 +92,7 @@ class OrderTabBarView extends ConsumerWidget {
                   isExpanded: notifier.appointmentCardIsExpanded(order.id),
                   onExpand: () => notifier.onExpandCustomerOrderCard(order.id),
                   onCall: () => notifier.onContact(context, order),
-                  onChat: () => notifier.onChat(context, order.id),
+                  onChat: () => notifier.onChat(context, order),
                   onAccept: () => notifier.onAccept(context),
                   onCancel: () => notifier.onCancel(context, order.id),
                 );

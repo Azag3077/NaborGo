@@ -80,8 +80,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
     );
   }
 
-  void onChat(BuildContext context, String userId) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
+  void onChat(BuildContext context, CustomerOrder order) =>
+      pushNamed(context, AppRoutes.chat.routeName, arguments: order);
 
   void onAccept(BuildContext context) {}
 
@@ -125,8 +125,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
 }
 
 final openedCardsStateProvider =
-    StateProviderFamily<Set<String>, String>((_, __) => {});
+StateProviderFamily<Set<String>, String>((_, __) => {});
 
 final ordersFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncNotifier, List<CustomerOrder>, String>(
-        _AsyncNotifier.new);
+AsyncNotifierProviderFamily<_AsyncNotifier, List<CustomerOrder>, String>(
+    _AsyncNotifier.new);
