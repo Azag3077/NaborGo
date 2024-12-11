@@ -8,22 +8,20 @@ import '../../../constants/text_style_constants.dart';
 import 'bookings_button.dart';
 
 class CancelBookingModalSheet extends StatelessWidget {
-  const CancelBookingModalSheet({
-    super.key,
-  });
+  const CancelBookingModalSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 209.h,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: whiteText,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(30.r),
-          topRight: Radius.circular(30.r),
-        ),
-      ),
+      // decoration: BoxDecoration(
+      //   // color: whiteText,
+      //   borderRadius: BorderRadius.only(
+      //     topLeft: Radius.circular(30.r),
+      //     topRight: Radius.circular(30.r),
+      //   ),
+      // ),
       child: Padding(
         padding: EdgeInsets.all(20.sp),
         child: Column(
@@ -34,16 +32,28 @@ class CancelBookingModalSheet extends StatelessWidget {
               width: 24.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: blackText, width: 2.w, style: BorderStyle.solid),
+                border: Border.all(
+                    color: blackText, width: 2.w, style: BorderStyle.solid),
               ),
-              child: Icon(Icons.close, color: blackText,),
+              child: Icon(
+                Icons.close,
+                color: blackText,
+              ),
             ),
 
             SizedBox(height: 20.sp),
 
-            Text(Work4MeText.cancelBooking, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 24.sp,),),
+            Text(
+              Work4MeText.cancelBooking,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText,
+                fontSize: 24.sp,
+              ),
+            ),
 
-            SizedBox(height: 40.sp,),
+            SizedBox(
+              height: 40.sp,
+            ),
 
             //////////////////////////////////////////////////////////
             /// NO AND CANCEL BOOKING BUTTONS

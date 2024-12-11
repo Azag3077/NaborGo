@@ -62,21 +62,22 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> initState(BuildContext context) async {
-    if (_isInitialized) return;
-    nameController.addListener(_textEditingListener);
-    passwordController.addListener(_textEditingListener);
+    if (!_isInitialized) {
+      nameController.addListener(_textEditingListener);
+      passwordController.addListener(_textEditingListener);
+      _isInitialized = true;
+    }
+
     final showBioSigninButton = _auth.hasTokens && await _auth.biometricEnabled;
     state = state.copyWith(showBioSigninButton: showBioSigninButton);
 
-    if (!state.showBioSigninButton) return;
-    Future.delayed(const Duration(seconds: 1),
+    Future.delayed(const Duration(milliseconds: 600),
         () => shouldShowLocalAuthBottomSheet(context));
   }
 
   Future<void> shouldShowLocalAuthBottomSheet(BuildContext context) async {
     if (!context.mounted || !state.showBioSigninButton) return;
     showLocalAuthBottomSheet(context);
-    _isInitialized = true;
   }
 
   Future<void> showLocalAuthBottomSheet(BuildContext context) async {

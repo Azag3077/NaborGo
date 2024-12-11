@@ -38,7 +38,7 @@ abstract class OrdersController {
 
   static Future<ApiResponse<bool>> cancelOrder(String id) async {
     try {
-      await DioClient.dio.put('$orderEndpoint/$id/cancel');
+      await DioClient.dio.put('$orderEndpoint/$id/cancel', data: {});
 
       return ApiResponse(data: true);
     } on DioException catch (e) {

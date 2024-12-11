@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/bottom_sheet_layout.dart';
+import '../../components/spinner.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
-import 'components/cancel_booking_modal.dart';
+import '../../utils/toast.dart';
 
 class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   int _totalCount = 0;
@@ -35,7 +35,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
     if (scrollNotification.metrics.pixels >= limit &&
         state.value!.length != _totalCount &&
         !state.isRefreshing) {
-      ref.invalidate(ordersFutureNotifierProvider(arg));
+      // ref.invalidate(ordersFutureNotifierProvider(aa));
+      ref.invalidateSelf();
     }
     return true;
   }
@@ -43,7 +44,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   void retry() {
     _pageNumber = 0;
     state = const AsyncLoading();
-    ref.invalidate(ordersFutureNotifierProvider(arg));
+    // ref.invalidate(ordersFutureNotifierProvider(arg));
+    ref.invalidateSelf();
   }
 
   bool appointmentCardIsExpanded(String value) =>
@@ -83,21 +85,43 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
 
   void onAccept(BuildContext context) {}
 
-  void onCancel(BuildContext context) {
+  void onCancel(BuildContext context, String orderId) {
+    Future<void> handleCancelBooking() async {
+      pop(context);
+      showSpinnerDialog(context, canPop: false);
+      final response = await OrdersController.cancelOrder(orderId);
+
+      if (!context.mounted) return;
+      pop(context);
+
+      if (response.hasError) return showToast(response.error!.message);
+
+      if (response.hasData) {
+        showToast('Order successfully canceled');
+
+        /// Remove the deleted order from the list instead of refreshing.
+        state.value!.removeWhere((order) => order.id == orderId);
+        state = AsyncData([...state.value!]);
+        _totalCount--;
+      }
+    }
+
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: whiteText,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30.0.r),
-        ),
-      ),
-      builder: (BuildContext context) {
-        return const CancelBookingModalSheet();
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Cancel Booking',
+          pryButtonText: 'No',
+          secButtonText: 'Cancel booking',
+          onPryButton: () => pop(context),
+          onSecButton: handleCancelBooking,
+          secBtnBgColor: salmonRedColor,
+        );
       },
     );
   }
+
+  void onPressed(BuildContext context) {}
 }
 
 final openedCardsStateProvider =

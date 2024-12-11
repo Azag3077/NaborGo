@@ -49,7 +49,7 @@ class OrderTabBarView extends ConsumerWidget {
                   ),
                   const Text(
                     'We found no near by vendor for this service. '
-                        'Please check back later.',
+                    'Please check back later.',
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -88,13 +88,13 @@ class OrderTabBarView extends ConsumerWidget {
                 return OrderCard(
                   order: order,
                   status: status,
-                  onPressed: () {},
+                  onPressed: () => notifier.onPressed(context),
                   isExpanded: notifier.appointmentCardIsExpanded(order.id),
                   onExpand: () => notifier.onExpandCustomerOrderCard(order.id),
                   onCall: () => notifier.onContact(context, order),
                   onChat: () => notifier.onChat(context, order.id),
                   onAccept: () => notifier.onAccept(context),
-                  onCancel: () => notifier.onCancel(context),
+                  onCancel: () => notifier.onCancel(context, order.id),
                 );
               },
             ),
