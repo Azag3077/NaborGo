@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../data/models/orders.dart';
-import 'tab_bar_views/completed.dart';
-import 'tab_bar_views/on_going.dart';
-import 'tab_bar_views/pending.dart';
+import '../../data/models/customer_orders.dart';
+import 'tab_view_page.dart';
 
 class BookingScreen extends StatelessWidget {
   const BookingScreen({super.key});
@@ -14,7 +12,7 @@ class BookingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: OrderStatus.values.length,
+      length: CustomerOrderStatus.values.length,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -23,17 +21,15 @@ class BookingScreen extends StatelessWidget {
           ),
           bottom: TabBar(
             dividerColor: Colors.transparent,
-            tabs: OrderStatus.values
+            tabs: CustomerOrderStatus.values
                 .map((status) => Tab(text: status.title))
                 .toList(),
           ),
         ),
-        body: const TabBarView(
-          children: <Widget>[
-            PendingTabBarView(),
-            OnGoingTabBarView(),
-            CompletedTabBarView(),
-          ],
+        body: TabBarView(
+          children: CustomerOrderStatus.values
+              .map((status) => OrderTabBarView(status))
+              .toList(),
         ),
       ),
     );

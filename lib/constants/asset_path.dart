@@ -89,4 +89,5 @@ class Work4MeSvgAssets {
   static const bank = '$_root/bank.svg';
   static const document = '$_root/document.svg';
   static const successCheckmark = '$_root/success-checkmark.svg';
+  static const greenCheckbox = '$_root/green-checkbox.svg';
 }

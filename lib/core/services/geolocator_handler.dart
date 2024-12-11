@@ -97,7 +97,7 @@ class GeolocatorHandler with WidgetsBindingObserver {
       final distance = _calculateDistance(position);
       debugPrint('Yielding an updated position. [$distance]');
 
-      if (distance > 20) {
+      if (distance > 70) {
         _position = position;
         yield _position;
       }

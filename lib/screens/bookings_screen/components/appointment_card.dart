@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+
+import '../../../components/buttons.dart';
+import '../../../components/place_holders.dart';
+import '../../../constants/asset_path.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../core/extensions/datetime.dart';
+import '../../../data/models/customer_orders.dart';
+
+class OrderCard extends StatelessWidget {
+  const OrderCard({
+    super.key,
+    required this.order,
+    required this.status,
+    this.isExpanded = false,
+    required this.onPressed,
+    required this.onExpand,
+    required this.onCall,
+    required this.onChat,
+    required this.onAccept,
+    required this.onCancel,
+  });
+
+  final CustomerOrder order;
+  final CustomerOrderStatus status;
+  final bool isExpanded;
+  final VoidCallback onPressed;
+  final VoidCallback onExpand;
+  final VoidCallback onCall;
+  final VoidCallback onChat;
+  final VoidCallback onAccept;
+  final VoidCallback onCancel;
+
+  Row _labelRow({required String key, required String value}) {
+    return Row(
+      children: <Widget>[
+        Text(key, style: Work4MeTextStyle.caption2Medium),
+        SizedBox(width: 4.0.w),
+        Text(value),
+      ],
+    );
+  }
+
+  Widget _contactButtons() {
+    return Row(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        IconButton(
+          onPressed: onCall,
+          style: IconButton.styleFrom(
+            backgroundColor: placeboBlueColor,
+          ),
+          padding: EdgeInsets.all(12.0.sp),
+          icon: SvgPicture.asset(Work4MeSvgAssets.call),
+        ),
+        SizedBox(width: 8.0.w),
+        IconButton(
+          onPressed: onChat,
+          padding: EdgeInsets.all(12.0.sp),
+          style: IconButton.styleFrom(
+            backgroundColor: placeboBlueColor,
+          ),
+          icon: SvgPicture.asset(Work4MeSvgAssets.chat),
+        ),
+      ],
+    );
+  }
+
+  Widget _cancelButton() {
+    return CustomFilledButton(
+      text: Work4MeText.cancelBooking,
+      onPressed: onCancel,
+      backgroundColor: cancelBtnBGColor,
+      foregroundColor: cancelBtnFGColor,
+      showBorder: false,
+    );
+  }
+
+  Widget _completeButton() {
+    return CustomFilledButton(
+      text: Work4MeText.acceptBooking,
+      onPressed: onAccept,
+      backgroundColor: acceptBtnBGColor,
+      foregroundColor: acceptBtnFGColor,
+      showBorder: false,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialButton(
+      elevation: 0,
+      onPressed: onPressed,
+      color: announcementCardBGColor,
+      padding: EdgeInsets.all(12.0.sp),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+      ),
+      child: Column(
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ImageLoader(
+                order.photoFileUri,
+                fit: BoxFit.cover,
+                width: 92.0.w,
+                height: 92.0.h,
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15.0.r),
+                ),
+              ),
+              SizedBox(width: 8.0.w),
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(
+                          order.vendorName,
+                          style: Work4MeTextStyle.body2SemiBold
+                              .copyWith(fontSize: 18.0.sp),
+                        ),
+                        if (status == CustomerOrderStatus.completed)
+                          SvgPicture.asset(Work4MeSvgAssets.greenCheckbox)
+                        else
+                          IconButton(
+                            onPressed: onExpand,
+                            style: IconButton.styleFrom(
+                              backgroundColor: epicBlue,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: Icon(isExpanded
+                                ? Icons.expand_less
+                                : Icons.expand_more),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: 8.0.h),
+                    Divider(
+                      height: 0,
+                      color: Colors.grey.shade300,
+                    ),
+                    SizedBox(height: 16.0.h),
+                    _labelRow(
+                      key: Work4MeText.dateAndTime,
+                      value: order.createdOn.toMonDayAndTime,
+                    ),
+                    _labelRow(
+                      key: Work4MeText.location,
+                      value: order.city ?? 'UNKNOWN',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            child: Container(
+              child: isExpanded
+                  ? Column(
+                      key: ValueKey<String>(order.id),
+                      children: <Widget>[
+                        SizedBox(height: 10.0.h),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: _cancelButton(),
+                            ),
+                            SizedBox(width: 8.0.w),
+                            if (status == CustomerOrderStatus.onGoing)
+                              Expanded(
+                                child: _completeButton(),
+                              ),
+                            if (status == CustomerOrderStatus.pending)
+                              _contactButtons(),
+                          ],
+                        ),
+                      ],
+                    )
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

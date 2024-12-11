@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../../models/orders.dart';
+import '../../models/customer_orders.dart';
+import '../../models/vendor_orders.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
@@ -71,7 +72,7 @@ abstract class OrdersController {
     }
   }
 
-  static Future<Orders> getCustomerOrders({
+  static Future<CustomerOrders> getCustomerOrders({
     required String status,
     String? searchTerm,
     int? pageNumber,
@@ -87,16 +88,16 @@ abstract class OrdersController {
       },
     );
 
-    return Orders.fromJson(response.data);
+    return CustomerOrders.fromJson(response.data);
   }
 
-  static Future<OrderDetails> getCustomerOrderDetails(String id) async {
+  static Future<CustomerOrderDetails> getCustomerOrderDetails(String id) async {
     final response = await DioClient.dio.get('$customerOrderEndpoint/$id');
 
-    return OrderDetails.fromJson(response.data);
+    return CustomerOrderDetails.fromJson(response.data);
   }
 
-  static Future<Orders> getVendorOrders({
+  static Future<VendorOrders> getVendorOrders({
     required String status,
     String? searchTerm,
     int? pageNumber,
@@ -112,12 +113,12 @@ abstract class OrdersController {
       },
     );
 
-    return Orders.fromJson(response.data);
+    return VendorOrders.fromJson(response.data);
   }
 
-  static Future<OrderDetails> getVendorOrderDetails(String id) async {
+  static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {
     final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
 
-    return OrderDetails.fromJson(response.data);
+    return VendorOrderDetails.fromJson(response.data);
   }
 }
