@@ -9,8 +9,8 @@ import '../../routers/app_routes.dart';
 import 'components/bookings_button.dart';
 import 'components/bookings_richtext.dart';
 
-class OngoingBookingsWidget extends StatelessWidget {
-  const OngoingBookingsWidget({
+class OngoingOrdersWidget extends StatelessWidget {
+  const OngoingOrdersWidget({
     super.key,
   });
 
@@ -36,15 +36,30 @@ class OngoingBookingsWidget extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h, width: 92.w,),
-                        SizedBox(width: 10.w,),
+                        Image.asset(
+                          Work4MeAssetsPath.makeupArtist,
+                          height: 92.h,
+                          width: 92.w,
+                        ),
+                        SizedBox(
+                          width: 10.w,
+                        ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
-                                SizedBox(width: 10.w,),
+                                Text(
+                                  Work4MeText.glitzMakeupStudio,
+                                  style: Work4MeTextStyle.caption1Regular
+                                      .copyWith(
+                                          color: blackText,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 18.sp),
+                                ),
+                                SizedBox(
+                                  width: 10.w,
+                                ),
                                 Container(
                                   height: 20.h,
                                   width: 20.w,
@@ -52,14 +67,25 @@ class OngoingBookingsWidget extends StatelessWidget {
                                     color: epicBlue,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.expand_less_outlined, size: 18.sp, color: whiteText,),
+                                  child: Icon(
+                                    Icons.expand_less_outlined,
+                                    size: 18.sp,
+                                    color: whiteText,
+                                  ),
                                 ),
                               ],
                             ),
                             SizedBox(height: 20.h),
-                            const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th,),
-                            SizedBox(height: 10.h,),
-                            const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
+                            const DateAndTimeRichTextWidget(
+                              firstText: Work4MeText.dateAndTime,
+                              secondText: Work4MeText.dec24th,
+                            ),
+                            SizedBox(
+                              height: 10.h,
+                            ),
+                            const LocationRichTextWidget(
+                                firstText: Work4MeText.location,
+                                secondText: Work4MeText.lekki),
                           ],
                         ),
                       ],
@@ -73,7 +99,7 @@ class OngoingBookingsWidget extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: BookingsFilledButton(
+                          child: OrdersFilledButton(
                             text: Work4MeText.cancel,
                             backgroundColor: selfidWhiteColor,
                             side: BorderSide(color: selfidWhiteColor),
@@ -84,10 +110,11 @@ class OngoingBookingsWidget extends StatelessWidget {
                         ),
                         SizedBox(width: 15.0.sp),
                         Expanded(
-                          child: BookingsOutlinedButton(
+                          child: OrdersOutlinedButton(
                             text: Work4MeText.complete,
                             onPressed: () {
-                              pushNamed(context, AppRoutes.makePayment.routeName);
+                              pushNamed(
+                                  context, AppRoutes.makePayment.routeName);
                             },
                           ),
                         ),
@@ -111,15 +138,30 @@ class OngoingBookingsWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h, width: 92.w,),
-                      SizedBox(width: 10.w,),
+                      Image.asset(
+                        Work4MeAssetsPath.makeupArtist,
+                        height: 92.h,
+                        width: 92.w,
+                      ),
+                      SizedBox(
+                        width: 10.w,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
-                              SizedBox(width: 10.w,),
+                              Text(
+                                Work4MeText.glitzMakeupStudio,
+                                style: Work4MeTextStyle.caption1Regular
+                                    .copyWith(
+                                        color: blackText,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 18.sp),
+                              ),
+                              SizedBox(
+                                width: 10.w,
+                              ),
                               Container(
                                 height: 20.h,
                                 width: 20.w,
@@ -127,14 +169,24 @@ class OngoingBookingsWidget extends StatelessWidget {
                                   color: epicBlue,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(Icons.expand_more_outlined, size: 18.sp, color: whiteText,),
+                                child: Icon(
+                                  Icons.expand_more_outlined,
+                                  size: 18.sp,
+                                  color: whiteText,
+                                ),
                               ),
                             ],
                           ),
                           SizedBox(height: 20.h),
-                          const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th),
-                          SizedBox(height: 10.h,),
-                          const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
+                          const DateAndTimeRichTextWidget(
+                              firstText: Work4MeText.dateAndTime,
+                              secondText: Work4MeText.dec24th),
+                          SizedBox(
+                            height: 10.h,
+                          ),
+                          const LocationRichTextWidget(
+                              firstText: Work4MeText.location,
+                              secondText: Work4MeText.lekki),
                         ],
                       ),
                     ],

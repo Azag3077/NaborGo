@@ -30,7 +30,7 @@ class Work4MeAssetsPath {
   // Home Screen Images
   static const noAppointments = '$_root/no-appointments.png';
 
-  // Bookings Images
+  // Orders Images
   static const makeupArtist = '$_root/makeup_artist.png';
   static const makeupArtistNoRadius = '$_root/makeup-artist-no-radius.png';
   static const thePainter = '$_root/the-painter.png';

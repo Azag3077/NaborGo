@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/error_widget.dart';
-import '../../constants/color_constants.dart';
-import '../../constants/text_style_constants.dart';
-import '../../data/models/customer_orders.dart';
-import 'components/appointment_card.dart';
+import '../../../components/error_widget.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../data/models/customer_orders.dart';
+import '../components/appointment_card.dart';
 import 'provider.dart';
 
 class OrderTabBarView extends ConsumerWidget {
@@ -18,8 +18,10 @@ class OrderTabBarView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final arg = status.serverName;
     ref.watch(openedCardsStateProvider(arg));
-    final stateAsyncValue = ref.watch(ordersFutureNotifierProvider(arg));
-    final notifier = ref.read(ordersFutureNotifierProvider(arg).notifier);
+    final stateAsyncValue =
+        ref.watch(customerOrdersFutureNotifierProvider(arg));
+    final notifier =
+        ref.read(customerOrdersFutureNotifierProvider(arg).notifier);
 
     return stateAsyncValue.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -27,7 +29,7 @@ class OrderTabBarView extends ConsumerWidget {
         return FutureErrorWidget(
           error: error,
           stackTrace: stackTrace,
-          actionCallback: notifier.retry,
+          actionCallback: () => notifier.onRefresh(true),
         );
       },
       data: (data) {
@@ -63,8 +65,7 @@ class OrderTabBarView extends ConsumerWidget {
         return NotificationListener<ScrollNotification>(
           onNotification: notifier.onNotification,
           child: RefreshIndicator(
-            onRefresh: () =>
-                ref.refresh(ordersFutureNotifierProvider(arg).future),
+            onRefresh: notifier.onRefresh,
             child: ListView.separated(
               padding: EdgeInsets.all(16.0.sp),
               itemCount: data.length + (isRefreshing ? 1 : 0),
@@ -85,7 +86,7 @@ class OrderTabBarView extends ConsumerWidget {
                 }
 
                 final order = data.elementAt(index);
-                return OrderCard(
+                return CustomerOrderCard(
                   order: order,
                   status: status,
                   onPressed: () => notifier.onPressed(context),

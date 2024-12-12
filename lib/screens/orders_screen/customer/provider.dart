@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/bottom_sheet_layout.dart';
-import '../../components/spinner.dart';
-import '../../constants/color_constants.dart';
-import '../../constants/text_constants.dart';
-import '../../data/models/customer_orders.dart';
-import '../../data/network/api_services/orders.dart';
-import '../../routers/app_routes.dart';
-import '../../utils/dail_contact.dart';
-import '../../utils/toast.dart';
+import '../../../components/bottom_sheet_layout.dart';
+import '../../../components/spinner.dart';
+import '../../../constants/color_constants.dart';
+import '../../../constants/text_constants.dart';
+import '../../../data/models/customer_orders.dart';
+import '../../../data/network/api_services/orders.dart';
+import '../../../routers/app_routes.dart';
+import '../../../utils/dail_contact.dart';
+import '../../../utils/toast.dart';
 
 class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   int _totalCount = 0;
   int _pageNumber = 0;
   final int _pageSize = 20;
   final int _threshold = 200;
+  bool _isRefreshing = false;
 
   @override
   Future<List<CustomerOrder>> build(String arg) async {
@@ -27,7 +28,13 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
 
     _pageNumber++;
     _totalCount = result.totalCount;
-    return [...state.value ?? [], ...result.orders];
+
+    final prevData = state.value ?? [];
+
+    if (_isRefreshing) prevData.clear();
+    _isRefreshing = false;
+
+    return [...prevData, ...result.orders];
   }
 
   bool onNotification(ScrollNotification scrollNotification) {
@@ -35,17 +42,20 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
     if (scrollNotification.metrics.pixels >= limit &&
         state.value!.length != _totalCount &&
         !state.isRefreshing) {
-      // ref.invalidate(ordersFutureNotifierProvider(aa));
+      // ref.invalidate(customerOrdersFutureNotifierProvider(aa));
       ref.invalidateSelf();
     }
     return true;
   }
 
-  void retry() {
+  Future<void> onRefresh([bool showLoading = false]) async {
     _pageNumber = 0;
-    state = const AsyncLoading();
-    // ref.invalidate(ordersFutureNotifierProvider(arg));
-    ref.invalidateSelf();
+    if (showLoading) {
+      state = const AsyncLoading();
+    } else {
+      _isRefreshing = true;
+    }
+    return await ref.refresh(customerOrdersFutureNotifierProvider(arg).future);
   }
 
   bool appointmentCardIsExpanded(String value) =>
@@ -86,7 +96,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   void onAccept(BuildContext context) {}
 
   void onCancel(BuildContext context, String orderId) {
-    Future<void> handleCancelBooking() async {
+    Future<void> handleCancelOrder() async {
       pop(context);
       showSpinnerDialog(context, canPop: false);
       final response = await OrdersController.cancelOrder(orderId);
@@ -110,11 +120,11 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
       context: context,
       builder: (_) {
         return BottomSheetLayout(
-          title: 'Cancel Booking',
+          title: 'Cancel Order',
           pryButtonText: 'No',
-          secButtonText: 'Cancel booking',
+          secButtonText: 'Cancel order',
           onPryButton: () => pop(context),
-          onSecButton: handleCancelBooking,
+          onSecButton: handleCancelOrder,
           secBtnBgColor: salmonRedColor,
         );
       },
@@ -125,8 +135,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
 }
 
 final openedCardsStateProvider =
-StateProviderFamily<Set<String>, String>((_, __) => {});
+    StateProviderFamily<Set<String>, String>((_, __) => {});
 
-final ordersFutureNotifierProvider =
-AsyncNotifierProviderFamily<_AsyncNotifier, List<CustomerOrder>, String>(
-    _AsyncNotifier.new);
+final customerOrdersFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_AsyncNotifier, List<CustomerOrder>, String>(
+        _AsyncNotifier.new);

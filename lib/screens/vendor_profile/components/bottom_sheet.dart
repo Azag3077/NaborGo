@@ -21,11 +21,11 @@ class BookADateBottomSheet extends ConsumerWidget {
   const BookADateBottomSheet({
     super.key,
     required this.controller,
-    required this.onConfirmBooking,
+    required this.onConfirmOrder,
   });
 
   final TextEditingController controller;
-  final ValueChanged<DateTime> onConfirmBooking;
+  final ValueChanged<DateTime> onConfirmOrder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,9 +99,9 @@ class BookADateBottomSheet extends ConsumerWidget {
               ),
               SizedBox(height: 20.0.h),
               CustomFilledButton(
-                text: Work4MeText.confirmBooking,
+                text: Work4MeText.confirmOrder,
                 isDisabled: selectedDate == null,
-                onPressed: () => onConfirmBooking(selectedDate!),
+                onPressed: () => onConfirmOrder(selectedDate!),
               )
             ],
           ),

@@ -121,4 +121,54 @@ abstract class OrdersController {
 
     return VendorOrderDetails.fromJson(response.data);
   }
+
+  static Future<VendorOrders> getMessages({
+    required String status,
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      vendorOrderEndpoint,
+      queryParameters: {
+        'OrderStatus': status,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return VendorOrders.fromJson(response.data);
+  }
+
+  static Future<VendorOrders> sendMessage({
+    String? orderId,
+    String? message,
+    String? filePath,
+  }) async {
+    final formData = FormData.fromMap({
+      // 'file': await MultipartFile.fromFile(
+      //   'file',
+      //   filename: filePath!.split('/').last,
+      // ),
+      'OrderId': orderId,
+      'Message': message,
+    });
+
+    if (filePath != null) {
+      formData.files.add(
+        MapEntry(
+          'file',
+          await MultipartFile.fromFile(filePath),
+        ),
+      );
+    }
+
+    final response = await DioClient.dio.post(
+      orderMessagesEndpoint,
+      data: formData,
+    );
+
+    return VendorOrders.fromJson(response.data);
+  }
 }

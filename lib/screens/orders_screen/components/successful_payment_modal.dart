@@ -60,11 +60,28 @@ class _SuccessfulPaymentModalSheetState
                 ),
               ),
             ),
-            SizedBox(height: 20.h,),
-            Center(child: Text(Work4MeText.paymentSuccessful,
-              style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 24.sp, fontWeight: FontWeight.bold),),),
+            SizedBox(
+              height: 20.h,
+            ),
+            Center(
+              child: Text(
+                Work4MeText.paymentSuccessful,
+                style: Work4MeTextStyle.h6SemiBold.copyWith(
+                    color: blackText,
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
             SizedBox(height: 10.h),
-            Center(child: Text(Work4MeText.order, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),),),
+            Center(
+              child: Text(
+                Work4MeText.order,
+                style: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: mithrilColor,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w400),
+              ),
+            ),
 
             SizedBox(height: 20.sp),
             Row(
@@ -77,14 +94,34 @@ class _SuccessfulPaymentModalSheetState
                     color: epicBlue,
                     shape: BoxShape.circle,
                   ),
-                  child: Center(child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),),),
+                  child: Center(
+                    child: Text(
+                      Work4MeText.a,
+                      style: Work4MeTextStyle.h6SemiBold.copyWith(
+                          color: whiteText,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ),
                 SizedBox(width: 5.w),
-                Text(Work4MeText.armenSargsyan, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
+                Text(
+                  Work4MeText.armenSargsyan,
+                  style: Work4MeTextStyle.h6SemiBold.copyWith(
+                      color: blackText,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             SizedBox(height: 20.h),
-            Text(Work4MeText.score, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 18.sp, fontWeight: FontWeight.w400),),
+            Text(
+              Work4MeText.score,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: mithrilColor,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w400),
+            ),
             SizedBox(height: 5.sp),
 
             //////////////////////////////////////////////////////////
@@ -95,14 +132,20 @@ class _SuccessfulPaymentModalSheetState
                 5,
                 (index) => Row(
                   children: [
-                    Icon(Icons.star, size: 25.sp, color: mithrilColor,),
+                    Icon(
+                      Icons.star,
+                      size: 25.sp,
+                      color: mithrilColor,
+                    ),
                     if (index < 4) SizedBox(width: 15.sp),
                   ],
                 ),
               ),
             ),
 
-            SizedBox(height: 20.sp,),
+            SizedBox(
+              height: 20.sp,
+            ),
 
             //////////////////////////////////////////////////////////
             /// REVIEW FIELDS
@@ -120,23 +163,28 @@ class _SuccessfulPaymentModalSheetState
             //////////////////////////////////////////////////////////
             /// LEAVE REVIEW BUTTON
             /////////////////////////////////////////////////////////
-            BookingsFilledButton(
+            OrdersFilledButton(
               text: Work4MeText.leaveReview,
               backgroundColor: epicBlue,
               side: BorderSide(color: epicBlue),
               color: whiteText,
               fontSize: 18.sp,
               onPressed: () {
-                pushNamed(context, AppRoutes.orderDetailsPage.routeName,);
+                pushNamed(
+                  context,
+                  AppRoutes.orderDetailsPage.routeName,
+                );
               },
             ),
             SizedBox(height: 10.sp),
             Center(
               child: TextButton(
                 onPressed: () {},
-                child: Text(Work4MeText.onboardingSkip,
-                  style: Work4MeTextStyle.caption1Regular.copyWith(
-                      fontSize: 18.sp, color: epicBlue),),
+                child: Text(
+                  Work4MeText.onboardingSkip,
+                  style: Work4MeTextStyle.caption1Regular
+                      .copyWith(fontSize: 18.sp, color: epicBlue),
+                ),
               ),
             ),
           ],

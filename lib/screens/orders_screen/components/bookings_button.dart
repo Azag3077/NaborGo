@@ -4,13 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 
-class BookingsOutlinedButton extends StatelessWidget {
-  const BookingsOutlinedButton({
+class OrdersOutlinedButton extends StatelessWidget {
+  const OrdersOutlinedButton({
     super.key,
     this.isDisabled = false,
     required this.text,
     this.onPressed,
   });
+
   final bool isDisabled;
   final String text;
   final VoidCallback? onPressed;
@@ -36,8 +37,8 @@ class BookingsOutlinedButton extends StatelessWidget {
   }
 }
 
-class BookingsFilledButton extends StatelessWidget {
-  const BookingsFilledButton({
+class OrdersFilledButton extends StatelessWidget {
+  const OrdersFilledButton({
     super.key,
     this.isDisabled = false,
     required this.text,
@@ -47,6 +48,7 @@ class BookingsFilledButton extends StatelessWidget {
     required this.color,
     this.onPressed,
   });
+
   final bool isDisabled;
   final String text;
   final double? fontSize;
@@ -68,9 +70,7 @@ class BookingsFilledButton extends StatelessWidget {
       child: Text(
         text,
         style: Work4MeTextStyle.caption1Regular.copyWith(
-            color: color,
-            fontWeight: FontWeight.w400,
-            fontSize: fontSize),
+            color: color, fontWeight: FontWeight.w400, fontSize: fontSize),
       ),
     );
   }

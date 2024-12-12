@@ -9,8 +9,8 @@ import 'components/bookings_button.dart';
 import 'components/bookings_richtext.dart';
 import 'components/cancel_booking_modal.dart';
 
-class PendingBookingsWidget extends StatelessWidget {
-  const PendingBookingsWidget({
+class PendingOrdersWidget extends StatelessWidget {
+  const PendingOrdersWidget({
     super.key,
   });
 
@@ -36,15 +36,27 @@ class PendingBookingsWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h, width: 92.w),
-                      SizedBox(width: 10.w,),
+                      Image.asset(Work4MeAssetsPath.makeupArtist,
+                          height: 92.h, width: 92.w),
+                      SizedBox(
+                        width: 10.w,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText,fontWeight: FontWeight.w500, fontSize: 18.sp),),
-                              SizedBox(width: 10.w,),
+                              Text(
+                                Work4MeText.glitzMakeupStudio,
+                                style: Work4MeTextStyle.caption1Regular
+                                    .copyWith(
+                                        color: blackText,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 18.sp),
+                              ),
+                              SizedBox(
+                                width: 10.w,
+                              ),
                               Container(
                                 height: 20.h,
                                 width: 20.w,
@@ -52,18 +64,22 @@ class PendingBookingsWidget extends StatelessWidget {
                                   color: epicBlue,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(Icons.expand_less_outlined, size: 18.sp, color: whiteText,),
+                                child: Icon(
+                                  Icons.expand_less_outlined,
+                                  size: 18.sp,
+                                  color: whiteText,
+                                ),
                               ),
                             ],
                           ),
-
                           SizedBox(height: 20.h),
-
-                          const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime,secondText: Work4MeText.dec24th),
-                          
+                          const DateAndTimeRichTextWidget(
+                              firstText: Work4MeText.dateAndTime,
+                              secondText: Work4MeText.dec24th),
                           SizedBox(height: 10.h),
-
-                          const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
+                          const LocationRichTextWidget(
+                              firstText: Work4MeText.location,
+                              secondText: Work4MeText.lekki),
                         ],
                       ),
                     ],
@@ -75,21 +91,24 @@ class PendingBookingsWidget extends StatelessWidget {
                   /// CANCEL BOOKING
                   //////////////////////////////////////////////////////////
                   Expanded(
-                    child: BookingsFilledButton(
-                      text: Work4MeText.cancelBooking,
+                    child: OrdersFilledButton(
+                      text: Work4MeText.cancelOrder,
                       backgroundColor: selfidWhiteColor,
                       side: BorderSide(color: selfidWhiteColor),
                       color: salmonRedColor,
                       fontSize: 20.sp,
                       onPressed: () {
                         showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: whiteText,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(30.r),),),
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: whiteText,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(30.r),
+                              ),
+                            ),
                             builder: (BuildContext context) {
-                              return const CancelBookingModalSheet();
+                              return const CancelOrderModalSheet();
                             });
                       },
                     ),
@@ -98,9 +117,7 @@ class PendingBookingsWidget extends StatelessWidget {
               ),
             ),
           ),
-
           SizedBox(height: 20.h),
-
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -115,15 +132,30 @@ class PendingBookingsWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset(Work4MeAssetsPath.makeupArtist, height: 92.h,  width: 92.w,),
-                      SizedBox(width: 10.w,),
+                      Image.asset(
+                        Work4MeAssetsPath.makeupArtist,
+                        height: 92.h,
+                        width: 92.w,
+                      ),
+                      SizedBox(
+                        width: 10.w,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
-                              SizedBox(width: 10.w,),
+                              Text(
+                                Work4MeText.glitzMakeupStudio,
+                                style: Work4MeTextStyle.caption1Regular
+                                    .copyWith(
+                                        color: blackText,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 18.sp),
+                              ),
+                              SizedBox(
+                                width: 10.w,
+                              ),
                               Container(
                                 height: 20.h,
                                 width: 20.w,
@@ -131,18 +163,24 @@ class PendingBookingsWidget extends StatelessWidget {
                                   color: epicBlue,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(Icons.expand_more_outlined, size: 18.sp, color: whiteText,),
+                                child: Icon(
+                                  Icons.expand_more_outlined,
+                                  size: 18.sp,
+                                  color: whiteText,
+                                ),
                               ),
                             ],
                           ),
                           SizedBox(height: 20.h),
-
-                          const DateAndTimeRichTextWidget(firstText: Work4MeText.dateAndTime, secondText: Work4MeText.dec24th),
-                          
-                          SizedBox(height: 10.h,),
-
-                          const LocationRichTextWidget(firstText: Work4MeText.location, secondText: Work4MeText.lekki),
-                          
+                          const DateAndTimeRichTextWidget(
+                              firstText: Work4MeText.dateAndTime,
+                              secondText: Work4MeText.dec24th),
+                          SizedBox(
+                            height: 10.h,
+                          ),
+                          const LocationRichTextWidget(
+                              firstText: Work4MeText.location,
+                              secondText: Work4MeText.lekki),
                         ],
                       ),
                     ],
@@ -156,4 +194,3 @@ class PendingBookingsWidget extends StatelessWidget {
     );
   }
 }
-

@@ -38,9 +38,19 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(Work4MeText.walletBalance, style: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 14.sp, color: mithrilColor),),
+                      Text(
+                        Work4MeText.walletBalance,
+                        style: Work4MeTextStyle.h6SemiBold
+                            .copyWith(fontSize: 14.sp, color: mithrilColor),
+                      ),
                       SizedBox(height: 10.h),
-                      Text(Work4MeText.balance, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 30.sp, fontWeight: FontWeight.bold),),
+                      Text(
+                        Work4MeText.balance,
+                        style: Work4MeTextStyle.h6SemiBold.copyWith(
+                            color: blackText,
+                            fontSize: 30.sp,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                   Container(
@@ -53,7 +63,13 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(Work4MeText.addFunds, style: Work4MeTextStyle.caption1Regular.copyWith(color: epicBlue, fontSize: 16.sp, fontWeight: FontWeight.w500),),
+                        Text(
+                          Work4MeText.addFunds,
+                          style: Work4MeTextStyle.caption1Regular.copyWith(
+                              color: epicBlue,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500),
+                        ),
                         SizedBox(width: 10.w),
                         Container(
                           height: 16.h,
@@ -62,7 +78,11 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                             color: epicBlue,
                             borderRadius: BorderRadius.circular(4.r),
                           ),
-                          child: Icon(Icons.add, color: whiteText, size: 12.sp,),
+                          child: Icon(
+                            Icons.add,
+                            color: whiteText,
+                            size: 12.sp,
+                          ),
                         ),
                       ],
                     ),
@@ -73,7 +93,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
               //////////////////////////////////////////////////////////
               /// PAY WITH WALLET
               /////////////////////////////////////////////////////////
-              BookingsFilledButton(
+              OrdersFilledButton(
                 text: Work4MeText.payWithWallet,
                 backgroundColor: epicBlue,
                 side: BorderSide(color: epicBlue),
@@ -85,7 +105,9 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       isScrollControlled: true,
                       backgroundColor: whiteText,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(30.r),),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(30.r),
+                        ),
                       ),
                       builder: (BuildContext context) {
                         return const SuccessfulPaymentModalSheet();
@@ -93,20 +115,35 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                 },
               ),
               SizedBox(height: 20.h),
-              Text(Work4MeText.cards, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
+              Text(
+                Work4MeText.cards,
+                style: Work4MeTextStyle.h6SemiBold.copyWith(
+                    color: blackText,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 18.sp),
+              ),
               SizedBox(height: 20.h),
               Container(
                 height: 48.h,
                 width: 336.w,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: disabledBorderColor, width: 2.w, style: BorderStyle.solid),
+                  border: Border.all(
+                      color: disabledBorderColor,
+                      width: 2.w,
+                      style: BorderStyle.solid),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Image.asset(Work4MeAssetsPath.mastercard),
-                    Text( Work4MeText.axisBank, style: Work4MeTextStyle.h6SemiBold.copyWith(color: mithrilColor, fontWeight: FontWeight.w300, fontSize: 14.sp),),
+                    Text(
+                      Work4MeText.axisBank,
+                      style: Work4MeTextStyle.h6SemiBold.copyWith(
+                          color: mithrilColor,
+                          fontWeight: FontWeight.w300,
+                          fontSize: 14.sp),
+                    ),
                     const Icon(Icons.arrow_forward_ios),
                   ],
                 ),
@@ -117,13 +154,22 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                 width: 336.w,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: disabledBorderColor, width: 2.w, style: BorderStyle.solid),
+                  border: Border.all(
+                      color: disabledBorderColor,
+                      width: 2.w,
+                      style: BorderStyle.solid),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Image.asset(Work4MeAssetsPath.visa),
-                    Text(Work4MeText.hdfcBank, style: Work4MeTextStyle.h6SemiBold.copyWith(color: mithrilColor, fontWeight: FontWeight.w300, fontSize: 14.sp),),
+                    Text(
+                      Work4MeText.hdfcBank,
+                      style: Work4MeTextStyle.h6SemiBold.copyWith(
+                          color: mithrilColor,
+                          fontWeight: FontWeight.w300,
+                          fontSize: 14.sp),
+                    ),
                     const Icon(Icons.arrow_forward_ios),
                   ],
                 ),
@@ -139,7 +185,9 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                           isScrollControlled: true,
                           backgroundColor: whiteText,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(30.r),),
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(30.r),
+                            ),
                           ),
                           builder: (BuildContext context) {
                             return const AddNewCardModalSheet();
@@ -152,22 +200,41 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                         color: veilingWaterfallsColor,
                         borderRadius: BorderRadius.circular(6.r),
                       ),
-                      child: Icon(Icons.add, color: epicBlue, size: 14.sp,),
+                      child: Icon(
+                        Icons.add,
+                        color: epicBlue,
+                        size: 14.sp,
+                      ),
                     ),
                   ),
                   SizedBox(width: 10.w),
-                  Text(Work4MeText.addNewCard, style: Work4MeTextStyle.caption1Regular.copyWith(color: mithrilColor, fontSize: 16.sp, fontWeight: FontWeight.w400),),
+                  Text(
+                    Work4MeText.addNewCard,
+                    style: Work4MeTextStyle.caption1Regular.copyWith(
+                        color: mithrilColor,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w400),
+                  ),
                 ],
               ),
               SizedBox(height: 20.h),
-              Text(Work4MeText.otherPaymentOptions, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 18.sp),),
+              Text(
+                Work4MeText.otherPaymentOptions,
+                style: Work4MeTextStyle.h6SemiBold.copyWith(
+                    color: blackText,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 18.sp),
+              ),
               SizedBox(height: 20.h),
               Container(
                 height: 48.h,
                 width: 336.w,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: disabledBorderColor, width: 2.w, style: BorderStyle.solid),
+                  border: Border.all(
+                      color: disabledBorderColor,
+                      width: 2.w,
+                      style: BorderStyle.solid),
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(left: 10.sp, right: 10.sp),
@@ -176,7 +243,13 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                     children: [
                       Image.asset(Work4MeAssetsPath.bank),
                       SizedBox(width: 10.w),
-                      Text(Work4MeText.bankTransfer, style: Work4MeTextStyle.h6SemiBold.copyWith(color: mithrilColor, fontWeight: FontWeight.w300, fontSize: 16.sp),),
+                      Text(
+                        Work4MeText.bankTransfer,
+                        style: Work4MeTextStyle.h6SemiBold.copyWith(
+                            color: mithrilColor,
+                            fontWeight: FontWeight.w300,
+                            fontSize: 16.sp),
+                      ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () {

@@ -23,18 +23,20 @@ class VendorOrder {
     required this.customerFirstName,
     required this.customerLastName,
     required this.photoFileUri,
-    required this.city,
-    required this.acceptedDate,
-    required this.completedDate,
+    this.city,
+    this.acceptedDate,
+    this.completedDate,
   });
 
   final String id;
   final String customerFirstName;
   final String customerLastName;
   final String photoFileUri;
-  final String city;
-  final DateTime acceptedDate;
-  final DateTime completedDate;
+  final String? city;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+
+  String get customerFullName => '$customerFirstName $customerLastName';
 
   factory VendorOrder.fromJson(Map<String, dynamic> json) {
     return VendorOrder(
@@ -43,8 +45,8 @@ class VendorOrder {
       customerLastName: json['customerLastName'],
       photoFileUri: json['photoFileUri'],
       city: json['city'],
-      acceptedDate: DateTime.parse(json['acceptedDate']),
-      completedDate: DateTime.parse(json['completedDate']),
+      acceptedDate: DateTime.tryParse(json['acceptedDate'] ?? ''),
+      completedDate: DateTime.tryParse(json['completedDate'] ?? ''),
     );
   }
 }

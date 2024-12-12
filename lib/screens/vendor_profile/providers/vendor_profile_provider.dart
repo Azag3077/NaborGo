@@ -117,7 +117,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       context: context,
       builder: (_) => BookADateBottomSheet(
         controller: controller,
-        onConfirmBooking: (selectedDate) =>
+        onConfirmOrder: (selectedDate) =>
             _handleRequest(context, selectedDate, controller.text),
       ),
     );

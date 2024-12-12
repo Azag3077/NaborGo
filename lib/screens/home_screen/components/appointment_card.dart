@@ -142,7 +142,7 @@ class AppointmentCard extends StatelessWidget {
                           children: <Widget>[
                             Expanded(
                               child: CustomFilledButton(
-                                text: Work4MeText.acceptBooking,
+                                text: Work4MeText.acceptOrder,
                                 onPressed: onAccept,
                                 backgroundColor: acceptBtnBGColor,
                                 foregroundColor: acceptBtnFGColor,
@@ -152,7 +152,7 @@ class AppointmentCard extends StatelessWidget {
                             SizedBox(width: 8.0.w),
                             Expanded(
                               child: CustomFilledButton(
-                                text: Work4MeText.cancelBooking,
+                                text: Work4MeText.cancelOrder,
                                 onPressed: onCancel,
                                 backgroundColor: cancelBtnBGColor,
                                 foregroundColor: cancelBtnFGColor,

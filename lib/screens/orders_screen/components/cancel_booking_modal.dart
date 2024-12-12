@@ -7,8 +7,8 @@ import '../../../constants/text_style_constants.dart';
 // import '../../../routers/app_routes.dart';
 import 'bookings_button.dart';
 
-class CancelBookingModalSheet extends StatelessWidget {
-  const CancelBookingModalSheet({super.key});
+class CancelOrderModalSheet extends StatelessWidget {
+  const CancelOrderModalSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class CancelBookingModalSheet extends StatelessWidget {
             SizedBox(height: 20.sp),
 
             Text(
-              Work4MeText.cancelBooking,
+              Work4MeText.cancelOrder,
               style: Work4MeTextStyle.caption1Regular.copyWith(
                 color: blackText,
                 fontSize: 24.sp,
@@ -61,7 +61,7 @@ class CancelBookingModalSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: BookingsOutlinedButton(
+                  child: OrdersOutlinedButton(
                     text: Work4MeText.no,
                     onPressed: () {
                       Navigator.pop(context);
@@ -70,14 +70,14 @@ class CancelBookingModalSheet extends StatelessWidget {
                 ),
                 SizedBox(width: 15.sp),
                 Expanded(
-                  child: BookingsFilledButton(
-                    text: Work4MeText.cancelBookingII,
+                  child: OrdersFilledButton(
+                    text: Work4MeText.cancelOrderII,
                     backgroundColor: salmonRedColor,
                     side: BorderSide(color: salmonRedColor),
                     color: whiteText,
                     fontSize: 15.sp,
                     onPressed: () {
-                      // pushNamed(context, AppRoutes.cancelledBookings.routeName);
+                      // pushNamed(context, AppRoutes.cancelledOrders.routeName);
                     },
                   ),
                 ),
