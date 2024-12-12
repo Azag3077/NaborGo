@@ -24,6 +24,7 @@ class BottomSheetLayout extends StatelessWidget {
     this.onSecButton,
     this.fillPryButton = false,
     this.showCancelButton = true,
+    this.secBtnBgColor,
   });
 
   final String? title;
@@ -41,15 +42,14 @@ class BottomSheetLayout extends StatelessWidget {
   final VoidCallback? onSecButton;
   final bool fillPryButton;
   final bool showCancelButton;
+  final Color? secBtnBgColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       constraints: constraints ??
           BoxConstraints(
-            maxHeight: MediaQuery
-                .sizeOf(context)
-                .height * .73,
+            maxHeight: MediaQuery.sizeOf(context).height * .73,
           ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,21 +90,27 @@ class BottomSheetLayout extends StatelessWidget {
                   Expanded(
                     child: fillPryButton
                         ? CustomFilledButton(
-                      text: pryButtonText!,
-                      onPressed: onPryButton,
-                    )
+                            text: pryButtonText!,
+                            onPressed: onPryButton,
+                          )
                         : CustomOutlinedButton(
-                      text: pryButtonText!,
-                      onPressed: onPryButton,
-                    ),
+                            text: pryButtonText!,
+                            onPressed: onPryButton,
+                          ),
                   ),
                   if (secButtonText != null) ...[
                     SizedBox(width: 12.0.w),
                     Expanded(
-                      child: CustomOutlinedButton(
-                        text: secButtonText!,
-                        onPressed: onSecButton,
-                      ),
+                      child: secBtnBgColor == null
+                          ? CustomOutlinedButton(
+                              text: secButtonText!,
+                              onPressed: onSecButton,
+                            )
+                          : CustomFilledButton(
+                              text: secButtonText!,
+                              onPressed: onSecButton,
+                              backgroundColor: secBtnBgColor,
+                            ),
                     ),
                   ]
                 ],

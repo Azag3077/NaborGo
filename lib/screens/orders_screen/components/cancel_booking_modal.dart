@@ -7,23 +7,21 @@ import '../../../constants/text_style_constants.dart';
 // import '../../../routers/app_routes.dart';
 import 'bookings_button.dart';
 
-class CancelBookingModalSheet extends StatelessWidget {
-  const CancelBookingModalSheet({
-    super.key,
-  });
+class CancelOrderModalSheet extends StatelessWidget {
+  const CancelOrderModalSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 209.h,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: whiteText,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(30.r),
-          topRight: Radius.circular(30.r),
-        ),
-      ),
+      // decoration: BoxDecoration(
+      //   // color: whiteText,
+      //   borderRadius: BorderRadius.only(
+      //     topLeft: Radius.circular(30.r),
+      //     topRight: Radius.circular(30.r),
+      //   ),
+      // ),
       child: Padding(
         padding: EdgeInsets.all(20.sp),
         child: Column(
@@ -34,16 +32,28 @@ class CancelBookingModalSheet extends StatelessWidget {
               width: 24.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: blackText, width: 2.w, style: BorderStyle.solid),
+                border: Border.all(
+                    color: blackText, width: 2.w, style: BorderStyle.solid),
               ),
-              child: Icon(Icons.close, color: blackText,),
+              child: Icon(
+                Icons.close,
+                color: blackText,
+              ),
             ),
 
             SizedBox(height: 20.sp),
 
-            Text(Work4MeText.cancelBooking, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 24.sp,),),
+            Text(
+              Work4MeText.cancelOrder,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText,
+                fontSize: 24.sp,
+              ),
+            ),
 
-            SizedBox(height: 40.sp,),
+            SizedBox(
+              height: 40.sp,
+            ),
 
             //////////////////////////////////////////////////////////
             /// NO AND CANCEL BOOKING BUTTONS
@@ -51,7 +61,7 @@ class CancelBookingModalSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: BookingsOutlinedButton(
+                  child: OrdersOutlinedButton(
                     text: Work4MeText.no,
                     onPressed: () {
                       Navigator.pop(context);
@@ -60,14 +70,14 @@ class CancelBookingModalSheet extends StatelessWidget {
                 ),
                 SizedBox(width: 15.sp),
                 Expanded(
-                  child: BookingsFilledButton(
-                    text: Work4MeText.cancelBookingII,
+                  child: OrdersFilledButton(
+                    text: Work4MeText.cancelOrderII,
                     backgroundColor: salmonRedColor,
                     side: BorderSide(color: salmonRedColor),
                     color: whiteText,
                     fontSize: 15.sp,
                     onPressed: () {
-                      // pushNamed(context, AppRoutes.cancelledBookings.routeName);
+                      // pushNamed(context, AppRoutes.cancelledOrders.routeName);
                     },
                   ),
                 ),

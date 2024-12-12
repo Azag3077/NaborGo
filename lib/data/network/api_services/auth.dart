@@ -105,6 +105,7 @@ class AuthApiService {
       final data = {'username': username, 'password': password};
       final response = await DioClient.dio.post(authenticate, data: data);
 
+      DioClient.updateStorageKeys({isOnBoardedKey: true});
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {

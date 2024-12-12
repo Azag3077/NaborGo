@@ -19,13 +19,16 @@ import '../../core/extensions/string.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
+import '../../data/models/customer_orders.dart';
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiverId = ModalRoute.of(context)!.settings.arguments as String;
+    final order = ModalRoute.of(context)!.settings.arguments as CustomerOrder;
+    final receiverId = order.id;
+    // final receiverId = ModalRoute.of(context)!.settings.arguments as String;
     final state = ref.watch(chatNotifierProvider(receiverId));
     final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
 
@@ -43,7 +46,7 @@ class ChatScreen extends ConsumerWidget {
         title: Row(
           children: <Widget>[
             ProfileImage(
-              imageUrl: Work4MeAssetsPath.chatProfileImg,
+              imageUrl: order.photoFileUri,
               isActive: true,
               onTap: () => notifier.onTapProfileImage(context),
             ),
@@ -51,7 +54,7 @@ class ChatScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text('Glitz Makeup Studio'),
+                Text(order.vendorName),
                 SizedBox(height: 4.0.w),
                 Text(
                   'Active now',

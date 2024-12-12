@@ -10,11 +10,13 @@ const servicesEndpoint = '/services';
 const vendorServicesEndpoint = '/vendor-services';
 const vendorReviewsEndpoint = '/reviews';
 const coordinatesEndpoint = '/users/me/coordinates';
+const changePasswordEndpoint = '/users/me/change-password';
 
 // ORDER ENDPOINTS
 const orderEndpoint = '/orders';
 const customerOrderEndpoint = '/customer/orders';
 const vendorOrderEndpoint = '/vendor/orders';
+const orderMessagesEndpoint = '/order-messages';
 
 //  //  // TOKEN KEYS //  //  //
 const accessTokenKey = 'access-token';

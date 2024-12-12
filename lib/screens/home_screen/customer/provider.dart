@@ -1,5 +1,8 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
@@ -33,6 +36,22 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
     ref.invalidateSelf();
     ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
     pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
+  }
+
+  Position? _position;
+
+  Future<void> _leftForExperiment() async {
+    final position = await Geolocator.getCurrentPosition();
+    if (_position != null) {
+      final distance = Geolocator.distanceBetween(
+        position.latitude,
+        position.longitude,
+        _position!.latitude,
+        _position!.longitude,
+      );
+      log([position, distance.round(), distance].toString(), name: 'POSITION');
+    }
+    _position = position;
   }
 
   void onMoreQuickRequest(BuildContext context) =>

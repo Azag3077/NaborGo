@@ -112,7 +112,7 @@ class Work4MeText {
       'Please complete your profile to start enjoying this service.';
   static const noOrder = 'No order placed yet.';
   static const noOrderSubText = 'Please update your profile to receive orders.';
-  static const acceptBooking = 'Accept Booking';
+  static const acceptOrder = 'Accept Order';
 
 // *****************  Vendor Profile Screen Texts ************************
   static const profile = 'Profile';
@@ -129,20 +129,20 @@ class Work4MeText {
   static const inAppChat = 'In-App Chat';
   static const dialNumber = 'Dial Number';
   static const additionalComments = 'Additional comments (optional)';
-  static const confirmBooking = 'Confirm Booking';
+  static const confirmOrder = 'Confirm Order';
   static const backToHome = 'Back to Home';
   static const date = 'Date';
   static const available = 'Available';
   static const chooseDate = 'Choose Date';
-  static const bookingSuccessful = 'Booking Successful!';
+  static const bookingSuccessful = 'Order Successful!';
 
   static const startDate = 'Start Date';
   static const endDate = 'End Date';
   static const chooseStartDate = 'Choose start date';
   static const chooseEndDate = 'Choose end date';
 
-// ******************* Bookings Texts ****************************
-  static const myBookings = 'My Bookings';
+// ******************* Orders Texts ****************************
+  static const myOrders = 'My Orders';
   static const pending = 'Pending';
   static const ongoing = 'Ongoing';
   static const completed = 'Completed';
@@ -153,9 +153,9 @@ class Work4MeText {
   static const lekki = 'Lekki Phase 1';
   static const cancel = 'Cancel';
   static const complete = 'Complete';
-  static const cancelBooking = 'Cancel Booking';
+  static const cancelOrder = 'Cancel Order';
   static const no = 'No';
-  static const cancelBookingII = 'Cancel booking';
+  static const cancelOrderII = 'Cancel order';
   static const makePayment = 'Make Payment';
   static const ensure =
       'Ensure this is the negotiated price with the vendor to protect customers right in case of disputes; don\'t agree if the price is incorrect.';

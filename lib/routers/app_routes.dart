@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
-import '../screens/bookings_screen/bank_transfer.dart';
-import '../screens/bookings_screen/make_payment.dart';
-import '../screens/bookings_screen/order_details_page.dart';
-import '../screens/bookings_screen/payment_options.dart';
 import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
@@ -15,6 +11,10 @@ import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/onboarding/screen.dart';
+import '../screens/orders_screen/bank_transfer.dart';
+import '../screens/orders_screen/make_payment.dart';
+import '../screens/orders_screen/order_details_page.dart';
+import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/registration/registration_page.dart';
 import '../screens/search_screen/search_screen.dart';
@@ -44,7 +44,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const WalletTransactionHistoryScreen(),
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
   AppRoutes.vendorProfile.routeName: (context) => const VendorProfileScreen(),
-  // AppRoutes.cancelledBookings.routeName: (context) => const CancelledBookingsWidget(),
+  // AppRoutes.cancelledOrders.routeName: (context) => const CancelledOrdersWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.chat.routeName: (context) => const ChatScreen(),
   AppRoutes.changePassword.routeName: (context) => const ChangePasswordScreen(),
@@ -75,7 +75,7 @@ enum AppRoutes {
   navigation,
   walletTransactionHistory,
   makePayment,
-  // cancelledBookings,
+  // cancelledOrders,
   paymentOptions,
   vendorProfile,
   bankTransfer,

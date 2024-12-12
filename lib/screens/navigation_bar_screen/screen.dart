@@ -5,9 +5,10 @@ import 'package:flutter_svg/svg.dart';
 import '../../constants/asset_path.dart';
 import '../../data/models/user.dart';
 import '../../utils/providers.dart';
-import '../bookings_screen/bookings.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/screens/vendor_home_screen.dart';
+import '../orders_screen/customer/screen.dart';
+import '../orders_screen/vendor/screen.dart';
 import '../profile/screens/customer_profile.dart';
 import '../profile/screens/vendor_profile.dart';
 import '../wallet_screen/wallet.dart';
@@ -26,13 +27,13 @@ class NavigationScreen extends ConsumerWidget {
         ? <Widget>[
             const CustomerHomeScreen(),
             const WalletScreen(),
-            const BookingScreen(),
+            const CustomerOrdersScreen(),
             const CustomerProfileScreen(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
             const WalletScreen(),
-            const BookingScreen(),
+            const VendorOrdersScreen(),
             const VendorProfileScreen(),
           ];
 
@@ -82,7 +83,7 @@ class NavigationScreen extends ConsumerWidget {
               NavigationDestination(
                 selectedIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
                 icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
-                label: 'Bookings',
+                label: 'Orders',
               ),
               NavigationDestination(
                 selectedIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),

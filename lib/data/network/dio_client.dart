@@ -119,6 +119,7 @@ class DioClient {
       options: Options(
         method: requestOptions.method,
         headers: requestOptions.headers,
+        extra: requestOptions.extra,
       ),
     );
 

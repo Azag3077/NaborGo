@@ -5,6 +5,9 @@ import 'api_response.dart';
 import 'dio_client.dart';
 
 class CustomInterceptor extends Interceptor {
+  /// Retry request that Timed-out [_retry] more time.
+  final _retry = 2;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (DioClient.tokens != null) {
@@ -50,6 +53,21 @@ class CustomInterceptor extends Interceptor {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+        final extra = err.requestOptions.extra;
+        final requestAttempt = extra['requestAttempt'] ?? 0;
+
+        if (requestAttempt < _retry) {
+          extra['requestAttempt'] = requestAttempt + 1;
+          err.requestOptions.copyWith(extra: extra);
+
+          try {
+            final retryRequest = await DioClient.retry(err.requestOptions);
+            return handler.resolve(retryRequest);
+          } on DioException catch (e) {
+            err = e;
+          }
+        }
+
         message = 'The request timed-out because it took so long. '
             'Please check your network connection and try again.';
 

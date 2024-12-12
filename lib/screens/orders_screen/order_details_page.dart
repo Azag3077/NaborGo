@@ -23,7 +23,10 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(Work4MeText.myBookings, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),),
+          title: Text(
+            Work4MeText.myOrders,
+            style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),
+          ),
         ),
         body: Padding(
           padding: EdgeInsets.only(left: 20.sp, right: 20.sp),
@@ -37,7 +40,9 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                 height: 198.0.h,
                 clipBehavior: Clip.hardEdge,
                 decoration: const BoxDecoration(
-                  image: DecorationImage(image: AssetImage(Work4MeAssetsPath.order), fit: BoxFit.cover,
+                  image: DecorationImage(
+                    image: AssetImage(Work4MeAssetsPath.order),
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
@@ -55,25 +60,43 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(Work4MeText.johnDoe, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
-                          Text(Work4MeText.orderDate, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontSize: 12.sp, fontWeight: FontWeight.w500),),
+                          Text(
+                            Work4MeText.johnDoe,
+                            style: Work4MeTextStyle.h6SemiBold.copyWith(
+                                color: blackText,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            Work4MeText.orderDate,
+                            style: Work4MeTextStyle.caption1Regular.copyWith(
+                                color: blackText,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500),
+                          ),
                         ],
                       ),
                       SizedBox(height: 5.h),
                       RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: Work4MeText.amount1,
-                            style: Work4MeTextStyle.caption1Regular.copyWith(color: caption1Regular, fontWeight: FontWeight.w500, fontSize: 13.sp),
-                          ),
-                          TextSpan(
-                            text: Work4MeText.twentyFiveThousand,
-                            style: Work4MeTextStyle.caption1Regular.copyWith(color: epicBlue, fontWeight: FontWeight.w600, fontSize: 13.sp),
-                          ),
-                        ],
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: Work4MeText.amount1,
+                              style: Work4MeTextStyle.caption1Regular.copyWith(
+                                  color: caption1Regular,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13.sp),
+                            ),
+                            TextSpan(
+                              text: Work4MeText.twentyFiveThousand,
+                              style: Work4MeTextStyle.caption1Regular.copyWith(
+                                  color: epicBlue,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.sp),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                     ],
                   ),
                 ),
@@ -89,16 +112,21 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 unselectedLabelColor: unselectedLabelColor,
-                labelStyle: Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+                labelStyle:
+                    Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
                 tabs: [
-                  Tab(child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 15.sp),
-                    child:const Text(Work4MeText.priceBreakdown),
-                  ),),
-                  Tab(child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 25.sp),
-                    child:const Text(Work4MeText.review),
-                  ),),
+                  Tab(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 15.sp),
+                      child: const Text(Work4MeText.priceBreakdown),
+                    ),
+                  ),
+                  Tab(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 25.sp),
+                      child: const Text(Work4MeText.review),
+                    ),
+                  ),
                 ],
               ),
               const Expanded(
@@ -116,7 +144,3 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
     );
   }
 }
-
-
-
-
