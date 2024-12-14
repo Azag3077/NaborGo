@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/buttons.dart';
-import '../../../components/place_holders.dart';
-import '../../../constants/asset_path.dart';
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
-import '../../../constants/text_style_constants.dart';
-import '../../../data/models/appointment.dart';
+import '../../../../components/buttons.dart';
+import '../../../../components/place_holders.dart';
+import '../../../../constants/asset_path.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../constants/text_constants.dart';
+import '../../../../constants/text_style_constants.dart';
+import '../../../../data/models/appointment.dart';
 
 class AppointmentCard extends StatelessWidget {
   const AppointmentCard({

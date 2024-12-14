@@ -6,7 +6,7 @@ import '../../constants/asset_path.dart';
 import '../../data/models/user.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
-import '../home_screen/screens/vendor_home_screen.dart';
+import '../home_screen/vendor/screen.dart';
 import '../orders_screen/customer/screen.dart';
 import '../orders_screen/vendor/screen.dart';
 import '../profile/screens/customer_profile.dart';

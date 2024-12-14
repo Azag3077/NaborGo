@@ -16,8 +16,8 @@ import '../../../../data/models/review.dart';
 import '../../../../data/models/service_dummy.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
-import '../components/home_card.dart';
-import '../components/home_service_card.dart';
+import 'components/home_card.dart';
+import 'components/home_service_card.dart';
 import 'provider.dart';
 
 class CustomerHomeScreen extends ConsumerWidget with RouteAware {

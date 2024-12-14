@@ -9,8 +9,8 @@ import '../../../data/models/customer_orders.dart';
 import '../components/appointment_card.dart';
 import 'provider.dart';
 
-class OrderTabBarView extends ConsumerWidget {
-  const OrderTabBarView(this.status, {super.key});
+class CustomerOrderTabBarView extends ConsumerWidget {
+  const CustomerOrderTabBarView(this.status, {super.key});
 
   final CustomerOrderStatus status;
 

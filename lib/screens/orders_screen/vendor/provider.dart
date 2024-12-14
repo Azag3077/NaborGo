@@ -42,7 +42,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
     if (scrollNotification.metrics.pixels >= limit &&
         state.value!.length != _totalCount &&
         !state.isRefreshing) {
-      // ref.invalidate(customerOrdersFutureNotifierProvider(aa));
+      // ref.invalidate(vendorOrdersFutureNotifierProvider(aa));
       ref.invalidateSelf();
     }
     return true;
@@ -55,7 +55,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
     } else {
       _isRefreshing = true;
     }
-    return await ref.refresh(customerOrdersFutureNotifierProvider(arg).future);
+    return await ref.refresh(vendorOrdersFutureNotifierProvider(arg).future);
   }
 
   bool appointmentCardIsExpanded(String value) =>
@@ -137,6 +137,6 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
 final openedCardsStateProvider =
     StateProviderFamily<Set<String>, String>((_, __) => {});
 
-final customerOrdersFutureNotifierProvider =
+final vendorOrdersFutureNotifierProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorOrder>, String>(
         _AsyncNotifier.new);

@@ -28,7 +28,7 @@ class CustomerOrdersScreen extends StatelessWidget {
         ),
         body: TabBarView(
           children: CustomerOrderStatus.values
-              .map((status) => OrderTabBarView(status))
+              .map((status) => CustomerOrderTabBarView(status))
               .toList(),
         ),
       ),

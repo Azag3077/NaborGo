@@ -28,7 +28,7 @@ class VendorOrdersScreen extends StatelessWidget {
         ),
         body: TabBarView(
           children: VendorOrderStatus.values
-              .map((status) => OrderTabBarView(status))
+              .map((status) => VendorOrderTabBarView(status))
               .toList(),
         ),
       ),

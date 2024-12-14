@@ -9,8 +9,8 @@ import '../../../data/models/vendor_orders.dart';
 import '../components/appointment_card.dart';
 import 'provider.dart';
 
-class OrderTabBarView extends ConsumerWidget {
-  const OrderTabBarView(this.status, {super.key});
+class VendorOrderTabBarView extends ConsumerWidget {
+  const VendorOrderTabBarView(this.status, {super.key});
 
   final VendorOrderStatus status;
 
@@ -18,10 +18,8 @@ class OrderTabBarView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final arg = status.serverName;
     ref.watch(openedCardsStateProvider(arg));
-    final stateAsyncValue =
-        ref.watch(customerOrdersFutureNotifierProvider(arg));
-    final notifier =
-        ref.read(customerOrdersFutureNotifierProvider(arg).notifier);
+    final stateAsyncValue = ref.watch(vendorOrdersFutureNotifierProvider(arg));
+    final notifier = ref.read(vendorOrdersFutureNotifierProvider(arg).notifier);
 
     return stateAsyncValue.when(
       loading: () => const Center(child: CircularProgressIndicator()),

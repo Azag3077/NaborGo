@@ -7,7 +7,7 @@ import '../../components/error_widget.dart';
 import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
-import '../home_screen/components/home_card.dart';
+import '../home_screen/customer/components/home_card.dart';
 import 'search_screen_provider.dart';
 
 class SearchScreen extends ConsumerWidget {

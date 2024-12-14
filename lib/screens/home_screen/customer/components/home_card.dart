@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../components/place_holders.dart';
-import '../../../constants/text_style_constants.dart';
+import '../../../../components/place_holders.dart';
+import '../../../../constants/text_style_constants.dart';
 
 class QuickRequestCard extends StatelessWidget {
   const QuickRequestCard({
