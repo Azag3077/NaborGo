@@ -11,6 +11,7 @@ import '../../../data/models/vendor_orders.dart';
 import '../../../utils/providers.dart';
 import '../../orders_screen/vendor/tab_view_page.dart';
 import '../components/app_bar.dart';
+import 'components/appointment_card.dart';
 import 'provider.dart';
 
 class VendorHomeScreen extends ConsumerWidget {
@@ -115,7 +116,26 @@ class VendorHomeScreen extends ConsumerWidget {
                         ),
                       ),
                     )
-                  : const VendorOrderTabBarView(VendorOrderStatus.pending)
+                  : Column(
+                      children: <Widget>[
+                        AppointmentCard(
+                          appointment: state.appointments.first,
+                          onPressed: () {},
+                          isExpanded: notifier.appointmentCardIsExpanded(0),
+                          onExpand: () => notifier.onExpandAppointmentCard(0),
+                          onCall: () => notifier.onContact(
+                              context, state.appointments.first),
+                          onChat: () => notifier.onChat(
+                              context, state.appointments.first.userId),
+                          onAccept: () => notifier.onAccept(context),
+                          onCancel: () => notifier.onCancel(context),
+                        ),
+                        Expanded(
+                          child: const VendorOrderTabBarView(
+                              VendorOrderStatus.pending),
+                        ),
+                      ],
+                    )
               // : ListView.separated(
               //     itemCount: state.appointments.length,
               //     padding: EdgeInsets.all(16.0.sp),

@@ -16,6 +16,7 @@ import '../../../../data/models/review.dart';
 import '../../../../data/models/service_dummy.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
+import '../components/app_bar.dart';
 import 'components/home_card.dart';
 import 'components/home_service_card.dart';
 import 'provider.dart';
@@ -28,63 +29,24 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
     final userProfile = ref.watch(userProfileProvider)!;
     final stateAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider.notifier);
+
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 132.0.h,
-        surfaceTintColor: Colors.transparent,
-        title: Column(
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.grey.shade300,
-                        spreadRadius: 1.0,
-                        blurRadius: 2.0,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: const CircleAvatar(
-                    backgroundImage: AssetImage(Work4MeAssetsPath.profileImg),
-                  ),
-                ),
-                SizedBox(width: 8.0.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        Work4MeText.homeWelcome,
-                        style: Work4MeTextStyle.caption1Regular,
-                      ),
-                      Text(
-                        userProfile.fullname,
-                        style: Work4MeTextStyle.h6SemiBold
-                            .copyWith(fontSize: 18.sp),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(Work4MeSvgAssets.bell),
-                ),
-              ],
-            ),
-            SizedBox(height: 24.0.h),
-            CustomTextField(
-              hintText: Work4MeText.searchService,
-              prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
-              suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
-              canRequestFocus: false,
-              onTap: () => pushNamed(context, AppRoutes.search.routeName),
-            ),
-          ],
-        ),
+      appBar: HomeAppBar(
+        toolbarHeight: 108.0.h,
+        profileName: userProfile.fullname,
+        profileImageUrl: userProfile.photoFileUri,
+        onBellIcon: () => notifier.onBellIcon(context),
+        extraChildren: <Widget>[
+          SizedBox(height: 8.0.h),
+          CustomTextField(
+            hintText: Work4MeText.searchService,
+            prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
+            suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
+            canRequestFocus: false,
+            onTap: () => pushNamed(context, AppRoutes.search.routeName),
+          ),
+          SizedBox(height: 8.0.h),
+        ],
       ),
       body: stateAsyncValue.when(
         loading: () => const Center(child: CircularProgressIndicator()),

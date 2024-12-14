@@ -36,6 +36,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      toolbarHeight: preferredSize.height,
       surfaceTintColor: Colors.transparent,
       title: Column(
         children: <Widget>[

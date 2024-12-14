@@ -44,9 +44,13 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
     final position = await Geolocator.getCurrentPosition();
     if (_position != null) {
       final distance = Geolocator.distanceBetween(
+        // 6.7410598,
         position.latitude,
+        // 3.4108816,
         position.longitude,
+        // 6.7440876,
         _position!.latitude,
+        // 3.4077289,
         _position!.longitude,
       );
       log([position, distance.round(), distance].toString(), name: 'POSITION');
@@ -61,6 +65,8 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
     state = const AsyncLoading();
     ref.invalidateSelf();
   }
+
+  void onBellIcon(BuildContext context) {}
 }
 
 final customerHomeFutureProvider =
