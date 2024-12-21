@@ -1,3 +1,5 @@
+import '../enums.dart';
+
 class VendorOrders {
   const VendorOrders({
     this.totalCount = 0,
@@ -71,7 +73,7 @@ class VendorOrderDetails {
   final String photoFileUri;
   final String city;
   final num amount;
-  final VendorOrderStatus status;
+  final OrderStatus status;
   final DateTime acceptedDate;
   final DateTime completedDate;
   final DateTime paymentDate;
@@ -84,27 +86,10 @@ class VendorOrderDetails {
       photoFileUri: json['photoFileUri'],
       city: json['city'],
       amount: json['amount'],
-      status: VendorOrderStatus.parse(json['status']),
+      status: OrderStatus.parse(json['status']),
       acceptedDate: DateTime.parse(json['acceptedDate']),
       completedDate: DateTime.parse(json['completedDate']),
       paymentDate: DateTime.parse(json['paymentDate']),
     );
   }
-}
-
-enum VendorOrderStatus {
-  pending('Pending', 'Created'),
-  onGoing('On-Going', 'Accepted'),
-  completed('Completed', 'Completed');
-
-  const VendorOrderStatus(
-    this.title,
-    this.serverName,
-  );
-
-  final String title;
-  final String serverName;
-
-  static VendorOrderStatus parse(String status) =>
-      VendorOrderStatus.values.firstWhere((e) => e.title == status);
 }

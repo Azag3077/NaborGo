@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../enums.dart';
 import '../network/constants.dart';
 
 class UserProfile {
@@ -84,5 +85,3 @@ class UserProfile {
     return null;
   }
 }
-
-enum Role { customer, vendor, admin }

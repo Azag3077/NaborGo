@@ -14,6 +14,6 @@ extension DoubleUtils on num {
     return '$result.${parts[1]}';
   }
 
-  String toPrice([String currency = '₦', int dp = 0]) =>
+  String toPrice({String currency = '₦', int dp = 0}) =>
       '$currency${delimitate(dp)}';
 }

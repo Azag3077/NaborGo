@@ -29,7 +29,7 @@ class Review {
   final String lastname;
   final String? profilePic;
   final String comment;
-  final int rating;
+  final double rating;
 
   String get fullname => '$firstname $lastname';
 

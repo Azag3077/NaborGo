@@ -61,7 +61,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   bool appointmentCardIsExpanded(String value) =>
       ref.read(openedCardsStateProvider(arg)).contains(value);
 
-  void onExpandCustomerOrderCard(String value) {
+  void onExpandOrderCard(String value) {
     ref.read(openedCardsStateProvider(arg).notifier).update((values) {
       if (values.contains(value)) {
         values.removeWhere((i) => i == value);
@@ -92,8 +92,6 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
 
   void onChat(BuildContext context, CustomerOrder order) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: order);
-
-  void onAccept(BuildContext context) {}
 
   void onCancel(BuildContext context, String orderId) {
     Future<void> handleCancelOrder() async {

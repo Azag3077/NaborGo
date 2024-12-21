@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/models/user.dart';
+import '../../data/enums.dart';
 import 'customer/screen.dart';
 import 'vendor/screen.dart';
 

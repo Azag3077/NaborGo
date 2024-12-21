@@ -115,6 +115,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     await showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
         controller: controller,
         onConfirmOrder: (selectedDate) =>

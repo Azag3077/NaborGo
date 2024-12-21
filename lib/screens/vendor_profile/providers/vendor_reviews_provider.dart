@@ -36,6 +36,8 @@ class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
   }
 
   void refresh() {
+    _totalCount = 0;
+    _pageNumber = 0;
     state = const AsyncLoading();
     ref.invalidate(vendorReviewsFutureNotifierProvider);
   }

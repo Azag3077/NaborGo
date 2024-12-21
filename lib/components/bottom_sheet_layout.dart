@@ -51,74 +51,80 @@ class BottomSheetLayout extends StatelessWidget {
           BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * .73,
           ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (showCancelButton)
-            Padding(
-              padding: EdgeInsets.only(left: 8.0.w, top: 20.0.h),
-              child: IconButton(
-                onPressed: () => pop(context),
-                icon: Icon(
-                  Icons.cancel_outlined,
-                  color: blackText,
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (showCancelButton)
+              Padding(
+                padding: EdgeInsets.only(left: 8.0.w, top: 20.0.h),
+                child: IconButton(
+                  onPressed: () => pop(context),
+                  icon: Icon(
+                    Icons.cancel_outlined,
+                    color: blackText,
+                  ),
                 ),
               ),
-            ),
-          if (title != null)
-            Padding(
-              padding: titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
-              child: Text(
-                title!,
-                style: Work4MeTextStyle.h6Medium,
+            if (title != null)
+              Padding(
+                padding:
+                    titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
+                child: Text(
+                  title!,
+                  style: Work4MeTextStyle.h6Medium,
+                ),
+              ),
+            SizedBox(height: titleContentSpace.h),
+            Flexible(
+              child: Padding(
+                padding: contentPadding.dg,
+                child: content,
               ),
             ),
-          SizedBox(height: titleContentSpace.h),
-          Flexible(
-            child: Padding(
-              padding: contentPadding.dg,
-              child: content,
-            ),
-          ),
-          if (pryButtonText != null) ...[
-            SizedBox(height: contentActionSpace.h),
-            Padding(
-              padding: actionPadding.dg,
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: fillPryButton
-                        ? CustomFilledButton(
-                            text: pryButtonText!,
-                            onPressed: onPryButton,
-                          )
-                        : CustomOutlinedButton(
-                            text: pryButtonText!,
-                            onPressed: onPryButton,
-                          ),
-                  ),
-                  if (secButtonText != null) ...[
-                    SizedBox(width: 12.0.w),
+            if (pryButtonText != null) ...[
+              SizedBox(height: contentActionSpace.h),
+              Padding(
+                padding: actionPadding.dg,
+                child: Row(
+                  children: <Widget>[
                     Expanded(
-                      child: secBtnBgColor == null
-                          ? CustomOutlinedButton(
-                              text: secButtonText!,
-                              onPressed: onSecButton,
+                      child: fillPryButton
+                          ? CustomFilledButton(
+                              text: pryButtonText!,
+                              onPressed: onPryButton,
                             )
-                          : CustomFilledButton(
-                              text: secButtonText!,
-                              onPressed: onSecButton,
-                              backgroundColor: secBtnBgColor,
+                          : CustomOutlinedButton(
+                              text: pryButtonText!,
+                              onPressed: onPryButton,
                             ),
                     ),
-                  ]
-                ],
-              ),
-            )
+                    if (secButtonText != null) ...[
+                      SizedBox(width: 12.0.w),
+                      Expanded(
+                        child: secBtnBgColor == null
+                            ? CustomOutlinedButton(
+                                text: secButtonText!,
+                                onPressed: onSecButton,
+                              )
+                            : CustomFilledButton(
+                                text: secButtonText!,
+                                onPressed: onSecButton,
+                                backgroundColor: secBtnBgColor,
+                              ),
+                      ),
+                    ]
+                  ],
+                ),
+              )
+            ],
+            SizedBox(height: bottomPadding.h),
           ],
-          SizedBox(height: bottomPadding.h),
-        ],
+        ),
       ),
     );
   }

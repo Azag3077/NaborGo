@@ -5,14 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
-import '../../../data/models/vendor_orders.dart';
-import '../components/appointment_card.dart';
+import '../../../data/enums.dart';
+import '../components/order_card.dart';
 import 'provider.dart';
 
 class VendorOrderTabBarView extends ConsumerWidget {
   const VendorOrderTabBarView(this.status, {super.key});
 
-  final VendorOrderStatus status;
+  final OrderStatus status;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,15 +84,20 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 }
 
                 final order = data.elementAt(index);
-                return VendorOrderCard(
-                  order: order,
+
+                return OrderCard(
+                  imageUrl: order.photoFileUri,
+                  name: order.customerFullName,
+                  datetime: order.acceptedDate,
+                  address: order.city,
                   status: status,
+                  isCustomer: false,
                   onPressed: () => notifier.onPressed(context),
                   isExpanded: notifier.appointmentCardIsExpanded(order.id),
                   onExpand: () => notifier.onExpandVendorOrderCard(order.id),
                   onCall: () => notifier.onContact(context, order),
                   onChat: () => notifier.onChat(context, order),
-                  onAccept: () => notifier.onAccept(context),
+                  onAccept: () => notifier.onAccept(context, order.id),
                   onCancel: () => notifier.onCancel(context, order.id),
                 );
               },

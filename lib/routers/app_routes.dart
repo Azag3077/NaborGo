@@ -4,6 +4,7 @@ import '../core/extensions/string.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
+import '../screens/complete_order/screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/edit_profile/edit_profile_screen.dart';
 import '../screens/login_screen/screen.dart';
@@ -61,6 +62,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const OrderDetailsPageScreen(),
   AppRoutes.search.routeName: (context) => const SearchScreen(),
   AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
+  AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
 };
 
 enum AppRoutes {
@@ -90,6 +92,7 @@ enum AppRoutes {
   documentUpload,
   search,
   vendorList,
+  completeOrder,
   ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';

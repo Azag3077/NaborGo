@@ -11,7 +11,7 @@ import '../../../../components/text_fields.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../utils/validators.dart';
-import '../../../data/models/user.dart';
+import '../../../data/enums.dart';
 import 'provider.dart';
 
 class CustomerRegistrationScreen extends ConsumerWidget {

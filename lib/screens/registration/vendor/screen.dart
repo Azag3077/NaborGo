@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../components/app_bar.dart';
 import '../../../../components/buttons.dart';
 import '../../../../constants/text_constants.dart';
-import '../../../data/models/user.dart';
+import '../../../data/enums.dart';
 import 'components/document_page.dart';
 import 'components/form_fields_page.dart';
 import 'components/registration_form_fields.dart';

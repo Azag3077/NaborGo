@@ -13,9 +13,12 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
   int _pageNumber = 0;
   final int _pageSize = 20;
   final int _threshold = 200;
+  bool _isRefreshing = false;
 
   @override
   Future<List<VendorService>> build(int arg) async {
+    ref.onResume(onRefresh);
+
     double? latitude;
     double? longitude;
     if (ref.read(userProfileProvider)!.isGuest) {
@@ -34,9 +37,14 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
       pageSize: _pageSize,
     );
 
+    final prevData = state.value ?? [];
+
+    if (_isRefreshing) prevData.clear();
+    _isRefreshing = false;
+
     _pageNumber++;
     _totalCount = result.totalCount;
-    return [...state.value ?? [], ...result.services];
+    return [...prevData, ...result.services];
   }
 
   bool onNotification(ScrollNotification scrollNotification) {
@@ -44,21 +52,29 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
     if (scrollNotification.metrics.pixels >= limit &&
         state.value!.length != _totalCount &&
         !state.isRefreshing) {
-      ref.invalidate(vendorListFutureNotifierProvider);
+      ref.invalidateSelf();
     }
     return true;
   }
 
-  void refresh() {
-    state = const AsyncLoading();
-    ref.invalidate(vendorListFutureNotifierProvider);
+  Future<void> onRefresh([bool showLoading = false]) async {
+    _pageNumber = 0;
+    if (showLoading) {
+      state = const AsyncLoading();
+    } else {
+      _isRefreshing = true;
+    }
+    return await ref.refresh(vendorListFutureNotifierProvider(arg).future);
   }
 
-  Future<void> onVendorService(BuildContext context, String id) async {
+  Future<void> onVendorService(
+    BuildContext context,
+    VendorService vendorService,
+  ) async {
     pushNamed(
       context,
       AppRoutes.vendorProfile.routeName,
-      arguments: id,
+      arguments: vendorService,
     );
   }
 }

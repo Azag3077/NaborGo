@@ -1,19 +1,26 @@
+import '../enums.dart';
 import 'user.dart';
 
 class VendorProfile {
   VendorProfile({
     required this.id,
+    required this.name,
+    required this.description,
     required this.vendor,
     required this.medias,
   });
 
   final String id;
+  final String name;
+  final String description;
   final Vendor vendor;
   final List<String> medias;
 
   factory VendorProfile.fromJson(Map<String, dynamic> json) {
     return VendorProfile(
       id: json['id'],
+      name: json['name'],
+      description: json['description'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: json['medias'].cast<String>(),
     );

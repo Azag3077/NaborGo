@@ -35,77 +35,67 @@ class BookADateBottomSheet extends ConsumerWidget {
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
       title: Work4MeText.bookADate,
-      content: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              CustomButton(
-                labelText: Work4MeText.date,
-                prefixIconData: Icons.calendar_month,
-                hintText: Work4MeText.chooseDate,
-                text: selectedDate?.toStr(),
-                onPressed: () => ref
-                    .read(_showCalendarStateProvider.notifier)
-                    .state = !showCalendarState,
-              ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                reverseDuration: Duration.zero,
-                child: Container(
-                  child: showCalendarState
-                      ? Container(
-                          margin: EdgeInsets.only(top: 8.0.h),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12.0.r),
-                            border: Border.all(
-                              width: 1.6.w,
-                              color: textFormFieldBorderColor,
-                            ),
-                          ),
-                          child: CalendarDatePicker(
-                            initialDate: DateTime.now(),
-                            firstDate: DateTime.now(),
-                            lastDate:
-                                DateTime.now().add(const Duration(days: 30)),
-                            onDateChanged: (selectedDate) async {
-                              ref
-                                  .read(_selectedDateStateProvider.notifier)
-                                  .state = selectedDate;
-                              await Future.delayed(
-                                  const Duration(milliseconds: 300));
-                              ref
-                                  .read(_showCalendarStateProvider.notifier)
-                                  .state = false;
-                            },
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              SizedBox(height: 16.0.h),
-              CustomTextField(
-                controller: controller,
-                hintText: Work4MeText.additionalComments,
-                radius: 12.0.r,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16.sp,
-                  vertical: 14.0.sp,
-                ),
-              ),
-              SizedBox(height: 20.0.h),
-              CustomFilledButton(
-                text: Work4MeText.confirmOrder,
-                isDisabled: selectedDate == null,
-                onPressed: () => onConfirmOrder(selectedDate!),
-              )
-            ],
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          CustomButton(
+            labelText: Work4MeText.date,
+            prefixIconData: Icons.calendar_month,
+            hintText: Work4MeText.chooseDate,
+            text: selectedDate?.toStr(),
+            onPressed: () => ref
+                .read(_showCalendarStateProvider.notifier)
+                .state = !showCalendarState,
           ),
-        ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            reverseDuration: Duration.zero,
+            child: Container(
+              child: showCalendarState
+                  ? Container(
+                      margin: EdgeInsets.only(top: 8.0.h),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                        border: Border.all(
+                          width: 1.6.w,
+                          color: textFormFieldBorderColor,
+                        ),
+                      ),
+                      child: CalendarDatePicker(
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 30)),
+                        onDateChanged: (selectedDate) async {
+                          ref.read(_selectedDateStateProvider.notifier).state =
+                              selectedDate;
+                          await Future.delayed(
+                              const Duration(milliseconds: 300));
+                          ref.read(_showCalendarStateProvider.notifier).state =
+                              false;
+                        },
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+          SizedBox(height: 16.0.h),
+          CustomTextField(
+            controller: controller,
+            hintText: Work4MeText.additionalComments,
+            radius: 12.0.r,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 16.sp,
+              vertical: 14.0.sp,
+            ),
+          ),
+          SizedBox(height: 20.0.h),
+          CustomFilledButton(
+            text: Work4MeText.confirmOrder,
+            isDisabled: selectedDate == null,
+            onPressed: () => onConfirmOrder(selectedDate!),
+          )
+        ],
       ),
     );
   }

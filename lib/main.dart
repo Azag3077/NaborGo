@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
@@ -22,6 +23,12 @@ void main() async {
       storageBucket: 'work4me-56f81.firebasestorage.app',
     ),
   );
+
+  Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(distanceFilter: 100),
+  ).listen((position) {
+    print('Azag Got Position $position');
+  });
 
   runApp(const ProviderScope(child: Work4Me()));
 }
@@ -73,6 +80,9 @@ class Work4Me extends ConsumerWidget {
               unselectedLabelColor: unselectedLabelColor,
               labelStyle:
                   Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+            ),
+            bottomSheetTheme: const BottomSheetThemeData(
+              backgroundColor: Colors.white,
             ),
           ),
           routes: appRoutes,

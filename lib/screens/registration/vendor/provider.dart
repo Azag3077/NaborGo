@@ -11,6 +11,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/enums.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/service.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';

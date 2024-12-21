@@ -1,3 +1,5 @@
+import '../enums.dart';
+
 class CustomerOrders {
   const CustomerOrders({
     this.totalCount = 0,
@@ -72,7 +74,7 @@ class CustomerOrderDetails {
   final DateTime completedDate;
   final String vendorServiceId;
   final double rating;
-  final CustomerOrderStatus status;
+  final OrderStatus status;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerOrderDetails(
@@ -85,24 +87,7 @@ class CustomerOrderDetails {
       completedDate: DateTime.parse(json['completedDate']),
       vendorServiceId: json['vendorServiceId'],
       rating: json['rating'],
-      status: CustomerOrderStatus.parse(json['status']),
+      status: OrderStatus.parse(json['status']),
     );
   }
-}
-
-enum CustomerOrderStatus {
-  pending('Pending', 'Created'),
-  onGoing('On-Going', 'Accepted'),
-  completed('Completed', 'Completed');
-
-  const CustomerOrderStatus(
-    this.title,
-    this.serverName,
-  );
-
-  final String title;
-  final String serverName;
-
-  static CustomerOrderStatus parse(String status) =>
-      CustomerOrderStatus.values.firstWhere((e) => e.title == status);
 }

@@ -15,7 +15,11 @@ class GeolocatorHandler with WidgetsBindingObserver {
 
   static Position? _position;
 
-  static const _locationSettings = LocationSettings(distanceFilter: 100);
+  static final _positionStream = Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(distanceFilter: 100),
+  );
+
+  // static const _locationSettings = LocationSettings(distanceFilter: 100);
 
   GeolocatorHandler._();
 
@@ -75,7 +79,7 @@ class GeolocatorHandler with WidgetsBindingObserver {
     /// Permission has been granted. Start yielding.
     if (permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always) {
-      yield* _positionStream();
+      yield* _getPositionStream();
     } else {
       yield null;
       return;
@@ -83,17 +87,14 @@ class GeolocatorHandler with WidgetsBindingObserver {
   }
 
   /// Start streaming user position updates
-  static Stream<Position?> _positionStream() async* {
+  static Stream<Position?> _getPositionStream() async* {
     /// Temporarily yield the user's last known position.
     debugPrint('Yielding the last known position.');
     _position = await Geolocator.getLastKnownPosition();
     yield _position;
 
     /// Start yielding new user position updates.
-    final positionStream = Geolocator.getPositionStream(
-      locationSettings: _locationSettings,
-    );
-    await for (final position in positionStream) {
+    await for (final position in _positionStream) {
       final distance = _calculateDistance(position);
       debugPrint('Yielding an updated position. [$distance]');
 

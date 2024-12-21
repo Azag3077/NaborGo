@@ -23,14 +23,12 @@ class VendorListScreen extends ConsumerWidget {
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0.w),
         child: stateAsyncValue.when(
-          skipLoadingOnRefresh: false,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (Object error, StackTrace stackTrace) {
             return FutureErrorWidget(
               error: error,
               stackTrace: stackTrace,
-              actionCallback: () =>
-                  ref.invalidate(vendorListFutureNotifierProvider),
+              actionCallback: () => notifier.onRefresh(true),
             );
           },
           data: (data) {
@@ -65,60 +63,65 @@ class VendorListScreen extends ConsumerWidget {
 
             return NotificationListener<ScrollNotification>(
               onNotification: notifier.onNotification,
-              child: CustomScrollView(
-                slivers: <Widget>[
-                  SliverToBoxAdapter(
-                    child: Container(
-                      padding: EdgeInsets.all(8.0.sp),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8.0.r),
-                        color: epicBlue.withOpacity(.08),
-                      ),
-                      child: Text(
-                        Work4MeText.vendorListSubtitle,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: epicBlue),
+              child: RefreshIndicator(
+                onRefresh: notifier.onRefresh,
+                child: CustomScrollView(
+                  slivers: <Widget>[
+                    SliverToBoxAdapter(
+                      child: Container(
+                        padding: EdgeInsets.all(8.0.sp),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8.0.r),
+                          color: epicBlue.withOpacity(.08),
+                        ),
+                        child: Text(
+                          Work4MeText.vendorListSubtitle,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: epicBlue),
+                        ),
                       ),
                     ),
-                  ),
-                  SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      childCount: data.length + (isRefreshing ? 1 : 0),
-                      (context, index) {
-                        final vendorService = data.elementAt(index);
+                    SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        childCount: data.length + (isRefreshing ? 1 : 0),
+                        (context, index) {
+                          if (index == data.length && isRefreshing) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.0.w,
+                                  strokeCap: StrokeCap.round,
+                                  backgroundColor: epicBlueSecondary,
+                                  color: epicBlue,
+                                ),
+                              ),
+                            );
+                          }
 
-                        if (index == data.length && isRefreshing) {
+                          final vendorService = data.elementAt(index);
+
                           return Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3.0.w,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: epicBlueSecondary,
-                                color: epicBlue,
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : 12.0.h,
+                            ),
+                            child: VendorServiceCard(
+                              vendorService: vendorService,
+                              onPressed: () => notifier.onVendorService(
+                                context,
+                                vendorService,
                               ),
                             ),
                           );
-                        }
-
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            top: index == 0 ? 0 : 12.0.h,
-                          ),
-                          child: VendorServiceCard(
-                            vendorService: vendorService,
-                            onPressed: () => notifier.onVendorService(
-                                context, vendorService.id),
-                          ),
-                        );
-                      },
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

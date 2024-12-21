@@ -46,8 +46,8 @@ abstract class ServicesController {
   }
 
   static Future<VendorProfile> getVendorProfile(String serviceId) async {
-    final response =
-        await DioClient.dio.get('$vendorServicesEndpoint/$serviceId');
+    final path = '$vendorServicesEndpoint/$serviceId';
+    final response = await DioClient.dio.get(path);
 
     return VendorProfile.fromJson(response.data);
   }

@@ -8,6 +8,8 @@ import '../../components/place_holders.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../core/extensions/num.dart';
+import '../../data/models/vendor_service.dart';
 import 'components/about_me_tab.dart';
 import 'components/media_tab.dart';
 import 'components/reviews_tab.dart';
@@ -18,210 +20,184 @@ class VendorProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = ModalRoute.of(context)!.settings.arguments as String;
+    final service = ModalRoute.of(context)!.settings.arguments as VendorService;
+    final id = service.id;
+    final averageRating = service.rating;
+    final reviewCount = service.totalReviewCount;
+
     final stateAsyncValue = ref.watch(vendorProfileFutureNotifierProvider(id));
     final notifier = ref.read(vendorProfileFutureNotifierProvider(id).notifier);
 
-    return stateAsyncValue.when(
-      skipLoadingOnRefresh: false,
-      loading: () => const Material(
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      error: (Object error, StackTrace stackTrace) {
-        return Material(
-          child: FutureErrorWidget(
+    return Scaffold(
+      body: stateAsyncValue.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (Object error, StackTrace stackTrace) {
+          return FutureErrorWidget(
             error: error,
             stackTrace: stackTrace,
             actionCallback: () =>
                 ref.invalidate(vendorProfileFutureNotifierProvider),
-          ),
-        );
-      },
-      data: (service) {
-        return DefaultTabController(
-          length: 3,
-          child: Scaffold(
-            body: NestedScrollView(
-              headerSliverBuilder: (BuildContext context, _) {
-                return <Widget>[
-                  // SliverAppBar for the image and scrolling header
-                  SliverAppBar(
-                    pinned: true,
-                    expandedHeight: 220.0.h,
-                    title: const Text(Work4MeText.profile),
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: GestureDetector(
-                        onTap: () => notifier.onTapImage(
-                            context, service.vendor.user.photoFileUri),
-                        child: Hero(
-                          tag: service.vendor.user.photoFileUri,
-                          child: ImageLoader(
-                            service.vendor.user.photoFileUri,
-                            fit: BoxFit.cover,
+          );
+        },
+        data: (service) {
+          return Column(
+            children: <Widget>[
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  // onNotification: notifier.onNotification,
+                  onNotification: (_) => true,
+                  child: RefreshIndicator.adaptive(
+                    // onRefresh: notifier.onRefresh,
+                    onRefresh: () async => {},
+                    child: CustomScrollView(
+                      slivers: <Widget>[
+                        // SliverAppBar for the image and scrolling header
+                        SliverAppBar(
+                          pinned: true,
+                          expandedHeight: 220.0.h,
+                          title: const Text(Work4MeText.profile),
+                          flexibleSpace: FlexibleSpaceBar(
+                            background: GestureDetector(
+                              onTap: () => notifier.onTapImage(
+                                  context, service.vendor.user.photoFileUri),
+                              child: Hero(
+                                tag: service.vendor.user.photoFileUri,
+                                child: ImageLoader(
+                                  service.vendor.user.photoFileUri,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
 
-                  // Sliver for the user text and icons
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(12.0.sp),
-                      child: Column(
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  service.vendor.user.fullname,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Work4MeTextStyle.body2SemiBold
-                                      .copyWith(height: 1.2),
+                        // Sliver for the user text and icons
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.all(16.0.sp),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Column(
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            service.vendor.user.fullname,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Work4MeTextStyle
+                                                .body2SemiBold
+                                                .copyWith(height: 1.2),
+                                          ),
+                                        ),
+                                        SizedBox(width: 4.0.w),
+                                        Row(
+                                          children: <Widget>[
+                                            Icon(
+                                              Icons.star,
+                                              color: Colors.amber,
+                                              size: 18.0.sp,
+                                            ),
+                                            SizedBox(width: 6.0.w),
+                                            Text(
+                                              '$averageRating '
+                                              '(${reviewCount.delimitate()} '
+                                              'review${reviewCount > 1 ? 's' : ''})',
+                                              style: Work4MeTextStyle
+                                                  .body2SemiBold
+                                                  .copyWith(
+                                                fontSize: 13.sp,
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 8.0.h),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: <Widget>[
+                                        Row(
+                                          children: <Widget>[
+                                            Text(
+                                              Work4MeText.startsFrom,
+                                              style: Work4MeTextStyle
+                                                  .caption2Medium,
+                                            ),
+                                            SizedBox(width: 4.0.w),
+                                            Text(
+                                              12340.toPrice(),
+                                              style: Work4MeTextStyle
+                                                  .caption2Regular
+                                                  .copyWith(
+                                                color: epicBlue,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 8.0.w,
+                                            vertical: 2.0.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(4.0),
+                                            color: greenColorPrimary,
+                                          ),
+                                          child: Text(
+                                            Work4MeText.available,
+                                            style: Work4MeTextStyle
+                                                .caption2Regular
+                                                .copyWith(
+                                              color: greenColor1,
+                                              fontSize: 10.sp,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              SizedBox(width: 4.0.w),
-                              Row(
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.star,
-                                    color: Colors.amber,
-                                    size: 18.0.sp,
-                                  ),
-                                  SizedBox(width: 6.0.w),
-                                  // Text(
-                                  //   '${service.averageRating} '
-                                  //   '(${service.reviewCount.delimitate()} '
-                                  //   'review${service.reviewCount > 1 ? 's' : ''})',
-                                  //   style: Work4MeTextStyle.body2SemiBold.copyWith(
-                                  //     fontSize: 13.sp,
-                                  //   ),
-                                  // )
-                                ],
-                              ),
-                            ],
+                                AboutMeTab(service.description),
+                                if (service.medias.isNotEmpty)
+                                  MediaTab(service.medias),
+                              ],
+                            ),
                           ),
-                          SizedBox(height: 8.0.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Text(
-                                    Work4MeText.startsFrom,
-                                    style: Work4MeTextStyle.caption2Medium,
-                                  ),
-                                  SizedBox(width: 4.0.w),
-                                  // Text(
-                                  //   service.price.toPrice(),
-                                  //   style: Work4MeTextStyle.caption2Regular.copyWith(
-                                  //     color: epicBlue,
-                                  //     fontWeight: FontWeight.bold,
-                                  //   ),
-                                  // ),
-                                ],
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.0.w,
-                                  vertical: 2.0.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4.0),
-                                  color: greenColorPrimary,
-                                ),
-                                child: Text(
-                                  Work4MeText.available,
-                                  style:
-                                      Work4MeTextStyle.caption2Regular.copyWith(
-                                    color: greenColor1,
-                                    fontSize: 10.sp,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // SliverPersistentHeader for the TabBar
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _TabBarDelegate(
-                      const TabBar(
-                        tabs: <Tab>[
-                          Tab(text: Work4MeText.aboutMe),
-                          Tab(text: Work4MeText.media),
-                          Tab(text: Work4MeText.reviews),
-                        ],
-                      ),
-                    ),
-                  ),
-                ];
-              },
-              body: Column(
-                children: <Widget>[
-                  Expanded(
-                    child: TabBarView(
-                      children: <Widget>[
-                        const AboutMeTab(''),
-                        MediaTab(service.medias),
+                        ),
                         ReviewsTab(id),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: EdgeInsets.all(16.0.sp),
-                    decoration: BoxDecoration(
-                      color: whiteText,
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: borderColor,
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: CustomOutlinedButton(
-                      text: Work4MeText.request,
-                      onPressed: () => notifier.onRequest(context),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-        );
-      },
+              Container(
+                padding: EdgeInsets.all(16.0.sp),
+                decoration: BoxDecoration(
+                  color: whiteText,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: borderColor,
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: CustomOutlinedButton(
+                  text: Work4MeText.request,
+                  onPressed: () => notifier.onRequest(context),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
-}
-
-// Custom SliverPersistentHeaderDelegate for TabBar
-class _TabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar tabBar;
-
-  _TabBarDelegate(this.tabBar);
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) =>
-      tabBar;
-
-  @override
-  double get maxExtent => tabBar.preferredSize.height;
-
-  @override
-  double get minExtent => tabBar.preferredSize.height;
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
-      false;
 }

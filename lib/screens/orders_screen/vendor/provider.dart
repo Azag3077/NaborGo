@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
+import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../data/models/vendor_orders.dart';
@@ -93,13 +95,19 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
   void onChat(BuildContext context, VendorOrder order) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: order);
 
-  void onAccept(BuildContext context) {}
+  void onAccept(BuildContext context, String orderId) =>
+      pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
 
-  void onCancel(BuildContext context, String orderId) {
+  Future<void> onCancel(BuildContext context, String orderId) async {
+    final controller = TextEditingController();
+
     Future<void> handleCancelOrder() async {
       pop(context);
       showSpinnerDialog(context, canPop: false);
-      final response = await OrdersController.cancelOrder(orderId);
+      final response = await OrdersController.rejectOrder(
+        id: orderId,
+        comment: controller.text.trim(),
+      );
 
       if (!context.mounted) return;
       pop(context);
@@ -109,29 +117,49 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
       if (response.hasData) {
         showToast('Order successfully canceled');
 
-        /// Remove the deleted order from the list instead of refreshing.
-        state.value!.removeWhere((order) => order.id == orderId);
-        state = AsyncData([...state.value!]);
-        _totalCount--;
+        /// Remove the accepted order from the list instead of refreshing.
+        removeOrderAndUpdateState(orderId);
       }
     }
 
-    showModalBottomSheet(
+    await showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (_) {
         return BottomSheetLayout(
           title: 'Cancel Order',
           pryButtonText: 'No',
           secButtonText: 'Cancel order',
+          titleContentSpace: 32.0.h,
+          contentActionSpace: 24.0.h,
           onPryButton: () => pop(context),
           onSecButton: handleCancelOrder,
           secBtnBgColor: salmonRedColor,
+          constraints: const BoxConstraints(),
+          content: CustomTextField(
+            controller: controller,
+            hintText: 'Enter reason (Optional)',
+            radius: 12.0.r,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 16.sp,
+              vertical: 14.0.sp,
+            ),
+          ),
         );
       },
     );
+
+    // Dispose the controller.
+    Future.delayed(const Duration(milliseconds: 300), controller.dispose);
   }
 
   void onPressed(BuildContext context) {}
+
+  void removeOrderAndUpdateState(String id) {
+    state.value!.removeWhere((order) => order.id == id);
+    state = AsyncData([...state.value!]);
+    _totalCount--;
+  }
 }
 
 final openedCardsStateProvider =
