@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/place_holders.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../core/extensions/duration.dart';
 import '../../../data/models/vendor_service.dart';
 
 class VendorServiceCard extends StatelessWidget {
@@ -60,9 +61,7 @@ class VendorServiceCard extends StatelessWidget {
                   ),
                   if (vendorService.minutesToArrive != null)
                     Text(
-                      '${vendorService.minutesToArrive} '
-                      'min${vendorService.minutesToArrive! > 1 ? 's' : ''} '
-                      'away from you.',
+                      vendorService.minutesToArrive!.toFormattedString(),
                       style: Work4MeTextStyle.caption2Regular,
                     ),
                   if (vendorService.completedJobCount > 0)

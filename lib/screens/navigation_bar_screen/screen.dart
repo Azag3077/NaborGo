@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
+import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
@@ -51,47 +52,37 @@ class NavigationScreen extends ConsumerWidget {
           },
           child: screens[currentPageIndex],
         ),
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.grey.shade200,
-                blurRadius: 5.5,
-                spreadRadius: .5,
-                offset: const Offset(0.0, -1.0),
-              ),
-            ],
-          ),
-          child: NavigationBar(
-            elevation: 0,
-            selectedIndex: currentPageIndex,
-            indicatorColor: Colors.transparent,
-            backgroundColor: Colors.white,
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-            onDestinationSelected: notifier.updatePageIndex,
-            destinations: <NavigationDestination>[
-              NavigationDestination(
-                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
-                icon: SvgPicture.asset(Work4MeSvgAssets.homeOutline),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.walletFill),
-                icon: SvgPicture.asset(Work4MeSvgAssets.walletOutline),
-                label: 'Wallet',
-              ),
-              NavigationDestination(
-                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
-                icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
-                label: 'Orders',
-              ),
-              NavigationDestination(
-                selectedIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),
-                icon: SvgPicture.asset(Work4MeSvgAssets.profileOutline),
-                label: 'Profile',
-              ),
-            ],
-          ),
+        bottomNavigationBar: BottomNavigationBar(
+          onTap: notifier.updatePageIndex,
+          currentIndex: currentPageIndex,
+          elevation: 12.0,
+          backgroundColor: Colors.white,
+          selectedItemColor: epicBlue,
+          showUnselectedLabels: false,
+          type: BottomNavigationBarType.fixed,
+          selectedLabelStyle: const TextStyle(height: 1.4),
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
+              icon: SvgPicture.asset(Work4MeSvgAssets.homeOutline),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.walletFill),
+              icon: SvgPicture.asset(Work4MeSvgAssets.walletOutline),
+              label: 'Wallet',
+            ),
+            BottomNavigationBarItem(
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
+              icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
+              label: 'Orders',
+            ),
+            BottomNavigationBarItem(
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),
+              icon: SvgPicture.asset(Work4MeSvgAssets.profileOutline),
+              label: 'Profile',
+            ),
+          ],
         ),
       ),
     );

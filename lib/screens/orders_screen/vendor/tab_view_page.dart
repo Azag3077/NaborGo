@@ -6,6 +6,7 @@ import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
+import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
 
@@ -22,7 +23,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
     final notifier = ref.read(vendorOrdersFutureNotifierProvider(arg).notifier);
 
     return stateAsyncValue.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const ServiceLoadingListView(lenght: 5),
       error: (Object error, StackTrace stackTrace) {
         return FutureErrorWidget(
           error: error,

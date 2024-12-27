@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../utils/providers.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
 import '../otp_verification_screen/screen.dart';
+import 'components/dialog.dart';
 
 class _State {
   _State({
@@ -31,25 +33,50 @@ class _State {
   }
 }
 
-class ProfileNotifier extends StateNotifier<_State> {
-  ProfileNotifier() : super(_State());
+class _ProfileNotifier extends Notifier<_State> {
+  @override
+  _State build() => _State();
 
-  void toggleAvailabilityStatus() =>
-      state = state.copyWith(availabilityStatus: !state.availabilityStatus);
+  void toggleAvailabilityStatus(BuildContext context) {
+    if (isGuestUser(context)) return;
+    state = state.copyWith(availabilityStatus: !state.availabilityStatus);
+  }
 
-  void toggleBioSignInSwitch() =>
-      state = state.copyWith(bioSignIn: !state.bioSignIn);
+  void toggleBioSignInSwitch(BuildContext context) {
+    if (isGuestUser(context)) return;
+    state = state.copyWith(bioSignIn: !state.bioSignIn);
+  }
 
-  void togglePushNotificationSwitch() =>
-      state = state.copyWith(pushNotification: !state.pushNotification);
+  void togglePushNotificationSwitch(BuildContext context) {
+    if (isGuestUser(context)) return;
+    state = state.copyWith(pushNotification: !state.pushNotification);
+  }
 
-  void onEditProfile(BuildContext context) => pushNamed(
-        context,
-        AppRoutes.editProfile.routeName,
-        arguments: Work4MeText.editProfile,
+  void onEditProfile(BuildContext context) {
+    if (isGuestUser(context)) return;
+
+    pushNamed(
+      context,
+      AppRoutes.editProfile.routeName,
+      arguments: Work4MeText.editProfile,
+    );
+  }
+
+  bool isGuestUser(BuildContext context) {
+    if (ref.read(userProfileProvider)!.isGuest) {
+      showAdaptiveDialog(
+        context: context,
+        builder: (_) => const GuestSigninDialog(),
       );
+      return true;
+    }
+
+    return false;
+  }
 
   void onChangePassword(BuildContext context) {
+    if (isGuestUser(context)) return;
+
     pushNamed(
       context,
       AppRoutes.otpVerification.routeName,
@@ -80,13 +107,11 @@ class ProfileNotifier extends StateNotifier<_State> {
 
   void onAbout(BuildContext context) {}
 
-  void onLogout(BuildContext context) {
-    // ApiServices.user.updateCoordinates(latitude: 0, longitude: 0);
-    pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
-  }
+  void onLogout(BuildContext context) =>
+      pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
 
   void onViewLicense(BuildContext context) {}
 }
 
 final profileNotifierProvider =
-    StateNotifierProvider<ProfileNotifier, _State>((_) => ProfileNotifier());
+    NotifierProvider<_ProfileNotifier, _State>(_ProfileNotifier.new);

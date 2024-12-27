@@ -30,7 +30,7 @@ class VendorService {
 
   final String id;
   final String name;
-  final int? minutesToArrive;
+  final Duration? minutesToArrive;
   final double? rating;
   final int totalReviewCount;
   final String photoUri;
@@ -40,7 +40,7 @@ class VendorService {
     return VendorService(
       id: json['vendorServiceId'],
       name: json['name'],
-      minutesToArrive: json['minutesToArrive'],
+      minutesToArrive: Duration(minutes: json['minutesToArrive']),
       rating: json['rating'],
       totalReviewCount: json['totalReviewCount'],
       photoUri: json['photoUri'],

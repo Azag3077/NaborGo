@@ -11,6 +11,15 @@ import 'routers/app_routes.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
+double _calculateDistance(Position pos1, Position pos2) {
+  return Geolocator.distanceBetween(
+    pos1.latitude,
+    pos1.longitude,
+    pos2.latitude,
+    pos2.longitude,
+  );
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DioClient().initializeClient();
@@ -24,10 +33,23 @@ void main() async {
     ),
   );
 
+  Position? pos2;
+
   Geolocator.getPositionStream(
     locationSettings: const LocationSettings(distanceFilter: 100),
   ).listen((position) {
-    print('Azag Got Position $position');
+    final result = {
+      'latitude': position.latitude,
+      'longitude': position.longitude,
+    };
+
+    double? distance;
+    if (pos2 != null) {
+      distance = _calculateDistance(position, pos2!);
+    }
+    pos2 = position;
+    debugPrint('Azag got new $result');
+    debugPrint('Yielding by azag. [$distance]');
   });
 
   runApp(const ProviderScope(child: Work4Me()));

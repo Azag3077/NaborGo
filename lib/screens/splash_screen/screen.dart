@@ -24,15 +24,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   Future<void> _getNextScreen() async {
     if (!mounted) return;
-
     final isOnBoarded = await AuthApiService().isOnBoarded;
-    _gotoNextScreen(isOnBoarded
-        ? AppRoutes.login.routeName
-        : AppRoutes.onboarding.routeName);
-  }
+    if (!mounted) return;
 
-  void _gotoNextScreen(String routeName) =>
-      pushReplacementNamed(context, routeName);
+    pushReplacementNamed(context, AppRoutes.onboarding.routeName);
+    if (isOnBoarded) {
+      pushReplacementNamed(context, AppRoutes.selectUserType.routeName);
+      pushNamed(context, AppRoutes.login.routeName);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

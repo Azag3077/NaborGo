@@ -12,7 +12,8 @@ class GuestSigninDialog extends StatelessWidget {
     return AlertDialog(
       title: const Text('Acton required'),
       content: const Text(
-          'You have to be signed-in before you can make any request'),
+        'You have to be signed-in before you can make any request',
+      ),
       actions: <Widget>[
         CustomFilledButton(
           text: 'Yes, Sign me up now',

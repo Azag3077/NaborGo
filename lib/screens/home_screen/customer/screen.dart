@@ -17,6 +17,7 @@ import '../../../../data/models/service_dummy.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../components/app_bar.dart';
+import '../components/loading_shimmer.dart';
 import 'components/home_card.dart';
 import 'components/home_service_card.dart';
 import 'provider.dart';
@@ -49,7 +50,7 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
         ],
       ),
       body: stateAsyncValue.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const CustomerHomeLoadingShimmer(),
         error: (Object error, StackTrace stackTrace) {
           return FutureErrorWidget(
             error: error,

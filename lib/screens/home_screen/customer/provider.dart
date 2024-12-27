@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../search_screen/search_screen_provider.dart';
 
 class _State {
   _State({
@@ -32,8 +33,8 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
   }
 
   Future<void> onQuickRequest(BuildContext context, int id) async {
-    // ref.invalidateSelf();
-    // ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
+    ref.invalidateSelf();
+    ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
     pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
   }
 
@@ -69,4 +70,4 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
 }
 
 final customerHomeFutureProvider =
-    AsyncNotifierProvider<_AsyncNotifier, _State>(_AsyncNotifier.new);
+AsyncNotifierProvider<_AsyncNotifier, _State>(_AsyncNotifier.new);

@@ -35,13 +35,12 @@ class SearchScreen extends ConsumerWidget {
           SizedBox(height: 8.0.h),
           Expanded(
             child: stateAsyncValue.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const QuickRequestLoadingGrid(length: 28),
               error: (Object error, StackTrace stackTrace) {
                 return FutureErrorWidget(
                   error: error,
                   stackTrace: stackTrace,
-                  actionCallback: () =>
-                      ref.invalidate(searchServicesFutureNotifierProvider),
+                  actionCallback: notifier.retry,
                 );
               },
               data: (data) {

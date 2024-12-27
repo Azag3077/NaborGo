@@ -8,6 +8,8 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../utils/providers.dart';
+import '../components/app_bar.dart';
 import '../profile_provider.dart';
 
 class VendorProfileScreen extends ConsumerWidget {
@@ -15,45 +17,14 @@ class VendorProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(profileNotifierProvider);
     final notifier = ref.read(profileNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: 72.0.h,
-        surfaceTintColor: Colors.transparent,
-        title: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: <Widget>[
-              Container(
-                height: 48.h,
-                width: 48.w,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  image: DecorationImage(
-                    image: AssetImage(Work4MeAssetsPath.profile),
-                  ),
-                ),
-              ),
-              SizedBox(width: 10.0.w),
-              Text(
-                Work4MeText.user,
-                style: Work4MeTextStyle.caption1Regular.copyWith(
-                    fontSize: 16.sp,
-                    color: blackText,
-                    fontWeight: FontWeight.w500),
-              ),
-              const Spacer(),
-              Icon(
-                Icons.verified,
-                color: epicBlue,
-              ),
-            ],
-          ),
-        ),
+      appBar: ProfileAppBar(
+        profileName: userProfile.fullname,
+        profileImageUrl: userProfile.photoFileUri,
       ),
       body: Column(
         children: <Widget>[
@@ -74,7 +45,7 @@ class VendorProfileScreen extends ConsumerWidget {
                       titleText: Work4MeText.edit,
                     ),
                     CustomListTile(
-                      onTap: notifier.toggleAvailabilityStatus,
+                      onTap: () => notifier.toggleAvailabilityStatus(context),
                       leadingIconData: Icons.notifications_none_outlined,
                       titleText: Work4MeText.availabilityStatus,
                       trailing: CustomSwitch(
@@ -88,7 +59,7 @@ class VendorProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     CustomListTile(
-                      onTap: notifier.toggleBioSignInSwitch,
+                      onTap: () => notifier.toggleBioSignInSwitch(context),
                       leadingIconData: Icons.fingerprint_outlined,
                       titleText: Work4MeText.biometric,
                       trailing: CustomSwitch(
@@ -102,7 +73,8 @@ class VendorProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     CustomListTile(
-                      onTap: notifier.togglePushNotificationSwitch,
+                      onTap: () =>
+                          notifier.togglePushNotificationSwitch(context),
                       leadingIconData: Icons.notifications_none_outlined,
                       titleText: Work4MeText.pushNotification,
                       trailing: CustomSwitch(

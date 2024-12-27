@@ -9,12 +9,11 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
-import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../media_display/models/media.dart';
 import '../../media_display/page.dart';
+import '../../profile/profile_provider.dart';
 import '../components/bottom_sheet.dart';
-import '../components/dialog.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
@@ -58,14 +57,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   }
 
   Future<void> onRequest(BuildContext context) async {
-    final user = ref.read(userProfileProvider);
-
-    if (user!.isGuest) {
-      return showAdaptiveDialog(
-        context: context,
-        builder: (_) => const GuestSigninDialog(),
-      );
-    }
+    if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
     showModalBottomSheet(
       context: context,

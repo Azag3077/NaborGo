@@ -5,10 +5,6 @@ import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../data/network/api_services/user.dart';
 
-final streamProvider = StreamProvider<int>((ref) async* {
-  yield* Stream.periodic(const Duration(seconds: 1), (count) => count);
-});
-
 class _Notifier extends AutoDisposeNotifier<int> {
   @override
   int build() {
@@ -21,7 +17,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
     final isGuest = ref.watch(userProfileProvider)!.isGuest;
     if (isGuest || next.value == null) return;
 
-    final _ = await UserApiService.updateCoordinates(
+    await UserApiService.updateCoordinates(
       latitude: next.value!.latitude,
       longitude: next.value!.longitude,
     );

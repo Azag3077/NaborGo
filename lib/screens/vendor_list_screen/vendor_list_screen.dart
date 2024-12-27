@@ -6,6 +6,7 @@ import '../../components/error_widget.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../home_screen/customer/components/home_card.dart';
 import 'components/cards.dart';
 import 'vendor_list_provider.dart';
 
@@ -23,7 +24,7 @@ class VendorListScreen extends ConsumerWidget {
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0.w),
         child: stateAsyncValue.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const ServiceLoadingListView(lenght: 6),
           error: (Object error, StackTrace stackTrace) {
             return FutureErrorWidget(
               error: error,

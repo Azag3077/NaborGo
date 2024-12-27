@@ -12,6 +12,7 @@ abstract class UserApiService {
     required double latitude,
     required double longitude,
   }) async {
+    return ApiResponse(data: true);
     try {
       await DioClient.dio.put(
         coordinatesEndpoint,
@@ -51,6 +52,7 @@ abstract class UserApiService {
   }
 
   static Future<ApiResponse> updateDeviceToken(String token) async {
+    return ApiResponse(data: true);
     try {
       await DioClient.dio.post(deviceTokens, data: {'token': token});
       return ApiResponse(data: true);
