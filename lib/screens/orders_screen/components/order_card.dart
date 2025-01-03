@@ -27,6 +27,7 @@ class OrderCard extends StatelessWidget {
     this.onChat,
     this.onAccept,
     this.onCancel,
+    this.onComplete,
   });
 
   final String imageUrl;
@@ -42,6 +43,7 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onChat;
   final VoidCallback? onAccept;
   final VoidCallback? onCancel;
+  final VoidCallback? onComplete;
 
   Row _labelRow({required String key, required String value}) {
     return Row(
@@ -142,6 +144,7 @@ class OrderCard extends StatelessWidget {
                       onChat: onChat,
                       onAccept: onAccept,
                       onCancel: onCancel,
+                      onComplete: onComplete,
                     )
                   : null,
             ),
@@ -160,6 +163,7 @@ class _ExpansionContent extends StatelessWidget {
     this.onChat,
     this.onAccept,
     this.onCancel,
+    this.onComplete,
   });
 
   final OrderStatus status;
@@ -168,14 +172,17 @@ class _ExpansionContent extends StatelessWidget {
   final VoidCallback? onChat;
   final VoidCallback? onAccept;
   final VoidCallback? onCancel;
+  final VoidCallback? onComplete;
 
   Widget _cancelButton() {
-    return CustomFilledButton(
-      text: Work4MeText.cancelOrder,
-      onPressed: onCancel,
-      backgroundColor: cancelBtnBGColor,
-      foregroundColor: cancelBtnFGColor,
-      showBorder: false,
+    return Expanded(
+      child: CustomFilledButton(
+        text: Work4MeText.cancelOrder,
+        onPressed: onCancel,
+        backgroundColor: cancelBtnBGColor,
+        foregroundColor: cancelBtnFGColor,
+        showBorder: false,
+      ),
     );
   }
 
@@ -210,7 +217,15 @@ class _ExpansionContent extends StatelessWidget {
       children: <Widget>[
         SizedBox(height: 10.0.h),
         if (status.isPending)
-          if (isCustomer) ...[
+          if (isCustomer)
+            Row(
+              children: <Widget>[
+                _cancelButton(),
+                SizedBox(width: 8.0.w),
+                _contactButtons(),
+              ],
+            )
+          else ...[
             _contactButtons(),
             SizedBox(height: 8.0.h),
             Row(
@@ -225,32 +240,19 @@ class _ExpansionContent extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 8.0.w),
-                Expanded(
-                  child: _cancelButton(),
-                ),
+                _cancelButton(),
               ],
             ),
-          ] else
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _cancelButton(),
-                ),
-                SizedBox(width: 8.0.w),
-                _contactButtons(),
-              ],
-            )
+          ]
         else if (status.isOnGoing)
           Row(
             children: <Widget>[
-              Expanded(
-                child: _cancelButton(),
-              ),
+              _cancelButton(),
               SizedBox(width: 8.0.w),
               Expanded(
                 child: CustomOutlinedButton(
                   text: Work4MeText.complete,
-                  onPressed: onAccept,
+                  onPressed: onComplete,
                 ),
               ),
             ],

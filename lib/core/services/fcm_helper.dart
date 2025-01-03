@@ -10,7 +10,6 @@ class FCMHelper {
 
   static Future<void> initialize() async {
     /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
-    await Future.delayed(const Duration(seconds: 1));
     await _requestPermission();
 
     /// GET THE DEVICE TOKEN NEEDED FOR SENDING NOTIFICATION

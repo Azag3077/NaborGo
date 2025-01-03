@@ -3,28 +3,45 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
+import '../../core/services/geolocator_handler.dart';
 import '../../data/network/api_services/user.dart';
 
 class _Notifier extends AutoDisposeNotifier<int> {
+  final _geolocatorHandler = GeolocatorHandler();
+
+  // final _notificationHandler = NotificationHandler();
+
+
   @override
   int build() {
-    ref.listen(positionStreamProvider, _updateUserCoordinate);
-    FCMHelper.initialize();
+    ref.onDispose(_geolocatorHandler.onDispose);
+    _initState();
     return 0;
   }
 
-  Future<void> _updateUserCoordinate(_, AsyncValue<Position?> next) async {
-    final isGuest = ref.watch(userProfileProvider)!.isGuest;
-    if (isGuest || next.value == null) return;
+  Future<void> _initState() async {
+    await Future.delayed(const Duration(seconds: 1));
+    await notificationPermission();
+    await geolocatorPermission();
+  }
 
-    await UserApiService.updateCoordinates(
-      latitude: next.value!.latitude,
-      longitude: next.value!.longitude,
-    );
+  Future<void> geolocatorPermission() async =>
+      await _geolocatorHandler.getPositionStream(_updateUserCoordinate);
+
+  Future<void> notificationPermission() async => await FCMHelper.initialize();
+
+  Future<void> _updateUserCoordinate(Position? position) async {
+    ref
+        .read(positionStateProvider.notifier)
+        .state = position;
+    final isGuest = ref.watch(userProfileProvider)!.isGuest;
+    if (isGuest || position == null) return;
+
+    await UserApiService.updateCoordinatesNew(position);
   }
 
   void updatePageIndex(int index) => state = index;
 }
 
 final navigationScreenProvider =
-    AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);
+AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);

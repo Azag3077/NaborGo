@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -16,18 +17,24 @@ class _ImagePlaceHolder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: _baseColor,
-      highlightColor: Colors.grey.shade100,
-      enabled: true,
-      child: SizedBox.expand(
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.0),
-            color: Colors.white,
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        Shimmer.fromColors(
+          baseColor: _baseColor,
+          highlightColor: Colors.grey.shade50,
+          child: Container(color: Colors.white),
+        ),
+        FittedBox(
+          child: Padding(
+            padding: EdgeInsets.all(12.0.sp),
+            child: Icon(
+              Icons.image,
+              color: Colors.grey.shade300,
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

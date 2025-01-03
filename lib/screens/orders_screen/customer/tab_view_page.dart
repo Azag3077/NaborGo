@@ -6,6 +6,7 @@ import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
+import '../../../utils/providers.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
@@ -50,10 +51,15 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                     'Nothing found',
                     style: Work4MeTextStyle.subHeadLine,
                   ),
-                  const Text(
-                    'We found no near by vendor for this service. '
-                    'Please check back later.',
+                  Text(
+                    'You have no ${status.title} orders yet. '
+                    'Orders that are ${status.title} will be listed here.',
                     textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16.0.h),
+                  FilledButton(
+                    child: const Text('Click to refresh'),
+                    onPressed: () => notifier.onRefresh(true),
                   ),
                 ],
               ),
@@ -62,47 +68,50 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         }
 
         final isRefreshing = stateAsyncValue.isRefreshing;
+        final id = 'order-page-${status.serverName}';
+        final isPullToRefresh = ref.watch(isPullToRefreshProvider(id));
 
-        return NotificationListener<ScrollNotification>(
-          onNotification: notifier.onNotification,
-          child: RefreshIndicator(
-            onRefresh: notifier.onRefresh,
-            child: ListView.separated(
-              padding: EdgeInsets.all(16.0.sp),
-              itemCount: data.length + (isRefreshing ? 1 : 0),
-              separatorBuilder: (_, __) => SizedBox(height: 16.h),
-              itemBuilder: (BuildContext context, int index) {
-                if (index == data.length && isRefreshing) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 3.0.w,
-                        strokeCap: StrokeCap.round,
-                        backgroundColor: epicBlueSecondary,
-                        color: epicBlue,
-                      ),
+        final showBottomLoadingSpinner = isRefreshing && !isPullToRefresh;
+
+        return RefreshIndicator(
+          notificationPredicate: notifier.onNotification,
+          onRefresh: () async => notifier.onPullToRefresh(id),
+          child: ListView.separated(
+            padding: EdgeInsets.all(16.0.sp),
+            itemCount: data.length + (showBottomLoadingSpinner ? 1 : 0),
+            separatorBuilder: (_, __) => SizedBox(height: 16.h),
+            itemBuilder: (BuildContext context, int index) {
+              if (index == data.length && showBottomLoadingSpinner) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3.0.w,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: epicBlueSecondary,
+                      color: epicBlue,
                     ),
-                  );
-                }
-
-                final order = data.elementAt(index);
-                return OrderCard(
-                  imageUrl: order.photoFileUri,
-                  name: order.vendorName,
-                  datetime: order.acceptedDate,
-                  address: order.city,
-                  status: status,
-                  isCustomer: true,
-                  onPressed: () => notifier.onPressed(context),
-                  isExpanded: notifier.appointmentCardIsExpanded(order.id),
-                  onExpand: () => notifier.onExpandOrderCard(order.id),
-                  onCall: () => notifier.onContact(context, order),
-                  onChat: () => notifier.onChat(context, order),
-                  onCancel: () => notifier.onCancel(context, order.id),
+                  ),
                 );
-              },
-            ),
+              }
+
+              final order = data.elementAt(index);
+              return OrderCard(
+                imageUrl: order.photoFileUri,
+                name: order.vendorName,
+                datetime: order.acceptedDate,
+                address: order.city,
+                status: status,
+                isCustomer: true,
+                onPressed: () => notifier.onPressed(context),
+                isExpanded: notifier.appointmentCardIsExpanded(order.id),
+                onExpand: () => notifier.onExpandOrderCard(order.id),
+                onCall: () => notifier.onContact(context, order),
+                onChat: () => notifier.onChat(context, order),
+                onCancel: () => notifier.onCancel(context, order.id),
+                onComplete: () => notifier.onCancel(context, order.id),
+              );
+            },
           ),
         );
       },

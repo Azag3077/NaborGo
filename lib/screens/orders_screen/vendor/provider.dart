@@ -7,6 +7,7 @@ import '../../../components/spinner.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/vendor_orders.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../routers/app_routes.dart';
@@ -95,8 +96,27 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorOrder>, String> {
   void onChat(BuildContext context, VendorOrder order) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: order);
 
-  void onAccept(BuildContext context, String orderId) =>
-      pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
+  Future<void> onAccept(BuildContext context, String orderId) async {
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.acceptOrder(orderId);
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    if (response.hasData) {
+      showToast('Order successfully accepted');
+
+      /// Remove the accepted order from the list instead of refreshing.
+      removeOrderAndUpdateState(orderId);
+
+      /// Refresh On-Going tab state.
+      final id = OrderStatus.pending.serverName;
+      ref.invalidate(vendorOrdersFutureNotifierProvider(id));
+    }
+  }
 
   Future<void> onCancel(BuildContext context, String orderId) async {
     final controller = TextEditingController();

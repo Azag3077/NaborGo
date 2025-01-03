@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
@@ -10,15 +9,6 @@ import 'data/network/dio_client.dart';
 import 'routers/app_routes.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-
-double _calculateDistance(Position pos1, Position pos2) {
-  return Geolocator.distanceBetween(
-    pos1.latitude,
-    pos1.longitude,
-    pos2.latitude,
-    pos2.longitude,
-  );
-}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,25 +22,6 @@ void main() async {
       storageBucket: 'work4me-56f81.firebasestorage.app',
     ),
   );
-
-  Position? pos2;
-
-  Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(distanceFilter: 100),
-  ).listen((position) {
-    final result = {
-      'latitude': position.latitude,
-      'longitude': position.longitude,
-    };
-
-    double? distance;
-    if (pos2 != null) {
-      distance = _calculateDistance(position, pos2!);
-    }
-    pos2 = position;
-    debugPrint('Azag got new $result');
-    debugPrint('Yielding by azag. [$distance]');
-  });
 
   runApp(const ProviderScope(child: Work4Me()));
 }
@@ -82,7 +53,7 @@ class Work4Me extends ConsumerWidget {
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.blue,
               labelTextStyle:
-                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
+              WidgetStateProperty.resolveWith<TextStyle?>((states) {
                 if (states.contains(WidgetState.selected)) {
                   return Work4MeTextStyle.caption1Regular
                       .copyWith(color: epicBlue);
@@ -101,7 +72,7 @@ class Work4Me extends ConsumerWidget {
               indicatorColor: epicBlue,
               unselectedLabelColor: unselectedLabelColor,
               labelStyle:
-                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+              Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
             ),
             bottomSheetTheme: const BottomSheetThemeData(
               backgroundColor: Colors.white,

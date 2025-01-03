@@ -23,7 +23,7 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
     double? longitude;
     if (ref.read(userProfileProvider)!.isGuest) {
       /// Get user Geolocation
-      final position = await ref.read(positionFutureProvider.future);
+      final position = ref.read(positionStateProvider);
       latitude = position?.latitude;
       longitude = position?.longitude;
     }

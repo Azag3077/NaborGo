@@ -21,51 +21,51 @@ class VendorListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.selectAVendor)),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-        child: stateAsyncValue.when(
-          loading: () => const ServiceLoadingListView(lenght: 6),
-          error: (Object error, StackTrace stackTrace) {
-            return FutureErrorWidget(
-              error: error,
-              stackTrace: stackTrace,
-              actionCallback: () => notifier.onRefresh(true),
-            );
-          },
-          data: (data) {
-            if (data.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0.sp),
-                  child: Column(
-                    children: <Widget>[
-                      const SizedBox(height: 64.0),
-                      Icon(
-                        Icons.blinds_closed,
-                        color: Colors.grey.shade300,
-                        size: 96.0,
-                      ),
-                      Text(
-                        'Nothing found',
-                        style: Work4MeTextStyle.subHeadLine,
-                      ),
-                      const Text(
-                        'We found no near by vendor for this service. '
-                        'Please check back later.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
+      body: stateAsyncValue.when(
+        loading: () => const ServiceLoadingListView(lenght: 6),
+        error: (Object error, StackTrace stackTrace) {
+          return FutureErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: () => notifier.onRefresh(true),
+          );
+        },
+        data: (data) {
+          if (data.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.0.sp),
+                child: Column(
+                  children: <Widget>[
+                    const SizedBox(height: 64.0),
+                    Icon(
+                      Icons.blinds_closed,
+                      color: Colors.grey.shade300,
+                      size: 96.0,
+                    ),
+                    Text(
+                      'Nothing found',
+                      style: Work4MeTextStyle.subHeadLine,
+                    ),
+                    const Text(
+                      'We found no near by vendor for this service. '
+                      'Please check back later.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-              );
-            }
+              ),
+            );
+          }
 
-            final isRefreshing = stateAsyncValue.isRefreshing;
+          final isRefreshing = stateAsyncValue.isRefreshing;
 
-            return NotificationListener<ScrollNotification>(
-              onNotification: notifier.onNotification,
-              child: RefreshIndicator(
-                onRefresh: notifier.onRefresh,
+          return NotificationListener<ScrollNotification>(
+            onNotification: notifier.onNotification,
+            child: RefreshIndicator(
+              onRefresh: notifier.onRefresh,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                 child: CustomScrollView(
                   slivers: <Widget>[
                     SliverToBoxAdapter(
@@ -124,9 +124,9 @@ class VendorListScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -9,19 +9,18 @@ import '../../../main.dart';
 import '../../../routers/router.dart';
 
 class GeolocatorHandler with WidgetsBindingObserver {
-  static final _instance = GeolocatorHandler._();
+  GeolocatorHandler() {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
-  factory GeolocatorHandler() => _instance;
+  Position? _position;
 
-  static Position? _position;
+  // Stream subscription to hold the position stream reference
+  StreamSubscription<Position>? _positionStreamSubscription;
 
-  static final _positionStream = Geolocator.getPositionStream(
+  final _positionStream = Geolocator.getPositionStream(
     locationSettings: const LocationSettings(distanceFilter: 100),
   );
-
-  // static const _locationSettings = LocationSettings(distanceFilter: 100);
-
-  GeolocatorHandler._();
 
   Completer<void>? _resumeCompleter;
 
@@ -32,17 +31,24 @@ class GeolocatorHandler with WidgetsBindingObserver {
       _resumeCompleter?.complete();
       _resumeCompleter = null;
     }
+
+    // Handle lifecycle event where app goes to background
+    if (state == AppLifecycleState.paused) {
+      // Cancel the position stream when the app goes into background
+      _positionStreamSubscription?.cancel();
+    }
   }
 
   /// Stream user position if permission is granted
-  static Stream<Position?> getPositionStream([bool canRecall = true]) async* {
+  Future<void> getPositionStream(ValueChanged<Position?> callback, [
+    bool canRecall = true,
+  ]) async {
     /// Check the location permission status.
     LocationPermission permission = await Geolocator.checkPermission();
     debugPrint('[Permission Check Result]: $permission');
 
     /// Permission not granted yet, request for it.
     if (permission == LocationPermission.denied) {
-      await Future.delayed(const Duration(seconds: 1));
       permission = await Geolocator.requestPermission();
       debugPrint('[Permission Request Result]: $permission');
     }
@@ -56,21 +62,16 @@ class GeolocatorHandler with WidgetsBindingObserver {
         final userDecision = await _showPermissionDialog(context);
         if (userDecision == true) {
           /// Start monitoring lifecycle changes
-          _instance._resumeCompleter = Completer<void>();
-          WidgetsBinding.instance.addObserver(_instance);
+          _resumeCompleter = Completer<void>();
 
           await Geolocator.openAppSettings();
 
-          // Wait for user to return
-          await _instance._resumeCompleter?.future;
-
-          // Remove the observer
-          WidgetsBinding.instance.removeObserver(_instance);
+          /// Wait for user to return
+          await _resumeCompleter?.future;
 
           /// Recheck permission
           if (canRecall) {
-            yield* getPositionStream(false);
-            return;
+            return getPositionStream(callback, false);
           }
         }
       }
@@ -79,34 +80,44 @@ class GeolocatorHandler with WidgetsBindingObserver {
     /// Permission has been granted. Start yielding.
     if (permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always) {
-      yield* _getPositionStream();
-    } else {
-      yield null;
-      return;
+      return _getPositionStream(callback);
     }
   }
 
   /// Start streaming user position updates
-  static Stream<Position?> _getPositionStream() async* {
+  Future<void> _getPositionStream(ValueChanged<Position?> callback) async {
     /// Temporarily yield the user's last known position.
     debugPrint('Yielding the last known position.');
-    _position = await Geolocator.getLastKnownPosition();
-    yield _position;
+    callback(await Geolocator.getLastKnownPosition());
 
-    /// Start yielding new user position updates.
-    await for (final position in _positionStream) {
+    // _positionStreamSubscription = _positionStream1.listen(callback);
+
+    _positionStreamSubscription = _positionStream.listen((position) {
       final distance = _calculateDistance(position);
       debugPrint('Yielding an updated position. [$distance]');
 
-      if (distance > 70) {
+      if (distance == null || distance > 70) {
         _position = position;
-        yield _position;
+        callback(_position);
+      }
+    });
+  }
+
+  Stream<Position> get _positionStream1 async* {
+    await for (var _ in Stream.periodic(const Duration(seconds: 1))) {
+      final position = await Geolocator.getCurrentPosition();
+      final distance = _calculateDistance(position);
+      debugPrint('Yielding [$distance]');
+
+      if (distance == null || distance > 70) {
+        _position = position;
+        yield position;
       }
     }
   }
 
   /// Show dialog to inform the user and navigate to app settings
-  static Future<bool?> _showPermissionDialog(BuildContext context) {
+  Future<bool?> _showPermissionDialog(BuildContext context) {
     return showDialog(
       context: context,
       builder: (ctx) {
@@ -116,7 +127,7 @@ class GeolocatorHandler with WidgetsBindingObserver {
             title: const Text('Permission Required'),
             content: const Text(
               'This app needs location access to provide certain features, such as real-time navigation. '
-              'Please grant location access in the app settings.',
+                  'Please grant location access in the app settings.',
             ),
             actions: <Widget>[
               CustomFilledButton(
@@ -135,12 +146,23 @@ class GeolocatorHandler with WidgetsBindingObserver {
     );
   }
 
-  static double _calculateDistance(Position position) {
+  double? _calculateDistance(Position position) {
+    if (_position == null) return null;
+
     return Geolocator.distanceBetween(
       position.latitude,
       position.longitude,
       _position!.latitude,
       _position!.longitude,
     );
+  }
+
+  /// Dispose method to clean up resources
+  void onDispose() {
+    /// Cancel the position stream subscription when the handler is disposed
+    _positionStreamSubscription?.cancel();
+
+    /// Remove lifecycle observer
+    WidgetsBinding.instance.removeObserver(this);
   }
 }

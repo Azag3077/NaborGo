@@ -37,10 +37,11 @@ class VendorService {
   final int completedJobCount;
 
   factory VendorService.fromJson(Map<String, dynamic> json) {
+    final mta = json['minutesToArrive'];
     return VendorService(
       id: json['vendorServiceId'],
       name: json['name'],
-      minutesToArrive: Duration(minutes: json['minutesToArrive']),
+      minutesToArrive: mta == null ? null : Duration(minutes: mta),
       rating: json['rating'],
       totalReviewCount: json['totalReviewCount'],
       photoUri: json['photoUri'],

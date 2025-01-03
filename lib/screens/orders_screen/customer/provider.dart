@@ -9,6 +9,7 @@ import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
+import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 
 class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
@@ -46,6 +47,12 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
       ref.invalidateSelf();
     }
     return true;
+  }
+
+  Future<void> onPullToRefresh(String ptrProviderId) async {
+    ref.read(isPullToRefreshProvider(ptrProviderId).notifier).state = true;
+    await onRefresh();
+    ref.read(isPullToRefreshProvider(ptrProviderId).notifier).state = false;
   }
 
   Future<void> onRefresh([bool showLoading = false]) async {
@@ -94,6 +101,42 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
       pushNamed(context, AppRoutes.chat.routeName, arguments: order);
 
   void onCancel(BuildContext context, String orderId) {
+    Future<void> handleCancelOrder() async {
+      pop(context);
+      showSpinnerDialog(context, canPop: false);
+      final response = await OrdersController.cancelOrder(orderId);
+
+      if (!context.mounted) return;
+      pop(context);
+
+      if (response.hasError) return showToast(response.error!.message);
+
+      if (response.hasData) {
+        showToast('Order successfully canceled');
+
+        /// Remove the deleted order from the list instead of refreshing.
+        state.value!.removeWhere((order) => order.id == orderId);
+        state = AsyncData([...state.value!]);
+        _totalCount--;
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Cancel Order',
+          pryButtonText: 'No',
+          secButtonText: 'Cancel order',
+          onPryButton: () => pop(context),
+          onSecButton: handleCancelOrder,
+          secBtnBgColor: salmonRedColor,
+        );
+      },
+    );
+  }
+
+  void onComplete(BuildContext context, String orderId) {
     Future<void> handleCancelOrder() async {
       pop(context);
       showSpinnerDialog(context, canPop: false);
