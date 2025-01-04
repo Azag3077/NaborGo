@@ -9,31 +9,13 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class UserApiService {
-  static Future<ApiResponse> updateCoordinatesNew(Position? position) async {
+  static Future<ApiResponse> updateCoordinates(Position? position) async {
     try {
       await DioClient.dio.put(
         coordinatesEndpoint,
         data: json.encode({
           'latitude': position?.latitude,
           'longitude': position?.longitude,
-        }),
-      );
-      return ApiResponse(data: true);
-    } on DioException catch (err) {
-      return ApiResponse(error: err.error as ApiError);
-    }
-  }
-
-  static Future<ApiResponse> updateCoordinates({
-    required double latitude,
-    required double longitude,
-  }) async {
-    try {
-      await DioClient.dio.put(
-        coordinatesEndpoint,
-        data: json.encode({
-          'latitude': latitude,
-          'longitude': longitude,
         }),
       );
       return ApiResponse(data: true);

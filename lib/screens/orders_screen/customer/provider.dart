@@ -6,63 +6,21 @@ import '../../../components/spinner.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../data/models/customer_orders.dart';
+import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
-import '../../../utils/providers.dart';
+import '../../../utils/paginated_provider.dart';
 import '../../../utils/toast.dart';
 
-class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
-  int _totalCount = 0;
-  int _pageNumber = 0;
-  final int _pageSize = 20;
-  final int _threshold = 200;
-  bool _isRefreshing = false;
-
+class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
   @override
-  Future<List<CustomerOrder>> build(String arg) async {
-    final result = await OrdersController.getCustomerOrders(
+  Future<PaginatedResponse<CustomerOrder>> fetchData() async {
+    return await OrdersController.getCustomerOrders(
       status: arg,
-      pageNumber: _pageNumber,
-      pageSize: _pageSize,
+      pageSize: pageSize,
+      pageNumber: pageNumber,
     );
-
-    _pageNumber++;
-    _totalCount = result.totalCount;
-
-    final prevData = state.value ?? [];
-
-    if (_isRefreshing) prevData.clear();
-    _isRefreshing = false;
-
-    return [...prevData, ...result.orders];
-  }
-
-  bool onNotification(ScrollNotification scrollNotification) {
-    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
-    if (scrollNotification.metrics.pixels >= limit &&
-        state.value!.length != _totalCount &&
-        !state.isRefreshing) {
-      // ref.invalidate(customerOrdersFutureNotifierProvider(aa));
-      ref.invalidateSelf();
-    }
-    return true;
-  }
-
-  Future<void> onPullToRefresh(String ptrProviderId) async {
-    ref.read(isPullToRefreshProvider(ptrProviderId).notifier).state = true;
-    await onRefresh();
-    ref.read(isPullToRefreshProvider(ptrProviderId).notifier).state = false;
-  }
-
-  Future<void> onRefresh([bool showLoading = false]) async {
-    _pageNumber = 0;
-    if (showLoading) {
-      state = const AsyncLoading();
-    } else {
-      _isRefreshing = true;
-    }
-    return await ref.refresh(customerOrdersFutureNotifierProvider(arg).future);
   }
 
   bool appointmentCardIsExpanded(String value) =>
@@ -115,9 +73,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
         showToast('Order successfully canceled');
 
         /// Remove the deleted order from the list instead of refreshing.
-        state.value!.removeWhere((order) => order.id == orderId);
-        state = AsyncData([...state.value!]);
-        _totalCount--;
+        final item = state.value!.singleWhere((order) => order.id == orderId);
+        removeItem(item);
       }
     }
 
@@ -137,6 +94,9 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
   }
 
   void onComplete(BuildContext context, String orderId) {
+    pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
+    return;
+
     Future<void> handleCancelOrder() async {
       pop(context);
       showSpinnerDialog(context, canPop: false);
@@ -151,9 +111,8 @@ class _AsyncNotifier extends FamilyAsyncNotifier<List<CustomerOrder>, String> {
         showToast('Order successfully canceled');
 
         /// Remove the deleted order from the list instead of refreshing.
-        state.value!.removeWhere((order) => order.id == orderId);
-        state = AsyncData([...state.value!]);
-        _totalCount--;
+        final item = state.value!.singleWhere((order) => order.id == orderId);
+        removeItem(item);
       }
     }
 

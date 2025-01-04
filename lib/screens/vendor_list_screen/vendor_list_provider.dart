@@ -4,67 +4,30 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/vendor_service.dart';
+import '../../data/network/api_response.dart';
 import '../../data/network/api_services/services.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/paginated_provider.dart';
 import '../../utils/providers.dart';
 
-class _AsyncNotifier extends FamilyAsyncNotifier<List<VendorService>, int> {
-  int _totalCount = 0;
-  int _pageNumber = 0;
-  final int _pageSize = 20;
-  final int _threshold = 200;
-  bool _isRefreshing = false;
+class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
+  @override
+  void onResume() => onRefresh();
 
   @override
-  Future<List<VendorService>> build(int arg) async {
-    ref.onResume(onRefresh);
+  Future<PaginatedResponse<VendorService>> fetchData() async {
+    /// Get user Geolocation
+    final position = ref.read(positionStateProvider);
+    final latitude = position?.latitude;
+    final longitude = position?.longitude;
 
-    double? latitude;
-    double? longitude;
-    if (ref.read(userProfileProvider)!.isGuest) {
-      /// Get user Geolocation
-      final position = ref.read(positionStateProvider);
-      latitude = position?.latitude;
-      longitude = position?.longitude;
-    }
-
-    final result = await ServicesController.getVendorServices(
+    return await ServicesController.getVendorServices(
       serviceId: arg,
       latitude: latitude,
       longitude: longitude,
-      // searchTerm: searchTerm,
-      pageNumber: _pageNumber,
-      pageSize: _pageSize,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
     );
-
-    final prevData = state.value ?? [];
-
-    if (_isRefreshing) prevData.clear();
-    _isRefreshing = false;
-
-    _pageNumber++;
-    _totalCount = result.totalCount;
-    return [...prevData, ...result.services];
-  }
-
-  bool onNotification(ScrollNotification scrollNotification) {
-    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
-    if (scrollNotification.metrics.pixels >= limit &&
-        state.value!.length != _totalCount &&
-        !state.isRefreshing) {
-      ref.invalidateSelf();
-    }
-    return true;
-  }
-
-  Future<void> onRefresh([bool showLoading = false]) async {
-    _pageNumber = 0;
-    if (showLoading) {
-      state = const AsyncLoading();
-    } else {
-      _isRefreshing = true;
-    }
-    return await ref.refresh(vendorListFutureNotifierProvider(arg).future);
   }
 
   Future<void> onVendorService(

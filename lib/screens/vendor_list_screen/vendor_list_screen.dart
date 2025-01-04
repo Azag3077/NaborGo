@@ -6,6 +6,7 @@ import '../../components/error_widget.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../utils/paginated_provider.dart';
 import '../home_screen/customer/components/home_card.dart';
 import 'components/cards.dart';
 import 'vendor_list_provider.dart';
@@ -58,71 +59,74 @@ class VendorListScreen extends ConsumerWidget {
             );
           }
 
+          final ptrId = 'vendors-screen-$id';
           final isRefreshing = stateAsyncValue.isRefreshing;
+          final isPullToRefresh = ref.watch(didPullToRefreshProvider(ptrId));
+          final showBottomLoadingSpinner = isRefreshing && !isPullToRefresh;
 
-          return NotificationListener<ScrollNotification>(
-            onNotification: notifier.onNotification,
-            child: RefreshIndicator(
-              onRefresh: notifier.onRefresh,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                child: CustomScrollView(
-                  slivers: <Widget>[
-                    SliverToBoxAdapter(
-                      child: Container(
-                        padding: EdgeInsets.all(8.0.sp),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8.0.r),
-                          color: epicBlue.withOpacity(.08),
-                        ),
-                        child: Text(
-                          Work4MeText.vendorListSubtitle,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: epicBlue),
-                        ),
+          return RefreshIndicator(
+            notificationPredicate: notifier.onNotification,
+            onRefresh: () => notifier.onPullToRefresh(ptrId),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+              child: CustomScrollView(
+                slivers: <Widget>[
+                  SliverToBoxAdapter(
+                    child: Container(
+                      padding: EdgeInsets.all(8.0.sp),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8.0.r),
+                        color: epicBlue.withOpacity(.08),
+                      ),
+                      child: Text(
+                        Work4MeText.vendorListSubtitle,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: epicBlue),
                       ),
                     ),
-                    SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
-                    SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        childCount: data.length + (isRefreshing ? 1 : 0),
-                        (context, index) {
-                          if (index == data.length && isRefreshing) {
-                            return Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3.0.w,
-                                  strokeCap: StrokeCap.round,
-                                  backgroundColor: epicBlueSecondary,
-                                  color: epicBlue,
-                                ),
-                              ),
-                            );
-                          }
-
-                          final vendorService = data.elementAt(index);
-
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      childCount:
+                          data.length + (showBottomLoadingSpinner ? 1 : 0),
+                      (context, index) {
+                        if (index == data.length && showBottomLoadingSpinner) {
                           return Padding(
-                            padding: EdgeInsets.only(
-                              top: index == 0 ? 0 : 12.0.h,
-                            ),
-                            child: VendorServiceCard(
-                              vendorService: vendorService,
-                              onPressed: () => notifier.onVendorService(
-                                context,
-                                vendorService,
+                            padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3.0.w,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: epicBlueSecondary,
+                                color: epicBlue,
                               ),
                             ),
                           );
-                        },
-                      ),
+                        }
+
+                        final vendorService = data.elementAt(index);
+
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            top: index == 0 ? 0 : 12.0.h,
+                          ),
+                          child: VendorServiceCard(
+                            vendorService: vendorService,
+                            onPressed: () => notifier.onVendorService(
+                              context,
+                              vendorService,
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ],
-                ),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: 32.0.h)),
+                ],
               ),
             ),
           );

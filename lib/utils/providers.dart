@@ -12,9 +12,6 @@ final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
 final positionStateProvider = StateProvider<Position?>((_) => null);
 
-final isPullToRefreshProvider =
-    StateProvider.family<bool, String>((_, __) => false);
-
 final statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
 

@@ -41,3 +41,23 @@ class ApiError {
     );
   }
 }
+
+class PaginatedResponse<T> {
+  PaginatedResponse({
+    required this.totalCount,
+    required this.data,
+  });
+
+  final int totalCount;
+  final List<T> data;
+
+  factory PaginatedResponse.fromJson(
+    Map<String, dynamic> json,
+    T Function(Map<String, dynamic>) fromJsonT,
+  ) {
+    return PaginatedResponse(
+      totalCount: json['totalCount'],
+      data: (json['data'] as List).map((e) => fromJsonT(e)).toList(),
+    );
+  }
+}

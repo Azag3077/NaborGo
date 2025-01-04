@@ -74,4 +74,4 @@ class _AsyncNotifier extends AsyncNotifier<List<Service>> {
 }
 
 final searchServicesFutureNotifierProvider =
-AsyncNotifierProvider<_AsyncNotifier, List<Service>>(_AsyncNotifier.new);
+    AsyncNotifierProvider<_AsyncNotifier, List<Service>>(_AsyncNotifier.new);

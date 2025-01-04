@@ -11,7 +11,6 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   // final _notificationHandler = NotificationHandler();
 
-
   @override
   int build() {
     ref.onDispose(_geolocatorHandler.onDispose);
@@ -31,17 +30,15 @@ class _Notifier extends AutoDisposeNotifier<int> {
   Future<void> notificationPermission() async => await FCMHelper.initialize();
 
   Future<void> _updateUserCoordinate(Position? position) async {
-    ref
-        .read(positionStateProvider.notifier)
-        .state = position;
+    ref.read(positionStateProvider.notifier).state = position;
     final isGuest = ref.watch(userProfileProvider)!.isGuest;
     if (isGuest || position == null) return;
 
-    await UserApiService.updateCoordinatesNew(position);
+    await UserApiService.updateCoordinates(position);
   }
 
   void updatePageIndex(int index) => state = index;
 }
 
 final navigationScreenProvider =
-AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);
+    AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);

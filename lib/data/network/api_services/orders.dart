@@ -89,7 +89,7 @@ abstract class OrdersController {
     }
   }
 
-  static Future<CustomerOrders> getCustomerOrders({
+  static Future<PaginatedResponse<CustomerOrder>> getCustomerOrders({
     required String status,
     String? searchTerm,
     int? pageNumber,
@@ -105,7 +105,7 @@ abstract class OrdersController {
       },
     );
 
-    return CustomerOrders.fromJson(response.data);
+    return PaginatedResponse.fromJson(response.data, CustomerOrder.fromJson);
   }
 
   static Future<CustomerOrderDetails> getCustomerOrderDetails(String id) async {
@@ -114,7 +114,7 @@ abstract class OrdersController {
     return CustomerOrderDetails.fromJson(response.data);
   }
 
-  static Future<VendorOrders> getVendorOrders({
+  static Future<PaginatedResponse<VendorOrder>> getVendorOrders({
     required String status,
     String? searchTerm,
     int? pageNumber,
@@ -130,7 +130,7 @@ abstract class OrdersController {
       },
     );
 
-    return VendorOrders.fromJson(response.data);
+    return PaginatedResponse.fromJson(response.data, VendorOrder.fromJson);
   }
 
   static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {
@@ -139,7 +139,7 @@ abstract class OrdersController {
     return VendorOrderDetails.fromJson(response.data);
   }
 
-  static Future<VendorOrders> getMessages({
+  static Future<VendorOrder> getMessages({
     required String status,
     String? searchTerm,
     int? pageNumber,
@@ -155,10 +155,10 @@ abstract class OrdersController {
       },
     );
 
-    return VendorOrders.fromJson(response.data);
+    return VendorOrder.fromJson(response.data);
   }
 
-  static Future<VendorOrders> sendMessage({
+  static Future<VendorOrder> sendMessage({
     String? orderId,
     String? message,
     String? filePath,
@@ -186,6 +186,6 @@ abstract class OrdersController {
       data: formData,
     );
 
-    return VendorOrders.fromJson(response.data);
+    return VendorOrder.fromJson(response.data);
   }
 }

@@ -2,6 +2,7 @@ import '../../models/review.dart';
 import '../../models/service.dart';
 import '../../models/vendor_profile.dart';
 import '../../models/vendor_service.dart';
+import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
 
@@ -22,7 +23,7 @@ abstract class ServicesController {
     return ServicesData.fromJson(response.data);
   }
 
-  static Future<VendorServices> getVendorServices({
+  static Future<PaginatedResponse<VendorService>> getVendorServices({
     required int serviceId,
     double? latitude,
     double? longitude,
@@ -42,7 +43,7 @@ abstract class ServicesController {
       },
     );
 
-    return VendorServices.fromJson(response.data);
+    return PaginatedResponse.fromJson(response.data, VendorService.fromJson);
   }
 
   static Future<VendorProfile> getVendorProfile(String serviceId) async {

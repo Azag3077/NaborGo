@@ -6,7 +6,7 @@ import '../../../components/error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
-import '../../../utils/providers.dart';
+import '../../../utils/paginated_provider.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
@@ -67,10 +67,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           );
         }
 
+        final id = 'customer-orders-${status.serverName}';
         final isRefreshing = stateAsyncValue.isRefreshing;
-        final id = 'order-page-${status.serverName}';
-        final isPullToRefresh = ref.watch(isPullToRefreshProvider(id));
-
+        final isPullToRefresh = ref.watch(didPullToRefreshProvider(id));
         final showBottomLoadingSpinner = isRefreshing && !isPullToRefresh;
 
         return RefreshIndicator(
@@ -109,7 +108,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                 onCall: () => notifier.onContact(context, order),
                 onChat: () => notifier.onChat(context, order),
                 onCancel: () => notifier.onCancel(context, order.id),
-                onComplete: () => notifier.onCancel(context, order.id),
+                onComplete: () => notifier.onComplete(context, order.id),
               );
             },
           ),

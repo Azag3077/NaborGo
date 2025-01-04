@@ -1,24 +1,5 @@
 import '../enums.dart';
 
-class VendorOrders {
-  const VendorOrders({
-    this.totalCount = 0,
-    this.orders = const [],
-  });
-
-  final int totalCount;
-  final List<VendorOrder> orders;
-
-  factory VendorOrders.fromJson(Map<String, dynamic> json) {
-    return VendorOrders(
-      totalCount: json['totalCount'],
-      orders: (json['data'] as List)
-          .map<VendorOrder>((json) => VendorOrder.fromJson(json))
-          .toList(),
-    );
-  }
-}
-
 class VendorOrder {
   VendorOrder({
     required this.id,

@@ -1,22 +1,3 @@
-class VendorServices {
-  const VendorServices({
-    this.totalCount = 0,
-    this.services = const [],
-  });
-
-  final int totalCount;
-  final List<VendorService> services;
-
-  factory VendorServices.fromJson(Map<String, dynamic> json) {
-    return VendorServices(
-      totalCount: json['totalCount'],
-      services: json['data']
-          .map<VendorService>((json) => VendorService.fromJson(json))
-          .toList(),
-    );
-  }
-}
-
 class VendorService {
   VendorService({
     required this.id,
