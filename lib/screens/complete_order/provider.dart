@@ -6,14 +6,16 @@ import '../../core/extensions/num.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
+import '../orders_screen/vendor/provider.dart';
 
 class CompleteOrderNotifier extends StateNotifier<String> {
   CompleteOrderNotifier(this.ref) : super('N ---') {
     _initState();
   }
 
-  final StateNotifierProviderRef ref;
+  final Ref ref;
 
+  final formKey = GlobalKey<FormState>();
   final serviceFeeController = TextEditingController();
   final materialController = TextEditingController();
 
@@ -45,10 +47,16 @@ class CompleteOrderNotifier extends StateNotifier<String> {
   }
 
   Future<void> onConfirmPrice(BuildContext context) async {
+    if (!formKey.currentState!.validate()) return;
+
     showSpinnerDialog(context, canPop: false);
 
     final orderId = ModalRoute.of(context)!.settings.arguments as String;
-    final response = await OrdersController.acceptOrder(orderId);
+
+    final response = await OrdersController.completeOrder(
+      id: orderId,
+      amount: num.parse(state.substring(1)),
+    );
 
     if (!context.mounted) return;
     pop(context);
@@ -56,12 +64,12 @@ class CompleteOrderNotifier extends StateNotifier<String> {
     if (response.hasError) return showToast(response.error!.message);
 
     if (response.hasData) {
-      showToast('Order successfully accepted');
+      showToast('Order successfully completed.');
 
       /// Remove the accepted order from the list instead of refreshing.
-      // ref
-      //     .read(vendorOrdersFutureNotifierProvider)
-      //     .removeOrderAndUpdateState(orderId);
+      final notifier =
+          ref.read(vendorOrdersFutureNotifierProvider('').notifier);
+      notifier.removeItem((order) => order.id == orderId);
     }
   }
 }

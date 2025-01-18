@@ -75,8 +75,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
       showToast('Order successfully accepted');
 
       /// Remove the accepted order from the list instead of refreshing.
-      final item = state.value!.singleWhere((order) => order.id == orderId);
-      removeItem(item);
+      removeItem((order) => order.id == orderId);
 
       /// Refresh On-Going tab state.
       final id = OrderStatus.pending.serverName;
@@ -104,8 +103,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
         showToast('Order successfully canceled');
 
         /// Remove the accepted order from the list instead of refreshing.
-        final item = state.value!.singleWhere((order) => order.id == orderId);
-        removeItem(item);
+        removeItem((order) => order.id == orderId);
       }
     }
 
@@ -157,8 +155,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
         showToast('Order successfully canceled');
 
         /// Remove the deleted order from the list instead of refreshing.
-        final item = state.value!.singleWhere((order) => order.id == orderId);
-        removeItem(item);
+        removeItem((order) => order.id == orderId);
       }
     }
 

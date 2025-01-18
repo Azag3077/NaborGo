@@ -70,7 +70,7 @@ abstract class OrdersController {
     try {
       await DioClient.dio.put(
         '$orderEndpoint/$id/complete',
-        queryParameters: {'amount': amount},
+        data: {'amount': amount, 'args': ''},
       );
 
       return ApiResponse(data: true);

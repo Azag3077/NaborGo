@@ -154,7 +154,8 @@ class _WaveBubbleState extends State<WaveBubble> {
                   controller.playerState.isPlaying
                       ? await controller.pausePlayer()
                       : await controller.startPlayer(
-                    finishMode: FinishMode.loop,
+                    // finishMode: FinishMode.loop,
+                    // TODO: uncomment and fix.
                   );
                 },
                 icon: Icon(

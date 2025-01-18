@@ -45,7 +45,7 @@ class _State {
 class LoginStateNotifier extends StateNotifier<_State> {
   LoginStateNotifier(this._ref) : super(_State());
 
-  final StateNotifierProviderRef _ref;
+  final Ref _ref;
 
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();

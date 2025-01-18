@@ -73,8 +73,7 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
         showToast('Order successfully canceled');
 
         /// Remove the deleted order from the list instead of refreshing.
-        final item = state.value!.singleWhere((order) => order.id == orderId);
-        removeItem(item);
+        removeItem((order) => order.id == orderId);
       }
     }
 
@@ -94,8 +93,8 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
   }
 
   void onComplete(BuildContext context, String orderId) {
-    pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
     return;
+    pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
 
     Future<void> handleCancelOrder() async {
       pop(context);
@@ -111,8 +110,8 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
         showToast('Order successfully canceled');
 
         /// Remove the deleted order from the list instead of refreshing.
-        final item = state.value!.singleWhere((order) => order.id == orderId);
-        removeItem(item);
+        removeItem((order) => order.id == orderId);
+        // removeItem(item);
       }
     }
 

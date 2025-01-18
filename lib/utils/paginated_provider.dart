@@ -69,7 +69,9 @@ abstract class PaginatedNotifier<T, Arg>
     await _fetchData();
   }
 
-  void removeItem(T item) {
+  void removeItem(bool Function(T) callback) {
+    final item = state.value!.singleWhere(callback);
+
     final data = state.value!;
     data.remove(item);
     state = AsyncData(data);

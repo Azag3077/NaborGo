@@ -35,7 +35,7 @@ class _State {
 
 class ChangePasswordNotifier extends StateNotifier<_State> {
   ChangePasswordNotifier(this._ref) : super(_State());
-  final StateNotifierProviderRef _ref;
+  final Ref _ref;
   final formKey = GlobalKey<FormState>();
   final oldPasswordController = TextEditingController();
   final newPasswordController = TextEditingController();

@@ -62,10 +62,12 @@ class AudioPlayerNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onPlayPause(BuildContext context) async {
-    print(controller.playerState);
     controller.playerState.isPlaying
         ? await controller.pausePlayer()
-        : await controller.startPlayer(finishMode: FinishMode.pause);
+        : await controller.startPlayer(
+        // finishMode: FinishMode.pause,
+        // TODO: uncomment and fix.
+    );
   }
 }
 

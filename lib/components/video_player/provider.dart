@@ -48,7 +48,7 @@ class VideoPlayerNotifier extends StateNotifier<_State> {
 
   Timer? _timer;
   late CachedVideoPlayerPlusController controller;
-  final StateNotifierProviderRef _ref;
+  final Ref _ref;
   final String _video;
   final _seekValue = const Duration(seconds: 10);
   final _controlLayoutTimeout = const Duration(seconds: 3);

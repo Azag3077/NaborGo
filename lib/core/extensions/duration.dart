@@ -21,6 +21,6 @@ extension DurationExtensions on Duration {
     if (hours > 0) parts.add('$hours hr${hours > 1 ? 's' : ''}');
     if (minutes > 0) parts.add('$minutes min${minutes > 1 ? 's' : ''}');
 
-    return parts.join(' ');
+    return '${parts.join(' ')} away';
   }
 }

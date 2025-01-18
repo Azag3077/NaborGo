@@ -35,7 +35,7 @@ class OTPVerificationNotifier extends StateNotifier<_State> {
     _initState();
   }
 
-  final StateNotifierProviderRef _ref;
+  final Ref _ref;
   final OtpVerificationArgs _pageArgs;
 
   Timer? _timer;

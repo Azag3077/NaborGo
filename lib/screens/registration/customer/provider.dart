@@ -43,7 +43,7 @@ class _Notifier extends StateNotifier<_State> {
     _initState();
   }
 
-  final StateNotifierProviderRef _ref;
+  final Ref _ref;
 
   final formKey = GlobalKey<FormState>();
   final firstNameController = TextEditingController();
