@@ -14,11 +14,6 @@ dependencies:
   firebase_core: ^3.10.0
   firebase_messaging: ^15.2.0
   flutter_screenutil: ^5.9.3
-#  http: ^1.2.2
-#  dartz: ^0.10.1
-#  retry: ^3.1.2
-#  json_annotation: ^4.9.0
-#  connectivity_plus: ^6.1.2
   flutter_riverpod: ^2.6.1
   intl: ^0.19.0
   pin_code_fields: ^8.0.1
@@ -37,7 +32,7 @@ dependencies:
       url: https://github.com/EduardoM-GO/video_thumbnail
       ref: master
   emoji_picker_flutter: ^4.2.0
-#  inapp_flutter_kyc: ^1.1.9
+  #  inapp_flutter_kyc: ^1.1.9
   cached_video_player_plus: ^3.0.3
   audio_waveforms: ^1.2.0
   open_file: ^3.5.10
@@ -54,7 +49,7 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^5.0.0
-  flutter_launcher_icons: ^0.14.2
+  flutter_launcher_icons: ^0.14.3
 
 flutter_launcher_icons:
   ios: true

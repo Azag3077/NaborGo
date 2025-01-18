@@ -7,6 +7,7 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../data/network/api_services/auth.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -27,10 +28,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final isOnBoarded = await AuthApiService().isOnBoarded;
     if (!mounted) return;
 
+    if (isOnBoarded) return _loginWithTokens();
+
     pushReplacementNamed(context, AppRoutes.onboarding.routeName);
-    if (isOnBoarded) {
-      pushReplacementNamed(context, AppRoutes.selectUserType.routeName);
-      pushNamed(context, AppRoutes.login.routeName);
+  }
+
+  Future<void> _loginWithTokens() async {
+    final response = await AuthApiService.loginWithTokens();
+
+    if (!mounted) return;
+
+    if (response.hasError) {
+      return pushReplacementNamed(context, AppRoutes.onboarding.routeName);
+    }
+
+    if (response.hasData) {
+      pushReplacementNamed(context, AppRoutes.login.routeName);
+      ref.read(userProfileProvider.notifier).state = response.data!;
     }
   }
 
