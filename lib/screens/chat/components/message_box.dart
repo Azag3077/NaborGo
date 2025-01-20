@@ -76,7 +76,7 @@ class ChatBox extends StatelessWidget {
 
   Widget _buildTimeWidget() {
     final timeText = Text(
-      item.sentTime.toStr('h:mm a'),
+      item.sentTime?.toStr('h:mm a') ?? '',
       style: Work4MeTextStyle.caption2Regular,
     );
 
@@ -359,7 +359,7 @@ class ChatBox extends StatelessWidget {
           child: Column(
             crossAxisAlignment: _crossAxisAlignment,
             children: <Widget>[
-              if (item.text.isNotEmpty)
+              if (item.message != null && item.message.toString().isNotEmpty)
                 Container(
                   decoration: _decoration,
                   constraints: BoxConstraints(maxWidth: maxWidth),
@@ -369,7 +369,7 @@ class ChatBox extends StatelessWidget {
                     vertical: 8.0.h,
                   ),
                   child: Text(
-                    item.text,
+                    item.message.toString(),
                     style: Work4MeTextStyle.caption1Regular
                         .copyWith(color: Colors.black),
                   ),
