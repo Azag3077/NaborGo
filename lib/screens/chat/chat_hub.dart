@@ -18,10 +18,6 @@ class ChatHub {
     }
   }
 
-  Future<void> sendMessage1(Map<String, dynamic> message) async {
-    await _connection.invoke('SendMessage', args: [message]);
-  }
-
   Future<void> sendMessage(Map<String, dynamic> message) async {
     if (_connection.state != HubConnectionState.Connected) {
       try {
@@ -36,33 +32,6 @@ class ChatHub {
     } else {
       throw Exception('Cannot send message. Connection is not active.');
     }
-  }
-
-
-  Future<void> sendMessage2(Map<String, dynamic> message, {int retries = 3}) async {
-    int attempts = 0;
-
-    while (attempts < retries) {
-      if (_connection.state == HubConnectionState.Connected) {
-        try {
-          await _connection.invoke('SendMessage', args: [message]);
-          return;
-        } catch (e) {
-          throw Exception('Failed to send message: $e');
-        }
-      } else {
-        try {
-          await _connection.start();
-        } catch (e) {
-          throw('Reconnection attempt failed: $e');
-        }
-      }
-
-      attempts++;
-      await Future.delayed(Duration(seconds: 2));
-    }
-
-    throw Exception('Failed to send message after $retries attempts.');
   }
 
   void onReceiveMessage(Function(Map<String, dynamic>) callback) {
