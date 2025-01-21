@@ -1,11 +1,20 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:work4me/screens/chat/chat_hub.dart';
+import 'package:mime/mime.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/message.dart';
+import '../../data/network/api_services/order-messages.dart';
+import '../../data/network/constants.dart';
+import '../../data/network/dio_client.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
@@ -49,12 +58,16 @@ class _State {
 }
 
 class ChatNotifier extends StateNotifier<_State> {
-  ChatNotifier(this.receiverId) : super(_State(attachments: [], medias: [])) {
+  final ChatHub chatHub;
+
+  ChatNotifier(this.orderId, String hubUrl, this.currentUserId)
+      : chatHub = ChatHub(hubUrl),
+        super(_State(attachments: [], medias: [])) {
     _initState();
   }
 
-  final String receiverId;
-  final String currentUserId = 'UserUniqueId';
+  final String orderId;
+  final String? currentUserId;
 
   final focusNode = FocusNode();
   final scrollController = ScrollController();
@@ -64,7 +77,7 @@ class ChatNotifier extends StateNotifier<_State> {
 
   final audioController = RecorderController()..bitRate = 16000;
 
-  void _initState() {
+  Future<void> _initState() async {
     messageController.addListener(_messageControllerListener);
     audioController.addListener(_audioControllerListener);
     list = ListModel<MessageData>(
@@ -74,6 +87,15 @@ class ChatNotifier extends StateNotifier<_State> {
         return ChatBox(animation: animation, item: item);
       },
     );
+
+    await fetchExistingMessages();
+
+    await chatHub.connect();
+    chatHub.onReceiveMessage((message) async {
+      final newMessage = MessageData.fromJson(message);
+      await newMessage.processFileUri();
+      list.insert(0, newMessage);
+    });
   }
 
   @override
@@ -81,8 +103,10 @@ class ChatNotifier extends StateNotifier<_State> {
     scrollController.dispose();
     messageController.dispose();
     audioController.dispose();
+    focusNode.dispose();
     messageController.removeListener(_messageControllerListener);
     audioController.removeListener(_audioControllerListener);
+    chatHub.disconnect();
     super.dispose();
   }
 
@@ -94,6 +118,23 @@ class ChatNotifier extends StateNotifier<_State> {
       recorderState: audioController.recorderState,
       elapsedDuration: audioController.elapsedDuration,
     );
+  }
+
+  Future<void> fetchExistingMessages() async {
+    try {
+      final paginatedData = await OrderMessagesController.getByOrderId(
+        orderId: orderId,
+        pageNumber: 0,
+        pageSize: 40,
+      );
+      
+      for (final message in paginatedData.data) {
+        list.insert(list.length, message);
+      }
+      
+    } catch (error) {
+      showToast('Error fetching messages');
+    }
   }
 
   void onEmoji(BuildContext context) {
@@ -166,21 +207,35 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onSend() async {
-    String? audioPath;
+    String? selectedFilePath;
+
     if (audioController.isRecording) {
-      audioPath = await audioController.stop(true);
+      selectedFilePath = await audioController.stop(true);
     }
-    if (canSend || audioPath != null) {
+
+    // If no audio is recorded, check attachments or media
+    if (selectedFilePath == null && state.attachments.isNotEmpty) {
+      selectedFilePath = state.attachments.first; // Use the first attachment
+    } else if (selectedFilePath == null && state.medias.isNotEmpty) {
+      selectedFilePath = state.medias.first; // Use the first media
+    }
+
+    if (canSend || selectedFilePath != null) {
       final newMessage = MessageData(
-        id: 'id',
+        orderId: orderId,
         senderId: currentUserId,
-        receiverId: 'receiverId',
-        text: state.message,
-        attachments: state.attachments.toList(),
-        medias: state.medias.toList(),
-        audio: audioPath,
-        sentTime: DateTime.now(),
+        file: await getFileBase64(selectedFilePath),
+        fileName: selectedFilePath?.split('/').last,
+        contentType: selectedFilePath != null ? lookupMimeType(selectedFilePath) : null,
+        message: state.message
       );
+
+       try {
+          await chatHub.sendMessage(newMessage.toJson());
+        } catch (e) {
+          showToast('Failed to send message');
+          return;
+      }
 
       messageController.clear();
       audioController.stop();
@@ -206,8 +261,27 @@ class ChatNotifier extends StateNotifier<_State> {
     }
     await audioController.record();
   }
+
+  Future<String?> getFileBase64(String? filePath) async {
+    String? base64File;
+
+    if (filePath != null) {
+      final file = File(filePath);
+      if (await file.exists()) {
+        final fileBytes = await file.readAsBytes();
+        base64File = base64Encode(fileBytes);
+      }
+    }
+
+    return base64File;
+  }
+
 }
 
 final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
-        (_, receiverId) => ChatNotifier(receiverId));
+        (ref, receiverId) => ChatNotifier(receiverId, '$baseUrl$chatHub', ref.watch(userProfileProvider)?.id));
+
+final chatNotifierProvider1 =
+    StateNotifierProvider.family<ChatNotifier, _State, String>(
+        (ref, receiverId) => ChatNotifier(receiverId, 'https://bb85-2c0f-2a80-72-8b10-f154-a21c-62a-9d40.ngrok-free.app/chatHub', ref.watch(userProfileProvider)?.id));

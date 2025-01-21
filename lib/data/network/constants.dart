@@ -27,3 +27,6 @@ const accessTokenExpirationDateKey = 'access-token-expiration-date';
 const userKey = 'user';
 const isOnBoardedKey = 'is-onboarded';
 const biometricEnabledKey = 'biometric-enabled';
+
+// // Hubs // //
+const chatHub = '/chathub';
