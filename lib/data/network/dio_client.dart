@@ -78,6 +78,8 @@ class DioClient {
 
   Future<void> clearToken() async {
     tokens = null;
+    // Azagpword!1
+    // Azagpword!1
     await _secureStorage.delete(key: accessTokenKey);
     await _secureStorage.delete(key: refreshTokenKey);
     await _secureStorage.delete(key: accessTokenExpirationDateKey);

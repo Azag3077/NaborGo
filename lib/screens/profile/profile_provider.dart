@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../utils/providers.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
+import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
 import '../otp_verification_screen/screen.dart';
@@ -107,8 +108,10 @@ class _ProfileNotifier extends Notifier<_State> {
 
   void onAbout(BuildContext context) {}
 
-  void onLogout(BuildContext context) =>
-      pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
+  void onLogout(BuildContext context) {
+    pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
+    UserApiService.logout();
+  }
 
   void onViewLicense(BuildContext context) {}
 }

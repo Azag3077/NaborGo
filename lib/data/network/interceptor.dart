@@ -20,12 +20,11 @@ class CustomInterceptor extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (response.data is Map) {
       final user = response.data['user'];
-      final accessToken = response.data['accessToken'];
-
       if (user != null) {
         DioClient.updateUser(response.data['user']);
       }
 
+      final accessToken = response.data['accessToken'];
       if (accessToken != null) {
         DioClient.updateTokens(response.data);
       }

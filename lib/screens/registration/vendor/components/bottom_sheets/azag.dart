@@ -6,9 +6,9 @@ import '../../../../../components/bottom_sheet_layout.dart';
 import '../../../../../components/buttons.dart';
 import '../../../../../components/error_widget.dart';
 import '../../../../../constants/color_constants.dart';
+import '../../../../../data/models/service.dart';
 import '../../../../../data/network/api_services/services.dart';
 import '../../../../../routers/router.dart';
-import '../../../../../data/models/service.dart';
 
 final servicesFutureProvider = FutureProvider<ServicesData>(
     (ref) async => await ServicesController.getServices());
@@ -81,6 +81,7 @@ class _AzagBottomSheetState extends ConsumerState<AzagBottomSheet> {
 
     return BottomSheetLayout(
       title: 'Select Service type',
+      useScrollView: false,
       contentPadding: EdgeInsets.symmetric(horizontal: 8.0.w),
       content: servicesAsyncValue.when(
         loading: _buildSpinner,

@@ -16,19 +16,33 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/duration.dart';
 import '../../core/extensions/string.dart';
+import '../../data/models/customer_orders.dart';
+import '../../data/models/vendor_orders.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
-import '../../data/models/customer_orders.dart';
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final order = ModalRoute.of(context)!.settings.arguments as CustomerOrder;
-    final receiverId = order.id;
-    // final receiverId = ModalRoute.of(context)!.settings.arguments as String;
+    late final String receiverId;
+    late final String photoFileUri;
+    late final String username;
+
+    final order = ModalRoute.of(context)!.settings.arguments;
+
+    if (order is CustomerOrder) {
+      receiverId = order.id;
+      photoFileUri = order.photoFileUri;
+      username = order.vendorName;
+    } else {
+      receiverId = (order as VendorOrder).id;
+      photoFileUri = order.photoFileUri;
+      username = order.customerFullName;
+    }
+
     final state = ref.watch(chatNotifierProvider(receiverId));
     final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
 
@@ -46,7 +60,7 @@ class ChatScreen extends ConsumerWidget {
         title: Row(
           children: <Widget>[
             ProfileImage(
-              imageUrl: order.photoFileUri,
+              imageUrl: photoFileUri,
               isActive: true,
               onTap: () => notifier.onTapProfileImage(context),
             ),
@@ -54,7 +68,7 @@ class ChatScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(order.vendorName),
+                Text(username),
                 SizedBox(height: 4.0.w),
                 Text(
                   'Active now',
@@ -224,7 +238,8 @@ class ChatScreen extends ConsumerWidget {
                                           focusNode: notifier.focusNode,
                                           controller:
                                               notifier.messageController,
-                                          cursorColor: epicBlue.withOpacity(.5),
+                                          cursorColor:
+                                              epicBlue.withValues(alpha: .5),
                                           maxLines: 5,
                                           minLines: 1,
                                           onTap: notifier.onTapTextField,

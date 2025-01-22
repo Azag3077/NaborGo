@@ -56,4 +56,9 @@ abstract class UserApiService {
       return ApiResponse(error: err.error as ApiError);
     }
   }
+
+  static Future<void> logout() async {
+    await DioClient().clearToken();
+    await DioClient.updateUser({});
+  }
 }
