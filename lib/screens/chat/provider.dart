@@ -242,6 +242,9 @@ class ChatNotifier extends StateNotifier<_State> {
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
+      if (selectedFilePath != null) {
+        newMessage.processLocalPath(selectedFilePath);
+      }
       list.insert(0, newMessage);
     } else {
       startAudioRecord();

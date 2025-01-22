@@ -53,6 +53,20 @@ class MessageData {
     }
   }
 
+  void processLocalPath(String filePath) {
+    String extension = filePath.split('.').last.toLowerCase();
+
+    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
+      medias.add(filePath!);
+    } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
+      audio = filePath;
+    } else {
+      attachments.add(filePath!);
+    }
+  }
+
+
+
   factory MessageData.fromJson(Map<String, dynamic> json) {
 
     return MessageData(
