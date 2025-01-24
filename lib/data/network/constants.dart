@@ -17,6 +17,7 @@ const orderEndpoint = '/orders';
 const customerOrderEndpoint = '/customer/orders';
 const vendorOrderEndpoint = '/vendor/orders';
 const orderMessagesEndpoint = '/order-messages';
+const generatePaymentLinkEndpoint = '/invoices/generate-link';
 
 //  //  // TOKEN KEYS //  //  //
 const accessTokenKey = 'access-token';

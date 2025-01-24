@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 
 import '../../models/customer_orders.dart';
@@ -187,5 +189,18 @@ abstract class OrdersController {
     );
 
     return VendorOrder.fromJson(response.data);
+  }
+
+  static Future<ApiResponse<String>> generatePaymentLink(String orderId) async {
+    try {
+      final response = await DioClient.dio.post(
+        generatePaymentLinkEndpoint,
+        data: {'orderId': orderId},
+      );
+
+      return ApiResponse(data: response.data['paymentUri']);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
   }
 }

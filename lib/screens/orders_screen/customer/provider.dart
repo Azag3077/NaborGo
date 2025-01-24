@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
+import '../../../components/webview.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -130,7 +132,32 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
     );
   }
 
-  void onPressed(BuildContext context) {}
+  Future<void> onPressed(
+    BuildContext context,
+    String orderId,
+    OrderStatus status,
+  ) async {
+    if (status != OrderStatus.completed) return;
+
+    showSpinnerDialog(context, canPop: false);
+    final result = await OrdersController.generatePaymentLink(orderId);
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (result.hasError) {
+      return showToast(result.error!.message);
+    }
+
+    final _ = await Navigator.push(context, MaterialPageRoute(builder: (_) {
+      return WebView(
+        url: result.data!,
+        onExit: (status) => showToast(status),
+      );
+    }));
+
+    print(_);
+  }
 }
 
 final openedCardsStateProvider =

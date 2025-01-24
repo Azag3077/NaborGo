@@ -102,7 +102,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                 address: order.city,
                 status: status,
                 isCustomer: true,
-                onPressed: () => notifier.onPressed(context),
+                onPressed: () => notifier.onPressed(context, order.id, status),
                 isExpanded: notifier.appointmentCardIsExpanded(order.id),
                 onExpand: () => notifier.onExpandOrderCard(order.id),
                 onCall: () => notifier.onContact(context, order),
