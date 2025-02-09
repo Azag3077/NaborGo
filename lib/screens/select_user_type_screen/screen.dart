@@ -103,6 +103,7 @@ class SelectUserTypeScreen extends ConsumerWidget {
 
   void _onSelect(WidgetRef ref, bool isCustomer) {
     final role = isCustomer ? Role.customer : Role.vendor;
-    pushNamed(ref.context, AppRoutes.registration.routeName, arguments: role);
+    //pushNamed(ref.context, AppRoutes.registration.routeName, arguments: role);
+    pushNamed(ref.context, AppRoutes.selectAuthMethod.routeName, arguments: role);
   }
 }

@@ -27,6 +27,7 @@ import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
 import '../screens/wallet_screen/wallet_transaction_history_filter.dart';
+import '../screens/select-auth-method/select_auth_method_screen.dart';
 
 export 'router.dart';
 
@@ -63,6 +64,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.search.routeName: (context) => const SearchScreen(),
   AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
   AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
+  AppRoutes.selectAuthMethod.routeName: (context) => const SelectAuthMethodScreen()
 };
 
 enum AppRoutes {
@@ -93,6 +95,7 @@ enum AppRoutes {
   search,
   vendorList,
   completeOrder,
+  selectAuthMethod
   ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';

@@ -22,3 +22,5 @@ enum OrderStatus {
   static OrderStatus parse(String status) =>
       OrderStatus.values.firstWhere((e) => e.title == status);
 }
+
+enum SignInProvider {google, facebook, apple}
