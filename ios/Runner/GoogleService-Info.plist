@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>560488732660-e61nk629sf31ssbkvi4i2imlhe807tdg.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.560488732660-e61nk629sf31ssbkvi4i2imlhe807tdg</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>560488732660-hkl5c47qudg0o1euekhkq61rldovosjc.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>560488732660</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.inchperfy.work4me</string>
+	<key>PROJECT_ID</key>
+	<string>work4me-56f81</string>
+	<key>STORAGE_BUCKET</key>
+	<string>work4me-56f81.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:560488732660:ios:0b8d802eebb87a44f5cba1</string>
+	<key>FacebookAppID</key>
+	<string>1158131266010940</string>
+	<key>FacebookClientToken</key>
+	<string>6ec8290109ce77bb68e49b3ceb498241</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
+	</array>
+</dict>
+</plist>
