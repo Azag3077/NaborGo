@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../constants/color_constants.dart';
+import '../constants/color_constants.dart';
 
 class PageIndicator extends StatelessWidget {
   const PageIndicator({
@@ -10,12 +10,16 @@ class PageIndicator extends StatelessWidget {
     required this.length,
     this.dimension = 10.0,
     this.spacing = 8.0,
+    this.activeColor,
+    this.inactiveColor,
   });
 
   final int length;
   final int currentIndex;
   final double dimension;
   final double spacing;
+  final Color? activeColor;
+  final Color? inactiveColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,7 @@ class PageIndicator extends StatelessWidget {
             height: dimension.w,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: isIndicator ? epicBlue : null,
+                color: isIndicator ? activeColor ?? epicBlue : inactiveColor,
                 border: isIndicator ? null : Border.all(color: epicBlue),
                 borderRadius: BorderRadius.circular(dimension / 2),
               ),

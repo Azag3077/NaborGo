@@ -10,6 +10,7 @@ import '../../constants/text_constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/validators.dart';
 import '../otp_verification_screen/screen.dart';
+import '../registration/registration_page.dart';
 
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
 
@@ -52,7 +53,7 @@ class VerificationScreen extends ConsumerWidget {
                 AppRoutes.otpVerification.routeName,
                 arguments: OtpVerificationArgs(
                   phoneNumber: phoneNumber,
-                  routeName: AppRoutes.registration.routeName,
+                  routeName: RegistrationScreen.routeName,
                 ),
               ),
             ),

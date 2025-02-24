@@ -8,7 +8,7 @@ import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
 import 'components/card.dart';
-import 'components/page_indicator.dart';
+import '../../components/page_indicator.dart';
 import 'provider.dart';
 
 class SelectUserTypeScreen extends ConsumerStatefulWidget {

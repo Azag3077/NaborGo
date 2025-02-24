@@ -35,7 +35,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   AppRoutes.login.routeName: (context) => const LoginScreen(),
-  AppRoutes.registration.routeName: (context) => const RegistrationScreen(),
+  RegistrationScreen.routeName: (context) => const RegistrationScreen(),
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
@@ -70,7 +70,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
 enum AppRoutes {
   splash,
   login,
-  registration,
   verification,
   otpVerification,
   successful,

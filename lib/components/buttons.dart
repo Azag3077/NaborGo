@@ -45,6 +45,7 @@ class CustomFilledButton extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.showBorder = true,
+    this.radius,
   });
 
   final bool isDisabled;
@@ -55,6 +56,7 @@ class CustomFilledButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
   final bool showBorder;
+  final double? radius;
 
   void _onTap() {
     if (disabledToastMessage != null) {
@@ -74,6 +76,11 @@ class CustomFilledButton extends StatelessWidget {
           backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
           foregroundColor: foregroundColor,
           disabledBackgroundColor: disabledBorderColor,
+          shape: radius == null
+              ? null
+              : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(radius!),
+                ),
           side: showBorder
               ? BorderSide(color: Theme.of(context).highlightColor)
               : null,
