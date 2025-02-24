@@ -8,21 +8,26 @@ class PageIndicator extends StatelessWidget {
     super.key,
     required this.currentPosition,
     required this.length,
-    this.dimension = 8.0,
-    this.spacing = 4.0,
+    this.dimension = 10.0,
+    this.spacing = 8.0,
   });
   final int length;
   final double currentPosition;
   final double dimension;
   final double spacing;
 
-  Widget _ellipse({required Color color}) {
+  Widget _ellipse([bool isIndicator = false]) {
     return SizedBox.square(
       dimension: dimension.w,
       child: DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: const CircleBorder(),
-          color: color,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isIndicator ? Colors.white : null,
+          border: isIndicator
+              ? null
+              : Border.all(
+                  color: Colors.white,
+                ),
         ),
       ),
     );
@@ -33,18 +38,13 @@ class PageIndicator extends StatelessWidget {
     return Stack(
       children: <Widget>[
         Row(
-          children: List.generate(length, (index) {
-            return Row(
-              children: <Widget>[
-                if (index != 0) SizedBox(width: spacing.w),
-                _ellipse(color: hintColor),
-              ],
-            );
-          }),
+          mainAxisSize: MainAxisSize.min,
+          spacing: spacing.w,
+          children: List.generate(length, (index) => _ellipse()),
         ),
         Positioned(
           left: (dimension.w + spacing.w) * currentPosition,
-          child: _ellipse(color: epicBlue),
+          child: _ellipse(true),
         ),
       ],
     );

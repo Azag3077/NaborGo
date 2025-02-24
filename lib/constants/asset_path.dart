@@ -1,3 +1,9 @@
+class ImageAssetNames {
+  static const _root = 'assets/images/new';
+
+  static const arrowRight = '$_root/arrow-right.png';
+}
+
 class Work4MeAssetsPath {
   // root_dir
   static const _root = 'assets/images';

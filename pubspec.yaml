@@ -72,6 +72,7 @@ flutter:
     - assets/icons/
     - assets/svg_icons/
     - assets/images/
+    - assets/images/new/
     - assets/jsons/
 
   fonts:

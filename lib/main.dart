@@ -40,6 +40,7 @@ class Work4Me extends ConsumerWidget {
           theme: ThemeData(
             primaryColor: epicBlue,
             useMaterial3: true,
+            fontFamily: 'Inter',
             scaffoldBackgroundColor: whiteText,
             appBarTheme: AppBarTheme(
               centerTitle: true,
@@ -53,7 +54,7 @@ class Work4Me extends ConsumerWidget {
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.blue,
               labelTextStyle:
-              WidgetStateProperty.resolveWith<TextStyle?>((states) {
+                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
                 if (states.contains(WidgetState.selected)) {
                   return Work4MeTextStyle.caption1Regular
                       .copyWith(color: epicBlue);
@@ -72,7 +73,7 @@ class Work4Me extends ConsumerWidget {
               indicatorColor: epicBlue,
               unselectedLabelColor: unselectedLabelColor,
               labelStyle:
-              Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
             ),
             bottomSheetTheme: const BottomSheetThemeData(
               backgroundColor: Colors.white,
