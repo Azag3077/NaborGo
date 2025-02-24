@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../constants/text_constants.dart';
+
+import '../../components/buttons.dart';
+import '../../constants/asset_path.dart';
+import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
-import '../../components/buttons.dart';
-import '../../data/enums.dart';
 
 class SelectAuthMethodScreen extends ConsumerWidget {
   const SelectAuthMethodScreen({super.key});
@@ -19,13 +21,11 @@ class SelectAuthMethodScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 24.0.w,
-        centerTitle: false,
         automaticallyImplyLeading: false,
-        title: Text(
-          "Create new account",
-          style: Work4MeTextStyle.h6SemiBold,
-        ),
+        title: const Text('Create new account'),
+        elevation: 1,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.black.withValues(alpha: .4),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 10.0.h),
@@ -33,31 +33,42 @@ class SelectAuthMethodScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Text(
-              "Fill your information below or register with your social account",
+              'Fill your information below or register with your social account',
               style: Work4MeTextStyle.body2Medium,
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 20.h),
             CustomButton(
-                text: "Continue with email",
-                onPressed: () => pushNamed(
-                    context, AppRoutes.registration.routeName,
-                    arguments: role)),
+              text: 'Continue with email',
+              onPressed: () => pushNamed(
+                  context, AppRoutes.registration.routeName,
+                  arguments: role),
+            ),
             SizedBox(height: 10.h),
-            _buildSocialButton("Continue with Apple", "apple_logo.png",
-                () => _handleSocialSignIn(ref, SignInProvider.apple)),
-            _buildSocialButton("Continue with Facebook", "facebook_logo.png",
-                () => _handleSocialSignIn(ref, SignInProvider.facebook)),
-            _buildSocialButton("Continue with Google", "google_logo.png",
-                () => _handleSocialSignIn(ref, SignInProvider.google)),
-            Spacer(),
+            SocialButton(
+              text: 'Continue with Apple',
+              icon: ImageAssetNames.apple,
+              onPressed: () => _handleSocialSignIn(ref, SignInProvider.apple),
+            ),
+            SocialButton(
+              text: 'Continue with Facebook',
+              icon: ImageAssetNames.facebook,
+              onPressed: () =>
+                  _handleSocialSignIn(ref, SignInProvider.facebook),
+            ),
+            SocialButton(
+              text: 'Continue with Google',
+              icon: ImageAssetNames.google,
+              onPressed: () => _handleSocialSignIn(ref, SignInProvider.google),
+            ),
+            const Spacer(),
             TextButton(
               onPressed: () =>
                   pushNamed(context, AppRoutes.navigation.routeName),
-              child: Text("Go to Home Screen"),
+              child: const Text('Go to Home Screen'),
             ),
             Text(
-              "By using Work For Me, you agree to the Terms and Privacy Policy.",
+              'By using Work For Me, you agree to the Terms and Privacy Policy.',
               style: Work4MeTextStyle.caption1Regular,
               textAlign: TextAlign.center,
             ),
@@ -77,7 +88,7 @@ class SelectAuthMethodScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset("assets/$asset", height: 24.h),
+          Image.asset(asset, height: 24.h),
           SizedBox(width: 10.w),
           Text(text, style: Work4MeTextStyle.body2Medium),
         ],
@@ -104,5 +115,55 @@ class SelectAuthMethodScreen extends ConsumerWidget {
     /* if (token != null) {
       final response = await http.post(
     } */
+  }
+}
+
+class SocialButton extends StatelessWidget {
+  const SocialButton({
+    super.key,
+    required this.text,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String text;
+  final String icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialButton(
+      onPressed: onPressed,
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.0.w,
+        vertical: 14.0.h,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+        side: BorderSide(
+          width: 1.6.w,
+          color: textFormFieldBorderColor,
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          Image.asset(icon),
+          Expanded(
+            child: Text(
+              text,
+              style: Work4MeTextStyle.body2Regular,
+            ),
+          )
+          // else if (hintText != null)
+          //   Expanded(
+          //     child: Text(
+          //       hintText!,
+          //       style: Work4MeTextStyle.body2Regular
+          //           .copyWith(color: textFieldBorderColor),
+          //     ),
+          //   ),
+        ],
+      ),
+    );
   }
 }

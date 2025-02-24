@@ -15,6 +15,11 @@ class ImageAssetNames {
   static const vendor = '$_root/vendor.png';
   static const vendorLeft = '$_root/vendor-left.png';
   static const vendorRight = '$_root/vendor-right.png';
+
+  // Social Logo
+  static const apple = '$_root/apple.png';
+  static const facebook = '$_root/facebook.png';
+  static const google = '$_root/google.png';
 }
 
 class Work4MeAssetsPath {
