@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import '../../routers/app_routes.dart';
 import '../image_viewer/provider.dart';
 import '../select_user_type_screen/screen.dart';
-import 'screen.dart';
 
 final onboardingPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);

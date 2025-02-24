@@ -12,7 +12,7 @@ import 'provider.dart';
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
-  static final routeName = 'onboarding';
+  static const routeName = 'onboarding';
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();

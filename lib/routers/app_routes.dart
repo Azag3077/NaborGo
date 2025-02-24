@@ -19,6 +19,7 @@ import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/registration/registration_page.dart';
 import '../screens/search_screen/search_screen.dart';
+import '../screens/select-auth-method/select_auth_method_screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
@@ -27,7 +28,6 @@ import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
 import '../screens/wallet_screen/wallet_transaction_history_filter.dart';
-import '../screens/select-auth-method/select_auth_method_screen.dart';
 
 export 'router.dart';
 
@@ -64,8 +64,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.search.routeName: (context) => const SearchScreen(),
   AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
   AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
-  AppRoutes.selectAuthMethod.routeName: (context) =>
-      const SelectAuthMethodScreen()
+  SelectAuthMethodScreen.routeName: (context) => const SelectAuthMethodScreen()
 };
 
 enum AppRoutes {
@@ -94,7 +93,7 @@ enum AppRoutes {
   search,
   vendorList,
   completeOrder,
-  selectAuthMethod;
+  ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

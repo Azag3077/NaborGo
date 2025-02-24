@@ -11,6 +11,8 @@ import '../../data/enums.dart';
 class SelectAuthMethodScreen extends ConsumerWidget {
   const SelectAuthMethodScreen({super.key});
 
+  static const routeName = 'select-auth-method';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ModalRoute.of(context)!.settings.arguments as Role;
@@ -37,16 +39,21 @@ class SelectAuthMethodScreen extends ConsumerWidget {
             ),
             SizedBox(height: 20.h),
             CustomButton(
-              text: "Continue with email",
-              onPressed: () => pushNamed(context, AppRoutes.registration.routeName, arguments: role)
-            ),
+                text: "Continue with email",
+                onPressed: () => pushNamed(
+                    context, AppRoutes.registration.routeName,
+                    arguments: role)),
             SizedBox(height: 10.h),
-            _buildSocialButton("Continue with Apple", "apple_logo.png", () => _handleSocialSignIn(ref, SignInProvider.apple)),
-            _buildSocialButton("Continue with Facebook", "facebook_logo.png", () => _handleSocialSignIn(ref, SignInProvider.facebook)),
-            _buildSocialButton("Continue with Google", "google_logo.png", () => _handleSocialSignIn(ref, SignInProvider.google)),
+            _buildSocialButton("Continue with Apple", "apple_logo.png",
+                () => _handleSocialSignIn(ref, SignInProvider.apple)),
+            _buildSocialButton("Continue with Facebook", "facebook_logo.png",
+                () => _handleSocialSignIn(ref, SignInProvider.facebook)),
+            _buildSocialButton("Continue with Google", "google_logo.png",
+                () => _handleSocialSignIn(ref, SignInProvider.google)),
             Spacer(),
             TextButton(
-              onPressed: () => pushNamed(context, AppRoutes.navigation.routeName),
+              onPressed: () =>
+                  pushNamed(context, AppRoutes.navigation.routeName),
               child: Text("Go to Home Screen"),
             ),
             Text(
@@ -65,7 +72,8 @@ class SelectAuthMethodScreen extends ConsumerWidget {
       onPressed: onPressed,
       padding: EdgeInsets.symmetric(vertical: 12.h),
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0.r)),
+      shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0.r)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
