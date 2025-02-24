@@ -3,9 +3,9 @@ class Work4MeText {
   static const String work4Me = 'work4Me';
 
 // *****************  Onboarding Texts *************************
-  static const onboardingTitle1 = 'Your Nearby Services';
-  static const onboardingTitle2 = 'Find What You Need';
-  static const onboardingTitle3 = 'Hassle-Free Booking';
+  static const onboardingTitle1 = 'Your *Nearby* Services';
+  static const onboardingTitle2 = 'Find What *You* Need';
+  static const onboardingTitle3 = '*Hassle-Free* Booking';
   static const onboardingSubtitle1 = 'Effortlessly find and connect '
       'with the best local service providers in your area.';
   static const onboardingSubtitle2 = 'From plumbers to electricians, '
@@ -22,7 +22,7 @@ class Work4MeText {
   static const vendor = 'Vendor (Service Provider)';
   static const vendorSub = 'I want to offer my services.';
   static const signIn = 'Sign In';
-  static const alreadyHaveAccount = 'I already have an account?';
+  static const alreadyHaveAccount = 'I already have an account? ';
 
 // ****************  Verification Texts ************************
   static const verificationTitle = 'Verification';

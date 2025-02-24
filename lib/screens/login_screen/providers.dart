@@ -12,6 +12,7 @@ import '../../data/network/api_services/auth.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
+import '../select_user_type_screen/screen.dart';
 import 'components/bottom_sheets.dart';
 
 class _State {
@@ -240,7 +241,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   void onSignIn(BuildContext context) =>
-      popUntil(context, AppRoutes.selectUserType.routeName);
+      popUntil(context, SelectUserTypeScreen.routeName);
 }
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(

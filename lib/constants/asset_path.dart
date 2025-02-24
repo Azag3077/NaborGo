@@ -2,6 +2,11 @@ class ImageAssetNames {
   static const _root = 'assets/images/new';
 
   static const arrowRight = '$_root/arrow-right.png';
+
+  // Onboarding Images
+  static const onboardingImage1 = '$_root/onboarding1.png';
+  static const onboardingImage2 = '$_root/onboarding2.png';
+  static const onboardingImage3 = '$_root/onboarding3.png';
 }
 
 class Work4MeAssetsPath {
@@ -14,11 +19,6 @@ class Work4MeAssetsPath {
   // Splash Screen Images
   static const logo = 'assets/icons/logo.png';
   static const launcherIcon = 'assets/icons/launcher_icon.png';
-
-  // Onboarding Images
-  static const onboardingImage1 = '$_root/business-and-finance.png';
-  static const onboardingImage2 = '$_root/group.png';
-  static const onboardingImage3 = '$_root/calendar.png';
 
   // User type
   static const customer = '$_root/customer.png';

@@ -4,6 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'asset_path.dart';
 
 abstract class Work4MeTextStyle {
+  static TextStyle get caption1Medium => TextStyle(
+        color: const Color(0xFF1D1D1E),
+        fontSize: 14.0.sp,
+        fontWeight: FontWeight.w500,
+      );
   static TextStyle get caption1Regular => TextStyle(
         color: const Color(0XFF595959),
         fontSize: 14.sp,

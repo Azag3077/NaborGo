@@ -12,6 +12,7 @@ import '../../data/network/api_services/auth.dart';
 import '../../data/network/dio_client.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
+import '../onboarding/screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -35,24 +36,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     if (DioClient.tokens != null) {
       final user = await UserProfile.fromStorage;
-      ref
-          .read(userProfileProvider.notifier)
-          .state = user!;
+      ref.read(userProfileProvider.notifier).state = user!;
       routeName = AppRoutes.navigation.routeName;
     } else if (await AuthApiService().isOnBoarded) {
       routeName = AppRoutes.login.routeName;
     } else {
-      routeName = AppRoutes.onboarding.routeName;
+      routeName = OnboardingScreen.routeName;
     }
 
     _gotoOnboardingPage(routeName);
   }
 
   Future<void> _gotoOnboardingPage(String routeName) async {
-    final timeSpent = DateTime
-        .now()
-        .difference(_startTime)
-        .inMilliseconds;
+    final timeSpent = DateTime.now().difference(_startTime).inMilliseconds;
     final splashDelay = Duration(seconds: 2).inMilliseconds;
 
     final delay = max(0, splashDelay - timeSpent);
@@ -70,14 +66,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) return;
 
     if (response.hasError) {
-      return pushReplacementNamed(context, AppRoutes.onboarding.routeName);
+      return pushReplacementNamed(context, OnboardingScreen.routeName);
     }
 
     if (response.hasData) {
       pushReplacementNamed(context, AppRoutes.login.routeName);
-      ref
-          .read(userProfileProvider.notifier)
-          .state = response.data!;
+      ref.read(userProfileProvider.notifier).state = response.data!;
     }
   }
 

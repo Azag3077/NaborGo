@@ -46,9 +46,9 @@ class Work4Me extends ConsumerWidget {
               centerTitle: true,
               backgroundColor: Colors.white,
               titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                color: blackText,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w500,
+                color: black1,
+                fontSize: 24.0.sp,
+                fontWeight: FontWeight.bold,
               ),
             ),
             navigationBarTheme: NavigationBarThemeData(

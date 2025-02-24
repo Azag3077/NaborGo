@@ -33,13 +33,13 @@ export 'router.dart';
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  AppRoutes.onboarding.routeName: (context) => const OnboardingScreen(),
+  OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   AppRoutes.login.routeName: (context) => const LoginScreen(),
   AppRoutes.registration.routeName: (context) => const RegistrationScreen(),
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
-  AppRoutes.selectUserType.routeName: (context) => const SelectUserTypeScreen(),
+  SelectUserTypeScreen.routeName: (context) => const SelectUserTypeScreen(),
   AppRoutes.successful.routeName: (context) => const SuccessfulScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
   AppRoutes.walletTransactionHistory.routeName: (context) =>
@@ -64,17 +64,16 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.search.routeName: (context) => const SearchScreen(),
   AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
   AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
-  AppRoutes.selectAuthMethod.routeName: (context) => const SelectAuthMethodScreen()
+  AppRoutes.selectAuthMethod.routeName: (context) =>
+      const SelectAuthMethodScreen()
 };
 
 enum AppRoutes {
   splash,
-  onboarding,
   login,
   registration,
   verification,
   otpVerification,
-  selectUserType,
   successful,
   navigation,
   walletTransactionHistory,
@@ -95,8 +94,7 @@ enum AppRoutes {
   search,
   vendorList,
   completeOrder,
-  selectAuthMethod
-  ;
+  selectAuthMethod;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
 }

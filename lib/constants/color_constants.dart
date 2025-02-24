@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+Color black1 = const Color(0xFF101010);
+Color black2 = const Color(0xFF1D1D1E);
 Color blackText = const Color(0xff000000);
 Color whiteText = const Color(0xffFFFFFF);
 Color blackOut = const Color(0xff222222);
@@ -55,6 +57,7 @@ Color acceptBtnBGColor = const Color(0xFFE9FEE4);
 Color acceptBtnFGColor = const Color(0xFF188E16);
 Color cancelBtnBGColor = const Color(0xFFFFF0F0);
 Color cancelBtnFGColor = const Color(0xFFEE5D5D);
+Color grey = const Color(0xFFA9A7A7);
 
 // Text colors
 Color caption1Regular = const Color(0xFF5A5A5A); // 14
