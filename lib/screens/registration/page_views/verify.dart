@@ -1,28 +1,94 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../constants/color_constants.dart';
+import '../../../core/extensions/duration.dart';
 
 class Verify extends StatelessWidget {
   const Verify({
     super.key,
     required this.provider,
+    required this.countdown,
+    required this.onChanged,
+    required this.onCompleted,
+    required this.onResend,
+    required this.onSkip,
   });
 
   final String provider;
+  final int countdown;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onCompleted;
+  final VoidCallback onResend;
+  final VoidCallback onSkip;
+
+  Row _buildRow({
+    required String text,
+    required String buttonText,
+    VoidCallback? onPressed,
+    double spacing = 0,
+  }) {
+    const color = Color(0xFF2B2B2B);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: spacing.w,
+      children: <Widget>[
+        Text(text),
+        Opacity(
+          opacity: onPressed == null ? .3 : 1,
+          child: IntrinsicWidth(
+            child: TextButton(
+              onPressed: onPressed,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 8.0.w,
+                  vertical: 4.0.h,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    buttonText,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15.0.sp,
+                      color: color,
+                    ),
+                  ),
+                  const Divider(height: 0, color: color),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(24.0.sp),
+    final textTheme = Theme.of(context).textTheme;
+    final dimension = 48.0.w;
+    final spacing = 16.0.w;
+
+    final duration = Duration(seconds: countdown);
+
+    final textStyle =
+        textTheme.bodyMedium!.copyWith(color: const Color(0xFF2B2B2B));
+
+    return DefaultTextStyle(
+      style: textStyle,
       child: Column(
         children: <Widget>[
           Text.rich(
             TextSpan(
               text: 'OTP code has been sent to ',
-              style: const TextStyle(color: Color(0xFF2B2B2B)),
               children: <InlineSpan>[
                 TextSpan(
                   text: provider,
@@ -33,96 +99,85 @@ class Verify extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           24.0.verticalSpace,
-          PinCodeTextField(
-            appContext: context,
-            length: 4,
-            autoFocus: true,
-            // enabled: !state.isLoading,
-            cursorColor: epicBlue,
-            keyboardType: TextInputType.number,
-            errorTextSpace: 0,
-            mainAxisAlignment: MainAxisAlignment.center,
-            separatorBuilder: (_, __) => 16.0.horizontalSpace,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            // onCompleted: (code) => notifier.onValidate(context, code),
-            pinTheme: PinTheme(
-              shape: PinCodeFieldShape.box,
-              fieldWidth: 49.w,
-              fieldHeight: 56.h,
-              activeFillColor: whiteText,
-              // activeColor:
-              // state.hasError ? Colors.red : epicBlue.withAlpha(150),
-              inactiveColor: borderColor,
-              selectedColor: epicBlue,
-              borderRadius: BorderRadius.circular(4.0.r),
-            ),
+          Stack(
+            children: <Widget>[
+              Row(
+                spacing: spacing,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  4,
+                  (_) {
+                    return SizedBox.square(
+                      dimension: dimension,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8.0.r),
+                          color: const Color(0xFFE6EFFE),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              offset: Offset(0, 3.0.h),
+                              color: const Color(0xFF8BB7F9),
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              PinCodeTextField(
+                appContext: context,
+                length: 4,
+                autoFocus: true,
+                // enabled: !state.isLoading,
+                cursorColor: epicBlue,
+                keyboardType: TextInputType.number,
+                errorTextSpace: 0,
+                mainAxisAlignment: MainAxisAlignment.center,
+                separatorBuilder: (_, __) => spacing.horizontalSpace,
+                onChanged: onChanged,
+                onCompleted: onCompleted,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                pinTheme: PinTheme(
+                  activeColor: Colors.transparent,
+                  selectedColor: Colors.transparent,
+                  inactiveColor: Colors.transparent,
+                  disabledColor: Colors.transparent,
+                  activeFillColor: Colors.transparent,
+                  selectedFillColor: Colors.transparent,
+                  inactiveFillColor: Colors.transparent,
+                  errorBorderColor: Colors.transparent,
+                  fieldWidth: dimension,
+                  fieldHeight: dimension,
+                ),
+              ),
+            ],
           ),
           24.0.verticalSpace,
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(CupertinoIcons.stopwatch),
+              Icon(
+                CupertinoIcons.stopwatch,
+                size: 18.0.sp,
+              ),
               4.0.horizontalSpace,
-              Text('00:30'),
+              Text(duration.toStr()),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text('Didn’t get the code?'),
-            ],
+          8.0.verticalSpace,
+          _buildRow(
+            text: r'Didn’t get the code?',
+            buttonText: 'Resend OTP',
+            onPressed: countdown == 0 ? onResend : null,
           ),
-          // if (state.hasError) ...[
-          //   SizedBox(height: 8.h),
-          //   Row(
-          //     children: <Widget>[
-          //       Icon(
-          //         Icons.error,
-          //         size: 18.sp,
-          //         color: Theme.of(context).colorScheme.error,
-          //       ),
-          //       SizedBox(width: 4.0.w),
-          //       Text(
-          //         Work4MeText.incorrectCode,
-          //         style: Work4MeTextStyle.caption1Regular.copyWith(
-          //             color: Theme.of(context).colorScheme.error),
-          //       ),
-          //     ],
-          //   ),
-          // ],
+          _buildRow(
+            text: 'Or',
+            buttonText: 'Skip and verify later',
+            spacing: 10.0.w,
+            onPressed: onSkip,
+          ),
           SizedBox(height: 14.h),
-          // if (state.countdown > 0)
-          //   Text('${Work4MeText.resendCodeIn} $countdownStr')
-          // else ...[
-          //   CustomTextButton(
-          //     text: Work4MeText.resendCode,
-          //     onPressed: notifier.onResendCode,
-          //   ),
-          //   CustomTextButton(
-          //     text: Work4MeText.contactSupport,
-          //     onPressed: () => notifier.onContactSupport(context),
-          //   ),
-          // ],
-          // SizedBox(height: 40.h),
-          // if (state.isLoading)
-          //   Center(
-          //     child: Column(
-          //       children: <Widget>[
-          //         CircularProgressIndicator(
-          //           strokeWidth: 3.0.w,
-          //           strokeCap: StrokeCap.round,
-          //           backgroundColor: epicBlueSecondary,
-          //           color: epicBlue,
-          //         ),
-          //         SizedBox(height: 16.0.h),
-          //         Text(
-          //           Work4MeText.pleaseWait,
-          //           style: Work4MeTextStyle.caption1Regular
-          //               .copyWith(color: epicBlue),
-          //         ),
-          //       ],
-          //     ),
-          //   ),
         ],
       ),
     );

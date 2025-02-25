@@ -20,6 +20,7 @@ class ImageAssetNames {
   static const apple = '$_root/apple.png';
   static const facebook = '$_root/facebook.png';
   static const google = '$_root/google.png';
+  static const successfulVerification = '$_root/successful-verification.png';
 }
 
 class Work4MeAssetsPath {

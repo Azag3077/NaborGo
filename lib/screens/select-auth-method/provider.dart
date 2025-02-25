@@ -33,6 +33,14 @@ class _Provider {
     } */
   }
 
-  void onContinueWithEmail(BuildContext context, Role role) =>
-      pushNamed(context, RegistrationScreen.routeName, arguments: role);
+  void onContinueWithEmail(BuildContext context, Role role) {
+    pushNamed(
+      context,
+      RegistrationScreen.routeName,
+      arguments: RegPageArgs(
+        role: role,
+        regWithEmail: true,
+      ),
+    );
+  }
 }
