@@ -11,6 +11,7 @@ class CustomTextFormField extends StatelessWidget {
     this.controller,
     this.keyboardType,
     this.textInputAction,
+    this.label,
     this.labelText,
     this.hintText,
     this.errorText,
@@ -33,6 +34,7 @@ class CustomTextFormField extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final String? label;
   final String? labelText;
   final String? hintText;
   final String? errorText;
@@ -64,57 +66,63 @@ class CustomTextFormField extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: shouldHideLabel ? EdgeInsets.only(top: 3.h) : null,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(radius.r),
-                      border: Border.all(
-                        color: state.hasError
-                            ? Theme.of(context).colorScheme.error
-                            : textFormFieldBorderColor,
-                      ),
-                    ),
-                    child: TextField(
-                      controller: controller,
-                      keyboardType: keyboardType,
-                      textInputAction: textInputAction,
-                      inputFormatters: inputFormatters,
-                      style: Work4MeTextStyle.body2Medium,
-                      obscureText: obscureText,
-                      obscuringCharacter: obscuringCharacter,
-                      textCapitalization: textCapitalization,
-                      canRequestFocus: canRequestFocus,
-                      onChanged: (value) => _onChanged(value, state),
-                      onSubmitted: (_) => _onSubmitted(state),
-                      onTapOutside: (_) => _onTapOutside(),
-                      onTap: () => _onTap(context, state),
-                      maxLength: maxLength,
-                      buildCounter: (
-                        _, {
-                        required int currentLength,
-                        required int? maxLength,
-                        required bool isFocused,
-                      }) =>
-                          null,
-                      decoration: InputDecoration(
-                        labelText: shouldHideLabel ? null : labelText,
-                        hintText: hintText,
-                        labelStyle: Work4MeTextStyle.body2Regular,
-                        floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                        border: InputBorder.none,
-                        isDense: true,
-                        suffixIcon: suffixIcon,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: labelText == null ? 12.0.h : 6.0.h,
-                        ),
-                      ),
+              if (label != null)
+                Padding(
+                  padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
+                  child: Text(
+                    label!,
+                    style: TextStyle(
+                      fontSize: 16.0.sp,
+                      color: const Color(0xFF121A2C),
                     ),
                   ),
-                ],
+                ),
+              Container(
+                padding: shouldHideLabel ? EdgeInsets.only(top: 3.h) : null,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius.r),
+                  border: Border.all(
+                    color: state.hasError
+                        ? Theme.of(context).colorScheme.error
+                        : textFormFieldBorderColor,
+                  ),
+                ),
+                child: TextField(
+                  controller: controller,
+                  keyboardType: keyboardType,
+                  textInputAction: textInputAction,
+                  inputFormatters: inputFormatters,
+                  style: Work4MeTextStyle.body2Medium,
+                  obscureText: obscureText,
+                  obscuringCharacter: obscuringCharacter,
+                  textCapitalization: textCapitalization,
+                  canRequestFocus: canRequestFocus,
+                  onChanged: (value) => _onChanged(value, state),
+                  onSubmitted: (_) => _onSubmitted(state),
+                  onTapOutside: (_) => _onTapOutside(),
+                  onTap: () => _onTap(context, state),
+                  maxLength: maxLength,
+                  buildCounter: (
+                    _, {
+                    required int currentLength,
+                    required int? maxLength,
+                    required bool isFocused,
+                  }) =>
+                      null,
+                  decoration: InputDecoration(
+                    labelText: shouldHideLabel ? null : labelText,
+                    hintText: hintText,
+                    labelStyle: Work4MeTextStyle.body2Regular,
+                    floatingLabelStyle: Work4MeTextStyle.caption1Regular,
+                    border: InputBorder.none,
+                    isDense: true,
+                    suffixIcon: suffixIcon,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: labelText == null ? 12.0.h : 6.0.h,
+                    ),
+                  ),
+                ),
               ),
               if (state.hasError && state.errorText != null)
                 Padding(

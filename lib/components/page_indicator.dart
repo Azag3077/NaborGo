@@ -8,36 +8,48 @@ class PageIndicator extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.length,
-    this.dimension = 10.0,
-    this.spacing = 8.0,
+    this.height,
+    this.activeWidth,
+    this.inactiveWidth,
+    this.spacing,
     this.activeColor,
     this.inactiveColor,
+    this.inactiveBorderColor,
   });
-
   final int length;
   final int currentIndex;
-  final double dimension;
-  final double spacing;
+  final double? height;
+  final double? activeWidth;
+  final double? inactiveWidth;
+  final double? spacing;
   final Color? activeColor;
   final Color? inactiveColor;
+  final Color? inactiveBorderColor;
+
+  double get _height => height ?? 10.0.w;
+  double get _activeWidth => activeWidth ?? 10.0.w;
+  double get _inactiveWidth => inactiveWidth ?? _activeWidth;
+  double get _spacing => spacing ?? 8.0.w;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: spacing.w,
+      spacing: _spacing,
       children: List.generate(
         length,
         (index) {
-          final isIndicator = index == currentIndex;
+          final active = index == currentIndex;
           return SizedBox(
-            width: dimension.w * (isIndicator ? 3 : 1),
-            height: dimension.w,
+            width: active ? _activeWidth : _inactiveWidth,
+            height: _height,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: isIndicator ? activeColor ?? epicBlue : inactiveColor,
-                border: isIndicator ? null : Border.all(color: epicBlue),
-                borderRadius: BorderRadius.circular(dimension / 2),
+                color: active ? activeColor ?? epicBlue : inactiveColor,
+                border: active
+                    ? null
+                    : Border.all(color: inactiveBorderColor ?? epicBlue),
+                borderRadius: BorderRadius.circular(_height / 2),
               ),
             ),
           );

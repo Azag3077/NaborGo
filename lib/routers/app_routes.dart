@@ -17,7 +17,7 @@ import '../screens/orders_screen/make_payment.dart';
 import '../screens/orders_screen/order_details_page.dart';
 import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
-import '../screens/registration/registration_page.dart';
+import '../screens/registration/screen.dart';
 import '../screens/search_screen/search_screen.dart';
 import '../screens/select-auth-method/select_auth_method_screen.dart';
 import '../screens/select_user_type_screen/screen.dart';

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
-import '../registration/registration_page.dart';
+import '../registration/screen.dart';
 
 final selectAuthMethodScreenProvider = Provider((_) => _Provider());
 

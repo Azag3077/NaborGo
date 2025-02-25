@@ -43,7 +43,12 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
       body: Column(
         children: <Widget>[
           16.verticalSpace,
-          PageIndicator(currentIndex: index, length: 2),
+          PageIndicator(
+            currentIndex: index,
+            length: 2,
+            activeWidth: 32.0.w,
+            inactiveWidth: 10.0.w,
+          ),
           16.verticalSpace,
           Expanded(
             child: PageView(
