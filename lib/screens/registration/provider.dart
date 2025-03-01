@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/enums.dart';
+import '../../data/network/api_services/verification_codes.dart';
+import '../../data/network/dio_client.dart';
 import '../../routers/router.dart';
 
 final registrationScreenProvider =
@@ -62,6 +65,11 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   late final bool _cond;
+  late final VerificationCodesController _verificationController;
+
+  _Notifier() {
+    _verificationController = VerificationCodesController();
+  }
 
   @override
   _State build() => const _State();
@@ -88,37 +96,49 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void onPageChanged(int index) =>
       state = state.copyWith(index: max(0, state.index + index));
 
-  void onCodeCompleted(BuildContext context) async {
+  Future<void> onCodeCompleted(BuildContext context, VerificationType verificationType) async {
     showSpinnerDialog(context);
 
-    await Future.delayed(const Duration(seconds: 2));
-    if (!context.mounted) return;
+    final response = await _verificationController.validate(
+      code: state.code,
+      userName: verificationType == VerificationType.email ? state.email : state.phone,
+    );
 
+    if (!context.mounted) return;
     pop(context);
 
-    if (state.code == '1234') {
+    if (response.data == true) {
       showSuccessDialog(
         context: context,
         image: ImageAssetNames.successfulVerification,
         title: 'Congratulations',
-        subtitle: '${_cond ? 'Email' : 'Phone number'} successfully verified',
+        subtitle: '${verificationType == VerificationType.email ? 'Email' : 'Phone number'} successfully verified',
         buttonText: 'Next',
         buttonCallback: () {
           pop(context);
           onPageChanged(1);
         },
       );
+    } else {
+      // TODO: Implement shared error message info.
+      //showErrorMessage(context, 'Invalid code. Please try again.');
     }
   }
 
-  Future<void> onResend(BuildContext context) async {
+  Future<void> onSend(BuildContext context, VerificationType verificationType) async {
     showSpinnerDialog(context);
-    await Future.delayed(const Duration(seconds: 2));
+
+    final response = await _verificationController.create(
+      userName: verificationType == VerificationType.email ? state.email : state.phone,
+      verificationType: verificationType,
+    );
 
     if (!context.mounted) return;
     pop(context);
 
-    _startTimer();
+    if (response.data == true) {
+      _startTimer();
+    }
   }
 
   void onSkip(BuildContext context) => onPageChanged(1);
@@ -137,12 +157,32 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   Future<void> onActionButton(BuildContext context) async {
-    if ([0, 3].contains(state.index)) {
-      await onResend(context);
-      if (!context.mounted) return;
-    }
+    if (!context.mounted) return;
 
-    if ([1, 4].contains(state.index)) return onCodeCompleted(context);
+    if (_cond) {
+      switch (state.index) {
+        case 0: // Email Entry
+          await onSend(context, VerificationType.email);
+          break;
+        case 1: // Email Verification
+          return onCodeCompleted(context, VerificationType.email);
+        case 2: // Name Entry - Just move to next step
+          break;
+        case 3: // Phone Entry
+          await onSend(context, VerificationType.phone);
+          break;
+        case 4: // Phone Verification
+          return onCodeCompleted(context, VerificationType.phone);
+      }
+    } else {
+      switch (state.index) {
+        case 0: // Phone Entry (first step)
+          await onSend(context, VerificationType.phone);
+          break;
+        case 1: // Phone Verification
+          return onCodeCompleted(context, VerificationType.phone);
+      }
+    }
 
     onPageChanged(1);
   }
