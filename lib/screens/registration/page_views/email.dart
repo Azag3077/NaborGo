@@ -37,12 +37,14 @@ class RegFormField extends StatelessWidget {
     int? maxLength;
     List<TextInputFormatter>? inputFormatters;
     TextCapitalization textCapitalization = TextCapitalization.none;
+    List<String> autofillHints = [];
 
     switch (type) {
       case FieldType.email:
         label = 'Email';
         hintText = 'Enter email';
         keyboardType = TextInputType.emailAddress;
+        autofillHints = [AutofillHints.email];
       case FieldType.phone:
         label = 'Phone';
         hintText = 'Enter phone';
@@ -54,38 +56,43 @@ class RegFormField extends StatelessWidget {
         hintText = 'Enter your firstname';
         keyboardType = TextInputType.name;
         textCapitalization = TextCapitalization.words;
+        autofillHints = [AutofillHints.familyName];
       case FieldType.password:
         label = 'Password';
         hintText = 'Enter password';
         keyboardType = TextInputType.visiblePassword;
     }
 
-    return Column(
-      children: <Widget>[
-        CustomTextFormField(
-          label: label,
-          hintText: hintText,
-          controller: controller,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          onChanged: onChanged,
-          maxLength: maxLength,
-          suffixIcon: suffixIcon,
-          obscureText: obscureText,
-          textCapitalization: textCapitalization,
-        ),
-        if (type == FieldType.password)
-          PasswordStrengthProgressBar(controller.text),
-        if (type == FieldType.name)
+    return AutofillGroup(
+      child: Column(
+        children: <Widget>[
           CustomTextFormField(
-            label: 'First Name',
-            hintText: 'Enter your firstname',
-            controller: controller2,
+            label: label,
+            hintText: hintText,
+            controller: controller,
             keyboardType: keyboardType,
-            onChanged: onChanged2,
+            inputFormatters: inputFormatters,
+            onChanged: onChanged,
+            maxLength: maxLength,
+            suffixIcon: suffixIcon,
+            obscureText: obscureText,
             textCapitalization: textCapitalization,
+            autofillHints: autofillHints,
           ),
-      ],
+          if (type == FieldType.password)
+            PasswordStrengthProgressBar(controller.text),
+          if (type == FieldType.name)
+            CustomTextFormField(
+              label: 'Last Name',
+              hintText: 'Enter your lastname',
+              controller: controller2,
+              keyboardType: keyboardType,
+              onChanged: onChanged2,
+              textCapitalization: textCapitalization,
+              autofillHints: const [AutofillHints.givenName],
+            ),
+        ],
+      ),
     );
   }
 }

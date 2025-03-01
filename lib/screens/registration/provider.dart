@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
+import '../../data/network/api_services/verification_codes.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
-import '../login_screen/screen.dart';
 import '../select-auth-method/select_auth_method_screen.dart';
 import '../select_login_type_screen/screen.dart';
 
@@ -72,6 +73,11 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   late final bool _cond;
+  late final VerificationCodesController _verificationController;
+
+  _Notifier() {
+    _verificationController = VerificationCodesController();
+  }
 
   @override
   _State build() => const _State();
@@ -111,7 +117,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
-    await Future.delayed(const Duration(seconds: 2));
+
+    final verificationType = state.index == 4 || !_cond
+        ? VerificationType.phone
+        : VerificationType.email;
+
+    final response = await _verificationController.create(
+      userName: verificationType == VerificationType.email
+          ? state.email
+          : state.phone,
+      verificationType: verificationType,
+    );
 
     if (!context.mounted) return;
     pop(context);
@@ -123,18 +139,31 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onVerifyCode(BuildContext context) async {
     showSpinnerDialog(context);
 
-    final provider = state.index == 4 || !_cond ? 'Phone number' : 'Email';
+    String provider = 'Email';
+    String userName = state.email;
 
-    await Future.delayed(const Duration(seconds: 2));
+    if (state.index == 4 || !_cond) {
+      provider = 'Phone number';
+      userName = state.phone;
+    }
+
+    final response = await _verificationController.validate(
+      code: state.code,
+      userName: userName,
+    );
+
     if (!context.mounted) return;
-
     pop(context);
 
-    if (state.code == '1234') {
-      _timer?.cancel();
-      onCodeChanged('');
-      state = state.copyWith(popIndex: state.index + 1);
-
+// <<<<<<< HEAD
+//     if (state.code == '1234') {
+//       _timer?.cancel();
+//       onCodeChanged('');
+//       state = state.copyWith(popIndex: state.index + 1);
+//
+// =======
+    if (response.data == true) {
+// >>>>>>> 88b749496a7498c01a0d58f6603fcf1bf4412194
       showSuccessDialog(
         context: context,
         image: ImageAssetNames.successfulVerification,
@@ -146,12 +175,35 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           _updateIndex(1);
         },
       );
+    } else {
+      // TODO: Implement shared error message info.
+      //showErrorMessage(context, 'Invalid code. Please try again.');
     }
   }
 
+// <<<<<<< HEAD
   void onSkip(BuildContext context) {
     onCodeChanged('');
     _updateIndex(1);
+// =======
+//   Future<void> onSend(
+//       BuildContext context, VerificationType verificationType) async {
+//     showSpinnerDialog(context);
+//
+//     final response = await _verificationController.create(
+//       userName: verificationType == VerificationType.email
+//           ? state.email
+//           : state.phone,
+//       verificationType: verificationType,
+//     );
+//
+//     if (!context.mounted) return;
+//     pop(context);
+//
+//     if (response.data == true) {
+//       _startTimer();
+//     }
+// >>>>>>> 88b749496a7498c01a0d58f6603fcf1bf4412194
   }
 
   void _startTimer() {

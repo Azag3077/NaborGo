@@ -30,6 +30,7 @@ class CustomTextFormField extends StatelessWidget {
     this.hideLabelText = false,
     this.canRequestFocus = true,
     this.maxLength,
+    this.autofillHints = const <String>[],
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final TextEditingController? controller;
   final TextInputType? keyboardType;
@@ -52,6 +53,7 @@ class CustomTextFormField extends StatelessWidget {
   final bool hideLabelText;
   final bool canRequestFocus;
   final int? maxLength;
+  final List<String> autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +99,7 @@ class CustomTextFormField extends StatelessWidget {
                   obscuringCharacter: obscuringCharacter,
                   textCapitalization: textCapitalization,
                   canRequestFocus: canRequestFocus,
+                  autofillHints: autofillHints,
                   onChanged: (value) => _onChanged(value, state),
                   onSubmitted: (_) => _onSubmitted(state),
                   onTapOutside: (_) => _onTapOutside(),

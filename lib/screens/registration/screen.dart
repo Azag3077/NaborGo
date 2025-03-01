@@ -103,7 +103,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           countdown: state.countdown,
           onChanged: notifier.onCodeChanged,
           onCompleted: (_) => notifier.onVerifyCode(context),
-          onResend: () => notifier.onSendVerification(context),
+          onSend: () => notifier.onSendVerification(context),
           onSkip: () => notifier.onSkip(context),
         ),
         RegFormField(
@@ -123,8 +123,14 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         provider: state.phone,
         countdown: state.countdown,
         onChanged: notifier.onCodeChanged,
+// <<<<<<< HEAD
         onCompleted: (_) => notifier.onVerifyCode(context),
-        onResend: () => notifier.onSendVerification(context),
+        onSend: () => notifier.onSendVerification(context),
+// =======
+//         onCompleted: (_) =>
+//             notifier.onCodeCompleted(context, VerificationType.phone),
+//         onSend: () => notifier.onSend(context, VerificationType.phone),
+// >>>>>>> 88b749496a7498c01a0d58f6603fcf1bf4412194
         onSkip: () => notifier.onSkip(context),
       ),
       RegFormField(

@@ -14,7 +14,7 @@ class Verify extends StatelessWidget {
     required this.countdown,
     required this.onChanged,
     required this.onCompleted,
-    required this.onResend,
+    required this.onSend,
     required this.onSkip,
   });
 
@@ -22,7 +22,7 @@ class Verify extends StatelessWidget {
   final int countdown;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
-  final VoidCallback onResend;
+  final VoidCallback onSend;
   final VoidCallback onSkip;
 
   Row _buildRow({
@@ -122,29 +122,31 @@ class Verify extends StatelessWidget {
                   );
                 }),
               ),
-              PinCodeTextField(
-                appContext: context,
-                length: 4,
-                autoFocus: true,
-                cursorColor: epicBlue,
-                keyboardType: TextInputType.number,
-                errorTextSpace: 0,
-                mainAxisAlignment: MainAxisAlignment.center,
-                separatorBuilder: (_, __) => spacing.horizontalSpace,
-                onChanged: onChanged,
-                onCompleted: onCompleted,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                pinTheme: PinTheme(
-                  activeColor: Colors.transparent,
-                  selectedColor: Colors.transparent,
-                  inactiveColor: Colors.transparent,
-                  disabledColor: Colors.transparent,
-                  activeFillColor: Colors.transparent,
-                  selectedFillColor: Colors.transparent,
-                  inactiveFillColor: Colors.transparent,
-                  errorBorderColor: Colors.transparent,
-                  fieldWidth: dimension,
-                  fieldHeight: dimension,
+              AutofillGroup(
+                child: PinCodeTextField(
+                  appContext: context,
+                  length: 4,
+                  autoFocus: true,
+                  cursorColor: epicBlue,
+                  keyboardType: TextInputType.number,
+                  errorTextSpace: 0,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  separatorBuilder: (_, __) => spacing.horizontalSpace,
+                  onChanged: onChanged,
+                  onCompleted: onCompleted,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  pinTheme: PinTheme(
+                    activeColor: Colors.transparent,
+                    selectedColor: Colors.transparent,
+                    inactiveColor: Colors.transparent,
+                    disabledColor: Colors.transparent,
+                    activeFillColor: Colors.transparent,
+                    selectedFillColor: Colors.transparent,
+                    inactiveFillColor: Colors.transparent,
+                    errorBorderColor: Colors.transparent,
+                    fieldWidth: dimension,
+                    fieldHeight: dimension,
+                  ),
                 ),
               ),
             ],
@@ -165,7 +167,7 @@ class Verify extends StatelessWidget {
           _buildRow(
             text: r'Didn’t get the code?',
             buttonText: 'Resend OTP',
-            onPressed: countdown == 0 ? onResend : null,
+            onPressed: countdown == 0 ? onSend : null,
           ),
           _buildRow(
             text: 'Or',
