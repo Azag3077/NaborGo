@@ -16,7 +16,7 @@ import '../select-auth-method/select_auth_method_screen.dart';
 import '../select_login_type_screen/screen.dart';
 
 final registrationScreenProvider =
-    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
   const _State({
@@ -73,11 +73,7 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   late final bool _cond;
-  late final VerificationCodesController _verificationController;
-
-  _Notifier() {
-    _verificationController = VerificationCodesController();
-  }
+  final _verificationController = VerificationCodesController();
 
   @override
   _State build() => const _State();
@@ -112,25 +108,28 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void _updateIndex(int value) =>
       state = state.copyWith(index: state.index + value);
 
-  Future<void> onSendVerification(
-    BuildContext context, [
+  Future<void> onSendVerification(BuildContext context, [
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
 
-    final verificationType = state.index == 4 || !_cond
-        ? VerificationType.phone
-        : VerificationType.email;
+    String userName = state.email;
+    VerificationType verificationType = VerificationType.email;
+
+    if (state.index == 4 || !_cond) {
+      userName = state.phone;
+      verificationType = VerificationType.phone;
+    }
 
     final response = await _verificationController.create(
-      userName: verificationType == VerificationType.email
-          ? state.email
-          : state.phone,
+      userName: userName,
       verificationType: verificationType,
     );
 
     if (!context.mounted) return;
     pop(context);
+
+    if (response.data != true) return; // Show error message
 
     if (navigate) _updateIndex(1);
     _startTimer();
@@ -155,15 +154,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-// <<<<<<< HEAD
-//     if (state.code == '1234') {
-//       _timer?.cancel();
-//       onCodeChanged('');
-//       state = state.copyWith(popIndex: state.index + 1);
-//
-// =======
     if (response.data == true) {
-// >>>>>>> 88b749496a7498c01a0d58f6603fcf1bf4412194
+      _timer?.cancel();
+      onCodeChanged('');
+      state = state.copyWith(popIndex: state.index + 1);
+
       showSuccessDialog(
         context: context,
         image: ImageAssetNames.successfulVerification,
@@ -181,29 +176,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
   }
 
-// <<<<<<< HEAD
   void onSkip(BuildContext context) {
     onCodeChanged('');
     _updateIndex(1);
-// =======
-//   Future<void> onSend(
-//       BuildContext context, VerificationType verificationType) async {
-//     showSpinnerDialog(context);
-//
-//     final response = await _verificationController.create(
-//       userName: verificationType == VerificationType.email
-//           ? state.email
-//           : state.phone,
-//       verificationType: verificationType,
-//     );
-//
-//     if (!context.mounted) return;
-//     pop(context);
-//
-//     if (response.data == true) {
-//       _startTimer();
-//     }
-// >>>>>>> 88b749496a7498c01a0d58f6603fcf1bf4412194
   }
 
   void _startTimer() {
@@ -254,7 +229,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {
-    ref.read(userProfileProvider.notifier).state = data;
+    ref
+        .read(userProfileProvider.notifier)
+        .state = data;
     showSuccessDialog(
       context: context,
       image: ImageAssetNames.circleCheckmark,
@@ -262,11 +239,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       subtitle: 'Only one click to explore '
           'getting yor needed service provider.',
       buttonText: 'Log In',
-      buttonCallback: () => pushNamedAndRemoveUntil(
-        context,
-        SelectLoginTypeScreen.routeName,
-        until: SelectAuthMethodScreen.routeName,
-      ),
+      buttonCallback: () =>
+          pushNamedAndRemoveUntil(
+            context,
+            SelectLoginTypeScreen.routeName,
+            until: SelectAuthMethodScreen.routeName,
+          ),
     );
   }
 }
