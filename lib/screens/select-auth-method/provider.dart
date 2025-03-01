@@ -9,24 +9,40 @@ import '../registration/screen.dart';
 final selectAuthMethodScreenProvider = Provider((_) => _Provider());
 
 class _Provider {
-  void handleSocialSignIn(BuildContext context, SignInProvider provider) async {
+  void handleSocialSignIn(
+      BuildContext context, SignInProvider provider, Role role) async {
     final authService = FirebaseAuthService();
     String? token;
 
-    switch (provider) {
-      case SignInProvider.google:
-        token = await authService.signInWithGoogle();
-        break;
-      case SignInProvider.facebook:
-        token = await authService.signInWithFacebook();
-        break;
-      case SignInProvider.apple:
-        token = await authService.signInWithApple();
-        break;
+    try {
+      switch (provider) {
+        case SignInProvider.google:
+          token = await authService.signInWithGoogle();
+          break;
+        case SignInProvider.facebook:
+          token = await authService.signInWithFacebook();
+          break;
+        case SignInProvider.apple:
+          token = await authService.signInWithApple();
+          break;
+      }
+    } catch (e) {
+      // print(e);
     }
 
-    // Statement seems to have no effect... py
+    // Statement seems to have no effect... python linter 😊
     token;
+
+    if (!context.mounted) return;
+
+    pushNamed(
+      context,
+      RegistrationScreen.routeName,
+      arguments: RegPageArgs(
+        role: role,
+        regWithEmail: false,
+      ),
+    );
 
     /* if (token != null) {
       final response = await http.post(

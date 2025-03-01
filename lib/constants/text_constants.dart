@@ -44,6 +44,7 @@ class Work4MeText {
   static const firstName = 'First Name';
   static const lastName = 'Last Name';
   static const email = 'Email';
+  static const emailHintText = 'Enter your email';
   static const createPassword = 'Create Password';
   static const confirmPassword = 'Confirm Password';
   static const register = 'Register';
@@ -80,10 +81,12 @@ class Work4MeText {
   static const loginWithBiometric = 'Log in with biometric';
 
 // *******************  Login Texts ************************
-  static const loginTitle = 'Log in to your account';
-  static const loginSubtitle = 'Kindly provide your log in details.';
+  static const loginTitle = 'Log In';
+  static const loginSubtitle =
+      'Welcome back! Let’s help you find the right vendor for the job.';
   static const emailOrPhoneNumber = 'Email/Phone Number';
   static const password = 'Password';
+  static const passwordHint = 'Enter Password';
   static const noAccountYet = 'Don’t have an account?';
   static const enableBiometrics = 'Enable Biometrics';
   static const maybeLater = 'Maybe Later';

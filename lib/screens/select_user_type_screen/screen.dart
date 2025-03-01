@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/page_indicator.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
-import '../../routers/app_routes.dart';
 import 'components/card.dart';
-import '../../components/page_indicator.dart';
 import 'provider.dart';
 
 class SelectUserTypeScreen extends ConsumerStatefulWidget {
@@ -74,7 +73,7 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
             ),
           ),
           TextButton(
-            onPressed: () => pushNamed(context, AppRoutes.login.routeName),
+            onPressed: () => notifier.onSignIn(context),
             child: Text.rich(
               TextSpan(
                 text: Work4MeText.alreadyHaveAccount,

@@ -18,8 +18,10 @@ import '../screens/orders_screen/order_details_page.dart';
 import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/registration/screen.dart';
+import '../screens/reset_password/screen.dart';
 import '../screens/search_screen/search_screen.dart';
 import '../screens/select-auth-method/select_auth_method_screen.dart';
+import '../screens/select_login_type_screen/screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
 import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
@@ -34,8 +36,10 @@ export 'router.dart';
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
-  AppRoutes.login.routeName: (context) => const LoginScreen(),
+  SelectLoginTypeScreen.routeName: (context) => const SelectLoginTypeScreen(),
+  LoginScreen.routeName: (context) => const LoginScreen(),
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
+  ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
@@ -68,8 +72,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
 };
 
 enum AppRoutes {
-  splash,
-  login,
   verification,
   otpVerification,
   successful,

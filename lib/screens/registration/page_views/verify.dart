@@ -104,32 +104,28 @@ class Verify extends StatelessWidget {
               Row(
                 spacing: spacing,
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  4,
-                  (_) {
-                    return SizedBox.square(
-                      dimension: dimension,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8.0.r),
-                          color: const Color(0xFFE6EFFE),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              offset: Offset(0, 3.0.h),
-                              color: const Color(0xFF8BB7F9),
-                            )
-                          ],
-                        ),
+                children: List.generate(4, (_) {
+                  return SizedBox.square(
+                    dimension: dimension,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8.0.r),
+                        color: const Color(0xFFE6EFFE),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            offset: Offset(0, 3.0.h),
+                            color: const Color(0xFF8BB7F9),
+                          )
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ),
               PinCodeTextField(
                 appContext: context,
                 length: 4,
                 autoFocus: true,
-                // enabled: !state.isLoading,
                 cursorColor: epicBlue,
                 keyboardType: TextInputType.number,
                 errorTextSpace: 0,

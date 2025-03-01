@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../components/text_fields.dart';
+import 'progress_bar.dart';
 
 enum FieldType { email, phone, name, password }
 
@@ -14,6 +16,8 @@ class RegFormField extends StatelessWidget {
     this.controller2,
     this.onChanged2,
     this.suffixIcon,
+    this.text,
+    this.obscureText = false,
   });
 
   final FieldType type;
@@ -22,6 +26,8 @@ class RegFormField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String>? onChanged2;
   final Widget? suffixIcon;
+  final String? text;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +36,7 @@ class RegFormField extends StatelessWidget {
     late final TextInputType keyboardType;
     int? maxLength;
     List<TextInputFormatter>? inputFormatters;
+    TextCapitalization textCapitalization = TextCapitalization.none;
 
     switch (type) {
       case FieldType.email:
@@ -46,10 +53,11 @@ class RegFormField extends StatelessWidget {
         label = 'First Name';
         hintText = 'Enter your firstname';
         keyboardType = TextInputType.name;
+        textCapitalization = TextCapitalization.words;
       case FieldType.password:
         label = 'Password';
         hintText = 'Enter password';
-        keyboardType = TextInputType.none;
+        keyboardType = TextInputType.visiblePassword;
     }
 
     return Column(
@@ -63,7 +71,11 @@ class RegFormField extends StatelessWidget {
           onChanged: onChanged,
           maxLength: maxLength,
           suffixIcon: suffixIcon,
+          obscureText: obscureText,
+          textCapitalization: textCapitalization,
         ),
+        if (type == FieldType.password)
+          PasswordStrengthProgressBar(controller.text),
         if (type == FieldType.name)
           CustomTextFormField(
             label: 'First Name',
@@ -71,6 +83,7 @@ class RegFormField extends StatelessWidget {
             controller: controller2,
             keyboardType: keyboardType,
             onChanged: onChanged2,
+            textCapitalization: textCapitalization,
           ),
       ],
     );

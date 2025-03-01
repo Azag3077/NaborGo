@@ -33,6 +33,9 @@ extension StringUtils on String {
     return RegExp(pattern).hasMatch(this);
   }
 
+  bool get isAppValidPassword =>
+      length >= 8 && hasDigit && hasSpecialCharacters;
+
   bool get isNotPhoneNumber => !isPhoneNumber;
 
   bool get isDigits => RegExp(r'^\d+$').hasMatch(this);

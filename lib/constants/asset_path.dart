@@ -21,6 +21,9 @@ class ImageAssetNames {
   static const facebook = '$_root/facebook.png';
   static const google = '$_root/google.png';
   static const successfulVerification = '$_root/successful-verification.png';
+  static const circleCheckmark = '$_root/circle-checkmark.png';
+  static const fingerprint = '$_root/fingerprint.png';
+  static const mail = '$_root/mail.png';
 }
 
 class Work4MeAssetsPath {

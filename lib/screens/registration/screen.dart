@@ -102,8 +102,8 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           provider: state.email,
           countdown: state.countdown,
           onChanged: notifier.onCodeChanged,
-          onCompleted: (_) => notifier.onCodeCompleted(context),
-          onResend: () => notifier.onResend(context),
+          onCompleted: (_) => notifier.onVerifyCode(context),
+          onResend: () => notifier.onSendVerification(context),
           onSkip: () => notifier.onSkip(context),
         ),
         RegFormField(
@@ -123,14 +123,15 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         provider: state.phone,
         countdown: state.countdown,
         onChanged: notifier.onCodeChanged,
-        onCompleted: (_) => notifier.onCodeCompleted(context),
-        onResend: () => notifier.onResend(context),
+        onCompleted: (_) => notifier.onVerifyCode(context),
+        onResend: () => notifier.onSendVerification(context),
         onSkip: () => notifier.onSkip(context),
       ),
       RegFormField(
         type: FieldType.password,
         controller: _passwordController,
         onChanged: notifier.onPassChanged,
+        obscureText: state.obscurePassword,
         suffixIcon: IconButton(
           onPressed: notifier.toggleObscurePassword,
           icon: SvgPicture.asset(
@@ -153,18 +154,18 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         }
         if (state.index == 3) return state.phone.length != 11;
         if (state.index == 4) return state.code.length != 4;
-        if (state.index == 5) return state.password.isEmpty;
+        if (state.index == 5) return !state.password.isAppValidPassword;
       } else {
-        if (state.index == 0) return state.phone.isEmpty;
+        if (state.index == 0) return state.phone.length != 11;
         if (state.index == 1) return state.code.length != 4;
-        if (state.index == 2) return state.password.isEmpty;
+        if (state.index == 2) return !state.password.isAppValidPassword;
       }
       return false;
     }
 
     return PopScope(
       canPop: state.index == 0,
-      onPopInvokedWithResult: (_, __) => notifier.onPageChanged(-1),
+      onPopInvokedWithResult: notifier.onPopInvokedWithResult,
       child: Scaffold(
         appBar: AppBar(
           title: Column(
@@ -199,7 +200,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               children[state.index],
               CustomFilledButton(
                 text: title,
-                radius: 12.0.r,
                 onPressed: () => notifier.onActionButton(context),
                 isDisabled: canDisable(),
               ),

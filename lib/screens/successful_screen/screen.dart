@@ -6,6 +6,7 @@ import '../../components/buttons.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../routers/app_routes.dart';
+import '../login_screen/screen.dart';
 
 class SuccessfulScreen extends StatelessWidget {
   const SuccessfulScreen({super.key});
@@ -35,7 +36,7 @@ class SuccessfulScreen extends StatelessWidget {
               CustomFilledButton(
                 text: Work4MeText.login,
                 onPressed: () =>
-                    pushReplacementNamed(context, AppRoutes.login.routeName),
+                    pushReplacementNamed(context, LoginScreen.routeName),
               ),
             ],
           ),

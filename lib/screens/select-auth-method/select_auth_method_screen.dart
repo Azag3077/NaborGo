@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,7 +34,6 @@ class SelectAuthMethodScreen extends ConsumerWidget {
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Text(
               'Fill your information below or register with your social account',
@@ -42,30 +43,30 @@ class SelectAuthMethodScreen extends ConsumerWidget {
               ),
             ),
             SizedBox(height: 20.h),
-            SocialButton(
-              text: 'Continue with Apple',
-              icon: ImageAssetNames.apple,
-              onPressed: () =>
-                  notifier.handleSocialSignIn(context, SignInProvider.apple),
-            ),
+            if (Platform.isIOS)
+              SocialButton(
+                text: 'Continue with Apple',
+                icon: ImageAssetNames.apple,
+                onPressed: () =>
+                    notifier.handleSocialSignIn(context, SignInProvider.apple, role),
+              ),
             SocialButton(
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
               onPressed: () =>
-                  notifier.handleSocialSignIn(context, SignInProvider.facebook),
+                  notifier.handleSocialSignIn(context, SignInProvider.facebook, role),
             ),
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
               onPressed: () =>
-                  notifier.handleSocialSignIn(context, SignInProvider.google),
+                  notifier.handleSocialSignIn(context, SignInProvider.google, role),
             ),
             8.0.verticalSpace,
             const Text('Or'),
             20.0.verticalSpace,
             CustomFilledButton(
               text: 'Continue with email',
-              radius: 12.0.r,
               onPressed: () => notifier.onContinueWithEmail(context, role),
             ),
             const Spacer(),

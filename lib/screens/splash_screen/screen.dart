@@ -12,7 +12,9 @@ import '../../data/network/api_services/auth.dart';
 import '../../data/network/dio_client.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
+import '../login_screen/screen.dart';
 import '../onboarding/screen.dart';
+import '../select_login_type_screen/screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -39,7 +41,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ref.read(userProfileProvider.notifier).state = user!;
       routeName = AppRoutes.navigation.routeName;
     } else if (await AuthApiService().isOnBoarded) {
-      routeName = AppRoutes.login.routeName;
+      routeName = LoginScreen.routeName;
     } else {
       routeName = OnboardingScreen.routeName;
     }
@@ -70,7 +72,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
 
     if (response.hasData) {
-      pushReplacementNamed(context, AppRoutes.login.routeName);
+      pushReplacementNamed(context, SelectLoginTypeScreen.routeName);
       ref.read(userProfileProvider.notifier).state = response.data!;
     }
   }

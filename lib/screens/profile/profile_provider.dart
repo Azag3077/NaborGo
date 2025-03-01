@@ -7,6 +7,7 @@ import '../../constants/text_constants.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
+import '../login_screen/screen.dart';
 import '../otp_verification_screen/screen.dart';
 import 'components/dialog.dart';
 
@@ -109,7 +110,7 @@ class _ProfileNotifier extends Notifier<_State> {
   void onAbout(BuildContext context) {}
 
   void onLogout(BuildContext context) {
-    pushNamedAndRemoveUntil(context, AppRoutes.login.routeName);
+    pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();
   }
 

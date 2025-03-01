@@ -35,11 +35,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
-  void initialize(PageController controller) => _controller = controller;
+  void initialize(PageController controller) {
+    _controller = controller;
+    _controller.addListener(_updatePage);
+    ref.onDispose(() => _controller.removeListener(_updatePage));
+  }
 
   void onPageChanged(int index) => state = state.copyWith(index: index);
 
-  void updatePage() => state = state.copyWith(page: _controller.page ?? 0);
+  void _updatePage() => state = state.copyWith(page: _controller.page ?? 0);
 
   void onNext(context) {
     if (state.index == 2) {

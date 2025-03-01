@@ -25,14 +25,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     final notifier = ref.read(onboardingPageProvider.notifier);
-    _pageController.addListener(notifier.updatePage);
     notifier.initialize(_pageController);
   }
 
   @override
   void dispose() {
-    final notifier = ref.read(onboardingPageProvider.notifier);
-    _pageController.removeListener(notifier.updatePage);
     _pageController.dispose();
     super.dispose();
   }

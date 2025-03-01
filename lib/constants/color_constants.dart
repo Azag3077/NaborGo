@@ -16,6 +16,7 @@ Color textFormFieldBorderColor = const Color(0xFFD6D6D6);
 Color textFieldBorderColor = const Color(0xFFBFBFBF);
 Color containerColor = const Color(0xFFFAFAFA);
 Color disabledBorderColor = const Color(0xFFF5F5F5);
+Color disabledButtonBgColor = const Color(0xFF5696F6);
 Color peacefulRainColor = const Color(0xffEFFAEF);
 Color placeboBlueColor = const Color(0xFFEBF3FF);
 Color greenColor = const Color(0xFF34B233);
@@ -61,7 +62,8 @@ Color grey = const Color(0xFFA9A7A7);
 
 // Text colors
 Color caption1Regular = const Color(0xFF5A5A5A); // 14
-Color body2Regular = const Color(0xFF717171); // 16
+// Color body2Regular = const Color(0xFF717171); // 16
+Color body2Regular = const Color(0xFF27252E); // 16
 Color body2Medium = const Color(0xFF1F1F1F); // 16
 Color h6Medium = const Color(0xFF1B1B1B); // 24
 Color h5SemiBold = const Color(0xFF1F1F1F); // 32

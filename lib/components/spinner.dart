@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -10,8 +12,10 @@ showSpinnerDialog(BuildContext context, {bool canPop = false}) {
     context: context,
     barrierColor: Colors.black12,
     builder: (BuildContext context) {
-      return SpinnerDialog(
-        canPop: canPop,
+      return BlurryBackground(
+        child: SpinnerDialog(
+          canPop: canPop,
+        ),
       );
     },
   );
@@ -19,9 +23,10 @@ showSpinnerDialog(BuildContext context, {bool canPop = false}) {
 
 showSuccessDialog({
   required BuildContext context,
-  required String image,
-  required String title,
-  required String subtitle,
+  String? image,
+  String? title,
+  String? subtitle,
+  Widget? child,
   required String buttonText,
   required VoidCallback buttonCallback,
 }) {
@@ -29,12 +34,15 @@ showSuccessDialog({
     context: context,
     barrierColor: Colors.black12,
     builder: (BuildContext context) {
-      return SuccessDialog(
-        image: image,
-        title: title,
-        subtitle: subtitle,
-        buttonText: buttonText,
-        buttonCallback: buttonCallback,
+      return BlurryBackground(
+        child: SuccessDialog(
+          image: image,
+          title: title,
+          subtitle: subtitle,
+          buttonText: buttonText,
+          buttonCallback: buttonCallback,
+          child: child,
+        ),
       );
     },
   );
@@ -86,16 +94,18 @@ class SpinnerDialog extends StatelessWidget {
 class SuccessDialog extends StatelessWidget {
   const SuccessDialog({
     super.key,
-    required this.image,
-    required this.title,
-    required this.subtitle,
+    this.image,
+    this.title,
+    this.subtitle,
+    this.child,
     required this.buttonText,
     required this.buttonCallback,
   });
 
-  final String image;
-  final String title;
-  final String subtitle;
+  final String? image;
+  final String? title;
+  final String? subtitle;
+  final Widget? child;
   final String buttonText;
   final VoidCallback buttonCallback;
 
@@ -106,29 +116,39 @@ class SuccessDialog extends StatelessWidget {
       child: AlertDialog(
         backgroundColor: Colors.white,
         content: Column(
+          spacing: 8.0.h,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Image.asset(image),
+            if (image != null) Image.asset(image!),
             8.0.verticalSpace,
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: const Color(0xFF2B2B2B),
-                fontWeight: FontWeight.w600,
-                fontSize: 24.0.sp,
+            if (title != null) ...[
+              Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: const Color(0xFF2B2B2B),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 24.0.sp,
+                  height: 28.sp / 24.sp,
+                ),
               ),
-            ),
-            12.0.verticalSpace,
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.black.withValues(alpha: .65),
+              4.0.verticalSpace,
+            ],
+            if (subtitle != null) ...[
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.black.withValues(alpha: .65),
+                ),
               ),
-            ),
-            32.0.verticalSpace,
-            Container(
+              24.0.verticalSpace,
+            ],
+            if (child != null) ...[
+              child!,
+              24.0.verticalSpace,
+            ],
+            DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.0.r),
                 boxShadow: <BoxShadow>[
@@ -156,6 +176,30 @@ class SuccessDialog extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class BlurryBackground extends StatelessWidget {
+  const BlurryBackground({
+    super.key,
+    required this.child,
+  });
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: <Widget>[
+        BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 3.0, sigmaY: 3.0),
+          child: ColoredBox(
+            color: Colors.white.withValues(alpha: 0.1),
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
