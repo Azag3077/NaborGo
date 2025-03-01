@@ -24,3 +24,11 @@ enum OrderStatus {
 }
 
 enum SignInProvider {google, facebook, apple}
+
+enum VerificationType {
+  phone(1),
+  email(2);
+
+  final int value;
+  const VerificationType(this.value);
+}
