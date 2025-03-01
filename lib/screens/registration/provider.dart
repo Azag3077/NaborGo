@@ -155,7 +155,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     state = state.copyWith(countdown: state.countdown - 1);
   }
-  
+
   Future<void> onActionButton(BuildContext context) async {
     if (!context.mounted) return;
 
@@ -184,6 +184,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       }
     }
 
-    onPageChanged(1); // Move to the next step
+    onPageChanged(1);
   }
 }
