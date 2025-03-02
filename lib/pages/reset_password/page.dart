@@ -7,7 +7,7 @@ import '../../components/text_fields.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../utils/validators.dart';
-import 'providers.dart';
+import 'provider.dart';
 
 class ResetPasswordScreen extends ConsumerWidget {
   const ResetPasswordScreen({super.key});

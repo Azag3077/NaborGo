@@ -5,9 +5,9 @@ import '../../../utils/providers.dart';
 import '../../components/bottom_sheet_layout.dart';
 import '../../constants/text_constants.dart';
 import '../../data/network/api_services/user.dart';
+import '../../pages/login/page.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
-import '../login_screen/screen.dart';
 import '../otp_verification_screen/screen.dart';
 import 'components/dialog.dart';
 

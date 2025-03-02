@@ -5,8 +5,8 @@ import 'package:lottie/lottie.dart';
 import '../../components/buttons.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../pages/login/page.dart';
 import '../../routers/app_routes.dart';
-import '../login_screen/screen.dart';
 
 class SuccessfulScreen extends StatelessWidget {
   const SuccessfulScreen({super.key});

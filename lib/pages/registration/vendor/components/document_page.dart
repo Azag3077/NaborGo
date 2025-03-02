@@ -5,7 +5,7 @@ import '../../../../../components/layout.dart';
 import '../../../../../components/text_fields.dart';
 import '../../../../../constants/text_constants.dart';
 import '../../../../../utils/validators.dart';
-import '../provider.dart';
+import '../provider_old.dart';
 
 class DocumentPage extends ConsumerWidget {
   const DocumentPage({super.key});

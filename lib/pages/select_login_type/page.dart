@@ -9,8 +9,8 @@ import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
-import '../select-auth-method/components/button.dart';
-import 'providers.dart';
+import '../select_signup_type/components/button.dart';
+import 'provider.dart';
 
 class SelectLoginTypeScreen extends ConsumerWidget {
   const SelectLoginTypeScreen({super.key});
@@ -43,7 +43,7 @@ class SelectLoginTypeScreen extends ConsumerWidget {
             24.0.verticalSpace,
             CustomFilledButton(
               text: 'Continue with email',
-              onPressed: () => notifier.onContinueWithEmail(context),
+              onPressed: () => notifier.handleSignIn(context, AuthType.email),
             ),
             20.0.verticalSpace,
             const Text('Or'),
@@ -52,22 +52,21 @@ class SelectLoginTypeScreen extends ConsumerWidget {
               SocialButton(
                 text: 'Continue with Apple',
                 icon: ImageAssetNames.apple,
-                onPressed: () =>
-                    notifier.handleSocialSignIn(context, SignInProvider.apple),
+                onPressed: () => notifier.handleSignIn(context, AuthType.apple),
               ),
             SocialButton(
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
               onPressed: () {},
-              // onPressed: () => notifier.handleSocialSignIn(
-              //     context, SignInProvider.facebook),
+              // onPressed: () => notifier.handleSignIn(
+              //     context, AuthType.facebook),
             ),
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
               onPressed: () {},
               // onPressed: () =>
-              //     notifier.handleSocialSignIn(context, SignInProvider.google),
+              //     notifier.handleSignIn(context, AuthType.google),
             ),
             const Spacer(),
             Padding(

@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
-import 'customer/screen.dart';
-import 'vendor/screen.dart';
+import 'customer/page.dart';
+import 'vendor/page.dart';
 
 class RegPageArgs {
   const RegPageArgs({
     required this.role,
-    required this.regWithEmail,
+    required this.authType,
+    this.phoneNumber,
+    this.email,
   });
 
   final Role role;
-  final bool regWithEmail;
+  final AuthType authType;
+  final String? phoneNumber;
+  final String? email;
 }
 
 class RegistrationScreen extends StatelessWidget {
@@ -27,9 +31,20 @@ class RegistrationScreen extends StatelessWidget {
         final args = ModalRoute.of(context)!.settings.arguments as RegPageArgs;
 
         if (args.role == Role.customer) {
-          return const CustomerRegistrationScreen();
+          return CustomerRegistrationScreen(
+            role: args.role,
+            authType: args.authType,
+            phoneNumber: args.phoneNumber,
+            email: args.email,
+          );
         }
-        return const VendorRegistrationScreen();
+
+        return VendorRegistrationScreen(
+          role: args.role,
+          authType: args.authType,
+          phoneNumber: args.phoneNumber,
+          email: args.email,
+        );
       },
     );
   }

@@ -59,7 +59,7 @@ class CustomRichText extends StatelessWidget {
       spans.add(
         TextSpan(
           text: match.group(1),
-          style: TextStyle(color: const Color(0xFFF29303)),
+          style: const TextStyle(color: Color(0xFFF29303)),
         ),
       );
       lastMatchEnd = match.end;

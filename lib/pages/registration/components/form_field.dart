@@ -78,6 +78,7 @@ class RegFormField extends StatelessWidget {
             obscureText: obscureText,
             textCapitalization: textCapitalization,
             autofillHints: autofillHints,
+            textInputAction: TextInputAction.next,
           ),
           if (type == FieldType.password)
             PasswordStrengthProgressBar(controller.text),

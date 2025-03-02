@@ -7,10 +7,10 @@ import '../../data/network/api_services/auth.dart';
 import '../../data/network/dio_client.dart';
 import '../../main.dart';
 import '../../routers/app_routes.dart';
-import '../../screens/login_screen/screen.dart';
-import '../../screens/select_login_type_screen/screen.dart';
 import '../../utils/providers.dart';
+import '../login/page.dart';
 import '../onboarding/page.dart';
+import '../select_login_type/page.dart';
 
 final splashScreenProvider = Provider((ref) => _Provider(ref));
 

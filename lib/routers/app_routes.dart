@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../pages/login/page.dart';
+import '../pages/registration/page.dart';
+import '../pages/reset_password/page.dart';
+import '../pages/select_login_type/page.dart';
+import '../pages/select_signup_type/page.dart';
+import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/change_password/change_password_screen.dart';
@@ -8,7 +14,6 @@ import '../screens/chat/chat_screen.dart';
 import '../screens/complete_order/screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/edit_profile/edit_profile_screen.dart';
-import '../screens/login_screen/screen.dart';
 import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
@@ -18,12 +23,7 @@ import '../screens/orders_screen/make_payment.dart';
 import '../screens/orders_screen/order_details_page.dart';
 import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
-import '../screens/registration/screen.dart';
-import '../screens/reset_password/screen.dart';
 import '../screens/search_screen/search_screen.dart';
-import '../screens/select-auth-method/select_auth_method_screen.dart';
-import '../screens/select_login_type_screen/screen.dart';
-import '../screens/select_user_type_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
 import '../screens/vendor_list_screen/vendor_list_screen.dart';
 import '../screens/vendor_profile/vendor_profile_page.dart';
@@ -36,15 +36,16 @@ export 'router.dart';
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
-
+  SelectUserTypeScreen.routeName: (context) => const SelectUserTypeScreen(),
   SelectLoginTypeScreen.routeName: (context) => const SelectLoginTypeScreen(),
   LoginScreen.routeName: (context) => const LoginScreen(),
+  SelectSignupType.routeName: (context) => const SelectSignupType(),
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
+
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
-  SelectUserTypeScreen.routeName: (context) => const SelectUserTypeScreen(),
   AppRoutes.successful.routeName: (context) => const SuccessfulScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
   AppRoutes.walletTransactionHistory.routeName: (context) =>
@@ -69,7 +70,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.search.routeName: (context) => const SearchScreen(),
   AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
   AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
-  SelectAuthMethodScreen.routeName: (context) => const SelectAuthMethodScreen()
 };
 
 enum AppRoutes {

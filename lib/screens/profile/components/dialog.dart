@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/buttons.dart';
+import '../../../pages/select_user_type/screen.dart';
 import '../../../routers/app_routes.dart';
-import '../../select_user_type_screen/screen.dart';
 
 class GuestSigninDialog extends StatelessWidget {
   const GuestSigninDialog({super.key});

@@ -7,10 +7,10 @@ import '../../components/app_bar.dart';
 import '../../components/buttons.dart';
 import '../../components/text_fields.dart';
 import '../../constants/text_constants.dart';
+import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/validators.dart';
 import '../otp_verification_screen/screen.dart';
-import '../registration/screen.dart';
 
 final _phoneNumberProvider = StateProvider.autoDispose<String>((ref) => '');
 

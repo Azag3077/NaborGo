@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../pages/login/page.dart';
 import '../../routers/app_routes.dart';
-import '../login_screen/screen.dart';
 
 final loginNotifierProvider =
     AutoDisposeNotifierProvider<_Notifier, bool>(_Notifier.new);

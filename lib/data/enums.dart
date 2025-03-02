@@ -23,12 +23,20 @@ enum OrderStatus {
       OrderStatus.values.firstWhere((e) => e.title == status);
 }
 
-enum SignInProvider {google, facebook, apple}
+enum AuthType {
+  apple,
+  facebook,
+  google,
+  email;
+
+  bool get isEmail => this == AuthType.email;
+}
 
 enum VerificationType {
   phone(1),
   email(2);
 
   final int value;
+
   const VerificationType(this.value);
 }

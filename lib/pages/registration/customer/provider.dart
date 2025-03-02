@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
-import '../../data/enums.dart';
-import '../../data/models/user.dart';
-import '../../data/network/api_services/auth.dart';
-import '../../data/network/api_services/verification_codes.dart';
-import '../../routers/router.dart';
-import '../../utils/providers.dart';
-import '../../utils/toast.dart';
-import '../select-auth-method/select_auth_method_screen.dart';
-import '../select_login_type_screen/screen.dart';
+import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/user.dart';
+import '../../../data/network/api_services/auth.dart';
+import '../../../data/network/api_services/verification_codes.dart';
+import '../../../routers/router.dart';
+import '../../../utils/providers.dart';
+import '../../../utils/toast.dart';
+import '../../select_login_type/page.dart';
+import '../../select_signup_type/page.dart';
 
-final registrationScreenProvider =
-AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+final customerRegScreenProvider =
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
   const _State({
@@ -26,7 +26,8 @@ class _State {
     this.firstname = '',
     this.lastname = '',
     this.email = '',
-    this.code = '',
+    this.phoneCode = '',
+    this.emailCode = '',
     this.phone = '',
     this.password = '',
     this.obscurePassword = true,
@@ -38,7 +39,8 @@ class _State {
   final String firstname;
   final String lastname;
   final String email;
-  final String code;
+  final String phoneCode;
+  final String emailCode;
   final String phone;
   final String password;
   final bool obscurePassword;
@@ -50,7 +52,8 @@ class _State {
     String? firstname,
     String? lastname,
     String? email,
-    String? code,
+    String? phoneCode,
+    String? emailCode,
     String? phone,
     String? password,
     bool? obscurePassword,
@@ -62,7 +65,8 @@ class _State {
       lastname: lastname ?? this.lastname,
       countdown: countdown ?? this.countdown,
       email: email ?? this.email,
-      code: code ?? this.code,
+      phoneCode: phoneCode ?? this.phoneCode,
+      emailCode: emailCode ?? this.emailCode,
       phone: phone ?? this.phone,
       password: password ?? this.password,
       obscurePassword: obscurePassword ?? this.obscurePassword,
@@ -72,13 +76,13 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
-  late final bool _cond;
+  late final AuthType _authType;
   final _verificationController = VerificationCodesController();
 
   @override
   _State build() => const _State();
 
-  void initialize(bool cond) => _cond = cond;
+  void initialize(AuthType authType) => _authType = authType;
 
   void onFirstnameChanged(String value) =>
       state = state.copyWith(firstname: value.trim());
@@ -89,8 +93,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void onEmailChanged(String value) =>
       state = state.copyWith(email: value.trim());
 
-  void onCodeChanged(String value) =>
-      state = state.copyWith(code: value.trim());
+  void onEmailCodeChanged(String value) =>
+      state = state.copyWith(emailCode: value.trim());
+
+  void onPhoneCodeChanged(String value) =>
+      state = state.copyWith(phoneCode: value.trim());
 
   void onPhoneChanged(String value) =>
       state = state.copyWith(phone: value.trim());
@@ -108,17 +115,21 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void _updateIndex(int value) =>
       state = state.copyWith(index: state.index + value);
 
-  Future<void> onSendVerification(BuildContext context, [
+  Future<void> onSendVerification(
+    BuildContext context, [
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
 
-    String userName = state.email;
-    VerificationType verificationType = VerificationType.email;
+    String userName;
+    VerificationType verificationType;
 
-    if (state.index == 4 || !_cond) {
+    if (state.index == 3 || !_authType.isEmail) {
       userName = state.phone;
       verificationType = VerificationType.phone;
+    } else {
+      userName = state.email;
+      verificationType = VerificationType.email;
     }
 
     final response = await _verificationController.create(
@@ -129,7 +140,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != true) return; // Show error message
+    if (response.data != true) return;
 
     if (navigate) _updateIndex(1);
     _startTimer();
@@ -138,16 +149,22 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onVerifyCode(BuildContext context) async {
     showSpinnerDialog(context);
 
-    String provider = 'Email';
-    String userName = state.email;
+    String provider;
+    String userName;
+    String code;
 
-    if (state.index == 4 || !_cond) {
+    if (state.index == 4 || !_authType.isEmail) {
       provider = 'Phone number';
       userName = state.phone;
+      code = state.phoneCode;
+    } else {
+      code = state.emailCode;
+      provider = 'Email';
+      userName = state.email;
     }
 
     final response = await _verificationController.validate(
-      code: state.code,
+      code: code,
       userName: userName,
     );
 
@@ -156,7 +173,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (response.data == true) {
       _timer?.cancel();
-      onCodeChanged('');
+      onPhoneCodeChanged('');
       state = state.copyWith(popIndex: state.index + 1);
 
       showSuccessDialog(
@@ -177,7 +194,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onSkip(BuildContext context) {
-    onCodeChanged('');
+    onPhoneCodeChanged('');
     _updateIndex(1);
   }
 
@@ -199,7 +216,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if ([1, 4].contains(state.index)) return onVerifyCode(context);
 
-    if (_cond && state.index == 2) return _updateIndex(1);
+    if (_authType.isEmail && state.index == 2) return _updateIndex(1);
 
     return _createCustomerRegister(context);
   }
@@ -208,12 +225,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     showSpinnerDialog(context);
 
     final response = await AuthApiService.customerRegistration(
-      firstName: state.firstname,
-      lastName: state.lastname,
-      email: state.email,
-      phoneNumber: state.phone,
-      password: state.password,
-    );
+        firstName: state.firstname,
+        lastName: state.lastname,
+        email: state.email,
+        phoneNumber: state.phone,
+        password: state.password,
+        emailVerificationCode: state.emailCode,
+        phoneVerificationCode: state.phoneCode);
 
     if (!context.mounted) return;
 
@@ -229,9 +247,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {
-    ref
-        .read(userProfileProvider.notifier)
-        .state = data;
+    ref.read(userProfileProvider.notifier).state = data;
     showSuccessDialog(
       context: context,
       image: ImageAssetNames.circleCheckmark,
@@ -239,12 +255,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       subtitle: 'Only one click to explore '
           'getting yor needed service provider.',
       buttonText: 'Log In',
-      buttonCallback: () =>
-          pushNamedAndRemoveUntil(
-            context,
-            SelectLoginTypeScreen.routeName,
-            until: SelectAuthMethodScreen.routeName,
-          ),
+      buttonCallback: () => pushNamedAndRemoveUntil(
+        context,
+        SelectLoginTypeScreen.routeName,
+        until: SelectSignupType.routeName,
+      ),
     );
   }
 }

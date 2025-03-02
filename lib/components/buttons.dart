@@ -75,7 +75,7 @@ class CustomFilledButton extends StatelessWidget {
           minimumSize: Size.fromHeight(48.0.h),
           backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
           foregroundColor: foregroundColor,
-          disabledBackgroundColor: disabledButtonBgColor,
+          disabledBackgroundColor: disabledBorderColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0.r),
           ),

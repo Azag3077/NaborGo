@@ -13,14 +13,14 @@ import '../../routers/app_routes.dart';
 import 'components/button.dart';
 import 'provider.dart';
 
-class SelectAuthMethodScreen extends ConsumerWidget {
-  const SelectAuthMethodScreen({super.key});
+class SelectSignupType extends ConsumerWidget {
+  const SelectSignupType({super.key});
 
   static const routeName = 'select-auth-method';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectAuthMethodScreenProvider);
+    final notifier = ref.read(selectSignupTypeProvider);
     final role = ModalRoute.of(context)!.settings.arguments as Role;
 
     return Scaffold(
@@ -47,27 +47,40 @@ class SelectAuthMethodScreen extends ConsumerWidget {
               SocialButton(
                 text: 'Continue with Apple',
                 icon: ImageAssetNames.apple,
-                onPressed: () =>
-                    notifier.handleSocialSignIn(context, SignInProvider.apple, role),
+                onPressed: () => notifier.handleSignIn(
+                  context,
+                  AuthType.apple,
+                  role,
+                ),
               ),
             SocialButton(
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
-              onPressed: () =>
-                  notifier.handleSocialSignIn(context, SignInProvider.facebook, role),
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.facebook,
+                role,
+              ),
             ),
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
-              onPressed: () =>
-                  notifier.handleSocialSignIn(context, SignInProvider.google, role),
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.google,
+                role,
+              ),
             ),
             8.0.verticalSpace,
             const Text('Or'),
             20.0.verticalSpace,
             CustomFilledButton(
               text: 'Continue with email',
-              onPressed: () => notifier.onContinueWithEmail(context, role),
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.email,
+                role,
+              ),
             ),
             const Spacer(),
             TextButton(

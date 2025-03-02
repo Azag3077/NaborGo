@@ -4,25 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/router.dart';
-import '../login_screen/screen.dart';
+import '../login/page.dart';
 
 final selectLoginTypeScreenProvider = Provider((_) => _Provider());
 
 class _Provider {
-  void handleSocialSignIn(BuildContext context, SignInProvider provider) async {
+  void handleSignIn(BuildContext context, AuthType provider) async {
     final authService = FirebaseAuthService();
     String? token;
 
     switch (provider) {
-      case SignInProvider.google:
-        token = await authService.signInWithGoogle();
-        break;
-      case SignInProvider.facebook:
-        token = await authService.signInWithFacebook();
-        break;
-      case SignInProvider.apple:
+      case AuthType.apple:
         token = await authService.signInWithApple();
         break;
+      case AuthType.facebook:
+        token = await authService.signInWithFacebook();
+        break;
+      case AuthType.google:
+        token = await authService.signInWithGoogle();
+        break;
+      case AuthType.email:
+        return _onContinueWithEmail(context);
     }
 
     // Statement seems to have no effect... py
@@ -33,14 +35,10 @@ class _Provider {
     } */
   }
 
-  void onContinueWithEmail(BuildContext context) {
+  void _onContinueWithEmail(BuildContext context) {
     pushNamed(
       context,
       LoginScreen.routeName,
-      // arguments: RegPageArgs(
-      //   role: role,
-      //   regWithEmail: true,
-      // ),
     );
   }
 }

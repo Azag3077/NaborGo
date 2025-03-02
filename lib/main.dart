@@ -41,7 +41,7 @@ class Work4Me extends ConsumerWidget {
             primaryColor: epicBlue,
             useMaterial3: true,
             fontFamily: 'Inter',
-            scaffoldBackgroundColor: whiteText,
+            scaffoldBackgroundColor: const Color(0xFFFAFAFA),
             appBarTheme: AppBarTheme(
               centerTitle: true,
               backgroundColor: Colors.white,
