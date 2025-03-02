@@ -93,8 +93,10 @@ class _CustomerRegistrationScreenState
           provider: state.email,
           countdown: state.countdown,
           onChanged: notifier.onEmailCodeChanged,
-          onCompleted: (_) => notifier.onVerifyCode(context),
-          onSend: () => notifier.onSendVerification(context),
+          onCompleted: (_) =>
+              notifier.onVerifyCode(context, VerificationType.email),
+          onSend: () =>
+              notifier.onSendVerification(context, VerificationType.email),
           onSkip: () => notifier.onSkip(context),
         ),
         RegFormField(
@@ -114,8 +116,10 @@ class _CustomerRegistrationScreenState
         provider: state.phone,
         countdown: state.countdown,
         onChanged: notifier.onPhoneCodeChanged,
-        onCompleted: (_) => notifier.onVerifyCode(context),
-        onSend: () => notifier.onSendVerification(context),
+        onCompleted: (_) =>
+            notifier.onVerifyCode(context, VerificationType.phone),
+        onSend: () =>
+            notifier.onSendVerification(context, VerificationType.phone),
         onSkip: () => notifier.onSkip(context),
       ),
       RegFormField(
@@ -137,20 +141,17 @@ class _CustomerRegistrationScreenState
     final title = titles[state.index];
 
     bool canDisable() {
-      if (widget.authType.isEmail) {
-        if (state.index == 0) return state.email.isNotEmail;
-        if (state.index == 1) return state.phoneCode.length != 4;
-        if (state.index == 2) {
-          return state.firstname.isEmpty || state.lastname.isEmpty;
-        }
-        if (state.index == 3) return state.phone.length != 11;
-        if (state.index == 4) return state.phoneCode.length != 4;
-        if (state.index == 5) return !state.password.isAppValidPassword;
-      } else {
-        if (state.index == 0) return state.phone.length != 11;
-        if (state.index == 1) return state.phoneCode.length != 4;
-        if (state.index == 2) return !state.password.isAppValidPassword;
+      final index = state.index + (widget.authType.isEmail ? 0 : 3);
+
+      if (index == 0) return state.email.isNotEmail;
+      if (index == 1) return state.emailCode.length != 4;
+      if (index == 2) {
+        return state.firstname.isEmpty || state.lastname.isEmpty;
       }
+      if (state.index == 3) return state.phone.length != 11;
+      if (state.index == 4) return state.phoneCode.length != 4;
+      if (state.index == 5) return !state.password.isAppValidPassword;
+
       return false;
     }
 

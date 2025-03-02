@@ -240,7 +240,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onActionButton(BuildContext context) async {
     final index = state.index + (_authType.isEmail ? 0 : 2);
-
     final verType =
         index == 1 ? VerificationType.email : VerificationType.phone;
 
@@ -252,10 +251,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if ([4, 5].contains(index)) return _updateIndex(1);
 
-    return _createCustomerRegister(context);
+    return _createVendorRegister(context);
   }
 
-  Future<void> _createCustomerRegister(BuildContext context) async {
+  Future<void> _createVendorRegister(BuildContext context) async {
     showSpinnerDialog(context);
 
     final response = await AuthApiService.vendorRegistration(

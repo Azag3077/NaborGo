@@ -116,81 +116,73 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       state = state.copyWith(index: state.index + value);
 
   Future<void> onSendVerification(
-    BuildContext context, [
+    BuildContext context,
+    VerificationType verType, [
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
 
-    String userName;
-    VerificationType verificationType;
-
-    if (state.index == 3 || !_authType.isEmail) {
-      userName = state.phone;
-      verificationType = VerificationType.phone;
-    } else {
-      userName = state.email;
-      verificationType = VerificationType.email;
-    }
-
     final response = await _verificationController.create(
-      userName: userName,
-      verificationType: verificationType,
+      userName: verType.isEmail ? state.email : state.phone,
+      verificationType: verType,
     );
 
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != true) return;
+    // TODO: Implement shared error message info.
+    if (response.data != true) return showToast(response.error!.message);
 
     if (navigate) _updateIndex(1);
     _startTimer();
   }
 
-  Future<void> onVerifyCode(BuildContext context) async {
+  Future<void> onVerifyCode(
+    BuildContext context,
+    VerificationType verType,
+  ) async {
     showSpinnerDialog(context);
 
-    String provider;
-    String userName;
-    String code;
+    late final String provider;
+    late final String username;
+    late final String code;
 
-    if (state.index == 4 || !_authType.isEmail) {
-      provider = 'Phone number';
-      userName = state.phone;
-      code = state.phoneCode;
-    } else {
+    if (verType.isEmail) {
       code = state.emailCode;
       provider = 'Email';
-      userName = state.email;
+      username = state.email;
+    } else {
+      provider = 'Phone number';
+      username = state.phone;
+      code = state.phoneCode;
     }
 
     final response = await _verificationController.validate(
       code: code,
-      userName: userName,
+      userName: username,
     );
 
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data == true) {
-      _timer?.cancel();
-      onPhoneCodeChanged('');
-      state = state.copyWith(popIndex: state.index + 1);
+    // TODO: Implement shared error message info.
+    if (response.data != true) return showToast(response.error!.message);
 
-      showSuccessDialog(
-        context: context,
-        image: ImageAssetNames.successfulVerification,
-        title: 'Congratulations',
-        subtitle: '$provider successfully verified',
-        buttonText: 'Next',
-        buttonCallback: () {
-          pop(context);
-          _updateIndex(1);
-        },
-      );
-    } else {
-      // TODO: Implement shared error message info.
-      //showErrorMessage(context, 'Invalid code. Please try again.');
-    }
+    _timer?.cancel();
+    onPhoneCodeChanged('');
+    state = state.copyWith(popIndex: state.index + 1);
+
+    showSuccessDialog(
+      context: context,
+      image: ImageAssetNames.successfulVerification,
+      title: 'Congratulations',
+      subtitle: '$provider successfully verified',
+      buttonText: 'Next',
+      buttonCallback: () {
+        pop(context);
+        _updateIndex(1);
+      },
+    );
   }
 
   void onSkip(BuildContext context) {
@@ -212,11 +204,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onActionButton(BuildContext context) async {
-    if ([0, 3].contains(state.index)) return onSendVerification(context, true);
+    final index = state.index + (_authType.isEmail ? 0 : 3);
+    final verType =
+        index == 1 ? VerificationType.email : VerificationType.phone;
 
-    if ([1, 4].contains(state.index)) return onVerifyCode(context);
+    if ([0, 3].contains(index)) {
+      return onSendVerification(context, verType, true);
+    }
 
-    if (_authType.isEmail && state.index == 2) return _updateIndex(1);
+    if ([1, 4].contains(index)) return onVerifyCode(context, verType);
+
+    if (index == 2) return _updateIndex(1);
 
     return _createCustomerRegister(context);
   }
