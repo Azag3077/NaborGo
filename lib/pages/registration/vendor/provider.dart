@@ -286,13 +286,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     pop(context);
 
-    if (response.hasError) {
-      return showToast(response.error!.message);
-    }
+    if (response.hasError) return showToast(response.error!.message);
 
-    if (response.hasData) {
-      return _handleSuccess(context, response.data!);
-    }
+    if (response.hasData) return _handleSuccess(context, response.data!);
   }
 
   void _handleSuccess(BuildContext context, UserProfile data) {

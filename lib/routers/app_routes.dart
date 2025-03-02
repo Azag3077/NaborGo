@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../pages/kyc/page.dart';
 import '../pages/login/page.dart';
+import '../pages/onboarding/page.dart';
 import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
 import '../pages/select_login_type/page.dart';
@@ -17,7 +19,6 @@ import '../screens/edit_profile/edit_profile_screen.dart';
 import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
-import '../pages/onboarding/page.dart';
 import '../screens/orders_screen/bank_transfer.dart';
 import '../screens/orders_screen/make_payment.dart';
 import '../screens/orders_screen/order_details_page.dart';
@@ -42,6 +43,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   SelectSignupType.routeName: (context) => const SelectSignupType(),
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
+  KycPage.routeName: (context) => const KycPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
