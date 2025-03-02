@@ -1,11 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:country_state_city/models/city.dart';
+import 'package:country_state_city/models/state.dart';
+import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/list_view.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
+import '../../../data/models/service.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/verification_codes.dart';
@@ -14,6 +18,7 @@ import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../select_login_type/page.dart';
 import '../../select_signup_type/page.dart';
+import 'components/bottom_sheets/azag.dart';
 
 final vendorRegScreenProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -23,46 +28,60 @@ class _State {
     this.index = 0,
     this.popIndex = 0,
     this.countdown = 0,
-    this.firstname = '',
-    this.lastname = '',
     this.email = '',
     this.phoneCode = '',
     this.emailCode = '',
     this.phone = '',
     this.password = '',
+    this.businessName = '',
+    this.services = const {},
+    this.address = '',
+    this.city,
+    this.state,
     this.obscurePassword = true,
+    this.bankName,
+    this.accountNumber = '',
   });
 
   final int index;
   final int popIndex;
   final int countdown;
-  final String firstname;
-  final String lastname;
   final String email;
   final String phoneCode;
   final String emailCode;
   final String phone;
   final String password;
   final bool obscurePassword;
+  final String businessName;
+  final Set<Service> services;
+  final String address;
+  final String? city;
+  final String? state;
+  final String? bankName;
+  final String accountNumber;
 
   _State copyWith({
     int? index,
     int? popIndex,
     int? countdown,
-    String? firstname,
-    String? lastname,
     String? email,
     String? phoneCode,
     String? emailCode,
     String? phone,
     String? password,
     bool? obscurePassword,
+    String? businessName,
+    Set<Service>? services,
+    String? address,
+    String? city,
+    bool removeCity = false,
+    String? state,
+    String? bankName,
+    String? accountNumber,
   }) {
     return _State(
       index: index ?? this.index,
       popIndex: popIndex ?? this.popIndex,
-      firstname: firstname ?? this.firstname,
-      lastname: lastname ?? this.lastname,
       countdown: countdown ?? this.countdown,
       email: email ?? this.email,
       phoneCode: phoneCode ?? this.phoneCode,
@@ -70,6 +89,13 @@ class _State {
       phone: phone ?? this.phone,
       password: password ?? this.password,
       obscurePassword: obscurePassword ?? this.obscurePassword,
+      businessName: businessName ?? this.businessName,
+      services: services ?? this.services,
+      address: address ?? this.address,
+      city: removeCity ? null : city ?? this.city,
+      state: state ?? this.state,
+      bankName: bankName ?? this.bankName,
+      accountNumber: accountNumber ?? this.accountNumber,
     );
   }
 }
@@ -84,11 +110,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void initialize(AuthType authType) => _authType = authType;
 
-  void onFirstnameChanged(String value) =>
-      state = state.copyWith(firstname: value.trim());
+  // void onFirstnameChanged(String value) =>
+  //     state = state.copyWith(firstname: value.trim());
 
-  void onLastnameChanged(String value) =>
-      state = state.copyWith(lastname: value.trim());
+  // void onLastnameChanged(String value) =>
+  //     state = state.copyWith(lastname: value.trim());
 
   void onEmailChanged(String value) =>
       state = state.copyWith(email: value.trim());
@@ -102,8 +128,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void onPhoneChanged(String value) =>
       state = state.copyWith(phone: value.trim());
 
+  void onAccountNumberChanged(String value) =>
+      state = state.copyWith(accountNumber: value.trim());
+
   void onPassChanged(String value) =>
       state = state.copyWith(password: value.trim());
+
+  void onBusinessNameChanged(String value) =>
+      state = state.copyWith(businessName: value.trim());
+
+  void onAddressChanged(String value) =>
+      state = state.copyWith(address: value.trim());
 
   void toggleObscurePassword() =>
       state = state.copyWith(obscurePassword: !state.obscurePassword);
@@ -116,84 +151,73 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       state = state.copyWith(index: state.index + value);
 
   Future<void> onSendVerification(
-    BuildContext context, [
+    BuildContext context,
+    VerificationType verType, [
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
 
-    String userName;
-    VerificationType verificationType;
-
-    if (state.index == 3 || !_authType.isEmail) {
-      userName = state.phone;
-      verificationType = VerificationType.phone;
-    } else {
-      userName = state.email;
-      verificationType = VerificationType.email;
-    }
-
     final response = await _verificationController.create(
-      userName: userName,
-      verificationType: verificationType,
+      userName: verType.isEmail ? state.email : state.phone,
+      verificationType: verType,
     );
 
     if (!context.mounted) return;
     pop(context);
 
-    // TODO:: Temporarily commented to resolve error. TBR
-    // if (response.data != true) return;
+    // TODO: Implement shared error message info.
+    if (response.data != true) return showToast(response.error!.message);
 
     if (navigate) _updateIndex(1);
     _startTimer();
   }
 
-  Future<void> onVerifyCode(BuildContext context) async {
+  Future<void> onVerifyCode(
+    BuildContext context,
+    VerificationType verType,
+  ) async {
     showSpinnerDialog(context);
 
-    String provider;
-    String userName;
-    String code;
+    late final String provider;
+    late final String username;
+    late final String code;
 
-    if (state.index == 4 || !_authType.isEmail) {
-      provider = 'Phone number';
-      userName = state.phone;
-      code = state.phoneCode;
-    } else {
+    if (verType.isEmail) {
       code = state.emailCode;
       provider = 'Email';
-      userName = state.email;
+      username = state.email;
+    } else {
+      provider = 'Phone number';
+      username = state.phone;
+      code = state.phoneCode;
     }
 
     final response = await _verificationController.validate(
+      userName: username,
       code: code,
-      userName: userName,
     );
 
     if (!context.mounted) return;
     pop(context);
 
-    // TODO:: Temporarily commented to resolve error. TBR
-    // if (response.data == true) {
-    if (true) {
-      _timer?.cancel();
-      onPhoneCodeChanged('');
-      state = state.copyWith(popIndex: state.index + 1);
+    // TODO: Implement shared error message info.
+    if (response.data != true) return showToast(response.error!.message);
 
-      showSuccessDialog(
-        context: context,
-        image: ImageAssetNames.successfulVerification,
-        title: 'Congratulations',
-        subtitle: '$provider successfully verified',
-        buttonText: 'Next',
-        buttonCallback: () {
-          pop(context);
-          _updateIndex(1);
-        },
-      );
-    } else {
-      // TODO: Implement shared error message info.
-      //showErrorMessage(context, 'Invalid code. Please try again.');
-    }
+    _timer?.cancel();
+    onPhoneCodeChanged('');
+    state = state.copyWith(popIndex: state.index + 1);
+
+    showSuccessDialog(
+      context: context,
+      image: ImageAssetNames.successfulVerification,
+      title: 'Congratulations',
+      subtitle: '$provider successfully verified',
+      buttonText: 'Next',
+      buttonCallback: () {
+        pop(context);
+        _updateIndex(1);
+      },
+    );
   }
 
   void onSkip(BuildContext context) {
@@ -215,11 +239,18 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onActionButton(BuildContext context) async {
-    if ([0, 3].contains(state.index)) return onSendVerification(context, true);
+    final index = state.index + (_authType.isEmail ? 0 : 2);
 
-    if ([1, 4].contains(state.index)) return onVerifyCode(context);
+    final verType =
+        index == 1 ? VerificationType.email : VerificationType.phone;
 
-    if (_authType.isEmail && state.index == 2) return _updateIndex(1);
+    if ([0, 2].contains(index)) {
+      return onSendVerification(context, verType, true);
+    }
+
+    if ([1, 3].contains(index)) return onVerifyCode(context, verType);
+
+    if ([4, 5].contains(index)) return _updateIndex(1);
 
     return _createCustomerRegister(context);
   }
@@ -227,14 +258,30 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> _createCustomerRegister(BuildContext context) async {
     showSpinnerDialog(context);
 
-    final response = await AuthApiService.customerRegistration(
-        firstName: state.firstname,
-        lastName: state.lastname,
-        email: state.email,
-        phoneNumber: state.phone,
-        password: state.password,
-        emailVerificationCode: state.emailCode,
-        phoneVerificationCode: state.phoneCode);
+    final response = await AuthApiService.vendorRegistration(
+      address: state.address,
+      birthDate: DateTime.now(),
+      // TODO: Not in new design
+      city: state.city!,
+      email: state.email,
+      lastname: '',
+      // TODO: Not in new design
+      firstname: '',
+      // TODO: Not in new design
+      gender: '',
+      // TODO: Not in new design
+      identificationType: '',
+      // TODO: Not in new design
+      password: state.password,
+      phoneNumber: state.phone,
+      state: state.state!,
+      vendorName: state.businessName,
+      photoFile: '',
+      // TODO: Not in new design
+      identificationDocumentFile: '',
+      // TODO: Not in new design
+      servicesId: state.services.map((s) => s.id).toList(),
+    );
 
     if (!context.mounted) return;
 
@@ -264,5 +311,66 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         until: SelectSignupType.routeName,
       ),
     );
+  }
+
+  Future<void> onTapServiceType(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return AzagBottomSheet(
+          initialValues: state.services,
+          onNext: (services) => state = state.copyWith(services: services),
+        );
+      },
+    );
+  }
+
+  Future<void> onTapState(BuildContext context) async {
+    showModalBottomSheet(
+      context: context,
+      elevation: 0,
+      isScrollControlled: true,
+      builder: (_) {
+        return ListViewBottomSheet<State>(
+          title: 'Select State',
+          itemsAsyncValue: statesFutureProvider,
+          initialValue: ref.read(selectedStateProvider),
+          textBuilder: (state) => state.name,
+          onSelected: (state) {
+            if (ref.read(selectedStateProvider) != state) {
+              ref.read(selectedStateProvider.notifier).state = state;
+              this.state = this.state.copyWith(state: state.name);
+              this.state = this.state.copyWith(removeCity: true);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> onTapLocalGovernment(BuildContext context) async {
+    if (state.state == null) {
+      showToast('Please select a state first');
+    } else {
+      showModalBottomSheet(
+        context: context,
+        elevation: 0,
+        isScrollControlled: true,
+        builder: (_) {
+          return ListViewBottomSheet<City>(
+            title: 'Select Local Government',
+            itemsAsyncValue: citiesFutureProvider,
+            initialValue: ref.read(selectedCityProvider),
+            textBuilder: (city) => city.name,
+            onSelected: (city) {
+              ref.read(selectedCityProvider.notifier).state = city;
+              state = state.copyWith(city: city.name);
+            },
+          );
+        },
+      );
+    }
   }
 }

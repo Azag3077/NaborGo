@@ -90,6 +90,7 @@ import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../components/form_field.dart';
 import '../components/verify_otp_view.dart';
+import 'components/bank_details_form_field.dart';
 import 'components/form_fields_page.dart';
 import 'provider.dart';
 
@@ -122,6 +123,9 @@ class _CustomerRegistrationScreenState
   final _codeController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _businessNameController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _accountNumberController = TextEditingController();
 
   @override
   void initState() {
@@ -143,6 +147,9 @@ class _CustomerRegistrationScreenState
     _codeController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _businessNameController.dispose();
+    _addressController.dispose();
+    _accountNumberController.dispose();
     super.dispose();
   }
 
@@ -174,8 +181,10 @@ class _CustomerRegistrationScreenState
           provider: state.email,
           countdown: state.countdown,
           onChanged: notifier.onEmailCodeChanged,
-          onCompleted: (_) => notifier.onVerifyCode(context),
-          onSend: () => notifier.onSendVerification(context),
+          onCompleted: (_) =>
+              notifier.onVerifyCode(context, VerificationType.phone),
+          onSend: () =>
+              notifier.onSendVerification(context, VerificationType.email),
           onSkip: () => notifier.onSkip(context),
         ),
       ],
@@ -188,12 +197,21 @@ class _CustomerRegistrationScreenState
         provider: state.phone,
         countdown: state.countdown,
         onChanged: notifier.onPhoneCodeChanged,
-        onCompleted: (_) => notifier.onVerifyCode(context),
-        onSend: () => notifier.onSendVerification(context),
+        onCompleted: (_) =>
+            notifier.onVerifyCode(context, VerificationType.phone),
+        onSend: () =>
+            notifier.onSendVerification(context, VerificationType.phone),
         onSkip: () => notifier.onSkip(context),
       ),
-      const FormFieldsPage(),
-      const Placeholder(),
+      FormFieldsPage(
+        businessNameController: _businessNameController,
+        addressController: _addressController,
+      ),
+      BankDetailsFormField(
+        bankName: state.bankName,
+        controller: _accountNumberController,
+        onChanged: notifier.onPhoneChanged,
+      ),
       RegFormField(
         type: FieldType.password,
         controller: _passwordController,
@@ -213,17 +231,24 @@ class _CustomerRegistrationScreenState
     final title = titles[state.index];
 
     bool canDisable() {
-      if (widget.authType.isEmail) {
-        if (state.index == 0) return state.email.isNotEmail;
-        if (state.index == 1) return state.emailCode.length != 4;
-        if (state.index == 2) return state.phone.length != 11;
-        if (state.index == 3) return state.phoneCode.length != 4;
-        if (state.index == 5) return !state.password.isAppValidPassword;
-      } else {
-        if (state.index == 0) return state.phone.length != 11;
-        if (state.index == 1) return state.phoneCode.length != 4;
-        if (state.index == 2) return !state.password.isAppValidPassword;
+      final index = state.index + (widget.authType.isEmail ? 0 : 2);
+
+      if (index == 0) return state.email.isNotEmail;
+      if (index == 1) return state.emailCode.length != 4;
+      if (index == 2) return state.phone.length != 11;
+      if (index == 3) return state.phoneCode.length != 4;
+      if (index == 4) {
+        return state.businessName.isEmpty ||
+            // state.services.isEmpty ||
+            state.address.isEmpty ||
+            state.city == null ||
+            state.state == null;
       }
+      if (index == 5) {
+        return state.bankName == null || state.accountNumber.length != 10;
+      }
+      if (index == 6) return !state.password.isAppValidPassword;
+
       return false;
     }
 

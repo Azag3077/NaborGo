@@ -24,8 +24,10 @@ class VerificationCodesController {
     }
   }
 
-  Future<ApiResponse<bool>> validate(
-      {required String code, required String userName}) async {
+  Future<ApiResponse<bool>> validate({
+    required String code,
+    required String userName,
+  }) async {
     try {
       final response = await DioClient.dio.post(
         '$verificationCodes/validate',

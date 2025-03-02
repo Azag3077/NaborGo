@@ -53,7 +53,7 @@ class BankAccountDetailsScreen extends ConsumerWidget {
                         validator: Validator.validateName,
                       ),
                       ChevronButton(
-                        label: Work4MeText.bankName,
+                        hintText: Work4MeText.bankName,
                         text: state.bankName,
                         validator: Validator.amount,
                         onPressed: () => notifier.onBankName(context),

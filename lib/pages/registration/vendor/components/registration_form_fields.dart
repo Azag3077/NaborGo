@@ -63,13 +63,13 @@ class RegistrationFormFields extends ConsumerWidget {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
           ChevronButton(
-            label: Work4MeText.gender,
+            hintText: Work4MeText.gender,
             text: state.gender?.name.title,
             validator: Validator.validateName,
             onPressed: () => notifier.onTapGender(context),
           ),
           ChevronButton(
-            label: Work4MeText.dob,
+            hintText: Work4MeText.dob,
             text: state.dob?.toStr(),
             validator: Validator.validateName,
             onPressed: () => notifier.onTapDOB(context),
@@ -160,13 +160,13 @@ class RegistrationFormFields extends ConsumerWidget {
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
                   ChevronButton(
-                    label: Work4MeText.gender,
+                    hintText: Work4MeText.gender,
                     text: state.gender?.name.title,
                     validator: Validator.validateName,
                     onPressed: () => notifier.onTapGender(context),
                   ),
                   ChevronButton(
-                    label: Work4MeText.dob,
+                    hintText: Work4MeText.dob,
                     text: state.dob?.toStr(),
                     validator: Validator.validateName,
                     onPressed: () => notifier.onTapDOB(context),

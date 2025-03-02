@@ -39,4 +39,6 @@ enum VerificationType {
   final int value;
 
   const VerificationType(this.value);
+
+  bool get isEmail => this == VerificationType.email;
 }

@@ -31,7 +31,7 @@ class DocumentUploadScreen extends ConsumerWidget {
               child: Column(
                 children: <Widget>[
                   ChevronButton(
-                    label: Work4MeText.identityVerification,
+                    hintText: Work4MeText.identityVerification,
                     text: state.documentType,
                     validator: Validator.validateName,
                     onPressed: () => notifier.onTapDocumentType(context),

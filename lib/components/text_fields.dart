@@ -280,14 +280,16 @@ class ChevronButton extends StatelessWidget {
   const ChevronButton({
     super.key,
     required this.onPressed,
-    required this.label,
+    this.label,
+    required this.hintText,
     this.text,
     this.validator,
     this.margin = const EdgeInsets.only(bottom: 16),
   });
 
   final VoidCallback onPressed;
-  final String label;
+  final String? label;
+  final String hintText;
   final String? text;
   final FormFieldValidator<String>? validator;
   final EdgeInsets margin;
@@ -301,7 +303,19 @@ class ChevronButton extends StatelessWidget {
           initialValue: text,
           builder: (FormFieldState<String> state) {
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                if (label != null)
+                  Padding(
+                    padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
+                    child: Text(
+                      label!,
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        color: const Color(0xFF121A2C),
+                      ),
+                    ),
+                  ),
                 Container(
                   constraints: BoxConstraints(minHeight: 48.0.h),
                   child: MaterialButton(
@@ -320,24 +334,21 @@ class ChevronButton extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(
-                                label,
-                                style: text == null
-                                    ? Work4MeTextStyle.body2Regular.copyWith(
-                                        fontWeight: FontWeight.normal,
-                                      )
-                                    : Work4MeTextStyle.caption1Regular
-                                        .copyWith(fontSize: 12.0.sp),
-                              ),
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 200),
-                                child: text == null
-                                    ? null
-                                    : Text(
-                                        text!,
-                                        style: Work4MeTextStyle.body2Medium,
-                                      ),
-                              ),
+                              if (text != null)
+                                Text(
+                                  text!,
+                                  style: Work4MeTextStyle.body2Medium,
+                                )
+                              else
+                                Text(
+                                  hintText,
+                                  style: text == null
+                                      ? Work4MeTextStyle.body2Regular.copyWith(
+                                          fontWeight: FontWeight.normal,
+                                        )
+                                      : Work4MeTextStyle.caption1Regular
+                                          .copyWith(fontSize: 12.0.sp),
+                                ),
                             ],
                           ),
                         ),

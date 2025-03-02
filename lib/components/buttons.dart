@@ -69,34 +69,55 @@ class CustomFilledButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: _onTap,
-      child: FilledButton(
-        onPressed: isDisabled ? null : onPressed,
-        style: FilledButton.styleFrom(
-          minimumSize: Size.fromHeight(48.0.h),
-          backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
-          foregroundColor: foregroundColor,
-          disabledBackgroundColor: disabledBorderColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0.r),
-          ),
-          side: showBorder
-              ? BorderSide(color: Theme.of(context).highlightColor)
-              : null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          boxShadow: <BoxShadow>[
+            if (!isDisabled)
+              BoxShadow(
+                color: const Color(0xFF88B2F0),
+                offset: Offset(0, 4.0.h),
+                blurRadius: 20.0.r,
+              ),
+          ],
         ),
-        child: Row(
-          spacing: 12.0.w,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (isLoading)
-              SizedBox.square(
-                dimension: 20.0.w,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.2.w,
+        child: FilledButton(
+          onPressed: isDisabled ? null : onPressed,
+          style: FilledButton.styleFrom(
+            minimumSize: Size.fromHeight(48.0.h),
+            backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
+            foregroundColor: foregroundColor,
+            disabledBackgroundColor: disabledButtonBgColor,
+            disabledForegroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.0.r),
+            ),
+            side: showBorder
+                ? BorderSide(color: Theme.of(context).highlightColor)
+                : null,
+          ),
+          child: Row(
+            spacing: 12.0.w,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (isLoading)
+                SizedBox.square(
+                  dimension: 20.0.w,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.2.w,
+                  ),
+                ),
+              FittedBox(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 16.0.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            FittedBox(child: Text(text)),
-          ],
+            ],
+          ),
         ),
       ),
     );
