@@ -24,6 +24,9 @@ class ImageAssetNames {
   static const circleCheckmark = '$_root/circle-checkmark.png';
   static const fingerprint = '$_root/fingerprint.png';
   static const mail = '$_root/mail.png';
+
+  static const idCard = '$_root/id-card.png';
+  static const faceId = '$_root/face-id.png';
 }
 
 class Work4MeAssetsPath {

@@ -67,10 +67,12 @@ class CustomFilledButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(12.0.r);
     return GestureDetector(
       onTap: _onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
+          borderRadius: borderRadius,
           boxShadow: <BoxShadow>[
             if (!isDisabled)
               BoxShadow(
@@ -89,7 +91,7 @@ class CustomFilledButton extends StatelessWidget {
             disabledBackgroundColor: disabledButtonBgColor,
             disabledForegroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0.r),
+              borderRadius: borderRadius,
             ),
             side: showBorder
                 ? BorderSide(color: Theme.of(context).highlightColor)
