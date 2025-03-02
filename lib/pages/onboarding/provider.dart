@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/app_routes.dart';
-import '../image_viewer/provider.dart';
-import '../select_user_type_screen/screen.dart';
+import '../../screens/select_user_type_screen/screen.dart';
 
 final onboardingPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../pages/splash_screen/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
@@ -11,7 +12,7 @@ import '../screens/login_screen/screen.dart';
 import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
-import '../screens/onboarding/screen.dart';
+import '../pages/onboarding/page.dart';
 import '../screens/orders_screen/bank_transfer.dart';
 import '../screens/orders_screen/make_payment.dart';
 import '../screens/orders_screen/order_details_page.dart';
@@ -23,7 +24,6 @@ import '../screens/search_screen/search_screen.dart';
 import '../screens/select-auth-method/select_auth_method_screen.dart';
 import '../screens/select_login_type_screen/screen.dart';
 import '../screens/select_user_type_screen/screen.dart';
-import '../screens/splash_screen/screen.dart';
 import '../screens/successful_screen/screen.dart';
 import '../screens/vendor_list_screen/vendor_list_screen.dart';
 import '../screens/vendor_profile/vendor_profile_page.dart';
@@ -36,6 +36,7 @@ export 'router.dart';
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
+
   SelectLoginTypeScreen.routeName: (context) => const SelectLoginTypeScreen(),
   LoginScreen.routeName: (context) => const LoginScreen(),
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
