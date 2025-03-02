@@ -205,16 +205,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onActionButton(BuildContext context) async {
     final index = state.index + (_authType.isEmail ? 0 : 3);
+    if (index == 2) return _updateIndex(1);
+    
     final verType =
-        index == 1 ? VerificationType.email : VerificationType.phone;
+        index == 0 ? VerificationType.email : VerificationType.phone;
 
     if ([0, 3].contains(index)) {
       return onSendVerification(context, verType, true);
     }
 
     if ([1, 4].contains(index)) return onVerifyCode(context, verType);
-
-    if (index == 2) return _updateIndex(1);
 
     return _createCustomerRegister(context);
   }
