@@ -118,6 +118,8 @@ class _Notifier extends StateNotifier<_State> {
       email: emailController.text.trim(),
       phoneNumber: phoneNumberController.text.trim(),
       password: password1Controller.text.trim(),
+      emailVerificationCode: '',
+      phoneVerificationCode: ''
     );
 
     if (!context.mounted) return;

@@ -101,7 +101,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         Verify(
           provider: state.email,
           countdown: state.countdown,
-          onChanged: notifier.onCodeChanged,
+          onChanged: notifier.onEmailCodeChanged,
           onCompleted: (_) => notifier.onVerifyCode(context),
           onSend: () => notifier.onSendVerification(context),
           onSkip: () => notifier.onSkip(context),
@@ -122,7 +122,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       Verify(
         provider: state.phone,
         countdown: state.countdown,
-        onChanged: notifier.onCodeChanged,
+        onChanged: notifier.onPhoneCodeChanged,
 // <<<<<<< HEAD
         onCompleted: (_) => notifier.onVerifyCode(context),
         onSend: () => notifier.onSendVerification(context),
@@ -154,16 +154,16 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     bool canDisable() {
       if (args.regWithEmail) {
         if (state.index == 0) return state.email.isNotEmail;
-        if (state.index == 1) return state.code.length != 4;
+        if (state.index == 1) return state.phoneCode.length != 4;
         if (state.index == 2) {
           return state.firstname.isEmpty || state.lastname.isEmpty;
         }
         if (state.index == 3) return state.phone.length != 11;
-        if (state.index == 4) return state.code.length != 4;
+        if (state.index == 4) return state.phoneCode.length != 4;
         if (state.index == 5) return !state.password.isAppValidPassword;
       } else {
         if (state.index == 0) return state.phone.length != 11;
-        if (state.index == 1) return state.code.length != 4;
+        if (state.index == 1) return state.phoneCode.length != 4;
         if (state.index == 2) return !state.password.isAppValidPassword;
       }
       return false;
