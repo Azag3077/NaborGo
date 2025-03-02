@@ -26,7 +26,8 @@ class _State {
     this.firstname = '',
     this.lastname = '',
     this.email = '',
-    this.code = '',
+    this.phoneCode = '',
+    this.emailCode = '',
     this.phone = '',
     this.password = '',
     this.obscurePassword = true,
@@ -38,7 +39,8 @@ class _State {
   final String firstname;
   final String lastname;
   final String email;
-  final String code;
+  final String phoneCode;
+  final String emailCode;
   final String phone;
   final String password;
   final bool obscurePassword;
@@ -50,7 +52,8 @@ class _State {
     String? firstname,
     String? lastname,
     String? email,
-    String? code,
+    String? phoneCode,
+    String? emailCode,
     String? phone,
     String? password,
     bool? obscurePassword,
@@ -62,7 +65,8 @@ class _State {
       lastname: lastname ?? this.lastname,
       countdown: countdown ?? this.countdown,
       email: email ?? this.email,
-      code: code ?? this.code,
+      phoneCode: phoneCode ?? this.phoneCode,
+      emailCode: emailCode ?? this.emailCode,
       phone: phone ?? this.phone,
       password: password ?? this.password,
       obscurePassword: obscurePassword ?? this.obscurePassword,
@@ -89,8 +93,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void onEmailChanged(String value) =>
       state = state.copyWith(email: value.trim());
 
-  void onCodeChanged(String value) =>
-      state = state.copyWith(code: value.trim());
+  void onEmailCodeChanged(String value) =>
+      state = state.copyWith(emailCode: value.trim());
+
+  void onPhoneCodeChanged(String value) =>
+      state = state.copyWith(phoneCode: value.trim());
 
   void onPhoneChanged(String value) =>
       state = state.copyWith(phone: value.trim());
@@ -113,12 +120,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   ]) async {
     showSpinnerDialog(context);
 
-    String userName = state.email;
-    VerificationType verificationType = VerificationType.email;
+    String userName;
+    VerificationType verificationType;
 
-    if (state.index == 4 || !_cond) {
+    if (state.index == 3 || !_cond) {
       userName = state.phone;
       verificationType = VerificationType.phone;
+    }
+    else{
+      userName = state.email;
+      verificationType = VerificationType.email;
     }
 
     final response = await _verificationController.create(
@@ -129,7 +140,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.data != true) return; // Show error message
+    if (response.data != true) return;
 
     if (navigate) _updateIndex(1);
     _startTimer();
@@ -138,16 +149,23 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onVerifyCode(BuildContext context) async {
     showSpinnerDialog(context);
 
-    String provider = 'Email';
-    String userName = state.email;
-
+    String provider;
+    String userName;
+    String code;
+    
     if (state.index == 4 || !_cond) {
       provider = 'Phone number';
       userName = state.phone;
+      code = state.phoneCode;
+    }
+    else{
+      code = state.emailCode;
+      provider = 'Email';
+      userName = state.email;
     }
 
     final response = await _verificationController.validate(
-      code: state.code,
+      code: code,
       userName: userName,
     );
 
@@ -156,7 +174,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (response.data == true) {
       _timer?.cancel();
-      onCodeChanged('');
+      onPhoneCodeChanged('');
       state = state.copyWith(popIndex: state.index + 1);
 
       showSuccessDialog(
@@ -177,7 +195,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onSkip(BuildContext context) {
-    onCodeChanged('');
+    onPhoneCodeChanged('');
     _updateIndex(1);
   }
 
@@ -213,6 +231,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       email: state.email,
       phoneNumber: state.phone,
       password: state.password,
+      emailVerificationCode: state.emailCode,
+      phoneVerificationCode: state.phoneCode
     );
 
     if (!context.mounted) return;

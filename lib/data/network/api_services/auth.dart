@@ -14,6 +14,8 @@ class AuthApiService {
     required String email,
     required String phoneNumber,
     required String password,
+    required String phoneVerificationCode,
+    required String emailVerificationCode
   }) async {
     try {
       final response = await DioClient.dio.post(
@@ -24,6 +26,8 @@ class AuthApiService {
           'email': email,
           'phoneNumber': phoneNumber,
           'password': password,
+          'emailVerificationCode': emailVerificationCode,
+          'phoneVerificationCode': phoneVerificationCode
         },
       );
 
