@@ -77,13 +77,10 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
-  late final AuthType _authType;
   final _verificationController = VerificationCodesController();
 
   @override
   _State build() => const _State();
-
-  void initialize(AuthType authType) => _authType = authType;
 
   void onFirstnameChanged(String value) =>
       state = state.copyWith(firstname: value.trim());
@@ -172,7 +169,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       context: context,
       image: ImageAssetNames.successfulVerification,
       title: 'Congratulations',
-      subtitle: '${verificationType.name[0].toUpperCase()}${verificationType.name.substring(1)} successfully verified',
+      subtitle:
+          '${verificationType.name[0].toUpperCase()}${verificationType.name.substring(1)} successfully verified',
       buttonText: 'Next',
       buttonCallback: () {
         pop(context);
@@ -199,7 +197,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  void onActionButton(BuildContext context, CustomerRegistrationScreenStep screen) async {
+  void onActionButton(
+      BuildContext context, CustomerRegistrationScreenStep screen) async {
     switch (screen) {
       case CustomerRegistrationScreenStep.emailInput:
       case CustomerRegistrationScreenStep.phoneInput:
@@ -218,8 +217,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
   }
 
-  VerificationType _getVerificationType(CustomerRegistrationScreenStep screenStep){
-    return screenStep == CustomerRegistrationScreenStep.emailInput ? VerificationType.email : VerificationType.phone;
+  VerificationType _getVerificationType(
+      CustomerRegistrationScreenStep screenStep) {
+    return screenStep == CustomerRegistrationScreenStep.emailInput
+        ? VerificationType.email
+        : VerificationType.phone;
   }
 
   Future<void> _createCustomerRegister(BuildContext context) async {

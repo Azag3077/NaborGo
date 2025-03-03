@@ -49,11 +49,6 @@ class _CustomerRegistrationScreenState
     super.initState();
     _emailController.text = widget.email ?? '';
     _phoneController.text = widget.phoneNumber ?? '';
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(customerRegScreenProvider.notifier);
-      notifier.initialize(widget.authType);
-    });
   }
 
   @override
@@ -215,7 +210,8 @@ class _CustomerRegistrationScreenState
               children[state.index].value,
               CustomFilledButton(
                 text: title,
-                onPressed: () => notifier.onActionButton(context, children[state.index].key),
+                onPressed: () =>
+                    notifier.onActionButton(context, children[state.index].key),
                 isDisabled: canDisable(),
               ),
             ],

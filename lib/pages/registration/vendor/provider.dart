@@ -109,14 +109,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
-  void initialize(AuthType authType) => _authType = authType;
-
-  // void onFirstnameChanged(String value) =>
-  //     state = state.copyWith(firstname: value.trim());
-
-  // void onLastnameChanged(String value) =>
-  //     state = state.copyWith(lastname: value.trim());
-
   void onEmailChanged(String value) =>
       state = state.copyWith(email: value.trim());
 
@@ -238,7 +230,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  void onActionButton(BuildContext context, VendorRegistrationScreenStep screen) async {
+  void onActionButton(
+      BuildContext context, VendorRegistrationScreenStep screen) async {
     switch (screen) {
       case VendorRegistrationScreenStep.emailInput:
       case VendorRegistrationScreenStep.phoneInput:
@@ -249,7 +242,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       case VendorRegistrationScreenStep.emailVerification:
         final verificationType = _getVerificationType(screen);
         return onVerifyCode(context, verificationType);
-      
+
       case VendorRegistrationScreenStep.bankDetails:
       case VendorRegistrationScreenStep.businessDetails:
         return _updateIndex(1);
@@ -258,8 +251,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
   }
 
-  VerificationType _getVerificationType(VendorRegistrationScreenStep screenStep){
-    return screenStep == VendorRegistrationScreenStep.emailInput ? VerificationType.email : VerificationType.phone;
+  VerificationType _getVerificationType(
+      VendorRegistrationScreenStep screenStep) {
+    return screenStep == VendorRegistrationScreenStep.emailInput
+        ? VerificationType.email
+        : VerificationType.phone;
   }
 
   Future<void> _createVendorRegister(BuildContext context) async {

@@ -133,11 +133,6 @@ class _CustomerRegistrationScreenState
     super.initState();
     _emailController.text = widget.email ?? '';
     _phoneController.text = widget.phoneNumber ?? '';
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(vendorRegScreenProvider.notifier);
-      notifier.initialize(widget.authType);
-    });
   }
 
   @override
@@ -266,10 +261,10 @@ class _CustomerRegistrationScreenState
           return state.phoneCode.length != 4;
         case VendorRegistrationScreenStep.businessDetails:
           return state.businessName.isEmpty ||
-            // state.services.isEmpty ||
-            state.address.isEmpty ||
-            state.city == null ||
-            state.state == null;
+              // state.services.isEmpty ||
+              state.address.isEmpty ||
+              state.city == null ||
+              state.state == null;
         case VendorRegistrationScreenStep.bankDetails:
           return state.bankName == null || state.accountNumber.length != 10;
         case VendorRegistrationScreenStep.passwordInput:
@@ -314,7 +309,8 @@ class _CustomerRegistrationScreenState
               children[state.index].value,
               CustomFilledButton(
                 text: title,
-                onPressed: () => notifier.onActionButton(context, children[state.index].key),
+                onPressed: () =>
+                    notifier.onActionButton(context, children[state.index].key),
                 isDisabled: canDisable(),
               ),
             ],
