@@ -49,6 +49,7 @@ class FormFieldsPage extends ConsumerWidget {
           keyboardType: TextInputType.name,
           textInputAction: TextInputAction.done,
           textCapitalization: TextCapitalization.sentences,
+          autofillHints: const [AutofillHints.addressCityAndState],
         ),
         ChevronButton(
           label: Work4MeText.city,

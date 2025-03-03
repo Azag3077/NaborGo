@@ -36,7 +36,7 @@ class ResetPasswordScreen extends ConsumerWidget {
               8.0.verticalSpace,
               const Text(
                 'Enter your registered email. '
-                'We will send you link to reset your password.',
+                'We will send a reset code to your email.',
               ),
               16.0.verticalSpace,
               CustomTextFormField(

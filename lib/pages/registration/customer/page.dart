@@ -78,6 +78,17 @@ class _CustomerRegistrationScreenState
       'Create your password',
     ];
 
+    final buttonTexts = <String>[
+      if (widget.authType.isEmail) ...[
+        'Create an account',
+        'Verify OTP',
+        'Continue',
+      ],
+      'Verify Phone Number',
+      'Verify OTP',
+      'Continue',
+    ];
+
     final children = <MapEntry<CustomerRegistrationScreenStep, Widget>>[
       if (widget.authType.isEmail) ...[
         MapEntry(
@@ -153,6 +164,7 @@ class _CustomerRegistrationScreenState
     ];
 
     final title = titles[state.index];
+    final buttonText = buttonTexts[state.index];
 
     bool canDisable() {
       final screen = children[state.index].key;
@@ -209,7 +221,7 @@ class _CustomerRegistrationScreenState
             children: <Widget>[
               children[state.index].value,
               CustomFilledButton(
-                text: title,
+                text: buttonText,
                 onPressed: () =>
                     notifier.onActionButton(context, children[state.index].key),
                 isDisabled: canDisable(),

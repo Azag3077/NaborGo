@@ -48,16 +48,21 @@ class PasswordStrengthProgressBar extends StatelessWidget {
               text.length >= 8,
               text.hasDigit,
               text.hasSpecialCharacters,
+              text.hasUppercase,
+              text.hasLowercase,
             ].where((e) => e);
 
             const colors = <Color>[
               Color(0xFF605D67),
+              Color(0xFF605D67),
               Color(0xFFD62C01),
               Color(0xFFFAAE16),
               Color(0xFF498200),
+              Color(0xFF498200),
             ];
 
-            final value = max(initialValue, 1 / 3 * passes.length);
+            final length = colors.length - 1;
+            final value = max(initialValue, 1 / length * passes.length);
 
             return TweenAnimationBuilder(
               tween: Tween<double>(begin: initialValue, end: value),
@@ -86,6 +91,14 @@ class PasswordStrengthProgressBar extends StatelessWidget {
         _buildRow(
           checked: text.hasSpecialCharacters,
           text: 'a symbol',
+        ),
+        _buildRow(
+          checked: text.hasUppercase,
+          text: 'an uppercase',
+        ),
+        _buildRow(
+          checked: text.hasLowercase,
+          text: 'a lower',
         ),
       ],
     );
