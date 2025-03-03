@@ -10,8 +10,8 @@ import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../utils/enums.dart';
+import '../../verify_otp/components/otp.dart';
 import '../components/form_field.dart';
-import '../components/verify_otp_view.dart';
 import 'provider.dart';
 
 class CustomerRegistrationScreen extends ConsumerStatefulWidget {
@@ -101,7 +101,7 @@ class _CustomerRegistrationScreenState
         ),
         MapEntry(
           CustomerRegistrationScreenStep.emailVerification,
-          Verify(
+          VerifyOtpView(
             provider: state.email,
             countdown: state.countdown,
             onChanged: notifier.onEmailCodeChanged,
@@ -133,7 +133,7 @@ class _CustomerRegistrationScreenState
       ),
       MapEntry(
         CustomerRegistrationScreenStep.phoneVerification,
-        Verify(
+        VerifyOtpView(
           provider: state.phone,
           countdown: state.countdown,
           onChanged: notifier.onPhoneCodeChanged,

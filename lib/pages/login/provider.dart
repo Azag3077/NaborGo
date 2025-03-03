@@ -245,7 +245,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       popUntil(context, SelectUserTypeScreen.routeName);
 
   void onForgotPassword(BuildContext context) =>
-      popUntil(context, ResetPasswordScreen.routeName);
+      pushNamed(context, ResetPasswordScreen.routeName);
 }
 
 final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(

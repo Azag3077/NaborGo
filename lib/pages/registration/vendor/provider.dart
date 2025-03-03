@@ -103,7 +103,6 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
-  late final AuthType _authType;
   final _verificationController = VerificationCodesController();
 
   @override

@@ -10,6 +10,7 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
+import '../pages/verify_otp/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
@@ -44,6 +45,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycPage.routeName: (context) => const KycPage(),
+  VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>

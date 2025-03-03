@@ -7,15 +7,15 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/duration.dart';
 
-class Verify extends StatelessWidget {
-  const Verify({
+class VerifyOtpView extends StatelessWidget {
+  const VerifyOtpView({
     super.key,
     required this.provider,
     required this.countdown,
     required this.onChanged,
     required this.onCompleted,
     required this.onSend,
-    required this.onSkip,
+    this.onSkip,
   });
 
   final String provider;
@@ -23,7 +23,7 @@ class Verify extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
   final VoidCallback onSend;
-  final VoidCallback onSkip;
+  final VoidCallback? onSkip;
 
   Row _buildRow({
     required String text,
@@ -169,12 +169,13 @@ class Verify extends StatelessWidget {
             buttonText: 'Resend OTP',
             onPressed: countdown == 0 ? onSend : null,
           ),
-          _buildRow(
-            text: 'Or',
-            buttonText: 'Skip and verify later',
-            spacing: 10.0.w,
-            onPressed: onSkip,
-          ),
+          if (onSkip != null)
+            _buildRow(
+              text: 'Or',
+              buttonText: 'Skip and verify later',
+              spacing: 10.0.w,
+              onPressed: onSkip,
+            ),
           SizedBox(height: 14.h),
         ],
       ),

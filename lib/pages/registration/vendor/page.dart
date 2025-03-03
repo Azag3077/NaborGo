@@ -10,8 +10,8 @@ import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../utils/enums.dart';
+import '../../verify_otp/components/otp.dart';
 import '../components/form_field.dart';
-import '../components/verify_otp_view.dart';
 import 'components/bank_details_form_field.dart';
 import 'components/form_fields_page.dart';
 import 'provider.dart';
@@ -111,7 +111,7 @@ class _CustomerRegistrationScreenState
         ),
         MapEntry(
           VendorRegistrationScreenStep.emailVerification,
-          Verify(
+          VerifyOtpView(
             provider: state.email,
             countdown: state.countdown,
             onChanged: notifier.onEmailCodeChanged,
@@ -133,7 +133,7 @@ class _CustomerRegistrationScreenState
       ),
       MapEntry(
         VendorRegistrationScreenStep.phoneVerification,
-        Verify(
+        VerifyOtpView(
           provider: state.phone,
           countdown: state.countdown,
           onChanged: notifier.onPhoneCodeChanged,
