@@ -8,3 +8,22 @@ enum DocumentType {
   drivingLicense,
   others
 }
+
+enum CustomerRegistrationScreenStep {
+  emailInput,
+  emailVerification,
+  basicDetails,
+  phoneInput,
+  phoneVerification,
+  passwordInput,
+}
+
+enum VendorRegistrationScreenStep {
+  emailInput,
+  emailVerification,
+  phoneInput,
+  phoneVerification,
+  businessDetails,
+  bankDetails,
+  passwordInput,
+}
