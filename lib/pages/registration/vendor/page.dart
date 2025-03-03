@@ -88,6 +88,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
+import '../../../utils/enums.dart';
 import '../components/form_field.dart';
 import '../components/verify_otp_view.dart';
 import 'components/bank_details_form_field.dart';
@@ -170,59 +171,80 @@ class _CustomerRegistrationScreenState
       'Create your password',
     ];
 
-    final children = <Widget>[
+    final children = <MapEntry<VendorRegistrationScreenStep, Widget>>[
       if (widget.authType.isEmail) ...[
-        RegFormField(
-          type: FieldType.email,
-          controller: _emailController,
-          onChanged: notifier.onEmailChanged,
+        MapEntry(
+          VendorRegistrationScreenStep.emailInput,
+          RegFormField(
+            type: FieldType.email,
+            controller: _emailController,
+            onChanged: notifier.onEmailChanged,
+          ),
         ),
+        MapEntry(
+          VendorRegistrationScreenStep.emailVerification,
+          Verify(
+            provider: state.email,
+            countdown: state.countdown,
+            onChanged: notifier.onEmailCodeChanged,
+            onCompleted: (_) =>
+                notifier.onVerifyCode(context, VerificationType.email),
+            onSend: () =>
+                notifier.onSendVerification(context, VerificationType.email),
+            onSkip: () => notifier.onSkip(context),
+          ),
+        ),
+      ],
+      MapEntry(
+        VendorRegistrationScreenStep.phoneInput,
+        RegFormField(
+          type: FieldType.phone,
+          controller: _phoneController,
+          onChanged: notifier.onPhoneChanged,
+        ),
+      ),
+      MapEntry(
+        VendorRegistrationScreenStep.phoneVerification,
         Verify(
-          provider: state.email,
+          provider: state.phone,
           countdown: state.countdown,
-          onChanged: notifier.onEmailCodeChanged,
+          onChanged: notifier.onPhoneCodeChanged,
           onCompleted: (_) =>
               notifier.onVerifyCode(context, VerificationType.phone),
           onSend: () =>
-              notifier.onSendVerification(context, VerificationType.email),
+              notifier.onSendVerification(context, VerificationType.phone),
           onSkip: () => notifier.onSkip(context),
         ),
-      ],
-      RegFormField(
-        type: FieldType.phone,
-        controller: _phoneController,
-        onChanged: notifier.onPhoneChanged,
       ),
-      Verify(
-        provider: state.phone,
-        countdown: state.countdown,
-        onChanged: notifier.onPhoneCodeChanged,
-        onCompleted: (_) =>
-            notifier.onVerifyCode(context, VerificationType.phone),
-        onSend: () =>
-            notifier.onSendVerification(context, VerificationType.phone),
-        onSkip: () => notifier.onSkip(context),
+      MapEntry(
+        VendorRegistrationScreenStep.businessDetails,
+        FormFieldsPage(
+          businessNameController: _businessNameController,
+          addressController: _addressController,
+        ),
       ),
-      FormFieldsPage(
-        businessNameController: _businessNameController,
-        addressController: _addressController,
+      MapEntry(
+        VendorRegistrationScreenStep.bankDetails,
+        BankDetailsFormField(
+          bankName: state.bankName,
+          controller: _accountNumberController,
+          onChanged: notifier.onPhoneChanged,
+        ),
       ),
-      BankDetailsFormField(
-        bankName: state.bankName,
-        controller: _accountNumberController,
-        onChanged: notifier.onPhoneChanged,
-      ),
-      RegFormField(
-        type: FieldType.password,
-        controller: _passwordController,
-        onChanged: notifier.onPassChanged,
-        obscureText: state.obscurePassword,
-        suffixIcon: IconButton(
-          onPressed: notifier.toggleObscurePassword,
-          icon: SvgPicture.asset(
-            state.obscurePassword
-                ? Work4MeSvgAssets.eyeSlash
-                : Work4MeSvgAssets.eye,
+      MapEntry(
+        VendorRegistrationScreenStep.passwordInput,
+        RegFormField(
+          type: FieldType.password,
+          controller: _passwordController,
+          onChanged: notifier.onPassChanged,
+          obscureText: state.obscurePassword,
+          suffixIcon: IconButton(
+            onPressed: notifier.toggleObscurePassword,
+            icon: SvgPicture.asset(
+              state.obscurePassword
+                  ? Work4MeSvgAssets.eyeSlash
+                  : Work4MeSvgAssets.eye,
+            ),
           ),
         ),
       ),
@@ -231,25 +253,28 @@ class _CustomerRegistrationScreenState
     final title = titles[state.index];
 
     bool canDisable() {
-      final index = state.index + (widget.authType.isEmail ? 0 : 2);
+      final screen = children[state.index].key;
 
-      if (index == 0) return state.email.isNotEmail;
-      if (index == 1) return state.emailCode.length != 4;
-      if (index == 2) return state.phone.length != 11;
-      if (index == 3) return state.phoneCode.length != 4;
-      if (index == 4) {
-        return state.businessName.isEmpty ||
+      switch (screen) {
+        case VendorRegistrationScreenStep.emailInput:
+          return state.email.isNotEmail;
+        case VendorRegistrationScreenStep.emailVerification:
+          return state.emailCode.length != 4;
+        case VendorRegistrationScreenStep.phoneInput:
+          return state.phone.length != 11;
+        case VendorRegistrationScreenStep.phoneVerification:
+          return state.phoneCode.length != 4;
+        case VendorRegistrationScreenStep.businessDetails:
+          return state.businessName.isEmpty ||
             // state.services.isEmpty ||
             state.address.isEmpty ||
             state.city == null ||
             state.state == null;
+        case VendorRegistrationScreenStep.bankDetails:
+          return state.bankName == null || state.accountNumber.length != 10;
+        case VendorRegistrationScreenStep.passwordInput:
+          return !state.password.isAppValidPassword;
       }
-      if (index == 5) {
-        return state.bankName == null || state.accountNumber.length != 10;
-      }
-      if (index == 6) return !state.password.isAppValidPassword;
-
-      return false;
     }
 
     return PopScope(
@@ -286,10 +311,10 @@ class _CustomerRegistrationScreenState
             spacing: 24.0.h,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              children[state.index],
+              children[state.index].value,
               CustomFilledButton(
                 text: title,
-                onPressed: () => notifier.onActionButton(context),
+                onPressed: () => notifier.onActionButton(context, children[state.index].key),
                 isDisabled: canDisable(),
               ),
             ],

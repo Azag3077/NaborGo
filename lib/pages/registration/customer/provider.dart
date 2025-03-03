@@ -10,6 +10,7 @@ import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
+import '../../../utils/enums.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../select_login_type/page.dart';
@@ -117,14 +118,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onSendVerification(
     BuildContext context,
-    VerificationType verType, [
+    VerificationType verificationType, [
     bool navigate = false,
   ]) async {
     showSpinnerDialog(context);
 
     final response = await _verificationController.create(
-      userName: verType.isEmail ? state.email : state.phone,
-      verificationType: verType,
+      userName: verificationType.isEmail ? state.email : state.phone,
+      verificationType: verificationType,
     );
 
     if (!context.mounted) return;
@@ -139,20 +140,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onVerifyCode(
     BuildContext context,
-    VerificationType verType,
+    VerificationType verificationType,
   ) async {
     showSpinnerDialog(context);
-
-    late final String provider;
     late final String username;
     late final String code;
 
-    if (verType.isEmail) {
+    if (verificationType.isEmail) {
       code = state.emailCode;
-      provider = 'Email';
       username = state.email;
     } else {
-      provider = 'Phone number';
       username = state.phone;
       code = state.phoneCode;
     }
@@ -165,8 +162,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    // TODO: Implement shared error message info.
-    if (response.data != true) return showToast(response.error!.message);
+    if (response.data != true) return showToast('Invalid code');
 
     _timer?.cancel();
     onPhoneCodeChanged('');
@@ -176,7 +172,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       context: context,
       image: ImageAssetNames.successfulVerification,
       title: 'Congratulations',
-      subtitle: '$provider successfully verified',
+      subtitle: '${verificationType.name[0].toUpperCase()}${verificationType.name.substring(1)} successfully verified',
       buttonText: 'Next',
       buttonCallback: () {
         pop(context);
@@ -203,20 +199,21 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  void onActionButton(BuildContext context) async {
-    final index = state.index + (_authType.isEmail ? 0 : 3);
-    if (index == 2) return _updateIndex(1);
-    
-    final verType =
-        index == 0 ? VerificationType.email : VerificationType.phone;
-
-    if ([0, 3].contains(index)) {
-      return onSendVerification(context, verType, true);
+  void onActionButton(BuildContext context, CustomerRegistrationScreenStep screen) async {
+    switch (screen) {
+      case CustomerRegistrationScreenStep.emailInput:
+        return onSendVerification(context, VerificationType.email, true);
+      case CustomerRegistrationScreenStep.emailVerification:
+        return onVerifyCode(context, VerificationType.email);
+      case CustomerRegistrationScreenStep.basicDetails:
+        return _updateIndex(1);
+      case CustomerRegistrationScreenStep.phoneInput:
+        return onSendVerification(context, VerificationType.phone, true);
+      case CustomerRegistrationScreenStep.phoneVerification:
+        return onVerifyCode(context, VerificationType.phone);
+      default:
+        return _createCustomerRegister(context);
     }
-
-    if ([1, 4].contains(index)) return onVerifyCode(context, verType);
-
-    return _createCustomerRegister(context);
   }
 
   Future<void> _createCustomerRegister(BuildContext context) async {

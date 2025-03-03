@@ -284,7 +284,3 @@ class ChatNotifier extends StateNotifier<_State> {
 final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, String>(
         (ref, receiverId) => ChatNotifier(receiverId, '$baseUrl$chatHub', ref.watch(userProfileProvider)?.id));
-
-final chatNotifierProvider1 =
-    StateNotifierProvider.family<ChatNotifier, _State, String>(
-        (ref, receiverId) => ChatNotifier(receiverId, 'https://bb85-2c0f-2a80-72-8b10-f154-a21c-62a-9d40.ngrok-free.app/chatHub', ref.watch(userProfileProvider)?.id));
