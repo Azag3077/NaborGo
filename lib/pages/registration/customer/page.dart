@@ -222,6 +222,7 @@ class _CustomerRegistrationScreenState
               children[state.index].value,
               CustomFilledButton(
                 text: buttonText,
+                isLoading: state.isLoading,
                 onPressed: () =>
                     notifier.onActionButton(context, children[state.index].key),
                 isDisabled: canDisable(),

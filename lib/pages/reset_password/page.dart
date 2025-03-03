@@ -50,8 +50,7 @@ class ResetPasswordScreen extends ConsumerWidget {
               text: 'Continue',
               isLoading: state.isLoading,
               isDisabled: state.email.isNotEmail,
-              onPressed:
-                  state.isLoading ? null : () => notifier.onContinue(context),
+              onPressed: () => notifier.onContinue(context),
             ),
           ],
         ),

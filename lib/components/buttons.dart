@@ -74,7 +74,7 @@ class CustomFilledButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: borderRadius,
           boxShadow: <BoxShadow>[
-            if (!isDisabled)
+            if (!isDisabled && !isLoading)
               BoxShadow(
                 color: const Color(0xFF88B2F0),
                 offset: Offset(0, 4.0.h),
@@ -83,7 +83,7 @@ class CustomFilledButton extends StatelessWidget {
           ],
         ),
         child: FilledButton(
-          onPressed: isDisabled ? null : onPressed,
+          onPressed: isLoading || isDisabled ? null : onPressed,
           style: FilledButton.styleFrom(
             minimumSize: Size.fromHeight(48.0.h),
             backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,

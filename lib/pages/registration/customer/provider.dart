@@ -32,6 +32,7 @@ class _State {
     this.phone = '',
     this.password = '',
     this.obscurePassword = true,
+    this.isLoading = false,
   });
 
   final int index;
@@ -45,6 +46,7 @@ class _State {
   final String phone;
   final String password;
   final bool obscurePassword;
+  final bool isLoading;
 
   _State copyWith({
     int? index,
@@ -58,6 +60,7 @@ class _State {
     String? phone,
     String? password,
     bool? obscurePassword,
+    bool? isLoading,
   }) {
     return _State(
       index: index ?? this.index,
@@ -71,6 +74,7 @@ class _State {
       phone: phone ?? this.phone,
       password: password ?? this.password,
       obscurePassword: obscurePassword ?? this.obscurePassword,
+      isLoading: isLoading ?? this.isLoading,
     );
   }
 }
@@ -118,15 +122,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     VerificationType verificationType, [
     bool navigate = false,
   ]) async {
-    showSpinnerDialog(context);
+    state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
       userName: verificationType.isEmail ? state.email : state.phone,
       verificationType: verificationType,
     );
 
+    state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
-    pop(context);
 
     // TODO: Implement shared error message info.
     if (response.data != true) return showToast(response.error!.message);
@@ -139,7 +143,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     VerificationType verificationType,
   ) async {
-    showSpinnerDialog(context);
+    state = state.copyWith(isLoading: true);
     late final String username;
     late final String code;
 
@@ -156,8 +160,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       userName: username,
     );
 
+    state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
-    pop(context);
 
     if (response.data != true) return showToast('Invalid code');
 
@@ -225,7 +229,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   Future<void> _createCustomerRegister(BuildContext context) async {
-    showSpinnerDialog(context);
+    state = state.copyWith(isLoading: true);
 
     final response = await AuthApiService.customerRegistration(
         firstName: state.firstname,
@@ -236,9 +240,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         emailVerificationCode: state.emailCode,
         phoneVerificationCode: state.phoneCode);
 
+    state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
-
-    pop(context);
 
     if (response.hasError) {
       return showToast(response.error!.message);
