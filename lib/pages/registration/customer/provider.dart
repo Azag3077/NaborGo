@@ -202,18 +202,24 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void onActionButton(BuildContext context, CustomerRegistrationScreenStep screen) async {
     switch (screen) {
       case CustomerRegistrationScreenStep.emailInput:
-        return onSendVerification(context, VerificationType.email, true);
+      case CustomerRegistrationScreenStep.phoneInput:
+        final verificationType = _getVerificationType(screen);
+        return onSendVerification(context, verificationType, true);
+
       case CustomerRegistrationScreenStep.emailVerification:
-        return onVerifyCode(context, VerificationType.email);
+      case CustomerRegistrationScreenStep.phoneVerification:
+        final verificationType = _getVerificationType(screen);
+        return onVerifyCode(context, verificationType);
+
       case CustomerRegistrationScreenStep.basicDetails:
         return _updateIndex(1);
-      case CustomerRegistrationScreenStep.phoneInput:
-        return onSendVerification(context, VerificationType.phone, true);
-      case CustomerRegistrationScreenStep.phoneVerification:
-        return onVerifyCode(context, VerificationType.phone);
       default:
         return _createCustomerRegister(context);
     }
+  }
+
+  VerificationType _getVerificationType(CustomerRegistrationScreenStep screenStep){
+    return screenStep == CustomerRegistrationScreenStep.emailInput ? VerificationType.email : VerificationType.phone;
   }
 
   Future<void> _createCustomerRegister(BuildContext context) async {
