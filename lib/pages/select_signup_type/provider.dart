@@ -7,28 +7,35 @@ import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/toast.dart';
 
-final selectSignupTypeProvider = Provider((_) => _Provider());
+final selectSignupTypeProvider =
+    NotifierProvider<_Notifier, bool>(_Notifier.new);
 
-class _Provider {
+class _Notifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
   void handleSignIn(
     BuildContext context,
     AuthType provider,
     Role role,
   ) async {
     final authService = FirebaseAuthService();
-    String? token;
+    User? user;
+    state = true;
 
     try {
       switch (provider) {
         case AuthType.apple:
-          token = await authService.signInWithApple();
+          user = await authService.signInWithApple();
           break;
         case AuthType.facebook:
-          token = await authService.signInWithFacebook();
+          user = await authService.signInWithFacebook();
           break;
         case AuthType.google:
-          token = await authService.signInWithGoogle();
+          await authService.signOut();
+          user = await authService.signInWithGoogle();
           break;
         case AuthType.email:
       }
@@ -36,13 +43,10 @@ class _Provider {
       log(e.toString());
     }
 
-    // Statement seems to have no effect... python linter 😊
-    token;
-
-    // Retrieve user data from social provider via token if available.
-
-    String? phoneNumber;
-    String? email;
+    state = false;
+    if (!provider.isEmail && user == null) {
+      return showToast('Unable to sign up with ${provider.name}');
+    }
 
     if (!context.mounted) return;
 
@@ -52,8 +56,8 @@ class _Provider {
       arguments: RegPageArgs(
         role: role,
         authType: provider,
-        email: email,
-        phoneNumber: phoneNumber,
+        email: user?.email,
+        phoneNumber: user?.phoneNumber,
       ),
     );
   }

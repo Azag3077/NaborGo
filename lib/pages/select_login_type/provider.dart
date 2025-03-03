@@ -11,26 +11,25 @@ final selectLoginTypeScreenProvider = Provider((_) => _Provider());
 class _Provider {
   void handleSignIn(BuildContext context, AuthType provider) async {
     final authService = FirebaseAuthService();
-    String? token;
+    User? user;
 
     switch (provider) {
       case AuthType.apple:
-        token = await authService.signInWithApple();
+        user = await authService.signInWithApple();
         break;
       case AuthType.facebook:
-        token = await authService.signInWithFacebook();
+        user = await authService.signInWithFacebook();
         break;
       case AuthType.google:
-        token = await authService.signInWithGoogle();
-        break;
+        user = await authService.signInWithGoogle();
       case AuthType.email:
         return _onContinueWithEmail(context);
     }
 
     // Statement seems to have no effect... py
-    token;
+    user;
 
-    /* if (token != null) {
+    /* if (user != null) {
       final response = await http.post(
     } */
   }

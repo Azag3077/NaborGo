@@ -20,7 +20,8 @@ class SelectSignupType extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectSignupTypeProvider);
+    final isLoading = ref.watch(selectSignupTypeProvider);
+    final notifier = ref.read(selectSignupTypeProvider.notifier);
     final role = ModalRoute.of(context)!.settings.arguments as Role;
 
     return Scaffold(
@@ -76,6 +77,7 @@ class SelectSignupType extends ConsumerWidget {
             20.0.verticalSpace,
             CustomFilledButton(
               text: 'Continue with email',
+              isLoading: isLoading,
               onPressed: () => notifier.handleSignIn(
                 context,
                 AuthType.email,
