@@ -268,6 +268,7 @@ class SocialButton extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 16.0.h),
       child: MaterialButton(
         onPressed: isLoading ? null : onPressed,
+        disabledColor: Colors.black12,
         padding: EdgeInsets.symmetric(
           horizontal: 16.0.w,
           vertical: 14.0.h,
@@ -280,18 +281,19 @@ class SocialButton extends StatelessWidget {
           ),
         ),
         child: Row(
+          spacing: 8.0.w,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             if (isLoading)
               SizedBox.square(
                 dimension: 20.0.w,
                 child: CircularProgressIndicator(
-                  color: Colors.white,
+                  color: epicBlue,
+                  backgroundColor: epicBlueSecondary,
                   strokeWidth: 2.2.w,
                 ),
               ),
             Image.asset(icon),
-            8.0.horizontalSpace,
             Text(
               text,
               style: Work4MeTextStyle.body2Regular,
