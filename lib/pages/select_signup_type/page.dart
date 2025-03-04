@@ -10,7 +10,6 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
 import '../../routers/app_routes.dart';
-import 'components/button.dart';
 import 'provider.dart';
 
 class SelectSignupType extends ConsumerWidget {
@@ -20,7 +19,7 @@ class SelectSignupType extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isLoading = ref.watch(selectSignupTypeProvider);
+    final state = ref.watch(selectSignupTypeProvider);
     final notifier = ref.read(selectSignupTypeProvider.notifier);
     final role = ModalRoute.of(context)!.settings.arguments as Role;
 
@@ -47,6 +46,7 @@ class SelectSignupType extends ConsumerWidget {
             if (Platform.isIOS)
               SocialButton(
                 text: 'Continue with Apple',
+                isLoading: state.appleIsLoading,
                 icon: ImageAssetNames.apple,
                 onPressed: () => notifier.handleSignIn(
                   context,
@@ -57,6 +57,7 @@ class SelectSignupType extends ConsumerWidget {
             SocialButton(
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
+              isLoading: state.facebookIsLoading,
               onPressed: () => notifier.handleSignIn(
                 context,
                 AuthType.facebook,
@@ -66,6 +67,7 @@ class SelectSignupType extends ConsumerWidget {
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
+              isLoading: state.googleIsLoading,
               onPressed: () => notifier.handleSignIn(
                 context,
                 AuthType.google,
@@ -77,7 +79,6 @@ class SelectSignupType extends ConsumerWidget {
             20.0.verticalSpace,
             CustomFilledButton(
               text: 'Continue with email',
-              isLoading: isLoading,
               onPressed: () => notifier.handleSignIn(
                 context,
                 AuthType.email,

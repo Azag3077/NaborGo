@@ -9,7 +9,6 @@ import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
-import '../select_signup_type/components/button.dart';
 import 'provider.dart';
 
 class SelectLoginTypeScreen extends ConsumerWidget {
@@ -19,7 +18,8 @@ class SelectLoginTypeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectLoginTypeScreenProvider);
+    final state = ref.watch(selectLoginTypeScreenProvider);
+    final notifier = ref.read(selectLoginTypeScreenProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -52,11 +52,13 @@ class SelectLoginTypeScreen extends ConsumerWidget {
               SocialButton(
                 text: 'Continue with Apple',
                 icon: ImageAssetNames.apple,
+                isLoading: state.appleIsLoading,
                 onPressed: () => notifier.handleSignIn(context, AuthType.apple),
               ),
             SocialButton(
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
+              isLoading: state.facebookIsLoading,
               onPressed: () {},
               // onPressed: () => notifier.handleSignIn(
               //     context, AuthType.facebook),
@@ -64,6 +66,7 @@ class SelectLoginTypeScreen extends ConsumerWidget {
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
+              isLoading: state.googleIsLoading,
               onPressed: () {},
               // onPressed: () =>
               //     notifier.handleSignIn(context, AuthType.google),

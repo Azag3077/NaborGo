@@ -247,3 +247,58 @@ class CustomButton extends StatelessWidget {
     );
   }
 }
+
+class SocialButton extends StatelessWidget {
+  const SocialButton({
+    super.key,
+    required this.text,
+    required this.icon,
+    required this.onPressed,
+    this.isLoading = false,
+  });
+
+  final String text;
+  final String icon;
+  final VoidCallback onPressed;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16.0.h),
+      child: MaterialButton(
+        onPressed: isLoading ? null : onPressed,
+        padding: EdgeInsets.symmetric(
+          horizontal: 16.0.w,
+          vertical: 14.0.h,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0.r),
+          side: BorderSide(
+            width: 1.6.w,
+            color: textFormFieldBorderColor,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            if (isLoading)
+              SizedBox.square(
+                dimension: 20.0.w,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.2.w,
+                ),
+              ),
+            Image.asset(icon),
+            8.0.horizontalSpace,
+            Text(
+              text,
+              style: Work4MeTextStyle.body2Regular,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

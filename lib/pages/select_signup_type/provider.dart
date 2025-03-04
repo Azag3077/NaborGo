@@ -10,11 +10,35 @@ import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 
 final selectSignupTypeProvider =
-    NotifierProvider<_Notifier, bool>(_Notifier.new);
+    NotifierProvider<_Notifier, _State>(_Notifier.new);
 
-class _Notifier extends Notifier<bool> {
+class _State {
+  const _State({
+    this.appleIsLoading = false,
+    this.facebookIsLoading = false,
+    this.googleIsLoading = false,
+  });
+
+  final bool appleIsLoading;
+  final bool facebookIsLoading;
+  final bool googleIsLoading;
+
+  _State copyWith({
+    bool? appleIsLoading,
+    bool? facebookIsLoading,
+    bool? googleIsLoading,
+  }) {
+    return _State(
+      appleIsLoading: appleIsLoading ?? this.appleIsLoading,
+      facebookIsLoading: facebookIsLoading ?? this.facebookIsLoading,
+      googleIsLoading: googleIsLoading ?? this.googleIsLoading,
+    );
+  }
+}
+
+class _Notifier extends Notifier<_State> {
   @override
-  bool build() => false;
+  _State build() => const _State();
 
   void handleSignIn(
     BuildContext context,
@@ -23,27 +47,31 @@ class _Notifier extends Notifier<bool> {
   ) async {
     final authService = FirebaseAuthService();
     User? user;
-    state = true;
 
     try {
       switch (provider) {
         case AuthType.apple:
+          state = state.copyWith(appleIsLoading: true);
           user = await authService.signInWithApple();
-          break;
+          state = state.copyWith(appleIsLoading: false);
+
         case AuthType.facebook:
+          state = state.copyWith(facebookIsLoading: true);
           user = await authService.signInWithFacebook();
-          break;
+          state = state.copyWith(facebookIsLoading: false);
+
         case AuthType.google:
+          state = state.copyWith(googleIsLoading: true);
           await authService.signOut();
           user = await authService.signInWithGoogle();
-          break;
+          state = state.copyWith(googleIsLoading: false);
+
         case AuthType.email:
       }
     } catch (e) {
       log(e.toString());
     }
 
-    state = false;
     if (!provider.isEmail && user == null) {
       return showToast('Unable to sign up with ${provider.name}');
     }
