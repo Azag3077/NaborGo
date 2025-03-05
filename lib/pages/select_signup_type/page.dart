@@ -9,7 +9,6 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
-import '../../routers/app_routes.dart';
 import 'provider.dart';
 
 class SelectSignupType extends ConsumerWidget {
@@ -87,8 +86,7 @@ class SelectSignupType extends ConsumerWidget {
             ),
             const Spacer(),
             TextButton(
-              onPressed: () =>
-                  pushNamed(context, AppRoutes.navigation.routeName),
+              onPressed: () => notifier.onSkip(context, role),
               child: Text(
                 'Go to Home Screen',
                 style: TextStyle(color: epicBlue),

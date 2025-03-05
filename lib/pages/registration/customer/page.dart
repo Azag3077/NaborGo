@@ -22,6 +22,8 @@ class CustomerRegistrationScreen extends ConsumerStatefulWidget {
     this.phoneNumber,
     this.email,
     this.token,
+    this.firstname,
+    this.lastname,
   });
 
   final Role role;
@@ -29,6 +31,8 @@ class CustomerRegistrationScreen extends ConsumerStatefulWidget {
   final String? phoneNumber;
   final String? email;
   final String? token;
+  final String? firstname;
+  final String? lastname;
 
   @override
   ConsumerState<CustomerRegistrationScreen> createState() =>
@@ -49,6 +53,16 @@ class _CustomerRegistrationScreenState
     super.initState();
     _emailController.text = widget.email ?? '';
     _phoneController.text = widget.phoneNumber ?? '';
+    _firstnameController.text = widget.firstname ?? '';
+    _lastnameController.text = widget.lastname ?? '';
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notifier = ref.read(customerRegScreenProvider.notifier);
+      notifier.onEmailChanged(_emailController.text);
+      notifier.onPhoneChanged(_phoneController.text);
+      notifier.onFirstnameChanged(_firstnameController.text);
+      notifier.onLastnameChanged(_lastnameController.text);
+    });
   }
 
   @override
@@ -75,6 +89,7 @@ class _CustomerRegistrationScreenState
       ],
       'Add your phone number',
       'Verify your phone number',
+      'Add your basic details',
       'Create your password',
     ];
 
@@ -142,6 +157,16 @@ class _CustomerRegistrationScreenState
           onSend: () =>
               notifier.onSendVerification(context, VerificationType.phone),
           onSkip: () => notifier.onSkip(context),
+        ),
+      ),
+      MapEntry(
+        CustomerRegistrationScreenStep.basicDetails,
+        RegFormField(
+          type: FieldType.name,
+          controller: _firstnameController,
+          controller2: _lastnameController,
+          onChanged: notifier.onFirstnameChanged,
+          onChanged2: notifier.onLastnameChanged,
         ),
       ),
       MapEntry(

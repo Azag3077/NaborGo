@@ -4,9 +4,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
+import '../../data/models/user.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 
 final selectSignupTypeProvider =
@@ -79,6 +81,17 @@ class _Notifier extends Notifier<_State> {
     final token = await user?.getIdToken();
     if (!context.mounted) return;
 
+    String? firstname;
+    String? lastname;
+    final names = user?.displayName?.split(' ');
+
+    if (names != null && names.isNotEmpty) {
+      firstname = names.removeAt(0);
+      if (names.isNotEmpty) {
+        lastname = names.first;
+      }
+    }
+
     pushNamed(
       context,
       RegistrationScreen.routeName,
@@ -88,7 +101,15 @@ class _Notifier extends Notifier<_State> {
         email: user?.email,
         phoneNumber: user?.phoneNumber,
         token: token,
+        firstname: firstname,
+        lastname: lastname,
       ),
     );
+  }
+
+  void onSkip(BuildContext context, Role role) {
+    pushNamed(context, AppRoutes.navigation.routeName);
+    ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
   }
 }

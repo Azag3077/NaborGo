@@ -12,6 +12,8 @@ class RegPageArgs {
     this.phoneNumber,
     this.email,
     this.token,
+    this.firstname,
+    this.lastname,
   });
 
   final Role role;
@@ -19,6 +21,8 @@ class RegPageArgs {
   final String? phoneNumber;
   final String? email;
   final String? token;
+  final String? firstname;
+  final String? lastname;
 }
 
 class RegistrationScreen extends StatelessWidget {
@@ -39,6 +43,8 @@ class RegistrationScreen extends StatelessWidget {
             phoneNumber: args.phoneNumber,
             email: args.email,
             token: args.token,
+            firstname: args.firstname,
+            lastname: args.lastname,
           );
         }
 

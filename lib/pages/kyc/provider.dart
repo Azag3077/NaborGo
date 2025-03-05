@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart';
+import 'package:country_state_city/models/country.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final kycPageProvider =
@@ -10,6 +11,15 @@ class _State {
   });
 
   final int index;
+
+  _State copyWith({
+    Country? country,
+    int? index,
+  }) {
+    return _State(
+      index: index ?? this.index,
+    );
+  }
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {

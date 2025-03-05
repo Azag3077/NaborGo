@@ -34,13 +34,11 @@ class VendorRegistrationScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<VendorRegistrationScreen> createState() =>
-      _CustomerRegistrationScreenState();
+      _VendorRegistrationScreenState();
 }
 
-class _CustomerRegistrationScreenState
+class _VendorRegistrationScreenState
     extends ConsumerState<VendorRegistrationScreen> {
-  final _firstnameController = TextEditingController();
-  final _lastnameController = TextEditingController();
   final _emailController = TextEditingController();
   final _codeController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -54,12 +52,16 @@ class _CustomerRegistrationScreenState
     super.initState();
     _emailController.text = widget.email ?? '';
     _phoneController.text = widget.phoneNumber ?? '';
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notifier = ref.read(vendorRegScreenProvider.notifier);
+      notifier.onEmailChanged(_emailController.text);
+      notifier.onPhoneChanged(_phoneController.text);
+    });
   }
 
   @override
   void dispose() {
-    _firstnameController.dispose();
-    _lastnameController.dispose();
     _emailController.dispose();
     _codeController.dispose();
     _phoneController.dispose();
