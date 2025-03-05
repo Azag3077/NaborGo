@@ -234,7 +234,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onActionButton(
-      BuildContext context, VendorRegistrationScreenStep screen) async {
+    BuildContext context,
+    VendorRegistrationScreenStep screen,
+    AuthType authType,
+    String? token,
+  ) async {
     switch (screen) {
       case VendorRegistrationScreenStep.emailInput:
       case VendorRegistrationScreenStep.phoneInput:
@@ -250,7 +254,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       case VendorRegistrationScreenStep.businessDetails:
         return _updateIndex(1);
       default:
-        return _createVendorRegister(context);
+        return _createVendorRegister(context, authType, token);
     }
   }
 
@@ -261,7 +265,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         : VerificationType.phone;
   }
 
-  Future<void> _createVendorRegister(BuildContext context) async {
+  Future<void> _createVendorRegister(
+    BuildContext context,
+    AuthType authType,
+    String? token,
+  ) async {
     state = state.copyWith(isLoading: true);
 
     final response = await AuthApiService.vendorRegistration(
@@ -287,6 +295,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       identificationDocumentFile: '',
       // TODO: Not in new design
       servicesId: state.services.map((s) => s.id).toList(),
+      provider: authType.name,
+      token: token,
     );
 
     state = state.copyWith(isLoading: false);

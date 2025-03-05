@@ -11,12 +11,14 @@ class RegPageArgs {
     required this.authType,
     this.phoneNumber,
     this.email,
+    this.token,
   });
 
   final Role role;
   final AuthType authType;
   final String? phoneNumber;
   final String? email;
+  final String? token;
 }
 
 class RegistrationScreen extends StatelessWidget {
@@ -36,6 +38,7 @@ class RegistrationScreen extends StatelessWidget {
             authType: args.authType,
             phoneNumber: args.phoneNumber,
             email: args.email,
+            token: args.token,
           );
         }
 
@@ -44,6 +47,7 @@ class RegistrationScreen extends StatelessWidget {
           authType: args.authType,
           phoneNumber: args.phoneNumber,
           email: args.email,
+          token: args.token,
         );
       },
     );

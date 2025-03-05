@@ -59,17 +59,14 @@ class SelectLoginTypeScreen extends ConsumerWidget {
               text: 'Continue with Facebook',
               icon: ImageAssetNames.facebook,
               isLoading: state.facebookIsLoading,
-              onPressed: () {},
-              // onPressed: () => notifier.handleSignIn(
-              //     context, AuthType.facebook),
+              onPressed: () =>
+                  notifier.handleSignIn(context, AuthType.facebook),
             ),
             SocialButton(
               text: 'Continue with Google',
               icon: ImageAssetNames.google,
               isLoading: state.googleIsLoading,
-              onPressed: () {},
-              // onPressed: () =>
-              //     notifier.handleSignIn(context, AuthType.google),
+              onPressed: () => notifier.handleSignIn(context, AuthType.google),
             ),
             const Spacer(),
             Padding(

@@ -21,14 +21,14 @@ class CustomerRegistrationScreen extends ConsumerStatefulWidget {
     required this.authType,
     this.phoneNumber,
     this.email,
+    this.token,
   });
 
   final Role role;
   final AuthType authType;
   final String? phoneNumber;
   final String? email;
-
-  static const routeName = 'registration';
+  final String? token;
 
   @override
   ConsumerState<CustomerRegistrationScreen> createState() =>
@@ -223,8 +223,12 @@ class _CustomerRegistrationScreenState
               CustomFilledButton(
                 text: buttonText,
                 isLoading: state.isLoading,
-                onPressed: () =>
-                    notifier.onActionButton(context, children[state.index].key),
+                onPressed: () => notifier.onActionButton(
+                  context,
+                  children[state.index].key,
+                  widget.authType,
+                  widget.token,
+                ),
                 isDisabled: canDisable(),
               ),
             ],

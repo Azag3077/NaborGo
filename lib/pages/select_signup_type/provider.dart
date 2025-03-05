@@ -76,6 +76,7 @@ class _Notifier extends Notifier<_State> {
       return showToast('Unable to sign up with ${provider.name}');
     }
 
+    final token = await user?.getIdToken();
     if (!context.mounted) return;
 
     pushNamed(
@@ -86,6 +87,7 @@ class _Notifier extends Notifier<_State> {
         authType: provider,
         email: user?.email,
         phoneNumber: user?.phoneNumber,
+        token: token,
       ),
     );
   }

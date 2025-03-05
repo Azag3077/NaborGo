@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/router.dart';
+import '../../utils/toast.dart';
 import '../login/page.dart';
+import '../login/provider.dart';
 
 final selectLoginTypeScreenProvider =
     NotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -62,12 +64,15 @@ class _Notifier extends Notifier<_State> {
         return _onContinueWithEmail(context);
     }
 
-    // Statement seems to have no effect... py
-    user;
+    if (user == null) {
+      return showToast('Unable to sign up with ${provider.name}');
+    }
 
-    /* if (user != null) {
-      final response = await http.post(
-    } */
+    final token = await user.getIdToken();
+    if (!context.mounted) return;
+
+    final notifier = ref.read(loginNotifierProvider.notifier);
+    notifier.loginWithFirebase(context, token!);
   }
 
   void _onContinueWithEmail(BuildContext context) {

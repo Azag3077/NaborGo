@@ -218,6 +218,17 @@ class LoginStateNotifier extends StateNotifier<_State> {
     _handleLogin(context);
   }
 
+  Future<void> loginWithFirebase(BuildContext context, String token) async {
+    final response = await AuthApiService.loginWithFirebase(token);
+
+    state = state.copyWith(isLoading: false);
+    if (!context.mounted) return;
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    if (response.hasData) return _handleSuccess(context, response.data!);
+  }
+
   Future<void> _handleLogin(BuildContext context) async {
     final response = await AuthApiService.loginWithCredentials(
       username: nameController.text.trim(),

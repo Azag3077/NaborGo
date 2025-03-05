@@ -202,7 +202,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   void onActionButton(
-      BuildContext context, CustomerRegistrationScreenStep screen) async {
+    BuildContext context,
+    CustomerRegistrationScreenStep screen,
+    AuthType authType,
+    String? token,
+  ) async {
     switch (screen) {
       case CustomerRegistrationScreenStep.emailInput:
       case CustomerRegistrationScreenStep.phoneInput:
@@ -217,7 +221,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       case CustomerRegistrationScreenStep.basicDetails:
         return _updateIndex(1);
       default:
-        return _createCustomerRegister(context);
+        return _createCustomerRegister(context, authType, token);
     }
   }
 
@@ -228,17 +232,24 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         : VerificationType.phone;
   }
 
-  Future<void> _createCustomerRegister(BuildContext context) async {
+  Future<void> _createCustomerRegister(
+    BuildContext context,
+    AuthType authType,
+    String? token,
+  ) async {
     state = state.copyWith(isLoading: true);
 
     final response = await AuthApiService.customerRegistration(
-        firstName: state.firstname,
-        lastName: state.lastname,
-        email: state.email,
-        phoneNumber: state.phone,
-        password: state.password,
-        emailVerificationCode: state.emailCode,
-        phoneVerificationCode: state.phoneCode);
+      firstName: state.firstname,
+      lastName: state.lastname,
+      email: state.email,
+      phoneNumber: state.phone,
+      password: state.password,
+      emailVerificationCode: state.emailCode,
+      phoneVerificationCode: state.phoneCode,
+      provider: authType.name,
+      token: token,
+    );
 
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;

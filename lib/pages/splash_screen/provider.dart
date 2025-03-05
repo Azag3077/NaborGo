@@ -8,7 +8,6 @@ import '../../data/network/dio_client.dart';
 import '../../main.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
-import '../login/page.dart';
 import '../onboarding/page.dart';
 import '../select_login_type/page.dart';
 
@@ -35,7 +34,7 @@ class _Provider {
       _ref.read(userProfileProvider.notifier).state = user!;
       routeName = AppRoutes.navigation.routeName;
     } else if (await AuthApiService().isOnBoarded) {
-      routeName = LoginScreen.routeName;
+      routeName = SelectLoginTypeScreen.routeName;
     } else {
       routeName = OnboardingScreen.routeName;
     }

@@ -15,21 +15,30 @@ class AuthApiService {
     required String phoneNumber,
     required String password,
     required String phoneVerificationCode,
-    required String emailVerificationCode
+    required String emailVerificationCode,
+    String? token,
+    String? provider,
   }) async {
     try {
-      final response = await DioClient.dio.post(
-        customers,
-        data: {
-          'firstName': firstName,
-          'lastName': lastName,
-          'email': email,
-          'phoneNumber': phoneNumber,
-          'password': password,
-          'emailVerificationCode': emailVerificationCode,
-          'phoneVerificationCode': phoneVerificationCode
-        },
-      );
+      final data = {
+        'firstName': firstName,
+        'lastName': lastName,
+        'email': email,
+        'phoneNumber': phoneNumber,
+        'password': password,
+        'emailVerificationCode': emailVerificationCode,
+        'phoneVerificationCode': phoneVerificationCode,
+      };
+
+      String endpoint = customersRegular;
+
+      if (token != null && provider != null) {
+        data['accessToken'] = token;
+        data['signInProvider'] = provider;
+        endpoint = customersFirebase;
+      }
+
+      final response = await DioClient.dio.post(endpoint, data: data);
 
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
@@ -59,6 +68,8 @@ class AuthApiService {
     required String photoFile,
     required String identificationDocumentFile,
     required List<int> servicesId,
+    String? token,
+    String? provider,
   }) async {
     final data = FormData.fromMap({
       'IdentificationDocumentFile': await MultipartFile.fromFile(
@@ -86,8 +97,16 @@ class AuthApiService {
       'ServiceId': servicesId,
     });
 
+    String endpoint = vendorsRegular;
+
+    if (token != null && provider != null) {
+      data.fields.add(MapEntry('accessToken', token));
+      data.fields.add(MapEntry('signInProvider', provider));
+      endpoint = vendorsFirebase;
+    }
+
     try {
-      final response = await DioClient.dio.post(vendors, data: data);
+      final response = await DioClient.dio.post(endpoint, data: data);
 
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
@@ -107,7 +126,30 @@ class AuthApiService {
   }) async {
     try {
       final data = {'username': username, 'password': password};
-      final response = await DioClient.dio.post(authenticate, data: data);
+      final response =
+          await DioClient.dio.post(authenticateRegular, data: data);
+
+      DioClient.updateStorageKeys({isOnBoardedKey: true});
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
+    } on DioException catch (e) {
+      ApiError error = e.error as ApiError;
+      if (e.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
+      }
+
+      return ApiResponse(error: error);
+    }
+  }
+
+  static Future<ApiResponse<UserProfile>> loginWithFirebase(
+    String token,
+  ) async {
+    try {
+      final response = await DioClient.dio.post(
+        authenticateFirebase,
+        data: {'accessToken': token},
+      );
 
       DioClient.updateStorageKeys({isOnBoardedKey: true});
       final user = UserProfile.fromJson(response.data['user']);
