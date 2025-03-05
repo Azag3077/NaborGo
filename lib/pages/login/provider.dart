@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
-import '../../components/spinner.dart';
 import '../../core/extensions/string.dart';
 import '../../core/services/authenticator.dart';
 import '../../data/models/user.dart';
@@ -22,24 +21,28 @@ class _State {
     this.passwordObscureText = true,
     this.disableActionButton = true,
     this.showBioSigninButton = false,
+    this.isLoading = false,
   });
 
   final bool isValidated;
   final bool passwordObscureText;
   final bool disableActionButton;
   final bool showBioSigninButton;
+  final bool isLoading;
 
   _State copyWith({
     bool? isValidated,
     bool? passwordObscureText,
     bool? disableActionButton,
     bool? showBioSigninButton,
+    bool? isLoading,
   }) {
     return _State(
       isValidated: isValidated ?? this.isValidated,
       passwordObscureText: passwordObscureText ?? this.passwordObscureText,
       disableActionButton: disableActionButton ?? this.disableActionButton,
       showBioSigninButton: showBioSigninButton ?? this.showBioSigninButton,
+      isLoading: isLoading ?? this.isLoading,
     );
   }
 }
@@ -73,8 +76,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final showBioSigninButton = _auth.hasTokens && await _auth.biometricEnabled;
     state = state.copyWith(showBioSigninButton: showBioSigninButton);
 
-    Future.delayed(const Duration(milliseconds: 600),
-        () => shouldShowLocalAuthBottomSheet(context));
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!context.mounted) return;
+
+    shouldShowLocalAuthBottomSheet(context);
   }
 
   Future<void> shouldShowLocalAuthBottomSheet(BuildContext context) async {
@@ -85,11 +90,11 @@ class LoginStateNotifier extends StateNotifier<_State> {
   Future<void> showLocalAuthBottomSheet(BuildContext context) async {
     if (await authenticate() != AuthResult.success && context.mounted) return;
 
-    showSpinnerDialog(context, canPop: false);
+    state = state.copyWith(isLoading: true);
     final response = await AuthApiService.loginWithTokens();
 
+    state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
-    pop(context);
 
     if (response.hasError) {
       return showToast(response.error!.message);
@@ -209,7 +214,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       return;
     }
 
-    showSpinnerDialog(context, canPop: false);
+    state = state.copyWith(isLoading: true);
     _handleLogin(context);
   }
 
@@ -219,8 +224,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
       password: passwordController.text.trim(),
     );
 
+    state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
-    pop(context);
 
     if (response.hasError) {
       return showToast(response.error!.message);

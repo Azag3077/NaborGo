@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../pages/notification/page.dart';
 import '../../search_screen/search_screen_provider.dart';
 
 class _State {
@@ -66,8 +67,9 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
     ref.invalidateSelf();
   }
 
-  void onBellIcon(BuildContext context) {}
+  void onBellIcon(BuildContext context) =>
+      pushNamed(context, NotificationPage.routeName);
 }
 
 final customerHomeFutureProvider =
-AsyncNotifierProvider<_AsyncNotifier, _State>(_AsyncNotifier.new);
+    AsyncNotifierProvider<_AsyncNotifier, _State>(_AsyncNotifier.new);

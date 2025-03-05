@@ -18,7 +18,10 @@ import '../../../utils/toast.dart';
 
 class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   @override
-  Future<PaginatedResponse<VendorOrder>> fetchData() async {
+  Future<PaginatedResponse<VendorOrder>> fetchData({
+    required int pageNumber,
+    required int pageSize,
+  }) async {
     return await OrdersController.getVendorOrders(
       status: arg,
       pageSize: pageSize,

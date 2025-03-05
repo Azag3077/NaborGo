@@ -67,6 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 controller: notifier.nameController,
                 keyboardType: TextInputType.name,
                 textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
                 validator: (_) => Validator.validateEmailOrPhoneNumber(
                     notifier.nameController.text),
               ),
@@ -77,6 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 validator: (_) => Validator.validateLoginPassword(
                     notifier.passwordController.text),
                 obscureText: state.passwordObscureText,
+                autofillHints: const [AutofillHints.password],
                 suffixIcon: IconButton(
                   onPressed: notifier.toggleObscureText,
                   icon: SvgPicture.asset(state.passwordObscureText
@@ -88,6 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               CustomFilledButton(
                 text: Work4MeText.login,
                 isDisabled: state.disableActionButton,
+                isLoading: state.isLoading,
                 disabledToastMessage: 'Please fill all required filled',
                 onPressed: () => notifier.onLogin(context),
               ),

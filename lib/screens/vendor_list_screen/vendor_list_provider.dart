@@ -15,7 +15,10 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
   void onResume() => onRefresh();
 
   @override
-  Future<PaginatedResponse<VendorService>> fetchData() async {
+  Future<PaginatedResponse<VendorService>> fetchData({
+    required int pageNumber,
+    required int pageSize,
+  }) async {
     /// Get user Geolocation
     final position = ref.read(positionStateProvider);
     final latitude = position?.latitude;

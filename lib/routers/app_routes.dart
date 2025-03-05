@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/extensions/string.dart';
 import '../pages/kyc/page.dart';
 import '../pages/login/page.dart';
+import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
 import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
@@ -46,6 +47,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycPage.routeName: (context) => const KycPage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
+  NotificationPage.routeName: (context) => const NotificationPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>

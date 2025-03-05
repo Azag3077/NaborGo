@@ -8,16 +8,21 @@ final didPullToRefreshProvider =
 
 abstract class PaginatedNotifier<T, Arg>
     extends FamilyAsyncNotifier<List<T>, Arg> {
-  int pageSize = 20;
-  int pageNumber = 0;
+  final int _pageSize = 20;
+  final double _threshold = 200.0;
+  int _pageNumber = 0;
   int _totalCount = 0;
-  double threshold = 200.0;
   bool _didRefresh = false;
   bool _isFetching = false;
 
-  Future<PaginatedResponse<T>> fetchData();
+  Future<PaginatedResponse<T>> fetchData({
+    required int pageNumber,
+    required int pageSize,
+  });
 
   void onResume() => {};
+
+  void onRefresh1() {}
 
   @override
   Future<List<T>> build(Arg arg) async {
@@ -27,7 +32,11 @@ abstract class PaginatedNotifier<T, Arg>
 
   Future<List<T>> _fetchData() async {
     _isFetching = true;
-    final result = await fetchData();
+    final result = await fetchData(
+      pageNumber: _pageNumber,
+      pageSize: _pageSize,
+    );
+
     _isFetching = false;
 
     _totalCount = result.totalCount;
@@ -44,11 +53,13 @@ abstract class PaginatedNotifier<T, Arg>
   bool onNotification(ScrollNotification scrollNotification) {
     final length = state.value!.length;
     final pixels = scrollNotification.metrics.pixels;
-    final limit = scrollNotification.metrics.maxScrollExtent - threshold;
+    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
+    print([_totalCount, length]);
 
     if (pixels >= limit && length < _totalCount && !_isFetching) {
-      pageNumber++;
-      _fetchData();
+      _pageNumber++;
+      ref.invalidateSelf();
+      // _fetchData();
     }
     return true;
   }
@@ -60,13 +71,14 @@ abstract class PaginatedNotifier<T, Arg>
   }
 
   Future<void> onRefresh([bool showLoading = false]) async {
-    pageNumber = 0;
+    _pageNumber = 0;
     if (showLoading) {
       state = const AsyncLoading();
     } else {
       _didRefresh = true;
     }
-    await _fetchData();
+    ref.invalidateSelf();
+    // await _fetchData();
   }
 
   void removeItem(bool Function(T) callback) {
