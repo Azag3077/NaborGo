@@ -33,8 +33,8 @@ class _State {
   }
 }
 
-class ChangePasswordNotifier extends StateNotifier<_State> {
-  ChangePasswordNotifier(this._ref) : super(_State());
+class _Notifier extends StateNotifier<_State> {
+  _Notifier(this._ref) : super(_State());
   final Ref _ref;
   final formKey = GlobalKey<FormState>();
   final oldPasswordController = TextEditingController();
@@ -58,7 +58,7 @@ class ChangePasswordNotifier extends StateNotifier<_State> {
   void toggleConfirmPasswordTextVisibility() => state = state.copyWith(
       isSecureConfirmNewPassword: !state.isSecureConfirmNewPassword);
 
-  Future<void> onChangePassword(BuildContext context) async {
+  Future<void> onSave(BuildContext context) async {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context, canPop: false);
@@ -87,8 +87,10 @@ class ChangePasswordNotifier extends StateNotifier<_State> {
     showToast('Password change successfully');
     pop(context);
   }
+
+  void onForgotPassword(BuildContext context) {}
 }
 
-final changePasswordNotifierProvider =
-    StateNotifierProvider.autoDispose<ChangePasswordNotifier, _State>(
-        (ref) => ChangePasswordNotifier(ref));
+final passwordManagerNotifierProvider =
+    StateNotifierProvider.autoDispose<_Notifier, _State>(
+        (ref) => _Notifier(ref));

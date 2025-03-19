@@ -41,8 +41,9 @@ class FCMHelper {
     final result = await UserApiService.updateDeviceToken(token);
 
     if (result.hasError) {
-      await Future.delayed(const Duration(seconds: 5));
-      _sendTokenToServer(token);
+      // TODO: Temporarily commented
+      // await Future.delayed(const Duration(seconds: 5));
+      // _sendTokenToServer(token);
     }
   }
 

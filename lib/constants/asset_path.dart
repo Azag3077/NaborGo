@@ -1,6 +1,7 @@
 class ImageAssetNames {
   static const _root = 'assets/images/new';
 
+  static const appLogo = '$_root/app-logo.png';
   static const arrowRight = '$_root/arrow-right.png';
 
   // Onboarding Images

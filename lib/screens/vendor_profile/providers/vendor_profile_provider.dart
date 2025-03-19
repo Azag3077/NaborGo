@@ -7,12 +7,12 @@ import '../../../constants/text_constants.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
 import '../../media_display/models/media.dart';
 import '../../media_display/page.dart';
-import '../../profile/profile_provider.dart';
 import '../components/bottom_sheet.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {

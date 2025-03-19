@@ -3,26 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../components/app_bar.dart';
-import '../../components/buttons.dart';
-import '../../components/text_fields.dart';
+import '../../../components/text_fields.dart';
+import '../../../constants/text_constants.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/text_constants.dart';
+import '../../constants/color_constants.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
 
-class ChangePasswordScreen extends ConsumerWidget {
-  const ChangePasswordScreen({super.key});
+class PasswordManager extends ConsumerWidget {
+  const PasswordManager({super.key});
+
+  static const routeName = 'password-manager';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(changePasswordNotifierProvider);
-    final notifier = ref.read(changePasswordNotifierProvider.notifier);
+    final state = ref.watch(passwordManagerNotifierProvider);
+    final notifier = ref.read(passwordManagerNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: Work4MeText.changePassword,
-        subtitle: Work4MeText.fill,
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        title: const Text(Work4MeText.passwordManager),
       ),
       body: Padding(
         padding: EdgeInsets.all(20.0.sp),
@@ -38,45 +39,53 @@ class ChangePasswordScreen extends ConsumerWidget {
                       /// CHANGE PASSWORD PAGE
                       /////////////////////////////////////////////////////////
                       CustomTextFormField(
+                        label: Work4MeText.currentPassword,
+                        hintText: Work4MeText.currentPasswordHintText,
                         obscureText: state.isSecureOldPassword,
-                        hintText: Work4MeText.oneToThree,
                         controller: notifier.oldPasswordController,
-                        keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        labelText: Work4MeText.oldPassword,
+                        validator: Validator.validateLoginPassword,
+                        margin: EdgeInsets.zero,
                         suffixIcon: IconButton(
                           onPressed: notifier.toggleOldPasswordTextVisibility,
                           icon: state.isSecureOldPassword
                               ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                               : SvgPicture.asset(Work4MeSvgAssets.eye),
                         ),
-                        validator: Validator.validateLoginPassword,
                       ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => notifier.onForgotPassword(context),
+                          child: Text(
+                            'Forgot password?',
+                            style: TextStyle(color: epicBlue),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 16.0.h),
                       CustomTextFormField(
+                        label: Work4MeText.newPassword,
+                        hintText: Work4MeText.newPasswordHintText,
                         obscureText: state.isSecureNewPassword,
-                        hintText: Work4MeText.oneToThree,
                         controller: notifier.newPasswordController,
-                        keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        labelText: Work4MeText.newPassword,
+                        validator: Validator.validatePassword1,
                         suffixIcon: IconButton(
                           onPressed: notifier.toggleNewPasswordTextVisibility,
                           icon: state.isSecureNewPassword
                               ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                               : SvgPicture.asset(Work4MeSvgAssets.eye),
                         ),
-                        validator: Validator.validatePassword1,
                       ),
                       CustomTextFormField(
+                        label: Work4MeText.confirmNewPassword,
+                        hintText: Work4MeText.confirmNewPasswordHintText,
                         obscureText: state.isSecureConfirmNewPassword,
-                        hintText: Work4MeText.oneToThree,
                         controller: notifier.confirmNewPasswordController,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.next,
                         textCapitalization: TextCapitalization.words,
-                        labelText: Work4MeText.confirmNewPassword,
                         suffixIcon: IconButton(
                           onPressed:
                               notifier.toggleConfirmPasswordTextVisibility,
@@ -95,10 +104,19 @@ class ChangePasswordScreen extends ConsumerWidget {
             //////////////////////////////////////////////////////////
             /// CHANGE PASSWORD BUTTON
             /////////////////////////////////////////////////////////
-            CustomFilledButton(
-              text: Work4MeText.changePassword,
-              onPressed: () => notifier.onChangePassword(context),
+            FilledButton(
+              onPressed: () => notifier.onSave(context),
+              style: FilledButton.styleFrom(
+                backgroundColor: epicBlue,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.symmetric(horizontal: 40.0.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.0.r),
+                ),
+              ),
+              child: const Text('Save'),
             ),
+            SizedBox(height: 24.0.h),
           ],
         ),
       ),

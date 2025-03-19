@@ -5,19 +5,20 @@ import '../../../components/app_bar.dart';
 import '../../../components/list_tile.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
-import '../edit_profile_provider.dart';
+import '../provider.dart';
 
-class CustomerEditProfileScreen extends ConsumerWidget {
-  const CustomerEditProfileScreen({super.key});
+class VendorProfileScreen extends ConsumerWidget {
+  const VendorProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(editProfileNotifierProvider);
-    final notifier = ref.read(editProfileNotifierProvider.notifier);
+    final title = ModalRoute.of(context)!.settings.arguments as String;
+    ref.watch(profileNotifierProvider);
+    final notifier = ref.read(profileNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: Work4MeText.editProfile,
+      appBar: CustomAppBar(
+        title: title,
         subtitle: Work4MeText.editProfileSub,
       ),
       body: Column(

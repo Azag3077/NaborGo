@@ -14,6 +14,7 @@ import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/paginated_provider.dart';
 import '../../../utils/toast.dart';
+import '../../navigation_bar_screen/provider.dart';
 
 class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
   @override
@@ -161,6 +162,9 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
 
     print(_);
   }
+
+  void onRequestVendor(BuildContext context) =>
+      ref.read(navigationScreenProvider.notifier).updatePageIndex(0);
 }
 
 final openedCardsStateProvider =

@@ -10,7 +10,7 @@ import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
-import '../profile_provider.dart';
+import '../provider.dart';
 
 class VendorProfileScreen extends ConsumerWidget {
   const VendorProfileScreen({super.key});

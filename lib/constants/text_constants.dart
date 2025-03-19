@@ -248,14 +248,15 @@ class Work4MeText {
   static const thisYear = 'This Year';
 
   // ******************* Profile Texts *****************************
-  static const user = 'Chukwuemeka Iheonye';
   static const edit = 'Edit Profile';
   static const availabilityStatus = 'Availability Status';
-  static const biometric = 'Biometric Sign In';
-  static const pushNotification = 'Push Notification';
+  static const biometric = 'Enable biometric';
+  static const pushNotification = 'Enable push notification';
   static const changePassword = 'Change Password';
+  static const passwordManager = 'Password manager';
   static const contactSupport1 = 'Contact Support';
   static const about = 'About Work For Me';
+  static const switchToVendor = 'Switch to vendor';
   static const logout = 'Logout';
   static const aboutWork4Me =
       'Work for me is a registered company recognized by the necessary bodies in Nigeria to protect consumers rights.';
@@ -264,9 +265,12 @@ class Work4MeText {
 
   // ******************* Change Password Texts *****************************
   static const fill = 'Fill the fields below to change your password.';
-  static const oldPassword = 'Old Password';
+  static const currentPassword = 'Current password';
+  static const currentPasswordHintText = 'Enter current password';
   static const newPassword = 'New Password';
-  static const confirmNewPassword = 'Confirm New Password';
+  static const newPasswordHintText = 'Enter new password';
+  static const confirmNewPassword = 'Confirm password';
+  static const confirmNewPasswordHintText = 'Enter confirm password';
 
   // ******************* Edit Profile Texts *****************************
   static const editProfile = 'Edit Profile';

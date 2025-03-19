@@ -6,6 +6,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/models/appointment.dart';
+import '../../../pages/edit_profile/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 
@@ -62,7 +63,7 @@ class HomeNotifier extends StateNotifier<_State> {
 
   void onUpdateProfile(BuildContext context) => pushNamed(
         context,
-        AppRoutes.editProfile.routeName,
+        EditProfileScreen.routeName,
         arguments: Work4MeText.profileUpdate,
       );
 
