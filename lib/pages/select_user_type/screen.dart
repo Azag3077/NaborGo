@@ -41,35 +41,33 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
       ),
       body: Column(
         children: <Widget>[
-          16.verticalSpace,
-          PageIndicator(
-            currentIndex: index,
-            length: 2,
-            activeWidth: 32.0.w,
-            inactiveWidth: 10.0.w,
-          ),
-          16.verticalSpace,
           Expanded(
-            child: PageView(
-              onPageChanged: notifier.onPageChanged,
-              children: <Widget>[
-                UserTypeCard(
-                  title: Work4MeText.customer,
-                  subtitle: Work4MeText.customerSub,
-                  centerImage: ImageAssetNames.customer,
-                  leftImage: ImageAssetNames.customerLeft,
-                  rightImage: ImageAssetNames.customerRight,
-                  onPressed: () => notifier.onSelect(context, true),
-                ),
-                UserTypeCard(
-                  title: Work4MeText.vendor,
-                  subtitle: Work4MeText.vendorSub,
-                  centerImage: ImageAssetNames.vendor,
-                  leftImage: ImageAssetNames.vendorLeft,
-                  rightImage: ImageAssetNames.vendorRight,
-                  onPressed: () => notifier.onSelect(context, false),
-                ),
-              ],
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: 32.0.w,
+                vertical: 16.0.h,
+              ),
+              child: Column(
+                spacing: 48.0.h,
+                children: <Widget>[
+                  UserTypeCard(
+                    title: Work4MeText.customer,
+                    subtitle: Work4MeText.customerSub,
+                    centerImage: ImageAssetNames.customer,
+                    leftImage: ImageAssetNames.customerLeft,
+                    rightImage: ImageAssetNames.customerRight,
+                    onPressed: () => notifier.onSelect(context, true),
+                  ),
+                  UserTypeCard(
+                    title: Work4MeText.vendor,
+                    subtitle: Work4MeText.vendorSub,
+                    centerImage: ImageAssetNames.vendor,
+                    leftImage: ImageAssetNames.vendorLeft,
+                    rightImage: ImageAssetNames.vendorRight,
+                    onPressed: () => notifier.onSelect(context, false),
+                  ),
+                ],
+              ),
             ),
           ),
           TextButton(

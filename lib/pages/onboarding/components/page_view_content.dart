@@ -4,39 +4,35 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class PageViewContent extends StatelessWidget {
   const PageViewContent({
     super.key,
-    required this.imageBackgroundColor,
-    required this.image,
     required this.title,
     required this.subtitle,
     required this.imageHeight,
   });
 
-  final Color imageBackgroundColor;
-  final String image;
   final String title;
   final String subtitle;
   final double imageHeight;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        SizedBox(
-          height: imageHeight,
-          child: Image.asset(image),
-        ),
-        50.0.verticalSpace,
-        CustomRichText(title),
-        24.0.verticalSpace,
-        Text(
-          subtitle,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 16.0.sp,
-            color: Colors.white,
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+      child: Column(
+        children: <Widget>[
+          SizedBox(height: imageHeight),
+          48.0.verticalSpace,
+          CustomRichText(title),
+          24.0.verticalSpace,
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16.0.sp,
+              color: Colors.white,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
