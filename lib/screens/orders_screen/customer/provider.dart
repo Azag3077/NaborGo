@@ -10,6 +10,7 @@ import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
+import '../../../pages/booking_summary/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/paginated_provider.dart';
@@ -141,7 +142,9 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
     String orderId,
     OrderStatus status,
   ) async {
-    if (status != OrderStatus.completed) return;
+    if (status != OrderStatus.completed) {
+      return pushNamed(context, BookingSummaryPage.routeName).ignore();
+    }
 
     showSpinnerDialog(context, canPop: false);
     final result = await OrdersController.generatePaymentLink(orderId);
