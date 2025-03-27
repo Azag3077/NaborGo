@@ -209,6 +209,7 @@ class CustomTextField extends StatelessWidget {
     this.onTap,
     this.canRequestFocus = true,
     this.autofocus = false,
+    this.borderColor,
   });
 
   final TextEditingController? controller;
@@ -231,6 +232,7 @@ class CustomTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool canRequestFocus;
   final bool autofocus;
+  final Color? borderColor;
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 
@@ -273,7 +275,10 @@ class CustomTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius.r),
-          borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
+          borderSide: BorderSide(
+            color: borderColor ?? textFieldBorderColor,
+            width: 1.4.w,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius.r),

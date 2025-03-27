@@ -65,7 +65,10 @@ class CustomListTile extends StatelessWidget {
       title: Text(
         titleText,
         style: Work4MeTextStyle.caption1Regular.copyWith(
-            fontSize: 17.sp, color: blackText, fontWeight: FontWeight.w400),
+          fontSize: 16.0.sp,
+          color: blackText,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       tileColor: tileColor,
       shape: RoundedRectangleBorder(
@@ -78,7 +81,7 @@ class CustomListTile extends StatelessWidget {
           ),
       contentPadding: contentPadding ??
           EdgeInsets.symmetric(
-            horizontal: 16.0.w,
+            horizontal: 12.0.w,
             vertical: 4.0.h,
           ),
     );

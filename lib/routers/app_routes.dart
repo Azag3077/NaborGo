@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
 import '../pages/edit_profile/page.dart';
+import '../pages/help_feed/page.dart';
 import '../pages/kyc/page.dart';
 import '../pages/login/page.dart';
 import '../pages/notification/page.dart';
@@ -52,6 +53,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),
   PasswordManager.routeName: (context) => const PasswordManager(),
+  HelpFeedPage.routeName: (context) => const HelpFeedPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>

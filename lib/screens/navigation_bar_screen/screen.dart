@@ -8,12 +8,12 @@ import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../pages/account/customer/page.dart';
 import '../../pages/account/vendor/page.dart';
+import '../../pages/chat_list/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
 import '../orders_screen/customer/screen.dart';
 import '../orders_screen/vendor/screen.dart';
-import '../wallet_screen/wallet.dart';
 import 'provider.dart';
 
 class NavigationScreen extends ConsumerWidget {
@@ -28,18 +28,20 @@ class NavigationScreen extends ConsumerWidget {
     final screens = role == Role.customer
         ? <Widget>[
             const CustomerHomeScreen(),
-            const WalletScreen(),
+            const ChatListScreen(),
             const Placeholder(),
             const CustomerOrdersScreen(),
             const CustomerAccountScreen(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
-            const WalletScreen(),
+            const ChatListScreen(),
             const Placeholder(),
             const VendorOrdersScreen(),
             const VendorProfileScreen(),
           ];
+
+    final colorFilter = ColorFilter.mode(epicBlue, BlendMode.srcIn);
 
     return PopScope(
       canPop: currentPageIndex == 0,
@@ -78,7 +80,7 @@ class NavigationScreen extends ConsumerWidget {
               border: Border.all(
                 color:
                     currentPageIndex == 2 ? epicBlue : const Color(0xFF2B2B2B),
-                width: 4.0.w,
+                width: 3.0.w,
               ),
             ),
             child: Icon(
@@ -98,27 +100,31 @@ class NavigationScreen extends ConsumerWidget {
           selectedLabelStyle: const TextStyle(height: 1.4),
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.homeOutline),
+              icon: SvgPicture.asset(Work4MeSvgAssets.home),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.home,
+                  colorFilter: colorFilter),
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.walletFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.walletOutline),
-              label: 'Wallet',
+              icon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble,
+                  colorFilter: colorFilter),
+              label: 'Chat',
             ),
             BottomNavigationBarItem(
               icon: SizedBox(height: 18.0.h),
               label: 'Post',
             ),
             BottomNavigationBarItem(
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.calendarOutline),
+              icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendar,
+                  colorFilter: colorFilter),
               label: 'Orders',
             ),
             BottomNavigationBarItem(
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.profileFill),
-              icon: SvgPicture.asset(Work4MeSvgAssets.profileOutline),
+              icon: SvgPicture.asset(Work4MeSvgAssets.account),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.account,
+                  colorFilter: colorFilter),
               label: 'Account',
             ),
           ],

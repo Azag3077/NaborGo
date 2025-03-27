@@ -18,14 +18,11 @@ class VendorHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(homeScreenNotifierProvider);
     final notifier = ref.read(homeScreenNotifierProvider.notifier);
 
     return Scaffold(
       appBar: HomeAppBar(
-        profileName: userProfile.fullname,
-        profileImageUrl: userProfile.photoFileUri,
         onBellIcon: () => notifier.onBellIcon(context),
       ),
       body: Column(

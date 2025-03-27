@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/page_indicator.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
@@ -31,7 +30,6 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final index = ref.watch(selectUserTypePageProvider);
     final notifier = ref.read(selectUserTypePageProvider.notifier);
 
     return Scaffold(
@@ -42,31 +40,33 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
       body: Column(
         children: <Widget>[
           Expanded(
-            child: SingleChildScrollView(
+            child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 32.0.w,
                 vertical: 16.0.h,
               ),
-              child: Column(
-                spacing: 48.0.h,
-                children: <Widget>[
-                  UserTypeCard(
-                    title: Work4MeText.customer,
-                    subtitle: Work4MeText.customerSub,
-                    centerImage: ImageAssetNames.customer,
-                    leftImage: ImageAssetNames.customerLeft,
-                    rightImage: ImageAssetNames.customerRight,
-                    onPressed: () => notifier.onSelect(context, true),
-                  ),
-                  UserTypeCard(
-                    title: Work4MeText.vendor,
-                    subtitle: Work4MeText.vendorSub,
-                    centerImage: ImageAssetNames.vendor,
-                    leftImage: ImageAssetNames.vendorLeft,
-                    rightImage: ImageAssetNames.vendorRight,
-                    onPressed: () => notifier.onSelect(context, false),
-                  ),
-                ],
+              child: Center(
+                child: Column(
+                  spacing: 24.0,
+                  children: <Widget>[
+                    UserTypeCard(
+                      title: Work4MeText.customer,
+                      subtitle: Work4MeText.customerSub,
+                      centerImage: ImageAssetNames.customer,
+                      leftImage: ImageAssetNames.customerLeft,
+                      rightImage: ImageAssetNames.customerRight,
+                      onPressed: () => notifier.onSelect(context, true),
+                    ),
+                    UserTypeCard(
+                      title: Work4MeText.vendor,
+                      subtitle: Work4MeText.vendorSub,
+                      centerImage: ImageAssetNames.vendor,
+                      leftImage: ImageAssetNames.vendorLeft,
+                      rightImage: ImageAssetNames.vendorRight,
+                      onPressed: () => notifier.onSelect(context, false),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
