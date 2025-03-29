@@ -11,6 +11,7 @@ import '../../data/network/api_services/services.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/paginated_provider.dart';
 import '../../utils/providers.dart';
+import '../vendor_profile/page.dart';
 
 class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
   @override
@@ -59,7 +60,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
   ) async {
     pushNamed(
       context,
-      AppRoutes.vendorProfile.routeName,
+      VendorProfilePage.routeName,
       arguments: vendorService,
     );
   }

@@ -38,7 +38,7 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     ref.invalidateSelf();
     ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
-    pushNamed(context, VendorListPage.routeName, arguments: service);
+    pushNamed(context, VendorsPage.routeName, arguments: service);
   }
 
   Position? _position;

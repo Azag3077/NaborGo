@@ -47,7 +47,7 @@ class _AsyncNotifier extends AsyncNotifier<List<Service>> {
   void onQuickRequest(BuildContext context, int id) {
     invalidate();
     // ref.read(customerHomeFutureProvider.notifier).invalidate();
-    pushNamed(context, VendorListPage.routeName, arguments: id);
+    pushNamed(context, VendorsPage.routeName, arguments: id);
   }
 
   void onChanged(String value) {

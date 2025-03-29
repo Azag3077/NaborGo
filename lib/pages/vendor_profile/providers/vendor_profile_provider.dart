@@ -12,10 +12,10 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
+import '../../../screens/media_display/models/media.dart';
+import '../../../screens/media_display/page.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
-import '../../media_display/models/media.dart';
-import '../../media_display/page.dart';
 import '../components/bottom_sheet.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {

@@ -5,6 +5,7 @@ import '../../../constants/asset_path.dart';
 import '../../../data/models/review.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../routers/app_routes.dart';
+import '../page.dart';
 
 class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
   int _totalCount = 0;
@@ -62,7 +63,7 @@ class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
   Future<void> onService(BuildContext context, String id) async {
     pushNamed(
       context,
-      AppRoutes.vendorProfile.routeName,
+      VendorProfilePage.routeName,
       arguments: id,
     );
   }

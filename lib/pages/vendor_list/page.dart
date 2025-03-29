@@ -11,8 +11,8 @@ import '../../utils/paginated_provider.dart';
 import 'components/cards.dart';
 import 'vendor_list_provider.dart';
 
-class VendorListPage extends ConsumerWidget {
-  const VendorListPage({super.key});
+class VendorsPage extends ConsumerWidget {
+  const VendorsPage({super.key});
 
   static const routeName = 'vendor-list';
 

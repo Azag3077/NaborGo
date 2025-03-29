@@ -14,8 +14,10 @@ import 'components/media_view.dart';
 import 'components/review_view.dart';
 import 'providers/vendor_profile_provider.dart';
 
-class VendorProfileScreen extends ConsumerWidget {
-  const VendorProfileScreen({super.key});
+class VendorProfilePage extends ConsumerWidget {
+  const VendorProfilePage({super.key});
+
+  static const routeName = 'vendor-profile';
 
   Widget _titleText(
     String text, {
