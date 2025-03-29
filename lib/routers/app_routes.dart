@@ -16,6 +16,7 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
+import '../pages/vendor_list/page.dart';
 import '../pages/verify_otp/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/chat/chat_screen.dart';
@@ -31,7 +32,6 @@ import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/search_screen/search_screen.dart';
 import '../screens/successful_screen/screen.dart';
-import '../screens/vendor_list_screen/vendor_list_screen.dart';
 import '../screens/vendor_profile/vendor_profile_page.dart';
 import '../screens/verification_screen/screen.dart';
 import '../screens/wallet_screen/wallet_transaction_history.dart';
@@ -56,6 +56,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   PasswordManager.routeName: (context) => const PasswordManager(),
   HelpFeedPage.routeName: (context) => const HelpFeedPage(),
   BookingSummaryPage.routeName: (context) => const BookingSummaryPage(),
+  VendorListPage.routeName: (context) => const VendorListPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
@@ -80,7 +81,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.orderDetailsPage.routeName: (context) =>
       const OrderDetailsPageScreen(),
   AppRoutes.search.routeName: (context) => const SearchScreen(),
-  AppRoutes.vendorList.routeName: (context) => const VendorListScreen(),
   AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
 };
 
@@ -103,7 +103,6 @@ enum AppRoutes {
   myServices,
   documentUpload,
   search,
-  vendorList,
   completeOrder,
   ;
 

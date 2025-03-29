@@ -107,7 +107,7 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
                         color: service.iconBgColor,
                         text: service.name,
                         onPressed: () =>
-                            notifier.onQuickRequest(context, service.id),
+                            notifier.onQuickRequest(context, service),
                       );
                     },
                   ),

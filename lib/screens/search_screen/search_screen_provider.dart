@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/service.dart';
 import '../../data/network/api_services/services.dart';
+import '../../pages/vendor_list/page.dart';
 import '../../routers/app_routes.dart';
 
 class _AsyncNotifier extends AsyncNotifier<List<Service>> {
@@ -46,7 +47,7 @@ class _AsyncNotifier extends AsyncNotifier<List<Service>> {
   void onQuickRequest(BuildContext context, int id) {
     invalidate();
     // ref.read(customerHomeFutureProvider.notifier).invalidate();
-    pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
+    pushNamed(context, VendorListPage.routeName, arguments: id);
   }
 
   void onChanged(String value) {

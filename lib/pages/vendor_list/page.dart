@@ -4,24 +4,27 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/error_widget.dart';
 import '../../constants/color_constants.dart';
-import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
+import '../../data/models/service.dart';
+import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../utils/paginated_provider.dart';
-import '../home_screen/customer/components/home_card.dart';
 import 'components/cards.dart';
 import 'vendor_list_provider.dart';
 
-class VendorListScreen extends ConsumerWidget {
-  const VendorListScreen({super.key});
+class VendorListPage extends ConsumerWidget {
+  const VendorListPage({super.key});
+
+  static const routeName = 'vendor-list';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = ModalRoute.of(context)!.settings.arguments as int;
+    final service = ModalRoute.of(context)!.settings.arguments as Service;
+    final id = service.id;
     final stateAsyncValue = ref.watch(vendorListFutureNotifierProvider(id));
     final notifier = ref.read(vendorListFutureNotifierProvider(id).notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(Work4MeText.selectAVendor)),
+      appBar: AppBar(title: Text('${service.name} service')),
       body: stateAsyncValue.when(
         loading: () => const ServiceLoadingListView(lenght: 6),
         error: (Object error, StackTrace stackTrace) {
@@ -68,23 +71,18 @@ class VendorListScreen extends ConsumerWidget {
             notificationPredicate: notifier.onNotification,
             onRefresh: () => notifier.onPullToRefresh(ptrId),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+              padding: EdgeInsets.symmetric(
+                horizontal: 16.0.w,
+                vertical: 8.0.h,
+              ),
               child: CustomScrollView(
                 slivers: <Widget>[
                   SliverToBoxAdapter(
-                    child: Container(
-                      padding: EdgeInsets.all(8.0.sp),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8.0.r),
-                        color: epicBlue.withOpacity(.08),
-                      ),
-                      child: Text(
-                        Work4MeText.vendorListSubtitle,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: epicBlue),
+                    child: Text(
+                      '${service.name} vendors near you',
+                      style: const TextStyle(
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
