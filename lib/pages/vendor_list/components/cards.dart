@@ -37,6 +37,7 @@ class VendorServiceCard extends StatelessWidget {
               width: 100.w,
               height: 100.w,
               fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8.0),
                 color: Colors.grey.shade200,

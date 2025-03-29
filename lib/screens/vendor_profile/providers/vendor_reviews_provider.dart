@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../constants/asset_path.dart';
 import '../../../data/models/review.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../routers/app_routes.dart';
@@ -13,6 +14,22 @@ class _AsyncReviewsNotifier extends FamilyAsyncNotifier<List<Review>, String> {
 
   @override
   Future<List<Review>> build(String arg) async {
+    // TODO: TO BE REMOVED
+    await Future.delayed(const Duration(seconds: 2));
+
+    final data = List.generate(10, (index) {
+      return Review(
+        firstname: 'Shalom',
+        lastname: 'Grace',
+        profilePic: Work4MeAssetsPath.johnDoe,
+        comment:
+            'He is an outstanding artisan with speed in delivery of his quality service. Kind and hardworking man.',
+        rating: 3.5,
+      );
+    });
+
+    return data;
+
     final result = await ServicesController.getVendorReviews(
       id: arg,
       // searchTerm: searchTerm,

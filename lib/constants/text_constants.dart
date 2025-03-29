@@ -124,7 +124,7 @@ class Work4MeText {
 
 // *****************  Vendor Profile Screen Texts ************************
   static const profile = 'Profile';
-  static const aboutMe = 'About me';
+  static const aboutMe = 'About us';
   static const media = 'Media';
   static const reviews = 'Reviews';
   static const contact = 'Contact';

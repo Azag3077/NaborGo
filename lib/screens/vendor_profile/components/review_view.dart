@@ -9,8 +9,8 @@ import '../../../constants/text_style_constants.dart';
 import '../../../data/models/review.dart';
 import '../providers/vendor_reviews_provider.dart';
 
-class ReviewsTab extends ConsumerWidget {
-  const ReviewsTab(this.id, {super.key});
+class ReviewView extends ConsumerWidget {
+  const ReviewView(this.id, {super.key});
 
   final String id;
 
@@ -20,10 +20,10 @@ class ReviewsTab extends ConsumerWidget {
     final _ = ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
 
     return stateAsyncValue.when(
-      loading: () => const SliverToBoxAdapter(
-          child: Center(child: CircularProgressIndicator())),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (Object error, StackTrace stackTrace) {
-        return SliverToBoxAdapter(
+        return SizedBox(
+          height: 200.0.h,
           child: FutureErrorWidget(
             error: error,
             stackTrace: stackTrace,
@@ -34,21 +34,19 @@ class ReviewsTab extends ConsumerWidget {
       },
       data: (data) {
         if (data.isEmpty) {
-          return SliverToBoxAdapter(
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(16.0.sp),
-                child: Column(
-                  children: <Widget>[
-                    SizedBox(height: 16.0.h),
-                    Icon(
-                      Icons.blinds_closed,
-                      color: Colors.grey.shade300,
-                      size: 72.0,
-                    ),
-                    const Text('No reviews yet'),
-                  ],
-                ),
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(16.0.sp),
+              child: Column(
+                children: <Widget>[
+                  SizedBox(height: 16.0.h),
+                  Icon(
+                    Icons.blinds_closed,
+                    color: Colors.grey.shade300,
+                    size: 72.0,
+                  ),
+                  const Text('No reviews yet'),
+                ],
               ),
             ),
           );
@@ -56,31 +54,37 @@ class ReviewsTab extends ConsumerWidget {
 
         final isRefreshing = stateAsyncValue.isRefreshing;
 
-        return SliverList(
-          delegate: SliverChildBuilderDelegate(
-            childCount: data.length + (isRefreshing ? 1 : 0),
-            (context, index) {
-              if (index == data.length && isRefreshing) {
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3.0.w,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: epicBlueSecondary,
-                      color: epicBlue,
-                    ),
-                  ),
-                );
-              }
+        return CustomScrollView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          slivers: <Widget>[
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                childCount: data.length + (isRefreshing ? 1 : 0),
+                (context, index) {
+                  if (index == data.length && isRefreshing) {
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3.0.w,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: epicBlueSecondary,
+                          color: epicBlue,
+                        ),
+                      ),
+                    );
+                  }
 
-              final review = data.elementAt(index);
-              return ReviewCard(
-                index: index,
-                review: review,
-              );
-            },
-          ),
+                  final review = data.elementAt(index);
+                  return ReviewCard(
+                    index: index,
+                    review: review,
+                  );
+                },
+              ),
+            )
+          ],
         );
       },
     );
@@ -103,7 +107,13 @@ class ReviewCard extends StatelessWidget {
     return CircleAvatar(
       backgroundColor: Colors.primaries.elementAt(index),
       child: review.profilePic != null
-          ? ImageLoader(review.profilePic!)
+          ? ImageLoader(
+              review.profilePic!,
+              clipBehavior: Clip.hardEdge,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+              ),
+            )
           : FittedBox(
               child: Padding(
                 padding: EdgeInsets.all(8.0.sp),
@@ -118,8 +128,16 @@ class ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 8.0.w,
+        vertical: 8.0.h,
+      ),
+      margin: EdgeInsets.only(bottom: 16.0.h),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0),
+        color: tileColor,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -147,7 +165,14 @@ class ReviewCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text(review.comment),
+            child: Text(
+              review.comment,
+              style: TextStyle(
+                fontSize: 12.0.sp,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF464646),
+              ),
+            ),
           ),
         ],
       ),

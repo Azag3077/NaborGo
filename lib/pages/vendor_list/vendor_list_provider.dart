@@ -36,7 +36,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
         rating: 3,
         totalReviewCount: 32,
         minutesToArrive: const Duration(minutes: 23),
-        photoUri: Work4MeAssetsPath.profileImg,
+        photoUri: Work4MeAssetsPath.johnDoe,
         completedJobCount: 23,
       );
     });

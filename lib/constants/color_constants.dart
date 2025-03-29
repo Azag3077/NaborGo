@@ -65,6 +65,7 @@ Color acceptBtnFGColor = const Color(0xFF188E16);
 Color cancelBtnBGColor = const Color(0xFFFFF0F0);
 Color cancelBtnFGColor = const Color(0xFFEE5D5D);
 Color grey = const Color(0xFFA9A7A7);
+Color starColor = const Color(0xFFEDB900);
 
 // Text colors
 Color caption1Regular = const Color(0xFF5A5A5A); // 14

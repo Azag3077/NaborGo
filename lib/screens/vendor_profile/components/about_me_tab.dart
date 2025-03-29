@@ -15,9 +15,10 @@ class AboutMeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      spacing: 8.0.h,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        SizedBox(height: 16.0.h),
+        SizedBox(height: 8.0.h),
         Text(
           Work4MeText.aboutMe,
           style: Work4MeTextStyle.body2SemiBold,
