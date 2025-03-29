@@ -9,7 +9,7 @@ import '../../data/models/service.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../utils/paginated_provider.dart';
 import 'components/cards.dart';
-import 'vendor_list_provider.dart';
+import 'provider.dart';
 
 class VendorsPage extends ConsumerWidget {
   const VendorsPage({super.key});
@@ -20,8 +20,8 @@ class VendorsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final service = ModalRoute.of(context)!.settings.arguments as Service;
     final id = service.id;
-    final stateAsyncValue = ref.watch(vendorListFutureNotifierProvider(id));
-    final notifier = ref.read(vendorListFutureNotifierProvider(id).notifier);
+    final stateAsyncValue = ref.watch(vendorsFutureNotifierProvider(id));
+    final notifier = ref.read(vendorsFutureNotifierProvider(id).notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text('${service.name} service')),

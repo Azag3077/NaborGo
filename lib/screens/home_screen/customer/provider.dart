@@ -8,7 +8,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/notification/page.dart';
-import '../../../pages/vendor_list/page.dart';
+import '../../../pages/vendors/page.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 

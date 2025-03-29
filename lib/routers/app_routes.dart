@@ -16,7 +16,7 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
-import '../pages/vendor_list/page.dart';
+import '../pages/vendors/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/verify_otp/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';

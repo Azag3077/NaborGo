@@ -66,6 +66,6 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
   }
 }
 
-final vendorListFutureNotifierProvider =
+final vendorsFutureNotifierProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorService>, int>(
         _AsyncNotifier.new);
