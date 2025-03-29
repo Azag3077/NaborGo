@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../pages/help_feed/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../navigation_bar_screen/provider.dart';
@@ -67,6 +68,7 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
   Future<void> retry() async {
     state = const AsyncLoading();
     ref.invalidateSelf();
+    ref.invalidate(helpFeedPageProvider(null));
   }
 
   void onBellIcon(BuildContext context) =>

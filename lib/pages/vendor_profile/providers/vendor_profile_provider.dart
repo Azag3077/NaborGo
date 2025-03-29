@@ -64,11 +64,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
-  //TODO: Currently not in use
   void onChat(BuildContext context, String userId) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
 
-  //TODO: Currently not in use
   void onContact(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -90,18 +88,19 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   Future<void> onRequest(BuildContext context) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
-    showModalBottomSheet(
+    final controller = TextEditingController();
+
+    await showModalBottomSheet(
       context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: Work4MeText.requestVendor,
-          pryButtonText: Work4MeText.immediately,
-          secButtonText: Work4MeText.bookADate,
-          onPryButton: () => _handleRequest(context),
-          onSecButton: () => _onBookADate(context),
-        );
-      },
+      builder: (_) => BookADateBottomSheet(
+        controller: controller,
+        onPickADate: () => _onPickADate(context),
+        onConfirmOrder: (selectedDate) =>
+            _handleRequest(context, selectedDate, controller.text),
+      ),
     );
+    await _delay();
+    controller.dispose();
   }
 
   Future<void> _delay() async =>
@@ -129,7 +128,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (response.hasData) return _handleSuccess(context);
   }
 
-  Future<void> _onBookADate(BuildContext context) async {
+  Future<void> _onPickADate(BuildContext context) async {
     pop(context);
     await _delay();
     if (!context.mounted) return;
@@ -138,11 +137,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     await showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => BookADateBottomSheet(
-        controller: controller,
-        onConfirmOrder: (selectedDate) =>
-            _handleRequest(context, selectedDate, controller.text),
+      builder: (_) => BottomSheetLayout(
+        title: 'Pick ne',
+        // controller: controller,
+        // onConfirmOrder: (selectedDate) =>
+        //     _handleRequest(context, selectedDate, controller.text),
       ),
     );
     await _delay();

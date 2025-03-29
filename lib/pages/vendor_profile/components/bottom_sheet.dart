@@ -11,6 +11,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../routers/router.dart';
 
 final _selectedDateStateProvider =
     StateProvider.autoDispose<DateTime?>((_) => null);
@@ -21,11 +22,28 @@ class BookADateBottomSheet extends ConsumerWidget {
   const BookADateBottomSheet({
     super.key,
     required this.controller,
+    required this.onPickADate,
     required this.onConfirmOrder,
   });
 
   final TextEditingController controller;
+  final VoidCallback onPickADate;
   final ValueChanged<DateTime> onConfirmOrder;
+
+  Future<void> _onPickADate(BuildContext context) async {
+    pop(context);
+    await Future.delayed(const Duration(milliseconds: 300));
+    // if (!context.mounted) return;
+
+    showDialog(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Pick a date',
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,19 +52,21 @@ class BookADateBottomSheet extends ConsumerWidget {
 
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
-      title: Work4MeText.bookADate,
+      title: 'Make a request',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          32.0.verticalSpace,
           CustomButton(
-            labelText: Work4MeText.date,
             prefixIconData: Icons.calendar_month,
             hintText: Work4MeText.chooseDate,
             text: selectedDate?.toStr(),
-            onPressed: () => ref
-                .read(_showCalendarStateProvider.notifier)
-                .state = !showCalendarState,
+            onPressed: onPickADate,
+            // onPressed: () => _onPickADate(context),
+            // onPressed: () => ref
+            //     .read(_showCalendarStateProvider.notifier)
+            //     .state = !showCalendarState,
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 300),

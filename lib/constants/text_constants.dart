@@ -131,7 +131,7 @@ class Work4MeText {
   static const request = 'Request';
   static const requestVendor = 'Request Vendor';
   static const immediately = 'Immediately';
-  static const bookADate = 'Book a Date';
+  static const bookADate = 'Book a date';
   static const callVendor = 'Call Vendor';
   static const inAppCall = 'In-App Call';
   static const inAppChat = 'In-App Chat';

@@ -91,7 +91,7 @@ class VendorProfilePage extends ConsumerWidget {
                       SliverAppBar(
                         pinned: true,
                         floating: false,
-                        expandedHeight: 200.0.h,
+                        expandedHeight: 282.0.h,
                         bottom: PreferredSize(
                           preferredSize: Size.zero,
                           child: Container(
@@ -108,7 +108,7 @@ class VendorProfilePage extends ConsumerWidget {
                           builder: (context, constraints) {
                             final collapseRatio =
                                 (constraints.maxHeight - kToolbarHeight) /
-                                    (200.0.h - kToolbarHeight);
+                                    (282.0.h - kToolbarHeight);
 
                             return FlexibleSpaceBar(
                               title: Opacity(
@@ -176,7 +176,8 @@ class VendorProfilePage extends ConsumerWidget {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () {},
+                                    onPressed: () =>
+                                        notifier.onContact(context),
                                     style: IconButton.styleFrom(
                                       backgroundColor: placeboBlueColor,
                                       minimumSize: Size.zero,
@@ -187,7 +188,8 @@ class VendorProfilePage extends ConsumerWidget {
                                         SvgPicture.asset(Work4MeSvgAssets.call),
                                   ),
                                   IconButton(
-                                    onPressed: () {},
+                                    onPressed: () =>
+                                        notifier.onChat(context, service.id),
                                     padding: EdgeInsets.all(12.0.sp),
                                     style: IconButton.styleFrom(
                                       backgroundColor: placeboBlueColor,
