@@ -134,10 +134,7 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                       _sliverHSpacer(),
                       SliverPersistentHeader(
                         pinned: true,
-                        delegate: StickyHeaderDelegate(
-                          child: const CategoriesView(),
-                          childHeight: 290.0.h,
-                        ),
+                        delegate: StickyHeaderDelegate(),
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
