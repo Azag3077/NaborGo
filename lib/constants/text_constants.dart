@@ -124,14 +124,14 @@ class Work4MeText {
 
 // *****************  Vendor Profile Screen Texts ************************
   static const profile = 'Profile';
-  static const aboutMe = 'About me';
+  static const aboutMe = 'About us';
   static const media = 'Media';
   static const reviews = 'Reviews';
   static const contact = 'Contact';
   static const request = 'Request';
   static const requestVendor = 'Request Vendor';
   static const immediately = 'Immediately';
-  static const bookADate = 'Book a Date';
+  static const bookADate = 'Book a date';
   static const callVendor = 'Call Vendor';
   static const inAppCall = 'In-App Call';
   static const inAppChat = 'In-App Chat';

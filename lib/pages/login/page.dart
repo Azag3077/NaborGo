@@ -58,80 +58,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         padding: EdgeInsets.symmetric(horizontal: 24.0.w),
         child: Form(
           key: notifier.formKey,
-          child: Column(
-            children: <Widget>[
-              32.0.verticalSpace,
-              CustomTextFormField(
-                label: Work4MeText.emailOrPhoneNumber,
-                hintText: Work4MeText.emailOrPhoneNumber,
-                controller: notifier.nameController,
-                keyboardType: TextInputType.name,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.email],
-                validator: (_) => Validator.validateEmailOrPhoneNumber(
-                    notifier.nameController.text),
-              ),
-              CustomTextFormField(
-                label: Work4MeText.password,
-                hintText: Work4MeText.passwordHint,
-                controller: notifier.passwordController,
-                validator: (_) => Validator.validateLoginPassword(
-                    notifier.passwordController.text),
-                obscureText: state.passwordObscureText,
-                autofillHints: const [AutofillHints.password],
-                suffixIcon: IconButton(
-                  onPressed: notifier.toggleObscureText,
-                  icon: SvgPicture.asset(state.passwordObscureText
-                      ? Work4MeSvgAssets.eyeSlash
-                      : Work4MeSvgAssets.eye),
+          child: AutofillGroup(
+            child: Column(
+              children: <Widget>[
+                32.0.verticalSpace,
+                CustomTextFormField(
+                  label: Work4MeText.emailOrPhoneNumber,
+                  hintText: Work4MeText.emailOrPhoneNumber,
+                  controller: notifier.nameController,
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  validator: (_) => Validator.validateEmailOrPhoneNumber(
+                      notifier.nameController.text),
                 ),
-              ),
-              8.0.verticalSpace,
-              CustomFilledButton(
-                text: Work4MeText.login,
-                isDisabled: state.disableActionButton,
-                isLoading: state.isLoading,
-                disabledToastMessage: 'Please fill all required filled',
-                onPressed: () => notifier.onLogin(context),
-              ),
-              8.0.verticalSpace,
-              TextButton(
-                onPressed: () => notifier.onForgotPassword(context),
-                child: Text(
-                  'Forgot Password?',
-                  style: TextStyle(
-                    fontSize: 14.0.sp,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF121A2C),
+                CustomTextFormField(
+                  label: Work4MeText.password,
+                  hintText: Work4MeText.passwordHint,
+                  controller: notifier.passwordController,
+                  validator: (_) => Validator.validateLoginPassword(
+                      notifier.passwordController.text),
+                  obscureText: state.passwordObscureText,
+                  autofillHints: const [AutofillHints.password],
+                  suffixIcon: IconButton(
+                    onPressed: notifier.toggleObscureText,
+                    icon: SvgPicture.asset(state.passwordObscureText
+                        ? Work4MeSvgAssets.eyeSlash
+                        : Work4MeSvgAssets.eye),
                   ),
                 ),
-              ),
-              const Spacer(),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  _buildDivider(),
-                  8.0.horizontalSpace,
-                  const Text('Or'),
-                  8.0.horizontalSpace,
-                  _buildDivider(),
-                ],
-              ),
-              const Spacer(),
-              Image.asset(ImageAssetNames.fingerprint),
-              SizedBox(height: 12.0.h),
-              SizedBox(height: 16.0.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  const Text(Work4MeText.noAccountYet),
-                  CustomTextButton(
-                    text: Work4MeText.signUp,
-                    onPressed: () => notifier.onSignIn(context),
+                8.0.verticalSpace,
+                CustomFilledButton(
+                  text: Work4MeText.login,
+                  isDisabled: state.disableActionButton,
+                  isLoading: state.isLoading,
+                  disabledToastMessage: 'Please fill all required filled',
+                  onPressed: () => notifier.onLogin(context),
+                ),
+                8.0.verticalSpace,
+                TextButton(
+                  onPressed: () => notifier.onForgotPassword(context),
+                  child: Text(
+                    'Forgot Password?',
+                    style: TextStyle(
+                      fontSize: 14.0.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF121A2C),
+                    ),
                   ),
-                ],
-              ),
-            ],
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _buildDivider(),
+                    8.0.horizontalSpace,
+                    const Text('Or'),
+                    8.0.horizontalSpace,
+                    _buildDivider(),
+                  ],
+                ),
+                const Spacer(),
+                Image.asset(ImageAssetNames.fingerprint),
+                SizedBox(height: 12.0.h),
+                SizedBox(height: 16.0.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Text(Work4MeText.noAccountYet),
+                    CustomTextButton(
+                      text: Work4MeText.signUp,
+                      onPressed: () => notifier.onSignIn(context),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

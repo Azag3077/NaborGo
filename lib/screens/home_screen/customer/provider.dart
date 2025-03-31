@@ -7,7 +7,9 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../pages/help_feed/provider.dart';
 import '../../../pages/notification/page.dart';
+import '../../../pages/vendors/page.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 
@@ -34,10 +36,10 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
     return _State(quickServices: quickServices);
   }
 
-  Future<void> onQuickRequest(BuildContext context, int id) async {
+  Future<void> onQuickRequest(BuildContext context, Service service) async {
     ref.invalidateSelf();
     ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
-    pushNamed(context, AppRoutes.vendorList.routeName, arguments: id);
+    pushNamed(context, VendorsPage.routeName, arguments: service);
   }
 
   Position? _position;
@@ -66,6 +68,7 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
   Future<void> retry() async {
     state = const AsyncLoading();
     ref.invalidateSelf();
+    ref.invalidate(helpFeedPageProvider(null));
   }
 
   void onBellIcon(BuildContext context) =>

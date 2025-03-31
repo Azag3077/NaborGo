@@ -37,7 +37,10 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
     final hasError = catsAsyncValue.hasError || postAsyncValue.hasError;
     final error = catsAsyncValue.error ?? postAsyncValue.error;
     final stackTrace = catsAsyncValue.stackTrace ?? postAsyncValue.stackTrace;
-    final posts = postAsyncValue.value ?? [];
+
+    List posts = [];
+
+    if (postAsyncValue.hasValue) posts = postAsyncValue.value!;
 
     return Scaffold(
       appBar: HomeAppBar(
@@ -134,10 +137,7 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                       _sliverHSpacer(),
                       SliverPersistentHeader(
                         pinned: true,
-                        delegate: StickyHeaderDelegate(
-                          child: const CategoriesView(),
-                          childHeight: 290.0.h,
-                        ),
+                        delegate: StickyHeaderDelegate(),
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
@@ -238,140 +238,6 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                     ],
                   ),
                 ),
-      // body: stateAsyncValue.when(
-      //   loading: () => const CustomerHomeLoadingShimmer(),
-      //   error: (Object error, StackTrace stackTrace) {
-      //     return FutureErrorWidget(
-      //       error: error,
-      //       stackTrace: stackTrace,
-      //       actionCallback: notifier.retry,
-      //     );
-      //   },
-      //   data: (state) {
-      //     return RefreshIndicator(
-      //       onRefresh: () async => ref.refresh(customerHomeFutureProvider),
-      //       child: CustomScrollView(
-      //         slivers: <Widget>[
-      //           _sliverHSpacer(),
-      //           SwiperView(
-      //             children: List.generate(3, (_) {
-      //               return Container(
-      //                 padding: EdgeInsets.only(left: 24.0.w),
-      //                 decoration: BoxDecoration(
-      //                   color: epicBlue,
-      //                   borderRadius: BorderRadius.circular(16.0.r),
-      //                   image: const DecorationImage(
-      //                     image: AssetImage(ImageAssetNames.cash),
-      //                     alignment: Alignment.centerRight,
-      //                   ),
-      //                 ),
-      //                 child: Column(
-      //                   mainAxisAlignment: MainAxisAlignment.center,
-      //                   crossAxisAlignment: CrossAxisAlignment.start,
-      //                   children: <Widget>[
-      //                     Text(
-      //                       'Earn',
-      //                       style: TextStyle(
-      //                         fontWeight: FontWeight.w600,
-      //                         color: Colors.white,
-      //                         fontSize: 12.0.sp,
-      //                         height: 1,
-      //                       ),
-      //                     ),
-      //                     Text(
-      //                       'Extra cash with',
-      //                       style: TextStyle(
-      //                         fontWeight: FontWeight.w700,
-      //                         color: Colors.white,
-      //                         fontSize: 16.0.sp,
-      //                         height: 1,
-      //                       ),
-      //                     ),
-      //                     Text(
-      //                       'Work For Me',
-      //                       style: TextStyle(
-      //                         fontWeight: FontWeight.bold,
-      //                         color: Colors.white,
-      //                         fontSize: 23.51.sp,
-      //                         height: 1,
-      //                       ),
-      //                     ),
-      //                     Text(
-      //                       'Work with people and earn extra',
-      //                       style: TextStyle(
-      //                         fontWeight: FontWeight.w500,
-      //                         color: Colors.white,
-      //                         fontSize: 12.0.sp,
-      //                         height: 1,
-      //                       ),
-      //                     ),
-      //                   ],
-      //                 ),
-      //               );
-      //             }),
-      //           ),
-      //           _sliverHSpacer(),
-      //           SliverPersistentHeader(
-      //             pinned: true,
-      //             delegate: StickyHeaderDelegate(
-      //               child: const CategoriesView(),
-      //               childHeight: 290.0.h,
-      //             ),
-      //           ),
-      //           SliverToBoxAdapter(
-      //             child: Padding(
-      //               padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.h, 0),
-      //               child: InkWell(
-      //                 onTap: () => pushNamed(context, HelpFeedPage.routeName),
-      //                 child: Row(
-      //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      //                   children: <Widget>[
-      //                     Text(
-      //                       'Help feed',
-      //                       style: Work4MeTextStyle.body2SemiBold,
-      //                     ),
-      //                     Text(
-      //                       'Community',
-      //                       style: TextStyle(
-      //                         color: epicBlue,
-      //                         fontSize: 12.0.sp,
-      //                       ),
-      //                     ),
-      //                   ],
-      //                 ),
-      //               ),
-      //             ),
-      //           ),
-      //           SliverPadding(
-      //             padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-      //             sliver: SliverList(
-      //               delegate: SliverChildBuilderDelegate(
-      //                 (context, index) {
-      //                   const post = Post(
-      //                     id: 1,
-      //                     title: 'Who has a ladder?',
-      //                     content: 'I need it to fix my roof tomorrow.',
-      //                     customerName: 'Seth Rollins',
-      //                     customerPhotoFileUri: Work4MeAssetsPath.profile,
-      //                     distanceAwayInMetres: 123,
-      //                     fileUri: 'fileUri',
-      //                   );
-      //
-      //                   return HelpFeedListTile(
-      //                     post: post,
-      //                     onTap: () {},
-      //                   );
-      //                 },
-      //                 childCount: 10,
-      //               ),
-      //             ),
-      //           ),
-      //           _sliverHSpacer(24.0.h),
-      //         ],
-      //       ),
-      //     );
-      //   },
-      // ),
     );
   }
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../routers/app_routes.dart';
 import 'buttons.dart';
+import 'spinner.dart';
 
 class BottomSheetLayout extends StatelessWidget {
   const BottomSheetLayout({
@@ -23,7 +23,7 @@ class BottomSheetLayout extends StatelessWidget {
     this.onPryButton,
     this.onSecButton,
     this.fillPryButton = false,
-    this.showCancelButton = true,
+    this.showCancelButton = false,
     this.secBtnBgColor,
     this.useScrollView = true,
   });
@@ -62,13 +62,21 @@ class BottomSheetLayout extends StatelessWidget {
                 color: blackText,
               ),
             ),
-          ),
+          )
+        else
+          24.0.verticalSpace,
         if (title != null)
-          Padding(
-            padding: titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
-            child: Text(
-              title!,
-              style: Work4MeTextStyle.h6Medium,
+          Center(
+            child: Padding(
+              padding: titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
+              child: Text(
+                title!,
+                style: TextStyle(
+                  color: const Color(0xFF0E0E0E),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 32.0.sp,
+                ),
+              ),
             ),
           ),
         SizedBox(height: titleContentSpace.h),
@@ -118,19 +126,27 @@ class BottomSheetLayout extends StatelessWidget {
       ],
     );
 
-    return Container(
-      constraints: constraints ??
-          BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * .73,
+    return BlurryBackground(
+      child: Container(
+        constraints: constraints ??
+            BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * .73,
+            ),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(28.0.r),
           ),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: useScrollView
+            ? SingleChildScrollView(
+                child: child,
+              )
+            : child,
       ),
-      child: useScrollView
-          ? SingleChildScrollView(
-              child: child,
-            )
-          : child,
     );
   }
 }

@@ -3,22 +3,53 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/user.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
+import '../../../screens/media_display/models/media.dart';
+import '../../../screens/media_display/page.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
-import '../../media_display/models/media.dart';
-import '../../media_display/page.dart';
 import '../components/bottom_sheet.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
-  Future<VendorProfile> build(String arg) async =>
-      await ServicesController.getVendorProfile(arg);
+  Future<VendorProfile> build(String arg) async {
+    return VendorProfile(
+      id: 'id',
+      name: 'Glitz Makeup Studio',
+      description: 'Glitz Make Up Studio is a '
+          'lorem ipsum text that goes for long. '
+          'Glitz Make Up Studio is a lorem ipsum '
+          'text that goes for long. Glitz Make Up Studio '
+          'is a lorem ipsum text that goes for long.',
+      vendor: Vendor(
+        id: 12,
+        user: UserProfile(
+          id: 'id',
+          firstName: 'firstName',
+          lastName: 'lastName',
+          email: 'email',
+          phoneNumber: 'phoneNumber',
+          photoFileUri: Work4MeAssetsPath.order,
+          createdOn: DateTime.now(),
+          roleNames: [Role.vendor],
+        ),
+      ),
+      medias: [
+        Work4MeAssetsPath.johnDoe,
+        Work4MeAssetsPath.profile,
+        Work4MeAssetsPath.profileImg,
+      ],
+    );
+    return await ServicesController.getVendorProfile(arg);
+  }
 
   void onTapImage(BuildContext context, String imageUrl) {
     pushNamed(
@@ -33,11 +64,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
-  //TODO: Currently not in use
   void onChat(BuildContext context, String userId) =>
       pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
 
-  //TODO: Currently not in use
   void onContact(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -59,18 +88,19 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   Future<void> onRequest(BuildContext context) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
-    showModalBottomSheet(
+    final controller = TextEditingController();
+
+    await showModalBottomSheet(
       context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: Work4MeText.requestVendor,
-          pryButtonText: Work4MeText.immediately,
-          secButtonText: Work4MeText.bookADate,
-          onPryButton: () => _handleRequest(context),
-          onSecButton: () => _onBookADate(context),
-        );
-      },
+      builder: (_) => BookADateBottomSheet(
+        controller: controller,
+        onPickADate: () => _onPickADate(context),
+        onConfirmOrder: (selectedDate) =>
+            _handleRequest(context, selectedDate, controller.text),
+      ),
     );
+    await _delay();
+    controller.dispose();
   }
 
   Future<void> _delay() async =>
@@ -98,7 +128,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (response.hasData) return _handleSuccess(context);
   }
 
-  Future<void> _onBookADate(BuildContext context) async {
+  Future<void> _onPickADate(BuildContext context) async {
     pop(context);
     await _delay();
     if (!context.mounted) return;
@@ -107,11 +137,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     await showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => BookADateBottomSheet(
-        controller: controller,
-        onConfirmOrder: (selectedDate) =>
-            _handleRequest(context, selectedDate, controller.text),
+      builder: (_) => BottomSheetLayout(
+        title: 'Pick ne',
+        // controller: controller,
+        // onConfirmOrder: (selectedDate) =>
+        //     _handleRequest(context, selectedDate, controller.text),
       ),
     );
     await _delay();
