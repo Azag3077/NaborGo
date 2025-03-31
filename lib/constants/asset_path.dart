@@ -1,6 +1,7 @@
 class ImageAssetNames {
   static const _root = 'assets/images/new';
 
+  static const appLogo = '$_root/app-logo.png';
   static const arrowRight = '$_root/arrow-right.png';
 
   // Onboarding Images
@@ -24,6 +25,10 @@ class ImageAssetNames {
   static const circleCheckmark = '$_root/circle-checkmark.png';
   static const fingerprint = '$_root/fingerprint.png';
   static const mail = '$_root/mail.png';
+  static const location = '$_root/location.png';
+  static const cash = '$_root/cash.png';
+  static const postEdit = '$_root/post-edit.png';
+  static const emptyFeed = '$_root/empty-feed.png';
 
   static const idCard = '$_root/id-card.png';
   static const faceId = '$_root/face-id.png';
@@ -73,6 +78,11 @@ class Work4MeAssetsPath {
 
 class Work4MeSvgAssets {
   static const _root = 'assets/svg_icons';
+
+  static const home = '$_root/home.svg';
+  static const chatsBubble = '$_root/chat-bubble.svg';
+  static const calendar = '$_root/calendar.svg';
+  static const account = '$_root/account.svg';
 
   static const eye = '$_root/eye.svg';
   static const eyeSlash = '$_root/eye-slash.svg';

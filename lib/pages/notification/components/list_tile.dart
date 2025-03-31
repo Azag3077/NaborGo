@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../constants/color_constants.dart';
 import '../../../data/models/notification.dart';
 
 class NotificationListTile extends StatelessWidget {
@@ -17,7 +18,7 @@ class NotificationListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      tileColor: notification.isRead ? Colors.white : const Color(0xFFE6EFFE),
+      tileColor: notification.isRead ? Colors.white : tileColor,
       leading: Container(
         padding: EdgeInsets.all(8.0.sp),
         decoration: BoxDecoration(

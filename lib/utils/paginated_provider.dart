@@ -54,7 +54,6 @@ abstract class PaginatedNotifier<T, Arg>
     final length = state.value!.length;
     final pixels = scrollNotification.metrics.pixels;
     final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
-    print([_totalCount, length]);
 
     if (pixels >= limit && length < _totalCount && !_isFetching) {
       _pageNumber++;

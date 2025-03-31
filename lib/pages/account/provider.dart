@@ -8,7 +8,8 @@ import '../../data/network/api_services/user.dart';
 import '../../pages/select_login_type/page.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/dail_contact.dart';
-import '../otp_verification_screen/screen.dart';
+import '../password_manager/page.dart';
+import '../profile/page.dart';
 import 'components/dialog.dart';
 
 class _State {
@@ -59,7 +60,7 @@ class _ProfileNotifier extends Notifier<_State> {
 
     pushNamed(
       context,
-      AppRoutes.editProfile.routeName,
+      ProfileScreen.routeName,
       arguments: Work4MeText.editProfile,
     );
   }
@@ -79,14 +80,7 @@ class _ProfileNotifier extends Notifier<_State> {
   void onChangePassword(BuildContext context) {
     if (isGuestUser(context)) return;
 
-    pushNamed(
-      context,
-      AppRoutes.otpVerification.routeName,
-      arguments: OtpVerificationArgs(
-        phoneNumber: '01234567891',
-        routeName: AppRoutes.changePassword.routeName,
-      ),
-    );
+    pushNamed(context, PasswordManager.routeName);
   }
 
   void onContactSupport(BuildContext context) {
@@ -109,7 +103,14 @@ class _ProfileNotifier extends Notifier<_State> {
 
   void onAbout(BuildContext context) {}
 
-  void onLogout(BuildContext context) {
+  Future<void> onLogout(BuildContext context) async {
+    final result = await showModalBottomSheet<bool?>(
+      context: context,
+      builder: (_) => const LogoutBottomSheetContent(),
+    );
+
+    if (!context.mounted || result != true) return;
+
     pushNamedAndRemoveUntil(context, SelectLoginTypeScreen.routeName);
     UserApiService.logout();
   }

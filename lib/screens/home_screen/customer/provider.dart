@@ -8,6 +8,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/notification/page.dart';
+import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 
 class _State {
@@ -69,6 +70,9 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
 
   void onBellIcon(BuildContext context) =>
       pushNamed(context, NotificationPage.routeName);
+
+  void onPostFeed() =>
+      ref.read(navigationScreenProvider.notifier).updatePageIndex(2);
 }
 
 final customerHomeFutureProvider =

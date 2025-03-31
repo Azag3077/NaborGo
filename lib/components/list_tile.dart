@@ -33,7 +33,7 @@ class CustomListTile extends StatelessWidget {
     if (leadingIconData != null) {
       child = Icon(
         leadingIconData!,
-        color: mithrilColor,
+        color: tileIconColor,
       );
     } else if (leadingSvgIconPath != null) {
       child = SvgPicture.asset(leadingSvgIconPath!);
@@ -51,7 +51,7 @@ class CustomListTile extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: iconButtonBgColor,
+        color: tileIconBgColor,
       ),
       child: child,
     );
@@ -65,7 +65,14 @@ class CustomListTile extends StatelessWidget {
       title: Text(
         titleText,
         style: Work4MeTextStyle.caption1Regular.copyWith(
-            fontSize: 17.sp, color: blackText, fontWeight: FontWeight.w400),
+          fontSize: 16.0.sp,
+          color: blackText,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      tileColor: tileColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16.0.r),
       ),
       trailing: trailing ??
           Icon(
@@ -74,7 +81,7 @@ class CustomListTile extends StatelessWidget {
           ),
       contentPadding: contentPadding ??
           EdgeInsets.symmetric(
-            horizontal: 16.0.w,
+            horizontal: 12.0.w,
             vertical: 4.0.h,
           ),
     );

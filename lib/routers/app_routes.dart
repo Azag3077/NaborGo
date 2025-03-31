@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
+import '../pages/edit_profile/page.dart';
+import '../pages/help_feed/page.dart';
 import '../pages/kyc/page.dart';
+import '../pages/booking_summary/page.dart';
 import '../pages/login/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
+import '../pages/password_manager/page.dart';
+import '../pages/profile/page.dart';
 import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
 import '../pages/select_login_type/page.dart';
@@ -13,11 +18,9 @@ import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
 import '../pages/verify_otp/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
-import '../screens/change_password/change_password_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/complete_order/screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
-import '../screens/edit_profile/edit_profile_screen.dart';
 import '../screens/media_display/page.dart';
 import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
@@ -48,6 +51,11 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   KycPage.routeName: (context) => const KycPage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
+  EditProfileScreen.routeName: (context) => const EditProfileScreen(),
+  ProfileScreen.routeName: (context) => const ProfileScreen(),
+  PasswordManager.routeName: (context) => const PasswordManager(),
+  HelpFeedPage.routeName: (context) => const HelpFeedPage(),
+  BookingSummaryPage.routeName: (context) => const BookingSummaryPage(),
 
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
@@ -61,12 +69,10 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   // AppRoutes.cancelledOrders.routeName: (context) => const CancelledOrdersWidget(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.chat.routeName: (context) => const ChatScreen(),
-  AppRoutes.changePassword.routeName: (context) => const ChangePasswordScreen(),
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
   AppRoutes.mediaDisplay.routeName: (context) => const MediaDisplayPage(),
-  AppRoutes.editProfile.routeName: (context) => const EditProfileScreen(),
   AppRoutes.bankAccountDetails.routeName: (context) =>
       const BankAccountDetailsScreen(),
   AppRoutes.myServices.routeName: (context) => const MyServicesScreen(),
@@ -91,10 +97,8 @@ enum AppRoutes {
   bankTransfer,
   walletTransactionHistoryFilter,
   orderDetailsPage,
-  changePassword,
   chat,
   mediaDisplay,
-  editProfile,
   bankAccountDetails,
   myServices,
   documentUpload,

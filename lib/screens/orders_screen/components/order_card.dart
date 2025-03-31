@@ -45,6 +45,153 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onCancel;
   final VoidCallback? onComplete;
 
+  @override
+  Widget build(BuildContext context) {
+    return MaterialButton(
+      elevation: 0,
+      onPressed: onPressed,
+      color: tileColor,
+      padding: EdgeInsets.all(12.0.sp),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+      ),
+      child: Row(
+        children: <Widget>[
+          Image.asset(ImageAssetNames.appLogo),
+          SizedBox(width: 8.0.w),
+          Expanded(
+            child: Column(
+              spacing: 6.0.h,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            name,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: Work4MeTextStyle.body2SemiBold
+                                .copyWith(fontSize: 18.0.sp),
+                          ),
+                          Row(
+                            spacing: 8.0.w,
+                            children: <Widget>[
+                              ImageLoader(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                width: 20.0.w,
+                                height: 20.0.w,
+                                clipBehavior: Clip.hardEdge,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20.0.w),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14.0.sp,
+                                    fontWeight: FontWeight.normal,
+                                    color: const Color(0xFF222222),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      spacing: 6.0.h,
+                      children: <Widget>[
+                        Text(
+                          '₦20,000',
+                          style: TextStyle(
+                            color: epicBlue,
+                            fontSize: 14.0.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.0.w,
+                            vertical: 3.0.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(20.0.r),
+                          ),
+                          child: Text(
+                            'Done',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.normal,
+                              fontSize: 12.0.sp,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Text(
+                  datetime?.toDateAndTime ?? 'UNKNOWN',
+                  style: TextStyle(
+                    fontSize: 12.0.sp,
+                    fontWeight: FontWeight.normal,
+                    color: const Color(0xFF848484),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class OrderCardOld extends StatelessWidget {
+  const OrderCardOld({
+    super.key,
+    required this.imageUrl,
+    required this.name,
+    required this.datetime,
+    required this.address,
+    required this.status,
+    required this.isCustomer,
+    this.isExpanded = false,
+    this.onPressed,
+    this.onExpand,
+    this.onCall,
+    this.onChat,
+    this.onAccept,
+    this.onCancel,
+    this.onComplete,
+  });
+
+  final String imageUrl;
+  final String name;
+  final DateTime? datetime;
+  final String? address;
+  final OrderStatus status;
+  final bool isCustomer;
+  final bool isExpanded;
+  final VoidCallback? onPressed;
+  final VoidCallback? onExpand;
+  final VoidCallback? onCall;
+  final VoidCallback? onChat;
+  final VoidCallback? onAccept;
+  final VoidCallback? onCancel;
+  final VoidCallback? onComplete;
+
   Row _labelRow({required String key, required String value}) {
     return Row(
       children: <Widget>[

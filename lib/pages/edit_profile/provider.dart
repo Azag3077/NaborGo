@@ -12,6 +12,11 @@ class _State {
 class CustomerEditProfileNotifier extends StateNotifier<_State> {
   CustomerEditProfileNotifier() : super(_State());
 
+  void onEditProfile(BuildContext context) =>
+      pushNamed(context, AppRoutes.bankAccountDetails.routeName);
+
+  void onSave(BuildContext context) {}
+
   void onMyService(BuildContext context) =>
       pushNamed(context, AppRoutes.myServices.routeName);
 

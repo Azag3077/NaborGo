@@ -14,6 +14,7 @@ class CustomTextFormField extends StatelessWidget {
     this.label,
     this.labelText,
     this.hintText,
+    this.initialValue,
     this.errorText,
     this.inputFormatters,
     this.validator,
@@ -24,7 +25,7 @@ class CustomTextFormField extends StatelessWidget {
     this.obscuringCharacter = '*',
     this.textCapitalization = TextCapitalization.none,
     this.isValidated = false,
-    bool readOnly = false,
+    this.readOnly = false,
     this.onTap,
     this.radius = 6.0,
     this.hideLabelText = false,
@@ -38,6 +39,7 @@ class CustomTextFormField extends StatelessWidget {
   final String? label;
   final String? labelText;
   final String? hintText;
+  final String? initialValue;
   final String? errorText;
   final List<TextInputFormatter>? inputFormatters;
   final FormFieldValidator<String>? validator;
@@ -45,6 +47,7 @@ class CustomTextFormField extends StatelessWidget {
   final EdgeInsets margin;
   final Widget? suffixIcon;
   final bool obscureText;
+  final bool readOnly;
   final String obscuringCharacter;
   final TextCapitalization textCapitalization;
   final bool isValidated;
@@ -82,14 +85,18 @@ class CustomTextFormField extends StatelessWidget {
               Container(
                 padding: shouldHideLabel ? EdgeInsets.only(top: 3.h) : null,
                 decoration: BoxDecoration(
+                  color: readOnly ? tileColor : null,
                   borderRadius: BorderRadius.circular(radius.r),
-                  border: Border.all(
-                    color: state.hasError
-                        ? Theme.of(context).colorScheme.error
-                        : textFormFieldBorderColor,
-                  ),
+                  border: readOnly
+                      ? null
+                      : Border.all(
+                          color: state.hasError
+                              ? Theme.of(context).colorScheme.error
+                              : textFormFieldBorderColor,
+                        ),
                 ),
-                child: TextField(
+                child: TextFormField(
+                  initialValue: initialValue,
                   controller: controller,
                   keyboardType: keyboardType,
                   textInputAction: textInputAction,
@@ -101,10 +108,11 @@ class CustomTextFormField extends StatelessWidget {
                   canRequestFocus: canRequestFocus,
                   autofillHints: autofillHints,
                   onChanged: (value) => _onChanged(value, state),
-                  onSubmitted: (_) => _onSubmitted(state),
+                  onFieldSubmitted: (_) => _onSubmitted(state),
                   onTapOutside: (_) => _onTapOutside(),
                   onTap: () => _onTap(context, state),
                   maxLength: maxLength,
+                  readOnly: readOnly,
                   buildCounter: (
                     _, {
                     required int currentLength,
@@ -201,6 +209,7 @@ class CustomTextField extends StatelessWidget {
     this.onTap,
     this.canRequestFocus = true,
     this.autofocus = false,
+    this.borderColor,
   });
 
   final TextEditingController? controller;
@@ -223,6 +232,7 @@ class CustomTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool canRequestFocus;
   final bool autofocus;
+  final Color? borderColor;
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 
@@ -265,7 +275,10 @@ class CustomTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius.r),
-          borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
+          borderSide: BorderSide(
+            color: borderColor ?? textFieldBorderColor,
+            width: 1.4.w,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius.r),

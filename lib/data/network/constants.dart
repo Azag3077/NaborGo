@@ -1,7 +1,6 @@
 const apiKey = 1;
 const apiVersion = 1;
-const baseUrl =
-    'https://5cf4-2c0f-2a80-a27-ae10-741e-3381-aaae-3edf.ngrok-free.app';
+const baseUrl = 'https://cb4e-102-215-57-82.ngrok-free.app';
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';
@@ -23,7 +22,7 @@ const vendorOrderEndpoint = '/vendor/orders';
 const orderMessagesEndpoint = '/order-messages';
 const generatePaymentLinkEndpoint = '/invoices/generate-link';
 
-// VERIIFICATION CODE ENDPOINTS
+// VERIFICATION CODE ENDPOINTS
 const verificationCodes = '/verification-codes';
 
 //  //  // TOKEN KEYS //  //  //

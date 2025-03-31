@@ -5,7 +5,7 @@ import '../../../components/app_bar.dart';
 import '../../../components/list_tile.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
-import '../edit_profile_provider.dart';
+import '../provider.dart';
 
 class VendorEditProfileScreen extends ConsumerWidget {
   const VendorEditProfileScreen({super.key});
