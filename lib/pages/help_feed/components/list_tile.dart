@@ -13,7 +13,6 @@ class HelpFeedCard extends StatelessWidget {
     this.onPressed,
     this.onThreeDot,
     this.onShare,
-    this.onRepeat,
     this.onOfferHelp,
     required this.post,
   });
@@ -21,7 +20,6 @@ class HelpFeedCard extends StatelessWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onThreeDot;
   final VoidCallback? onShare;
-  final VoidCallback? onRepeat;
   final VoidCallback? onOfferHelp;
   final Post post;
 
@@ -81,13 +79,14 @@ class HelpFeedCard extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(
-            post.content,
-            style: TextStyle(
-              fontSize: 16.0.sp,
-              fontWeight: FontWeight.normal,
+          if (post.content != null)
+            Text(
+              post.content!,
+              style: TextStyle(
+                fontSize: 16.0.sp,
+                fontWeight: FontWeight.normal,
+              ),
             ),
-          ),
           Row(
             children: <Widget>[
               OutlinedButton(
@@ -114,14 +113,6 @@ class HelpFeedCard extends StatelessWidget {
                   iconSize: 20.0.sp,
                 ),
                 icon: const Icon(Icons.share),
-              ),
-              IconButton(
-                onPressed: onRepeat,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  iconSize: 20.0.sp,
-                ),
-                icon: const Icon(Icons.repeat),
               ),
               const Spacer(),
               Image.asset(

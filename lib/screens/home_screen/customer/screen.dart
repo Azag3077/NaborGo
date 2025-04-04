@@ -42,6 +42,9 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
 
     if (postAsyncValue.hasValue) posts = postAsyncValue.value!;
 
+    print(error.toString());
+    print(stackTrace.toString());
+
     return Scaffold(
       appBar: HomeAppBar(
         toolbarHeight: 132.0.h,
@@ -235,8 +238,6 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                                       notifier.onThreeDot(context, post),
                                   onShare: () =>
                                       notifier.onShare(context, post),
-                                  onRepeat: () =>
-                                      notifier.onRepeat(context, post),
                                   onOfferHelp: () =>
                                       notifier.onOfferHelp(context, post),
                                 );

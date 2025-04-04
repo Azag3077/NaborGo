@@ -27,7 +27,7 @@ class _AsyncNotifier extends PaginatedNotifier<Post, Null> {
     required int pageSize,
   }) async {
     // TODO:: Return this guy when ready for production.
-    await PostsController.getPosts(
+    return PostsController.getPosts(
       pageSize: pageSize,
       pageNumber: pageNumber,
     );
@@ -49,6 +49,13 @@ class _AsyncNotifier extends PaginatedNotifier<Post, Null> {
 
     await Future.delayed(const Duration(seconds: 2));
     return PaginatedResponse<Post>(totalCount: datLen, data: data);
+  }
+
+  @override
+  void onResume() {
+    // TODO: implement onResume
+    print(state.value?.length);
+    super.onResume();
   }
 
   void onPressed(BuildContext context, Post post) =>
@@ -74,8 +81,6 @@ class _AsyncNotifier extends PaginatedNotifier<Post, Null> {
   void _onDelete(BuildContext context, Post post) {}
 
   void onShare(BuildContext context, Post post) {}
-
-  void onRepeat(BuildContext context, Post post) {}
 
   void onOfferHelp(BuildContext context, Post post) =>
       pushNamed(context, OfferHelpPage.routeName);

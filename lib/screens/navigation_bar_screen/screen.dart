@@ -30,7 +30,7 @@ class NavigationScreen extends ConsumerWidget {
         ? <Widget>[
             const CustomerHomeScreen(),
             const ChatListScreen(),
-            PostRequestPage(),
+            const PostRequestPage(),
             const CustomerOrdersScreen(),
             const CustomerAccountScreen(),
           ]
@@ -66,6 +66,7 @@ class NavigationScreen extends ConsumerWidget {
                 onPressed: () => notifier.updatePageIndex(2),
                 elevation: 0,
                 backgroundColor: Colors.white,
+                heroTag: 'bottom-nav-button-tag',
                 shape: const CircleBorder(),
                 child: Container(
                   padding: EdgeInsets.all(4.0.w),

@@ -42,9 +42,15 @@ class PostRequestPage extends ConsumerWidget {
                     children: <Widget>[
                       16.0.verticalSpace,
                       CustomTextFormField(
-                        hintText: 'What do you need the help for?',
+                        label: 'Title',
+                        hintText: 'What do you need the help for Azag?',
                         onChanged: notifier.updateDescription1,
                         validator: Validator.validateName,
+                        maxLength: 12,
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text('${'12'}/23'),
                       ),
                       DescriptionTextField(
                         labelText: 'Addition description',

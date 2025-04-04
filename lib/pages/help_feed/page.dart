@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -148,7 +150,6 @@ class HelpFeedPage extends ConsumerWidget {
                               onThreeDot: () =>
                                   notifier.onThreeDot(context, post),
                               onShare: () => notifier.onShare(context, post),
-                              onRepeat: () => notifier.onRepeat(context, post),
                               onOfferHelp: () =>
                                   notifier.onOfferHelp(context, post),
                             );
@@ -157,10 +158,10 @@ class HelpFeedPage extends ConsumerWidget {
                       );
                     },
                   ),
-                  Center(
+                  const Center(
                     child: Text('Azag'),
                   ),
-                  Center(
+                  const Center(
                     child: Text('Azag'),
                   ),
                 ],
@@ -170,10 +171,11 @@ class HelpFeedPage extends ConsumerWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () => notifier.onPostFeed(context),
-          shape: CircleBorder(),
+          shape: const CircleBorder(),
+          heroTag: 'help-feed-page-tag',
           backgroundColor: epicBlue,
           foregroundColor: Colors.white,
-          child: Icon(Icons.add),
+          child: const Icon(Icons.add),
         ),
       ),
     );
