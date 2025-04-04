@@ -58,7 +58,7 @@ class ImageLoader extends StatelessWidget {
   final Clip clipBehavior;
 
   String get _image =>
-      image.isEmpty ? 'https://via.placeholder.com/400' : image;
+      image.isEmpty ? 'https://dummyimage.com/400/f5f5f5/424242&text=Dummy+Image' : image;
 
   @override
   Widget build(BuildContext context) {

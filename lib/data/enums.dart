@@ -3,7 +3,8 @@ enum Role { customer, vendor, admin }
 enum OrderStatus {
   pending('Pending', 'Created'),
   onGoing('On-Going', 'Accepted'),
-  completed('Completed', 'Completed');
+  completed('Completed', 'Completed'),
+  canceled('Canceled', 'Canceled');
 
   const OrderStatus(
     this.title,

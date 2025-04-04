@@ -21,6 +21,10 @@ extension NumDurationExtensions on num {
   Duration get hours => (this * 1000 * 1000 * 60 * 60).microseconds;
 
   Duration get days => (this * 1000 * 1000 * 60 * 60 * 24).microseconds;
+
+  Duration get week => (this * 1000 * 1000 * 60 * 60 * 24 * 7).microseconds;
+
+  Duration get years => (this * 1000 * 1000 * 60 * 60 * 24 * 365).microseconds;
 }
 
 extension NumExtension on num {

@@ -1,139 +1,54 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
 import '../../../components/webview.dart';
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
+import '../../../core/extensions/num_duration.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../pages/booking_summary/page.dart';
+import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
-import '../../../utils/dail_contact.dart';
-import '../../../utils/paginated_provider.dart';
 import '../../../utils/toast.dart';
 import '../../navigation_bar_screen/provider.dart';
 
-class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
+final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
+    PaginatedResponse<CustomerOrder>, String?>(_Notifier.new);
+
+class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, String?> {
+  final _sizePerPage = 20;
+
   @override
-  Future<PaginatedResponse<CustomerOrder>> fetchData({
-    required int pageNumber,
-    required int pageSize,
-  }) async {
-    return await OrdersController.getCustomerOrders(
-      status: arg,
-      pageSize: pageSize,
-      pageNumber: pageNumber,
-    );
-  }
+  Future<PaginatedResponse<CustomerOrder>> fetchData(int page) async {
+    const total = 36;
+    final reminder = total - (page == 1 ? 0 : state.value?.data.length ?? 0);
+    final len = min(_sizePerPage, reminder);
 
-  bool appointmentCardIsExpanded(String value) =>
-      ref.read(openedCardsStateProvider(arg)).contains(value);
+    final data = List.generate(len, (i) {
+      final index = (i + 1) + (page - 1) * _sizePerPage;
+      final name = 'Plumbing service' ' $index';
 
-  void onExpandOrderCard(String value) {
-    ref.read(openedCardsStateProvider(arg).notifier).update((values) {
-      if (values.contains(value)) {
-        values.removeWhere((i) => i == value);
-        return {...values};
-      }
-      return {...values, value};
+      return CustomerOrder(
+        id: 'id $i',
+        vendorName: name,
+        photoFileUri: '',
+        createdOn: DateTime.now(),
+        acceptedDate: DateTime.now(),
+      );
     });
-  }
 
-  void onContact(BuildContext context, CustomerOrder order) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: 'Call ${order.vendorName}',
-          pryButtonText: Work4MeText.inAppCall,
-          secButtonText: Work4MeText.dialNumber,
-          onPryButton: () {},
-          onSecButton: () {
-            pop(context);
-            // TODO: 'order.phoneNumber' does not exist yet.
-            dialContact('0123456789');
-          },
-        );
-      },
-    );
-  }
+    await Future.delayed(2.seconds);
 
-  void onChat(BuildContext context, CustomerOrder order) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: order);
+    return PaginatedResponse<CustomerOrder>(totalCount: total, data: data);
 
-  void onCancel(BuildContext context, String orderId) {
-    Future<void> handleCancelOrder() async {
-      pop(context);
-      showSpinnerDialog(context, canPop: false);
-      final response = await OrdersController.cancelOrder(orderId);
-
-      if (!context.mounted) return;
-      pop(context);
-
-      if (response.hasError) return showToast(response.error!.message);
-
-      if (response.hasData) {
-        showToast('Order successfully canceled');
-
-        /// Remove the deleted order from the list instead of refreshing.
-        removeItem((order) => order.id == orderId);
-      }
-    }
-
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: 'Cancel Order',
-          pryButtonText: 'No',
-          secButtonText: 'Cancel order',
-          onPryButton: () => pop(context),
-          onSecButton: handleCancelOrder,
-          secBtnBgColor: salmonRedColor,
-        );
-      },
-    );
-  }
-
-  void onComplete(BuildContext context, String orderId) {
-    return;
-    pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
-
-    Future<void> handleCancelOrder() async {
-      pop(context);
-      showSpinnerDialog(context, canPop: false);
-      final response = await OrdersController.cancelOrder(orderId);
-
-      if (!context.mounted) return;
-      pop(context);
-
-      if (response.hasError) return showToast(response.error!.message);
-
-      if (response.hasData) {
-        showToast('Order successfully canceled');
-
-        /// Remove the deleted order from the list instead of refreshing.
-        removeItem((order) => order.id == orderId);
-        // removeItem(item);
-      }
-    }
-
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: 'Cancel Order',
-          pryButtonText: 'No',
-          secButtonText: 'Cancel order',
-          onPryButton: () => pop(context),
-          onSecButton: handleCancelOrder,
-          secBtnBgColor: salmonRedColor,
-        );
-      },
+    return await OrdersController.getCustomerOrders(
+      status: arg ?? 'All',
+      pageSize: _sizePerPage,
+      pageNumber: page,
     );
   }
 
@@ -152,9 +67,7 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) {
-      return showToast(result.error!.message);
-    }
+    if (result.hasError) return showToast(result.error!.message);
 
     final _ = await Navigator.push(context, MaterialPageRoute(builder: (_) {
       return WebView(
@@ -162,17 +75,8 @@ class _AsyncNotifier extends PaginatedNotifier<CustomerOrder, String> {
         onExit: (status) => showToast(status),
       );
     }));
-
-    print(_);
   }
 
   void onRequestVendor(BuildContext context) =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(0);
 }
-
-final openedCardsStateProvider =
-    StateProviderFamily<Set<String>, String>((_, __) => {});
-
-final customerOrdersFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncNotifier, List<CustomerOrder>, String>(
-        _AsyncNotifier.new);

@@ -9,7 +9,7 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<bool>> orderVendor({
+  static Future<ApiResponse<String>> orderVendor({
     required String id,
     DateTime? scheduledDate,
     String? comment,
@@ -20,9 +20,9 @@ abstract class OrdersController {
         'ScheduledDate': scheduledDate,
         'AdditionalComment': comment,
       });
-      await DioClient.dio.post(orderEndpoint, data: formData);
+      final result = await DioClient.dio.post(orderEndpoint, data: formData);
 
-      return ApiResponse(data: true);
+      return ApiResponse(data: result.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

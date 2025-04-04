@@ -5,6 +5,8 @@ extension DatetimeUtils on DateTime {
       DateFormat(format).format(this);
 
   String get toMonDayAndTime => DateFormat('MMM dd, hh:mm aaa').format(this);
+  String get toMonDayYearAndTime =>
+      DateFormat('MMM dd yyyy, hh:mm aaa').format(this);
 
   String get toDateAndTime {
     final formattedDate = DateFormat(r"EEEE, d'th' MMMM - h:mma").format(this);

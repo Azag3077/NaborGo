@@ -21,6 +21,7 @@ class CustomTextFormField extends StatelessWidget {
     this.onChanged,
     EdgeInsets? margin,
     this.suffixIcon,
+    this.prefixIcon,
     this.obscureText = false,
     this.obscuringCharacter = '*',
     this.textCapitalization = TextCapitalization.none,
@@ -46,6 +47,7 @@ class CustomTextFormField extends StatelessWidget {
   final Function(String)? onChanged;
   final EdgeInsets margin;
   final Widget? suffixIcon;
+  final Widget? prefixIcon;
   final bool obscureText;
   final bool readOnly;
   final String obscuringCharacter;
@@ -128,6 +130,7 @@ class CustomTextFormField extends StatelessWidget {
                     border: InputBorder.none,
                     isDense: true,
                     suffixIcon: suffixIcon,
+                    prefixIcon: prefixIcon,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 16.w,
                       vertical: labelText == null ? 12.0.h : 6.0.h,
@@ -481,4 +484,98 @@ class AdjustedTextResult {
   final int newSelection;
 
   AdjustedTextResult({required this.text, required this.newSelection});
+}
+
+class DescriptionTextField extends StatelessWidget {
+  const DescriptionTextField({
+    super.key,
+    required this.labelText,
+    required this.hintText,
+    required this.onChanged,
+    required this.onAttachment,
+    required this.onCamera,
+    this.validator,
+  });
+
+  final String labelText;
+  final String hintText;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onAttachment;
+  final VoidCallback onCamera;
+  final FormFieldValidator<String>? validator;
+
+  Widget _buildIcon({
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: EdgeInsets.all(4.0.sp),
+        foregroundColor: epicBlue,
+        minimumSize: Size.zero,
+        iconSize: 24.0.sp,
+      ),
+      icon: Icon(icon),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: 4.0.h,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(labelText),
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(12.0.r),
+              bottom: Radius.circular(4.0.r),
+            ),
+            border: Border.all(
+              color: textFormFieldBorderColor,
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              TextFormField(
+                maxLines: 3,
+                validator: validator,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: hintText,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12.0.w,
+                    vertical: 8.0.h,
+                  ),
+                ),
+              ),
+              const Divider(height: 0),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 8.0.w,
+                  vertical: 4.0.h,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    _buildIcon(
+                      icon: Icons.attach_file,
+                      onPressed: () {},
+                    ),
+                    _buildIcon(
+                      icon: Icons.videocam_outlined,
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

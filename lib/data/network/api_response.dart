@@ -60,4 +60,14 @@ class PaginatedResponse<T> {
       data: (json['data'] as List).map((e) => fromJsonT(e)).toList(),
     );
   }
+
+  PaginatedResponse<T> copyWith({
+    List<T>? data,
+    int? totalCount,
+  }) {
+    return PaginatedResponse<T>(
+      data: data ?? this.data,
+      totalCount: totalCount ?? this.totalCount,
+    );
+  }
 }

@@ -161,7 +161,9 @@ class CustomButton extends StatelessWidget {
     this.hintText,
     this.text,
     this.errorText,
+    this.prefixIcon,
     this.prefixIconData,
+    this.radius,
     required this.onPressed,
   });
 
@@ -169,7 +171,9 @@ class CustomButton extends StatelessWidget {
   final String? hintText;
   final String? text;
   final String? errorText;
+  final Widget? prefixIcon;
   final IconData? prefixIconData;
+  final double? radius;
   final VoidCallback onPressed;
 
   @override
@@ -189,23 +193,23 @@ class CustomButton extends StatelessWidget {
             vertical: 14.0.h,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0.r),
+            borderRadius: BorderRadius.circular(radius ?? 12.0.r),
             side: BorderSide(
-              width: 1.6.w,
+              // width: 1.6.w,
               color: errorText != null && errorText!.isNotEmpty
                   ? salmonRedColor
                   : textFormFieldBorderColor,
             ),
           ),
           child: Row(
+            spacing: 8.0.w,
             children: <Widget>[
-              if (prefixIconData != null) ...[
+              if (prefixIcon != null) prefixIcon!,
+              if (prefixIconData != null)
                 Icon(
                   prefixIconData,
                   color: textFieldBorderColor,
                 ),
-                SizedBox(width: 8.0.w),
-              ],
               if (text != null)
                 Expanded(
                   child: Text(

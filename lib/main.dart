@@ -53,6 +53,7 @@ class Work4Me extends ConsumerWidget {
             primaryColor: epicBlue,
             useMaterial3: true,
             fontFamily: 'Inter',
+            colorScheme: ColorScheme.fromSeed(seedColor: epicBlue),
             scaffoldBackgroundColor: const Color(0xFFFAFAFA),
             appBarTheme: AppBarTheme(
               centerTitle: true,
@@ -64,7 +65,7 @@ class Work4Me extends ConsumerWidget {
               ),
             ),
             navigationBarTheme: NavigationBarThemeData(
-              indicatorColor: Colors.blue,
+              indicatorColor: Colors.red,
               labelTextStyle:
                   WidgetStateProperty.resolveWith<TextStyle?>((states) {
                 if (states.contains(WidgetState.selected)) {

@@ -224,10 +224,21 @@ class CustomerHomeScreen extends ConsumerWidget with RouteAware {
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
                                 final post = posts.elementAt(index);
+                                final notifier = ref
+                                    .read(helpFeedPageProvider(null).notifier);
 
-                                return HelpFeedListTile(
+                                return HelpFeedCard(
                                   post: post,
-                                  onTap: () {},
+                                  onPressed: () =>
+                                      notifier.onPressed(context, post),
+                                  onThreeDot: () =>
+                                      notifier.onThreeDot(context, post),
+                                  onShare: () =>
+                                      notifier.onShare(context, post),
+                                  onRepeat: () =>
+                                      notifier.onRepeat(context, post),
+                                  onOfferHelp: () =>
+                                      notifier.onOfferHelp(context, post),
                                 );
                               },
                               childCount: posts.length,

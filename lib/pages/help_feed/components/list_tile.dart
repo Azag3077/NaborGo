@@ -7,20 +7,28 @@ import '../../../core/extensions/duration.dart';
 import '../../../data/models/post.dart';
 import '../../../screens/chat/components/profile_image.dart';
 
-class HelpFeedListTile extends StatelessWidget {
-  const HelpFeedListTile({
+class HelpFeedCard extends StatelessWidget {
+  const HelpFeedCard({
     super.key,
-    this.onTap,
+    this.onPressed,
+    this.onThreeDot,
+    this.onShare,
+    this.onRepeat,
+    this.onOfferHelp,
     required this.post,
   });
 
-  final VoidCallback? onTap;
+  final VoidCallback? onPressed;
+  final VoidCallback? onThreeDot;
+  final VoidCallback? onShare;
+  final VoidCallback? onRepeat;
+  final VoidCallback? onOfferHelp;
   final Post post;
 
   @override
   Widget build(BuildContext context) {
     return MaterialButton(
-      onPressed: () {},
+      onPressed: onPressed,
       padding: EdgeInsets.all(8.0.sp),
       child: Column(
         spacing: 8.0.h,
@@ -58,7 +66,7 @@ class HelpFeedListTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: onThreeDot,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -83,7 +91,7 @@ class HelpFeedListTile extends StatelessWidget {
           Row(
             children: <Widget>[
               OutlinedButton(
-                onPressed: () {},
+                onPressed: onOfferHelp,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: epicBlue,
                   side: BorderSide(color: btnOutlineColor),
@@ -100,7 +108,7 @@ class HelpFeedListTile extends StatelessWidget {
               ),
               SizedBox(width: 4.0.w),
               IconButton(
-                onPressed: () {},
+                onPressed: onShare,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   iconSize: 20.0.sp,
@@ -108,7 +116,7 @@ class HelpFeedListTile extends StatelessWidget {
                 icon: const Icon(Icons.share),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: onRepeat,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   iconSize: 20.0.sp,

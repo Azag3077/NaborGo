@@ -141,8 +141,8 @@ class Work4MeText {
   static const backToHome = 'Back to Home';
   static const date = 'Date';
   static const available = 'Available';
-  static const chooseDate = 'Choose Date';
-  static const bookingSuccessful = 'Order Successful!';
+  static const chooseDate = 'Choose Date and time';
+  static const bookingSuccessful = 'Booking successful';
 
   static const startDate = 'Start Date';
   static const endDate = 'End Date';

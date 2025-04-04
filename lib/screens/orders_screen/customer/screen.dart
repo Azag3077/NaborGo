@@ -12,7 +12,7 @@ class CustomerOrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: OrderStatus.values.length,
+      length: OrderStatus.values.length + 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -20,16 +20,21 @@ class CustomerOrdersScreen extends StatelessWidget {
             style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),
           ),
           bottom: TabBar(
+            isScrollable: true,
             dividerColor: Colors.transparent,
-            tabs: OrderStatus.values
-                .map((status) => Tab(text: status.title))
-                .toList(),
+            tabAlignment: TabAlignment.start,
+            tabs: <Widget>[
+              const Tab(text: 'All'),
+              ...OrderStatus.values.map((status) => Tab(text: status.title))
+            ],
           ),
         ),
         body: TabBarView(
-          children: OrderStatus.values
-              .map((status) => CustomerOrderTabBarView(status))
-              .toList(),
+          children: <Widget>[
+            const CustomerOrderTabBarView(null),
+            ...OrderStatus.values
+                .map((status) => CustomerOrderTabBarView(status))
+          ],
         ),
       ),
     );

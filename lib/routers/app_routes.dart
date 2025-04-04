@@ -10,6 +10,7 @@ import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
 import '../pages/password_manager/page.dart';
 import '../pages/profile/page.dart';
+import '../pages/rate_vendor/page.dart';
 import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
 import '../pages/select_login_type/page.dart';
@@ -19,6 +20,8 @@ import '../pages/splash_screen/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/verify_otp/page.dart';
+import '../pages/offer_help/page.dart';
+import '../pages/post_order_details/page.dart';
 import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/complete_order/screen.dart';
@@ -58,6 +61,11 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   BookingSummaryPage.routeName: (context) => const BookingSummaryPage(),
   VendorsPage.routeName: (context) => const VendorsPage(),
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
+  RateVendorPage.routeName: (context) => RateVendorPage(),
+  OfferHelpPage.routeName: (context) => const OfferHelpPage(),
+  PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
+
+  ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),

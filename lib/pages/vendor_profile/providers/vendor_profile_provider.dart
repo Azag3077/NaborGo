@@ -88,29 +88,21 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   Future<void> onRequest(BuildContext context) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
-    final controller = TextEditingController();
-
     await showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
-        controller: controller,
-        onPickADate: () => _onPickADate(context),
-        onConfirmOrder: (selectedDate) =>
-            _handleRequest(context, selectedDate, controller.text),
+        onConfirmOrder: (selectedDate, text) =>
+            _handleRequest(context, selectedDate, text),
       ),
     );
-    await _delay();
-    controller.dispose();
   }
 
-  Future<void> _delay() async =>
-      await Future.delayed(const Duration(milliseconds: 300));
-
   Future<void> _handleRequest(
-    BuildContext context, [
-    DateTime? scheduledDate,
-    String? comment,
-  ]) async {
+    BuildContext context,
+    DateTime scheduledDate,
+    String comment,
+  ) async {
     pop(context);
     showSpinnerDialog(context, canPop: false);
 
@@ -125,33 +117,15 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     if (response.hasError) return showToast(response.error!.message);
 
-    if (response.hasData) return _handleSuccess(context);
+    if (response.hasData) return _handleSuccess(context, response.data!);
   }
 
-  Future<void> _onPickADate(BuildContext context) async {
-    pop(context);
-    await _delay();
-    if (!context.mounted) return;
-
-    final controller = TextEditingController();
-
-    await showModalBottomSheet(
-      context: context,
-      builder: (_) => BottomSheetLayout(
-        title: 'Pick ne',
-        // controller: controller,
-        // onConfirmOrder: (selectedDate) =>
-        //     _handleRequest(context, selectedDate, controller.text),
-      ),
-    );
-    await _delay();
-    controller.dispose();
-  }
-
-  Future<void> _handleSuccess(BuildContext context) async {
+  Future<void> _handleSuccess(BuildContext context, String orderId) async {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (_) => SuccessfulBottomSheet(
+        orderId: orderId,
         onBackToHome: () => popUntil(context, AppRoutes.navigation.routeName),
       ),
     );

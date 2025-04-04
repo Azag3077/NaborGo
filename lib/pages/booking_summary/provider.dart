@@ -10,6 +10,7 @@ import '../../data/models/customer_orders.dart';
 import '../../data/network/api_response.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/paginated_provider.dart';
+import '../rate_vendor/page.dart';
 
 final bookingSummaryPage =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<ChatDetails>, Null>(
@@ -52,4 +53,7 @@ class _AsyncNotifier extends PaginatedNotifier<ChatDetails, Null> {
     );
     pushNamed(context, AppRoutes.chat.routeName, arguments: order);
   }
+
+  void rateVendor(BuildContext context) =>
+      pushNamed(context, RateVendorPage.routeName);
 }

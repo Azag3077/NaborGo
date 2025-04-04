@@ -74,7 +74,7 @@ class HelpFeedPage extends ConsumerWidget {
                                 ),
                               ),
                               FilledButton(
-                                onPressed: notifier.onPostFeed,
+                                onPressed: () => notifier.onPostFeed(context),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: epicBlue,
                                   tapTargetSize:
@@ -141,9 +141,16 @@ class HelpFeedPage extends ConsumerWidget {
 
                             final post = data.elementAt(index);
 
-                            return HelpFeedListTile(
+                            return HelpFeedCard(
                               post: post,
-                              onTap: () {},
+                              onPressed: () =>
+                                  notifier.onPressed(context, post),
+                              onThreeDot: () =>
+                                  notifier.onThreeDot(context, post),
+                              onShare: () => notifier.onShare(context, post),
+                              onRepeat: () => notifier.onRepeat(context, post),
+                              onOfferHelp: () =>
+                                  notifier.onOfferHelp(context, post),
                             );
                           },
                         ),
@@ -160,6 +167,13 @@ class HelpFeedPage extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => notifier.onPostFeed(context),
+          shape: CircleBorder(),
+          backgroundColor: epicBlue,
+          foregroundColor: Colors.white,
+          child: Icon(Icons.add),
         ),
       ),
     );

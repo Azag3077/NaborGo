@@ -63,10 +63,13 @@ class UserTypeCard extends StatelessWidget {
                 ),
               ),
               4.0.verticalSpace,
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: Work4MeTextStyle.caption1Regular,
+              SizedBox(
+                width: 230.0.w,
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: Work4MeTextStyle.caption1Regular,
+                ),
               ),
               24.0.verticalSpace,
               FilledButton(

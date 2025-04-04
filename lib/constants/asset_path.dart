@@ -21,7 +21,9 @@ class ImageAssetNames {
   static const apple = '$_root/apple.png';
   static const facebook = '$_root/facebook.png';
   static const google = '$_root/google.png';
+
   static const successfulVerification = '$_root/successful-verification.png';
+  static const successful = '$_root/successful.png';
   static const circleCheckmark = '$_root/circle-checkmark.png';
   static const fingerprint = '$_root/fingerprint.png';
   static const mail = '$_root/mail.png';
@@ -29,6 +31,9 @@ class ImageAssetNames {
   static const cash = '$_root/cash.png';
   static const postEdit = '$_root/post-edit.png';
   static const emptyFeed = '$_root/empty-feed.png';
+  static const navigator = '$_root/navigator.png';
+  static const share = '$_root/share.png';
+  static const chatQuestion = '$_root/chat-question.png';
 
   static const idCard = '$_root/id-card.png';
   static const faceId = '$_root/face-id.png';
