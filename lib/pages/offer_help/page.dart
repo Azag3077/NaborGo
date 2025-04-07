@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/post.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
@@ -20,6 +21,8 @@ class OfferHelpPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(offerHelpPageProvider);
+
+    final post = ModalRoute.of(context)!.settings.arguments as Post;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,25 +67,26 @@ class OfferHelpPage extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  'Who has a ladder',
+                                  post.title,
                                   style: TextStyle(
                                     fontSize: 16.0.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(
-                                  'I need it to fix my roof tomorrow.',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14.0.sp,
-                                    fontWeight: FontWeight.w400,
+                                if (post.content != null)
+                                  Text(
+                                    post.content!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14.0.sp,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                           ),
                           ProfileImage(
-                            imageUrl: Work4MeAssetsPath.johnDoe,
+                            imageUrl: post.customerPhotoFileUri,
                             dimension: 40.0.w,
                           ),
                         ],
@@ -93,6 +97,7 @@ class OfferHelpPage extends ConsumerWidget {
                       labelText: 'Addition description (Optional)',
                       hintText: 'Describe what you need',
                       onChanged: notifier.updateDescription2,
+                      maxLength: 400,
                       onAttachment: () {},
                       onCamera: () {},
                     ),

@@ -12,6 +12,7 @@ class PaginatedScrollView<T> extends StatelessWidget {
     required this.onFetch,
     required this.onRefresh,
     required this.data,
+    this.slivers,
     this.threshold = 200.0,
     this.padding,
   });
@@ -24,8 +25,11 @@ class PaginatedScrollView<T> extends StatelessWidget {
   final RefreshCallback onFetch;
   final RefreshCallback onRefresh;
   final List<T> data;
+  final List<Widget>? slivers;
   final double threshold;
   final EdgeInsets? padding;
+
+  EdgeInsets get _padding => padding ?? EdgeInsets.all(16.0.sp);
 
   bool get _fetchComplete => data.length >= totalCount;
 
@@ -40,37 +44,61 @@ class PaginatedScrollView<T> extends StatelessWidget {
     return true;
   }
 
+  Widget _buildSpinner(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        child: fetching ??
+            SizedBox.square(
+              dimension: 24.0,
+              child: CircularProgressIndicator(
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                strokeWidth: 2.4,
+              ),
+            ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       notificationPredicate: _onNotificationPredicate,
-      child: ListView.separated(
-        itemCount: _itemCount,
-        padding: padding ?? EdgeInsets.all(16.0.sp),
-        separatorBuilder: separatorBuilder ??
-            (_, __) => SizedBox(height: separatorGap ?? 12.0.h),
-        itemBuilder: (BuildContext context, int index) {
-          if (!_fetchComplete && index >= data.length) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: fetching ??
-                    SizedBox.square(
-                      dimension: 24.0,
-                      child: CircularProgressIndicator(
-                        backgroundColor:
-                            Theme.of(context).colorScheme.primaryContainer,
-                        strokeWidth: 2.4,
-                      ),
-                    ),
-              ),
-            );
-          }
+      child: slivers == null
+          ? ListView.separated(
+              itemCount: _itemCount,
+              padding: _padding,
+              separatorBuilder: separatorBuilder ??
+                  (_, __) => SizedBox(height: separatorGap ?? 12.0.h),
+              itemBuilder: (BuildContext context, int index) {
+                if (!_fetchComplete && index >= data.length) {
+                  return _buildSpinner(context);
+                }
 
-          return itemBuilder(context, index);
-        },
-      ),
+                return itemBuilder(context, index);
+              },
+            )
+          : CustomScrollView(
+              slivers: <Widget>[
+                ...slivers!,
+                SliverPadding(
+                  padding: _padding,
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      childCount: _itemCount,
+                      (context, index) {
+                        if (!_fetchComplete && index >= data.length) {
+                          return _buildSpinner(context);
+                        }
+
+                        return itemBuilder(context, index);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

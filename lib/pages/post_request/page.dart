@@ -17,7 +17,8 @@ class PostRequestPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(postRequestPageProvider);
+    final state = ref.watch(postRequestPageProvider1);
+    final notifier = ref.read(postRequestPageProvider1.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -43,20 +44,32 @@ class PostRequestPage extends ConsumerWidget {
                       16.0.verticalSpace,
                       CustomTextFormField(
                         label: 'Title',
-                        hintText: 'What do you need the help for Azag?',
-                        onChanged: notifier.updateDescription1,
+                        hintText: 'What do you need the help for',
+                        onChanged: notifier.updateTitle,
                         validator: Validator.validateName,
-                        maxLength: 12,
+                        margin: EdgeInsets.zero,
+                        maxLength: 250,
+                        maxLines: 4,
+                        minLines: 1,
                       ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Text('${'12'}/23'),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '${state.title.length}/250',
+                            style: TextStyle(
+                              fontSize: 12.0.sp,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ),
                       ),
                       DescriptionTextField(
                         labelText: 'Addition description',
                         hintText: 'Describe what you need',
-                        onChanged: notifier.updateDescription2,
-                        validator: Validator.validateName,
+                        onChanged: notifier.updateDescription,
+                        maxLength: 400,
                         onAttachment: () {},
                         onCamera: () {},
                       ),

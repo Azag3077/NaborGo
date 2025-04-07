@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/network/api_response.dart';
 
+int initPage = 0;
+
 abstract class PaginatedAsyncNotifier<T>
     extends AsyncNotifier<PaginatedResponse<T>> {
-  int _page = 1;
+  int _page = initPage;
   bool _isFetching = false;
 
   Future<PaginatedResponse<T>> fetchData(int page);
@@ -16,10 +18,12 @@ abstract class PaginatedAsyncNotifier<T>
     ref.onResume(onResume);
     final result = await fetchData(_page);
 
-    final previousData = _page == 1 ? [] : state.value!.data;
+    final previousData = _page == initPage ? [] : state.value!.data;
 
     return result.copyWith(data: [...previousData, ...result.data]);
   }
+
+  Future<void> onRetry() async => await _fetchData(rebuild: true);
 
   Future<void> onRefresh() async => await _fetchData(rebuild: true);
 
@@ -32,7 +36,7 @@ abstract class PaginatedAsyncNotifier<T>
     _isFetching = true;
 
     if (rebuild) {
-      _page = 1;
+      _page = initPage;
     } else if (state.value!.data.length >= state.value!.totalCount) {
       return;
     }
@@ -49,7 +53,7 @@ abstract class PaginatedAsyncNotifier<T>
 
 abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     extends FamilyAsyncNotifier<PaginatedResponse<T>, Arg> {
-  int _page = 1;
+  int _page = initPage;
   bool _isFetching = false;
 
   Future<PaginatedResponse<T>> fetchData(int page);
@@ -61,10 +65,12 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     ref.onResume(onResume);
     final result = await fetchData(_page);
 
-    final previousData = _page == 1 ? [] : state.value!.data;
+    final previousData = _page == initPage ? [] : state.value!.data;
 
     return result.copyWith(data: [...previousData, ...result.data]);
   }
+
+  Future<void> onRetry() async => await _fetchData(rebuild: true);
 
   Future<void> onRefresh() async => await _fetchData(rebuild: true);
 
@@ -77,7 +83,7 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     _isFetching = true;
 
     if (rebuild) {
-      _page = 1;
+      _page = initPage;
     } else if (state.value!.data.length >= state.value!.totalCount) {
       return;
     }

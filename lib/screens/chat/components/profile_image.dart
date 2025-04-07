@@ -7,13 +7,13 @@ import '../../../constants/color_constants.dart';
 class ProfileImage extends StatelessWidget {
   const ProfileImage({
     super.key,
-    required this.imageUrl,
+    this.imageUrl,
     this.isActive,
     this.dimension,
     this.onTap,
   });
 
-  final String imageUrl;
+  final String? imageUrl;
   final bool? isActive;
   final double? dimension;
   final VoidCallback? onTap;
@@ -22,6 +22,26 @@ class ProfileImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (imageUrl == null) {
+      return SizedBox.square(
+        dimension: _dimension,
+        child: Container(
+          padding: const EdgeInsets.all(4.0),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.grey.shade200,
+          ),
+          child: const FittedBox(
+            fit: BoxFit.cover,
+            child: Icon(
+              Icons.person,
+              color: Colors.grey,
+            ),
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -29,7 +49,7 @@ class ProfileImage extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(_dimension / 2),
             child: ImageLoader(
-              imageUrl,
+              imageUrl!,
               width: _dimension,
               height: _dimension,
             ),

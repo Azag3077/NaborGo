@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/spinner.dart';
+import '../../data/network/api_services/post.dart';
+
 final offerHelpPageProvider = Provider((_) => _Provider());
 
 class _Provider {
@@ -15,7 +18,19 @@ class _Provider {
 
   void updatePrice(String value) => _price = value;
 
-  void onPostRequest(BuildContext context, GlobalKey<FormState> formKey) {
+  Future<void> onPostRequest(
+    BuildContext context,
+    GlobalKey<FormState> formKey,
+  ) async {
     if (!formKey.currentState!.validate()) return;
+
+    showSpinnerDialog(context, canPop: true);
+    // final result = await PostsController.postFeed(
+    //   title: 'title',
+    //   content: 'content',
+    //   isUrgent: 'isUrgent',
+    //   latitude: 'latitude',
+    //   longitude: 'longitude',
+    // );
   }
 }

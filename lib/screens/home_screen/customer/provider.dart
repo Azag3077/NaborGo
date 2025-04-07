@@ -13,31 +13,13 @@ import '../../../pages/vendors/page.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 
-class _State {
-  _State({
-    this.quickServices = const ServicesData(),
-  });
+class _Provider {
+  _Provider(this.ref);
 
-  final ServicesData quickServices;
-
-  _State copyWith({
-    ServicesData? quickServices,
-  }) {
-    return _State(
-      quickServices: quickServices ?? this.quickServices,
-    );
-  }
-}
-
-class _AsyncNotifier extends AsyncNotifier<_State> {
-  @override
-  Future<_State> build() async {
-    final quickServices = await ServicesController.getServices();
-    return _State(quickServices: quickServices);
-  }
+  final Ref ref;
 
   Future<void> onQuickRequest(BuildContext context, Service service) async {
-    ref.invalidateSelf();
+    ref.invalidate(customerHomeFutureProvider);
     ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
     pushNamed(context, VendorsPage.routeName, arguments: service);
   }
@@ -65,10 +47,14 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
   void onMoreQuickRequest(BuildContext context) =>
       pushNamed(context, AppRoutes.search.routeName);
 
-  Future<void> retry() async {
-    state = const AsyncLoading();
+  Future<void> onRetry() async {
+    // state = const AsyncLoading();
     ref.invalidateSelf();
-    ref.invalidate(helpFeedPageProvider(null));
+    ref.invalidate(helpFeedPageProvider);
+  }
+
+  Future<void> refresh() async {
+    return ref.refresh(customerHomeFutureProvider);
   }
 
   void onBellIcon(BuildContext context) =>
@@ -78,5 +64,7 @@ class _AsyncNotifier extends AsyncNotifier<_State> {
       ref.read(navigationScreenProvider.notifier).updatePageIndex(2);
 }
 
-final customerHomeFutureProvider =
-    AsyncNotifierProvider<_AsyncNotifier, _State>(_AsyncNotifier.new);
+final customerHomeFutureProvider1 = Provider((ref) => _Provider(ref));
+
+final customerHomeFutureProvider = FutureProvider<ServicesData>(
+    (ref) async => await ServicesController.getServices());

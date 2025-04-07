@@ -4,18 +4,20 @@ class Post {
     required this.title,
     this.content,
     required this.customerName,
-    required this.customerPhotoFileUri,
-    required this.distanceAwayInMetres,
-    this.fileUri,
+    this.customerPhotoFileUri,
+    this.distanceAwayInMetres,
+    required this.createdAt,
+    required this.fileUris,
   });
 
   final int id;
   final String title;
   final String? content;
   final String customerName;
-  final String customerPhotoFileUri;
-  final double distanceAwayInMetres;
-  final String? fileUri;
+  final String? customerPhotoFileUri;
+  final double? distanceAwayInMetres;
+  final DateTime createdAt;
+  final List<String> fileUris;
 
   factory Post.fromJson(Map<String, dynamic> json) {
     return Post(
@@ -25,7 +27,9 @@ class Post {
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
-      fileUri: json['fileUri'],
+      // Fixme: By requesting that 'createdAt' is return.
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      fileUris: (json['fileUris'] as List).cast<String>(),
     );
   }
 }

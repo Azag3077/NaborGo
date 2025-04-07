@@ -28,7 +28,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         return FutureErrorWidget(
           error: error,
           stackTrace: stackTrace,
-          actionCallback: notifier.onRefresh,
+          actionCallback: notifier.onRetry,
         );
       },
       data: (state) {

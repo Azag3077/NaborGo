@@ -80,8 +80,13 @@ class CustomInterceptor extends Interceptor {
               err.response?.data['Message'] ?? 'An unknown error occurred';
           errors = err.response?.data['errors'];
         } else {
+          final msg = err.response?.data;
           title = 'Unknown error';
           message = 'An unknown error occurred';
+
+          if (msg is String && !msg.startsWith(r'<!DOCTYPE html>')) {
+            message = msg;
+          }
         }
 
       case DioExceptionType.cancel:

@@ -1,12 +1,160 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/post.dart';
 import '../../screens/chat/components/profile_image.dart';
 import 'provider.dart';
+
+class PlayApp extends StatelessWidget {
+  const PlayApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Play App')),
+      body: const CoordinatedScrollView(),
+    );
+  }
+}
+
+class CoordinatedScrollView extends StatefulWidget {
+  const CoordinatedScrollView({super.key});
+
+  @override
+  State<CoordinatedScrollView> createState() => _CoordinatedScrollViewState();
+}
+
+class _CoordinatedScrollViewState extends State<CoordinatedScrollView> {
+  final ScrollController _mainScrollController = ScrollController();
+  final ScrollController _middleScrollController = ScrollController();
+
+  ScrollPhysics _middleScrollPhysics = const ClampingScrollPhysics();
+
+  @override
+  void initState() {
+    super.initState();
+    _mainScrollController.addListener(_mainScrollControllerListener);
+    _middleScrollController.addListener(_middleScrollControllerListener);
+  }
+
+  void _mainScrollControllerListener() {
+    if (_middleScrollPhysics is NeverScrollableScrollPhysics) {
+      _updateMiddleScrollPhysics(const ClampingScrollPhysics());
+      // SchedulerBinding.instance.addPostFrameCallback((_) {
+      //   setState(() {
+      //     _middleScrollPhysics = const ClampingScrollPhysics();
+      //   });
+      // });
+    }
+  }
+
+  void _middleScrollControllerListener() {
+    if (_middleScrollController.position.atEdge) {
+      _updateMiddleScrollPhysics(const NeverScrollableScrollPhysics());
+      // WidgetsBinding.instance.addPostFrameCallback((_) {
+      // SchedulerBinding.instance.addPostFrameCallback((_) {
+      //   setState(() {
+      //     _middleScrollPhysics = const NeverScrollableScrollPhysics();
+      //   });
+      // });
+    }
+  }
+
+  void _updateMiddleScrollPhysics(ScrollPhysics physics) {
+    if (!mounted) return;
+
+    Future.delayed(const Duration(seconds: 1), () {
+      if (!mounted) return;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          setState(() {
+            _middleScrollPhysics = physics;
+          });
+        });
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      controller: _mainScrollController,
+      slivers: [
+        // Header section
+        SliverList.list(
+          children: [
+            Container(
+              height: 200,
+              color: Colors.red,
+              child: const Center(
+                child: Text(
+                  'Header',
+                  style: TextStyle(color: Colors.white, fontSize: 24),
+                ),
+              ),
+            ),
+          ],
+        ),
+        // Middle scrollable section
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 400, // Fixed height for the middle list
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              controller: _middleScrollController,
+              physics: _middleScrollPhysics,
+              itemCount: 20,
+              itemBuilder: (context, index) {
+                return Container(
+                  height: 100,
+                  color: Colors.black,
+                  child: Center(
+                    child: Text(
+                      'Item $index',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        // Bottom section
+        SliverToBoxAdapter(
+          child: Container(
+            height: 400,
+            color: Colors.green,
+            child: const Center(
+              child: Text(
+                'Bottom',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _mainScrollController.dispose();
+    _middleScrollController.dispose();
+    super.dispose();
+  }
+}
 
 class PostOrderDetailPage extends ConsumerWidget {
   const PostOrderDetailPage({super.key});
@@ -68,6 +216,8 @@ class PostOrderDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(postOrderDetailPageProvider);
+
+    final post = ModalRoute.of(context)!.settings.arguments as Post;
 
     return Scaffold(
       appBar: AppBar(
@@ -168,41 +318,44 @@ class PostOrderDetailPage extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8.0.r),
                 border: Border.all(color: textFieldBorderColor),
               ),
-              child: Row(
-                spacing: 8.0.w,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Padding(
-                    padding: EdgeInsets.only(top: 4.0.h),
-                    child: Image.asset(ImageAssetNames.share),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Who has a ladder',
-                          style: TextStyle(
-                            fontSize: 16.0.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'I need it to fix my roof tomorrow.',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.0.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
+              height: 300,
+              child: SingleChildScrollView(
+                child: Row(
+                  spacing: 8.0.w,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: EdgeInsets.only(top: 4.0.h),
+                      child: Image.asset(ImageAssetNames.share),
                     ),
-                  ),
-                  ProfileImage(
-                    imageUrl: Work4MeAssetsPath.johnDoe,
-                    dimension: 40.0.w,
-                  ),
-                ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            post.title,
+                            style: TextStyle(
+                              fontSize: 16.0.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (post.content != null)
+                            Text(
+                              post.content!,
+                              style: TextStyle(
+                                fontSize: 14.0.sp,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    ProfileImage(
+                      imageUrl: post.customerPhotoFileUri,
+                      dimension: 40.0.w,
+                    ),
+                  ],
+                ),
               ),
             ),
             24.verticalSpace,
@@ -244,15 +397,15 @@ class PostOrderDetailPage extends ConsumerWidget {
             Row(
               spacing: 8.0,
               children: <Widget>[
-                const ProfileImage(
-                  imageUrl: Work4MeAssetsPath.johnDoe,
+                ProfileImage(
+                  imageUrl: post.customerPhotoFileUri,
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Joseph Aina',
+                        post.customerName,
                         style: TextStyle(
                           color: const Color(0xFF0E0E0E),
                           fontWeight: FontWeight.w500,
@@ -273,7 +426,7 @@ class PostOrderDetailPage extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    const Text('<1 mile'),
+                    Text('${post.distanceAwayInMetres}km away'),
                     Row(
                       spacing: 2.0,
                       children: List.generate(5, (_) {
@@ -285,7 +438,7 @@ class PostOrderDetailPage extends ConsumerWidget {
                       }),
                     ),
                   ],
-                )
+                ),
               ],
             ),
             32.verticalSpace,

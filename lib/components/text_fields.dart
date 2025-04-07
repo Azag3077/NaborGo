@@ -32,6 +32,8 @@ class CustomTextFormField extends StatelessWidget {
     this.hideLabelText = false,
     this.canRequestFocus = true,
     this.maxLength,
+    this.maxLines = 1,
+    this.minLines,
     this.autofillHints = const <String>[],
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final TextEditingController? controller;
@@ -58,6 +60,8 @@ class CustomTextFormField extends StatelessWidget {
   final bool hideLabelText;
   final bool canRequestFocus;
   final int? maxLength;
+  final int? maxLines;
+  final int? minLines;
   final List<String> autofillHints;
 
   @override
@@ -114,6 +118,8 @@ class CustomTextFormField extends StatelessWidget {
                   onTapOutside: (_) => _onTapOutside(),
                   onTap: () => _onTap(context, state),
                   maxLength: maxLength,
+                  maxLines: maxLines,
+                  minLines: minLines,
                   readOnly: readOnly,
                   buildCounter: (
                     _, {
@@ -491,6 +497,7 @@ class DescriptionTextField extends StatelessWidget {
     super.key,
     required this.labelText,
     required this.hintText,
+    this.maxLength,
     required this.onChanged,
     required this.onAttachment,
     required this.onCamera,
@@ -499,6 +506,7 @@ class DescriptionTextField extends StatelessWidget {
 
   final String labelText;
   final String hintText;
+  final int? maxLength;
   final ValueChanged<String> onChanged;
   final VoidCallback onAttachment;
   final VoidCallback onCamera;
@@ -543,6 +551,8 @@ class DescriptionTextField extends StatelessWidget {
               TextFormField(
                 maxLines: 3,
                 validator: validator,
+                maxLength: maxLength,
+                onChanged: onChanged,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: hintText,

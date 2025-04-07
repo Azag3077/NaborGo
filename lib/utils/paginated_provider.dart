@@ -41,7 +41,7 @@ abstract class PaginatedNotifier<T, Arg>
 
     _totalCount = result.totalCount;
 
-    final prevData = state.value ?? [];
+    final prevData = state.valueOrNull ?? [];
 
     if (_didRefresh) prevData.clear();
     _didRefresh = false;

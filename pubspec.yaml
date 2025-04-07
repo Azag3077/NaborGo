@@ -52,6 +52,7 @@ dependencies:
   path_provider: ^2.1.5
   webview_flutter: ^4.10.0
   device_preview_plus: ^2.2.3
+  geocoding: ^3.0.0
 
 dev_dependencies:
   flutter_test:

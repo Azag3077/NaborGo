@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -24,9 +25,10 @@ class FutureErrorWidget extends StatelessWidget {
     String message = 'Oops!!! An un expected '
         'error occurred. Please try again';
 
-    if (error is ApiError) {
-      title = (error as ApiError).title;
-      message = (error as ApiError).message;
+    if (error is DioException && (error as DioException).error is ApiError) {
+      final apiError = ((error as DioException).error as ApiError);
+      title = apiError.title;
+      message = apiError.message;
     }
 
     return Center(

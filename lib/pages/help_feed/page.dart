@@ -1,14 +1,12 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/error_widget.dart';
+import '../../components/scrollview.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
-import '../../utils/paginated_provider.dart';
 import 'components/list_tile.dart';
 import 'provider.dart';
 
@@ -19,8 +17,8 @@ class HelpFeedPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsyncValue = ref.watch(helpFeedPageProvider(null));
-    final notifier = ref.read(helpFeedPageProvider(null).notifier);
+    final stateAsyncValue = ref.watch(helpFeedPageProvider);
+    final notifier = ref.read(helpFeedPageProvider.notifier);
 
     return DefaultTabController(
       length: 3,
@@ -50,11 +48,11 @@ class HelpFeedPage extends ConsumerWidget {
                       return FutureErrorWidget(
                         error: error,
                         stackTrace: stackTrace,
-                        actionCallback: () => notifier.onRefresh(true),
+                        actionCallback: notifier.onRetry,
                       );
                     },
                     data: (data) {
-                      if (data.isEmpty) {
+                      if (data.data.isEmpty) {
                         return Center(
                           child: Column(
                             spacing: 8.0.h,
@@ -105,56 +103,24 @@ class HelpFeedPage extends ConsumerWidget {
                         );
                       }
 
-                      const ptrId = routeName;
-                      final isRefreshing = stateAsyncValue.isRefreshing;
-                      final isPullToRefresh =
-                          ref.watch(didPullToRefreshProvider(ptrId));
-                      final showBottomLoadingSpinner =
-                          isRefreshing && !isPullToRefresh;
+                      return PaginatedScrollView(
+                        data: data.data,
+                        totalCount: data.totalCount,
+                        onRefresh: notifier.onRefresh,
+                        onFetch: notifier.onFetch,
+                        itemBuilder: (context, int index) {
+                          final post = data.data.elementAt(index);
 
-                      return RefreshIndicator(
-                        notificationPredicate: notifier.onNotification,
-                        onRefresh: () => notifier.onPullToRefresh(ptrId),
-                        child: ListView.separated(
-                          itemCount:
-                              data.length + (showBottomLoadingSpinner ? 1 : 0),
-                          padding: EdgeInsets.fromLTRB(
-                            16.0.w,
-                            16.0.h,
-                            16.0.w,
-                            48.0.h,
-                          ),
-                          separatorBuilder: (_, __) => 8.0.verticalSpace,
-                          itemBuilder: (BuildContext context, int index) {
-                            if (index == data.length &&
-                                showBottomLoadingSpinner) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                                child: Center(
-                                  child: CircularProgressIndicator(
-                                    color: epicBlue,
-                                    strokeWidth: 3.0.w,
-                                    strokeCap: StrokeCap.round,
-                                    backgroundColor: epicBlueSecondary,
-                                  ),
-                                ),
-                              );
-                            }
-
-                            final post = data.elementAt(index);
-
-                            return HelpFeedCard(
-                              post: post,
-                              onPressed: () =>
-                                  notifier.onPressed(context, post),
-                              onThreeDot: () =>
-                                  notifier.onThreeDot(context, post),
-                              onShare: () => notifier.onShare(context, post),
-                              onOfferHelp: () =>
-                                  notifier.onOfferHelp(context, post),
-                            );
-                          },
-                        ),
+                          return HelpFeedCard(
+                            post: post,
+                            onPressed: () => notifier.onPressed(context, post),
+                            onThreeDot: () =>
+                                notifier.onThreeDot(context, post),
+                            onShare: () => notifier.onShare(context, post),
+                            onOfferHelp: () =>
+                                notifier.onOfferHelp(context, post),
+                          );
+                        },
                       );
                     },
                   ),

@@ -47,12 +47,11 @@ class HelpFeedCard extends StatelessWidget {
                       fontSize: 18.0.sp,
                     ),
                     children: <InlineSpan>[
-                      WidgetSpan(
-                        child: SizedBox(width: 2.0.w),
-                      ),
+                      WidgetSpan(child: SizedBox(width: 2.0.w)),
                       TextSpan(
-                        text:
-                            const Duration(minutes: 14).toFormattedString(null),
+                        text: post.createdAt
+                            .difference(DateTime.now())
+                            .toFormattedString(null),
                         style: TextStyle(
                           fontWeight: FontWeight.normal,
                           fontSize: 14.0.sp,
@@ -74,6 +73,7 @@ class HelpFeedCard extends StatelessWidget {
           ),
           Text(
             post.title,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 16.0.sp,
               fontWeight: FontWeight.bold,
@@ -82,6 +82,7 @@ class HelpFeedCard extends StatelessWidget {
           if (post.content != null)
             Text(
               post.content!,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 16.0.sp,
                 fontWeight: FontWeight.normal,
@@ -122,14 +123,15 @@ class HelpFeedCard extends StatelessWidget {
                 height: 20.0.h,
               ),
               SizedBox(width: 4.0.w),
-              Text(
-                '${post.distanceAwayInMetres}km away',
-                style: TextStyle(
-                  color: const Color(0xFF8D8A90),
-                  fontSize: 16.0.sp,
-                  fontWeight: FontWeight.normal,
+              if (post.distanceAwayInMetres != null)
+                Text(
+                  '${post.distanceAwayInMetres}km away',
+                  style: TextStyle(
+                    color: const Color(0xFF8D8A90),
+                    fontSize: 16.0.sp,
+                    fontWeight: FontWeight.normal,
+                  ),
                 ),
-              ),
             ],
           ),
         ],
