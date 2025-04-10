@@ -498,7 +498,8 @@ class DescriptionTextField extends StatelessWidget {
     required this.labelText,
     required this.hintText,
     this.maxLength,
-    required this.onChanged,
+    this.controller,
+    this.onChanged,
     required this.onAttachment,
     required this.onCamera,
     this.validator,
@@ -507,7 +508,8 @@ class DescriptionTextField extends StatelessWidget {
   final String labelText;
   final String hintText;
   final int? maxLength;
-  final ValueChanged<String> onChanged;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
   final VoidCallback onAttachment;
   final VoidCallback onCamera;
   final FormFieldValidator<String>? validator;
@@ -538,13 +540,8 @@ class DescriptionTextField extends StatelessWidget {
         Text(labelText),
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(12.0.r),
-              bottom: Radius.circular(4.0.r),
-            ),
-            border: Border.all(
-              color: textFormFieldBorderColor,
-            ),
+            borderRadius: BorderRadius.circular(12.0.r),
+            border: Border.all(color: textFormFieldBorderColor),
           ),
           child: Column(
             children: <Widget>[
@@ -552,22 +549,23 @@ class DescriptionTextField extends StatelessWidget {
                 maxLines: 3,
                 validator: validator,
                 maxLength: maxLength,
+                controller: controller,
+                buildCounter: (
+                  _, {
+                  required int currentLength,
+                  required int? maxLength,
+                  required bool isFocused,
+                }) =>
+                    null,
                 onChanged: onChanged,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: hintText,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12.0.w,
-                    vertical: 8.0.h,
-                  ),
+                  contentPadding: EdgeInsets.fromLTRB(12.0.w, 8.0.h, 12.0.w, 0),
                 ),
               ),
-              const Divider(height: 0),
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 8.0.w,
-                  vertical: 4.0.h,
-                ),
+                padding: EdgeInsets.fromLTRB(8.0.w, 0, 8.0.w, 4.0.h),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
@@ -583,6 +581,22 @@ class DescriptionTextField extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${controller?.text.length}/$maxLength',
+                style: TextStyle(
+                  fontSize: 12.0.sp,
+                  fontWeight: FontWeight.normal,
+                ),
+              ),
+            ),
           ),
         ),
       ],

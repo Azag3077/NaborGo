@@ -46,9 +46,8 @@ class NavigationScreen extends ConsumerWidget {
 
     return PopScope(
       canPop: currentPageIndex == 0,
-      onPopInvokedWithResult: (_, __) => notifier.updatePageIndex(0),
+      onPopInvokedWithResult: (_, __) => notifier.updatePageIndex(context, 0),
       child: Scaffold(
-        // resizeToAvoidBottomInset: false,
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 500),
           transitionBuilder: (Widget child, Animation<double> animation) {
@@ -60,46 +59,41 @@ class NavigationScreen extends ConsumerWidget {
           child: screens[currentPageIndex],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: MediaQuery.of(context).viewInsets.bottom != 0
-            ? null
-            : FloatingActionButton(
-                onPressed: () => notifier.updatePageIndex(2),
-                elevation: 0,
-                backgroundColor: Colors.white,
-                heroTag: 'bottom-nav-button-tag',
-                shape: const CircleBorder(),
-                child: Container(
-                  padding: EdgeInsets.all(4.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      if (currentPageIndex == 2)
-                        BoxShadow(
-                          offset: const Offset(0, 4.0),
-                          blurRadius: 7.0,
-                          spreadRadius: 7.0,
-                          color: epicBlue.withValues(alpha: .15),
-                        ),
-                    ],
-                    border: Border.all(
-                      color: currentPageIndex == 2
-                          ? epicBlue
-                          : const Color(0xFF2B2B2B),
-                      width: 3.0.w,
-                    ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => notifier.navigateToPostScreen(context),
+          elevation: 0,
+          backgroundColor: Colors.white,
+          heroTag: 'bottom-nav-button-tag',
+          shape: const CircleBorder(),
+          child: Container(
+            padding: EdgeInsets.all(4.0.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                if (currentPageIndex == 2)
+                  BoxShadow(
+                    offset: const Offset(0, 4.0),
+                    blurRadius: 7.0,
+                    spreadRadius: 7.0,
+                    color: epicBlue.withValues(alpha: .15),
                   ),
-                  child: Icon(
-                    Icons.add_circle,
-                    size: 32.0.sp,
-                    color: currentPageIndex == 2
-                        ? epicBlue
-                        : const Color(0xFF2B2B2B),
-                  ),
-                ),
+              ],
+              border: Border.all(
+                color:
+                    currentPageIndex == 2 ? epicBlue : const Color(0xFF2B2B2B),
+                width: 3.0.w,
               ),
+            ),
+            child: Icon(
+              Icons.add_circle,
+              size: 32.0.sp,
+              color: currentPageIndex == 2 ? epicBlue : const Color(0xFF2B2B2B),
+            ),
+          ),
+        ),
         bottomNavigationBar: BottomNavigationBar(
-          onTap: notifier.updatePageIndex,
+          onTap: (index) => notifier.updatePageIndex(context, index),
           currentIndex: currentPageIndex,
           elevation: 12.0,
           backgroundColor: Colors.white,

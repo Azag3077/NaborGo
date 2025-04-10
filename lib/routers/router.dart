@@ -8,9 +8,12 @@ Future<T?> pushNamed<T extends Object?>(
     await Navigator.of(context).pushNamed<T>(routeName, arguments: arguments);
 
 Future<void> pushReplacementNamed(
-    BuildContext context, String routeName) async {
-  await Navigator.pushReplacementNamed(context, routeName);
-}
+  BuildContext context,
+  String routeName, {
+  Object? arguments,
+}) async =>
+    await Navigator.pushReplacementNamed(context, routeName,
+        arguments: arguments);
 
 void pushNamedAndRemoveUntil(
   BuildContext context,

@@ -16,6 +16,7 @@ abstract class PaginatedAsyncNotifier<T>
   @override
   Future<PaginatedResponse<T>> build() async {
     ref.onResume(onResume);
+
     final result = await fetchData(_page);
 
     final previousData = _page == initPage ? [] : state.value!.data;
@@ -63,6 +64,7 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   @override
   Future<PaginatedResponse<T>> build(Arg arg) async {
     ref.onResume(onResume);
+
     final result = await fetchData(_page);
 
     final previousData = _page == initPage ? [] : state.value!.data;

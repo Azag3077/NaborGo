@@ -1,0 +1,101 @@
+import 'package:dio/dio.dart';
+
+import '../../models/feed.dart';
+import '../api_response.dart';
+import '../dio_client.dart';
+
+abstract class FeedController {
+  static Future<PaginatedResponse<Feed>> getAllFeeds({
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/posts',
+      queryParameters: {
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, Feed.fromJson);
+  }
+
+  static Future<PaginatedResponse<UserFeed>> getAllUserFeeds({
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/posts/me',
+      queryParameters: {
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, UserFeed.fromJson);
+  }
+
+  static Future<ApiResponse<String>> postFeed({
+    int? id,
+    required String title,
+    String? content,
+    bool? isUrgent,
+    required double latitude,
+    required double longitude,
+    List<String> filePaths = const [],
+    List<String>? currentFileUrls,
+  }) async {
+    final data = FormData.fromMap({
+      'Id': id,
+      'Title': title,
+      'Content': content,
+      'IsUrgent': isUrgent,
+      'Latitude': latitude,
+      'Longitude': longitude,
+      'CurrentFileUris': currentFileUrls,
+    });
+
+    final key = id == null ? 'Files' : 'NewFiles';
+
+    for (String path in filePaths) {
+      final filename = path.split('/').last;
+      final file = await MultipartFile.fromFile(path, filename: filename);
+      data.files.add(MapEntry(key, file));
+    }
+
+    try {
+      final response = await DioClient.dio.request(
+        '/posts',
+        data: data,
+        options: Options(
+          method: id == null ? 'post' : 'put',
+        ),
+      );
+      return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> deleteFeed(int id) async {
+    try {
+      await DioClient.dio.delete('/posts', queryParameters: {'id': id});
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> spamFeed(int id) async {
+    try {
+      await DioClient.dio.post('/spam-posts', queryParameters: {'postId': id});
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+}

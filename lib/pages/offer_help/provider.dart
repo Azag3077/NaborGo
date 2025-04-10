@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
-import '../../data/network/api_services/post.dart';
+import '../../data/network/api_services/feed.dart';
 
 final offerHelpPageProvider = Provider((_) => _Provider());
 

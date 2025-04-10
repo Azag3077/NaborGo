@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -5,6 +6,8 @@ import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../core/services/geolocator_handler.dart';
 import '../../data/network/api_services/user.dart';
+import '../../pages/post_request/page.dart';
+import '../../routers/app_routes.dart';
 
 class _Notifier extends AutoDisposeNotifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
@@ -37,7 +40,14 @@ class _Notifier extends AutoDisposeNotifier<int> {
     await UserApiService.updateCoordinates(position);
   }
 
-  void updatePageIndex(int index) => state = index;
+  void updatePageIndex(BuildContext context, int index) {
+    if (index == 2) return navigateToPostScreen(context);
+
+    state = index;
+  }
+
+  void navigateToPostScreen(BuildContext context) =>
+      pushNamed(context, PostRequestPage.routeName);
 }
 
 final navigationScreenProvider =

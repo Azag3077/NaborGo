@@ -10,7 +10,7 @@ abstract class ServicesController {
   static Future<ServicesData> getServices({
     String? searchTerm,
     int? pageNumber,
-    int? pageSize,
+    required int pageSize,
   }) async {
     final response = await DioClient.dio.get(
       servicesEndpoint,

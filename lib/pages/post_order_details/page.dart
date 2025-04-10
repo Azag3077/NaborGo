@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
-import '../../data/models/post.dart';
+import '../../data/models/feed.dart';
 import '../../screens/chat/components/profile_image.dart';
 import 'provider.dart';
 
@@ -159,7 +159,7 @@ class _CoordinatedScrollViewState extends State<CoordinatedScrollView> {
 class PostOrderDetailPage extends ConsumerWidget {
   const PostOrderDetailPage({super.key});
 
-  static const routeName = 'post-order-details';
+  static const routeName = 'feed-order-details';
 
   Widget _buildColumn({
     required String label,
@@ -217,7 +217,7 @@ class PostOrderDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(postOrderDetailPageProvider);
 
-    final post = ModalRoute.of(context)!.settings.arguments as Post;
+    final feed = ModalRoute.of(context)!.settings.arguments as Feed;
 
     return Scaffold(
       appBar: AppBar(
@@ -333,15 +333,15 @@ class PostOrderDetailPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            post.title,
+                            feed.title,
                             style: TextStyle(
                               fontSize: 16.0.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          if (post.content != null)
+                          if (feed.content != null)
                             Text(
-                              post.content!,
+                              feed.content!,
                               style: TextStyle(
                                 fontSize: 14.0.sp,
                                 fontWeight: FontWeight.w400,
@@ -351,7 +351,7 @@ class PostOrderDetailPage extends ConsumerWidget {
                       ),
                     ),
                     ProfileImage(
-                      imageUrl: post.customerPhotoFileUri,
+                      imageUrl: feed.customerPhotoFileUri,
                       dimension: 40.0.w,
                     ),
                   ],
@@ -398,14 +398,14 @@ class PostOrderDetailPage extends ConsumerWidget {
               spacing: 8.0,
               children: <Widget>[
                 ProfileImage(
-                  imageUrl: post.customerPhotoFileUri,
+                  imageUrl: feed.customerPhotoFileUri,
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        post.customerName,
+                        feed.customerName,
                         style: TextStyle(
                           color: const Color(0xFF0E0E0E),
                           fontWeight: FontWeight.w500,
@@ -426,7 +426,7 @@ class PostOrderDetailPage extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text('${post.distanceAwayInMetres}km away'),
+                    Text('${feed.distanceAwayInMetres}km away'),
                     Row(
                       spacing: 2.0,
                       children: List.generate(5, (_) {

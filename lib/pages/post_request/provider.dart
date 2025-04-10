@@ -2,61 +2,76 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../components/dialog.dart';
 import '../../components/spinner.dart';
-import '../../data/network/api_services/post.dart';
+import '../../constants/asset_path.dart';
+import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
-import '../help_feed/provider.dart';
+import '../help_feed/tabs/community/provider.dart';
 
-final postRequestPageProvider1 =
-    NotifierProvider<_Notifier, _State>(_Notifier.new);
+final postRequestPageProvider =
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
   const _State({
-    this.title = '',
-    this.description = '',
-    this.location = '',
-    this.contact = '',
+    this.isEmpty = true,
+    this.hasChanged = false,
     this.isUrgent = false,
     this.filePaths = const [],
   });
 
-  final String title;
-  final String description;
-  final String location;
-  final String contact;
+  final bool isEmpty;
+  final bool hasChanged;
   final bool isUrgent;
   final List<String> filePaths;
 
   _State copyWith({
-    String? title,
-    String? description,
-    String? location,
-    String? contact,
+    bool? isEmpty,
+    bool? hasChanged,
     bool? isUrgent,
     List<String>? filePaths,
   }) {
     return _State(
-      title: title ?? this.title,
-      description: description ?? this.description,
-      location: location ?? this.location,
-      contact: contact ?? this.contact,
+      isEmpty: isEmpty ?? this.isEmpty,
+      hasChanged: hasChanged ?? this.hasChanged,
       isUrgent: isUrgent ?? this.isUrgent,
       filePaths: filePaths ?? this.filePaths,
     );
   }
 }
 
-class _Notifier extends Notifier<_State> {
+class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
-  void updateTitle(String value) => state = state.copyWith(title: value);
+  Future<void> onPopInvokedWithResult(
+    BuildContext context,
+    bool didPop,
+    bool? result,
+  ) async {
+    if (didPop) return;
 
-  void updateDescription(String value) =>
-      state = state.copyWith(description: value);
+    final canPop = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (_) {
+        return const ConfirmActionBottomSheetContent(
+          icon: ImageAssetNames.trashCan,
+          title: 'Discard',
+          subtitle: 'Are you sure you want to discard your post request?',
+          isError: true,
+          pryBtnText: 'Yes, discard',
+        );
+      },
+    );
 
-  void updateLocation(String value) => state = state.copyWith(location: value);
+    if (context.mounted && canPop == true) pop(context);
+  }
+
+  void updateIsEmpty(bool value) => state = state.copyWith(isEmpty: value);
+
+  void updateHasChanged(bool value) =>
+      state = state.copyWith(hasChanged: value);
 
   void toggleIsUrgent() => state = state.copyWith(isUrgent: !state.isUrgent);
 
@@ -66,26 +81,25 @@ class _Notifier extends Notifier<_State> {
     state = state.copyWith(filePaths: result.map((e) => e.path).toList());
   }
 
-  void updateContact(String value) => state = state.copyWith(contact: value);
-
-  Future<void> onPostRequest(
-    BuildContext context,
-    GlobalKey<FormState> formKey,
-  ) async {
+  Future<void> onPostRequest({
+    required BuildContext context,
+    required GlobalKey<FormState> formKey,
+    int? postId,
+    required String title,
+    required String description,
+  }) async {
     if (!formKey.currentState!.validate()) return;
 
-    showSpinnerDialog(context, canPop: true);
+    showSpinnerDialog(context);
 
-    final latlng = _getLatLngFromAddress(state.location);
-
-    final result = await PostsController.postFeed(
-      title: state.title,
-      content: state.description,
+    final result = await FeedController.postFeed(
+      id: postId,
+      title: title,
+      content: description,
       isUrgent: state.isUrgent,
-      latitude: latlng.first,
-      longitude: latlng.last,
-      contact: state.contact,
       filePaths: state.filePaths,
+      latitude: 0,
+      longitude: 0,
     );
 
     if (!context.mounted) return;
@@ -94,8 +108,8 @@ class _Notifier extends Notifier<_State> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    ref.read(helpFeedPageProvider.notifier).onRefresh();
+    pop(context);
+    showToast('Your post was added successfully');
+    ref.read(communityTabProvider.notifier).onRefresh();
   }
 }
-
-List<double> _getLatLngFromAddress(String address) => [0, 0];

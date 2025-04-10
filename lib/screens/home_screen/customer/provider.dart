@@ -9,8 +9,8 @@ import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/help_feed/provider.dart';
 import '../../../pages/notification/page.dart';
+import '../../../pages/post_request/page.dart';
 import '../../../pages/vendors/page.dart';
-import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 
 class _Provider {
@@ -60,11 +60,11 @@ class _Provider {
   void onBellIcon(BuildContext context) =>
       pushNamed(context, NotificationPage.routeName);
 
-  void onPostFeed() =>
-      ref.read(navigationScreenProvider.notifier).updatePageIndex(2);
+  void onPostFeed(BuildContext context) =>
+      pushNamed(context, PostRequestPage.routeName);
 }
 
 final customerHomeFutureProvider1 = Provider((ref) => _Provider(ref));
 
 final customerHomeFutureProvider = FutureProvider<ServicesData>(
-    (ref) async => await ServicesController.getServices());
+    (ref) async => await ServicesController.getServices(pageSize: 20));

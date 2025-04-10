@@ -13,10 +13,11 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../components/scrollview.dart';
-import '../../../data/models/post.dart';
-import '../../../pages/help_feed/components/list_tile.dart';
+import '../../../data/models/feed.dart';
 import '../../../pages/help_feed/page.dart';
-import '../../../pages/help_feed/provider.dart';
+import '../../../pages/help_feed/tabs/community/components/card.dart';
+import '../../../pages/help_feed/tabs/community/provider.dart';
+import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
@@ -32,6 +33,7 @@ class CustomerHomeScreen extends ConsumerWidget {
   }
 
   SliverToBoxAdapter _buildClickableTitle({
+    String? icon,
     required String titleText,
     required String buttonText,
     required VoidCallback onTap,
@@ -42,12 +44,16 @@ class CustomerHomeScreen extends ConsumerWidget {
         child: InkWell(
           onTap: onTap,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
+              if (icon != null) ...[
+                Image.asset(icon),
+                4.horizontalSpace,
+              ],
               Text(
                 titleText,
                 style: Work4MeTextStyle.body2SemiBold,
               ),
+              const Spacer(),
               Text(
                 buttonText,
                 style: TextStyle(
@@ -64,12 +70,13 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider);
     final catAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider1);
     final categories = catAsyncValue.valueOrNull;
 
-    final postAsyncValue = ref.watch(helpFeedPageProvider);
-    final postNotifier = ref.read(helpFeedPageProvider.notifier);
+    final postAsyncValue = ref.watch(communityTabProvider);
+    final postNotifier = ref.read(communityTabProvider.notifier);
 
     return Scaffold(
       appBar: HomeAppBar(
@@ -106,12 +113,12 @@ class CustomerHomeScreen extends ConsumerWidget {
 
           final showMoreButton = len > limit;
 
-          return PaginatedScrollView<Post>(
+          return PaginatedScrollView<Feed>(
             data: state.data,
             totalCount: state.totalCount,
             onFetch: postNotifier.onFetch,
             onRefresh: postNotifier.onRefresh,
-            padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 24.0.h),
+            padding: EdgeInsets.fromLTRB(6.0.w, 16.0.h, 6.0.w, 24.0.h),
             slivers: <Widget>[
               _sliverHSpacer(),
               SwiperView(
@@ -255,7 +262,8 @@ class CustomerHomeScreen extends ConsumerWidget {
                 ),
               ),
               _buildClickableTitle(
-                titleText: 'Help feed',
+                icon: ImageAssetNames.dollar,
+                titleText: 'Earn by helping',
                 buttonText: 'Community',
                 onTap: () => pushNamed(context, HelpFeedPage.routeName),
               ),
@@ -282,7 +290,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                           ),
                         ),
                         FilledButton(
-                          onPressed: notifier.onPostFeed,
+                          onPressed: () => notifier.onPostFeed(context),
                           style: FilledButton.styleFrom(
                             backgroundColor: epicBlue,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -310,14 +318,16 @@ class CustomerHomeScreen extends ConsumerWidget {
                 )
             ],
             itemBuilder: (context, int index) {
-              final post = state.data.elementAt(index);
+              final feed = state.data.elementAt(index);
+              final isUserFeed = feed.userId == userProfile!.id;
 
-              return HelpFeedCard(
-                post: post,
-                onPressed: () => postNotifier.onPressed(context, post),
-                onThreeDot: () => postNotifier.onThreeDot(context, post),
-                onShare: () => postNotifier.onShare(context, post),
-                onOfferHelp: () => postNotifier.onOfferHelp(context, post),
+              return FeedCard(
+                feed: feed,
+                isUserFeed: isUserFeed,
+                onPressed: () => postNotifier.onPressed(context, feed),
+                onThreeDot: () => postNotifier.onThreeDot(context, feed),
+                onShare: () => postNotifier.onShare(context, feed),
+                onOfferHelp: () => postNotifier.onOfferHelp(context, feed),
               );
             },
           );

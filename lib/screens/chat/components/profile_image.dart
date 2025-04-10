@@ -22,7 +22,7 @@ class ProfileImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (imageUrl == null) {
+    if (imageUrl == null || imageUrl!.isEmpty) {
       return SizedBox.square(
         dimension: _dimension,
         child: Container(

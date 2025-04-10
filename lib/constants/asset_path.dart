@@ -34,9 +34,11 @@ class ImageAssetNames {
   static const navigator = '$_root/navigator.png';
   static const share = '$_root/share.png';
   static const chatQuestion = '$_root/chat-question.png';
+  static const trashCan = '$_root/trash-can.png';
 
   static const idCard = '$_root/id-card.png';
   static const faceId = '$_root/face-id.png';
+  static const dollar = '$_root/dollar.png';
 }
 
 class Work4MeAssetsPath {

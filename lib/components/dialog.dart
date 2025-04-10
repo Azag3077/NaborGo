@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/buttons.dart';
-import '../../../components/spinner.dart';
-import '../../../constants/asset_path.dart';
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
-import '../../../pages/select_user_type/screen.dart';
-import '../../../routers/app_routes.dart';
+import 'spinner.dart';
+import '../constants/color_constants.dart';
+import '../routers/app_routes.dart';
 
 class ConfirmActionBottomSheetContent extends StatelessWidget {
-  const ConfirmActionBottomSheetContent({super.key});
+  const ConfirmActionBottomSheetContent({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.pryBtnText = 'Yes',
+    this.secBtnText = 'Cancel',
+    this.isError = false,
+  });
+
+  final String icon;
+  final String title;
+  final String subtitle;
+  final String pryBtnText;
+  final String secBtnText;
+  final bool isError;
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +32,9 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
           spacing: 24.0.h,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Image.asset(ImageAssetNames.chatQuestion),
+            Image.asset(icon),
             Text(
-              'Mark Service as done?',
+              title,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18.0.sp,
@@ -32,7 +43,7 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
               ),
             ),
             Text(
-              'Are you sure your service was completed? Make sure to check well',
+              subtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16.0.sp,
@@ -53,20 +64,20 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12.0.r),
                       ),
                     ),
-                    child: const Center(child: Text(Work4MeText.cancel)),
+                    child: Center(child: Text(secBtnText)),
                   ),
                 ),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => pop(context, true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: tileColor,
-                      foregroundColor: epicBlue,
+                      backgroundColor: isError ? secRed : tileColor,
+                      foregroundColor: isError ? pryRed : epicBlue,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4.0.r),
                       ),
                     ),
-                    child: const Center(child: Text('Yes')),
+                    child: Center(child: Text(pryBtnText)),
                   ),
                 ),
               ],
