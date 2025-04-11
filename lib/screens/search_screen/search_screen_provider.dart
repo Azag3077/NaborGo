@@ -9,9 +9,8 @@ import '../../pages/vendors/page.dart';
 import '../../routers/app_routes.dart';
 import 'search_screen_state.dart';
 
-class _AsyncNotifier extends Notifier<SearchState> {
+class _AsyncNotifier extends AutoDisposeNotifier<SearchState> {
   int _pageNumber = 0;
-  String _searchTerm = '';
   final int _pageSize = 20;
   int _totalCount = 0;
 
@@ -26,7 +25,7 @@ class _AsyncNotifier extends Notifier<SearchState> {
     state = state.copyWith(services: [], isFetching: true);
 
     final result = await ServicesController.getServices(
-      searchTerm: _searchTerm,
+      searchTerm: state.searchTerm,
       pageNumber: _pageNumber,
       pageSize: _pageSize,
     );
@@ -47,7 +46,7 @@ class _AsyncNotifier extends Notifier<SearchState> {
     state = state.copyWith(isFetching: true);
 
     final result = await ServicesController.getServices(
-      searchTerm: _searchTerm,
+      searchTerm: state.searchTerm,
       pageNumber: _pageNumber,
       pageSize: _pageSize,
     );
@@ -63,11 +62,12 @@ class _AsyncNotifier extends Notifier<SearchState> {
   }
 
   void onChanged(String value) {
-    _searchTerm = value;
+    state = state.copyWith(searchTerm: value);
     fetchInitial();
   }
 
   Future<void> retry() async {
+    state = state.copyWith(searchTerm: '', services: []);
     await fetchInitial();
   }
 
@@ -77,5 +77,5 @@ class _AsyncNotifier extends Notifier<SearchState> {
 }
 
 final searchServicesFutureNotifierProvider =
-    NotifierProvider<_AsyncNotifier, SearchState>(
+    NotifierProvider.autoDispose<_AsyncNotifier, SearchState>(
         _AsyncNotifier.new);
