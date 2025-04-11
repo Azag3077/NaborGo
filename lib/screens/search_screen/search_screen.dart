@@ -10,12 +10,48 @@ import '../../constants/text_constants.dart';
 import '../home_screen/customer/components/home_card.dart';
 import 'search_screen_provider.dart';
 
-class SearchScreen extends ConsumerWidget {
+class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsyncValue = ref.watch(searchServicesFutureNotifierProvider);
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Add scroll listener to fetch next page when near bottom
+    _scrollController.addListener(() {
+      final state = ref.read(searchServicesFutureNotifierProvider);
+      final notifier = ref.read(searchServicesFutureNotifierProvider.notifier);
+
+      if (_scrollController.position.pixels >=
+              _scrollController.position.maxScrollExtent - 200 &&
+          !state.isFetching &&
+          state.hasMore) {
+        notifier.fetchNextPage();
+      }
+    });
+
+    // Initial fetch
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(searchServicesFutureNotifierProvider);
     final notifier = ref.read(searchServicesFutureNotifierProvider.notifier);
 
     return Scaffold(
@@ -34,45 +70,39 @@ class SearchScreen extends ConsumerWidget {
           ),
           SizedBox(height: 8.0.h),
           Expanded(
-            child: stateAsyncValue.when(
-              loading: () => const QuickRequestLoadingGrid(length: 28),
-              error: (Object error, StackTrace stackTrace) {
-                return FutureErrorWidget(
-                  error: error,
-                  stackTrace: stackTrace,
-                  actionCallback: notifier.retry,
-                );
-              },
-              data: (data) {
-                return RefreshIndicator(
-                  onRefresh: notifier.retry,
-                  child: GridView(
-                    padding: const EdgeInsets.all(16.0).dg,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 16.0.w,
-                      mainAxisSpacing: 8.h,
-                      childAspectRatio: 0.7,
-                    ),
-                    children: <Widget>[
-                      ...data.map(
-                        (service) {
-                          return QuickRequestCard(
-                            key: ValueKey<int>(service.id),
-                            id: service.id,
-                            iconUrl: service.iconUrl,
-                            color: service.iconBgColor,
-                            text: service.name,
-                            onPressed: () =>
-                                notifier.onQuickRequest(context, service.id),
-                          );
-                        },
-                      ),
-                    ],
+            child: state.isFetching && state.services.isEmpty
+                ? const QuickRequestLoadingGrid(length: 28)
+                : RefreshIndicator(
+                    onRefresh: notifier.retry,
+                    child: state.services.isEmpty
+                        ? Center(child: Text('No results found.'))
+                        : GridView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.all(16.0).dg,
+                            itemCount: state.services.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 4,
+                              crossAxisSpacing: 16.0.w,
+                              mainAxisSpacing: 8.h,
+                              childAspectRatio: 0.7,
+                            ),
+                            itemBuilder: (context, index) {
+                              final service = state.services[index];
+                              return QuickRequestCard(
+                                key: ValueKey<int>(service.id),
+                                id: service.id,
+                                iconUrl: service.iconUrl,
+                                color: service.iconBgColor,
+                                text: service.name,
+                                onPressed: () => notifier.onQuickRequest(
+                                  context,
+                                  service.id,
+                                ),
+                              );
+                            },
+                          ),
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),

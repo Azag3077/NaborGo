@@ -7,72 +7,75 @@ import '../../data/models/service.dart';
 import '../../data/network/api_services/services.dart';
 import '../../pages/vendors/page.dart';
 import '../../routers/app_routes.dart';
+import 'search_screen_state.dart';
 
-class _AsyncNotifier extends AsyncNotifier<List<Service>> {
-  int _totalCount = 0;
+class _AsyncNotifier extends Notifier<SearchState> {
   int _pageNumber = 0;
   String _searchTerm = '';
-  final _data = <Service>[];
-  final _pageSize = 20;
-  final _threshold = 200;
-  bool _clearData = false;
+  final int _pageSize = 20;
+  int _totalCount = 0;
 
   @override
-  Future<List<Service>> build() async {
+  SearchState build() {
+    return SearchState(services: []);
+  }
+
+  Future<void> fetchInitial() async {
+    _pageNumber = 0;
+    _totalCount = 0;
+    state = state.copyWith(services: [], isFetching: true);
+
     final result = await ServicesController.getServices(
       searchTerm: _searchTerm,
       pageNumber: _pageNumber,
       pageSize: _pageSize,
     );
 
-    if (_clearData) _data.clear();
-
-    _clearData = false;
-
-    _pageNumber++;
     _totalCount = result.totalCount;
-    return _data..addAll(result.services);
+    _pageNumber++;
+
+    state = state.copyWith(
+      services: result.services,
+      isFetching: false,
+      hasMore: result.services.length < _totalCount,
+    );
   }
 
-  bool onNotification(ScrollNotification scrollNotification) {
-    final limit = scrollNotification.metrics.maxScrollExtent - _threshold;
-    if (scrollNotification.metrics.pixels >= limit &&
-        state.value!.length != _totalCount &&
-        !state.isRefreshing) {
-      ref.invalidate(searchServicesFutureNotifierProvider);
-    }
-    return true;
-  }
+  Future<void> fetchNextPage() async {
+    if (state.isFetching || !state.hasMore) return;
 
-  void onQuickRequest(BuildContext context, int id) {
-    invalidate();
-    // ref.read(customerHomeFutureProvider.notifier).invalidate();
-    pushNamed(context, VendorsPage.routeName, arguments: id);
+    state = state.copyWith(isFetching: true);
+
+    final result = await ServicesController.getServices(
+      searchTerm: _searchTerm,
+      pageNumber: _pageNumber,
+      pageSize: _pageSize,
+    );
+
+    _totalCount = result.totalCount;
+    _pageNumber++;
+
+    state = state.copyWith(
+      services: [...state.services, ...result.services],
+      isFetching: false,
+      hasMore: state.services.length + result.services.length < _totalCount,
+    );
   }
 
   void onChanged(String value) {
-    // _totalCount = 0;
-    // _pageNumber = 0;
-    _data.clear();
-    _clearData = true;
     _searchTerm = value;
-    // onRefresh();
-    ref.invalidate(searchServicesFutureNotifierProvider);
-  }
-
-  Future<void> invalidate() async {
-    _totalCount = 0;
-    _pageNumber = 0;
-    _searchTerm = '';
-    _clearData = true;
-    ref.invalidateSelf();
+    fetchInitial();
   }
 
   Future<void> retry() async {
-    state = const AsyncLoading();
-    invalidate();
+    await fetchInitial();
+  }
+
+  void onQuickRequest(BuildContext context, int id) {
+    pushNamed(context, VendorsPage.routeName, arguments: id);
   }
 }
 
 final searchServicesFutureNotifierProvider =
-    AsyncNotifierProvider<_AsyncNotifier, List<Service>>(_AsyncNotifier.new);
+    NotifierProvider<_AsyncNotifier, SearchState>(
+        _AsyncNotifier.new);
