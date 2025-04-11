@@ -42,6 +42,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
       context: context,
       builder: (_) {
         return MoreOptionsBottomSheetContent(
+          onShare: () => onShare(context, feed),
           onEdit: () => _onEdit(context, feed),
           onDelete: () => _onDelete(context, feed),
         );

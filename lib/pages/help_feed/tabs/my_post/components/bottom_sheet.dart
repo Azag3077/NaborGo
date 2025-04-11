@@ -7,10 +7,12 @@ import '../../../../../components/spinner.dart';
 class MoreOptionsBottomSheetContent extends StatelessWidget {
   const MoreOptionsBottomSheetContent({
     super.key,
+    required this.onShare,
     required this.onEdit,
     required this.onDelete,
   });
 
+  final VoidCallback onShare;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -37,6 +39,11 @@ class MoreOptionsBottomSheetContent extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            _buildListTile(
+              icon: Icons.share,
+              text: 'Share post',
+              onTap: onShare,
+            ),
             _buildListTile(
               icon: Icons.edit,
               text: 'Edit post',

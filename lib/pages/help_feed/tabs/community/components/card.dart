@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../constants/asset_path.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
+import '../../../../../core/extensions/num.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 
@@ -35,15 +36,15 @@ class FeedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            spacing: 8.0.w,
             children: <Widget>[
               ProfileImage(
                 dimension: 40.0.w,
                 imageUrl: feed.customerPhotoFileUri,
               ),
+              8.0.horizontalSpace,
               Expanded(
                 child: Row(
-                  spacing: 4.0.w,
+                  spacing: 6.0.w,
                   children: <Widget>[
                     Flexible(
                       child: Text(
@@ -53,23 +54,51 @@ class FeedCard extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.only(top: 5.0.h),
+                      padding: EdgeInsets.only(top: 4.0.h),
                       child: Text(
-                        feed.createdOn.timeAgo(),
+                        feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
                           fontSize: 14.0.sp,
                           fontWeight: FontWeight.normal,
-                          color: const Color(0xFFB4BBC6),
+                          color: const Color(0xFF8D8A90),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
+              8.0.horizontalSpace,
+              // if (!isUserFeed && feed.distanceAwayInMetres != null) ...[
+              Padding(
+                padding: EdgeInsets.only(top: 3.0.h),
+                child: Image.asset(
+                  ImageAssetNames.location,
+                  color: const Color(0xFF8D8A90),
+                  width: 16.0.w,
+                  height: 16.0.h,
+                ),
+              ),
+              2.0.horizontalSpace,
+              Padding(
+                padding: EdgeInsets.only(top: 5.0.h),
+                child: Text(
+                  feed.distanceAwayInMetres!.formatDistance(),
+                  style: TextStyle(
+                    fontSize: 13.0.sp,
+                    color: const Color(0xFF8D8A90),
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+              // ],
               IconButton(
                 onPressed: onThreeDot,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: Colors.grey.shade600,
+                  padding: EdgeInsets.all(6.0.sp),
+                  minimumSize: Size.zero,
+                  iconSize: 20.0,
                 ),
                 icon: const Icon(Icons.more_vert),
               ),
@@ -86,6 +115,7 @@ class FeedCard extends StatelessWidget {
           if (feed.content != null)
             Text(
               feed.content!,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 16.0.sp,
@@ -93,9 +123,9 @@ class FeedCard extends StatelessWidget {
               ),
             ),
           2.0.verticalSpace,
-          Row(
-            children: <Widget>[
-              if (!isUserFeed)
+          if (!isUserFeed)
+            Row(
+              children: <Widget>[
                 OutlinedButton(
                   onPressed: onOfferHelp,
                   style: OutlinedButton.styleFrom(
@@ -112,34 +142,21 @@ class FeedCard extends StatelessWidget {
                   ),
                   child: const Text('Offer help'),
                 ),
-              SizedBox(width: 4.0.w),
-              IconButton(
-                onPressed: onShare,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  iconSize: 20.0.sp,
-                ),
-                icon: const Icon(Icons.share),
-              ),
-              const Spacer(),
-              Image.asset(
-                ImageAssetNames.location,
-                color: const Color(0xFF8D8A90),
-                width: 20.0.w,
-                height: 20.0.h,
-              ),
-              SizedBox(width: 4.0.w),
-              if (feed.distanceAwayInMetres != null)
-                Text(
-                  '${feed.distanceAwayInMetres}km away',
-                  style: TextStyle(
-                    color: const Color(0xFF8D8A90),
-                    fontSize: 16.0.sp,
-                    fontWeight: FontWeight.normal,
+                SizedBox(width: 4.0.w),
+                IconButton(
+                  onPressed: onShare,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: Colors.grey.shade600,
+                    padding: EdgeInsets.all(6.0.sp),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0,
                   ),
+                  icon: const Icon(Icons.share),
                 ),
-            ],
-          ),
+                const Spacer(),
+              ],
+            ),
         ],
       ),
     );

@@ -1,5 +1,5 @@
 extension DoubleUtils on num {
-  String delimitate([int dp = 0]) {
+  String delimit([int dp = 0]) {
     final parts = toStringAsFixed(dp).split('.');
 
     final result = parts.first.replaceAllMapped(
@@ -15,5 +15,44 @@ extension DoubleUtils on num {
   }
 
   String toPrice({String currency = '₦', int dp = 0}) =>
-      '$currency${delimitate(dp)}';
+      '$currency${delimit(dp)}';
+
+  String toDistanceString() {
+    if (this < 1000) {
+      return '${toStringAsFixed(2)} meters away';
+    } else if (this < 1000000) {
+      double kilometers = this / 1000;
+      return '${kilometers.toStringAsFixed(4)} km away';
+    } else if (this < 10000000) {
+      double millions = this / 1000000;
+      return '${millions.toStringAsFixed(2)} M km away';
+    } else {
+      double billions = this / 1000000000;
+      return '${billions.toStringAsFixed(4)} B km away';
+    }
+  }
+}
+
+extension DistanceFormatter on num {
+  String formatDistance({bool includeAway = false}) {
+    String suffix = includeAway ? ' away' : '';
+
+    if (this < 1.0) {
+      final meters = (this * 1000).round();
+      return '$meters m$suffix';
+    } else if (this < 1000) {
+      return '${toStringAsFixed(this < 10 ? 1 : 0)} km$suffix';
+    } else if (this < 1000000) {
+      final k = (this / 1000);
+      return '${_formatShort(k)}k km$suffix';
+    } else {
+      final m = (this / 1000000);
+      return '${_formatShort(m)}M km$suffix';
+    }
+  }
+
+  // Helper method to format to 1 decimal or no decimal
+  String _formatShort(double value) {
+    return value >= 10 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+  }
 }

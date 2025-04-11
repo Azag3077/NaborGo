@@ -37,10 +37,11 @@ class CustomerHomeScreen extends ConsumerWidget {
     required String titleText,
     required String buttonText,
     required VoidCallback onTap,
+    EdgeInsets? padding,
   }) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.h, 0),
+        padding: padding ?? EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 0),
         child: InkWell(
           onTap: onTap,
           child: Row(
@@ -118,7 +119,7 @@ class CustomerHomeScreen extends ConsumerWidget {
             totalCount: state.totalCount,
             onFetch: postNotifier.onFetch,
             onRefresh: postNotifier.onRefresh,
-            padding: EdgeInsets.fromLTRB(6.0.w, 16.0.h, 6.0.w, 24.0.h),
+            padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
               _sliverHSpacer(),
               SwiperView(
@@ -218,16 +219,15 @@ class CustomerHomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              _sliverHSpacer(8.0.h),
+
               // Remaining categories
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: GridView(
                     shrinkWrap: true,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.0.w,
-                      vertical: 8.0.h,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
@@ -261,12 +261,21 @@ class CustomerHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              _buildClickableTitle(
-                icon: ImageAssetNames.dollar,
-                titleText: 'Earn by helping',
-                buttonText: 'Community',
-                onTap: () => pushNamed(context, HelpFeedPage.routeName),
+
+              _sliverHSpacer(),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: StickyHeaderDelegate(
+                  child: _buildClickableTitle(
+                    icon: ImageAssetNames.dollar,
+                    titleText: 'Earn by helping',
+                    buttonText: 'Community',
+                    padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
+                    onTap: () => pushNamed(context, HelpFeedPage.routeName),
+                  ).child!,
+                ),
               ),
+
               if (state.data.isEmpty)
                 SliverToBoxAdapter(
                   child: Center(

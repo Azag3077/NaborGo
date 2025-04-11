@@ -14,7 +14,35 @@ extension DatetimeUtils on DateTime {
     return formattedDate.replaceFirst('th', getDaySuffix(day));
   }
 
-  String timeAgo() {
+  String toTimeAgoWithShortSuffix() {
+    final now = DateTime.now();
+    final difference = now.difference(this);
+
+    if (difference.inSeconds < 60) {
+      return 'now';
+    } else if (difference.inMinutes < 60) {
+      final mins = difference.inMinutes;
+      return '${mins}m';
+    } else if (difference.inHours < 24) {
+      final hours = difference.inHours;
+      return '${hours}h';
+    } else if (difference.inDays < 7) {
+      final days = difference.inDays;
+      return '${days}d';
+    } else if (difference.inDays < 30) {
+      final weeks = (difference.inDays / 7).floor();
+      return '${weeks}w';
+    } else if (difference.inDays < 365) {
+      final months = (difference.inDays / 30).floor();
+
+      return '$months mon${months == 1 ? '' : 's'} ago';
+    } else {
+      final years = (difference.inDays / 365).floor();
+      return '$years yr${years == 1 ? '' : 's'} ago';
+    }
+  }
+
+  String timeAgo1() {
     final now = DateTime.now();
     final difference = now.difference(this);
 

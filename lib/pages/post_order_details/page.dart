@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../core/extensions/num.dart';
 import '../../data/models/feed.dart';
 import '../../screens/chat/components/profile_image.dart';
 import 'provider.dart';
@@ -426,7 +427,7 @@ class PostOrderDetailPage extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text('${feed.distanceAwayInMetres}km away'),
+                    Text(feed.distanceAwayInMetres!.formatDistance()),
                     Row(
                       spacing: 2.0,
                       children: List.generate(5, (_) {

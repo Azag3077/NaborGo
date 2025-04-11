@@ -46,7 +46,7 @@ class UserFeedCard extends ConsumerWidget {
                     Padding(
                       padding: EdgeInsets.only(top: 5.0.h),
                       child: Text(
-                        feed.createdOn.timeAgo(),
+                        feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
                           fontSize: 14.0.sp,
                           fontWeight: FontWeight.normal,
@@ -83,7 +83,10 @@ class UserFeedCard extends ConsumerWidget {
                 onPressed: () => notifier.onShare(context, feed),
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  iconSize: 20.0.sp,
+                  foregroundColor: Colors.grey.shade600,
+                  padding: EdgeInsets.all(6.0.sp),
+                  minimumSize: Size.zero,
+                  iconSize: 20.0,
                 ),
                 icon: const Icon(Icons.share),
               ),
@@ -97,6 +100,8 @@ class UserFeedCard extends ConsumerWidget {
                   fontWeight: FontWeight.normal,
                 ),
               ),
+              SizedBox(width: 8.0.w),
+              Text(feed.state.toString()),
               const Spacer(),
               IconButton(
                 onPressed: () => notifier.onThreeDot(context, feed),

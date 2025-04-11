@@ -27,9 +27,9 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final renderBox = _key.currentContext?.findRenderObject() as RenderBox?;
-      final height = renderBox?.size.height ?? 0;
+      final height = renderBox?.size.height;
 
-      if (_childHeight != height) {
+      if (height != null && _childHeight != height) {
         _childHeight = height;
         if (context is Element) context.markNeedsBuild();
       }
