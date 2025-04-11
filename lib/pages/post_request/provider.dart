@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../components/dialog.dart';
@@ -18,19 +21,19 @@ class _State {
     this.isEmpty = true,
     this.hasChanged = false,
     this.isUrgent = false,
-    this.filePaths = const [],
+    this.filePaths = const {},
   });
 
   final bool isEmpty;
   final bool hasChanged;
   final bool isUrgent;
-  final List<String> filePaths;
+  final Set<String> filePaths;
 
   _State copyWith({
     bool? isEmpty,
     bool? hasChanged,
     bool? isUrgent,
-    List<String>? filePaths,
+    Set<String>? filePaths,
   }) {
     return _State(
       isEmpty: isEmpty ?? this.isEmpty,
@@ -42,6 +45,8 @@ class _State {
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
+  late final Set<String> _initialImages;
+
   @override
   _State build() => const _State();
 
@@ -75,10 +80,54 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void toggleIsUrgent() => state = state.copyWith(isUrgent: !state.isUrgent);
 
-  Future<void> openFilePicker() async {
-    final result = await ImagePicker().pickMultiImage();
+  bool _isPicking = false;
 
-    state = state.copyWith(filePaths: result.map((e) => e.path).toList());
+  Future<void> openFilePicker() async {
+    if (_isPicking) return;
+
+    _isPicking = true;
+    final result = await ImagePicker().pickMultiImage();
+    _isPicking = false;
+
+    final lst = [...state.filePaths, ...result.map((e) => e.path)];
+    final filePaths = lst.sublist(0, min(5, lst.length));
+    state = state.copyWith(filePaths: filePaths.toSet());
+    _checkImages();
+  }
+
+  Future<void> takePicture() async {
+    if (_isPicking) return;
+
+    _isPicking = true;
+    final result = await ImagePicker().pickImage(source: ImageSource.camera);
+    _isPicking = false;
+
+    if (result == null) return;
+
+    final lst = [...state.filePaths, result.path];
+    final filePaths = lst.sublist(0, min(5, lst.length));
+    state = state.copyWith(filePaths: filePaths.toSet());
+    _checkImages();
+  }
+
+  void removeImage(String image) {
+    state.filePaths.remove(image);
+    state = state.copyWith(filePaths: {...state.filePaths});
+    _checkImages();
+  }
+
+  void _checkImages() {
+    final con1 = state.filePaths.containsAll(_initialImages);
+    final con2 = _initialImages.containsAll(state.filePaths);
+    final hasChanged = !(con1 && con2);
+    final isEmpty = _initialImages.isEmpty || !hasChanged ? null : false;
+
+    state = state.copyWith(hasChanged: hasChanged, isEmpty: isEmpty);
+  }
+
+  void addImages(List<String>? images) {
+    _initialImages = images?.toSet() ?? {};
+    state = state.copyWith(filePaths: images?.toSet());
   }
 
   Future<void> onPostRequest({
@@ -92,14 +141,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
+    final position = await Geolocator.getCurrentPosition();
+
     final result = await FeedController.postFeed(
       id: postId,
       title: title,
       content: description,
       isUrgent: state.isUrgent,
-      filePaths: state.filePaths,
-      latitude: 0,
-      longitude: 0,
+      filePaths: state.filePaths.toList(),
+      latitude: position.latitude,
+      longitude: position.longitude,
     );
 
     if (!context.mounted) return;

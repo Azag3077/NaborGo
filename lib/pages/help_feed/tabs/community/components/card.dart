@@ -68,29 +68,29 @@ class FeedCard extends StatelessWidget {
                 ),
               ),
               8.0.horizontalSpace,
-              // if (!isUserFeed && feed.distanceAwayInMetres != null) ...[
-              Padding(
-                padding: EdgeInsets.only(top: 3.0.h),
-                child: Image.asset(
-                  ImageAssetNames.location,
-                  color: const Color(0xFF8D8A90),
-                  width: 16.0.w,
-                  height: 16.0.h,
-                ),
-              ),
-              2.0.horizontalSpace,
-              Padding(
-                padding: EdgeInsets.only(top: 5.0.h),
-                child: Text(
-                  feed.distanceAwayInMetres!.formatDistance(),
-                  style: TextStyle(
-                    fontSize: 13.0.sp,
+              if (!isUserFeed && feed.distanceAwayInMetres != null) ...[
+                Padding(
+                  padding: EdgeInsets.only(top: 3.0.h),
+                  child: Image.asset(
+                    ImageAssetNames.location,
                     color: const Color(0xFF8D8A90),
-                    fontWeight: FontWeight.normal,
+                    width: 16.0.w,
+                    height: 16.0.h,
                   ),
                 ),
-              ),
-              // ],
+                2.0.horizontalSpace,
+                Padding(
+                  padding: EdgeInsets.only(top: 5.0.h),
+                  child: Text(
+                    feed.distanceAwayInMetres!.formatDistance(),
+                    style: TextStyle(
+                      fontSize: 13.0.sp,
+                      color: const Color(0xFF8D8A90),
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ),
+              ],
               IconButton(
                 onPressed: onThreeDot,
                 style: IconButton.styleFrom(

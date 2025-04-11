@@ -6,6 +6,7 @@ import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/feed.dart';
 import '../../utils/validators.dart';
+import 'components/container.dart';
 import 'provider.dart';
 
 class PostRequestPage extends ConsumerStatefulWidget {
@@ -32,6 +33,9 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
 
       _titleController.text = _post?.title ?? '';
       _descriptionController.text = _post?.content ?? '';
+      _descriptionController.text = _post?.content ?? '';
+      final notifier = ref.read(postRequestPageProvider.notifier);
+      notifier.addImages(_post?.fileUris);
 
       _titleController.addListener(_controllerListener);
       _descriptionController.addListener(_controllerListener);
@@ -98,6 +102,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           hintText: 'What do you need the help for',
                           validator: Validator.validateName,
                           controller: _titleController,
+                          textCapitalization: TextCapitalization.sentences,
                           margin: EdgeInsets.zero,
                           maxLength: 250,
                           maxLines: 4,
@@ -120,10 +125,17 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           labelText: 'Addition description',
                           hintText: 'Describe what you need',
                           controller: _descriptionController,
+                          textCapitalization: TextCapitalization.sentences,
                           maxLength: 400,
-                          onAttachment: () {},
-                          onCamera: () {},
+                          onAttachment: notifier.openFilePicker,
+                          onCamera: notifier.takePicture,
                         ),
+                        ...state.filePaths.map((path) {
+                          return FileDetailsContainer(
+                            image: path,
+                            onRemoveImage: (img) => notifier.removeImage(img),
+                          );
+                        }),
                       ],
                     ),
                   ),
@@ -132,6 +144,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               12.verticalSpace,
               FilledButton(
                 onPressed: !state.hasChanged || state.isEmpty
+                    // onPressed: state.isEmpty || !state.hasChanged
                     ? null
                     : () => notifier.onPostRequest(
                           context: context,

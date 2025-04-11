@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/spinner.dart';
 
-class MoreOptionsBottomSheetContent extends StatelessWidget {
-  const MoreOptionsBottomSheetContent({
+class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
+  const UserFeedMoreOptionsBottomSheetContent({
     super.key,
     required this.onShare,
     required this.onEdit,

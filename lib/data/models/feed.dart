@@ -42,6 +42,7 @@ class Feed {
       state: 'state',
       createdOn: createdOn,
       offersCount: 0,
+      fileUris: fileUris,
     );
   }
 }
@@ -54,6 +55,7 @@ class UserFeed {
     required this.state,
     required this.createdOn,
     required this.offersCount,
+    required this.fileUris,
   });
 
   final int id;
@@ -62,6 +64,7 @@ class UserFeed {
   final String? state;
   final DateTime createdOn;
   final int offersCount;
+  final List<String> fileUris;
 
   factory UserFeed.fromJson(Map<String, dynamic> json) {
     return UserFeed(
@@ -71,6 +74,56 @@ class UserFeed {
       state: json['state'],
       createdOn: DateTime.parse(json['createdOn']),
       offersCount: json['offersCount'],
+      // TODO: Request that 'fileUris' is returned.
+      fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
+    );
+  }
+}
+
+enum ResponseStatus {
+  pending('In-progress'),
+  canceled(''),
+  ;
+
+  final String value;
+  const ResponseStatus(this.value);
+}
+
+// "id": 0,
+// "title": "string",
+// "content": "string",
+// "state": "string",
+// "createdOn": "2025-04-11T19:44:14.159Z",
+// "offersCount": 0
+class UserResponse {
+  const UserResponse({
+    required this.id,
+    required this.title,
+    this.content,
+    required this.state,
+    required this.createdOn,
+    required this.offersCount,
+    required this.fileUris,
+  });
+
+  final int id;
+  final String title;
+  final String? content;
+  final String? state;
+  final DateTime createdOn;
+  final int offersCount;
+  final List<String> fileUris;
+
+  factory UserResponse.fromJson(Map<String, dynamic> json) {
+    return UserResponse(
+      id: json['id'],
+      title: json['title'],
+      content: json['content'],
+      state: json['state'],
+      createdOn: DateTime.parse(json['createdOn']),
+      offersCount: json['offersCount'],
+      // TODO: Request that 'fileUris' is returned.
+      fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
   }
 }

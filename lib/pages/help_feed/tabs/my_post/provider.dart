@@ -17,6 +17,7 @@ import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_order_details/page.dart';
 import '../../../post_request/page.dart';
+import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
 final myPostTabProvider =
@@ -41,7 +42,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     showModalBottomSheet(
       context: context,
       builder: (_) {
-        return MoreOptionsBottomSheetContent(
+        return UserFeedMoreOptionsBottomSheetContent(
           onShare: () => onShare(context, feed),
           onEdit: () => _onEdit(context, feed),
           onDelete: () => _onDelete(context, feed),
@@ -69,7 +70,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
 
     if (canDelete != true || !context.mounted) return;
 
-    showSpinnerDialog(context, canPop: true);
+    showSpinnerDialog(context);
     final result = await FeedController.deleteFeed(feed.id);
 
     if (!context.mounted) return;
@@ -79,6 +80,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     if (result.hasError) return showToast(result.error!.message);
 
     ref.read(myPostTabProvider.notifier).onRefresh();
+    ref.read(communityTabProvider.notifier).onRefresh();
   }
 
   void onShare(BuildContext context, UserFeed feed) {}

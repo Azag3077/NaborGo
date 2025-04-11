@@ -500,6 +500,7 @@ class DescriptionTextField extends StatelessWidget {
     this.maxLength,
     this.controller,
     this.onChanged,
+    this.textCapitalization = TextCapitalization.none,
     required this.onAttachment,
     required this.onCamera,
     this.validator,
@@ -510,6 +511,7 @@ class DescriptionTextField extends StatelessWidget {
   final int? maxLength;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final TextCapitalization textCapitalization;
   final VoidCallback onAttachment;
   final VoidCallback onCamera;
   final FormFieldValidator<String>? validator;
@@ -550,6 +552,7 @@ class DescriptionTextField extends StatelessWidget {
                 validator: validator,
                 maxLength: maxLength,
                 controller: controller,
+                textCapitalization: textCapitalization,
                 buildCounter: (
                   _, {
                   required int currentLength,
@@ -558,6 +561,8 @@ class DescriptionTextField extends StatelessWidget {
                 }) =>
                     null,
                 onChanged: onChanged,
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: hintText,
@@ -571,11 +576,11 @@ class DescriptionTextField extends StatelessWidget {
                   children: <Widget>[
                     _buildIcon(
                       icon: Icons.attach_file,
-                      onPressed: () {},
+                      onPressed: onAttachment,
                     ),
                     _buildIcon(
                       icon: Icons.videocam_outlined,
-                      onPressed: () {},
+                      onPressed: onCamera,
                     ),
                   ],
                 ),

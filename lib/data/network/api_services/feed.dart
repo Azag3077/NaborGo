@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/extensions/string.dart';
 import '../../models/feed.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
@@ -44,10 +45,9 @@ abstract class FeedController {
     required String title,
     String? content,
     bool? isUrgent,
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
     List<String> filePaths = const [],
-    List<String>? currentFileUrls,
   }) async {
     final data = FormData.fromMap({
       'Id': id,
@@ -56,15 +56,18 @@ abstract class FeedController {
       'IsUrgent': isUrgent,
       'Latitude': latitude,
       'Longitude': longitude,
-      'CurrentFileUris': currentFileUrls,
     });
 
     final key = id == null ? 'Files' : 'NewFiles';
 
     for (String path in filePaths) {
-      final filename = path.split('/').last;
-      final file = await MultipartFile.fromFile(path, filename: filename);
-      data.files.add(MapEntry(key, file));
+      if (path.isUrl) {
+        data.fields.add(MapEntry('CurrentFileUris', path));
+      } else {
+        final filename = path.split('/').last;
+        final file = await MultipartFile.fromFile(path, filename: filename);
+        data.files.add(MapEntry(key, file));
+      }
     }
 
     try {
