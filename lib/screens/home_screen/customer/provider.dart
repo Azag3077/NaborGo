@@ -20,7 +20,7 @@ class _Provider {
 
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     ref.invalidate(customerHomeFutureProvider);
-    ref.read(searchServicesFutureNotifierProvider.notifier).invalidate();
+    ref.invalidate(searchServicesFutureNotifierProvider);
     pushNamed(context, VendorsPage.routeName, arguments: service);
   }
 
