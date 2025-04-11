@@ -8,15 +8,15 @@ import '../../../../../screens/chat/components/profile_image.dart';
 import '../../../../../utils/providers.dart';
 import '../provider.dart';
 
-class UserFeedCard extends ConsumerWidget {
-  const UserFeedCard(this.feed, {super.key});
+class UserResponseFeedCard extends ConsumerWidget {
+  const UserResponseFeedCard(this.feed, {super.key});
 
-  final UserFeed feed;
+  final UserResponse feed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final notifier = ref.read(myPostTabProvider.notifier);
+    final notifier = ref.read(myResponseTabProvider.notifier);
 
     return MaterialButton(
       onPressed: () => notifier.onPressed(context, feed),
@@ -60,16 +60,16 @@ class UserFeedCard extends ConsumerWidget {
             ],
           ),
           Text(
-            feed.title,
+            feed.postTitle,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 16.0.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
-          if (feed.content != null)
+          if (feed.postContent != null)
             Text(
-              feed.content!,
+              feed.postContent!,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 16.0.sp,
@@ -91,25 +91,25 @@ class UserFeedCard extends ConsumerWidget {
                 icon: const Icon(Icons.share),
               ),
               SizedBox(width: 4.0.w),
-              Text(
-                '${feed.offersCount} Response'
-                '${feed.offersCount > 1 ? 's' : ''}',
-                style: TextStyle(
-                  color: const Color(0xFF8D8A90),
-                  fontSize: 16.0.sp,
-                  fontWeight: FontWeight.normal,
-                ),
-              ),
-              SizedBox(width: 8.0.w),
-              Text(feed.state.toString()),
-              const Spacer(),
-              IconButton(
-                onPressed: () => notifier.onThreeDot(context, feed),
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.more_vert),
-              ),
+              // Text(
+              //   '${feed.offersCount} Response'
+              //   '${feed.offersCount > 1 ? 's' : ''}',
+              //   style: TextStyle(
+              //     color: const Color(0xFF8D8A90),
+              //     fontSize: 16.0.sp,
+              //     fontWeight: FontWeight.normal,
+              //   ),
+              // ),
+              // SizedBox(width: 8.0.w),
+              // Text(feed.state.toString()),
+              // const Spacer(),
+              // IconButton(
+              //   onPressed: () => notifier.onThreeDot(context, feed),
+              //   style: IconButton.styleFrom(
+              //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              //   ),
+              //   icon: const Icon(Icons.more_vert),
+              // ),
             ],
           ),
         ],

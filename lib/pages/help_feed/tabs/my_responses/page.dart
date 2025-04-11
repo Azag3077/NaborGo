@@ -10,13 +10,13 @@ import '../../../../screens/home_screen/customer/components/home_card.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
-class MyPostTab extends ConsumerWidget {
-  const MyPostTab({super.key});
+class MyResponseTab extends ConsumerWidget {
+  const MyResponseTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsyncValue = ref.watch(myPostTabProvider);
-    final notifier = ref.read(myPostTabProvider.notifier);
+    final stateAsyncValue = ref.watch(myResponseTabProvider);
+    final notifier = ref.read(myResponseTabProvider.notifier);
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(lenght: 6),
@@ -86,7 +86,7 @@ class MyPostTab extends ConsumerWidget {
           itemBuilder: (context, int index) {
             final feed = data.data.elementAt(index);
 
-            return UserFeedCard(feed);
+            return UserResponseFeedCard(feed);
           },
         );
       },

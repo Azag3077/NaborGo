@@ -18,43 +18,42 @@ import '../../../account/components/dialog.dart';
 import '../../../post_order_details/page.dart';
 import '../../../post_request/page.dart';
 import '../community/provider.dart';
-import 'components/bottom_sheet.dart';
 
-final myPostTabProvider =
-    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<UserFeed>>(
+final myResponseTabProvider =
+    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<UserResponse>>(
         _AsyncNotifier.new);
 
-class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
+class _AsyncNotifier extends PaginatedAsyncNotifier<UserResponse> {
   final _pageSize = 20;
 
   @override
-  Future<PaginatedResponse<UserFeed>> fetchData(int page) async {
-    return await FeedController.getAllUserFeeds(
+  Future<PaginatedResponse<UserResponse>> fetchData(int page) async {
+    return await FeedController.getAllUserResponses(
       pageSize: _pageSize,
       pageNumber: page,
     );
   }
 
-  void onPressed(BuildContext context, UserFeed feed) =>
+  void onPressed(BuildContext context, UserResponse feed) =>
       pushNamed(context, PostOrderDetailPage.routeName, arguments: feed);
 
-  void onThreeDot(BuildContext context, UserFeed feed) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return UserFeedMoreOptionsBottomSheetContent(
-          onShare: () => onShare(context, feed),
-          onEdit: () => _onEdit(context, feed),
-          onDelete: () => _onDelete(context, feed),
-        );
-      },
-    );
+  void onThreeDot(BuildContext context, UserResponse feed) {
+    // showModalBottomSheet(
+    //   context: context,
+    //   builder: (_) {
+    //     return UserResponseMoreOptionsBottomSheetContent(
+    //       onShare: () => onShare(context, feed),
+    //       onEdit: () => _onEdit(context, feed),
+    //       onDelete: () => _onDelete(context, feed),
+    //     );
+    //   },
+    // );
   }
 
-  void _onEdit(BuildContext context, UserFeed feed) =>
+  void _onEdit(BuildContext context, UserResponse feed) =>
       pushReplacementNamed(context, PostRequestPage.routeName, arguments: feed);
 
-  Future<void> _onDelete(BuildContext context, UserFeed feed) async {
+  Future<void> _onDelete(BuildContext context, UserResponse feed) async {
     pop(context);
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
@@ -79,13 +78,13 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    ref.read(myPostTabProvider.notifier).onRefresh();
+    ref.read(myResponseTabProvider.notifier).onRefresh();
     ref.read(communityTabProvider.notifier).onRefresh();
   }
 
-  void onShare(BuildContext context, UserFeed feed) {}
+  void onShare(BuildContext context, UserResponse feed) {}
 
-  void onOfferHelp(BuildContext context, UserFeed feed) =>
+  void onOfferHelp(BuildContext context, UserResponse feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {

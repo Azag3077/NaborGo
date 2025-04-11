@@ -86,44 +86,44 @@ enum ResponseStatus {
   ;
 
   final String value;
+
   const ResponseStatus(this.value);
 }
 
-// "id": 0,
-// "title": "string",
-// "content": "string",
-// "state": "string",
-// "createdOn": "2025-04-11T19:44:14.159Z",
-// "offersCount": 0
 class UserResponse {
   const UserResponse({
     required this.id,
-    required this.title,
-    this.content,
-    required this.state,
+    required this.name,
+    required this.photoFileUri,
+    required this.response,
+    required this.posterName,
+    required this.posterPhotoFileUri,
+    required this.postTitle,
+    required this.postContent,
     required this.createdOn,
-    required this.offersCount,
-    required this.fileUris,
   });
 
   final int id;
-  final String title;
-  final String? content;
-  final String? state;
+  final String name;
+  final String? photoFileUri;
+  final String? response;
+  final String posterName;
+  final String posterPhotoFileUri;
+  final String postTitle;
+  final String? postContent;
   final DateTime createdOn;
-  final int offersCount;
-  final List<String> fileUris;
 
   factory UserResponse.fromJson(Map<String, dynamic> json) {
     return UserResponse(
       id: json['id'],
-      title: json['title'],
-      content: json['content'],
-      state: json['state'],
+      name: json['name'],
+      photoFileUri: json['photoFileUri'],
+      response: json['response'],
+      posterName: json['posterName'],
+      posterPhotoFileUri: json['posterPhotoFileUri'],
+      postTitle: json['postTitle'],
+      postContent: json['postContent'],
       createdOn: DateTime.parse(json['createdOn']),
-      offersCount: json['offersCount'],
-      // TODO: Request that 'fileUris' is returned.
-      fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
   }
 }
