@@ -18,6 +18,7 @@ import '../../../pages/help_feed/page.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../utils/providers.dart';
+import '../../search_screen/search_screen_provider.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
