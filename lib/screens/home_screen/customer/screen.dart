@@ -81,10 +81,10 @@ class CustomerHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: HomeAppBar(
-        toolbarHeight: 132.0.h,
+        toolbarHeight: 120.0.h,
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
-          SizedBox(height: 10.0.h),
+          SizedBox(height: 8.0.h),
           CustomTextField(
             hintText: Work4MeText.searchService,
             prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
@@ -94,7 +94,7 @@ class CustomerHomeScreen extends ConsumerWidget {
             radius: 8.0.r,
             onTap: () => pushNamed(context, AppRoutes.search.routeName),
           ),
-          SizedBox(height: 18.0.h),
+          SizedBox(height: 24.0.h),
         ],
       ),
       body: postAsyncValue.when(

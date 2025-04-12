@@ -32,7 +32,7 @@ class FeedCard extends StatelessWidget {
       onPressed: onPressed,
       padding: EdgeInsets.all(8.0.sp),
       child: Column(
-        spacing: 8.0.h,
+        // spacing: 8.0.h,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
@@ -50,7 +50,12 @@ class FeedCard extends StatelessWidget {
                       child: Text(
                         feed.customerName,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 18.0.sp),
+                        style: TextStyle(
+                          fontSize: 18.0.sp,
+                          color: Colors.black,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.normal,
+                        ),
                       ),
                     ),
                     Padding(
@@ -108,8 +113,10 @@ class FeedCard extends StatelessWidget {
             feed.title,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
+              letterSpacing: 0,
               fontSize: 16.0.sp,
               fontWeight: FontWeight.bold,
+              color: const Color(0xFF272727),
             ),
           ),
           if (feed.content != null)
@@ -118,11 +125,13 @@ class FeedCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
+                letterSpacing: 0,
                 fontSize: 16.0.sp,
+                color: const Color(0xFF272727),
                 fontWeight: FontWeight.normal,
               ),
             ),
-          2.0.verticalSpace,
+          // 2.0.verticalSpace,
           if (!isUserFeed)
             Row(
               children: <Widget>[
