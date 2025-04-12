@@ -17,7 +17,7 @@ class Feed {
   final String? content;
   final String customerName;
   final String? customerPhotoFileUri;
-  final double? distanceAwayInMetres;
+  final num? distanceAwayInMetres;
   final DateTime createdOn;
   final List<String> fileUris;
 
@@ -30,7 +30,7 @@ class Feed {
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
-      createdOn: DateTime.parse(json['createdOn']),
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
     );
   }
@@ -72,7 +72,7 @@ class UserFeed {
       title: json['title'],
       content: json['content'],
       state: json['state'],
-      createdOn: DateTime.parse(json['createdOn']),
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       offersCount: json['offersCount'],
       // TODO: Request that 'fileUris' is returned.
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
@@ -123,7 +123,7 @@ class UserResponse {
       posterPhotoFileUri: json['posterPhotoFileUri'],
       postTitle: json['postTitle'],
       postContent: json['postContent'],
-      createdOn: DateTime.parse(json['createdOn']),
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
     );
   }
 }

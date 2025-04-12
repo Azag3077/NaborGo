@@ -199,7 +199,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 4,
-                    crossAxisSpacing: 16.0.w,
+                    crossAxisSpacing: 40.0.w,
                     mainAxisSpacing: 8.0.h,
                     childAspectRatio: 0.7,
                   ),
@@ -231,7 +231,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
-                      crossAxisSpacing: 16.0.w,
+                      crossAxisSpacing: 40.0.w,
                       mainAxisSpacing: 8.0.h,
                       childAspectRatio: 0.7,
                     ),

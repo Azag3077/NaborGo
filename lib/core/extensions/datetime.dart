@@ -15,7 +15,7 @@ extension DatetimeUtils on DateTime {
   }
 
   String toTimeAgoWithShortSuffix() {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final difference = now.difference(this);
 
     if (difference.inSeconds < 60) {
@@ -43,7 +43,7 @@ extension DatetimeUtils on DateTime {
   }
 
   String timeAgo1() {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final difference = now.difference(this);
 
     if (difference.inSeconds < 60) {
@@ -70,7 +70,7 @@ extension DatetimeUtils on DateTime {
   }
 
   String fullTimeAgo() {
-    final difference = DateTime.now().difference(this);
+    final difference = DateTime.now().toUtc().difference(this);
 
     int totalSeconds = difference.inSeconds;
     final years = totalSeconds ~/ (365 * 24 * 3600);
