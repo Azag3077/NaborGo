@@ -46,6 +46,7 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   late final Set<String> _initialImages;
+  bool _isPicking = false;
 
   @override
   _State build() => const _State();
@@ -79,8 +80,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       state = state.copyWith(hasChanged: value);
 
   void toggleIsUrgent() => state = state.copyWith(isUrgent: !state.isUrgent);
-
-  bool _isPicking = false;
 
   Future<void> openFilePicker() async {
     if (_isPicking) return;

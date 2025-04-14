@@ -18,7 +18,6 @@ import '../../../pages/help_feed/page.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../utils/providers.dart';
-import '../../search_screen/search_screen_provider.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
@@ -48,7 +47,7 @@ class CustomerHomeScreen extends ConsumerWidget {
           child: Row(
             children: <Widget>[
               if (icon != null) ...[
-                Image.asset(icon),
+                Image.asset(icon, height: 24.0.sp),
                 4.horizontalSpace,
               ],
               Text(
@@ -82,7 +81,7 @@ class CustomerHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: HomeAppBar(
-        toolbarHeight: 120.0.h,
+        toolbarHeight: 132.0.h,
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
           SizedBox(height: 8.0.h),
@@ -93,9 +92,10 @@ class CustomerHomeScreen extends ConsumerWidget {
             canRequestFocus: false,
             borderColor: epicBlue,
             radius: 8.0.r,
-            onTap: () => pushNamed(context, AppRoutes.search.routeName),
+            onTap: () =>
+                pushNamed(context, AppRoutes.search.routeName, arguments: true),
           ),
-          SizedBox(height: 24.0.h),
+          SizedBox(height: 26.0.h),
         ],
       ),
       body: postAsyncValue.when(
@@ -145,6 +145,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                           'Earn',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
+                            fontFamily: 'Poppins',
                             color: Colors.white,
                             fontSize: 12.0.sp,
                             height: 1,
@@ -154,6 +155,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                           'Extra cash with',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
+                            fontFamily: r'Georama',
                             color: Colors.white,
                             fontSize: 16.0.sp,
                             height: 1,
@@ -265,7 +267,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              _sliverHSpacer(),
+              _sliverHSpacer(4.0.h),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
@@ -273,7 +275,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                     icon: ImageAssetNames.dollar,
                     titleText: 'Earn by helping',
                     buttonText: 'Community',
-                    padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
+                    padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
                     onTap: () => pushNamed(context, HelpFeedPage.routeName),
                   ).child!,
                 ),

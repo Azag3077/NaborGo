@@ -32,7 +32,6 @@ class FeedCard extends StatelessWidget {
       onPressed: onPressed,
       padding: EdgeInsets.all(8.0.sp),
       child: Column(
-        // spacing: 8.0.h,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
@@ -63,9 +62,9 @@ class FeedCard extends StatelessWidget {
                       child: Text(
                         feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
-                          fontSize: 14.0.sp,
+                          fontSize: 16.0.sp,
                           fontWeight: FontWeight.normal,
-                          color: const Color(0xFF8D8A90),
+                          color: const Color(0xFFB4BBC6),
                         ),
                       ),
                     ),
@@ -73,34 +72,11 @@ class FeedCard extends StatelessWidget {
                 ),
               ),
               8.0.horizontalSpace,
-              if (!isUserFeed && feed.distanceAwayInMetres != null) ...[
-                Padding(
-                  padding: EdgeInsets.only(top: 3.0.h),
-                  child: Image.asset(
-                    ImageAssetNames.location,
-                    color: const Color(0xFF8D8A90),
-                    width: 16.0.w,
-                    height: 16.0.h,
-                  ),
-                ),
-                2.0.horizontalSpace,
-                Padding(
-                  padding: EdgeInsets.only(top: 5.0.h),
-                  child: Text(
-                    feed.distanceAwayInMetres!.formatDistance(),
-                    style: TextStyle(
-                      fontSize: 13.0.sp,
-                      color: const Color(0xFF8D8A90),
-                      fontWeight: FontWeight.normal,
-                    ),
-                  ),
-                ),
-              ],
               IconButton(
                 onPressed: onThreeDot,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: Colors.grey.shade600,
+                  foregroundColor: const Color(0xFF2B2B2B),
                   padding: EdgeInsets.all(6.0.sp),
                   minimumSize: Size.zero,
                   iconSize: 20.0,
@@ -131,7 +107,6 @@ class FeedCard extends StatelessWidget {
                 fontWeight: FontWeight.normal,
               ),
             ),
-          // 2.0.verticalSpace,
           if (!isUserFeed)
             Row(
               children: <Widget>[
@@ -156,14 +131,35 @@ class FeedCard extends StatelessWidget {
                   onPressed: onShare,
                   style: IconButton.styleFrom(
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: Colors.grey.shade600,
-                    padding: EdgeInsets.all(6.0.sp),
+                    foregroundColor: const Color(0xFF2B2B2B),
                     minimumSize: Size.zero,
-                    iconSize: 20.0,
+                    iconSize: 20.0.sp,
                   ),
                   icon: const Icon(Icons.share),
                 ),
-                const Spacer(),
+                if (feed.distanceAwayInMetres != null) ...[
+                  Padding(
+                    padding: EdgeInsets.only(top: 3.0.h),
+                    child: Image.asset(
+                      ImageAssetNames.location,
+                      color: const Color(0xFF8D8A90),
+                      width: 16.0.w,
+                      height: 16.0.w,
+                    ),
+                  ),
+                  8.0.horizontalSpace,
+                  Padding(
+                    padding: EdgeInsets.only(top: 5.0.h),
+                    child: Text(
+                      feed.distanceAwayInMetres!.formatDistance(),
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        color: const Color(0xFF8D8A90),
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
         ],

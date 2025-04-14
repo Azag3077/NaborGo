@@ -7,7 +7,6 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
-import '../../../pages/help_feed/provider.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_request/page.dart';
@@ -21,7 +20,7 @@ class _Provider {
 
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     ref.invalidate(customerHomeFutureProvider);
-    ref.invalidate(searchServicesFutureNotifierProvider);
+    ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
     pushNamed(context, VendorsPage.routeName, arguments: service);
   }
 

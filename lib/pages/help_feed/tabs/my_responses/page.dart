@@ -19,7 +19,7 @@ class MyResponseTab extends ConsumerWidget {
     final notifier = ref.read(myResponseTabProvider.notifier);
 
     return stateAsyncValue.when(
-      loading: () => const ServiceLoadingListView(lenght: 6),
+      loading: () => const ServiceLoadingListView(length: 6),
       error: (Object error, StackTrace stackTrace) {
         return FutureErrorWidget(
           error: error,

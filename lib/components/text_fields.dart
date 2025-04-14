@@ -22,6 +22,7 @@ class CustomTextFormField extends StatelessWidget {
     EdgeInsets? margin,
     this.suffixIcon,
     this.prefixIcon,
+    this.prefixIconConstraints,
     this.obscureText = false,
     this.obscuringCharacter = '*',
     this.textCapitalization = TextCapitalization.none,
@@ -50,6 +51,7 @@ class CustomTextFormField extends StatelessWidget {
   final EdgeInsets margin;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
+  final BoxConstraints? prefixIconConstraints;
   final bool obscureText;
   final bool readOnly;
   final String obscuringCharacter;
@@ -137,6 +139,7 @@ class CustomTextFormField extends StatelessWidget {
                     isDense: true,
                     suffixIcon: suffixIcon,
                     prefixIcon: prefixIcon,
+                    prefixIconConstraints: prefixIconConstraints,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 16.w,
                       vertical: labelText == null ? 12.0.h : 6.0.h,
@@ -199,6 +202,7 @@ class CustomTextField extends StatelessWidget {
   const CustomTextField({
     super.key,
     this.controller,
+    this.focusNode,
     this.keyboardType,
     this.textInputAction,
     this.hintText,
@@ -222,6 +226,7 @@ class CustomTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final String? hintText;
@@ -249,6 +254,7 @@ class CustomTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
@@ -500,6 +506,7 @@ class DescriptionTextField extends StatelessWidget {
     this.maxLength,
     this.controller,
     this.onChanged,
+    this.length,
     this.textCapitalization = TextCapitalization.none,
     required this.onAttachment,
     required this.onCamera,
@@ -509,6 +516,7 @@ class DescriptionTextField extends StatelessWidget {
   final String labelText;
   final String hintText;
   final int? maxLength;
+  final int? length;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final TextCapitalization textCapitalization;
@@ -595,7 +603,7 @@ class DescriptionTextField extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                '${controller?.text.length}/$maxLength',
+                '${controller?.text.length ?? length}/$maxLength',
                 style: TextStyle(
                   fontSize: 12.0.sp,
                   fontWeight: FontWeight.normal,

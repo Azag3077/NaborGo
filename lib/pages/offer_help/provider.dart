@@ -1,22 +1,109 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../components/dialog.dart';
 import '../../components/spinner.dart';
-import '../../data/network/api_services/feed.dart';
+import '../../constants/asset_path.dart';
+import '../../routers/router.dart';
 
-final offerHelpPageProvider = Provider((_) => _Provider());
+final offerHelpPageProvider =
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
-class _Provider {
-  String _description1 = '';
-  String _description2 = '';
-  String _location = '';
-  String _price = '';
+class _State {
+  const _State({
+    this.filePaths = const {},
+    this.price = '',
+    this.description = '',
+  });
 
-  void updateDescription2(String value) => _description2 = value;
+  final Set<String> filePaths;
+  final String price;
+  final String description;
 
-  void updateLocation(String value) => _location = value;
+  _State copyWith({
+    Set<String>? filePaths,
+    String? price,
+    String? description,
+  }) {
+    return _State(
+      filePaths: filePaths ?? this.filePaths,
+      price: price ?? this.price,
+      description: description ?? this.description,
+    );
+  }
+}
 
-  void updatePrice(String value) => _price = value;
+class _Notifier extends AutoDisposeNotifier<_State> {
+  bool _isPicking = false;
+
+  @override
+  _State build() => const _State();
+
+  Future<void> onPopInvokedWithResult(
+    BuildContext context,
+    bool didPop,
+    bool? result,
+  ) async {
+    if (didPop) return;
+
+    final canPop = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (_) {
+        return const ConfirmActionBottomSheetContent(
+          icon: ImageAssetNames.trashCan,
+          title: 'Discard',
+          subtitle: 'Are you sure you want to discard your offer request?',
+          isError: true,
+          pryBtnText: 'Yes, discard',
+        );
+      },
+    );
+
+    if (context.mounted && canPop == true) pop(context);
+  }
+
+  void updatePrice(String value) => state = state.copyWith(price: value);
+
+  void updateDescription(String value) =>
+      state = state.copyWith(description: value);
+
+  Future<void> openFilePicker() async {
+    if (_isPicking) return;
+
+    _isPicking = true;
+    final result = await ImagePicker().pickMultiImage();
+    _isPicking = false;
+
+    final lst = [...state.filePaths, ...result.map((e) => e.path)];
+    final filePaths = lst.sublist(0, min(5, lst.length));
+    state = state.copyWith(filePaths: filePaths.toSet());
+  }
+
+  Future<void> takePicture() async {
+    if (_isPicking) return;
+
+    _isPicking = true;
+    final result = await ImagePicker().pickImage(source: ImageSource.camera);
+    _isPicking = false;
+
+    if (result == null) return;
+
+    final lst = [...state.filePaths, result.path];
+    final filePaths = lst.sublist(0, min(5, lst.length));
+    state = state.copyWith(filePaths: filePaths.toSet());
+  }
+
+  void removeImage(String image) {
+    state.filePaths.remove(image);
+    state = state.copyWith(filePaths: {...state.filePaths});
+  }
+
+  void addImages(List<String>? images) {
+    state = state.copyWith(filePaths: images?.toSet());
+  }
 
   Future<void> onPostRequest(
     BuildContext context,

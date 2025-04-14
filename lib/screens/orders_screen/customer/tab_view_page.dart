@@ -23,7 +23,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
     final notifier = ref.read(customerOrdersPageProvider(arg).notifier);
 
     return stateAsyncValue.when(
-      loading: () => const ServiceLoadingListView(lenght: 5),
+      loading: () => const ServiceLoadingListView(length: 5),
       error: (Object error, StackTrace stackTrace) {
         return FutureErrorWidget(
           error: error,

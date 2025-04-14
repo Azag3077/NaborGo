@@ -26,7 +26,7 @@ class VendorsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text('${service.name} service')),
       body: stateAsyncValue.when(
-        loading: () => const ServiceLoadingListView(lenght: 6),
+        loading: () => const ServiceLoadingListView(length: 6),
         error: (Object error, StackTrace stackTrace) {
           return FutureErrorWidget(
             error: error,

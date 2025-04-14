@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../components/error_widget.dart';
 import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
@@ -19,6 +18,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final ScrollController _scrollController = ScrollController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -40,6 +40,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     // Initial fetch
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
+
+      final focus = ModalRoute.of(context)!.settings.arguments as bool?;
+
+      if (focus == true) _focusSearchField();
     });
   }
 
@@ -47,6 +51,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _focusSearchField() async {
+    await Future.delayed(const Duration(milliseconds: 700));
+    _focusNode.requestFocus();
   }
 
   @override
@@ -65,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onChanged: notifier.onChanged,
               prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
               suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
-              autofocus: true,
+              focusNode: _focusNode,
             ),
           ),
           SizedBox(height: 8.0.h),
@@ -75,7 +84,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 : RefreshIndicator(
                     onRefresh: notifier.retry,
                     child: state.services.isEmpty
-                        ? Center(child: Text('No results found.'))
+                        ? const Center(child: Text('No results found.'))
                         : GridView.builder(
                             controller: _scrollController,
                             padding: const EdgeInsets.all(16.0).dg,
@@ -95,10 +104,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 iconUrl: service.iconUrl,
                                 color: service.iconBgColor,
                                 text: service.name,
-                                onPressed: () => notifier.onQuickRequest(
-                                  context,
-                                  service.id,
-                                ),
+                                onPressed: () =>
+                                    notifier.onQuickRequest(context, service),
                               );
                             },
                           ),

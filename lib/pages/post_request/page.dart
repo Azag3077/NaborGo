@@ -33,7 +33,6 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
 
       _titleController.text = _post?.title ?? '';
       _descriptionController.text = _post?.content ?? '';
-      _descriptionController.text = _post?.content ?? '';
       final notifier = ref.read(postRequestPageProvider.notifier);
       notifier.addImages(_post?.fileUris);
 
@@ -44,10 +43,10 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
     _titleController.removeListener(_controllerListener);
     _descriptionController.removeListener(_controllerListener);
+    _titleController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -144,7 +143,6 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               12.verticalSpace,
               FilledButton(
                 onPressed: !state.hasChanged || state.isEmpty
-                    // onPressed: state.isEmpty || !state.hasChanged
                     ? null
                     : () => notifier.onPostRequest(
                           context: context,

@@ -21,38 +21,63 @@ class QuickRequestCard extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
 
+  Color sharpenColor({
+    double saturationBoost = 0.5,
+    double lightnessDrop = 0.3,
+  }) {
+    // Convert to HSL
+    final hsl = HSLColor.fromColor(color);
+
+    // Increase saturation and adjust lightness
+    final saturation = (hsl.saturation + saturationBoost).clamp(0.0, 1.0);
+    final lightness = (hsl.lightness - lightnessDrop).clamp(0.0, 1.0);
+    final sharper = hsl.withSaturation(saturation).withLightness(lightness);
+
+    return sharper.toColor();
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return GestureDetector(
-          onTap: onPressed,
-          child: Column(
-            children: <Widget>[
-              Container(
-                height: constraints.maxWidth,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(8.0.r),
-                ),
-                child: id == null
-                    ? SvgPicture.asset(iconUrl)
-                    : CachedSvgImage(iconUrl, width: 24.0.w, baseColor: color),
-              ),
-              Expanded(
-                child: FittedBox(
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: Work4MeTextStyle.body2Medium.copyWith(
-                      height: 1,
-                      fontSize: 12.sp,
+        return Tooltip(
+          message: text,
+          child: GestureDetector(
+            onTap: onPressed,
+            child: Column(
+              spacing: 8.0.h,
+              children: <Widget>[
+                Flexible(
+                  child: Container(
+                    height: constraints.maxWidth,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: color,
+                      // color: Color(0xFF8F4DFF),
+                      borderRadius: BorderRadius.circular(8.0.r),
                     ),
+                    child: id == null
+                        ? SvgPicture.asset(iconUrl)
+                        : CachedSvgImage(
+                            iconUrl,
+                            width: 32.0.w,
+                            baseColor: color,
+                            iconColor: sharpenColor(),
+                          ),
                   ),
                 ),
-              ),
-            ],
+                Text(
+                  text,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: Work4MeTextStyle.body2Medium.copyWith(
+                    height: 1,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -103,15 +128,15 @@ class QuickRequestLoadingGrid extends StatelessWidget {
 }
 
 class ServiceLoadingListView extends StatelessWidget {
-  const ServiceLoadingListView({super.key, this.lenght = 3});
+  const ServiceLoadingListView({super.key, this.length = 3});
 
-  final int lenght;
+  final int length;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
       shrinkWrap: true,
-      itemCount: lenght,
+      itemCount: length,
       padding: EdgeInsets.all(16.0.sp),
       physics: const NeverScrollableScrollPhysics(),
       separatorBuilder: (_, __) => SizedBox(height: 16.0.h),

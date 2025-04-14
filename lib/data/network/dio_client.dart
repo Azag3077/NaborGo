@@ -50,20 +50,20 @@ class DioClient {
           logPrint: (msg) => log(msg.toString(), name: 'DioLog'),
         ),
       )
+      // ..add(
+      //   DioCacheInterceptor(
+      //     options: CacheOptions(
+      //       store: cacheStore,
+      //       policy: CachePolicy.forceCache,
+      //       hitCacheOnErrorCodes: [401, 403],
+      //       hitCacheOnNetworkFailure: true,
+      //       priority: CachePriority.normal,
+      //       maxStale: const Duration(days: 7),
+      //     ),
+      //   ),
+      // )
       ..add(
         CustomInterceptor(),
-      )
-      ..add(
-        DioCacheInterceptor(
-          options: CacheOptions(
-            store: cacheStore,
-            policy: CachePolicy.forceCache,
-            hitCacheOnErrorCodes: [401, 403],
-            hitCacheOnNetworkFailure: true,
-            priority: CachePriority.normal,
-            maxStale: const Duration(days: 7),
-          ),
-        ),
       );
   }
 

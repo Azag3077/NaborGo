@@ -21,7 +21,7 @@ class CommunityTab extends ConsumerWidget {
     final notifier = ref.read(communityTabProvider.notifier);
 
     return stateAsyncValue.when(
-      loading: () => const ServiceLoadingListView(lenght: 6),
+      loading: () => const ServiceLoadingListView(length: 6),
       error: (Object error, StackTrace stackTrace) {
         return FutureErrorWidget(
           error: error,

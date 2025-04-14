@@ -5,13 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/service.dart';
 import '../../data/network/api_services/services.dart';
-import '../../pages/vendors/page.dart';
-import '../../routers/app_routes.dart';
+import '../home_screen/customer/provider.dart';
 import 'search_screen_state.dart';
 
 class _AsyncNotifier extends AutoDisposeNotifier<SearchState> {
   int _pageNumber = 0;
-  final int _pageSize = 20;
+  final int _pageSize = 28;
   int _totalCount = 0;
 
   @override
@@ -71,9 +70,8 @@ class _AsyncNotifier extends AutoDisposeNotifier<SearchState> {
     await fetchInitial();
   }
 
-  void onQuickRequest(BuildContext context, int id) {
-    pushNamed(context, VendorsPage.routeName, arguments: id);
-  }
+  void onQuickRequest(BuildContext context, Service service) =>
+      ref.read(customerHomeFutureProvider1).onQuickRequest(context, service);
 }
 
 final searchServicesFutureNotifierProvider =

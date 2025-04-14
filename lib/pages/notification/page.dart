@@ -26,7 +26,7 @@ class NotificationPage extends ConsumerWidget {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
       body: stateAsyncValue.when(
-        loading: () => const ServiceLoadingListView(lenght: 6),
+        loading: () => const ServiceLoadingListView(length: 6),
         error: (Object error, StackTrace stackTrace) {
           return FutureErrorWidget(
             error: error,

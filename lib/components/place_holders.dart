@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
@@ -57,8 +58,9 @@ class ImageLoader extends StatelessWidget {
   final Decoration? decoration;
   final Clip clipBehavior;
 
-  String get _image =>
-      image.isEmpty ? 'https://dummyimage.com/400/f5f5f5/424242&text=Dummy+Image' : image;
+  String get _image => image.isEmpty
+      ? 'https://dummyimage.com/400/f5f5f5/424242&text=Dummy+Image'
+      : image;
 
   @override
   Widget build(BuildContext context) {
@@ -94,37 +96,41 @@ class ImageLoader extends StatelessWidget {
   }
 }
 
-class CachedSvgImage extends StatelessWidget {
+final _svgFutureProvider = FutureProvider.family<File, String>(
+    (_, url) => DefaultCacheManager().getSingleFile(url));
+
+class CachedSvgImage extends ConsumerWidget {
   const CachedSvgImage(
     this.url, {
     super.key,
     this.width,
     this.height,
     this.baseColor,
+    this.iconColor,
   });
 
   final String url;
   final double? width;
   final double? height;
   final Color? baseColor;
+  final Color? iconColor;
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<File>(
-      future: DefaultCacheManager().getSingleFile(url),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return _ImagePlaceHolder(baseColor: baseColor);
-        } else if (snapshot.hasError || !snapshot.hasData) {
-          return const Icon(Icons.error);
-        } else {
-          final file = snapshot.data!;
-          return SvgPicture.file(
-            file,
-            width: width,
-            height: height,
-          );
-        }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final svgAsyncValue = ref.watch(_svgFutureProvider(url));
+
+    return svgAsyncValue.when(
+      loading: () => _ImagePlaceHolder(baseColor: baseColor),
+      error: (_, __) => const Icon(Icons.error),
+      data: (file) {
+        return SvgPicture.file(
+          file,
+          width: width,
+          height: height,
+          colorFilter: iconColor == null
+              ? null
+              : ColorFilter.mode(iconColor!, BlendMode.srcIn),
+        );
       },
     );
   }

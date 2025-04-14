@@ -87,7 +87,7 @@ class ChatListScreen extends ConsumerWidget {
               child: TabBarView(
                 children: <Widget>[
                   stateAsyncValue.when(
-                    loading: () => const ServiceLoadingListView(lenght: 6),
+                    loading: () => const ServiceLoadingListView(length: 6),
                     error: (Object error, StackTrace stackTrace) {
                       return FutureErrorWidget(
                         error: error,
