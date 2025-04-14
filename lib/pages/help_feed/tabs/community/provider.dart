@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,7 +29,11 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
   final _pageSize = 20;
 
   @override
-  Future<PaginatedResponse<Feed>> fetchData(int page) async {
+  Future<PaginatedResponse<Feed>> fetchData({
+    required int page,
+    required String search,
+    required CancelToken cancelToken,
+  }) async {
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,

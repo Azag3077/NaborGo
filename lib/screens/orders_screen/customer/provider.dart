@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +24,11 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, String?> {
   final _sizePerPage = 20;
 
   @override
-  Future<PaginatedResponse<CustomerOrder>> fetchData(int page) async {
+  Future<PaginatedResponse<CustomerOrder>> fetchData({
+    required int page,
+    required String search,
+    required CancelToken cancelToken,
+  }) async {
     const total = 36;
     final reminder = total - (page == 1 ? 0 : state.value?.data.length ?? 0);
     final len = min(_sizePerPage, reminder);

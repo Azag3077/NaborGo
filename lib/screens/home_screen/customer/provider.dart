@@ -8,6 +8,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/help_feed/provider.dart';
+import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_request/page.dart';
 import '../../../pages/vendors/page.dart';
@@ -48,9 +49,8 @@ class _Provider {
       pushNamed(context, AppRoutes.search.routeName);
 
   Future<void> onRetry() async {
-    // state = const AsyncLoading();
-    ref.invalidateSelf();
-    ref.invalidate(helpFeedPageProvider);
+    ref.read(communityTabProvider.notifier).onRetry();
+    ref.invalidate(customerHomeFutureProvider);
   }
 
   Future<void> refresh() async {

@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http_cache_hive_store/http_cache_hive_store.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'constants.dart';
@@ -23,6 +27,14 @@ class DioClient {
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
   DioClient._internal() {
+    _init();
+  }
+
+  Future<void> _init() async {
+    final dir = await getTemporaryDirectory();
+    final hiveDir = Directory('${dir.path}/dio_cache');
+    final cacheStore = HiveCacheStore(hiveDir.path);
+
     _dio.options = BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 8),
@@ -31,11 +43,28 @@ class DioClient {
     );
 
     _dio.interceptors
-      ..add(PrettyDioLogger(
+      ..add(
+        PrettyDioLogger(
           requestBody: true,
-          enabled: kDebugMode,
-          logPrint: (msg) => log(msg.toString(), name: 'DioLog')))
-      ..add(CustomInterceptor());
+          enabled: !kDebugMode,
+          logPrint: (msg) => log(msg.toString(), name: 'DioLog'),
+        ),
+      )
+      ..add(
+        CustomInterceptor(),
+      )
+      ..add(
+        DioCacheInterceptor(
+          options: CacheOptions(
+            store: cacheStore,
+            policy: CachePolicy.forceCache,
+            hitCacheOnErrorCodes: [401, 403],
+            hitCacheOnNetworkFailure: true,
+            priority: CachePriority.normal,
+            maxStale: const Duration(days: 7),
+          ),
+        ),
+      );
   }
 
   Future<void> initializeClient() async {

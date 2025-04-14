@@ -41,12 +41,12 @@ class QuickRequestCard extends StatelessWidget {
                     : CachedSvgImage(iconUrl, width: 24.0.w, baseColor: color),
               ),
               Expanded(
-                child: Center(
+                child: FittedBox(
                   child: Text(
                     text,
                     textAlign: TextAlign.center,
                     style: Work4MeTextStyle.body2Medium.copyWith(
-                      height: 1.2,
+                      height: 1,
                       fontSize: 12.sp,
                     ),
                   ),

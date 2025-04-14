@@ -74,6 +74,7 @@ class CustomInterceptor extends Interceptor {
         message = 'An unexpected error occurred, please try again.';
 
       case DioExceptionType.badResponse:
+        print(['Azag', err.response?.data]);
         if (err.response?.data is Map) {
           title = err.response?.data['title'] ?? 'Unknown error';
           message =

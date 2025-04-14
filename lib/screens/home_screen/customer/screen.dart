@@ -100,11 +100,13 @@ class CustomerHomeScreen extends ConsumerWidget {
       ),
       body: postAsyncValue.when(
         loading: () => const CustomerHomeLoadingShimmer(),
-        error: (error, stackTrace) => FutureErrorWidget(
-          error: error,
-          stackTrace: stackTrace,
-          actionCallback: notifier.onRetry,
-        ),
+        error: (error, stackTrace) {
+          return FutureErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: notifier.onRetry,
+          );
+        },
         data: (state) {
           const limit = 8;
           final len = categories?.services.length ?? 0;
