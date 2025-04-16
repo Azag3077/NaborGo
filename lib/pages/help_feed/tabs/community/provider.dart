@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/dialog.dart';
@@ -34,9 +35,13 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
     required String search,
     required CancelToken cancelToken,
   }) async {
+    final position = await Geolocator.getCurrentPosition();
+
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,
+      longitude: position.longitude,
+      latitude: position.latitude,
     );
   }
 

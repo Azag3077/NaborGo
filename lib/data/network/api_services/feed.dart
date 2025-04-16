@@ -10,6 +10,8 @@ abstract class FeedController {
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
+    double? longitude,
+    double? latitude,
   }) async {
     final response = await DioClient.dio.get(
       '/posts',
@@ -17,6 +19,8 @@ abstract class FeedController {
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
+        'Longitude': longitude,
+        'Latitude': latitude,
       },
     );
 
