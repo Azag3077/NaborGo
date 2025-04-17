@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../components/text.dart';
 import '../../../../../constants/asset_path.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
@@ -96,10 +97,9 @@ class FeedCard extends StatelessWidget {
             ),
           ),
           if (feed.content != null)
-            Text(
+            ReadMoreText(
               feed.content!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              triggerMode: ReadMoreTriggerMode.none,
               style: TextStyle(
                 letterSpacing: 0,
                 fontSize: 16.0.sp,

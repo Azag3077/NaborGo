@@ -46,7 +46,7 @@ class DioClient {
       ..add(
         PrettyDioLogger(
           requestBody: true,
-          enabled: !kDebugMode,
+          enabled: kDebugMode,
           logPrint: (msg) => log(msg.toString(), name: 'DioLog'),
         ),
       )

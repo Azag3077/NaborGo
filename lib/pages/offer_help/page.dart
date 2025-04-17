@@ -124,7 +124,8 @@ class OfferHelpPage extends ConsumerWidget {
                       FilledButton(
                         onPressed: canPop
                             ? null
-                            : () => notifier.onPostRequest(context, _formKey),
+                            : () =>
+                                notifier.onPostRequest(context, _formKey, feed),
                         style: FilledButton.styleFrom(
                           minimumSize: Size(120.0.w, 40.0.h),
                           backgroundColor: epicBlue,

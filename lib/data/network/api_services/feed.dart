@@ -105,6 +105,27 @@ abstract class FeedController {
     }
   }
 
+  static Future<ApiResponse<String>> offerFeed({
+    required String id,
+    required String response,
+    required String price,
+  }) async {
+    final data = FormData.fromMap({
+      'PostId': id,
+      'Response': response,
+      'Price': price,
+    });
+
+    print(data);
+
+    try {
+      final response = await DioClient.dio.post('/posts', data: data);
+      return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<bool>> deleteFeed(int id) async {
     try {
       await DioClient.dio.delete('/posts', queryParameters: {'id': id});

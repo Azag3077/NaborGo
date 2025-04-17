@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../components/text.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
@@ -34,13 +35,19 @@ class UserFeedCard extends ConsumerWidget {
               ),
               Expanded(
                 child: Row(
-                  spacing: 4.0.w,
+                  spacing: 10.0.w,
                   children: <Widget>[
                     Flexible(
                       child: Text(
                         userProfile.fullname,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 18.0.sp),
+                        style: TextStyle(
+                          fontSize: 18.0.sp,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black,
+                          height: 1,
+                          letterSpacing: 0,
+                        ),
                       ),
                     ),
                     Padding(
@@ -48,7 +55,8 @@ class UserFeedCard extends ConsumerWidget {
                       child: Text(
                         feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
-                          fontSize: 14.0.sp,
+                          fontSize: 16.0.sp,
+                          height: 23 / 16.sp,
                           fontWeight: FontWeight.normal,
                           color: const Color(0xFFB4BBC6),
                         ),
@@ -68,15 +76,16 @@ class UserFeedCard extends ConsumerWidget {
             ),
           ),
           if (feed.content != null)
-            Text(
+            ReadMoreText(
               feed.content!,
-              overflow: TextOverflow.ellipsis,
+              triggerMode: ReadMoreTriggerMode.none,
               style: TextStyle(
                 fontSize: 16.0.sp,
+                height: 20 / 16,
+                letterSpacing: 0,
                 fontWeight: FontWeight.normal,
               ),
             ),
-          2.0.verticalSpace,
           Row(
             children: <Widget>[
               IconButton(
@@ -95,8 +104,9 @@ class UserFeedCard extends ConsumerWidget {
                 '${feed.offersCount} Response'
                 '${feed.offersCount > 1 ? 's' : ''}',
                 style: TextStyle(
-                  color: const Color(0xFF8D8A90),
                   fontSize: 16.0.sp,
+                  letterSpacing: .1,
+                  color: const Color(0xFF2B2B2B),
                   fontWeight: FontWeight.normal,
                 ),
               ),

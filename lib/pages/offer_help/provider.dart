@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/models/feed.dart';
+import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
 
 final offerHelpPageProvider =
@@ -108,16 +110,23 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onPostRequest(
     BuildContext context,
     GlobalKey<FormState> formKey,
+    Feed feed,
   ) async {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context, canPop: true);
-    // final result = await PostsController.postFeed(
-    //   title: 'title',
-    //   content: 'content',
-    //   isUrgent: 'isUrgent',
-    //   latitude: 'latitude',
-    //   longitude: 'longitude',
-    // );
+    final result = await FeedController.offerFeed(
+      id: 'feed.id',
+      response: state.description,
+      price: state.price,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    print(result.data);
+    print(result.error?.message);
+
+    if (result.hasError) {}
   }
 }
