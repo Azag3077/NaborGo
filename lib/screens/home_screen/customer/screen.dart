@@ -37,11 +37,10 @@ class CustomerHomeScreen extends ConsumerWidget {
     required String titleText,
     required String buttonText,
     required VoidCallback onTap,
-    EdgeInsets? padding,
   }) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: padding ?? EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 0),
+        padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
         child: InkWell(
           onTap: onTap,
           child: Row(
@@ -194,7 +193,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                   ).child!,
                 ),
               ),
-              _sliverHSpacer(),
+              _sliverHSpacer(8.0.h),
 
               // First 4 categories
               SliverToBoxAdapter(
@@ -267,7 +266,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              _sliverHSpacer(4.0.h),
+              _sliverHSpacer(12.0.h),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
@@ -275,7 +274,6 @@ class CustomerHomeScreen extends ConsumerWidget {
                     icon: ImageAssetNames.dollar,
                     titleText: 'Earn by helping',
                     buttonText: 'Community',
-                    padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
                     onTap: () => pushNamed(context, HelpFeedPage.routeName),
                   ).child!,
                 ),

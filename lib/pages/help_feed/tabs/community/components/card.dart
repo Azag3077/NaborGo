@@ -114,10 +114,10 @@ class FeedCard extends StatelessWidget {
                   onPressed: onOfferHelp,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: epicBlue,
-                    side: BorderSide(color: btnOutlineColor),
+                    side: BorderSide(color: epicBlue),
                     padding: EdgeInsets.symmetric(
-                      horizontal: 12.0.w,
                       vertical: 6.0.h,
+                      horizontal: 12.0.w,
                     ),
                     minimumSize: Size.zero,
                     shape: RoundedRectangleBorder(
@@ -135,11 +135,12 @@ class FeedCard extends StatelessWidget {
                     minimumSize: Size.zero,
                     iconSize: 20.0.sp,
                   ),
-                  icon: const Icon(Icons.share),
+                  icon: const Icon(Icons.share_outlined),
                 ),
                 if (feed.distanceAwayInMetres != null) ...[
                   Padding(
-                    padding: EdgeInsets.only(top: 3.0.h),
+                    // padding: EdgeInsets.only(top: 3.0.h),
+                    padding: EdgeInsets.zero,
                     child: Image.asset(
                       ImageAssetNames.location,
                       color: const Color(0xFF8D8A90),
@@ -149,7 +150,8 @@ class FeedCard extends StatelessWidget {
                   ),
                   8.0.horizontalSpace,
                   Padding(
-                    padding: EdgeInsets.only(top: 5.0.h),
+                    // padding: EdgeInsets.only(top: 5.0.h),
+                    padding: EdgeInsets.zero,
                     child: Text(
                       feed.distanceAwayInMetres!.formatDistance(),
                       style: TextStyle(

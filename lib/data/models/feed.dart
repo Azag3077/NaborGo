@@ -1,3 +1,5 @@
+import '../enums.dart';
+
 class Feed {
   const Feed({
     required this.id,
@@ -39,7 +41,7 @@ class Feed {
     return UserFeed(
       id: id,
       title: title,
-      state: 'state',
+      status: FeedStatus.parse('Active'),
       createdOn: createdOn,
       offersCount: 0,
       fileUris: fileUris,
@@ -52,7 +54,7 @@ class UserFeed {
     required this.id,
     required this.title,
     this.content,
-    required this.state,
+    required this.status,
     required this.createdOn,
     required this.offersCount,
     required this.fileUris,
@@ -61,7 +63,7 @@ class UserFeed {
   final int id;
   final String title;
   final String? content;
-  final String? state;
+  final FeedStatus status;
   final DateTime createdOn;
   final int offersCount;
   final List<String> fileUris;
@@ -71,7 +73,7 @@ class UserFeed {
       id: json['id'],
       title: json['title'],
       content: json['content'],
-      state: json['state'],
+      status: FeedStatus.parse(json['state']),
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       offersCount: json['offersCount'],
       // TODO: Request that 'fileUris' is returned.

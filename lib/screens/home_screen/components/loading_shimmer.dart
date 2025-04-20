@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../customer/components/home_card.dart';
 
@@ -7,13 +8,16 @@ class CustomerHomeLoadingShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(
-      physics: NeverScrollableScrollPhysics(),
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          QuickRequestLoadingGrid(),
-          ServiceLoadingListView(),
+          8.0.verticalSpace,
+          const QuickRequestLoadingGrid(),
+          ServiceLoadingListView(
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          ),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/color_constants.dart';
 import 'provider.dart';
@@ -22,19 +23,41 @@ class HelpFeedPage extends ConsumerWidget {
           title: const Text('Help feed'),
           surfaceTintColor: Colors.transparent,
         ),
-        body: const Column(
+        body: Column(
           children: <Widget>[
-            ColoredBox(
-              color: Colors.white,
-              child: TabBar(
-                tabs: <Widget>[
-                  Tab(text: 'Community'),
-                  Tab(text: 'My Post'),
-                  Tab(text: 'My Response'),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.grey.shade200,
+                    spreadRadius: 2.32,
+                    blurRadius: 3,
+                  ),
                 ],
               ),
+              child: TabBar(
+                dividerHeight: 0,
+                unselectedLabelStyle: TextStyle(
+                  fontSize: 16.0.sp,
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xFFA5A9B5),
+                ),
+                indicatorPadding: EdgeInsets.only(bottom: 8.0.h),
+                tabs: const <String>[
+                  'Community',
+                  'My Post',
+                  'My Response',
+                ].map((text) {
+                  return Tab(
+                    child: FittedBox(
+                      child: Text(text),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
-            Expanded(
+            const Expanded(
               child: TabBarView(
                 children: <Widget>[
                   CommunityTab(),

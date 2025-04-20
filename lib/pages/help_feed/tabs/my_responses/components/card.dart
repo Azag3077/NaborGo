@@ -88,7 +88,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                   minimumSize: Size.zero,
                   iconSize: 20.0,
                 ),
-                icon: const Icon(Icons.share),
+                icon: const Icon(Icons.share_outlined),
               ),
               SizedBox(width: 4.0.w),
               // Text(

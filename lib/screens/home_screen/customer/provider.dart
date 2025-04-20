@@ -19,9 +19,11 @@ class _Provider {
   final Ref ref;
 
   Future<void> onQuickRequest(BuildContext context, Service service) async {
+    pushNamed(context, VendorsPage.routeName, arguments: service);
+    Future.delayed(const Duration(seconds: 1), () {
     ref.invalidate(customerHomeFutureProvider);
     ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
-    pushNamed(context, VendorsPage.routeName, arguments: service);
+    });
   }
 
   Position? _position;

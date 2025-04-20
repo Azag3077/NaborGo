@@ -24,6 +24,25 @@ enum OrderStatus {
       OrderStatus.values.firstWhere((e) => e.title == status);
 }
 
+enum FeedStatus {
+  $Pending('Pending'),
+  $Active('In-Progress'),
+  $Closed('Closed');
+
+  const FeedStatus(this.title);
+
+  final String title;
+
+  bool get isPending => this == FeedStatus.$Pending;
+
+  bool get isActive => this == FeedStatus.$Active;
+
+  bool get isClosed => this == FeedStatus.$Closed;
+
+  static FeedStatus parse(String status) =>
+      FeedStatus.values.firstWhere((e) => e.title == status);
+}
+
 enum AuthType {
   apple,
   facebook,

@@ -28,7 +28,8 @@ void main() async {
   runApp(
     ProviderScope(
       child: DevicePreview(
-        enabled: !kReleaseMode,
+        // enabled: !kReleaseMode,
+        enabled: false,
         builder: (context) => const Work4Me(),
       ),
     ),

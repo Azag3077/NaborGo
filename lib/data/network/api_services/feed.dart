@@ -116,8 +116,6 @@ abstract class FeedController {
       'Price': price,
     });
 
-    print(data);
-
     try {
       final response = await DioClient.dio.post('/posts', data: data);
       return ApiResponse<String>(data: response.data);

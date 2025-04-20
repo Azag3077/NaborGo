@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../core/extensions/datetime.dart';
 import '../../core/extensions/num.dart';
 import '../../data/models/feed.dart';
 import '../../screens/chat/components/profile_image.dart';
@@ -310,92 +310,92 @@ class PostOrderDetailPage extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.0.sp),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(12.0.sp),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.grey.shade200),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.grey.shade100,
-                    blurRadius: 3.0,
-                    spreadRadius: 1.0,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Row(
-                spacing: 8.0,
-                children: <Widget>[
-                  Container(
-                    padding: EdgeInsets.all(14.0.sp),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: dividerColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(16.0.sp),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Container(
+                padding: EdgeInsets.all(12.0.sp),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.grey.shade100,
+                      blurRadius: 3.0,
+                      spreadRadius: 1.0,
+                      offset: const Offset(0, 1),
                     ),
-                    child: const Icon(CupertinoIcons.question_circle),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Help Offer',
-                          style: TextStyle(
-                            fontSize: 18.0.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF0E0E0E),
+                  ],
+                ),
+                child: Row(
+                  spacing: 8.0,
+                  children: <Widget>[
+                    Container(
+                      padding: EdgeInsets.all(14.0.sp),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: dividerColor,
+                      ),
+                      child: const Icon(CupertinoIcons.question_circle),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Help Offer',
+                            style: TextStyle(
+                              fontSize: 18.0.sp,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF0E0E0E),
+                            ),
                           ),
-                        ),
-                        Text(
-                          'Monday, 6th January - 11:50pm',
-                          style: TextStyle(
-                            fontSize: 12.0.sp,
-                            fontWeight: FontWeight.w400,
-                            color: const Color(0xFF848484),
+                          Text(
+                            feed.createdOn.toDateAndTime,
+                            style: TextStyle(
+                              fontSize: 12.0.sp,
+                              fontWeight: FontWeight.w400,
+                              color: const Color(0xFF848484),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10.0,
-                      vertical: 4.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tileIconBgColor,
-                      borderRadius: BorderRadius.circular(23.0),
-                    ),
-                    child: Text(
-                      'Active',
-                      style: TextStyle(
-                        color: epicBlue,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 12.0.sp,
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                        vertical: 4.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tileIconBgColor,
+                        borderRadius: BorderRadius.circular(23.0),
+                      ),
+                      child: Text(
+                        'Active',
+                        style: TextStyle(
+                          color: epicBlue,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 12.0.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            24.verticalSpace,
-            Text(
-              'Description',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16.0.sp,
-                color: const Color(0xFF222222),
+              24.verticalSpace,
+              Text(
+                'Description',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.0.sp,
+                  color: const Color(0xFF222222),
+                ),
               ),
-            ),
-            8.verticalSpace,
-            GestureDetector(
-              child: Container(
+              8.verticalSpace,
+              Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: 8.0.w,
                   vertical: 4.0.h,
@@ -444,104 +444,104 @@ class PostOrderDetailPage extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
-            24.verticalSpace,
-            const Divider(height: 0),
-            16.verticalSpace,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                _buildColumn(
-                  label: 'Date',
-                  text: 'Mon - 6 Jan, 2025',
-                ),
-                _buildColumn(
-                  label: 'Time',
-                  text: '11:50pm',
-                ),
-              ],
-            ),
-            _buildColumn(
-              label: 'My Location',
-              text: r'Adepate Abebi Close, Mokola, Ibadan.',
-            ),
-            _buildColumn(
-              label: 'Total Cost',
-              text: '₦20,000',
-            ),
-            10.verticalSpace,
-            const Divider(height: 0),
-            16.verticalSpace,
-            Text(
-              'Helper',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16.0.sp,
-                color: const Color(0xFF222222),
+              24.verticalSpace,
+              const Divider(height: 0),
+              16.verticalSpace,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  _buildColumn(
+                    label: 'Date',
+                    text: feed.createdOn.fmtOnlyMonthDayYear,
+                  ),
+                  _buildColumn(
+                    label: 'Time',
+                    text: feed.createdOn.fmtOnlyTime,
+                  ),
+                ],
               ),
-            ),
-            16.verticalSpace,
-            Row(
-              spacing: 8.0,
-              children: <Widget>[
-                ProfileImage(
-                  imageUrl: feed.customerPhotoFileUri,
+              _buildColumn(
+                label: 'My Location',
+                text: r'Adepate Abebi Close, Mokola, Ibadan.',
+              ),
+              _buildColumn(
+                label: 'Total Cost',
+                text: '₦20,000',
+              ),
+              10.verticalSpace,
+              const Divider(height: 0),
+              16.verticalSpace,
+              Text(
+                'Helper',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.0.sp,
+                  color: const Color(0xFF222222),
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              16.verticalSpace,
+              Row(
+                spacing: 8.0,
+                children: <Widget>[
+                  ProfileImage(
+                    imageUrl: feed.customerPhotoFileUri,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          feed.customerName,
+                          style: TextStyle(
+                            color: const Color(0xFF0E0E0E),
+                            fontWeight: FontWeight.w500,
+                            fontSize: 15.0.sp,
+                          ),
+                        ),
+                        Text(
+                          'Customer',
+                          style: TextStyle(
+                            color: const Color(0xFF848484),
+                            fontWeight: FontWeight.w400,
+                            fontSize: 12.0.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
-                      Text(
-                        feed.customerName,
-                        style: TextStyle(
-                          color: const Color(0xFF0E0E0E),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 15.0.sp,
-                        ),
-                      ),
-                      Text(
-                        'Customer',
-                        style: TextStyle(
-                          color: const Color(0xFF848484),
-                          fontWeight: FontWeight.w400,
-                          fontSize: 12.0.sp,
-                        ),
+                      Text(feed.distanceAwayInMetres!.formatDistance()),
+                      Row(
+                        spacing: 2.0,
+                        children: List.generate(5, (_) {
+                          return Icon(
+                            Icons.star,
+                            size: 12,
+                            color: starColor,
+                          );
+                        }),
                       ),
                     ],
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Text(feed.distanceAwayInMetres!.formatDistance()),
-                    Row(
-                      spacing: 2.0,
-                      children: List.generate(5, (_) {
-                        return Icon(
-                          Icons.star,
-                          size: 12,
-                          color: starColor,
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            32.verticalSpace,
-            _buildFilledButton(
-              text: 'Mark as done',
-              onPressed: () => notifier.onMarkAsDone(context),
-              bgColor: epicBlue,
-              fgColor: Colors.white,
-            ),
-            _buildFilledButton(
-              text: 'Cancel request',
-              onPressed: () {},
-              bgColor: secRed,
-              fgColor: pryRed,
-            ),
-          ],
+                ],
+              ),
+              32.verticalSpace,
+              _buildFilledButton(
+                text: 'Mark as done',
+                onPressed: () => notifier.onMarkAsDone(context),
+                bgColor: epicBlue,
+                fgColor: Colors.white,
+              ),
+              _buildFilledButton(
+                text: 'Cancel request',
+                onPressed: () {},
+                bgColor: secRed,
+                fgColor: pryRed,
+              ),
+            ],
+          ),
         ),
       ),
     );

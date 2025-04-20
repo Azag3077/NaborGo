@@ -120,6 +120,7 @@ abstract class PaginatedAsyncNotifier<T>
   });
 
   void onResume() {
+    print('Azag got onResume');
     if (!state.hasValue) Future.microtask(() => onRetry());
   }
 
@@ -168,6 +169,7 @@ abstract class PaginatedAsyncNotifier<T>
   Future<void> onFetch() async => await _fetchData(rebuild: false);
 
   Future<void> _fetchData({required bool rebuild}) async {
+    print('Got here 1111 $_isFetching');
     if (_isFetching) return;
 
     _page++;
@@ -257,6 +259,7 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   }
 
   Future<void> _fetchData({required bool rebuild}) async {
+    print('Got here 2222 $_isFetching');
     if (_isFetching) return;
 
     _page++;

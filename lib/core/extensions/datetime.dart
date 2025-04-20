@@ -9,6 +9,13 @@ extension DatetimeUtils on DateTime {
   String get toMonDayYearAndTime =>
       DateFormat('MMM dd yyyy, hh:mm aaa').format(this);
 
+  // 'Mon - 6 Jan, 2025',
+  String get fmtOnlyMonthDayYear =>
+      DateFormat('EEE - dd MMM, yyyy').format(this);
+
+  String get fmtOnlyTime => DateFormat('hh:mm aaa').format(this).toLowerCase();
+
+  // 11:50pm
   String get toDateAndTime {
     final formattedDate = DateFormat(r"EEEE, d'th' MMMM - h:mma").format(this);
     return formattedDate.replaceFirst('th', getDaySuffix(day));

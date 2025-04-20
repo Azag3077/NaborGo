@@ -47,9 +47,16 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   late final Set<String> _initialImages;
   bool _isPicking = false;
+  Position? _position;
 
   @override
-  _State build() => const _State();
+  _State build() {
+    _getUserCurrentPosition();
+    return const _State();
+  }
+
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
 
   Future<void> onPopInvokedWithResult(
     BuildContext context,
@@ -140,7 +147,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
-    final position = await Geolocator.getCurrentPosition();
+    _position ??= await _getUserCurrentPosition();
 
     final result = await FeedController.postFeed(
       id: postId,
@@ -148,8 +155,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       content: description,
       isUrgent: state.isUrgent,
       filePaths: state.filePaths.toList(),
-      latitude: position.latitude,
-      longitude: position.longitude,
+      latitude: _position?.latitude,
+      longitude: _position?.longitude,
     );
 
     if (!context.mounted) return;

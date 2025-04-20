@@ -40,7 +40,7 @@ class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _buildListTile(
-              icon: Icons.share,
+              icon: Icons.share_outlined,
               text: 'Share post',
               onTap: onShare,
             ),

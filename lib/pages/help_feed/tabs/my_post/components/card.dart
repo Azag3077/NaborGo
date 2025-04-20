@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/text.dart';
 import '../../../../../core/extensions/datetime.dart';
+import '../../../../../data/enums.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 import '../../../../../utils/providers.dart';
@@ -13,6 +14,28 @@ class UserFeedCard extends ConsumerWidget {
   const UserFeedCard(this.feed, {super.key});
 
   final UserFeed feed;
+
+  Color get statusBackgroundColor {
+    switch (feed.status) {
+      case FeedStatus.$Pending:
+        return const Color(0xFFFFF2B2);
+      case FeedStatus.$Active:
+        return const Color(0xFF34A852);
+      case FeedStatus.$Closed:
+        return const Color(0xFF706D74);
+    }
+  }
+
+  Color get statusForegroundColor {
+    switch (feed.status) {
+      case FeedStatus.$Pending:
+        return const Color(0xFF222222);
+      case FeedStatus.$Active:
+        return Colors.white;
+      case FeedStatus.$Closed:
+        return Colors.white;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,7 +120,7 @@ class UserFeedCard extends ConsumerWidget {
                   minimumSize: Size.zero,
                   iconSize: 20.0,
                 ),
-                icon: const Icon(Icons.share),
+                icon: const Icon(Icons.share_outlined),
               ),
               SizedBox(width: 4.0.w),
               Text(
@@ -111,7 +134,24 @@ class UserFeedCard extends ConsumerWidget {
                 ),
               ),
               SizedBox(width: 8.0.w),
-              Text(feed.state.toString()),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  vertical: 4.0.h,
+                  horizontal: 12.0.w,
+                ),
+                decoration: BoxDecoration(
+                  color: statusBackgroundColor,
+                  borderRadius: BorderRadius.circular(30.0.r),
+                ),
+                child: Text(
+                  feed.status.title,
+                  style: TextStyle(
+                    color: statusForegroundColor,
+                    fontWeight: FontWeight.normal,
+                    fontSize: 12.0.sp,
+                  ),
+                ),
+              ),
               const Spacer(),
               IconButton(
                 onPressed: () => notifier.onThreeDot(context, feed),
