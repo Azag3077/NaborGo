@@ -83,6 +83,7 @@ class MyPostTab extends ConsumerWidget {
           onRefresh: notifier.onRefresh,
           onFetch: notifier.onFetch,
           padding: EdgeInsets.all(6.0.sp),
+          separatorGap: 0,
           itemBuilder: (context, int index) {
             final feed = data.data.elementAt(index);
 

@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/text_fields.dart';
-import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/feed.dart';
-import '../../screens/chat/components/profile_image.dart';
 import '../../utils/validators.dart';
+import '../post_order_details/components/scrollable_clipped_text.dart';
+import '../post_request/components/container.dart';
 import 'provider.dart';
 
 class OfferHelpPage extends ConsumerWidget {
@@ -24,10 +24,8 @@ class OfferHelpPage extends ConsumerWidget {
 
     final feed = ModalRoute.of(context)!.settings.arguments as Feed;
 
-    final canPop = state.description.isEmpty && state.price.isEmpty;
-
     return PopScope<bool>(
-      canPop: canPop,
+      canPop: state.canPop,
       onPopInvokedWithResult: (didPop, result) =>
           notifier.onPopInvokedWithResult(context, didPop, result),
       child: Scaffold(
@@ -51,56 +49,14 @@ class OfferHelpPage extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.max,
                     children: <Widget>[
                       16.0.verticalSpace,
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.0.w,
-                          vertical: 4.0.h,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8.0.r),
-                          border: Border.all(color: textFieldBorderColor),
-                        ),
-                        child: Row(
-                          spacing: 8.0.w,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Padding(
-                              padding: EdgeInsets.only(top: 4.0.h),
-                              child: Image.asset(ImageAssetNames.share),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    feed.title,
-                                    style: TextStyle(
-                                      fontSize: 16.0.sp,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  if (feed.content != null)
-                                    Text(
-                                      feed.content!,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14.0.sp,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            ProfileImage(
-                              imageUrl: feed.customerPhotoFileUri,
-                              dimension: 40.0.w,
-                            ),
-                          ],
-                        ),
+                      ScrollableClippedText(
+                        title: feed.title,
+                        content: feed.content,
+                        imageUrl: feed.customerPhotoFileUri,
                       ),
                       16.0.verticalSpace,
                       DescriptionTextField(
-                        labelText: 'Addition description (Optional)',
+                        labelText: 'Note to requester (Optional)',
                         hintText: 'Describe what you need',
                         onChanged: notifier.updateDescription,
                         textCapitalization: TextCapitalization.sentences,
@@ -120,9 +76,15 @@ class OfferHelpPage extends ConsumerWidget {
                         validator: Validator.validateName,
                         onChanged: notifier.updatePrice,
                       ),
+                      ...state.filePaths.map((path) {
+                        return FileDetailsContainer(
+                          image: path,
+                          onRemoveImage: (img) => notifier.removeImage(img),
+                        );
+                      }),
                       32.0.verticalSpace,
                       FilledButton(
-                        onPressed: canPop
+                        onPressed: !state.canPost
                             ? null
                             : () =>
                                 notifier.onPostRequest(context, _formKey, feed),

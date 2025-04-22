@@ -92,7 +92,14 @@ class PaginatedScrollView<T> extends StatelessWidget {
                           return _buildSpinner(context);
                         }
 
-                        return itemBuilder(context, index);
+                        return Column(
+                          children: <Widget>[
+                            if (index != 0)
+                              separatorBuilder?.call(context, index) ??
+                                  SizedBox(height: separatorGap),
+                            itemBuilder(context, index),
+                          ],
+                        );
                       },
                     ),
                   ),

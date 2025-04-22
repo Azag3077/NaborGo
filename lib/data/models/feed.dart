@@ -41,7 +41,8 @@ class Feed {
     return UserFeed(
       id: id,
       title: title,
-      status: FeedStatus.parse('Active'),
+      content: content,
+      status: FeedStatus.parse('Pending'),
       createdOn: createdOn,
       offersCount: 0,
       fileUris: fileUris,
@@ -125,6 +126,38 @@ class UserResponse {
       posterPhotoFileUri: json['posterPhotoFileUri'],
       postTitle: json['postTitle'],
       postContent: json['postContent'],
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+    );
+  }
+}
+
+class UserFeedResponse {
+  const UserFeedResponse({
+    required this.id,
+    required this.response,
+    required this.price,
+    required this.userId,
+    required this.name,
+    required this.photoFileUri,
+    required this.createdOn,
+  });
+
+  final int id;
+  final String response;
+  final num price;
+  final String? userId;
+  final String name;
+  final String photoFileUri;
+  final DateTime createdOn;
+
+  factory UserFeedResponse.fromJson(Map<String, dynamic> json) {
+    return UserFeedResponse(
+      id: json['id'],
+      response: json['response'],
+      price: json['price'],
+      userId: json['userId'],
+      name: json['name'],
+      photoFileUri: json['photoFileUri'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
     );
   }

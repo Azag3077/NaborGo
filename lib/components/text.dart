@@ -1,5 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../constants/text_style_constants.dart';
 
 enum ReadMoreTriggerMode { none, readMore, wholeText }
 
@@ -39,7 +42,8 @@ class _ReadMoreTextState extends State<ReadMoreText> {
 
   @override
   Widget build(BuildContext context) {
-    const readMoreText = '...Read more';
+    const ellipses = '...';
+    const readMoreText = ' Read more';
 
     return ValueListenableBuilder<bool>(
         valueListenable: _isExpandedValueNotifier,
@@ -57,7 +61,8 @@ class _ReadMoreTextState extends State<ReadMoreText> {
                 while (low < high) {
                   final mid = (low + high) ~/ 2;
                   final substring = widget.text.substring(0, mid);
-                  final candidate = substring.trimRight() + readMoreText;
+                  final candidate =
+                      substring.trimRight() + ellipses + readMoreText;
                   final candidatePainter =
                       _getTextPainter(constraints.maxWidth, candidate);
                   if (candidatePainter.didExceedMaxLines) {
@@ -68,14 +73,16 @@ class _ReadMoreTextState extends State<ReadMoreText> {
                   }
                 }
 
-                final a = truncatedText.length - readMoreText.length;
+                final a = truncatedText.length -
+                    ellipses.length -
+                    readMoreText.length;
                 return GestureDetector(
                   onTap: widget.triggerMode == ReadMoreTriggerMode.wholeText
                       ? () => _onTap(true)
                       : null,
                   child: Text.rich(
                     TextSpan(
-                      text: truncatedText.substring(0, a),
+                      text: truncatedText.substring(0, a) + ellipses,
                       style: _textStyle,
                       children: <InlineSpan>[
                         TextSpan(
@@ -112,5 +119,26 @@ class _ReadMoreTextState extends State<ReadMoreText> {
             },
           );
         });
+  }
+}
+
+class PrivacyPolicyText extends StatelessWidget {
+  const PrivacyPolicyText({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 32.0.w,
+          vertical: 24.0.h,
+        ),
+        child: Text(
+          'By using Work For Me, you agree to the Terms and Privacy Policy.',
+          style: Work4MeTextStyle.caption1Regular,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
   }
 }

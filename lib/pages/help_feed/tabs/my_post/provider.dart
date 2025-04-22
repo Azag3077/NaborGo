@@ -16,7 +16,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
-import '../../../post_order_details/page.dart';
+import '../../../my_post_response/page.dart';
 import '../../../post_request/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
@@ -41,7 +41,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   }
 
   void onPressed(BuildContext context, UserFeed feed) =>
-      pushNamed(context, PostOrderDetailPage.routeName, arguments: feed);
+      pushNamed(context, MyPostResponsePage.routeName, arguments: feed);
 
   void onThreeDot(BuildContext context, UserFeed feed) {
     showModalBottomSheet(

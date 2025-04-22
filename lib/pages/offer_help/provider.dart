@@ -10,6 +10,7 @@ import '../../constants/asset_path.dart';
 import '../../data/models/feed.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
+import '../../utils/toast.dart';
 
 final offerHelpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -24,6 +25,11 @@ class _State {
   final Set<String> filePaths;
   final String price;
   final String description;
+
+  bool get canPop =>
+      description.trim().isEmpty && price.isEmpty && filePaths.isEmpty;
+
+  bool get canPost => price.trim().isNotEmpty;
 
   _State copyWith({
     Set<String>? filePaths,
@@ -40,6 +46,7 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   bool _isPicking = false;
+  final _maxMediaLength = 5;
 
   @override
   _State build() => const _State();
@@ -73,19 +80,24 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       state = state.copyWith(description: value);
 
   Future<void> openFilePicker() async {
-    if (_isPicking) return;
+    if (_isPicking || !_canPickMoreMedia()) return;
 
     _isPicking = true;
     final result = await ImagePicker().pickMultiImage();
     _isPicking = false;
 
     final lst = [...state.filePaths, ...result.map((e) => e.path)];
-    final filePaths = lst.sublist(0, min(5, lst.length));
+
+    if (lst.length > _maxMediaLength) {
+      showToast('Can not upload more than $_maxMediaLength media');
+    }
+
+    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
     state = state.copyWith(filePaths: filePaths.toSet());
   }
 
   Future<void> takePicture() async {
-    if (_isPicking) return;
+    if (_isPicking || !_canPickMoreMedia()) return;
 
     _isPicking = true;
     final result = await ImagePicker().pickImage(source: ImageSource.camera);
@@ -94,8 +106,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result == null) return;
 
     final lst = [...state.filePaths, result.path];
-    final filePaths = lst.sublist(0, min(5, lst.length));
+    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
     state = state.copyWith(filePaths: filePaths.toSet());
+  }
+
+  bool _canPickMoreMedia() {
+    if (state.filePaths.length < _maxMediaLength) return true;
+
+    showToast('Can not upload more than $_maxMediaLength media');
+    return false;
   }
 
   void removeImage(String image) {
@@ -116,7 +135,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context, canPop: true);
     final result = await FeedController.offerFeed(
-      id: 'feed.id',
+      id: feed.id,
       response: state.description,
       price: state.price,
     );

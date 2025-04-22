@@ -97,8 +97,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                       children: <Widget>[
                         16.0.verticalSpace,
                         CustomTextFormField(
-                          label: 'Title',
-                          hintText: 'What do you need the help for',
+                          label: 'Request Title',
+                          hintText: 'What do you need?',
                           validator: Validator.validateName,
                           controller: _titleController,
                           textCapitalization: TextCapitalization.sentences,
@@ -121,7 +121,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           ),
                         ),
                         DescriptionTextField(
-                          labelText: 'Addition description',
+                          labelText: 'Addition note (optional)',
                           hintText: 'Describe what you need',
                           controller: _descriptionController,
                           textCapitalization: TextCapitalization.sentences,

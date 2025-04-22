@@ -65,7 +65,7 @@ class UserFeedCard extends ConsumerWidget {
                         userProfile.fullname,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 18.0.sp,
+                          fontSize: 17.0.sp,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                           height: 1,
@@ -78,7 +78,7 @@ class UserFeedCard extends ConsumerWidget {
                       child: Text(
                         feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
-                          fontSize: 16.0.sp,
+                          fontSize: 15.0.sp,
                           height: 23 / 16.sp,
                           fontWeight: FontWeight.normal,
                           color: const Color(0xFFB4BBC6),
@@ -94,7 +94,7 @@ class UserFeedCard extends ConsumerWidget {
             feed.title,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 16.0.sp,
+              fontSize: 15.0.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -103,7 +103,7 @@ class UserFeedCard extends ConsumerWidget {
               feed.content!,
               triggerMode: ReadMoreTriggerMode.none,
               style: TextStyle(
-                fontSize: 16.0.sp,
+                fontSize: 15.0.sp,
                 height: 20 / 16,
                 letterSpacing: 0,
                 fontWeight: FontWeight.normal,
@@ -127,7 +127,7 @@ class UserFeedCard extends ConsumerWidget {
                 '${feed.offersCount} Response'
                 '${feed.offersCount > 1 ? 's' : ''}',
                 style: TextStyle(
-                  fontSize: 16.0.sp,
+                  fontSize: 15.0.sp,
                   letterSpacing: .1,
                   color: const Color(0xFF2B2B2B),
                   fontWeight: FontWeight.normal,
@@ -148,7 +148,7 @@ class UserFeedCard extends ConsumerWidget {
                   style: TextStyle(
                     color: statusForegroundColor,
                     fontWeight: FontWeight.normal,
-                    fontSize: 12.0.sp,
+                    fontSize: 11.0.sp,
                   ),
                 ),
               ),

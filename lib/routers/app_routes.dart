@@ -6,6 +6,7 @@ import '../pages/help_feed/page.dart';
 import '../pages/kyc/page.dart';
 import '../pages/booking_summary/page.dart';
 import '../pages/login/page.dart';
+import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
 import '../pages/password_manager/page.dart';
@@ -66,6 +67,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   OfferHelpPage.routeName: (context) => const OfferHelpPage(),
   PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
   PostRequestPage.routeName: (context) => const PostRequestPage(),
+  MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

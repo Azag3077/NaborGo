@@ -61,6 +61,25 @@ abstract class FeedController {
     return PaginatedResponse.fromJson(response.data, UserResponse.fromJson);
   }
 
+  static Future<PaginatedResponse<UserFeedResponse>> getAllUserResponsesOnFeed({
+    required int id,
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/post-offers',
+      queryParameters: {
+        'PostId': id,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, UserFeedResponse.fromJson);
+  }
+
   static Future<ApiResponse<String>> postFeed({
     int? id,
     required String title,
@@ -106,7 +125,7 @@ abstract class FeedController {
   }
 
   static Future<ApiResponse<String>> offerFeed({
-    required String id,
+    required int id,
     required String response,
     required String price,
   }) async {
@@ -117,7 +136,7 @@ abstract class FeedController {
     });
 
     try {
-      final response = await DioClient.dio.post('/posts', data: data);
+      final response = await DioClient.dio.post('/posts-offers', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

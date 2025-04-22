@@ -17,6 +17,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
+import '../../../my_post_response/page.dart';
 import '../../../post_order_details/page.dart';
 import '../../../post_request/page.dart';
 import '../my_post/provider.dart';
@@ -45,8 +46,15 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
     );
   }
 
-  void onPressed(BuildContext context, Feed feed) =>
-      pushNamed(context, PostOrderDetailPage.routeName, arguments: feed);
+  void onPressed(BuildContext context, Feed feed, bool isUserPost) {
+    final routeName = isUserPost
+        ? MyPostResponsePage.routeName
+        : PostOrderDetailPage.routeName;
+
+    final arguments = isUserPost ? feed.toUserFeed() : feed;
+
+    pushNamed(context, routeName, arguments: arguments);
+  }
 
   void onThreeDot(BuildContext context, Feed feed) {
     final userProfile = ref.read(userProfileProvider);

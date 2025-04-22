@@ -31,7 +31,10 @@ class FeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialButton(
       onPressed: onPressed,
-      padding: EdgeInsets.all(8.0.sp),
+      padding: EdgeInsets.symmetric(
+        horizontal: 8.0.w,
+        vertical: 2.0.h,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -51,7 +54,7 @@ class FeedCard extends StatelessWidget {
                         feed.customerName,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 18.0.sp,
+                          fontSize: 17.0.sp,
                           color: Colors.black,
                           letterSpacing: 0,
                           fontWeight: FontWeight.normal,
@@ -86,12 +89,13 @@ class FeedCard extends StatelessWidget {
               ),
             ],
           ),
+          4.0.verticalSpace,
           Text(
             feed.title,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               letterSpacing: 0,
-              fontSize: 16.0.sp,
+              fontSize: 15.0.sp,
               fontWeight: FontWeight.bold,
               color: const Color(0xFF272727),
             ),
@@ -102,7 +106,7 @@ class FeedCard extends StatelessWidget {
               triggerMode: ReadMoreTriggerMode.none,
               style: TextStyle(
                 letterSpacing: 0,
-                fontSize: 16.0.sp,
+                fontSize: 15.0.sp,
                 color: const Color(0xFF272727),
                 fontWeight: FontWeight.normal,
               ),
@@ -138,32 +142,26 @@ class FeedCard extends StatelessWidget {
                   icon: const Icon(Icons.share_outlined),
                 ),
                 if (feed.distanceAwayInMetres != null) ...[
-                  Padding(
-                    // padding: EdgeInsets.only(top: 3.0.h),
-                    padding: EdgeInsets.zero,
-                    child: Image.asset(
-                      ImageAssetNames.location,
-                      color: const Color(0xFF8D8A90),
-                      width: 16.0.w,
-                      height: 16.0.w,
-                    ),
+                  Image.asset(
+                    ImageAssetNames.location,
+                    color: const Color(0xFF8D8A90),
+                    width: 16.0.w,
+                    height: 16.0.w,
                   ),
                   8.0.horizontalSpace,
-                  Padding(
-                    // padding: EdgeInsets.only(top: 5.0.h),
-                    padding: EdgeInsets.zero,
-                    child: Text(
-                      feed.distanceAwayInMetres!.formatDistance(),
-                      style: TextStyle(
-                        fontSize: 16.0.sp,
-                        color: const Color(0xFF8D8A90),
-                        fontWeight: FontWeight.normal,
-                      ),
+                  Text(
+                    feed.distanceAwayInMetres!.formatDistance(),
+                    style: TextStyle(
+                      fontSize: 16.0.sp,
+                      color: const Color(0xFF8D8A90),
+                      fontWeight: FontWeight.normal,
                     ),
                   ),
                 ],
               ],
-            ),
+            )
+          else
+            12.0.verticalSpace,
         ],
       ),
     );

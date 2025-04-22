@@ -336,7 +336,8 @@ class CustomerHomeScreen extends ConsumerWidget {
               return FeedCard(
                 feed: feed,
                 isUserFeed: isUserFeed,
-                onPressed: () => postNotifier.onPressed(context, feed),
+                onPressed: () =>
+                    postNotifier.onPressed(context, feed, isUserFeed),
                 onThreeDot: () => postNotifier.onThreeDot(context, feed),
                 onShare: () => postNotifier.onShare(context, feed),
                 onOfferHelp: () => postNotifier.onOfferHelp(context, feed),

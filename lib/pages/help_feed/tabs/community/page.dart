@@ -85,6 +85,7 @@ class CommunityTab extends ConsumerWidget {
           onRefresh: notifier.onRefresh,
           onFetch: notifier.onFetch,
           padding: EdgeInsets.all(6.0.sp),
+          separatorGap: 0,
           itemBuilder: (context, int index) {
             final feed = data.data.elementAt(index);
             final isUserFeed = feed.userId == userProfile!.id;
@@ -92,7 +93,7 @@ class CommunityTab extends ConsumerWidget {
             return FeedCard(
               feed: feed,
               isUserFeed: isUserFeed,
-              onPressed: () => notifier.onPressed(context, feed),
+              onPressed: () => notifier.onPressed(context, feed, isUserFeed),
               onThreeDot: () => notifier.onThreeDot(context, feed),
               onShare: () => notifier.onShare(context, feed),
               onOfferHelp: () => notifier.onOfferHelp(context, feed),

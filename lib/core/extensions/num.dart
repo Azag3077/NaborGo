@@ -34,7 +34,7 @@ extension DoubleUtils on num {
 }
 
 extension DistanceFormatter on num {
-  String formatDistance({bool includeAway = false}) {
+  String formatDistance({bool includeAway = true}) {
     String suffix = includeAway ? ' away' : '';
 
     if (this < 1.0) {

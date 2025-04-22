@@ -37,56 +37,58 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
         automaticallyImplyLeading: false,
         title: const Text(Work4MeText.selectCustomerType),
       ),
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 32.0.w,
-                vertical: 16.0.h,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 32.0.w,
+                  vertical: 16.0.h,
+                ),
+                child: Center(
+                  child: Column(
+                    spacing: 24.0,
+                    children: <Widget>[
+                      UserTypeCard(
+                        title: Work4MeText.customer,
+                        subtitle: Work4MeText.customerSub,
+                        centerImage: ImageAssetNames.customer,
+                        leftImage: ImageAssetNames.customerLeft,
+                        rightImage: ImageAssetNames.customerRight,
+                        onPressed: () => notifier.onSelect(context, true),
+                      ),
+                      UserTypeCard(
+                        title: Work4MeText.vendor,
+                        subtitle: Work4MeText.vendorSub,
+                        centerImage: ImageAssetNames.vendor,
+                        leftImage: ImageAssetNames.vendorLeft,
+                        rightImage: ImageAssetNames.vendorRight,
+                        onPressed: () => notifier.onSelect(context, false),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: Center(
-                child: Column(
-                  spacing: 24.0,
-                  children: <Widget>[
-                    UserTypeCard(
-                      title: Work4MeText.customer,
-                      subtitle: Work4MeText.customerSub,
-                      centerImage: ImageAssetNames.customer,
-                      leftImage: ImageAssetNames.customerLeft,
-                      rightImage: ImageAssetNames.customerRight,
-                      onPressed: () => notifier.onSelect(context, true),
-                    ),
-                    UserTypeCard(
-                      title: Work4MeText.vendor,
-                      subtitle: Work4MeText.vendorSub,
-                      centerImage: ImageAssetNames.vendor,
-                      leftImage: ImageAssetNames.vendorLeft,
-                      rightImage: ImageAssetNames.vendorRight,
-                      onPressed: () => notifier.onSelect(context, false),
+            ),
+            TextButton(
+              onPressed: () => notifier.onSignIn(context),
+              child: Text.rich(
+                TextSpan(
+                  text: Work4MeText.alreadyHaveAccount,
+                  style: Work4MeTextStyle.caption1Medium,
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: Work4MeText.signIn,
+                      style: TextStyle(color: epicBlue),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-          TextButton(
-            onPressed: () => notifier.onSignIn(context),
-            child: Text.rich(
-              TextSpan(
-                text: Work4MeText.alreadyHaveAccount,
-                style: Work4MeTextStyle.caption1Medium,
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: Work4MeText.signIn,
-                    style: TextStyle(color: epicBlue),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          24.verticalSpace,
-        ],
+            24.verticalSpace,
+          ],
+        ),
       ),
     );
   }
