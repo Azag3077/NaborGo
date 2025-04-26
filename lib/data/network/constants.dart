@@ -1,7 +1,7 @@
 const apiKey = 1;
 const apiVersion = 1;
 const baseUrl =
-    'https://e59c-2c0f-2a80-a27-ae10-bc4f-f4f4-da49-c4b4.ngrok-free.app';
+    'https://22dd-102-88-108-218.ngrok-free.app';
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';

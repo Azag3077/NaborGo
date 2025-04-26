@@ -22,7 +22,7 @@ class VendorProfile {
       name: json['name'],
       description: json['description'],
       vendor: Vendor.fromJson(json['vendor']),
-      medias: json['medias'].cast<String>(),
+       medias: (json['medias'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
     );
   }
 }

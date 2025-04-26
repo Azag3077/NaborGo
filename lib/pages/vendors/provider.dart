@@ -26,25 +26,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
     final position = ref.read(positionStateProvider);
     final latitude = position?.latitude;
     final longitude = position?.longitude;
-
-    // Todo:: Remove this code up
-    const datLen = 63;
-    final lstLen = min(pageSize, datLen - (pageNumber * pageSize));
-    final data = List.generate(lstLen, (index) {
-      return VendorService(
-        id: 'id $index',
-        name: 'name',
-        rating: 3,
-        totalReviewCount: 32,
-        minutesToArrive: const Duration(minutes: 23),
-        photoUri: Work4MeAssetsPath.johnDoe,
-        completedJobCount: 23,
-      );
-    });
-
-    await Future.delayed(const Duration(seconds: 2));
-    return PaginatedResponse<VendorService>(totalCount: datLen, data: data);
-
+    
     return await ServicesController.getVendorServices(
       serviceId: arg,
       latitude: latitude,
