@@ -46,8 +46,8 @@ abstract class ServicesController {
     return PaginatedResponse.fromJson(response.data, VendorService.fromJson);
   }
 
-  static Future<VendorProfile> getVendorProfile(String serviceId) async {
-    final path = '$vendorServicesEndpoint/$serviceId';
+  static Future<VendorProfile> getVendorProfile(String vendorServiceId) async {
+    final path = '$vendorServicesEndpoint/$vendorServiceId';
     final response = await DioClient.dio.get(path);
 
     return VendorProfile.fromJson(response.data);

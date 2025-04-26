@@ -21,33 +21,6 @@ import '../components/bottom_sheet.dart';
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
-    return VendorProfile(
-      id: 'id',
-      name: 'Glitz Makeup Studio',
-      description: 'Glitz Make Up Studio is a '
-          'lorem ipsum text that goes for long. '
-          'Glitz Make Up Studio is a lorem ipsum '
-          'text that goes for long. Glitz Make Up Studio '
-          'is a lorem ipsum text that goes for long.',
-      vendor: Vendor(
-        id: 12,
-        user: UserProfile(
-          id: 'id',
-          firstName: 'firstName',
-          lastName: 'lastName',
-          email: 'email',
-          phoneNumber: 'phoneNumber',
-          photoFileUri: Work4MeAssetsPath.order,
-          createdOn: DateTime.now(),
-          roleNames: [Role.vendor],
-        ),
-      ),
-      medias: [
-        Work4MeAssetsPath.johnDoe,
-        Work4MeAssetsPath.profile,
-        Work4MeAssetsPath.profileImg,
-      ],
-    );
     return await ServicesController.getVendorProfile(arg);
   }
 
