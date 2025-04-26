@@ -85,9 +85,16 @@ class MyPostTab extends ConsumerWidget {
           padding: EdgeInsets.all(6.0.sp),
           separatorGap: 0,
           itemBuilder: (context, int index) {
-            final feed = data.data.elementAt(index);
+            final details = data.data.elementAt(index);
 
-            return UserFeedCard(feed);
+            return OwnerTaskDetailsCard(
+              title: details.title,
+              content: details.content,
+              createdOn: details.createdOn,
+              fileUris: details.fileUris,
+              status: details.status,
+              offersCount: details.offersCount,
+            );
           },
         );
       },

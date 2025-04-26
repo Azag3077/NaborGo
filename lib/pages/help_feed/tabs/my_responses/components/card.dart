@@ -11,7 +11,7 @@ import '../provider.dart';
 class UserResponseFeedCard extends ConsumerWidget {
   const UserResponseFeedCard(this.feed, {super.key});
 
-  final UserResponse feed;
+  final FeedResponse feed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

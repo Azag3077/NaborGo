@@ -11,6 +11,8 @@ import '../../data/models/feed.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
+import '../help_feed/tabs/community/provider.dart';
+import '../help_feed/tabs/my_post/provider.dart';
 
 final offerHelpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -129,7 +131,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onPostRequest(
     BuildContext context,
     GlobalKey<FormState> formKey,
-    Feed feed,
+    TaskDetails feed,
   ) async {
     if (!formKey.currentState!.validate()) return;
 
@@ -143,9 +145,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    print(result.data);
-    print(result.error?.message);
+    if (result.hasError) return showToast(result.error!.message);
 
-    if (result.hasError) {}
+    pop(context);
+    showToast('Your post was added successfully');
+    ref.read(communityTabProvider.notifier).onRefresh();
+    ref.read(myPostTabProvider.notifier).onRefresh();
   }
 }

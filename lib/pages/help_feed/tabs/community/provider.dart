@@ -17,21 +17,20 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
-import '../../../my_post_response/page.dart';
-import '../../../post_order_details/page.dart';
 import '../../../post_request/page.dart';
+import '../../../task_order_details/page.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
 final communityTabProvider =
-    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<Feed>>(
+    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<TaskDetails>>(
         _AsyncNotifier.new);
 
-class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
+class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
   final _pageSize = 20;
 
   @override
-  Future<PaginatedResponse<Feed>> fetchData({
+  Future<PaginatedResponse<TaskDetails>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
@@ -46,17 +45,10 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
     );
   }
 
-  void onPressed(BuildContext context, Feed feed, bool isUserPost) {
-    final routeName = isUserPost
-        ? MyPostResponsePage.routeName
-        : PostOrderDetailPage.routeName;
+  void onPressed(BuildContext context, TaskDetails details) =>
+      pushNamed(context, TaskOrderDetailPage.routeName, arguments: details);
 
-    final arguments = isUserPost ? feed.toUserFeed() : feed;
-
-    pushNamed(context, routeName, arguments: arguments);
-  }
-
-  void onThreeDot(BuildContext context, Feed feed) {
+  void onThreeDot(BuildContext context, TaskDetails feed) {
     final userProfile = ref.read(userProfileProvider);
 
     if (feed.userId == userProfile!.id) {
@@ -75,7 +67,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
     );
   }
 
-  Future<void> _onReport(BuildContext context, Feed feed) async {
+  Future<void> _onReport(BuildContext context, TaskDetails feed) async {
     pop(context);
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
@@ -103,9 +95,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<Feed> {
     ref.read(communityTabProvider.notifier).onRefresh();
   }
 
-  void onShare(BuildContext context, Feed feed) {}
+  void onShare(BuildContext context, TaskDetails feed) {}
 
-  void onOfferHelp(BuildContext context, Feed feed) =>
+  void onOfferHelp(BuildContext context, TaskDetails feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {

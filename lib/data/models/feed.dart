@@ -1,7 +1,7 @@
 import '../enums.dart';
 
-class Feed {
-  const Feed({
+class TaskDetails {
+  const TaskDetails({
     required this.id,
     required this.userId,
     required this.title,
@@ -11,6 +11,8 @@ class Feed {
     this.distanceAwayInMetres,
     required this.createdOn,
     required this.fileUris,
+    this.price,
+    this.address,
   });
 
   final int id;
@@ -22,9 +24,11 @@ class Feed {
   final num? distanceAwayInMetres;
   final DateTime createdOn;
   final List<String> fileUris;
+  final num? price;
+  final String? address;
 
-  factory Feed.fromJson(Map<String, dynamic> json) {
-    return Feed(
+  factory TaskDetails.fromJson(Map<String, dynamic> json) {
+    return TaskDetails(
       id: json['id'],
       userId: json['userId'],
       title: json['title'],
@@ -32,6 +36,8 @@ class Feed {
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
+      price: json['price'],
+      address: json['address'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
     );
@@ -158,6 +164,44 @@ class UserFeedResponse {
       userId: json['userId'],
       name: json['name'],
       photoFileUri: json['photoFileUri'],
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+    );
+  }
+}
+
+class FeedResponse {
+  const FeedResponse({
+    required this.id,
+    required this.name,
+    required this.photoFileUri,
+    required this.response,
+    required this.posterName,
+    required this.posterPhotoFileUri,
+    required this.postTitle,
+    required this.postContent,
+    required this.createdOn,
+  });
+
+  final int id;
+  final String name;
+  final String photoFileUri;
+  final String? response;
+  final String posterName;
+  final String posterPhotoFileUri;
+  final String postTitle;
+  final String postContent;
+  final DateTime createdOn;
+
+  factory FeedResponse.fromJson(Map<String, dynamic> json) {
+    return FeedResponse(
+      id: json['id'],
+      name: json['name'],
+      photoFileUri: json['photoFileUri'],
+      response: json['response'],
+      posterName: json['posterName'],
+      posterPhotoFileUri: json['posterPhotoFileUri'],
+      postTitle: json['postTitle'],
+      postContent: json['postContent'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
     );
   }

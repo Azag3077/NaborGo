@@ -21,14 +21,14 @@ import '../../../post_request/page.dart';
 import '../community/provider.dart';
 
 final myResponseTabProvider =
-    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<UserResponse>>(
+    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
         _AsyncNotifier.new);
 
-class _AsyncNotifier extends PaginatedAsyncNotifier<UserResponse> {
+class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   final _pageSize = 20;
 
   @override
-  Future<PaginatedResponse<UserResponse>> fetchData({
+  Future<PaginatedResponse<FeedResponse>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
@@ -39,10 +39,10 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserResponse> {
     );
   }
 
-  void onPressed(BuildContext context, UserResponse feed) =>
+  void onPressed(BuildContext context, FeedResponse feed) =>
       pushNamed(context, PostOrderDetailPage.routeName, arguments: feed);
 
-  void onThreeDot(BuildContext context, UserResponse feed) {
+  void onThreeDot(BuildContext context, FeedResponse feed) {
     // showModalBottomSheet(
     //   context: context,
     //   builder: (_) {
@@ -55,10 +55,10 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserResponse> {
     // );
   }
 
-  void _onEdit(BuildContext context, UserResponse feed) =>
+  void _onEdit(BuildContext context, FeedResponse feed) =>
       pushReplacementNamed(context, PostRequestPage.routeName, arguments: feed);
 
-  Future<void> _onDelete(BuildContext context, UserResponse feed) async {
+  Future<void> _onDelete(BuildContext context, FeedResponse feed) async {
     pop(context);
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
@@ -87,9 +87,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserResponse> {
     ref.read(communityTabProvider.notifier).onRefresh();
   }
 
-  void onShare(BuildContext context, UserResponse feed) {}
+  void onShare(BuildContext context, FeedResponse feed) {}
 
-  void onOfferHelp(BuildContext context, UserResponse feed) =>
+  void onOfferHelp(BuildContext context, FeedResponse feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {

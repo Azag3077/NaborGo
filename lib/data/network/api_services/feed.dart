@@ -6,7 +6,7 @@ import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class FeedController {
-  static Future<PaginatedResponse<Feed>> getAllFeeds({
+  static Future<PaginatedResponse<TaskDetails>> getAllFeeds({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -24,7 +24,7 @@ abstract class FeedController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, Feed.fromJson);
+    return PaginatedResponse.fromJson(response.data, TaskDetails.fromJson);
   }
 
   static Future<PaginatedResponse<UserFeed>> getAllUserFeeds({
@@ -44,7 +44,7 @@ abstract class FeedController {
     return PaginatedResponse.fromJson(response.data, UserFeed.fromJson);
   }
 
-  static Future<PaginatedResponse<UserResponse>> getAllUserResponses({
+  static Future<PaginatedResponse<UserResponse>> getAllUserResponses1({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -59,6 +59,23 @@ abstract class FeedController {
     );
 
     return PaginatedResponse.fromJson(response.data, UserResponse.fromJson);
+  }
+
+  static Future<PaginatedResponse<FeedResponse>> getAllUserResponses({
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/post-offers/me',
+      queryParameters: {
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, FeedResponse.fromJson);
   }
 
   static Future<PaginatedResponse<UserFeedResponse>> getAllUserResponsesOnFeed({
@@ -136,7 +153,7 @@ abstract class FeedController {
     });
 
     try {
-      final response = await DioClient.dio.post('/posts-offers', data: data);
+      final response = await DioClient.dio.post('/post-offers', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

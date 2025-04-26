@@ -50,7 +50,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
         return UserFeedMoreOptionsBottomSheetContent(
           onShare: () => onShare(context, feed),
           onEdit: () => _onEdit(context, feed),
-          onDelete: () => _onDelete(context, feed),
+          onDelete: () => _onDelete(context, feed.id),
         );
       },
     );
@@ -59,7 +59,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   void _onEdit(BuildContext context, UserFeed feed) =>
       pushReplacementNamed(context, PostRequestPage.routeName, arguments: feed);
 
-  Future<void> _onDelete(BuildContext context, UserFeed feed) async {
+  Future<void> _onDelete(BuildContext context, int detailsId) async {
     pop(context);
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
@@ -76,7 +76,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     if (canDelete != true || !context.mounted) return;
 
     showSpinnerDialog(context);
-    final result = await FeedController.deleteFeed(feed.id);
+    final result = await FeedController.deleteFeed(detailsId);
 
     if (!context.mounted) return;
 

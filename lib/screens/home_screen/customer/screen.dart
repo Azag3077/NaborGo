@@ -13,7 +13,6 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../components/scrollview.dart';
-import '../../../data/models/feed.dart';
 import '../../../pages/help_feed/page.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
@@ -116,7 +115,7 @@ class CustomerHomeScreen extends ConsumerWidget {
 
           final showMoreButton = len > limit;
 
-          return PaginatedScrollView<Feed>(
+          return PaginatedScrollView(
             data: state.data,
             totalCount: state.totalCount,
             onFetch: postNotifier.onFetch,
@@ -330,17 +329,29 @@ class CustomerHomeScreen extends ConsumerWidget {
                 )
             ],
             itemBuilder: (context, int index) {
-              final feed = state.data.elementAt(index);
-              final isUserFeed = feed.userId == userProfile!.id;
+              final details = state.data.elementAt(index);
+              final isUserFeed = details.userId == userProfile!.id;
 
-              return FeedCard(
-                feed: feed,
-                isUserFeed: isUserFeed,
-                onPressed: () =>
-                    postNotifier.onPressed(context, feed, isUserFeed),
-                onThreeDot: () => postNotifier.onThreeDot(context, feed),
-                onShare: () => postNotifier.onShare(context, feed),
-                onOfferHelp: () => postNotifier.onOfferHelp(context, feed),
+              if (isUserFeed) {
+                return OwnerTaskDetailsCard(
+                  username: userProfile.fullname,
+                  imageUrl: userProfile.photoFileUri,
+                  title: details.title,
+                  content: details.content,
+                  createdOn: details.createdOn,
+                  fileUris: details.fileUris,
+                  onPressed: () => postNotifier.onPressed(context, details),
+                  onThreeDot: () => postNotifier.onThreeDot(context, details),
+                  onShare: () => postNotifier.onShare(context, details),
+                );
+              }
+
+              return ViewerTaskDetailsCard(
+                taskDetails: details,
+                onPressed: () => postNotifier.onPressed(context, details),
+                onThreeDot: () => postNotifier.onThreeDot(context, details),
+                onShare: () => postNotifier.onShare(context, details),
+                onOfferHelp: () => postNotifier.onOfferHelp(context, details),
               );
             },
           );

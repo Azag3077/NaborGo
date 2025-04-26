@@ -5,18 +5,30 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../components/text.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/enums.dart';
-import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 import '../../../../../utils/providers.dart';
 import '../provider.dart';
 
-class UserFeedCard extends ConsumerWidget {
-  const UserFeedCard(this.feed, {super.key});
+class OwnerTaskDetailsCard extends ConsumerWidget {
+  const OwnerTaskDetailsCard({
+    super.key,
+    required this.title,
+    required this.content,
+    required this.createdOn,
+    required this.fileUris,
+    this.status,
+    this.offersCount,
+  });
 
-  final UserFeed feed;
+  final String title;
+  final String? content;
+  final FeedStatus? status;
+  final DateTime createdOn;
+  final int? offersCount;
+  final List<String> fileUris;
 
   Color get statusBackgroundColor {
-    switch (feed.status) {
+    switch (status!) {
       case FeedStatus.$Pending:
         return const Color(0xFFFFF2B2);
       case FeedStatus.$Active:
@@ -27,7 +39,7 @@ class UserFeedCard extends ConsumerWidget {
   }
 
   Color get statusForegroundColor {
-    switch (feed.status) {
+    switch (status!) {
       case FeedStatus.$Pending:
         return const Color(0xFF222222);
       case FeedStatus.$Active:
@@ -43,7 +55,8 @@ class UserFeedCard extends ConsumerWidget {
     final notifier = ref.read(myPostTabProvider.notifier);
 
     return MaterialButton(
-      onPressed: () => notifier.onPressed(context, feed),
+      onPressed: () {},
+      // onPressed: () => notifier.onPressed(context, feed),
       padding: EdgeInsets.all(8.0.sp),
       child: Column(
         spacing: 8.0.h,
@@ -76,7 +89,7 @@ class UserFeedCard extends ConsumerWidget {
                     Padding(
                       padding: EdgeInsets.only(top: 5.0.h),
                       child: Text(
-                        feed.createdOn.toTimeAgoWithShortSuffix(),
+                        createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
                           fontSize: 15.0.sp,
                           height: 23 / 16.sp,
@@ -91,16 +104,16 @@ class UserFeedCard extends ConsumerWidget {
             ],
           ),
           Text(
-            feed.title,
+            title,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15.0.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
-          if (feed.content != null)
+          if (content != null)
             ReadMoreText(
-              feed.content!,
+              content!,
               triggerMode: ReadMoreTriggerMode.none,
               style: TextStyle(
                 fontSize: 15.0.sp,
@@ -112,7 +125,8 @@ class UserFeedCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               IconButton(
-                onPressed: () => notifier.onShare(context, feed),
+                onPressed: () {},
+                // onPressed: () => notifier.onShare(context, feed),
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   foregroundColor: Colors.grey.shade600,
@@ -123,38 +137,41 @@ class UserFeedCard extends ConsumerWidget {
                 icon: const Icon(Icons.share_outlined),
               ),
               SizedBox(width: 4.0.w),
-              Text(
-                '${feed.offersCount} Response'
-                '${feed.offersCount > 1 ? 's' : ''}',
-                style: TextStyle(
-                  fontSize: 15.0.sp,
-                  letterSpacing: .1,
-                  color: const Color(0xFF2B2B2B),
-                  fontWeight: FontWeight.normal,
-                ),
-              ),
-              SizedBox(width: 8.0.w),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: 4.0.h,
-                  horizontal: 12.0.w,
-                ),
-                decoration: BoxDecoration(
-                  color: statusBackgroundColor,
-                  borderRadius: BorderRadius.circular(30.0.r),
-                ),
-                child: Text(
-                  feed.status.title,
+              if (offersCount != null)
+                Text(
+                  '$offersCount Response'
+                  '${offersCount! > 1 ? 's' : ''}',
                   style: TextStyle(
-                    color: statusForegroundColor,
+                    fontSize: 15.0.sp,
+                    letterSpacing: .1,
+                    color: const Color(0xFF2B2B2B),
                     fontWeight: FontWeight.normal,
-                    fontSize: 11.0.sp,
                   ),
                 ),
-              ),
+              SizedBox(width: 8.0.w),
+              if (status != null)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 4.0.h,
+                    horizontal: 12.0.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusBackgroundColor,
+                    borderRadius: BorderRadius.circular(30.0.r),
+                  ),
+                  child: Text(
+                    status!.title,
+                    style: TextStyle(
+                      color: statusForegroundColor,
+                      fontWeight: FontWeight.normal,
+                      fontSize: 11.0.sp,
+                    ),
+                  ),
+                ),
               const Spacer(),
               IconButton(
-                onPressed: () => notifier.onThreeDot(context, feed),
+                // onPressed: () => notifier.onThreeDot(context, feed),
+                onPressed: () {},
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),

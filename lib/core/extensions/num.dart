@@ -1,3 +1,5 @@
+import 'string.dart';
+
 extension DoubleUtils on num {
   String delimit([int dp = 0]) {
     final parts = toStringAsFixed(dp).split('.');
@@ -39,21 +41,25 @@ extension DistanceFormatter on num {
 
     if (this < 1.0) {
       final meters = (this * 1000).round();
-      return '$meters m$suffix';
+      return '${_format(meters)} m$suffix';
     } else if (this < 1000) {
-      return '${toStringAsFixed(this < 10 ? 1 : 0)} km$suffix';
+      return '${_format(this)} km$suffix';
     } else if (this < 1000000) {
       final k = (this / 1000);
-      return '${_formatShort(k)}k km$suffix';
+      return '${_format(k)}k km$suffix';
     } else {
       final m = (this / 1000000);
-      return '${_formatShort(m)}M km$suffix';
+      return '${_format(m)}M km$suffix';
     }
   }
 
-  // Helper method to format to 1 decimal or no decimal
-  String _formatShort(double value) {
-    return value >= 10 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+  String _format(num value) {
+    final n = value.toStringAsFixed(1);
+    final parts = n.split('.');
+
+    if (int.parse(parts.last) > 0) return n;
+
+    return parts.first;
   }
 }
 

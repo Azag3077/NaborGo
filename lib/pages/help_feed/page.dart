@@ -6,6 +6,7 @@ import '../../constants/color_constants.dart';
 import 'provider.dart';
 import 'tabs/community/page.dart';
 import 'tabs/my_post/page.dart';
+import 'tabs/my_responses/page.dart';
 
 class HelpFeedPage extends ConsumerWidget {
   const HelpFeedPage({super.key});
@@ -62,7 +63,7 @@ class HelpFeedPage extends ConsumerWidget {
                 children: <Widget>[
                   CommunityTab(),
                   MyPostTab(),
-                  CommunityTab(),
+                  MyResponseTab(),
                 ],
               ),
             ),

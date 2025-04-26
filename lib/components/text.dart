@@ -46,79 +46,79 @@ class _ReadMoreTextState extends State<ReadMoreText> {
     const readMoreText = ' Read more';
 
     return ValueListenableBuilder<bool>(
-        valueListenable: _isExpandedValueNotifier,
-        builder: (context, bool isExpanded, _) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final textPainter = _getTextPainter(constraints.maxWidth);
+      valueListenable: _isExpandedValueNotifier,
+      builder: (context, bool isExpanded, _) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final textPainter = _getTextPainter(constraints.maxWidth);
 
-              if (!isExpanded && textPainter.didExceedMaxLines) {
-                // Truncate the text and append '... Read more'
-                int low = 0;
-                int high = widget.text.length;
-                String truncatedText = widget.text;
+            if (!isExpanded && textPainter.didExceedMaxLines) {
+              /// Truncate the text and append '... Read more'
+              int low = 0;
+              int high = widget.text.length;
+              String truncatedText = widget.text;
 
-                while (low < high) {
-                  final mid = (low + high) ~/ 2;
-                  final substring = widget.text.substring(0, mid);
-                  final candidate =
-                      substring.trimRight() + ellipses + readMoreText;
-                  final candidatePainter =
-                      _getTextPainter(constraints.maxWidth, candidate);
-                  if (candidatePainter.didExceedMaxLines) {
-                    high = mid;
-                  } else {
-                    truncatedText = candidate;
-                    low = mid + 1;
-                  }
+              while (low < high) {
+                final mid = (low + high) ~/ 2;
+                final substring = widget.text.substring(0, mid);
+                final candidate =
+                    substring.trimRight() + ellipses + readMoreText;
+                final candidatePainter =
+                    _getTextPainter(constraints.maxWidth, candidate);
+                if (candidatePainter.didExceedMaxLines) {
+                  high = mid;
+                } else {
+                  truncatedText = candidate;
+                  low = mid + 1;
                 }
-
-                final a = truncatedText.length -
-                    ellipses.length -
-                    readMoreText.length;
-                return GestureDetector(
-                  onTap: widget.triggerMode == ReadMoreTriggerMode.wholeText
-                      ? () => _onTap(true)
-                      : null,
-                  child: Text.rich(
-                    TextSpan(
-                      text: truncatedText.substring(0, a) + ellipses,
-                      style: _textStyle,
-                      children: <InlineSpan>[
-                        TextSpan(
-                          text: readMoreText,
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: _textStyle.fontSize! * .8,
-                          ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap = widget.triggerMode ==
-                                    ReadMoreTriggerMode.readMore
-                                ? () => _onTap(true)
-                                : null,
-                        ),
-                      ],
-                    ),
-                    maxLines: widget.maxLines,
-                    overflow: TextOverflow.clip,
-                  ),
-                );
               }
 
+              final a =
+                  truncatedText.length - ellipses.length - readMoreText.length;
               return GestureDetector(
                 onTap: widget.triggerMode == ReadMoreTriggerMode.wholeText
-                    ? () => _onTap(false)
+                    ? () => _onTap(true)
                     : null,
-                child: Text(
-                  widget.text,
-                  style: _textStyle,
-                  maxLines: null, // No limit when expanded
-                  overflow: TextOverflow.visible,
+                child: Text.rich(
+                  TextSpan(
+                    text: truncatedText.substring(0, a) + ellipses,
+                    style: _textStyle,
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: readMoreText,
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: _textStyle.fontSize! * .8,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap =
+                              widget.triggerMode == ReadMoreTriggerMode.readMore
+                                  ? () => _onTap(true)
+                                  : null,
+                      ),
+                    ],
+                  ),
+                  maxLines: widget.maxLines,
+                  overflow: TextOverflow.clip,
                 ),
               );
-            },
-          );
-        });
+            }
+
+            return GestureDetector(
+              onTap: widget.triggerMode == ReadMoreTriggerMode.wholeText
+                  ? () => _onTap(false)
+                  : null,
+              child: Text(
+                widget.text,
+                style: _textStyle,
+                maxLines: null, // No limit when expanded
+                overflow: TextOverflow.visible,
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
 

@@ -87,16 +87,29 @@ class CommunityTab extends ConsumerWidget {
           padding: EdgeInsets.all(6.0.sp),
           separatorGap: 0,
           itemBuilder: (context, int index) {
-            final feed = data.data.elementAt(index);
-            final isUserFeed = feed.userId == userProfile!.id;
+            final details = data.data.elementAt(index);
+            final isUserFeed = details.userId == userProfile!.id;
 
-            return FeedCard(
-              feed: feed,
-              isUserFeed: isUserFeed,
-              onPressed: () => notifier.onPressed(context, feed, isUserFeed),
-              onThreeDot: () => notifier.onThreeDot(context, feed),
-              onShare: () => notifier.onShare(context, feed),
-              onOfferHelp: () => notifier.onOfferHelp(context, feed),
+            if (isUserFeed) {
+              return OwnerTaskDetailsCard(
+                username: userProfile.fullname,
+                imageUrl: userProfile.photoFileUri,
+                title: details.title,
+                content: details.content,
+                createdOn: details.createdOn,
+                fileUris: details.fileUris,
+                onPressed: () => notifier.onPressed(context, details),
+                onThreeDot: () => notifier.onThreeDot(context, details),
+                onShare: () => notifier.onShare(context, details),
+              );
+            }
+
+            return ViewerTaskDetailsCard(
+              taskDetails: details,
+              onPressed: () => notifier.onPressed(context, details),
+              onThreeDot: () => notifier.onThreeDot(context, details),
+              onShare: () => notifier.onShare(context, details),
+              onOfferHelp: () => notifier.onOfferHelp(context, details),
             );
           },
         );

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:photo_view/photo_view.dart';
 
 export 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,6 +37,8 @@ class ImageViewerPageNotifier extends StateNotifier<_State> {
   }
 
   late final pageController = PageController();
+  late final photoViewController = PhotoViewController();
+  ScrollPhysics? pageViewScrollPhysics;
   bool _changePageFromButtonClick = false;
   final int _initialPageIndex;
 
@@ -46,6 +49,7 @@ class ImageViewerPageNotifier extends StateNotifier<_State> {
     });
 
     pageController.addListener(_pageControllerListener);
+    // photoViewController.outputStateStream(() {});
   }
 
   void _pageControllerListener() =>
