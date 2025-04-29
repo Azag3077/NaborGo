@@ -9,23 +9,33 @@ import '../../../../../screens/chat/components/profile_image.dart';
 import '../../../../../utils/providers.dart';
 import '../provider.dart';
 
-class OwnerTaskDetailsCard extends ConsumerWidget {
+class OwnerTaskDetailsCard extends StatelessWidget {
   const OwnerTaskDetailsCard({
     super.key,
+    this.imageUrl,
+    required this.username,
     required this.title,
     required this.content,
     required this.createdOn,
     required this.fileUris,
     this.status,
     this.offersCount,
+    required this.onPressed,
+    required this.onThreeDot,
+    required this.onShare,
   });
 
+  final String? imageUrl;
+  final String username;
   final String title;
   final String? content;
   final FeedStatus? status;
   final DateTime createdOn;
   final int? offersCount;
   final List<String> fileUris;
+  final VoidCallback onPressed;
+  final VoidCallback onThreeDot;
+  final VoidCallback onShare;
 
   Color get statusBackgroundColor {
     switch (status!) {
@@ -50,13 +60,9 @@ class OwnerTaskDetailsCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final userProfile = ref.watch(userProfileProvider)!;
-    final notifier = ref.read(myPostTabProvider.notifier);
-
+  Widget build(BuildContext context) {
     return MaterialButton(
-      onPressed: () {},
-      // onPressed: () => notifier.onPressed(context, feed),
+      onPressed: onPressed,
       padding: EdgeInsets.all(8.0.sp),
       child: Column(
         spacing: 8.0.h,
@@ -67,7 +73,7 @@ class OwnerTaskDetailsCard extends ConsumerWidget {
             children: <Widget>[
               ProfileImage(
                 dimension: 40.0.w,
-                imageUrl: userProfile.photoFileUri,
+                imageUrl: imageUrl,
               ),
               Expanded(
                 child: Row(
@@ -75,7 +81,7 @@ class OwnerTaskDetailsCard extends ConsumerWidget {
                   children: <Widget>[
                     Flexible(
                       child: Text(
-                        userProfile.fullname,
+                        username,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 17.0.sp,
@@ -125,8 +131,7 @@ class OwnerTaskDetailsCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               IconButton(
-                onPressed: () {},
-                // onPressed: () => notifier.onShare(context, feed),
+                onPressed: onShare,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   foregroundColor: Colors.grey.shade600,
@@ -170,8 +175,7 @@ class OwnerTaskDetailsCard extends ConsumerWidget {
                 ),
               const Spacer(),
               IconButton(
-                // onPressed: () => notifier.onThreeDot(context, feed),
-                onPressed: () {},
+                onPressed: onThreeDot,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,17 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../core/extensions/string.dart';
+
+class CustomCacheManager extends CacheManager {
+  CustomCacheManager()
+      : super(
+          Config(
+            'sevenDayCache',
+            stalePeriod: const Duration(days: 10),
+            maxNrOfCacheObjects: 100,
+          ),
+        );
+}
 
 class _ImagePlaceHolder extends StatelessWidget {
   _ImagePlaceHolder({this.baseColor})
@@ -58,9 +70,22 @@ class ImageLoader extends StatelessWidget {
   final Decoration? decoration;
   final Clip clipBehavior;
 
-  String get _image => image.isEmpty
-      ? 'https://dummyimage.com/400/f5f5f5/424242&text=Dummy+Image'
-      : image;
+  String get _image {
+    // if (image.isNotEmpty) return image;
+
+    final random = Random();
+    final id = random.nextInt(71);
+
+    return 'https://i.pravatar.cc/150?img=$id';
+  }
+
+  String get _cacheKey {
+    final uri = Uri.parse(_image);
+    final path = uri.path;
+    final query = uri.query;
+
+    return path + query;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,17 +98,26 @@ class ImageLoader extends StatelessWidget {
           ? CachedNetworkImage(
               imageUrl: _image,
               fit: fit,
+              // cacheKey: Uri.parse(_image).path,
+              cacheKey: _cacheKey,
+              cacheManager: CustomCacheManager(),
               placeholder: (context, url) => _ImagePlaceHolder(),
               errorWidget: (_, __, ___) => Icon(
                 Icons.error,
                 color: Colors.red.shade300,
               ),
             )
+          // ? Image.network(
+          //     _image,
+          //     height: height, // height,
+          //     width: width, // width,
+          //     fit: fit,
+          //   )
           : _image.pathIsAsset
               ? Image.asset(
                   _image,
-                  height: height,
-                  width: width,
+                  height: 100, // height,
+                  width: 100, // width,
                   fit: fit,
                 )
               : Image.file(

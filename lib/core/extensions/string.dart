@@ -13,7 +13,16 @@ extension StringUtils on String {
   bool get isUrl {
     const String pattern =
         r"^((((H|h)(T|t)|(F|f))(T|t)(P|p)((S|s)?))\://)?(www.|[a-zA-Z0-9].)[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,6}(\:[0-9]{1,5})*(/($|[a-zA-Z0-9\.\,\;\?\'\\\+&amp;%\$#\=~_\-]+))*$";
-    return RegExp(pattern).hasMatch(this);
+    return RegExp(pattern).hasMatch(Uri.encodeFull(this));
+  }
+
+  bool get isValidUrl {
+    final urlRegExp = RegExp(
+      r'^(https?:\/\/)?' // http or https
+      r'([\w\-]+\.)+[a-zA-Z]{2,}' // domain
+      r'(:\d+)?(\/\S*)?$', // optional port and path
+    );
+    return urlRegExp.hasMatch(Uri.encodeFull(this));
   }
 
   bool get pathIsAsset => startsWith('assets/');

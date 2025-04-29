@@ -26,7 +26,7 @@ enum OrderStatus {
 
 enum FeedStatus {
   $Pending('Pending'),
-  $Active('In-Progress'),
+  $Active('Active'),
   $Closed('Closed');
 
   const FeedStatus(this.title);
@@ -40,7 +40,7 @@ enum FeedStatus {
   bool get isClosed => this == FeedStatus.$Closed;
 
   static FeedStatus parse(String status) =>
-      FeedStatus.values.firstWhere((e) => e.title == status);
+      FeedStatus.values.singleWhere((e) => e.title == status);
 }
 
 enum AuthType {

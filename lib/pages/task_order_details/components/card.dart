@@ -17,7 +17,9 @@ class RequestCard extends StatelessWidget {
     this.distance,
     required this.price,
     required this.description,
-    required this.onReject,
+    this.ignoreIsLoading = false,
+    this.acceptIsLoading = false,
+    required this.onIgnore,
     required this.onAccept,
   });
 
@@ -28,7 +30,9 @@ class RequestCard extends StatelessWidget {
   final num? distance;
   final num price;
   final String? description;
-  final VoidCallback onReject;
+  final bool ignoreIsLoading;
+  final bool acceptIsLoading;
+  final VoidCallback onIgnore;
   final VoidCallback onAccept;
 
   @override
@@ -130,17 +134,18 @@ class RequestCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 ElevatedButton.icon(
-                  onPressed: onReject,
+                  onPressed: ignoreIsLoading ? null : onIgnore,
                   icon: const Icon(Icons.cancel_outlined),
-                  label: const Text('Reject'),
+                  label: _buildLabel('Ignore', ignoreIsLoading),
                 ),
                 ElevatedButton.icon(
-                  onPressed: onAccept,
+                  onPressed: acceptIsLoading ? null : onAccept,
                   icon: const Icon(
                     Icons.check_circle_outline,
                     color: Colors.white,
                   ),
-                  label: const Text('Accept'),
+                  label: _buildLabel('Accept', acceptIsLoading),
+                  // label: const Text('Accept'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: epicBlue,
                     foregroundColor: Colors.white,
@@ -152,5 +157,21 @@ class RequestCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildLabel(String text, bool isLoading) {
+    if (isLoading) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+        child: const SizedBox.square(
+          dimension: 12.0,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.0,
+          ),
+        ),
+      );
+    }
+
+    return Text(text);
   }
 }

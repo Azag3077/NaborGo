@@ -34,15 +34,15 @@ class CustomInterceptor extends Interceptor {
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401) {
-      try {
-        await DioClient.refreshToken();
-        final retryRequest = await DioClient.retry(err.requestOptions);
-        return handler.resolve(retryRequest);
-      } on DioException catch (e) {
-        err = e;
-      }
-    }
+    // if (err.response?.statusCode == 401) {
+    //   try {
+    //     await DioClient.refreshToken();
+    //     final retryRequest = await DioClient.retry(err.requestOptions);
+    //     return handler.resolve(retryRequest);
+    //   } on DioException catch (e) {
+    //     err = e;
+    //   }
+    // }
 
     String title = err.type.name.camelCaseToWords;
     String message = '';
@@ -52,20 +52,20 @@ class CustomInterceptor extends Interceptor {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        final extra = err.requestOptions.extra;
-        final requestAttempt = extra['requestAttempt'] ?? 0;
-
-        if (requestAttempt < _retry) {
-          extra['requestAttempt'] = requestAttempt + 1;
-          err.requestOptions.copyWith(extra: extra);
-
-          try {
-            final retryRequest = await DioClient.retry(err.requestOptions);
-            return handler.resolve(retryRequest);
-          } on DioException catch (e) {
-            err = e;
-          }
-        }
+        // final extra = err.requestOptions.extra;
+        // final requestAttempt = extra['requestAttempt'] ?? 0;
+        //
+        // if (requestAttempt < _retry) {
+        //   extra['requestAttempt'] = requestAttempt + 1;
+        //   err.requestOptions.copyWith(extra: extra);
+        //
+        //   try {
+        //     final retryRequest = await DioClient.retry(err.requestOptions);
+        //     return handler.resolve(retryRequest);
+        //   } on DioException catch (e) {
+        //     err = e;
+        //   }
+        // }
 
         message = 'The request timed-out because it took so long. '
             'Please check your network connection and try again.';

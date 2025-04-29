@@ -54,7 +54,7 @@ class DioClient {
       //   DioCacheInterceptor(
       //     options: CacheOptions(
       //       store: cacheStore,
-      //       policy: CachePolicy.forceCache,
+      //       policy: CachePolicy.request,
       //       hitCacheOnErrorCodes: [401, 403],
       //       hitCacheOnNetworkFailure: true,
       //       priority: CachePriority.normal,
@@ -134,7 +134,7 @@ class DioClient {
     );
   }
 
-  static Future<Response> retry(RequestOptions requestOptions) async {
+  static Future<Response> retry1(RequestOptions requestOptions) async {
     var data = requestOptions.data;
 
     if (data is FormData) {

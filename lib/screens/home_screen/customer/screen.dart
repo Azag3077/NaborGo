@@ -80,6 +80,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: HomeAppBar(
         toolbarHeight: 132.0.h,
+        firstname: userProfile?.firstName,
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
           SizedBox(height: 8.0.h),

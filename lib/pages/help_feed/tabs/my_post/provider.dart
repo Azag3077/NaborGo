@@ -16,8 +16,8 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
-import '../../../my_post_response/page.dart';
 import '../../../post_request/page.dart';
+import '../../../task_order_details/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -41,32 +41,31 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   }
 
   void onPressed(BuildContext context, UserFeed feed) =>
-      pushNamed(context, MyPostResponsePage.routeName, arguments: feed);
+      pushNamed(context, TaskOrderDetailPage.routeName, arguments: feed);
 
-  void onThreeDot(BuildContext context, UserFeed feed) {
-    showModalBottomSheet(
+  Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
+    final result = await showModalBottomSheet<int?>(
       context: context,
-      builder: (_) {
-        return UserFeedMoreOptionsBottomSheetContent(
-          onShare: () => onShare(context, feed),
-          onEdit: () => _onEdit(context, feed),
-          onDelete: () => _onDelete(context, feed.id),
-        );
-      },
+      builder: (_) => const UserFeedMoreOptionsBottomSheetContent(),
     );
+
+    if (!context.mounted || result == null) return;
+
+    if (result == 0) return onShare(context, feed);
+    if (result == 1) return onEdit(context, feed);
+    if (result == 2) return onDelete(context, feed.id);
   }
 
-  void _onEdit(BuildContext context, UserFeed feed) =>
-      pushReplacementNamed(context, PostRequestPage.routeName, arguments: feed);
+  void onEdit(BuildContext context, UserFeed feed) =>
+      pushNamed(context, PostRequestPage.routeName, arguments: feed);
 
-  Future<void> _onDelete(BuildContext context, int detailsId) async {
-    pop(context);
+  Future<void> onDelete(BuildContext context, int detailsId) async {
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
       builder: (context) {
         return const ConfirmActionBottomSheetContent(
-          title: 'Delete this response?',
-          subtitle: 'Are you sure you want to delete this response?',
+          title: 'Delete this post?',
+          subtitle: 'Are you sure you want to delete this post?',
           icon: ImageAssetNames.trashCan,
           isError: true,
         );

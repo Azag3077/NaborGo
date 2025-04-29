@@ -54,7 +54,8 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
     if (feed.userId == userProfile!.id) {
       return ref
           .read(myPostTabProvider.notifier)
-          .onThreeDot(context, feed.toUserFeed());
+          .onThreeDot(context, feed.toUserFeed())
+          .ignore();
     }
 
     showModalBottomSheet(

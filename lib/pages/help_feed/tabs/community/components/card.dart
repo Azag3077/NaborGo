@@ -38,93 +38,100 @@ class _TaskDetailsBaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialButton(
-      onPressed: onPressed,
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.0.w,
-        vertical: 2.0.h,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              ProfileImage(
-                dimension: 40.0.w,
-                imageUrl: imageUrl,
-              ),
-              8.0.horizontalSpace,
-              Expanded(
-                child: Row(
-                  spacing: 6.0.w,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
-                        username,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 17.0.sp,
-                          color: Colors.black,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.normal,
+    return GestureDetector(
+      onLongPress: onThreeDot,
+      child: MaterialButton(
+        onPressed: onPressed,
+        padding: EdgeInsets.symmetric(
+          horizontal: 8.0.w,
+          vertical: 2.0.h,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                ProfileImage(
+                  dimension: 40.0.w,
+                  imageUrl: imageUrl,
+                ),
+                8.0.horizontalSpace,
+                Expanded(
+                  child: Row(
+                    spacing: 6.0.w,
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          username,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17.0.sp,
+                            color: Colors.black,
+                            letterSpacing: 0,
+                            fontWeight: FontWeight.normal,
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 4.0.h),
-                      child: Text(
-                        createdOn.toTimeAgoWithShortSuffix(),
-                        style: TextStyle(
-                          fontSize: 16.0.sp,
-                          fontWeight: FontWeight.normal,
-                          color: const Color(0xFFB4BBC6),
+                      Padding(
+                        padding: EdgeInsets.only(top: 4.0.h),
+                        child: Text(
+                          createdOn.toTimeAgoWithShortSuffix(),
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.normal,
+                            color: const Color(0xFFB4BBC6),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              8.0.horizontalSpace,
-              IconButton(
-                onPressed: onThreeDot,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: const Color(0xFF2B2B2B),
-                  padding: EdgeInsets.all(6.0.sp),
-                  minimumSize: Size.zero,
-                  iconSize: 20.0,
+                8.0.horizontalSpace,
+                IconButton(
+                  onPressed: onThreeDot,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFF2B2B2B),
+                    padding: EdgeInsets.all(6.0.sp),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0,
+                  ),
+                  icon: const Icon(Icons.more_vert),
                 ),
-                icon: const Icon(Icons.more_vert),
-              ),
-            ],
-          ),
-          4.0.verticalSpace,
-          Text(
-            title,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              letterSpacing: 0,
-              fontSize: 15.0.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF272727),
+              ],
             ),
-          ),
-          if (content != null)
-            ReadMoreText(
-              content!,
-              triggerMode: ReadMoreTriggerMode.none,
+            4.0.verticalSpace,
+            Text(
+              title,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 letterSpacing: 0,
                 fontSize: 15.0.sp,
+                fontWeight: FontWeight.bold,
                 color: const Color(0xFF272727),
-                fontWeight: FontWeight.normal,
               ),
             ),
-          if (extra != null) extra!,
+            if (content != null)
+              ReadMoreText(
+                content!,
+                triggerMode: ReadMoreTriggerMode.none,
+                style: TextStyle(
+                  letterSpacing: 0,
+                  fontSize: 15.0.sp,
+                  color: const Color(0xFF272727),
+                  fontWeight: FontWeight.normal,
+                ),
+              ),
 
-          /// The Images
-          ScatteredImageGrid(images: fileUris)
-        ],
+            /// The Images
+            if (fileUris.isNotEmpty) ...[
+              12.0.verticalSpace,
+              ScatteredImageGrid(images: fileUris),
+            ],
+
+            if (extra != null) extra!,
+          ],
+        ),
       ),
     );
   }
@@ -270,6 +277,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
       onPressed: onPressed,
       onThreeDot: onThreeDot,
       onShare: onShare,
+      extra: 12.0.verticalSpace,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../../../components/scrollview.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
+import '../../../../utils/providers.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
@@ -15,6 +16,7 @@ class MyPostTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
     final stateAsyncValue = ref.watch(myPostTabProvider);
     final notifier = ref.read(myPostTabProvider.notifier);
 
@@ -88,12 +90,18 @@ class MyPostTab extends ConsumerWidget {
             final details = data.data.elementAt(index);
 
             return OwnerTaskDetailsCard(
+              key: ValueKey(details.id),
+              imageUrl: userProfile.photoFileUri,
+              username: userProfile.fullname,
               title: details.title,
               content: details.content,
               createdOn: details.createdOn,
               fileUris: details.fileUris,
               status: details.status,
               offersCount: details.offersCount,
+              onPressed: () => notifier.onPressed(context, details),
+              onThreeDot: () => notifier.onThreeDot(context, details),
+              onShare: () => notifier.onShare(context, details),
             );
           },
         );

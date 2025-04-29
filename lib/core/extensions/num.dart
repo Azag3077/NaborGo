@@ -1,5 +1,3 @@
-import 'string.dart';
-
 extension DoubleUtils on num {
   String delimit([int dp = 0]) {
     final parts = toStringAsFixed(dp).split('.');
@@ -38,17 +36,18 @@ extension DoubleUtils on num {
 extension DistanceFormatter on num {
   String formatDistance({bool includeAway = true}) {
     String suffix = includeAway ? ' away' : '';
+    final n = this / 1000;
 
-    if (this < 1.0) {
-      final meters = (this * 1000).round();
+    if (n < 1.0) {
+      final meters = (n * 1000).round();
       return '${_format(meters)} m$suffix';
-    } else if (this < 1000) {
-      return '${_format(this)} km$suffix';
-    } else if (this < 1000000) {
-      final k = (this / 1000);
+    } else if (n < 1000) {
+      return '${_format(n)} km$suffix';
+    } else if (n < 1000000) {
+      final k = (n / 1000);
       return '${_format(k)}k km$suffix';
     } else {
-      final m = (this / 1000000);
+      final m = (n / 1000000);
       return '${_format(m)}M km$suffix';
     }
   }

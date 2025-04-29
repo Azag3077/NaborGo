@@ -3,18 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/spinner.dart';
+import '../../../../../routers/router.dart';
 
 class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
   const UserFeedMoreOptionsBottomSheetContent({
     super.key,
-    required this.onShare,
-    required this.onEdit,
-    required this.onDelete,
   });
-
-  final VoidCallback onShare;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   Widget _buildListTile({
     required IconData icon,
@@ -42,17 +36,17 @@ class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
             _buildListTile(
               icon: Icons.share_outlined,
               text: 'Share post',
-              onTap: onShare,
+              onTap: () => pop(context, 0),
             ),
             _buildListTile(
               icon: Icons.edit,
               text: 'Edit post',
-              onTap: onEdit,
+              onTap: () => pop(context, 1),
             ),
             _buildListTile(
               icon: CupertinoIcons.trash,
               text: 'Delete post',
-              onTap: onDelete,
+              onTap: () => pop(context, 2),
             ),
           ],
         ),

@@ -49,7 +49,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   late final Set<String> _initialImages;
   bool _isPicking = false;
   Position? _position;
-  final _maxMediaLength = 5;
+  final _maxMediaLength = 6;
 
   @override
   _State build() {
@@ -183,7 +183,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result.hasError) return showToast(result.error!.message);
 
     pop(context);
-    showToast('Your post was added successfully');
+
+    final value = postId == null ? 'added' : 'updated';
+    showToast('Your post was $value successfully');
     ref.read(communityTabProvider.notifier).onRefresh();
     ref.read(myPostTabProvider.notifier).onRefresh();
   }

@@ -14,11 +14,14 @@ class TaskOrderDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider);
-    final details = ModalRoute.of(context)!.settings.arguments as TaskDetails;
-    final isUserTask = details.userId == userProfile!.id;
+    final details = ModalRoute.of(context)!.settings.arguments;
 
-    if (isUserTask) return OwnerTaskOrderDetailPage(details);
+    if (details is UserFeed) return OwnerTaskOrderDetailPage(details.id, true);
 
-    return ViewerTaskOrderDetailPage(details);
+    if (details is TaskDetails && details.userId == userProfile!.id) {
+      return OwnerTaskOrderDetailPage(details.id, false);
+    }
+
+    return ViewerTaskOrderDetailPage(details as TaskDetails);
   }
 }
