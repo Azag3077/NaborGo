@@ -71,7 +71,7 @@ class ImageLoader extends StatelessWidget {
   final Clip clipBehavior;
 
   String get _image {
-    // if (image.isNotEmpty) return image;
+    if (image.isNotEmpty) return image;
 
     final random = Random();
     final id = random.nextInt(71);
@@ -96,10 +96,11 @@ class ImageLoader extends StatelessWidget {
       width: width,
       child: _image.isUrl
           ? CachedNetworkImage(
+              key: ValueKey(Uri.parse(_image).path),
               imageUrl: _image,
               fit: fit,
-              // cacheKey: Uri.parse(_image).path,
-              cacheKey: _cacheKey,
+              cacheKey: Uri.parse(_image).path,
+              // cacheKey: _cacheKey,
               cacheManager: CustomCacheManager(),
               placeholder: (context, url) => _ImagePlaceHolder(),
               errorWidget: (_, __, ___) => Icon(

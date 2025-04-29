@@ -6,9 +6,11 @@ import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/models/feed.dart';
 import '../../../screens/chat/components/profile_image.dart';
+import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
+import 'provider.dart';
 
-class ViewerTaskOrderDetailPage extends StatelessWidget {
+class ViewerTaskOrderDetailPage extends ConsumerWidget {
   const ViewerTaskOrderDetailPage(this.details, {super.key});
 
   final TaskDetails details;
@@ -59,7 +61,8 @@ class ViewerTaskOrderDetailPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(viewerTaskOrderDetailPageProvider);
     final distance = details.distanceAwayInMetres?.formatDistance();
 
     return Scaffold(
@@ -206,18 +209,14 @@ class ViewerTaskOrderDetailPage extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
-            child: ElevatedButton.icon(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.check_circle_outline,
-                color: Colors.white,
-              ),
-              label: const Text('Accept Task'),
+            child: ElevatedButton(
+              onPressed: () => notifier.onPostOffer(context, details),
               style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.white,
                 backgroundColor: epicBlue,
                 padding: EdgeInsets.symmetric(vertical: 14.0.h),
               ),
+              child: const Text('Offer help'),
             ),
           ),
         ],

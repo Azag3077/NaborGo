@@ -39,6 +39,7 @@ class MediaDisplayPage extends ConsumerWidget {
     final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
 
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Stack(
         alignment: Alignment.bottomCenter,
         children: <Widget>[
@@ -62,7 +63,11 @@ class MediaDisplayPage extends ConsumerWidget {
                 initialScale: PhotoViewComputedScale.contained,
                 onTapUp: (_, __, ___) => notifier.onImageLayoutTap(),
                 imageProvider: media.isUrl
-                    ? CachedNetworkImageProvider(media.path)
+                    ? CachedNetworkImageProvider(
+                        media.path,
+                        cacheKey: Uri.parse(media.path).path,
+                        cacheManager: CustomCacheManager(),
+                      )
                     : media.isAsset
                         ? AssetImage(media.path)
                         : FileImage(File(media.path)),
