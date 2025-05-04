@@ -19,8 +19,13 @@ final ownerTaskOrderDetailPageProvider =
 
 class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
   @override
-  Future<CustomerOffers> build(int id) async =>
-      await CustomerOfferController.getCustomerOffers(id);
+  Future<CustomerOffers> build(int id) async {
+    final taskDetails = ref.read(myPostTabProvider).valueOrNull;
+    final details = taskDetails?.data.where((d) => d.id == id);
+    final isActive = details?.firstOrNull?.status.isActive ?? false;
+
+    return await CustomerOfferController.getCustomerOffers(id, isActive);
+  }
 
   Future<void> retry() async {
     state = const AsyncLoading();
@@ -46,7 +51,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
     if (result.hasError) return showToast(result.error!.message);
 
     final offers = state.value!.offers;
-    offers.removeWhere((offer) => offer.id == id);
+    offers?.removeWhere((offer) => offer.id == id);
     final value = state.value!.copyWith(offers: offers);
     state = AsyncValue.data(value);
   }

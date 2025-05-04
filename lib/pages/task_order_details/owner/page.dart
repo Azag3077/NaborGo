@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/buttons.dart';
 import '../../../components/error_widget.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../core/extensions/num.dart';
 import '../../../data/models/feed.dart';
 import '../../../screens/chat/components/profile_image.dart';
 import '../../../utils/providers.dart';
@@ -40,44 +42,12 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.0.h),
-      child: Row(
-        children: <Widget>[
-          Icon(
-            icon,
-            size: 20.0.sp,
-            color: Colors.blueGrey,
-          ),
-          SizedBox(width: 10.0.w),
-          Text(
-            '$label: ',
-            style: TextStyle(
-              fontSize: 14.0.sp,
-              color: Colors.blueGrey.shade700,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 14.0.sp,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildColumn({
     required String label,
-    required String text,
+    String? text,
   }) {
     return Column(
-      spacing: 4.0,
+      spacing: 4.0.h,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
@@ -88,22 +58,34 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
             color: const Color(0xFF222222),
           ),
         ),
-        Text(
-          text,
-          style: TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 14.0.sp,
+        if (text == null)
+          Center(
+            child: SizedBox.square(
+              dimension: 18.0.w,
+              child: CircularProgressIndicator(
+                strokeWidth: 1.6.w,
+                color: epicBlue,
+                backgroundColor: epicBlueSecondary,
+              ),
+            ),
+          )
+        else
+          Text(
+            text,
+            style: TextStyle(
+              fontWeight: FontWeight.normal,
+              fontSize: 14.0.sp,
+            ),
           ),
-        ),
         2.verticalSpace,
       ],
     );
   }
 
-  Widget _buildLoadingWidget() {
+  Widget _buildLoadingWidget(UserFeed feed) {
     return SliverToBoxAdapter(
       child: SizedBox(
-        height: 400,
+        height: _height,
         child: Column(
           children: <Widget>[
             50.0.verticalSpace,
@@ -115,10 +97,11 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
               ),
             ),
             8.0.verticalSpace,
-            const Text(
-              'Searching for available offers...',
-              // style: Theme.of(context).textTheme.bodySmall,
-            ),
+            if (feed.status.isPending)
+              const Text(
+                'Searching for available offers...',
+                // style: Theme.of(context).textTheme.bodySmall,
+              ),
           ],
         ),
       ),
@@ -129,9 +112,6 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final userprofile = ref.watch(userProfileProvider);
     final loadingState = ref.watch(loadingStateProvider);
-    final asyncValue = ref.watch(ownerTaskOrderDetailPageProvider(detailsId));
-    final notifier =
-        ref.read(ownerTaskOrderDetailPageProvider(detailsId).notifier);
 
     late final String title;
     late final String? content;
@@ -139,7 +119,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     late final List<String> fileUris;
     late final UserFeed feed;
 
-    if (isUserPost) {
+    if (!isUserPost) {
       final taskDetails = ref.watch(communityTabProvider).value!;
       final details = taskDetails.data.singleWhere((d) => d.id == detailsId);
       title = details.title;
@@ -156,9 +136,24 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
       fileUris = feed.fileUris;
     }
 
+    final asyncValue = ref.watch(ownerTaskOrderDetailPageProvider(detailsId));
+    final notifier =
+        ref.read(ownerTaskOrderDetailPageProvider(detailsId).notifier);
+
+    final address = asyncValue.valueOrNull?.customerAddress;
+    final offers = asyncValue.valueOrNull?.offers;
+    final vendor = asyncValue.valueOrNull?.vendor;
+    final error = asyncValue.error;
+    final stackTrace = asyncValue.stackTrace;
+
+    final a = asyncValue.isLoading;
+    final b = asyncValue.isReloading;
+    final c = asyncValue.isRefreshing;
+    final d = asyncValue.hasValue;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Task Details'),
+        title: const Text('Post Request'),
         actions: <Widget>[
           PopupMenuButton(
             position: PopupMenuPosition.under,
@@ -170,18 +165,20 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                   iconData: Icons.share_outlined,
                   onTap: () => notifier.onShare(context, feed),
                 ),
-                CustomPopupMenuItem(
-                  text: 'Edit post',
-                  iconData: Icons.drive_file_rename_outline,
-                  onTap: () => notifier.onEdit(context, feed),
-                ),
-                CustomPopupMenuItem(
-                  text: 'Delete post',
-                  iconData: CupertinoIcons.delete,
-                  iconColor: Theme.of(context).colorScheme.error,
-                  textColor: Theme.of(context).colorScheme.error,
-                  onTap: () => notifier.onDelete(context, detailsId),
-                ),
+                if (feed.status.isPending)
+                  CustomPopupMenuItem(
+                    text: 'Edit post',
+                    iconData: Icons.drive_file_rename_outline,
+                    onTap: () => notifier.onEdit(context, feed),
+                  ),
+                if (feed.status.isPending)
+                  CustomPopupMenuItem(
+                    text: 'Delete post',
+                    iconData: CupertinoIcons.delete,
+                    iconColor: Theme.of(context).colorScheme.error,
+                    textColor: Theme.of(context).colorScheme.error,
+                    onTap: () => notifier.onDelete(context, detailsId),
+                  ),
               ];
             },
           ),
@@ -195,6 +192,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
               ref.refresh(ownerTaskOrderDetailPageProvider(detailsId).future),
           child: CustomScrollView(
             slivers: <Widget>[
+              /// Poster Profile, Post Description, DateTime and Address
               SliverList(
                 delegate: SliverChildListDelegate(
                   <Widget>[
@@ -218,7 +216,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  'Help Request',
+                                  userprofile.fullname,
                                   style: TextStyle(
                                     fontSize: 18.0.sp,
                                     fontWeight: FontWeight.w500,
@@ -249,7 +247,8 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(23.0),
                             ),
                             child: Text(
-                              'Inactive',
+                              // 'Inactive',
+                              feed.status.title,
                               style: TextStyle(
                                 // color: epicBlue,
                                 color: Colors.grey.shade500,
@@ -269,16 +268,19 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: <Widget>[
                         _buildTitleText('Description'),
-                        IconButton(
-                          onPressed: () => notifier.onEdit(context, feed),
-                          style: IconButton.styleFrom(
-                            backgroundColor: tileColor,
-                            foregroundColor: epicBlue,
-                            minimumSize: Size.zero,
-                            iconSize: 16.0.sp,
-                          ),
-                          icon: const Icon(Icons.edit_outlined),
-                        ),
+                        if (feed.status.isPending)
+                          IconButton(
+                            onPressed: () => notifier.onEdit(context, feed),
+                            style: IconButton.styleFrom(
+                              backgroundColor: tileColor,
+                              foregroundColor: epicBlue,
+                              minimumSize: Size.zero,
+                              iconSize: 16.0.sp,
+                            ),
+                            icon: const Icon(Icons.edit_outlined),
+                          )
+                        else
+                          35.0.verticalSpace,
                       ],
                     ),
                     Text(
@@ -300,7 +302,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
 
                     8.0.verticalSpace,
 
-                    Divider(color: Colors.grey.shade300),
+                    const Divider(),
                     8.0.verticalSpace,
 
                     Row(
@@ -316,149 +318,310 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    if (asyncValue.valueOrNull?.customerAddress != null)
-                      _buildColumn(
-                        label: 'My Location',
-                        text: asyncValue.value!.customerAddress!,
-                      ),
 
                     const Divider(),
-                    8.0.verticalSpace,
+                    if (address != null || asyncValue.isLoading) ...[
+                      _buildColumn(
+                        label: 'My Location',
+                        text: address,
+                      ),
+                      const Divider(),
+                    ],
 
                     /// 🖼 Attached Images
                     if (fileUris.isNotEmpty) ...[
+                      8.0.verticalSpace,
                       _buildTitleText('Attached Images'),
                       SizedBox(height: 2.0.h),
                       ImageGallery(fileUris),
                       12.0.verticalSpace,
                       const Divider(),
-                      16.0.verticalSpace,
                     ],
-
-                    /// ✅ Task Status (If accepted)
-                    // if (isAccepted && acceptedDate != null && status != null) ...[
-                    //   _buildTitleText('Task Status'),
-                    //   SizedBox(height: 2.0.h),
-                    //   _buildInfoTile(Icons.date_range, 'Accepted On', acceptedDate!),
-                    //   _buildInfoTile(Icons.info_outline, 'Status', status!),
-                    //   24.0.verticalSpace,
-                    //   const Divider(),
-                    // ],
                   ],
                 ),
               ),
-              if (true) ...[
+
+              /// Interested Helper Label
+              if (feed.status.isPending)
                 SliverToBoxAdapter(
-                  child: _buildTitleText(
-                    'Interested helpers ('
-                    '${asyncValue.valueOrNull?.offers.length ?? '?'})',
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 8.0.h),
+                    child: _buildTitleText(
+                      'Interested helpers ('
+                      '${offers?.length ?? '?'})',
+                    ),
                   ),
                 ),
-                asyncValue.when(
-                  skipLoadingOnReload: false,
-                  error: (error, stackTrace) {
-                    return SliverToBoxAdapter(
-                      child: SizedBox(
-                        height: 400.0.h,
-                        child: FutureErrorWidget(
-                          error: error,
-                          stackTrace: stackTrace,
+
+              /// Error View
+              if (error != null && stackTrace != null)
+                if (asyncValue.isLoading)
+                  _buildLoadingWidget(feed)
+                else
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: _height,
+                      child: FutureErrorWidget(
+                        error: error,
+                        stackTrace: stackTrace,
+                        actionCallback: () => ref.refresh(
+                            ownerTaskOrderDetailPageProvider(detailsId)),
+                      ),
+                    ),
+                  )
+
+              /// Loading view
+              else if (asyncValue.isLoading && !asyncValue.hasValue)
+                _buildLoadingWidget(feed)
+
+              ///
+              else if (asyncValue.hasValue && feed.status.isPending)
+                if (offers!.isEmpty)
+                  if (asyncValue.isLoading)
+                    _buildLoadingWidget(feed)
+                  else
+                    SliverToBoxAdapter(
+                      child: Container(
+                        height: _height,
+                        padding: EdgeInsets.symmetric(horizontal: 32.0.w),
+                        child: Column(
+                          spacing: 8.0.h,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Image.asset(ImageAssetNames.emptyFeed),
+                            Text(
+                              'No one has shown interest in offering help '
+                              'for your request, pls check back later.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            8.0.verticalSpace,
+                            FilledButton(
+                              onPressed: () => ref.refresh(
+                                  ownerTaskOrderDetailPageProvider(detailsId)),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: epicBlue,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(4.0.r),
+                                ),
+                              ),
+                              child: Row(
+                                spacing: 8.0.w,
+                                mainAxisSize: MainAxisSize.min,
+                                children: const <Widget>[
+                                  Icon(Icons.refresh),
+                                  Text('Refresh'),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                  loading: _buildLoadingWidget,
-                  data: (data) {
-                    if (asyncValue.isLoading) return _buildLoadingWidget();
+                    )
+                else
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      childCount: offers.length,
+                      (BuildContext context, int index) {
+                        final customer = offers.elementAt(index);
+                        final ignoreIsLoading =
+                            loadingState.contains('Ignore${customer.id}');
+                        final acceptIsLoading =
+                            loadingState.contains('Accept${customer.id}');
 
-                    if (data.offers.isEmpty) {
-                      return SliverToBoxAdapter(
-                        child: Container(
-                          height: 400,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 32.0.w,
-                            vertical: 48.0.h,
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: 12.0.h),
+                          child: RequestCard(
+                            username: customer.name,
+                            userImage: customer.photoFileUri,
+                            createdAt: customer.createdOn,
+                            address: customer.address,
+                            distance: customer.distanceAwayInMetres,
+                            price: customer.price,
+                            description: customer.response,
+                            ignoreIsLoading: ignoreIsLoading,
+                            acceptIsLoading: acceptIsLoading,
+                            onIgnore: () =>
+                                notifier.onIgnore(context, customer.id),
+                            onAccept: () =>
+                                notifier.onAccept(context, customer.id),
                           ),
-                          child: Column(
-                            spacing: 8.0.h,
-                            children: <Widget>[
-                              Image.asset(ImageAssetNames.emptyFeed),
-                              Text(
-                                'No one has shown interest in offering help '
-                                'for your request, pls check back later.',
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              8.0.verticalSpace,
-                              FilledButton(
-                                // onPressed: notifier.retry,
-                                onPressed: () => ref.refresh(
-                                    ownerTaskOrderDetailPageProvider(
-                                        detailsId)),
-                                // onPressed: () => ref.refresh(
-                                //     ownerTaskOrderDetailPageProvider(details.id)
-                                //         .future),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: epicBlue,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4.0.r),
+                        );
+                      },
+                    ),
+                  )
+              else if (asyncValue.hasValue)
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: <Widget>[
+                      8.0.verticalSpace,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            'Total cost',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16.0.sp,
+                              color: const Color(0xFF222222),
+                            ),
+                          ),
+                          Text(
+                            vendor!.price.toPrice(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16.0.sp,
+                              color: const Color(0xFF222222),
+                            ),
+                          ),
+                        ],
+                      ),
+                      8.0.verticalSpace,
+                      const Divider(),
+                      12.0.verticalSpace,
+                      Row(
+                        children: <Widget>[
+                          ProfileImage(
+                            imageUrl: vendor.vendorPhotoFileUri,
+                            dimension: 56.0.w,
+                          ),
+                          8.0.horizontalSpace,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  vendor.vendorName,
+                                  style: TextStyle(
+                                    fontSize: 18.0.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF0E0E0E),
                                   ),
                                 ),
-                                child: Row(
-                                  spacing: 8.0.w,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
-                                  children: const <Widget>[
-                                    Icon(Icons.refresh),
-                                    Text('Refresh'),
+                                  children: <Widget>[
+                                    Text(
+                                      'Date Accepted',
+                                      style: TextStyle(
+                                        fontSize: 12.0.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: const Color(0xFF848484),
+                                      ),
+                                    ),
+                                    Text(
+                                      ': ${vendor.acceptedDate.timeAgo1()}',
+                                      style: TextStyle(
+                                        fontSize: 12.0.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: const Color(0xFF848484),
+                                      ),
+                                    ),
                                   ],
                                 ),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: <Widget>[
+                              Row(
+                                children: List.generate(5, (index) {
+                                  final rating =
+                                      vendor.vendorAverageRating ?? 0;
+                                  return Icon(
+                                    Icons.star,
+                                    size: 16.0.sp,
+                                    color: rating >= index + 1
+                                        ? Colors.amber.shade700
+                                        : starHintColor,
+                                  );
+                                }),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: <Widget>[
+                                  IconButton(
+                                    onPressed: () => {},
+                                    // notifier.onChat(context, service.id),
+                                    padding: EdgeInsets.all(12.0.sp),
+                                    style: IconButton.styleFrom(
+                                      foregroundColor: epicBlue,
+                                      minimumSize: Size.zero,
+                                      iconSize: 18.0.sp,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    icon: const Icon(Icons.chat_bubble),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {},
+                                    style: IconButton.styleFrom(
+                                      foregroundColor: epicBlue,
+                                      minimumSize: Size.zero,
+                                      iconSize: 18.0.sp,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    icon: const Icon(CupertinoIcons.phone_fill),
+                                  ),
+                                  14.0.horizontalSpace,
+                                ],
                               ),
                             ],
                           ),
-                        ),
-                      );
-                    }
-
-                    return SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        childCount: data.offers.length,
-                        (BuildContext context, int index) {
-                          final customer = data.offers.elementAt(index);
-
-                          final ignoreIsLoading =
-                              loadingState.contains('Ignore${customer.id}');
-                          final acceptIsLoading =
-                              loadingState.contains('Accept${customer.id}');
-
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: 12.0.h),
-                            child: RequestCard(
-                              username: customer.name,
-                              userImage: customer.photoFileUri,
-                              createdAt: customer.createdOn,
-                              address: customer.address,
-                              distance: customer.distanceAwayInMetres,
-                              price: customer.price,
-                              description: customer.response,
-                              ignoreIsLoading: ignoreIsLoading,
-                              acceptIsLoading: acceptIsLoading,
-                              onIgnore: () =>
-                                  notifier.onIgnore(context, customer.id),
-                              onAccept: () =>
-                                  notifier.onAccept(context, customer.id),
-                            ),
-                          );
-                        },
+                        ],
                       ),
-                    );
-                  },
+                      32.0.verticalSpace,
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.0.w,
+                          vertical: 8.0.h,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12.0.r),
+                          color: tileColor,
+                        ),
+                        child: Row(
+                          spacing: 4.0.w,
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              CupertinoIcons.check_mark_circled_solid,
+                              color: epicBlue,
+                              size: 18.0,
+                            ),
+                            Flexible(
+                              child: Text(
+                                '${vendor.vendorName} is currently helping you',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.grey.shade700,
+                                  fontSize: 13.0.sp,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      32.0.verticalSpace,
+                      CustomFilledButton(
+                        text: 'Where is my helper?',
+                        icon: const Icon(Icons.location_on),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-              SliverToBoxAdapter(child: 64.0.verticalSpace),
+              SliverToBoxAdapter(child: 48.0.verticalSpace),
             ],
           ),
         ),
       ),
     );
   }
+
+  double get _height => 250.0.h;
 }

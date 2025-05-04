@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../enums.dart';
 
 class TaskDetails {
@@ -11,8 +13,8 @@ class TaskDetails {
     this.distanceAwayInMetres,
     required this.createdOn,
     required this.fileUris,
-    this.price,
-    this.address,
+    required this.hasSubmittedOffer,
+    required this.status,
   });
 
   final int id;
@@ -24,8 +26,8 @@ class TaskDetails {
   final num? distanceAwayInMetres;
   final DateTime createdOn;
   final List<String> fileUris;
-  final num? price;
-  final String? address;
+  final bool hasSubmittedOffer;
+  final FeedResponseStatus status;
 
   factory TaskDetails.fromJson(Map<String, dynamic> json) {
     return TaskDetails(
@@ -36,10 +38,10 @@ class TaskDetails {
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
-      price: json['price'],
-      address: json['address'],
+      hasSubmittedOffer: json['hasSubmittedOffer'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
+      status: FeedResponseStatus.$Lost,
     );
   }
 
@@ -87,16 +89,6 @@ class UserFeed {
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
   }
-}
-
-enum ResponseStatus {
-  pending('In-progress'),
-  canceled(''),
-  ;
-
-  final String value;
-
-  const ResponseStatus(this.value);
 }
 
 class UserResponse {
@@ -172,29 +164,34 @@ class UserFeedResponse {
 class FeedResponse {
   const FeedResponse({
     required this.id,
+    required this.postId,
     required this.name,
     required this.photoFileUri,
     required this.response,
     required this.posterName,
     required this.posterPhotoFileUri,
     required this.postTitle,
-    required this.postContent,
+    this.postContent,
     required this.createdOn,
+    required this.status,
   });
 
   final int id;
+  final int postId;
   final String name;
   final String photoFileUri;
   final String? response;
   final String posterName;
   final String posterPhotoFileUri;
   final String postTitle;
-  final String postContent;
+  final String? postContent;
   final DateTime createdOn;
+  final FeedResponseStatus status;
 
   factory FeedResponse.fromJson(Map<String, dynamic> json) {
     return FeedResponse(
       id: json['id'],
+      postId: json['postId'],
       name: json['name'],
       photoFileUri: json['photoFileUri'],
       response: json['response'],
@@ -203,6 +200,102 @@ class FeedResponse {
       postTitle: json['postTitle'],
       postContent: json['postContent'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      status: FeedResponseStatus.parse(json['state']),
+    );
+  }
+
+  TaskDetails toTaskDetails() {
+    return TaskDetails(
+      id: id,
+      userId: 'userId',
+      title: postTitle,
+      content: postContent,
+      customerName: posterName,
+      createdOn: createdOn,
+      fileUris: [posterPhotoFileUri],
+      hasSubmittedOffer: true,
+      customerPhotoFileUri: posterPhotoFileUri,
+      status: status,
     );
   }
 }
+
+enum FeedResponseStatus {
+  $Available,
+  $Pending,
+  $Accepted,
+  $Completed,
+  $Lost;
+
+  bool get is$Available => this == $Available;
+
+  bool get isPending => this == $Pending;
+
+  bool get isAccepted => this == $Accepted;
+
+  bool get isCompleted => this == $Completed;
+
+  bool get isLost => this == $Lost;
+
+  String get label => name.replaceAll(r'$', '');
+
+  static FeedResponseStatus parse(String str) {
+    return FeedResponseStatus.values.singleWhere((e) => e.label == str);
+  }
+
+  Color get fgColor {
+    switch (this) {
+      case FeedResponseStatus.$Available:
+        return const Color(0xFFE0F7FA);
+      case FeedResponseStatus.$Pending:
+        return Colors.grey.shade700;
+      case FeedResponseStatus.$Accepted:
+        return Colors.white;
+      case FeedResponseStatus.$Completed:
+        return const Color(0xFFE3F2FD);
+      case FeedResponseStatus.$Lost:
+        return const Color(0xFFFFEBEE);
+    }
+  }
+
+  Color get bgColor {
+    switch (this) {
+      case FeedResponseStatus.$Available:
+        return const Color(0xFF006064);
+      case FeedResponseStatus.$Pending:
+        return const Color(0xFFDADBE0);
+      case FeedResponseStatus.$Accepted:
+        return const Color(0xFF2E7D32);
+      case FeedResponseStatus.$Completed:
+        return const Color(0xFF1565C0);
+      case FeedResponseStatus.$Lost:
+        return const Color(0xFFB71C1C);
+    }
+  }
+}
+
+// Color get _getBgColor {
+//   switch (feed.status) {
+//     case FeedResponseStatus.$Pending:
+//       return const Color(0xFFDADBE0);
+//     case FeedResponseStatus.$Accepted:
+//       return const Color(0xFF53B072);
+//     case FeedResponseStatus.$Completed:
+//       return const Color(0xFF53B072);
+//     case FeedResponseStatus.$Lost:
+//       return const Color(0xFFEC4755);
+//   }
+// }
+//
+// Color get _getFgColor {
+//   switch (feed.status) {
+//     case FeedResponseStatus.$Pending:
+//       return Colors.white;
+//     case FeedResponseStatus.$Accepted:
+//       return Colors.white;
+//     case FeedResponseStatus.$Completed:
+//       return Colors.white;
+//     case FeedResponseStatus.$Lost:
+//       return Colors.white;
+//   }
+// }

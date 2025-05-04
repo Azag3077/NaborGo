@@ -8,7 +8,10 @@ import '../../../../../routers/router.dart';
 class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
   const UserFeedMoreOptionsBottomSheetContent({
     super.key,
+    required this.canEdit,
   });
+
+  final bool canEdit;
 
   Widget _buildListTile({
     required IconData icon,
@@ -38,11 +41,13 @@ class UserFeedMoreOptionsBottomSheetContent extends StatelessWidget {
               text: 'Share post',
               onTap: () => pop(context, 0),
             ),
+            if (canEdit)
             _buildListTile(
               icon: Icons.edit,
               text: 'Edit post',
               onTap: () => pop(context, 1),
             ),
+            if (canEdit)
             _buildListTile(
               icon: CupertinoIcons.trash,
               text: 'Delete post',

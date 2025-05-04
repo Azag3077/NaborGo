@@ -61,9 +61,9 @@ class HelpFeedPage extends ConsumerWidget {
             const Expanded(
               child: TabBarView(
                 children: <Widget>[
-                  CommunityTab(),
-                  MyPostTab(),
-                  MyResponseTab(),
+                  CommunityTab(key: PageStorageKey('CommunityTabPageKey')),
+                  MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
+                  MyResponseTab(key: PageStorageKey('MyResponseTabPageKey')),
                 ],
               ),
             ),

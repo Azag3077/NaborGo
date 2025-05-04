@@ -43,6 +43,21 @@ enum FeedStatus {
       FeedStatus.values.singleWhere((e) => e.title == status);
 }
 
+enum TaskStatus {
+  $Created,
+  $Accepted,
+  $PendingStartConfirmation,
+  $Started,
+  $Completed,
+  $Rejected,
+  $Cancelled;
+
+  String get label => name.replaceAll(r'$', '');
+
+  static TaskStatus parse(String str) =>
+      TaskStatus.values.singleWhere((e) => e.label == str);
+}
+
 enum AuthType {
   apple,
   facebook,

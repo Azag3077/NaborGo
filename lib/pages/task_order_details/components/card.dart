@@ -37,124 +37,116 @@ class RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16.0.r),
+        border: Border.all(
+          color: Colors.grey.shade400,
+        ),
       ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            /// Header: User image + name + duration
-            Row(
-              spacing: 8.0.w,
-              children: <Widget>[
-                ProfileImage(imageUrl: userImage),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        username,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(
-                        createdAt.timeAgo1(),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Chip(
-                  label: Text(price.toPrice()),
-                  backgroundColor: tileColor,
-                  labelStyle: TextStyle(color: epicBlue),
-                ),
-              ],
-            ),
-            12.0.verticalSpace,
-
-            /// Description
-            if (description != null) ...[
-              ReadMoreText(
-                description!,
-                maxLines: 2,
-                triggerMode: ReadMoreTriggerMode.wholeText,
-                style: TextStyle(
-                  color: Colors.grey.shade800,
-                  wordSpacing: 1,
-                  letterSpacing: .5,
-                  fontSize: 15.0.sp,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          /// Header: User image + name + duration
+          Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              ProfileImage(imageUrl: userImage),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      username,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      createdAt.timeAgo1(),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
-              12.0.verticalSpace,
+              Chip(
+                label: Text(price.toPrice()),
+                backgroundColor: tileColor,
+                labelStyle: TextStyle(color: epicBlue),
+              ),
             ],
+          ),
+          12.0.verticalSpace,
 
-            /// Address & distance
-            Row(
-              spacing: 2.0.w,
-              children: <Widget>[
-                Icon(
-                  Icons.location_on_outlined,
-                  color: Colors.grey,
-                  size: 18.0.sp,
-                ),
-                Expanded(
-                  child: Text(
-                    address,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.0.sp,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
-                ),
-                if (distance != null) const SizedBox(width: 8),
-                Icon(
-                  Icons.map,
-                  size: 18.0.sp,
-                  color: Colors.grey,
-                ),
-                Text(
-                  distance!.formatDistance(),
+          /// Description
+          if (description != null) ...[
+            ReadMoreText(
+              description!,
+              maxLines: 2,
+              triggerMode: ReadMoreTriggerMode.wholeText,
+              style: TextStyle(
+                color: Colors.grey.shade800,
+                wordSpacing: 1,
+                letterSpacing: .5,
+                fontSize: 15.0.sp,
+              ),
+            ),
+            12.0.verticalSpace,
+          ],
+
+          /// Address & distance
+          Row(
+            spacing: 2.0.w,
+            children: <Widget>[
+              Icon(
+                Icons.location_on_outlined,
+                color: Colors.grey,
+                size: 18.0.sp,
+              ),
+              Expanded(
+                child: Text(
+                  address,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12.0.sp,
                     color: Colors.grey.shade700,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
+              ),
+              if (distance != null) const SizedBox(width: 8),
+              Icon(
+                Icons.map,
+                size: 18.0.sp,
+                color: Colors.grey,
+              ),
+              Text(
+                distance!.formatDistance(),
+                style: TextStyle(
+                  fontSize: 12.0.sp,
+                  color: Colors.grey.shade700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
 
-            /// Accept Button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                ElevatedButton.icon(
-                  onPressed: ignoreIsLoading ? null : onIgnore,
-                  icon: const Icon(Icons.cancel_outlined),
-                  label: _buildLabel('Ignore', ignoreIsLoading),
-                ),
-                ElevatedButton.icon(
-                  onPressed: acceptIsLoading ? null : onAccept,
-                  icon: const Icon(
-                    Icons.check_circle_outline,
-                    color: Colors.white,
-                  ),
-                  label: _buildLabel('Accept', acceptIsLoading),
-                  // label: const Text('Accept'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          /// Accept Button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              ElevatedButton(
+                onPressed: ignoreIsLoading ? null : onIgnore,
+                style: ElevatedButton.styleFrom(elevation: 0),
+                child: _buildLabel('Ignore', ignoreIsLoading),
+              ),
+              FilledButton(
+                onPressed: acceptIsLoading ? null : onAccept,
+                style: ElevatedButton.styleFrom(backgroundColor: epicBlue),
+                child: _buildLabel('Accept', acceptIsLoading),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

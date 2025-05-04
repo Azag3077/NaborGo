@@ -82,7 +82,7 @@ class MyResponseTab extends ConsumerWidget {
           totalCount: data.totalCount,
           onRefresh: notifier.onRefresh,
           onFetch: notifier.onFetch,
-          padding: EdgeInsets.all(6.0.sp),
+          padding: EdgeInsets.all(16.0.sp),
           itemBuilder: (context, int index) {
             final feed = data.data.elementAt(index);
 

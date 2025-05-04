@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../constants/asset_path.dart';
 import '../core/extensions/string.dart';
 
 class CustomCacheManager extends CacheManager {
@@ -71,7 +72,8 @@ class ImageLoader extends StatelessWidget {
   final Clip clipBehavior;
 
   String get _image {
-    if (image.isNotEmpty) return image;
+    // return ImageAssetNames.emptyFeed;
+    // if (image.isNotEmpty) return image;
 
     final random = Random();
     final id = random.nextInt(71);
@@ -99,8 +101,8 @@ class ImageLoader extends StatelessWidget {
               key: ValueKey(Uri.parse(_image).path),
               imageUrl: _image,
               fit: fit,
-              cacheKey: Uri.parse(_image).path,
-              // cacheKey: _cacheKey,
+              // cacheKey: Uri.parse(_image).path,
+              cacheKey: _cacheKey,
               cacheManager: CustomCacheManager(),
               placeholder: (context, url) => _ImagePlaceHolder(),
               errorWidget: (_, __, ___) => Icon(
@@ -110,9 +112,9 @@ class ImageLoader extends StatelessWidget {
             )
           // ? Image.network(
           //     _image,
-          //     height: height, // height,
-          //     width: width, // width,
-          //     fit: fit,
+          //     height: widget.height, // height,
+          //     width: widget.width, // width,
+          //     fit: widget.fit,
           //   )
           : _image.pathIsAsset
               ? Image.asset(
@@ -129,6 +131,26 @@ class ImageLoader extends StatelessWidget {
                 ),
     );
   }
+}
+
+class MyImageItem extends StatefulWidget {
+  final String imageUrl;
+  const MyImageItem({super.key, required this.imageUrl});
+
+  @override
+  State<MyImageItem> createState() => _MyImageItemState();
+}
+
+class _MyImageItemState extends State<MyImageItem>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // Required to make keepAlive work
+    return Image.network(widget.imageUrl);
+  }
+
+  @override
+  bool get wantKeepAlive => true;
 }
 
 final _svgFutureProvider = FutureProvider.family<File, String>(

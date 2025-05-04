@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 import '../data/network/api_response.dart';
 
@@ -48,9 +49,11 @@ class FutureErrorWidget extends StatelessWidget {
             ),
             if (actionCallback != null) ...[
               const SizedBox(height: 8.0),
-              FilledButton(
+              FilledButton.icon(
                 onPressed: actionCallback,
-                child: Text(actionText ?? 'Retry'),
+                icon: const Icon(Icons.refresh),
+                label: Text(actionText ?? 'Retry'),
+                style: FilledButton.styleFrom(backgroundColor: epicBlue),
               ),
             ],
             // const Spacer(flex: 3),

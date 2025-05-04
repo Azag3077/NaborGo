@@ -6,9 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
-import '../../../../components/dialog.dart';
 import '../../../../components/spinner.dart';
-import '../../../../constants/asset_path.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../pages/offer_help/page.dart';
@@ -19,6 +17,7 @@ import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/page.dart';
+import '../../../task_order_details/viewer/provider.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -45,10 +44,11 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
     );
   }
 
-  void onPressed(BuildContext context, TaskDetails details) =>
-      pushNamed(context, TaskOrderDetailPage.routeName, arguments: details);
+  void onPressed(BuildContext context, TaskDetails details) {
+    pushNamed(context, TaskOrderDetailPage.routeName, arguments: details);
+  }
 
-  void onThreeDot(BuildContext context, TaskDetails feed) {
+  Future<void> onThreeDot(BuildContext context, TaskDetails feed) async {
     final userProfile = ref.read(userProfileProvider);
 
     if (feed.userId == userProfile!.id) {
@@ -58,34 +58,26 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
           .ignore();
     }
 
-    showModalBottomSheet(
+    final reportAsSpam = await showModalBottomSheet<bool?>(
       context: context,
-      builder: (_) {
-        return FeedMoreOptionsBottomSheetContent(
-          onReport: () => _onReport(context, feed),
-        );
-      },
+      builder: (_) => const FeedMoreOptionsBottomSheetContent(),
     );
+
+    if (!context.mounted || reportAsSpam != true) return;
+
+    final spamType = await showModalBottomSheet<int?>(
+      context: context,
+      builder: (_) => const ReportAsSpamBottomSheetContent(),
+    );
+
+    if (!context.mounted || spamType is! int || spamType.isNegative) return;
+
+    _onReport(context, feed.id, spamType);
   }
 
-  Future<void> _onReport(BuildContext context, TaskDetails feed) async {
-    pop(context);
-    final canDelete = await showModalBottomSheet<bool?>(
-      context: context,
-      builder: (context) {
-        return const ConfirmActionBottomSheetContent(
-          title: 'Report this post?',
-          subtitle: 'Are you sure you want to report this post?',
-          icon: ImageAssetNames.trashCan,
-          isError: true,
-        );
-      },
-    );
-
-    if (canDelete != true || !context.mounted) return;
-
+  Future<void> _onReport(BuildContext context, int id, int type) async {
     showSpinnerDialog(context, canPop: true);
-    final result = await FeedController.spamFeed(feed.id);
+    final result = await FeedController.spamFeed(id, type);
 
     if (!context.mounted) return;
 

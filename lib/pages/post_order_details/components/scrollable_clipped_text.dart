@@ -241,11 +241,13 @@ class ScrollableClippedText extends StatelessWidget {
     required this.title,
     this.content,
     this.imageUrl,
+    this.extra,
   });
 
   final String title;
   final String? content;
   final String? imageUrl;
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -290,10 +292,13 @@ class ScrollableClippedText extends StatelessWidget {
                 ],
               ),
             ),
-            ProfileImage(
-              imageUrl: imageUrl,
-              dimension: 40.0.w,
-            ),
+            if (extra != null)
+              extra!
+            else
+              ProfileImage(
+                imageUrl: imageUrl,
+                dimension: 40.0.w,
+              ),
           ],
         ),
       ),

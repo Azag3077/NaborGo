@@ -18,11 +18,13 @@ import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_order_details/page.dart';
 import '../../../post_request/page.dart';
+import '../../../task_order_details/page.dart';
+import '../../../task_order_details/viewer/provider.dart';
 import '../community/provider.dart';
 
 final myResponseTabProvider =
-    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
-        _AsyncNotifier.new);
+AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
+    _AsyncNotifier.new);
 
 class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   final _pageSize = 20;
@@ -40,7 +42,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   }
 
   void onPressed(BuildContext context, FeedResponse feed) =>
-      pushNamed(context, PostOrderDetailPage.routeName, arguments: feed);
+      pushNamed(context, TaskOrderDetailPage.routeName,
+          arguments: feed.toTaskDetails());
+
 
   void onThreeDot(BuildContext context, FeedResponse feed) {
     // showModalBottomSheet(

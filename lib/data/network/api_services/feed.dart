@@ -32,6 +32,7 @@ abstract class FeedController {
     int? pageNumber,
     int? pageSize,
   }) async {
+    print('Caugth you you by azag 12121212');
     final response = await DioClient.dio.get(
       '/posts/me',
       queryParameters: {
@@ -169,9 +170,15 @@ abstract class FeedController {
     }
   }
 
-  static Future<ApiResponse<bool>> spamFeed(int id) async {
+  static Future<ApiResponse<bool>> spamFeed(int id, int type) async {
     try {
-      await DioClient.dio.post('/spam-posts', queryParameters: {'postId': id});
+      const spamTypes = [
+        'Scam',
+        'UnrelatedToPlatform',
+        'Others',
+      ];
+      final data = {'postId': id, 'spamType': spamTypes[type]};
+      await DioClient.dio.post('/spam-posts', data: data);
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

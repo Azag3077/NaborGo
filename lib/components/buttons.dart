@@ -39,6 +39,7 @@ class CustomFilledButton extends StatelessWidget {
     super.key,
     this.isDisabled = false,
     required this.text,
+    this.icon,
     this.onTap,
     this.disabledToastMessage,
     this.onPressed,
@@ -50,6 +51,7 @@ class CustomFilledButton extends StatelessWidget {
 
   final bool isDisabled;
   final String text;
+  final Widget? icon;
   final String? disabledToastMessage;
   final VoidCallback? onTap;
   final VoidCallback? onPressed;
@@ -109,6 +111,7 @@ class CustomFilledButton extends StatelessWidget {
                     strokeWidth: 2.2.w,
                   ),
                 ),
+              if (icon != null) icon!,
               FittedBox(
                 child: Text(
                   text,

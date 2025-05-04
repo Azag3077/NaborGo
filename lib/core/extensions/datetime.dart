@@ -25,27 +25,29 @@ extension DatetimeUtils on DateTime {
     final now = DateTime.now().toUtc();
     final difference = now.difference(this);
 
+    const suffix = ' ago';
+
     if (difference.inSeconds < 60) {
       return 'now';
     } else if (difference.inMinutes < 60) {
       final mins = difference.inMinutes;
-      return '${mins}m';
+      return '${mins}m$suffix';
     } else if (difference.inHours < 24) {
       final hours = difference.inHours;
-      return '${hours}h';
+      return '${hours}h$suffix';
     } else if (difference.inDays < 7) {
       final days = difference.inDays;
-      return '${days}d';
+      return '${days}d$suffix';
     } else if (difference.inDays < 30) {
       final weeks = (difference.inDays / 7).floor();
-      return '${weeks}w';
+      return '${weeks}w$suffix';
     } else if (difference.inDays < 365) {
       final months = (difference.inDays / 30).floor();
 
-      return '$months mon${months == 1 ? '' : 's'} ago';
+      return '$months mon${months == 1 ? '' : 's'}$suffix';
     } else {
       final years = (difference.inDays / 365).floor();
-      return '$years yr${years == 1 ? '' : 's'} ago';
+      return '$years yr${years == 1 ? '' : 's'}$suffix';
     }
   }
 

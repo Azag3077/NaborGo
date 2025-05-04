@@ -46,7 +46,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
     final result = await showModalBottomSheet<int?>(
       context: context,
-      builder: (_) => const UserFeedMoreOptionsBottomSheetContent(),
+      builder: (_) => UserFeedMoreOptionsBottomSheetContent(canEdit: feed.status.isPending),
     );
 
     if (!context.mounted || result == null) return;

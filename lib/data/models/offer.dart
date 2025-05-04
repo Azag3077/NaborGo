@@ -1,3 +1,5 @@
+import '../enums.dart';
+
 class Offer {
   const Offer({
     required this.id,
@@ -50,21 +52,60 @@ class Offer {
   }
 }
 
+class AcceptedVendorProfile {
+  const AcceptedVendorProfile({
+    required this.id,
+    required this.vendorName,
+    required this.vendorPhotoFileUri,
+    this.vendorAverageRating,
+    required this.createdOn,
+    required this.acceptedDate,
+    this.completedDate,
+    required this.status,
+    required this.price,
+  });
+
+  final String id;
+  final String vendorName;
+  final String? vendorPhotoFileUri;
+  final double? vendorAverageRating;
+  final DateTime createdOn;
+  final DateTime acceptedDate;
+  final DateTime? completedDate;
+  final TaskStatus status;
+  final num price;
+
+  factory AcceptedVendorProfile.fromJson(Map<String, dynamic> json) {
+    return AcceptedVendorProfile(
+      id: json['id'],
+      vendorName: json['vendorName'],
+      vendorPhotoFileUri: json['vendorPhotoFileUri'],
+      vendorAverageRating: json['vendorAverageRating'],
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
+      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      status: TaskStatus.parse(json['status']),
+      price: json['price'],
+    );
+  }
+}
+
 class CustomerOffers {
   const CustomerOffers({
     this.customerAddress,
-    required this.offers,
+    this.offers,
+    this.vendor,
   });
 
   final String? customerAddress;
-  final List<Offer> offers;
+  final List<Offer>? offers;
+  final AcceptedVendorProfile? vendor;
 
-  factory CustomerOffers.fromJson(Map<String, dynamic> json) {
+  factory CustomerOffers.fromJson(Map<String, dynamic> json, bool isActive) {
     return CustomerOffers(
       customerAddress: json['customerAddress'],
-      offers: List<Offer>.from(
-        json['offers'].map((x) => Offer.fromJson(x)),
-      ),
+      offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
+      vendor: isActive ? AcceptedVendorProfile.fromJson(json) : null,
     );
   }
 
@@ -81,7 +122,65 @@ class CustomerOffers {
   Map<String, dynamic> toJson() {
     return {
       'customerAddress': customerAddress,
-      'offers': offers.map((x) => x.toJson()).toList(),
+      'offers': offers?.map((x) => x.toJson()).toList(),
     };
+  }
+}
+
+class PostExtraDetails {
+  const PostExtraDetails({
+    this.customerAddress,
+    this.details,
+  });
+
+  final String? customerAddress;
+  final AcceptedTaskDetails? details;
+
+  factory PostExtraDetails.fromJson(Map<String, dynamic> json, bool isAccepted,) {
+    return PostExtraDetails(
+      customerAddress: json['customerAddress'],
+      details: isAccepted ? AcceptedTaskDetails.fromJson(json) : null,
+    );
+  }
+}
+
+class AcceptedTaskDetails {
+  const AcceptedTaskDetails({
+    required this.id,
+    required this.customerName,
+    this.customerPhotoFileUri,
+    this.customerAverageRating,
+    this.customerAddress,
+    required this.createdOn,
+    required this.acceptedDate,
+    this.completedDate,
+    required this.status,
+    required this.price,
+  });
+
+  final String id;
+  final String customerName;
+  final String? customerPhotoFileUri;
+  final double? customerAverageRating;
+  final String? customerAddress;
+  final DateTime createdOn;
+  final DateTime acceptedDate;
+  final DateTime? completedDate;
+  final TaskStatus status;
+  final num price;
+
+  factory AcceptedTaskDetails.fromJson(Map<String, dynamic> json) {
+    return AcceptedTaskDetails(
+      id: json['id'],
+      customerName: json['customerName'],
+      customerPhotoFileUri: json['customerPhotoFileUri'],
+      customerAverageRating: json['customerAverageRating'],
+      customerAddress: json['customerAddress'],
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
+      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      status: TaskStatus.parse(json['status']),
+      price: json['price'],
+    );
   }
 }

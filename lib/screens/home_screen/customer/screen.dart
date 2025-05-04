@@ -24,9 +24,15 @@ import 'components/home_card.dart';
 import 'components/swiper.dart';
 import 'provider.dart';
 
-class CustomerHomeScreen extends ConsumerWidget {
+class CustomerHomeScreen extends ConsumerStatefulWidget {
   const CustomerHomeScreen({super.key});
 
+  @override
+  ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
+}
+
+class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
+    with AutomaticKeepAliveClientMixin {
   SliverToBoxAdapter _sliverHSpacer([double? height]) {
     return SliverToBoxAdapter(child: SizedBox(height: height ?? 16.0.h));
   }
@@ -68,7 +74,11 @@ class CustomerHomeScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // Required to make keepAlive work
     final userProfile = ref.watch(userProfileProvider);
     final catAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider1);

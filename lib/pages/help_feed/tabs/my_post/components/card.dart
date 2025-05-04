@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/text.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/enums.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
-import '../../../../../utils/providers.dart';
-import '../provider.dart';
+import '../../community/components/card.dart';
 
 class OwnerTaskDetailsCard extends StatelessWidget {
   const OwnerTaskDetailsCard({
@@ -61,26 +59,27 @@ class OwnerTaskDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialButton(
-      onPressed: onPressed,
-      padding: EdgeInsets.all(8.0.sp),
-      child: Column(
-        spacing: 8.0.h,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            spacing: 8.0.w,
-            children: <Widget>[
-              ProfileImage(
-                dimension: 40.0.w,
-                imageUrl: imageUrl,
-              ),
-              Expanded(
-                child: Row(
-                  spacing: 10.0.w,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
+    return GestureDetector(
+      onLongPress: (status?.isPending ?? false) ? onThreeDot : null,
+      child: MaterialButton(
+        onPressed: onPressed,
+        padding: EdgeInsets.all(8.0.sp),
+        child: Column(
+          spacing: 8.0.h,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              spacing: 8.0.w,
+              children: <Widget>[
+                ProfileImage(
+                  dimension: 40.0.w,
+                  imageUrl: imageUrl,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
                         username,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -91,10 +90,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                           letterSpacing: 0,
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 5.0.h),
-                      child: Text(
+                      Text(
                         createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
                           fontSize: 15.0.sp,
@@ -103,87 +99,92 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                           color: const Color(0xFFB4BBC6),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Text(
-            title,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 15.0.sp,
-              fontWeight: FontWeight.bold,
+                if (status != null)
+                  Container(
+                    margin: EdgeInsets.only(left: 8.0.w),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 2.0.h,
+                      horizontal: 8.0.w,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBackgroundColor,
+                      borderRadius: BorderRadius.circular(5.0.r),
+                    ),
+                    child: Text(
+                      status!.title,
+                      style: TextStyle(
+                        color: statusForegroundColor,
+                        fontWeight: FontWeight.normal,
+                        fontSize: 11.0.sp,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
-          if (content != null)
-            ReadMoreText(
-              content!,
-              triggerMode: ReadMoreTriggerMode.none,
+            Text(
+              title,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 15.0.sp,
-                height: 20 / 16,
-                letterSpacing: 0,
-                fontWeight: FontWeight.normal,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          Row(
-            children: <Widget>[
-              IconButton(
-                onPressed: onShare,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: Colors.grey.shade600,
-                  padding: EdgeInsets.all(6.0.sp),
-                  minimumSize: Size.zero,
-                  iconSize: 20.0,
+            if (content != null)
+              ReadMoreText(
+                content!,
+                triggerMode: ReadMoreTriggerMode.none,
+                style: TextStyle(
+                  fontSize: 15.0.sp,
+                  height: 20 / 16,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.normal,
                 ),
-                icon: const Icon(Icons.share_outlined),
               ),
-              SizedBox(width: 4.0.w),
-              if (offersCount != null)
-                Text(
-                  '$offersCount Response'
-                  '${offersCount! > 1 ? 's' : ''}',
-                  style: TextStyle(
-                    fontSize: 15.0.sp,
-                    letterSpacing: .1,
-                    color: const Color(0xFF2B2B2B),
-                    fontWeight: FontWeight.normal,
-                  ),
-                ),
-              SizedBox(width: 8.0.w),
-              if (status != null)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 4.0.h,
-                    horizontal: 12.0.w,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusBackgroundColor,
-                    borderRadius: BorderRadius.circular(30.0.r),
-                  ),
-                  child: Text(
-                    status!.title,
-                    style: TextStyle(
-                      color: statusForegroundColor,
-                      fontWeight: FontWeight.normal,
-                      fontSize: 11.0.sp,
+
+            /// The Images
+            ScatteredImageGrid(images: fileUris),
+
+            if (status?.isPending ?? false)
+              Row(
+                children: <Widget>[
+                  IconButton(
+                    onPressed: onShare,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      foregroundColor: Colors.grey.shade600,
+                      padding: EdgeInsets.all(6.0.sp),
+                      minimumSize: Size.zero,
+                      iconSize: 20.0,
                     ),
+                    icon: const Icon(Icons.share_outlined),
                   ),
-                ),
-              const Spacer(),
-              IconButton(
-                onPressed: onThreeDot,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.more_vert),
+                  SizedBox(width: 4.0.w),
+                  if (offersCount != null)
+                    Text(
+                      '$offersCount Response'
+                      '${offersCount! > 1 ? 's' : ''}',
+                      style: TextStyle(
+                        fontSize: 15.0.sp,
+                        letterSpacing: .1,
+                        color: const Color(0xFF2B2B2B),
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: onThreeDot,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.more_vert),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
