@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/buttons.dart';
 import '../../../../../components/place_holders.dart';
 import '../../../../../components/text.dart';
 import '../../../../../constants/asset_path.dart';
@@ -166,24 +165,30 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       fileUris: taskDetails.fileUris,
       extra: Row(
         children: <Widget>[
-          // if (!details.hasSubmittedOffer)
-          FilledButton(
-            onPressed: onOfferHelp,
-            style: FilledButton.styleFrom(
-              minimumSize: Size.zero,
-              foregroundColor: Colors.white,
-              backgroundColor: epicBlue,
-              side: BorderSide(color: epicBlue),
-              padding: EdgeInsets.symmetric(
-                vertical: 6.0.h,
-                horizontal: 12.0.w,
+          if (taskDetails.hasSubmittedOffer)
+            Chip(
+              label: const Text('Offer sent'),
+              labelStyle: TextStyle(fontSize: 12.0.sp),
+              avatar: Icon(Icons.check_circle_outline, size: 18.0.sp),
+            )
+          else
+            FilledButton(
+              onPressed: onOfferHelp,
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                foregroundColor: Colors.white,
+                backgroundColor: epicBlue,
+                side: BorderSide(color: epicBlue),
+                padding: EdgeInsets.symmetric(
+                  vertical: 6.0.h,
+                  horizontal: 12.0.w,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.0.r),
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4.0.r),
-              ),
+              child: const Text('Offer help'),
             ),
-            child: const Text('Offer help'),
-          ),
           SizedBox(width: 4.0.w),
           IconButton(
             onPressed: onShare,

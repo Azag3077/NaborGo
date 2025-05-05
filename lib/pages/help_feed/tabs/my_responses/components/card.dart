@@ -28,9 +28,9 @@ class ScrollableClippedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(10.0.w, 8.0.h, 10.0.w, 4.0.h),
+      padding: EdgeInsets.fromLTRB(10.0.w, 8.0.h, 10.0.w, 6.0.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.0.r),
+        borderRadius: BorderRadius.circular(8.0),
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: Column(
@@ -54,12 +54,11 @@ class ScrollableClippedText extends StatelessWidget {
                             'Your response',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 18.0.sp,
+                              fontSize: 16.0.sp,
                               height: 1.0,
                             ),
                           ),
                         ),
-                        // if (false)
                         Chip(
                           label: Text(price.toPrice()),
                           backgroundColor: tileColor,
@@ -84,10 +83,10 @@ class ScrollableClippedText extends StatelessWidget {
                     Text(
                       datetime.toTimeAgoWithShortSuffix(),
                       style: TextStyle(
-                        fontSize: 14.0.sp,
-                        height: 1.0,
                         fontWeight: FontWeight.normal,
-                        color: const Color(0xFFB4BBC6),
+                        color: Colors.grey.shade500,
+                        fontSize: 12.0.sp,
+                        height: 1.0,
                       ),
                     ),
                   ],
@@ -95,15 +94,17 @@ class ScrollableClippedText extends StatelessWidget {
               ),
             ],
           ),
-          if (content != null)
+          if (content != null) ...[
+            4.0.verticalSpace,
             ReadMoreText(
               content!,
               triggerMode: ReadMoreTriggerMode.wholeText,
               style: TextStyle(
-                fontSize: 14.0.sp,
+                fontSize: 13.0.sp,
                 fontWeight: FontWeight.w400,
               ),
             ),
+          ],
         ],
       ),
     );
@@ -122,12 +123,12 @@ class UserResponseFeedCard extends ConsumerWidget {
 
     return MaterialButton(
       onPressed: () => notifier.onPressed(context, feed),
-      padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
+      padding: const EdgeInsets.all(8.0),
       color: Colors.white,
       elevation: 0,
       highlightElevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0.r),
+        borderRadius: BorderRadius.circular(16.0),
         side: BorderSide(
           color: Colors.grey.shade300,
         ),
@@ -136,114 +137,101 @@ class UserResponseFeedCard extends ConsumerWidget {
         spacing: 4.0.h,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            spacing: 8.0.w,
-            children: <Widget>[
-              ProfileImage(
-                dimension: 40.0.w,
-                imageUrl: userProfile.photoFileUri,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 8.0.w,
+              vertical: 8.0.h,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  spacing: 8.0.w,
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            userProfile.fullname,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 18.0.sp),
+                    ProfileImage(
+                      dimension: 40.0.w,
+                      imageUrl: userProfile.photoFileUri,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  feed.posterName,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 18.0.sp),
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.0.w,
+                                  vertical: 2.0.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: feed.status.bgColor,
+                                  borderRadius:
+                                      BorderRadiusDirectional.circular(5.0.r),
+                                ),
+                                child: Text(
+                                  feed.status.label,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: feed.status.fgColor,
+                                    fontSize: 12.0.sp,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.0.w,
-                            vertical: 2.0.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: feed.status.bgColor,
-                            borderRadius:
-                                BorderRadiusDirectional.circular(5.0.r),
-                          ),
-                          child: Text(
-                            feed.status.label,
+                          Text(
+                            feed.postCreatedOn.toTimeAgoWithShortSuffix(),
                             style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              color: feed.status.fgColor,
-                              fontSize: 12.0.sp,
+                              fontSize: 14.0.sp,
+                              fontWeight: FontWeight.normal,
+                              color: const Color(0xFFB4BBC6),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      feed.createdOn.toTimeAgoWithShortSuffix(),
-                      style: TextStyle(
-                        fontSize: 14.0.sp,
-                        fontWeight: FontWeight.normal,
-                        color: const Color(0xFFB4BBC6),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          Text(
-            feed.postTitle,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 16.0.sp,
-              fontWeight: FontWeight.bold,
+                Text(
+                  feed.postTitle,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.0.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                /// Description
+                if (feed.postContent != null) ...[
+                  ReadMoreText(
+                    feed.postContent!,
+                    maxLines: 3,
+                    triggerMode: ReadMoreTriggerMode.wholeText,
+                    style: TextStyle(
+                      color: Colors.grey.shade800,
+                      wordSpacing: 1,
+                      letterSpacing: .5,
+                      fontSize: 15.0.sp,
+                    ),
+                  ),
+                  2.0.verticalSpace,
+                ],
+              ],
             ),
           ),
-
-          /// Description
-          if (feed.postContent != null) ...[
-            ReadMoreText(
-              feed.postContent!,
-              maxLines: 3,
-              triggerMode: ReadMoreTriggerMode.wholeText,
-              style: TextStyle(
-                color: Colors.grey.shade800,
-                wordSpacing: 1,
-                letterSpacing: .5,
-                fontSize: 15.0.sp,
-              ),
-            ),
-            2.0.verticalSpace,
-          ],
-
-          8.0.verticalSpace,
-          if (feed.response != null)
-            ScrollableClippedText(
-              price: 12121,
-              datetime: feed.createdOn,
-              imageUrl: feed.photoFileUri,
-              // content: feed.response!,
-              content: 'Absolutely — take your time! Just let me know '
-                  "when you're ready, and I’ll help you build a clean "
-                  'and professional Flutter Web portfolio step by step. '
-                  "👨‍💻 Is there anything else you'd like to "
-                  'work on or talk about in the meantime?',
-            ),
-
-          // if (feed.response != null)
-          //   ReadMoreText(
-          //     feed.response!,
-          //     maxLines: 2,
-          //     triggerMode: ReadMoreTriggerMode.wholeText,
-          //     style: TextStyle(
-          //       color: Colors.grey.shade800,
-          //       wordSpacing: 1,
-          //       letterSpacing: .5,
-          //       fontSize: 15.0.sp,
-          //     ),
-          //   ),
-
-          // Text('Posted: ${feed.createdOn.toMonDayAndTime}'),
-          // Text('Your offer: ${feed.createdOn.toMonDayAndTime}')
+          ScrollableClippedText(
+            price: feed.price,
+            datetime: feed.createdOn,
+            imageUrl: feed.photoFileUri,
+            content: feed.response,
+          ),
         ],
       ),
     );

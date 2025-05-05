@@ -17,7 +17,6 @@ import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/page.dart';
-import '../../../task_order_details/viewer/provider.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -34,7 +33,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
     required String search,
     required CancelToken cancelToken,
   }) async {
-    final position = await Geolocator.getCurrentPosition();
+    Position? position = await Geolocator.getLastKnownPosition();
+
+    position ??= await Geolocator.getCurrentPosition();
 
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
