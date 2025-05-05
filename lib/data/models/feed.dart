@@ -30,6 +30,10 @@ class PostDetails {
   final FeedResponseStatus status;
 
   factory PostDetails.fromJson(Map<String, dynamic> json) {
+    final hasSubmittedOffer = json['hasSubmittedOffer'];
+    final status = hasSubmittedOffer
+        ? FeedResponseStatus.$Pending
+        : FeedResponseStatus.$Available;
     return PostDetails(
       id: json['id'],
       userId: json['userId'],
@@ -38,10 +42,10 @@ class PostDetails {
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
-      hasSubmittedOffer: json['hasSubmittedOffer'],
+      hasSubmittedOffer: hasSubmittedOffer,
+      status: status,
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
-      status: FeedResponseStatus.$Lost,
     );
   }
 
@@ -173,7 +177,9 @@ class FeedResponse {
     required this.postTitle,
     this.postContent,
     required this.createdOn,
+    required this.postCreatedOn,
     required this.status,
+    required this.price,
   });
 
   final int id;
@@ -186,6 +192,8 @@ class FeedResponse {
   final String postTitle;
   final String? postContent;
   final DateTime createdOn;
+  final DateTime postCreatedOn;
+  final num price;
   final FeedResponseStatus status;
 
   factory FeedResponse.fromJson(Map<String, dynamic> json) {
@@ -199,7 +207,9 @@ class FeedResponse {
       posterPhotoFileUri: json['posterPhotoFileUri'],
       postTitle: json['postTitle'],
       postContent: json['postContent'],
+      price: json['price'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      postCreatedOn: DateTime.parse('${json['postCreatedOn']}Z').toUtc(),
       status: FeedResponseStatus.parse(json['state']),
     );
   }

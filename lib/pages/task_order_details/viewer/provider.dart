@@ -17,7 +17,7 @@ final viewerTaskOrderDetailPageFutureProvider =
 
   if (details != null) {
     isAccepted = details.status.isCompleted || details.status.isAccepted;
-    if (isAccepted) id = details.postId;
+    id = details.postId;
   }
 
   return await CustomerOfferController.getPostExtraDetails(id, isAccepted);

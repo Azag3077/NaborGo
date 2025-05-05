@@ -70,6 +70,71 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
     );
   }
 
+  Widget _buildStatusHelperTextContainer() {
+    late final Color bgColor;
+    late final Color fgColor;
+    Color? borderColor;
+    late final String text;
+
+    switch (details.status) {
+      case FeedResponseStatus.$Available:
+        return const SizedBox.shrink();
+      case FeedResponseStatus.$Pending:
+        bgColor = Colors.grey.shade200;
+        fgColor = Colors.black54;
+        text = '${details.customerName} '
+            'is yet to accepted your offer!';
+      case FeedResponseStatus.$Accepted:
+        bgColor = const Color(0xFFA9D5B2);
+        fgColor = Colors.white;
+        text = '${details.customerName} '
+            'accepted your offer! '
+            'Go ahead and fulfill the request.';
+      case FeedResponseStatus.$Completed:
+        return const SizedBox.shrink();
+      case FeedResponseStatus.$Lost:
+        bgColor = Colors.red.withValues(alpha: .05);
+        fgColor = Colors.black;
+        borderColor = Colors.red;
+        text = 'This offer has been lost. '
+            'The customer has already gone with another person';
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 16.0.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 12.0.w,
+        vertical: 12.0.h,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0.r),
+        color: bgColor,
+        border: borderColor == null ? null : Border.all(color: borderColor),
+      ),
+      child: Row(
+        spacing: 6.0.w,
+        children: <Widget>[
+          Icon(
+            Icons.info_outline,
+            color: borderColor ?? fgColor,
+            size: 20.0.sp,
+          ),
+          Expanded(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 13.0.sp,
+                color: fgColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(viewerTaskOrderDetailPageProvider);
@@ -78,6 +143,8 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
         ref.watch(viewerTaskOrderDetailPageFutureProvider(details.id));
 
     final extraDetails = asyncValue.valueOrNull?.details;
+
+    print(details.status);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Task Details')),
@@ -156,30 +223,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
                     ),
                   ),
                   16.0.verticalSpace,
-                  if (details.status.isAccepted)
-                    Container(
-                      margin: EdgeInsets.only(bottom: 16.0.h),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.0.w,
-                        vertical: 12.0.h,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12.0.r),
-                        color: const Color(0xFFA9D5B2),
-                        // color: const Color(0xFFcaffd5),
-                      ),
-                      child: Text(
-                        '${details.customerName} '
-                        'accepted your offer! '
-                        'Go ahead and fulfill the request.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                          fontSize: 13.0.sp,
-                        ),
-                      ),
-                    ),
+                  _buildStatusHelperTextContainer(),
 
                   /// 📋 Request Details
                   _buildTitleText('Description'),
