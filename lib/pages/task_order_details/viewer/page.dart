@@ -140,7 +140,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
     final notifier = ref.read(viewerTaskOrderDetailPageProvider);
     final distance = details.distanceAwayInMetres?.formatDistance();
     final asyncValue =
-        ref.watch(viewerTaskOrderDetailPageFutureProvider(details.id));
+        ref.watch(viewerTaskOrderDetailPageFutureProvider(details));
 
     final extraDetails = asyncValue.valueOrNull?.details;
 
@@ -153,7 +153,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.refresh(
-                  viewerTaskOrderDetailPageFutureProvider(details.id).future),
+                  viewerTaskOrderDetailPageFutureProvider(details).future),
               child: ListView(
                 padding: EdgeInsets.symmetric(
                   horizontal: 16.0.w,
