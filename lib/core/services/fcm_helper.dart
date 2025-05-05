@@ -1,9 +1,14 @@
 import 'dart:developer';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../data/models/feed.dart';
 import '../../data/network/api_services/user.dart';
+import '../../main.dart';
+import '../../pages/task_order_details/page.dart';
+import '../../routers/router.dart';
 
 class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
@@ -18,6 +23,8 @@ class FCMHelper {
 
     /// LISTEN FOR DEVICE TOKEN REFRESH.
     _firebaseMessaging.onTokenRefresh.listen(_sendTokenToServer);
+
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
 
     FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
 
@@ -82,5 +89,29 @@ class FCMHelper {
 
   static void _onMessageOpenedApp(RemoteMessage message) {
     log('Notification clicked: ${message.messageId}');
+  }
+
+  static void _handleNotificationTap(RemoteMessage message) {
+    log('[FCM] Notification tapped: ${message.messageId}');
+
+    final data = message.data;
+    final screen = data['screen'];
+    final postId = data['postId'];
+
+    if (screen == 'postDetails' && postId != null) {
+      final taskDetails = PostDetails.fromJson(data['taskDetails']);
+      final context = navigatorKey.currentContext;
+      if (context == null) return;
+      if (!context.mounted) {
+        return;
+      }
+      pushNamed(
+        context,
+        TaskOrderDetailPage.routeName,
+        arguments: taskDetails,
+      );
+    }
+
+    // Add more screen handling as needed
   }
 }

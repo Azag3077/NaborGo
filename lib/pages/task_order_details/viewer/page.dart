@@ -14,8 +14,8 @@ import 'provider.dart';
 
 class ViewerTaskOrderDetailPage extends ConsumerWidget {
   const ViewerTaskOrderDetailPage(this.details, {super.key});
-
-  final TaskDetails details;
+  static const routeName = 'viewer-task-order-details';
+  final PostDetails details;
 
   Widget _buildTitleText(String text) {
     return Padding(

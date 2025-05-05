@@ -26,6 +26,6 @@ final viewerTaskOrderDetailPageFutureProvider =
 final viewerTaskOrderDetailPageProvider = Provider((_) => _Provider());
 
 class _Provider {
-  void onPostOffer(BuildContext context, TaskDetails details) =>
+  void onPostOffer(BuildContext context, PostDetails details) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: details);
 }

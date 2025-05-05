@@ -131,7 +131,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onPostRequest(
     BuildContext context,
     GlobalKey<FormState> formKey,
-    TaskDetails feed,
+    PostDetails feed,
   ) async {
     if (!formKey.currentState!.validate()) return;
 

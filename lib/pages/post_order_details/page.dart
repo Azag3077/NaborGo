@@ -966,7 +966,7 @@ class PostOrderDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(postOrderDetailPageProvider);
 
-    final feed = ModalRoute.of(context)!.settings.arguments as TaskDetails;
+    final feed = ModalRoute.of(context)!.settings.arguments as PostDetails;
 
     // return HomeScreen();
     RequestDetailsPage(

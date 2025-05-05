@@ -152,7 +152,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onThreeDot;
   final VoidCallback onShare;
   final VoidCallback onOfferHelp;
-  final TaskDetails taskDetails;
+  final PostDetails taskDetails;
 
   @override
   Widget build(BuildContext context) {

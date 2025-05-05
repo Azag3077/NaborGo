@@ -22,7 +22,7 @@ class OfferHelpPage extends ConsumerWidget {
     final state = ref.watch(offerHelpPageProvider);
     final notifier = ref.read(offerHelpPageProvider.notifier);
 
-    final feed = ModalRoute.of(context)!.settings.arguments as TaskDetails;
+    final feed = ModalRoute.of(context)!.settings.arguments as PostDetails;
 
     return PopScope<bool>(
       canPop: state.canPop,

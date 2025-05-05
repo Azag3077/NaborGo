@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../enums.dart';
 
-class TaskDetails {
-  const TaskDetails({
+class PostDetails {
+  const PostDetails({
     required this.id,
     required this.userId,
     required this.title,
@@ -29,8 +29,8 @@ class TaskDetails {
   final bool hasSubmittedOffer;
   final FeedResponseStatus status;
 
-  factory TaskDetails.fromJson(Map<String, dynamic> json) {
-    return TaskDetails(
+  factory PostDetails.fromJson(Map<String, dynamic> json) {
+    return PostDetails(
       id: json['id'],
       userId: json['userId'],
       title: json['title'],
@@ -204,8 +204,8 @@ class FeedResponse {
     );
   }
 
-  TaskDetails toTaskDetails() {
-    return TaskDetails(
+  PostDetails toTaskDetails() {
+    return PostDetails(
       id: id,
       userId: 'userId',
       title: postTitle,
