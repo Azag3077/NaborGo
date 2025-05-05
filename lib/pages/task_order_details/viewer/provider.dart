@@ -9,15 +9,20 @@ import '../../help_feed/tabs/my_responses/provider.dart';
 import '../../offer_help/page.dart';
 
 final viewerTaskOrderDetailPageFutureProvider =
-    FutureProvider.autoDispose.family<PostExtraDetails, int>((ref, id) async {
+    FutureProvider.autoDispose.family<PostExtraDetails, PostDetails>((ref, postDetails) async {
   final taskDetails = ref.read(myResponseTabProvider).valueOrNull;
-  final details = taskDetails?.data.where((d) => d.id == id).firstOrNull;
+  final details = taskDetails?.data.where((d) => d.id == postDetails.id).firstOrNull;
 
   bool isAccepted = false;
-
+  int id = postDetails.id;
   if (details != null) {
     isAccepted = details.status.isCompleted || details.status.isAccepted;
     id = details.postId;
+  }
+  else{
+    // This handles push notification data. Usually, user might try to view the details from a push notification. 
+    // In this case,this data will not be available in the taskDetails.
+    isAccepted = postDetails.status.isCompleted || postDetails.status.isAccepted;
   }
 
   return await CustomerOfferController.getPostExtraDetails(id, isAccepted);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../enums.dart';
 
@@ -52,18 +53,17 @@ class PostDetails {
   // Used in the screen where the post is accepted by the user.
   factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
     return PostDetails(
-      id: 1,
+      id: int.tryParse(json['PostId'].toString()) ?? 0,
       userId: '',
-      title: json['title'],
-      content: json['content'],
-      customerName: json['customerName'],
-      customerPhotoFileUri: json['customerPhotoFileUri'],
-      distanceAwayInMetres: num.tryParse(json['distanceAwayInMetres'] ?? ''),
+      title: json['Title'],
+      content: json['Content'],
+      customerName: json['CustomerName'],
+      customerPhotoFileUri: json['CustomerPhotoFileUri'],
+      distanceAwayInMetres: num.tryParse(json['DistanceAwayInMetres']?.toString() ?? ''),
       hasSubmittedOffer: true,
       status: FeedResponseStatus.$Accepted,
-      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
-      //fileUris: (json['fileUris'] as List).cast<String>(),
-      fileUris: []
+      createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
+      fileUris: (json['fileUris'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
     );
   }
 
