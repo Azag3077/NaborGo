@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../enums.dart';
 
-class TaskDetails {
-  const TaskDetails({
+class PostDetails {
+  const PostDetails({
     required this.id,
     required this.userId,
     required this.title,
@@ -29,12 +29,12 @@ class TaskDetails {
   final bool hasSubmittedOffer;
   final FeedResponseStatus status;
 
-  factory TaskDetails.fromJson(Map<String, dynamic> json) {
+  factory PostDetails.fromJson(Map<String, dynamic> json) {
     final hasSubmittedOffer = json['hasSubmittedOffer'];
     final status = hasSubmittedOffer
         ? FeedResponseStatus.$Pending
         : FeedResponseStatus.$Available;
-    return TaskDetails(
+    return PostDetails(
       id: json['id'],
       userId: json['userId'],
       title: json['title'],
@@ -46,6 +46,24 @@ class TaskDetails {
       status: status,
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
+    );
+  }
+
+  // Used in the screen where the post is accepted by the user.
+  factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
+    return PostDetails(
+      id: 1,
+      userId: '',
+      title: json['title'],
+      content: json['content'],
+      customerName: json['customerName'],
+      customerPhotoFileUri: json['customerPhotoFileUri'],
+      distanceAwayInMetres: num.tryParse(json['distanceAwayInMetres'] ?? ''),
+      hasSubmittedOffer: true,
+      status: FeedResponseStatus.$Accepted,
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      //fileUris: (json['fileUris'] as List).cast<String>(),
+      fileUris: []
     );
   }
 
@@ -214,8 +232,8 @@ class FeedResponse {
     );
   }
 
-  TaskDetails toTaskDetails() {
-    return TaskDetails(
+  PostDetails toTaskDetails() {
+    return PostDetails(
       id: id,
       userId: 'userId',
       title: postTitle,
