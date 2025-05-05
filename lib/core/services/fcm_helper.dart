@@ -96,11 +96,9 @@ class FCMHelper {
 
     final data = message.data;
     final screen = data['screen'];
-    final postId = data['postId'];
-    print(data.runtimeType);
-    if (screen == 'postDetails' && postId != null) {
-      try{
-        final taskDetails = PostDetails.mapForAcceptedPostScreen(data);
+
+    if (screen == 'AcceptedPost') {
+      final taskDetails = PostDetails.mapForAcceptedPostScreen(data);
         final context = navigatorKey.currentContext;
         if (context == null) return;
         if (!context.mounted) {
@@ -111,10 +109,6 @@ class FCMHelper {
           TaskOrderDetailPage.routeName,
           arguments: taskDetails,
         );
-      }
-      catch(e, s){
-        print(s.toString());
-      }
     }
 
     // Add more screen handling as needed
