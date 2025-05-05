@@ -14,7 +14,7 @@ class Offer {
   });
 
   final int id;
-  final String response;
+  final String? response;
   final double price;
   final num distanceAwayInMetres;
   final String address;
