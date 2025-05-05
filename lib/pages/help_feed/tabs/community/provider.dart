@@ -21,14 +21,14 @@ import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
 final communityTabProvider =
-    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<TaskDetails>>(
+    AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<PostDetails>>(
         _AsyncNotifier.new);
 
-class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
+class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
   final _pageSize = 20;
 
   @override
-  Future<PaginatedResponse<TaskDetails>> fetchData({
+  Future<PaginatedResponse<PostDetails>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
@@ -45,11 +45,11 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
     );
   }
 
-  void onPressed(BuildContext context, TaskDetails details) {
+  void onPressed(BuildContext context, PostDetails details) {
     pushNamed(context, TaskOrderDetailPage.routeName, arguments: details);
   }
 
-  Future<void> onThreeDot(BuildContext context, TaskDetails feed) async {
+  Future<void> onThreeDot(BuildContext context, PostDetails feed) async {
     final userProfile = ref.read(userProfileProvider);
 
     if (feed.userId == userProfile!.id) {
@@ -89,9 +89,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<TaskDetails> {
     ref.read(communityTabProvider.notifier).onRefresh();
   }
 
-  void onShare(BuildContext context, TaskDetails feed) {}
+  void onShare(BuildContext context, PostDetails feed) {}
 
-  void onOfferHelp(BuildContext context, TaskDetails feed) =>
+  void onOfferHelp(BuildContext context, PostDetails feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {

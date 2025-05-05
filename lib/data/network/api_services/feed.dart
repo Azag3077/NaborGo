@@ -6,7 +6,7 @@ import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class FeedController {
-  static Future<PaginatedResponse<TaskDetails>> getAllFeeds({
+  static Future<PaginatedResponse<PostDetails>> getAllFeeds({
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -24,7 +24,7 @@ abstract class FeedController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, TaskDetails.fromJson);
+    return PaginatedResponse.fromJson(response.data, PostDetails.fromJson);
   }
 
   static Future<PaginatedResponse<UserFeed>> getAllUserFeeds({

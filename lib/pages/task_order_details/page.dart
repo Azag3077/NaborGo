@@ -18,10 +18,10 @@ class TaskOrderDetailPage extends ConsumerWidget {
 
     if (details is UserFeed) return OwnerTaskOrderDetailPage(details.id, true);
 
-    if (details is TaskDetails && details.userId == userProfile!.id) {
+    if (details is PostDetails && details.userId == userProfile!.id) {
       return OwnerTaskOrderDetailPage(details.id, false);
     }
 
-    return ViewerTaskOrderDetailPage(details as TaskDetails);
+    return ViewerTaskOrderDetailPage(details as PostDetails);
   }
 }
