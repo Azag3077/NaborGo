@@ -49,6 +49,24 @@ class PostDetails {
     );
   }
 
+  // Used in the screen where the post is accepted by the user.
+  factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
+    return PostDetails(
+      id: 1,
+      userId: '',
+      title: json['title'],
+      content: json['content'],
+      customerName: json['customerName'],
+      customerPhotoFileUri: json['customerPhotoFileUri'],
+      distanceAwayInMetres: num.tryParse(json['distanceAwayInMetres'] ?? ''),
+      hasSubmittedOffer: true,
+      status: FeedResponseStatus.$Accepted,
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      //fileUris: (json['fileUris'] as List).cast<String>(),
+      fileUris: []
+    );
+  }
+
   UserFeed toUserFeed() {
     return UserFeed(
       id: id,

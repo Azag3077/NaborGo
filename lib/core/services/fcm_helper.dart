@@ -97,19 +97,24 @@ class FCMHelper {
     final data = message.data;
     final screen = data['screen'];
     final postId = data['postId'];
-
+    print(data.runtimeType);
     if (screen == 'postDetails' && postId != null) {
-      final taskDetails = PostDetails.fromJson(data['taskDetails']);
-      final context = navigatorKey.currentContext;
-      if (context == null) return;
-      if (!context.mounted) {
-        return;
+      try{
+        final taskDetails = PostDetails.mapForAcceptedPostScreen(data);
+        final context = navigatorKey.currentContext;
+        if (context == null) return;
+        if (!context.mounted) {
+          return;
+        }
+        pushNamed(
+          context,
+          TaskOrderDetailPage.routeName,
+          arguments: taskDetails,
+        );
       }
-      pushNamed(
-        context,
-        TaskOrderDetailPage.routeName,
-        arguments: taskDetails,
-      );
+      catch(e, s){
+        print(s.toString());
+      }
     }
 
     // Add more screen handling as needed
