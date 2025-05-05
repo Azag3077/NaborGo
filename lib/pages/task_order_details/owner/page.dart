@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/buttons.dart';
 import '../../../components/error_widget.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
@@ -119,14 +118,14 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     late final List<String> fileUris;
     late final UserFeed feed;
 
-    if (!isUserPost) {
-      final taskDetails = ref.watch(communityTabProvider).value!;
-      final details = taskDetails.data.singleWhere((d) => d.id == detailsId);
-      title = details.title;
-      content = details.content;
-      createdOn = details.createdOn;
-      fileUris = details.fileUris;
-      feed = details.toUserFeed();
+    final taskDetails = ref.watch(communityTabProvider).value!;
+    final details = taskDetails.data.where((d) => d.id == detailsId);
+    if (!isUserPost && details.isNotEmpty) {
+      title = details.first.title;
+      content = details.first.content;
+      createdOn = details.first.createdOn;
+      fileUris = details.first.fileUris;
+      feed = details.first.toUserFeed();
     } else {
       final taskDetails = ref.watch(myPostTabProvider).value!;
       feed = taskDetails.data.singleWhere((d) => d.id == detailsId);
@@ -145,11 +144,6 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     final vendor = asyncValue.valueOrNull?.vendor;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
-
-    final a = asyncValue.isLoading;
-    final b = asyncValue.isReloading;
-    final c = asyncValue.isRefreshing;
-    final d = asyncValue.hasValue;
 
     return Scaffold(
       appBar: AppBar(
@@ -450,7 +444,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                       },
                     ),
                   )
-              else if (asyncValue.hasValue)
+              else if (asyncValue.hasValue && vendor != null)
                 SliverToBoxAdapter(
                   child: Column(
                     children: <Widget>[
@@ -467,7 +461,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            vendor!.price.toPrice(),
+                            vendor.price.toPrice(),
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 16.0.sp,
@@ -606,12 +600,12 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      32.0.verticalSpace,
-                      CustomFilledButton(
-                        text: 'Where is my helper?',
-                        icon: const Icon(Icons.location_on),
-                        onPressed: () {},
-                      ),
+                      // 32.0.verticalSpace,
+                      // CustomFilledButton(
+                      //   text: 'Where is my helper?',
+                      //   icon: const Icon(Icons.location_on),
+                      //   onPressed: () {},
+                      // ),
                     ],
                   ),
                 ),

@@ -65,7 +65,6 @@ class OwnerTaskDetailsCard extends StatelessWidget {
         onPressed: onPressed,
         padding: EdgeInsets.all(8.0.sp),
         child: Column(
-          spacing: 8.0.h,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
@@ -124,6 +123,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                   ),
               ],
             ),
+            8.0.verticalSpace,
             Text(
               title,
               overflow: TextOverflow.ellipsis,
@@ -133,55 +133,64 @@ class OwnerTaskDetailsCard extends StatelessWidget {
               ),
             ),
             if (content != null)
-              ReadMoreText(
-                content!,
-                triggerMode: ReadMoreTriggerMode.none,
-                style: TextStyle(
-                  fontSize: 15.0.sp,
-                  height: 20 / 16,
-                  letterSpacing: 0,
-                  fontWeight: FontWeight.normal,
+              Padding(
+                padding: EdgeInsets.only(top: 4.0.h),
+                child: ReadMoreText(
+                  content!,
+                  triggerMode: ReadMoreTriggerMode.none,
+                  style: TextStyle(
+                    fontSize: 15.0.sp,
+                    height: 20 / 16,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.normal,
+                  ),
                 ),
               ),
 
             /// The Images
-            ScatteredImageGrid(images: fileUris),
+            Padding(
+              padding: EdgeInsets.only(top: 8.0.h),
+              child: ScatteredImageGrid(images: fileUris),
+            ),
 
             if (status?.isPending ?? false)
-              Row(
-                children: <Widget>[
-                  IconButton(
-                    onPressed: onShare,
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: Colors.grey.shade600,
-                      padding: EdgeInsets.all(6.0.sp),
-                      minimumSize: Size.zero,
-                      iconSize: 20.0,
-                    ),
-                    icon: const Icon(Icons.share_outlined),
-                  ),
-                  SizedBox(width: 4.0.w),
-                  if (offersCount != null)
-                    Text(
-                      '$offersCount Response'
-                      '${offersCount! > 1 ? 's' : ''}',
-                      style: TextStyle(
-                        fontSize: 15.0.sp,
-                        letterSpacing: .1,
-                        color: const Color(0xFF2B2B2B),
-                        fontWeight: FontWeight.normal,
+              Padding(
+                padding: EdgeInsets.only(top: 4.0.h),
+                child: Row(
+                  children: <Widget>[
+                    IconButton(
+                      onPressed: onShare,
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: Colors.grey.shade600,
+                        padding: EdgeInsets.all(6.0.sp),
+                        minimumSize: Size.zero,
+                        iconSize: 20.0,
                       ),
+                      icon: const Icon(Icons.share_outlined),
                     ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: onThreeDot,
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    SizedBox(width: 4.0.w),
+                    if (offersCount != null)
+                      Text(
+                        '$offersCount Response'
+                        '${offersCount! > 1 ? 's' : ''}',
+                        style: TextStyle(
+                          fontSize: 15.0.sp,
+                          letterSpacing: .1,
+                          color: const Color(0xFF2B2B2B),
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: onThreeDot,
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(Icons.more_vert),
                     ),
-                    icon: const Icon(Icons.more_vert),
-                  ),
-                ],
+                  ],
+                ),
               ),
           ],
         ),

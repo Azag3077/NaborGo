@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,6 +24,8 @@ class FutureErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    log(error.toString(), name: '[FUTURE ERROR]');
+    log(stackTrace.toString(), name: '[STACKTRACE]');
     String title = 'Unknown error';
     String message = 'Oops!!! An un expected '
         'error occurred. Please try again';

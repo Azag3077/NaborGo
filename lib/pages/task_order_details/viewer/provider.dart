@@ -8,6 +8,8 @@ import '../../../routers/app_routes.dart';
 import '../../help_feed/tabs/my_responses/provider.dart';
 import '../../offer_help/page.dart';
 
+final viewerPostDetailsStatus = StateProvider.autoDispose<FeedResponseStatus?>((_) => null);
+
 final viewerTaskOrderDetailPageFutureProvider =
     FutureProvider.autoDispose.family<PostExtraDetails, PostDetails>((ref, postDetails) async {
   final taskDetails = ref.read(myResponseTabProvider).valueOrNull;

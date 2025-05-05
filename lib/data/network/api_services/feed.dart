@@ -101,7 +101,7 @@ abstract class FeedController {
   static Future<ApiResponse<String>> postFeed({
     int? id,
     required String title,
-    String? content,
+    required String content,
     bool? isUrgent,
     double? latitude,
     double? longitude,
@@ -110,11 +110,14 @@ abstract class FeedController {
     final data = FormData.fromMap({
       'Id': id,
       'Title': title,
-      'Content': content,
       'IsUrgent': isUrgent,
       'Latitude': latitude,
       'Longitude': longitude,
     });
+
+    if (content.isNotEmpty) {
+      data.fields.add(MapEntry('Content', content));
+    }
 
     final key = id == null ? 'Files' : 'NewFiles';
 
@@ -152,6 +155,10 @@ abstract class FeedController {
       'Response': response,
       'Price': price,
     });
+
+    if (response.isNotEmpty) {
+      data.fields.add(MapEntry('Response', response));
+    }
 
     try {
       final response = await DioClient.dio.post('/post-offers', data: data);

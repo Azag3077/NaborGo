@@ -70,13 +70,13 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusHelperTextContainer() {
+  Widget _buildStatusHelperTextContainer(FeedResponseStatus status) {
     late final Color bgColor;
     late final Color fgColor;
     Color? borderColor;
     late final String text;
 
-    switch (details.status) {
+    switch (status) {
       case FeedResponseStatus.$Available:
         return const SizedBox.shrink();
       case FeedResponseStatus.$Pending:
@@ -144,7 +144,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
 
     final extraDetails = asyncValue.valueOrNull?.details;
 
-    print(details.status);
+    final status = ref.watch(viewerPostDetailsStatus) ?? details.status;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Task Details')),
@@ -207,14 +207,14 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
                             vertical: 2.0.h,
                           ),
                           decoration: BoxDecoration(
-                            color: details.status.bgColor,
+                            color: status.bgColor,
                             borderRadius: BorderRadius.circular(5.0.r),
                           ),
                           child: Text(
-                            details.status.label,
+                            status.label,
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
-                              color: details.status.fgColor,
+                              color: status.fgColor,
                               fontSize: 12.0.sp,
                             ),
                           ),
@@ -223,7 +223,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
                     ),
                   ),
                   16.0.verticalSpace,
-                  _buildStatusHelperTextContainer(),
+                  _buildStatusHelperTextContainer(status),
 
                   /// 📋 Request Details
                   _buildTitleText('Description'),
@@ -438,7 +438,7 @@ class ViewerTaskOrderDetailPage extends ConsumerWidget {
                         ),
                       ],
                     )
-                  else if (details.status.is$Available)
+                  else if (status.is$Available)
 
                     /// ☑️ Offer Help Button
                     Padding(

@@ -8,6 +8,7 @@ import '../../../data/models/offer.dart';
 import '../../../data/network/api_services/customer_offer.dart';
 import '../../../routers/router.dart';
 import '../../../utils/toast.dart';
+import '../../help_feed/tabs/community/provider.dart';
 import '../../help_feed/tabs/my_post/provider.dart';
 import '../../post_request/page.dart';
 
@@ -23,6 +24,8 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
     final taskDetails = ref.read(myPostTabProvider).valueOrNull;
     final details = taskDetails?.data.where((d) => d.id == id);
     final isActive = details?.firstOrNull?.status.isActive ?? false;
+
+    print([isActive, details]);
 
     return await CustomerOfferController.getCustomerOffers(id, isActive);
   }
@@ -78,20 +81,11 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Request accepted!')),
     );
-  }
-}
 
-class Azag {
-  void _do() {}
-
-  void do1() {}
-}
-
-class Zag {
-  void azag() {
-    final a = Azag();
-
-    a.do1();
-    a._do();
+    print('Azag started 1111');
+    await ref.read(myPostTabProvider.notifier).onRefresh();
+    print('Azag then ended 222');
+    ref.read(communityTabProvider.notifier).onRefresh();
+    ref.invalidateSelf();
   }
 }
