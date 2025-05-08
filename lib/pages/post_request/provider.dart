@@ -8,11 +8,14 @@ import 'package:image_picker/image_picker.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/models/vendor_service.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../pages/vendor_profile/page.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
 import '../help_feed/tabs/community/provider.dart';
 import '../help_feed/tabs/my_post/provider.dart';
+import 'components/bottom_sheet.dart';
 
 final postRequestPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -166,6 +169,35 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     _position ??= await _getUserCurrentPosition();
 
+    final suggestedVendorsResponse = await FeedController.getSuggestedVendors(
+      title: title,
+      content: description,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
+    );
+
+    if (!context.mounted) return;
+
+    if (suggestedVendorsResponse.hasError) {
+      pop(context);
+      return showToast(suggestedVendorsResponse.error!.message);
+    }
+
+    final vendors = suggestedVendorsResponse.data!.vendors;
+    if (vendors.isNotEmpty) {
+      pop(context);
+      final result = await _showSuggestedVendorsBottomSheet(context, vendors);
+
+      if (result == null || !context.mounted) return;
+
+      if (result is VendorService) {
+        pushNamed(context, VendorProfilePage.routeName, arguments: result);
+        return;
+      }
+
+      showSpinnerDialog(context);
+    }
+
     final result = await FeedController.postFeed(
       id: postId,
       title: title,
@@ -188,5 +220,20 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     showToast('Your post was $value successfully');
     ref.read(communityTabProvider.notifier).onRefresh();
     ref.read(myPostTabProvider.notifier).onRefresh();
+  }
+
+  Future _showSuggestedVendorsBottomSheet(
+    BuildContext context,
+    List<VendorService> vendors,
+  ) async {
+    return await showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+      ),
+      builder: (_) => SuggestedVendorsBottomSheetContent(vendors),
+    );
   }
 }

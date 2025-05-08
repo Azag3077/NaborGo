@@ -136,31 +136,52 @@ class ReviewCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 16.0.h),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.0),
-        color: tileColor,
+        color: Colors.grey.shade100,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
+              SizedBox(width: 8.0.w),
               _buildProfileImage(),
               SizedBox(width: 8.0.w),
               Expanded(
-                child: Text(
-                  review.fullname,
-                  style: Work4MeTextStyle.body2SemiBold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            review.fullname,
+                            style: Work4MeTextStyle.body2SemiBold,
+                          ),
+                        ),
+                        ...List.generate(
+                          5,
+                          (index) => Icon(
+                            Icons.star,
+                            size: 16.sp,
+                            color: review.rating >= index + 1
+                                ? const Color(0xFFFED360)
+                                : starHintColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '2 days ago',
+                      style: TextStyle(
+                        height: 1.0,
+                        fontSize: 12.0.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey.shade400,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              ...List.generate(
-                5,
-                (index) => Icon(
-                  Icons.star,
-                  size: 16.sp,
-                  color: review.rating >= index + 1
-                      ? starFillColor
-                      : starHintColor,
-                ),
-              ),
+              )
             ],
           ),
           Padding(
@@ -168,7 +189,7 @@ class ReviewCard extends StatelessWidget {
             child: Text(
               review.comment,
               style: TextStyle(
-                fontSize: 12.0.sp,
+                fontSize: 14.0.sp,
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF464646),
               ),

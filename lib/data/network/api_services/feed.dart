@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/extensions/string.dart';
 import '../../models/feed.dart';
+import '../../models/vendor_service.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
 
@@ -140,6 +141,29 @@ abstract class FeedController {
         ),
       );
       return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<SuggestedVendors>> getSuggestedVendors({
+    required String title,
+    required String content,
+    required double latitude,
+    required double longitude,
+  }) async {
+    const path = '/posts/suggest-service';
+    final data = {
+      'title': title,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+
+    if (content.isNotEmpty) data['Content'] = content;
+
+    try {
+      final response = await DioClient.dio.post(path, data: data);
+      return ApiResponse(data: SuggestedVendors.fromJson(response.data));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

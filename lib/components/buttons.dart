@@ -215,9 +215,14 @@ class CustomButton extends StatelessWidget {
                 ),
               if (text != null)
                 Expanded(
-                  child: Text(
-                    text!,
-                    style: Work4MeTextStyle.body2Regular,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      child: Text(
+                        text!,
+                        style: Work4MeTextStyle.body2Regular,
+                      ),
+                    ),
                   ),
                 )
               else if (hintText != null)

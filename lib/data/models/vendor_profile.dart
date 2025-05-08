@@ -22,7 +22,10 @@ class VendorProfile {
       name: json['name'],
       description: json['description'],
       vendor: Vendor.fromJson(json['vendor']),
-       medias: (json['medias'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      medias: (json['fileUris'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
     );
   }
 }
@@ -49,8 +52,8 @@ class Vendor {
       lastName: user['lastName'],
       email: user['email'] ?? 'dummyemail@gmail.com',
       // TODO: TBR
-      phoneNumber: user['phoneNumber'],
-      photoFileUri: user['photoFileUri'],
+      phoneNumber: user['phoneNumber'] ?? '64654564',
+      photoFileUri: user['photoFileUri'] ?? '',
       createdOn: DateTime.parse(user['createdOn']),
       roleNames: roleNames,
       // gender: Gender.values
