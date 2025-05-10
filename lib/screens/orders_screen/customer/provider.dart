@@ -74,12 +74,12 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, String?> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    final _ = await Navigator.push(context, MaterialPageRoute(builder: (_) {
-      return WebView(
-        url: result.data!,
-        onExit: (status) => showToast(status),
-      );
-    }));
+    // final _ = await Navigator.push(context, MaterialPageRoute(builder: (_) {
+    //   return WebView(
+    //     url: result.data!,
+    //     onExit: (status) => showToast(status),
+    //   );
+    // }));
   }
 
   void onRequestVendor(BuildContext context) =>

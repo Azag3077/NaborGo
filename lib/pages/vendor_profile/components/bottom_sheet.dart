@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/animated_widgets.dart';
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/buttons.dart';
 import '../../../components/text_fields.dart';
@@ -10,33 +12,25 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/num_duration.dart';
 import '../../../routers/router.dart';
+import '../../post_request/components/container.dart';
+import '../../post_request/provider.dart';
+import 'buttons.dart';
 
-final _indexStateProvider = StateProvider.autoDispose<int>((_) => 0);
+final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
 
 final _selectedDateStateProvider =
     StateProvider.autoDispose<DateTime?>((_) => null);
 
+final _selectedTimeStateProvider =
+    StateProvider.autoDispose<TimeOfDay?>((_) => null);
+
 class _DatePickerSheetContent extends StatelessWidget {
-  const _DatePickerSheetContent({this.initialDate});
+  const _DatePickerSheetContent(this.initialDate);
 
   final DateTime? initialDate;
 
   DateTime get _initialDate => initialDate ?? DateTime.now();
-
-  Future<void> _onApply(BuildContext context, DateTime datetime) async {
-    final result = await showModalBottomSheet<TimeOfDay?>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _TimePickerSheetContent(TimeOfDay.fromDateTime(datetime)),
-    );
-    if (result == null || !context.mounted) return;
-
-    final selectedDatetime =
-        datetime.copyWith(hour: result.hour, minute: result.minute);
-    pop(context, selectedDatetime);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +75,7 @@ class _DatePickerSheetContent extends StatelessWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () => _onApply(context, datetime),
+                onPressed: () => pop(context, datetime),
                 style: FilledButton.styleFrom(
                   foregroundColor: epicBlue,
                   backgroundColor: tileColor,
@@ -273,25 +267,43 @@ class BookADateBottomSheet extends ConsumerWidget {
 
   final Function(DateTime, String) onConfirmOrder;
 
-  Future<DateTime?> _onPickADate(
-    BuildContext context,
-    DateTime? datetime,
-  ) async {
-    return await showModalBottomSheet<DateTime?>(
-      context: context,
+  Future<void> _onPickDate(WidgetRef ref) async {
+    final datetime = ref.read(_selectedDateStateProvider);
+
+    final result = await showModalBottomSheet<DateTime?>(
+      context: ref.context,
       isScrollControlled: true,
       barrierColor: Colors.transparent,
-      builder: (_) => _DatePickerSheetContent(initialDate: datetime),
+      builder: (_) => _DatePickerSheetContent(datetime),
     );
+    if (result == null || !ref.context.mounted) return;
+
+    ref.read(_selectedDateStateProvider.notifier).state = result;
   }
 
-  Future<void> _onContinue(
-    BuildContext context,
-    DateTime datetime,
-    String text,
-  ) async {
+  Future<void> _onPickTime(WidgetRef ref) async {
+    final time = ref.read(_selectedTimeStateProvider);
+
+    final result = await showModalBottomSheet<TimeOfDay?>(
+      context: ref.context,
+      isScrollControlled: true,
+      builder: (_) => _TimePickerSheetContent(time ?? TimeOfDay.now()),
+    );
+    if (result == null || !ref.context.mounted) return;
+
+    ref.read(_selectedTimeStateProvider.notifier).state = result;
+  }
+
+  Future<void> _onContinue(WidgetRef ref, String text) async {
+    print(['Aag', text]);
+    final selectedDatetime = ref.read(_selectedDateStateProvider);
+    final time = ref.read(_selectedTimeStateProvider);
+
+    final datetime =
+        selectedDatetime!.copyWith(hour: time?.hour, minute: time?.minute);
+
     final result = await showModalBottomSheet<bool?>(
-      context: context,
+      context: ref.context,
       isScrollControlled: true,
       barrierColor: Colors.transparent,
       builder: (_) => _ConfirmBookingSheetContent(
@@ -337,9 +349,15 @@ class BookADateBottomSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isNow = ref.watch(_isNowProvider);
     final selectedDate = ref.watch(_selectedDateStateProvider);
-    final index = ref.watch(_indexStateProvider);
+    final selectedTime = ref.watch(_selectedTimeStateProvider);
     String text = '';
+
+    final state = ref.watch(postRequestPageProvider);
+    final notifier = ref.read(postRequestPageProvider.notifier);
+
+    print('adsa $text');
 
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
@@ -358,132 +376,131 @@ class BookADateBottomSheet extends ConsumerWidget {
             children: <Widget>[
               _buildTabButton(
                 text: 'Now',
-                isActive: index == 0,
-                onPressed: () =>
-                    ref.read(_indexStateProvider.notifier).state = 0,
+                isActive: isNow,
+                onPressed: () => ref.read(_isNowProvider.notifier).state = true,
               ),
               _buildTabButton(
                 text: 'Schedule for later',
-                isActive: index == 1,
+                isActive: !isNow,
                 onPressed: () =>
-                    ref.read(_indexStateProvider.notifier).state = 1,
+                    ref.read(_isNowProvider.notifier).state = false,
               ),
             ],
           ),
           24.0.verticalSpace,
-          if (false) ...[
-            CustomButton(
-              prefixIcon: Icon(
-                Icons.calendar_month,
-                color: textFieldBorderColor,
+
+          Padding(
+            padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
+            child: Text(
+              Work4MeText.additionalComments,
+              style: TextStyle(
+                fontSize: 16.0.sp,
+                color: const Color(0xFF121A2C),
               ),
-              hintText: 'Choose time',
-              text: selectedDate?.toStr(),
-              onPressed: () async {
-                final result = await _onPickADate(context, selectedDate);
-                ref.read(_selectedDateStateProvider.notifier).state = result;
-              },
             ),
-            16.0.verticalSpace,
-            CustomButton(
-              prefixIcon: Icon(
-                Icons.access_time,
-                color: textFieldBorderColor,
-              ),
-              hintText: 'Choose time',
-              text: selectedDate?.fmtOnlyTime,
-              onPressed: () async {
-                final result = await _onPickADate(context, selectedDate);
-                ref.read(_selectedDateStateProvider.notifier).state = result;
-              },
-            ),
-            16.0.verticalSpace,
-          ] else ...[
-            Row(
-              spacing: 10.0.w,
-              children: <Widget>[
-                Expanded(
-                  child: CustomButton(
-                    prefixIcon: Icon(
-                      Icons.calendar_month,
-                      color: textFieldBorderColor,
-                    ),
-                    hintText: 'Choose date',
-                    text: selectedDate?.toStr(),
-                    onPressed: () async {
-                      final result = await _onPickADate(context, selectedDate);
-                      ref.read(_selectedDateStateProvider.notifier).state =
-                          result;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: CustomButton(
-                    prefixIcon: Icon(
-                      Icons.access_time,
-                      color: textFieldBorderColor,
-                    ),
-                    hintText: 'Choose time',
-                    text: selectedDate?.fmtOnlyTime,
-                    onPressed: () async {
-                      final result = await _onPickADate(context, selectedDate);
-                      ref.read(_selectedDateStateProvider.notifier).state =
-                          result;
-                    },
-                  ),
-                ),
-              ],
-            ),
-            16.0.verticalSpace,
-          ],
-          CustomButton(
-            prefixIcon: const Icon(
-              Icons.attach_file,
-              color: Color(0XFF717171),
-            ),
-            text: 'Attach images (Optional)',
-            onPressed: () async {
-              final result = await _onPickADate(context, selectedDate);
-              ref.read(_selectedDateStateProvider.notifier).state = result;
-            },
           ),
-          if (false)
-            CustomButton(
-              prefixIcon: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.calendar_month,
-                    color: textFieldBorderColor,
-                  ),
-                  Icon(
-                    Icons.access_time,
-                    color: textFieldBorderColor,
-                  ),
-                ],
-              ),
-              hintText: Work4MeText.chooseDate,
-              text: selectedDate?.toMonDayYearAndTime,
-              onPressed: () async {
-                final result = await _onPickADate(context, selectedDate);
-                ref.read(_selectedDateStateProvider.notifier).state = result;
-              },
-            ),
-          SizedBox(height: 16.0.h),
           CustomTextField(
             hintText: Work4MeText.additionalComments,
             radius: 12.0.r,
-            onChanged: (value) => text = value,
+            maxLines: 4,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (value) {
+              print([value, text]);
+              text = value;
+            },
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.sp,
               vertical: 14.0.sp,
             ),
           ),
-          SizedBox(height: 32.0.h),
+          16.0.verticalSpace,
+          SelectionOutlinedButton<AttachMode>(
+            prefixIcon: const Icon(
+              Icons.attach_file,
+              color: Color(0XFF717171),
+            ),
+            hintText: 'Attach images (Optional)',
+            itemBuilder: (item) {
+              return Row(
+                spacing: 8.0.w,
+                children: <Widget>[
+                  Icon(
+                    item.isCamera
+                        ? Icons.camera_alt_outlined
+                        : Icons.image_outlined,
+                    color: Colors.blueGrey.shade600,
+                  ),
+                  Flexible(
+                    child: Text(
+                      item.fullname,
+                      style: TextStyle(
+                        color: Colors.blueGrey.shade600,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+            items: AttachMode.values,
+            onSelected: (mode) {
+              if (mode.isCamera) return notifier.takePicture().ignore();
+              notifier.openFilePicker();
+            },
+          ),
+
+          ...state.filePaths.map((path) {
+            return FileDetailsContainer(
+              image: path,
+              onRemoveImage: (img) => notifier.removeImage(img),
+            );
+          }),
+
+          ///
+          CustomAnimatedSwitcher(
+            value: !isNow,
+            child: Padding(
+              padding: EdgeInsets.only(top: 16.0.h),
+              child: Row(
+                spacing: 10.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: CustomButton(
+                      prefixIcon: Icon(
+                        Icons.calendar_month,
+                        color: textFieldBorderColor,
+                      ),
+                      hintText: 'Choose date',
+                      text: selectedDate?.toStr(),
+                      onPressed: () => _onPickDate(ref),
+                    ),
+                  ),
+                  Expanded(
+                    child: CustomButton(
+                      prefixIcon: Icon(
+                        Icons.access_time,
+                        color: textFieldBorderColor,
+                      ),
+                      hintText: 'Choose time',
+                      text: selectedTime == null
+                          ? null
+                          : DateTime.now()
+                              .copyWith(
+                                  hour: selectedTime.hour,
+                                  minute: selectedTime.minute)
+                              .fmtOnlyTime,
+                      onPressed: () => _onPickTime(ref),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          32.0.verticalSpace,
           CustomFilledButton(
             text: Work4MeText.continueStr,
-            isDisabled: selectedDate == null,
-            onPressed: () => _onContinue(context, selectedDate!, text),
+            isDisabled:
+                !isNow && (selectedDate == null || selectedTime == null),
+            onPressed: () => _onContinue(ref, text),
           )
         ],
       ),
@@ -538,4 +555,17 @@ class SuccessfulBottomSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+enum AttachMode {
+  camera('Take a picture'),
+  gallery('Upload form gallery');
+
+  final String fullname;
+
+  const AttachMode(this.fullname);
+
+  bool get isCamera => this == camera;
+
+  bool get isGalley => this == gallery;
 }

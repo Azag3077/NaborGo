@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum Role { customer, vendor, admin }
 
 enum OrderStatus {
@@ -27,20 +29,51 @@ enum OrderStatus {
 enum FeedStatus {
   $Pending('Pending'),
   $Active('Active'),
-  $Closed('Closed');
+  $AwaitingPayment('Awaiting Payment'),
+  $Completed('Closed');
 
   const FeedStatus(this.title);
 
   final String title;
 
+  String get _name => name.replaceAll(r'$', '');
+
   bool get isPending => this == FeedStatus.$Pending;
 
   bool get isActive => this == FeedStatus.$Active;
 
-  bool get isClosed => this == FeedStatus.$Closed;
+  bool get isAwaitingPayment => this == FeedStatus.$AwaitingPayment;
+
+  bool get isClosed => this == FeedStatus.$Completed;
 
   static FeedStatus parse(String status) =>
-      FeedStatus.values.singleWhere((e) => e.title == status);
+      FeedStatus.values.singleWhere((e) => e._name == status);
+
+  Color get bgColor {
+    switch (this) {
+      case FeedStatus.$Pending:
+        return const Color(0xFFFFF2B2);
+      case FeedStatus.$Active:
+        return const Color(0xFF34A852);
+      case FeedStatus.$AwaitingPayment:
+        return const Color(0xFFEF6C00);
+      case FeedStatus.$Completed:
+        return const Color(0xFF706D74);
+    }
+  }
+
+  Color get fgColor {
+    switch (this) {
+      case FeedStatus.$Pending:
+        return const Color(0xFF222222);
+      case FeedStatus.$Active:
+        return Colors.white;
+      case FeedStatus.$AwaitingPayment:
+        return const Color(0xFFFFF3E0);
+      case FeedStatus.$Completed:
+        return Colors.white;
+    }
+  }
 }
 
 enum TaskStatus {
@@ -48,6 +81,7 @@ enum TaskStatus {
   $Accepted,
   $PendingStartConfirmation,
   $Started,
+  $AwaitingPayment,
   $Completed,
   $Rejected,
   $Cancelled;

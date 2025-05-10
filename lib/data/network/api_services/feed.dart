@@ -33,7 +33,6 @@ abstract class FeedController {
     int? pageNumber,
     int? pageSize,
   }) async {
-    print('Caugth you you by azag 12121212');
     final response = await DioClient.dio.get(
       '/posts/me',
       queryParameters: {

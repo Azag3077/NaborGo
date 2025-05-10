@@ -1,6 +1,8 @@
 class ImageAssetNames {
   static const _root = 'assets/images/new';
 
+  static const loadingGif = '$_root/loading.gif';
+  static const loadingGif2 = '$_root/dots-loading.gif';
   static const appLogo = '$_root/app-logo.png';
   static const arrowRight = '$_root/arrow-right.png';
 

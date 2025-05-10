@@ -49,7 +49,7 @@ class _State {
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
-  late final Set<String> _initialImages;
+  Set<String> _initialImages = {};
   bool _isPicking = false;
   Position? _position;
   final _maxMediaLength = 6;

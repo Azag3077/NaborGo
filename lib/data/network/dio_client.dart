@@ -38,7 +38,7 @@ class DioClient {
     _dio.options = BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 20),
       queryParameters: {'api-version': apiVersion},
     );
 

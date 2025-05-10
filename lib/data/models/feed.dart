@@ -7,6 +7,7 @@ class PostDetails {
   const PostDetails({
     required this.id,
     required this.userId,
+    this.postId,
     required this.title,
     this.content,
     required this.customerName,
@@ -20,6 +21,7 @@ class PostDetails {
 
   final int id;
   final String userId;
+  final int? postId;
   final String title;
   final String? content;
   final String customerName;
@@ -59,11 +61,15 @@ class PostDetails {
       content: json['Content'],
       customerName: json['CustomerName'],
       customerPhotoFileUri: json['CustomerPhotoFileUri'],
-      distanceAwayInMetres: num.tryParse(json['DistanceAwayInMetres']?.toString() ?? ''),
+      distanceAwayInMetres:
+          num.tryParse(json['DistanceAwayInMetres']?.toString() ?? ''),
       hasSubmittedOffer: true,
       status: FeedResponseStatus.$Accepted,
       createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
-      fileUris: (json['fileUris'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      fileUris: (json['fileUris'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
     );
   }
 
@@ -235,6 +241,7 @@ class FeedResponse {
   PostDetails toTaskDetails() {
     return PostDetails(
       id: id,
+      postId: postId,
       userId: 'userId',
       title: postTitle,
       content: postContent,
@@ -252,10 +259,11 @@ enum FeedResponseStatus {
   $Available,
   $Pending,
   $Accepted,
+  $AwaitingPayment,
   $Completed,
   $Lost;
 
-  bool get is$Available => this == $Available;
+  bool get isAvailable => this == $Available;
 
   bool get isPending => this == $Pending;
 
@@ -279,6 +287,8 @@ enum FeedResponseStatus {
         return Colors.grey.shade700;
       case FeedResponseStatus.$Accepted:
         return Colors.white;
+      case FeedResponseStatus.$AwaitingPayment:
+        return const Color(0xFFFFF3E0);
       case FeedResponseStatus.$Completed:
         return const Color(0xFFE3F2FD);
       case FeedResponseStatus.$Lost:
@@ -294,6 +304,8 @@ enum FeedResponseStatus {
         return const Color(0xFFDADBE0);
       case FeedResponseStatus.$Accepted:
         return const Color(0xFF2E7D32);
+      case FeedResponseStatus.$AwaitingPayment:
+        return const Color(0xFFEF6C00);
       case FeedResponseStatus.$Completed:
         return const Color(0xFF1565C0);
       case FeedResponseStatus.$Lost:

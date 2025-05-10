@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 
 import '../../models/customer_orders.dart';
@@ -74,6 +72,16 @@ abstract class OrdersController {
         '$orderEndpoint/$id/complete',
         data: {'amount': amount, 'args': ''},
       );
+
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> completePostOrder(int id) async {
+    try {
+      await DioClient.dio.post('$orderEndpoint/$id/post-complete');
 
       return ApiResponse(data: true);
     } on DioException catch (e) {
@@ -191,16 +199,52 @@ abstract class OrdersController {
     return VendorOrder.fromJson(response.data);
   }
 
-  static Future<ApiResponse<String>> generatePaymentLink(String orderId) async {
+  static Future<ApiResponse<String>> generatePaymentLink(orderId) async {
+    final path = '/invoices/$orderId/post/payment-link';
     try {
-      final response = await DioClient.dio.post(
-        generatePaymentLinkEndpoint,
-        data: {'orderId': orderId},
-      );
+      final response = await DioClient.dio.post(path);
 
       return ApiResponse(data: response.data['paymentUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
+  }
+
+  static Future<ApiResponse<TxnStatus>> verifyTransactions({
+    required String transactionId,
+    required String uniqueReference,
+  }) async {
+    const path = '/transactions/status';
+    final data = {
+      'transactionId': transactionId,
+      'uniqueReference': uniqueReference
+    };
+
+    try {
+      final response = await DioClient.dio.get(path, data: data);
+
+      final status = TxnStatus.parse(response.data['status']);
+      return ApiResponse(data: status);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+}
+
+enum TxnStatus {
+  $Pending,
+  $Successful,
+  $Failed;
+
+  bool get isPending => this == $Pending;
+
+  bool get isSuccessful => this == $Successful;
+
+  bool get isFailed => this == $Failed;
+
+  String get label => name.replaceAll(r'$', '');
+
+  static TxnStatus parse(String str) {
+    return TxnStatus.values.singleWhere((e) => e.label == str);
   }
 }

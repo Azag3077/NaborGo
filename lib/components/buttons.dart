@@ -193,15 +193,15 @@ class CustomButton extends StatelessWidget {
           onPressed: onPressed,
           padding: EdgeInsets.symmetric(
             horizontal: 16.0.w,
-            vertical: 14.0.h,
+            vertical: 12.0.h,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius ?? 12.0.r),
             side: BorderSide(
-              // width: 1.6.w,
+              width: 1.5.w,
               color: errorText != null && errorText!.isNotEmpty
                   ? salmonRedColor
-                  : textFormFieldBorderColor,
+                  : Colors.grey.shade300,
             ),
           ),
           child: Row(
@@ -230,7 +230,7 @@ class CustomButton extends StatelessWidget {
                   child: Text(
                     hintText!,
                     style: Work4MeTextStyle.body2Regular
-                        .copyWith(color: textFieldBorderColor),
+                        .copyWith(color: Colors.black54),
                   ),
                 ),
             ],

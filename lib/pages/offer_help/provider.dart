@@ -138,7 +138,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     ref.read(viewerPostDetailsStatus.notifier).state = status;
     if (!formKey.currentState!.validate()) return;
 
-    showSpinnerDialog(context, canPop: true);
+    showSpinnerDialog(context);
     final result = await FeedController.offerFeed(
       id: feed.id,
       response: state.description,

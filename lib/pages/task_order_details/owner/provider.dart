@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/spinner.dart';
+import '../../../components/webview.dart';
 import '../../../data/models/feed.dart';
 import '../../../data/models/offer.dart';
 import '../../../data/network/api_services/customer_offer.dart';
+import '../../../data/network/api_services/orders.dart';
 import '../../../routers/router.dart';
 import '../../../utils/toast.dart';
 import '../../help_feed/tabs/community/provider.dart';
@@ -23,11 +26,20 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
   Future<CustomerOffers> build(int id) async {
     final taskDetails = ref.read(myPostTabProvider).valueOrNull;
     final details = taskDetails?.data.where((d) => d.id == id);
-    final isActive = details?.firstOrNull?.status.isActive ?? false;
+    final status = details?.firstOrNull?.status;
 
-    print([isActive, details]);
+    bool isActive = false;
 
-    return await CustomerOfferController.getCustomerOffers(id, isActive);
+    if (status != null) {
+      isActive = status.isActive || status.isAwaitingPayment;
+    }
+
+    final result =
+        await CustomerOfferController.getCustomerOffers(id, isActive);
+
+    ref.read(myPostTabProvider.notifier).onRefresh();
+
+    return result;
   }
 
   Future<void> retry() async {
@@ -82,10 +94,36 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
       const SnackBar(content: Text('Request accepted!')),
     );
 
-    print('Azag started 1111');
     await ref.read(myPostTabProvider.notifier).onRefresh();
-    print('Azag then ended 222');
     ref.read(communityTabProvider.notifier).onRefresh();
     ref.invalidateSelf();
+  }
+
+  Future<void> onMakePayment(BuildContext context, int postId) async {
+    showSpinnerDialog(context);
+    final result = await OrdersController.generatePaymentLink(postId);
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (result.hasError) return showToast(result.error!.message);
+
+    final queryParams = await pushNamed(
+      context,
+      WebViewPage.routeName,
+      arguments: result.data!,
+    );
+
+    if (queryParams is! Map) return;
+
+    final result1 = await OrdersController.verifyTransactions(
+      transactionId: queryParams['transaction_id'],
+      uniqueReference: queryParams['tx_ref'],
+    );
+
+    if (result.hasError) return showToast(result1.error!.message);
+
+    ref.read(myPostTabProvider.notifier).onRefresh();
+    showToast(result1.data!.label);
   }
 }

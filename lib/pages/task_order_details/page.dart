@@ -20,9 +20,8 @@ class TaskOrderDetailPage extends ConsumerWidget {
 
     if (details is PostDetails && details.userId == userProfile!.id) {
       final isUserPost =
-          !details.status.isPending && !details.status.is$Available;
+          !details.status.isPending && !details.status.isAvailable;
 
-      print([isUserPost, 1212, details.status, details.title]);
       return OwnerTaskOrderDetailPage(details.id, isUserPost);
     }
 

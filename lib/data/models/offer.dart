@@ -73,6 +73,7 @@ class AcceptedVendorProfile {
   final DateTime acceptedDate;
   final DateTime? completedDate;
   final TaskStatus status;
+  // final FeedStatus status;
   final num price;
 
   factory AcceptedVendorProfile.fromJson(Map<String, dynamic> json) {
@@ -85,6 +86,7 @@ class AcceptedVendorProfile {
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       status: TaskStatus.parse(json['status']),
+      // status: FeedStatus.parse(json['status']),
       price: json['price'],
     );
   }
@@ -136,7 +138,10 @@ class PostExtraDetails {
   final String? customerAddress;
   final AcceptedTaskDetails? details;
 
-  factory PostExtraDetails.fromJson(Map<String, dynamic> json, bool isAccepted,) {
+  factory PostExtraDetails.fromJson(
+    Map<String, dynamic> json,
+    bool isAccepted,
+  ) {
     return PostExtraDetails(
       customerAddress: json['customerAddress'],
       details: isAccepted ? AcceptedTaskDetails.fromJson(json) : null,

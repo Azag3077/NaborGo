@@ -4,28 +4,23 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../routers/router.dart';
 import 'buttons.dart';
 
-class WebView extends StatefulWidget {
-  const WebView({
-    super.key,
-    required this.url,
-    required this.onExit,
-  });
+class WebViewPage extends StatefulWidget {
+  const WebViewPage({super.key});
 
-  final String url;
-  final ValueChanged<String> onExit;
+  static const routeName = 'webview';
 
   @override
-  State<WebView> createState() => _WebViewState();
+  State<WebViewPage> createState() => _WebViewPageState();
 }
 
-class _WebViewState extends State<WebView> {
+class _WebViewPageState extends State<WebViewPage> {
   late final WebViewController _controller;
   final _isInitializedNotifier = ValueNotifier<bool>(false);
 
   @override
   void initState() {
-    _initializeController();
     super.initState();
+    _initializeController();
   }
 
   Future<void> _initializeController() async {
@@ -34,11 +29,13 @@ class _WebViewState extends State<WebView> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (NavigationRequest request) {
-            final status = Uri.parse(request.url).queryParameters['status'];
+            final queryParams = Uri.parse(request.url).queryParameters;
+            print(Uri.parse(request.url));
+            print(Uri.parse(request.url).queryParameters);
+            print('Azag Done 23');
 
-            if (status != null) {
-              pop(context, status);
-              widget.onExit(status);
+            if (queryParams.containsKey('status')) {
+              _exit(queryParams);
               return NavigationDecision.prevent;
             }
 
@@ -47,19 +44,25 @@ class _WebViewState extends State<WebView> {
         ),
       );
 
-    await _controller.loadRequest(Uri.parse(widget.url));
-    _isInitializedNotifier.value = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final url = ModalRoute.of(context)!.settings.arguments as String;
+      await _controller.loadRequest(Uri.parse(url));
+      _isInitializedNotifier.value = true;
+    });
   }
 
-  Future<void> _onPopInvokedWithResult(bool didPop, bool? result) async {
+  Future<void> _exit(Map<String, String> queryParams) async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (mounted) pop(context, queryParams);
+  }
+
+  Future<void> _onPopInvokedWithResult(bool didPop, result) async {
     if (didPop) return;
 
     final shouldPop = await _showConfirmDialog() ?? false;
 
-    if (mounted && shouldPop) {
-      pop(context, 'dismissed');
-      widget.onExit('dismissed');
-    }
+    if (mounted && shouldPop == true) pop(context, 'dismissed');
   }
 
   Future<bool?> _showConfirmDialog() {
@@ -67,8 +70,8 @@ class _WebViewState extends State<WebView> {
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: Text('Cancel payment'),
-          content: Text(
+          title: const Text('Cancel payment'),
+          content: const Text(
             'Are are sure you want to cancel this payment? '
             'You order will still be incomplete.',
           ),
@@ -77,7 +80,7 @@ class _WebViewState extends State<WebView> {
               text: 'Continue with payment',
               onPressed: () => pop(context, false),
             ),
-            SizedBox(height: 10.0),
+            const SizedBox(height: 10.0),
             CustomOutlinedButton(
               text: 'Cancel payment',
               onPressed: () => pop(context, true),
@@ -90,7 +93,7 @@ class _WebViewState extends State<WebView> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<bool>(
+    return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onPopInvokedWithResult,
       child: Scaffold(
@@ -102,7 +105,7 @@ class _WebViewState extends State<WebView> {
                 return WebViewWidget(controller: _controller);
               }
 
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             },
           ),
         ),

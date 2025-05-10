@@ -1,8 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/animated_widgets.dart';
+import '../../../components/buttons.dart';
 import '../../../components/error_widget.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
@@ -49,33 +52,40 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
       spacing: 4.0.h,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 16.0.sp,
-            color: const Color(0xFF222222),
-          ),
-        ),
-        if (text == null)
-          Center(
-            child: SizedBox.square(
-              dimension: 18.0.w,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.6.w,
-                color: epicBlue,
-                backgroundColor: epicBlueSecondary,
+        Row(
+          spacing: 8.0.w,
+          children: <Widget>[
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 16.0.sp,
+                color: const Color(0xFF222222),
               ),
             ),
-          )
-        else
-          Text(
-            text,
+            if (text == null)
+              Center(
+                child: SizedBox.square(
+                  dimension: 10.0.w,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.6.w,
+                    color: epicBlue,
+                    backgroundColor: epicBlueSecondary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        CustomAnimatedSwitcher(
+          value: text != null,
+          child: Text(
+            text ?? '',
             style: TextStyle(
               fontWeight: FontWeight.normal,
               fontSize: 14.0.sp,
             ),
           ),
+        ),
         2.verticalSpace,
       ],
     );
@@ -231,22 +241,21 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10.0,
-                              vertical: 4.0,
+                            margin:
+                                EdgeInsets.only(bottom: 4.0.h, right: 4.0.w),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.0.w,
+                              vertical: 2.0.h,
                             ),
                             decoration: BoxDecoration(
-                              // color: tileIconBgColor,
-                              color: Colors.grey.shade300,
-                              borderRadius: BorderRadius.circular(23.0),
+                              color: feed.status.bgColor,
+                              borderRadius: BorderRadius.circular(5.0.r),
                             ),
                             child: Text(
-                              // 'Inactive',
                               feed.status.title,
                               style: TextStyle(
-                                // color: epicBlue,
-                                color: Colors.grey.shade500,
-                                fontWeight: FontWeight.w400,
+                                fontWeight: FontWeight.w500,
+                                color: feed.status.fgColor,
                                 fontSize: 12.0.sp,
                               ),
                             ),
@@ -335,7 +344,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                 ),
               ),
 
-              /// Interested Helper Label
+              /// 'Interested helper' label
               if (feed.status.isPending)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -568,38 +577,40 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                         ],
                       ),
                       32.0.verticalSpace,
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.0.w,
-                          vertical: 8.0.h,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12.0.r),
-                          color: tileColor,
-                        ),
-                        child: Row(
-                          spacing: 4.0.w,
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              CupertinoIcons.check_mark_circled_solid,
-                              color: epicBlue,
-                              size: 18.0,
-                            ),
-                            Flexible(
-                              child: Text(
-                                '${vendor.vendorName} is currently helping you',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade700,
-                                  fontSize: 13.0.sp,
+
+                      if (feed.status.isActive)
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.0.w,
+                            vertical: 8.0.h,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12.0.r),
+                            color: tileColor,
+                          ),
+                          child: Row(
+                            spacing: 4.0.w,
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(
+                                CupertinoIcons.check_mark_circled_solid,
+                                color: epicBlue,
+                                size: 18.0,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  '${vendor.vendorName} is currently helping you',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade700,
+                                    fontSize: 13.0.sp,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                       // 32.0.verticalSpace,
                       // CustomFilledButton(
                       //   text: 'Where is my helper?',
@@ -613,6 +624,46 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            /// ☑️ Make payment Button
+            if (feed.status.isAwaitingPayment)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: 16.0.h,
+                  horizontal: 16.0.w,
+                ),
+                child: CustomFilledButton(
+                  text: 'Make payment',
+                  onPressed: () => notifier.onMakePayment(context, feed.id),
+                ),
+              ),
+          ],
+        )
+            .animate()
+            .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+            .slideY(
+              begin: 0.3,
+              end: 0.0,
+              duration: 500.ms,
+              curve: Curves.easeOut,
+            )
+            .then()
+            .slideY(
+              begin: 0.0,
+              end: -0.02,
+              duration: 200.ms,
+              curve: Curves.easeOut,
+            )
+            .slideY(
+              begin: -0.02,
+              end: 0.0,
+              duration: 150.ms,
+              curve: Curves.easeIn,
+            ),
       ),
     );
   }

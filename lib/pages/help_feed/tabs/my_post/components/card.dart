@@ -35,28 +35,6 @@ class OwnerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onThreeDot;
   final VoidCallback onShare;
 
-  Color get statusBackgroundColor {
-    switch (status!) {
-      case FeedStatus.$Pending:
-        return const Color(0xFFFFF2B2);
-      case FeedStatus.$Active:
-        return const Color(0xFF34A852);
-      case FeedStatus.$Closed:
-        return const Color(0xFF706D74);
-    }
-  }
-
-  Color get statusForegroundColor {
-    switch (status!) {
-      case FeedStatus.$Pending:
-        return const Color(0xFF222222);
-      case FeedStatus.$Active:
-        return Colors.white;
-      case FeedStatus.$Closed:
-        return Colors.white;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -109,13 +87,13 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                       horizontal: 8.0.w,
                     ),
                     decoration: BoxDecoration(
-                      color: statusBackgroundColor,
+                      color: status!.bgColor,
                       borderRadius: BorderRadius.circular(5.0.r),
                     ),
                     child: Text(
                       status!.title,
                       style: TextStyle(
-                        color: statusForegroundColor,
+                        color: status!.fgColor,
                         fontWeight: FontWeight.normal,
                         fontSize: 11.0.sp,
                       ),

@@ -32,9 +32,9 @@ class VendorService {
 }
 
 class SuggestedVendors {
-  const SuggestedVendors({required this.serviceId, required this.vendors});
+  const SuggestedVendors({required this.serviceId, required this.vendors,});
 
-  final int serviceId;
+  final int? serviceId;
   final List<VendorService> vendors;
 
   factory SuggestedVendors.fromJson(Map<String, dynamic> json) {

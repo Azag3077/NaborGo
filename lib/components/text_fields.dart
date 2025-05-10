@@ -223,6 +223,7 @@ class CustomTextField extends StatelessWidget {
     this.canRequestFocus = true,
     this.autofocus = false,
     this.borderColor,
+    this.maxLines = 1,
   });
 
   final TextEditingController? controller;
@@ -244,6 +245,7 @@ class CustomTextField extends StatelessWidget {
   final double radius;
   final EdgeInsets? contentPadding;
   final VoidCallback? onTap;
+  final int? maxLines;
   final bool canRequestFocus;
   final bool autofocus;
   final Color? borderColor;
@@ -258,13 +260,14 @@ class CustomTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
-      style: Work4MeTextStyle.body2Medium,
+      style: Work4MeTextStyle.body2Medium.copyWith(height: 1.1),
       obscureText: obscureText,
       obscuringCharacter: obscuringCharacter,
       textCapitalization: textCapitalization,
       canRequestFocus: canRequestFocus,
       autofocus: autofocus,
       onTap: onTap,
+      maxLines: maxLines,
       onChanged: onChanged,
       // onSubmitted: (_) => _onSubmitted(state),
       onTapOutside: (_) => _onTapOutside(),
@@ -422,7 +425,6 @@ class NumberInputFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     // Allow only digits and at most one period
-    // r'^\d*\.?\d*'
     String newText = newValue.text.replaceAll(RegExp(r'[^\d.]'), '');
 
     // Allow only one period
@@ -437,45 +439,29 @@ class NumberInputFormatter extends TextInputFormatter {
       newSelection = newText.length;
     }
 
-    // Add commas as a delimiter for better readability and adjust insertion point
-    AdjustedTextResult adjustedText =
-        _addCommas(newText, oldValue.text, oldValue.selection);
+    // Format text with commas
+    List<String> parts = newText.split('.');
+    String formattedIntegerPart = _formatIntegerPart(parts[0]);
+
+    // Combine the formatted integer part with the decimal part if it exists
+    String formattedText = parts.length > 1
+        ? '$formattedIntegerPart.${parts[1]}'
+        : formattedIntegerPart;
+
+    // Adjust the cursor position
+    int insertedCommasCount = formattedIntegerPart.length - parts[0].length;
+    newSelection = newSelection + insertedCommasCount;
+    newSelection = newSelection.clamp(0, formattedText.length);
 
     return TextEditingValue(
-      text: adjustedText.text,
-      selection: TextSelection.collapsed(offset: adjustedText.newSelection),
+      text: formattedText,
+      selection: TextSelection.collapsed(offset: newSelection),
     );
-  }
-
-  AdjustedTextResult _addCommas(
-      String newText, String oldText, TextSelection oldSelection) {
-    List<String> newParts = newText.split('.');
-    List<String> oldParts = oldText.split('.');
-
-    String formattedIntegerPart = _formatIntegerPart(newParts[0]);
-
-    int insertedCommasCount = formattedIntegerPart.length - oldParts[0].length;
-
-    // Adjust the selection range based on the number of inserted commas
-    int baseOffset = oldSelection.baseOffset + insertedCommasCount;
-    int extentOffset = oldSelection.extentOffset + insertedCommasCount;
-
-    // Ensure the selection stays within bounds
-    baseOffset = baseOffset.clamp(0, formattedIntegerPart.length);
-    extentOffset = extentOffset.clamp(0, formattedIntegerPart.length);
-
-    // Combine the formatted parts
-    String formattedText = formattedIntegerPart;
-    if (newParts.length > 1) {
-      formattedText += '.${newParts[1]}';
-    }
-
-    return AdjustedTextResult(text: formattedText, newSelection: baseOffset);
   }
 
   String _formatIntegerPart(String integerPart) {
     const int groupSize = 3;
-    const delimiter = ',';
+    const String delimiter = ',';
     String result = '';
     int count = 0;
 
@@ -489,13 +475,6 @@ class NumberInputFormatter extends TextInputFormatter {
 
     return result;
   }
-}
-
-class AdjustedTextResult {
-  final String text;
-  final int newSelection;
-
-  AdjustedTextResult({required this.text, required this.newSelection});
 }
 
 class DescriptionTextField extends StatelessWidget {
