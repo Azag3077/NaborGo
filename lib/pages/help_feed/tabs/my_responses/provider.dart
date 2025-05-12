@@ -37,7 +37,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
-    final item = data.where((e) => e.id == postId).firstOrNull;
+    final item = data.where((e) => e.postId == postId).firstOrNull;
 
     if (item == null) return;
 
