@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../components/webview.dart';
 import '../core/extensions/string.dart';
-import '../data/models/feed.dart';
 import '../pages/booking_summary/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
@@ -23,8 +22,8 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
-import '../pages/task_order_details/page.dart';
-import '../pages/task_order_details/viewer/page.dart';
+import '../pages/task_order_details/customer/page.dart';
+import '../pages/task_order_details/vendor/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
@@ -72,12 +71,9 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
   PostRequestPage.routeName: (context) => const PostRequestPage(),
   MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
-  TaskOrderDetailPage.routeName: (context) => const TaskOrderDetailPage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
-  ViewerTaskOrderDetailPage.routeName: (context) {
-    final args = ModalRoute.of(context)!.settings.arguments;
-    return ViewerTaskOrderDetailPage(args as PostDetails);
-  },
+  VendorPostDetailsPage.routeName: (_) => const VendorPostDetailsPage(),
+  CustomerPostDetailsPage.routeName: (_) => const CustomerPostDetailsPage(),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

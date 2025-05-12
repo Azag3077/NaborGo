@@ -7,29 +7,24 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/animated_widgets.dart';
 import '../../../components/buttons.dart';
 import '../../../components/error_widget.dart';
+import '../../../components/place_holders.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/models/feed.dart';
 import '../../../screens/chat/components/profile_image.dart';
-import '../../../utils/providers.dart';
 import '../../help_feed/tabs/community/provider.dart';
 import '../../help_feed/tabs/my_post/provider.dart';
 import '../components/card.dart';
-import '../components/gallery.dart';
+import '../components/details_layout.dart';
 import '../components/popup_menu_item.dart';
 import 'provider.dart';
 
-class OwnerTaskOrderDetailPage extends ConsumerWidget {
-  const OwnerTaskOrderDetailPage(
-    this.detailsId,
-    this.isUserPost, {
-    super.key,
-  });
+class CustomerPostDetailsPage extends ConsumerWidget {
+  const CustomerPostDetailsPage({super.key});
 
-  final int detailsId;
-  final bool isUserPost;
+  static const routeName = 'customer-post-details';
 
   Widget _buildTitleText(String text) {
     return Padding(
@@ -44,54 +39,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildColumn({
-    required String label,
-    String? text,
-  }) {
-    return Column(
-      spacing: 4.0.h,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          spacing: 8.0.w,
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0.sp,
-                color: const Color(0xFF222222),
-              ),
-            ),
-            if (text == null)
-              Center(
-                child: SizedBox.square(
-                  dimension: 10.0.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.6.w,
-                    color: epicBlue,
-                    backgroundColor: epicBlueSecondary,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        CustomAnimatedSwitcher(
-          value: text != null,
-          child: Text(
-            text ?? '',
-            style: TextStyle(
-              fontWeight: FontWeight.normal,
-              fontSize: 14.0.sp,
-            ),
-          ),
-        ),
-        2.verticalSpace,
-      ],
-    );
-  }
-
-  Widget _buildLoadingWidget(UserFeed feed) {
+  Widget _buildLoadingWidget(FeedResponseStatus status) {
     return SliverToBoxAdapter(
       child: SizedBox(
         height: _height,
@@ -106,7 +54,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
               ),
             ),
             8.0.verticalSpace,
-            if (feed.status.isPending)
+            if (status.isPending)
               const Text(
                 'Searching for available offers...',
                 // style: Theme.of(context).textTheme.bodySmall,
@@ -119,7 +67,6 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userprofile = ref.watch(userProfileProvider);
     final loadingState = ref.watch(loadingStateProvider);
 
     late final String title;
@@ -127,27 +74,41 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
     late final DateTime createdOn;
     late final List<String> fileUris;
     late final UserFeed feed;
+    late final FeedResponseStatus status;
 
-    final taskDetails = ref.watch(communityTabProvider).value!;
-    final details = taskDetails.data.where((d) => d.id == detailsId);
-    if (!isUserPost && details.isNotEmpty) {
-      title = details.first.title;
-      content = details.first.content;
-      createdOn = details.first.createdOn;
-      fileUris = details.first.fileUris;
-      feed = details.first.toUserFeed();
+    final details = ModalRoute.of(context)!.settings.arguments as dynamic;
+    final (int, FeedResponseStatus) args = (details.id, details.status);
+
+    /// Offer has not been sent for this post
+    /// therefore the post was clicked from the "Community tab"
+    if (details is PostDetails) {
+      /// Extracting the needed details for this page
+      /// from the [communityTabProvider].
+      final allPostDetails = ref.watch(communityTabProvider).valueOrNull?.data;
+      final postDetails =
+          allPostDetails?.where((d) => d.id == args.$1).firstOrNull ?? details;
+      title = postDetails.title;
+      content = postDetails.content;
+      createdOn = postDetails.createdOn;
+      fileUris = postDetails.fileUris;
+      feed = postDetails.toUserFeed();
+      status = postDetails.status;
     } else {
-      final taskDetails = ref.watch(myPostTabProvider).value!;
-      feed = taskDetails.data.singleWhere((d) => d.id == detailsId);
-      title = feed.title;
-      content = feed.content;
-      createdOn = feed.createdOn;
-      fileUris = feed.fileUris;
+      /// Extracting the needed details for this page
+      /// from the [myPostTabProvider].
+      details as UserFeed;
+      final allPostDetails = ref.watch(myPostTabProvider).valueOrNull?.data;
+      final postDetails =
+          allPostDetails?.where((d) => d.id == args.$1).firstOrNull ?? details;
+      title = postDetails.title;
+      content = postDetails.content;
+      createdOn = postDetails.createdOn;
+      fileUris = postDetails.fileUris;
+      status = postDetails.status;
     }
 
-    final asyncValue = ref.watch(ownerTaskOrderDetailPageProvider(detailsId));
-    final notifier =
-        ref.read(ownerTaskOrderDetailPageProvider(detailsId).notifier);
+    final asyncValue = ref.watch(customerPostDetailsPageProvider(args));
+    final notifier = ref.read(customerPostDetailsPageProvider(args).notifier);
 
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
@@ -157,35 +118,36 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Post Request'),
+        title: const Text('Your Post Request'),
         actions: <Widget>[
-          PopupMenuButton(
-            position: PopupMenuPosition.under,
-            offset: const Offset(0.0, 8.0),
-            itemBuilder: (BuildContext context) {
-              return <CustomPopupMenuItem>[
-                CustomPopupMenuItem(
-                  text: 'Share post',
-                  iconData: Icons.share_outlined,
-                  onTap: () => notifier.onShare(context, feed),
-                ),
-                if (feed.status.isPending)
+          if (status.isPending || status.isAvailable)
+            PopupMenuButton(
+              position: PopupMenuPosition.under,
+              offset: const Offset(0.0, 8.0),
+              itemBuilder: (BuildContext context) {
+                return <CustomPopupMenuItem>[
                   CustomPopupMenuItem(
-                    text: 'Edit post',
-                    iconData: Icons.drive_file_rename_outline,
-                    onTap: () => notifier.onEdit(context, feed),
+                    text: 'Share post',
+                    iconData: Icons.share_outlined,
+                    onTap: () => notifier.onShare(context, feed),
                   ),
-                if (feed.status.isPending)
-                  CustomPopupMenuItem(
-                    text: 'Delete post',
-                    iconData: CupertinoIcons.delete,
-                    iconColor: Theme.of(context).colorScheme.error,
-                    textColor: Theme.of(context).colorScheme.error,
-                    onTap: () => notifier.onDelete(context, detailsId),
-                  ),
-              ];
-            },
-          ),
+                  if (status.isPending)
+                    CustomPopupMenuItem(
+                      text: 'Edit post',
+                      iconData: Icons.drive_file_rename_outline,
+                      onTap: () => notifier.onEdit(context, feed),
+                    ),
+                  if (status.isPending)
+                    CustomPopupMenuItem(
+                      text: 'Delete post',
+                      iconData: CupertinoIcons.delete,
+                      iconColor: Theme.of(context).colorScheme.error,
+                      textColor: Theme.of(context).colorScheme.error,
+                      onTap: () => notifier.onDelete(context, args.$1),
+                    ),
+                ];
+              },
+            ),
           12.0.horizontalSpace,
         ],
       ),
@@ -193,7 +155,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.0.w),
         child: RefreshIndicator(
           onRefresh: () =>
-              ref.refresh(ownerTaskOrderDetailPageProvider(detailsId).future),
+              ref.refresh(customerPostDetailsPageProvider(args).future),
           child: CustomScrollView(
             slivers: <Widget>[
               /// Poster Profile, Post Description, DateTime and Address
@@ -211,29 +173,33 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                       child: Row(
                         spacing: 8.0.w,
                         children: <Widget>[
-                          ProfileImage(
-                            imageUrl: userprofile!.photoFileUri,
-                            dimension: 56.0.w,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(40.0),
+                            child: ImageLoader(
+                              ImageAssetNames.appLogo,
+                              width: 56.0.w,
+                              height: 56.0.w,
+                            ),
                           ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
+                                // Text(
+                                //   userprofile!.fullname,
+                                //   style: TextStyle(
+                                //     fontSize: 18.0.sp,
+                                //     fontWeight: FontWeight.w500,
+                                //     color: const Color(0xFF0E0E0E),
+                                //   ),
+                                // ),
                                 Text(
-                                  userprofile.fullname,
-                                  style: TextStyle(
-                                    fontSize: 18.0.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF0E0E0E),
-                                  ),
-                                ),
-                                Text(
-                                  'Posted: '
+                                  'You posted: '
                                   '${createdOn.timeAgo1()}',
                                   // '${distance != null ? ' | $distance' : ''}',
                                   style: TextStyle(
                                     fontSize: 12.0.sp,
-                                    fontWeight: FontWeight.w400,
+                                    fontWeight: FontWeight.w600,
                                     color: const Color(0xFF848484),
                                   ),
                                 ),
@@ -248,14 +214,14 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                               vertical: 2.0.h,
                             ),
                             decoration: BoxDecoration(
-                              color: feed.status.bgColor,
+                              color: status.bgColor,
                               borderRadius: BorderRadius.circular(5.0.r),
                             ),
                             child: Text(
-                              feed.status.title,
+                              status.label,
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                color: feed.status.fgColor,
+                                color: status.fgColor,
                                 fontSize: 12.0.sp,
                               ),
                             ),
@@ -266,86 +232,26 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                     8.0.verticalSpace,
 
                     /// 📋 Request Details
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        _buildTitleText('Description'),
-                        if (feed.status.isPending)
-                          IconButton(
-                            onPressed: () => notifier.onEdit(context, feed),
-                            style: IconButton.styleFrom(
-                              backgroundColor: tileColor,
-                              foregroundColor: epicBlue,
-                              minimumSize: Size.zero,
-                              iconSize: 16.0.sp,
-                            ),
-                            icon: const Icon(Icons.edit_outlined),
-                          )
-                        else
-                          35.0.verticalSpace,
-                      ],
+                    PostDetailLayout(
+                      username: 'customerName',
+                      title: title,
+                      content: content,
+                      address: address,
+                      createdOn: createdOn,
+                      fileUris: fileUris,
+                      isLoading: asyncValue.isLoading,
+                      isCustomer: true,
+                      status: status,
+                      onEdit: (status.isPending || status.isAvailable)
+                          ? () => notifier.onEdit(context, feed)
+                          : null,
                     ),
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14.0.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    4.0.verticalSpace,
-                    if (content != null)
-                      Text(
-                        content,
-                        style: TextStyle(
-                          fontSize: 14.0.sp,
-                          fontWeight: FontWeight.normal,
-                        ),
-                      ),
-
-                    8.0.verticalSpace,
-
-                    const Divider(),
-                    8.0.verticalSpace,
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        _buildColumn(
-                          label: 'Date',
-                          text: createdOn.fmtOnlyMonthDayYear,
-                        ),
-                        _buildColumn(
-                          label: 'Time',
-                          text: createdOn.fmtOnlyTime,
-                        ),
-                      ],
-                    ),
-
-                    const Divider(),
-                    if (address != null || asyncValue.isLoading) ...[
-                      _buildColumn(
-                        label: 'My Location',
-                        text: address,
-                      ),
-                      const Divider(),
-                    ],
-
-                    /// 🖼 Attached Images
-                    if (fileUris.isNotEmpty) ...[
-                      8.0.verticalSpace,
-                      _buildTitleText('Attached Images'),
-                      SizedBox(height: 2.0.h),
-                      ImageGallery(fileUris),
-                      12.0.verticalSpace,
-                      const Divider(),
-                    ],
                   ],
                 ),
               ),
 
               /// 'Interested helper' label
-              if (feed.status.isPending)
+              if (status.isPending)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(top: 8.0.h),
@@ -359,7 +265,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
               /// Error View
               if (error != null && stackTrace != null)
                 if (asyncValue.isLoading)
-                  _buildLoadingWidget(feed)
+                  _buildLoadingWidget(status)
                 else
                   SliverToBoxAdapter(
                     child: SizedBox(
@@ -367,21 +273,21 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                       child: FutureErrorWidget(
                         error: error,
                         stackTrace: stackTrace,
-                        actionCallback: () => ref.refresh(
-                            ownerTaskOrderDetailPageProvider(detailsId)),
+                        actionCallback: () =>
+                            ref.refresh(customerPostDetailsPageProvider(args)),
                       ),
                     ),
                   )
 
               /// Loading view
               else if (asyncValue.isLoading && !asyncValue.hasValue)
-                _buildLoadingWidget(feed)
+                _buildLoadingWidget(status)
 
               ///
-              else if (asyncValue.hasValue && feed.status.isPending)
+              else if (asyncValue.hasValue && status.isPending)
                 if (offers!.isEmpty)
                   if (asyncValue.isLoading)
-                    _buildLoadingWidget(feed)
+                    _buildLoadingWidget(status)
                   else
                     SliverToBoxAdapter(
                       child: Container(
@@ -401,7 +307,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                             8.0.verticalSpace,
                             FilledButton(
                               onPressed: () => ref.refresh(
-                                  ownerTaskOrderDetailPageProvider(detailsId)),
+                                  customerPostDetailsPageProvider(args)),
                               style: FilledButton.styleFrom(
                                 backgroundColor: epicBlue,
                                 shape: RoundedRectangleBorder(
@@ -577,8 +483,7 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                         ],
                       ),
                       32.0.verticalSpace,
-
-                      if (feed.status.isActive)
+                      if (status.isActive)
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 12.0.w,
@@ -611,12 +516,6 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      // 32.0.verticalSpace,
-                      // CustomFilledButton(
-                      //   text: 'Where is my helper?',
-                      //   icon: const Icon(Icons.location_on),
-                      //   onPressed: () {},
-                      // ),
                     ],
                   ),
                 ),
@@ -630,40 +529,72 @@ class OwnerTaskOrderDetailPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             /// ☑️ Make payment Button
-            if (feed.status.isAwaitingPayment)
+            if (status.isAwaitingPayment)
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: 16.0.h,
                   horizontal: 16.0.w,
                 ),
-                child: CustomFilledButton(
-                  text: 'Make payment',
-                  onPressed: () => notifier.onMakePayment(context, feed.id),
+                child: Column(
+                  spacing: 12.0.h,
+                  children: <Widget>[
+                    CustomAnimatedSwitcher(
+                      value: vendor?.price != null,
+                      child: vendor?.price == null
+                          ? const SizedBox.shrink()
+                          : Container(
+                              padding: EdgeInsets.symmetric(
+                                vertical: 16.0.h,
+                                horizontal: 16.0.w,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(12.0.r),
+                              ),
+                              child: Text(
+                                'You are about to pay ${vendor!.price.toPrice()} '
+                                'to complete this request. '
+                                'Please confirm payment to proceed',
+                                style: TextStyle(
+                                  fontSize: 14.0.sp,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                    ),
+                    CustomFilledButton(
+                      isLoading: vendor?.price == null,
+                      text: vendor?.price == null
+                          ? 'Pay'
+                          : 'Pay ${vendor!.price.toPrice()} Now',
+                      onPressed: () => notifier.onMakePayment(context),
+                    )
+                        .animate()
+                        .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+                        .slideY(
+                          begin: 0.3,
+                          end: 0.0,
+                          duration: 500.ms,
+                          curve: Curves.easeOut,
+                        )
+                        .then()
+                        .slideY(
+                          begin: 0.0,
+                          end: -0.02,
+                          duration: 200.ms,
+                          curve: Curves.easeOut,
+                        )
+                        .slideY(
+                          begin: -0.02,
+                          end: 0.0,
+                          duration: 150.ms,
+                          curve: Curves.easeIn,
+                        ),
+                  ],
                 ),
               ),
           ],
-        )
-            .animate()
-            .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-            .slideY(
-              begin: 0.3,
-              end: 0.0,
-              duration: 500.ms,
-              curve: Curves.easeOut,
-            )
-            .then()
-            .slideY(
-              begin: 0.0,
-              end: -0.02,
-              duration: 200.ms,
-              curve: Curves.easeOut,
-            )
-            .slideY(
-              begin: -0.02,
-              end: 0.0,
-              duration: 150.ms,
-              curve: Curves.easeIn,
-            ),
+        ),
       ),
     );
   }

@@ -12,6 +12,7 @@ class BottomSheetLayout extends StatelessWidget {
     this.title,
     this.content,
     this.constraints,
+    this.titleStyle,
     this.titlePadding,
     this.contentPadding = const EdgeInsets.symmetric(horizontal: 24.0),
     this.actionPadding = const EdgeInsets.symmetric(horizontal: 24.0),
@@ -30,6 +31,7 @@ class BottomSheetLayout extends StatelessWidget {
 
   final String? title;
   final Widget? content;
+  final TextStyle? titleStyle;
   final EdgeInsets? titlePadding;
   final EdgeInsets contentPadding;
   final EdgeInsets actionPadding;
@@ -71,11 +73,12 @@ class BottomSheetLayout extends StatelessWidget {
               padding: titlePadding ?? EdgeInsets.symmetric(horizontal: 20.0.w),
               child: Text(
                 title!,
-                style: TextStyle(
-                  color: const Color(0xFF0E0E0E),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 32.0.sp,
-                ),
+                style: titleStyle ??
+                    TextStyle(
+                      color: const Color(0xFF0E0E0E),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 32.0.sp,
+                    ),
               ),
             ),
           ),

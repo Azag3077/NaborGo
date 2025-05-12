@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../enums.dart';
-
 class PostDetails {
   const PostDetails({
     required this.id,
@@ -52,6 +50,36 @@ class PostDetails {
     );
   }
 
+  PostDetails copyWith({
+    int? id,
+    String? userId,
+    int? postId,
+    String? title,
+    String? content,
+    String? customerName,
+    String? customerPhotoFileUri,
+    num? distanceAwayInMetres,
+    DateTime? createdOn,
+    List<String>? fileUris,
+    bool? hasSubmittedOffer,
+    FeedResponseStatus? status,
+  }) {
+    return PostDetails(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      postId: postId ?? this.postId,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      customerName: customerName ?? this.customerName,
+      customerPhotoFileUri: customerPhotoFileUri ?? this.customerPhotoFileUri,
+      distanceAwayInMetres: distanceAwayInMetres ?? this.distanceAwayInMetres,
+      createdOn: createdOn ?? this.createdOn,
+      fileUris: fileUris ?? this.fileUris,
+      hasSubmittedOffer: hasSubmittedOffer ?? this.hasSubmittedOffer,
+      status: status ?? this.status,
+    );
+  }
+
   // Used in the screen where the post is accepted by the user.
   factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
     return PostDetails(
@@ -78,7 +106,7 @@ class PostDetails {
       id: id,
       title: title,
       content: content,
-      status: FeedStatus.parse('Pending'),
+      status: FeedResponseStatus.parse('Pending'),
       createdOn: createdOn,
       offersCount: 0,
       fileUris: fileUris,
@@ -100,7 +128,7 @@ class UserFeed {
   final int id;
   final String title;
   final String? content;
-  final FeedStatus status;
+  final FeedResponseStatus status;
   final DateTime createdOn;
   final int offersCount;
   final List<String> fileUris;
@@ -110,11 +138,30 @@ class UserFeed {
       id: json['id'],
       title: json['title'],
       content: json['content'],
-      status: FeedStatus.parse(json['state']),
+      status: FeedResponseStatus.parse(json['state']),
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       offersCount: json['offersCount'],
-      // TODO: Request that 'fileUris' is returned.
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
+    );
+  }
+
+  UserFeed copyWith({
+    int? id,
+    String? title,
+    String? content,
+    FeedResponseStatus? status,
+    DateTime? createdOn,
+    int? offersCount,
+    List<String>? fileUris,
+  }) {
+    return UserFeed(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      status: status ?? this.status,
+      createdOn: createdOn ?? this.createdOn,
+      offersCount: offersCount ?? this.offersCount,
+      fileUris: fileUris ?? this.fileUris,
     );
   }
 }
@@ -238,6 +285,38 @@ class FeedResponse {
     );
   }
 
+  FeedResponse copyWith({
+    int? id,
+    int? postId,
+    String? name,
+    String? photoFileUri,
+    String? response,
+    String? posterName,
+    String? posterPhotoFileUri,
+    String? postTitle,
+    String? postContent,
+    DateTime? createdOn,
+    DateTime? postCreatedOn,
+    num? price,
+    FeedResponseStatus? status,
+  }) {
+    return FeedResponse(
+      id: id ?? this.id,
+      postId: postId ?? this.postId,
+      name: name ?? this.name,
+      photoFileUri: photoFileUri ?? this.photoFileUri,
+      response: response ?? this.response,
+      posterName: posterName ?? this.posterName,
+      posterPhotoFileUri: posterPhotoFileUri ?? this.posterPhotoFileUri,
+      postTitle: postTitle ?? this.postTitle,
+      status: status ?? this.status,
+      postContent: postContent ?? this.postContent,
+      createdOn: createdOn ?? this.createdOn,
+      postCreatedOn: postCreatedOn ?? this.postCreatedOn,
+      price: price ?? this.price,
+    );
+  }
+
   PostDetails toTaskDetails() {
     return PostDetails(
       id: id,
@@ -259,15 +338,24 @@ enum FeedResponseStatus {
   $Available,
   $Pending,
   $Accepted,
+  $Active,
   $AwaitingPayment,
   $Completed,
   $Lost;
+  // $Pending('Pending'),
+  // $Active('Active'),
+  // $AwaitingPayment('Awaiting Payment'),
+  // $Completed('Closed');
 
   bool get isAvailable => this == $Available;
 
   bool get isPending => this == $Pending;
 
   bool get isAccepted => this == $Accepted;
+
+  bool get isActive => this == $Accepted;
+
+  bool get isAwaitingPayment => this == $AwaitingPayment;
 
   bool get isCompleted => this == $Completed;
 
@@ -286,6 +374,7 @@ enum FeedResponseStatus {
       case FeedResponseStatus.$Pending:
         return Colors.grey.shade700;
       case FeedResponseStatus.$Accepted:
+      case FeedResponseStatus.$Active:
         return Colors.white;
       case FeedResponseStatus.$AwaitingPayment:
         return const Color(0xFFFFF3E0);
@@ -303,6 +392,7 @@ enum FeedResponseStatus {
       case FeedResponseStatus.$Pending:
         return const Color(0xFFDADBE0);
       case FeedResponseStatus.$Accepted:
+      case FeedResponseStatus.$Active:
         return const Color(0xFF2E7D32);
       case FeedResponseStatus.$AwaitingPayment:
         return const Color(0xFFEF6C00);

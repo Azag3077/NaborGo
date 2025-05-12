@@ -17,7 +17,7 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/page.dart';
+import '../../../task_order_details/customer/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -40,13 +40,28 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     );
   }
 
+  void updateStatus(int id, FeedResponseStatus status) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == id).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] = item.copyWith(status: status);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
   void onPressed(BuildContext context, UserFeed feed) =>
-      pushNamed(context, TaskOrderDetailPage.routeName, arguments: feed);
+      pushNamed(context, CustomerPostDetailsPage.routeName, arguments: feed);
 
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
     final result = await showModalBottomSheet<int?>(
       context: context,
-      builder: (_) => UserFeedMoreOptionsBottomSheetContent(canEdit: feed.status.isPending),
+      builder: (_) =>
+          UserFeedMoreOptionsBottomSheetContent(canEdit: feed.status.isPending),
     );
 
     if (!context.mounted || result == null) return;

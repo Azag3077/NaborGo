@@ -56,6 +56,7 @@ dependencies:
   dio_cache_interceptor: ^4.0.3
   http_cache_hive_store: ^5.0.1
   flutter_animate: ^4.5.2
+  extended_image: ^9.1.0
 
 dev_dependencies:
   flutter_test:

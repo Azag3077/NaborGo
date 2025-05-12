@@ -13,7 +13,7 @@ class RequestCard extends StatelessWidget {
     required this.username,
     required this.userImage,
     required this.createdAt,
-    required this.address,
+    this.address,
     this.distance,
     required this.price,
     required this.description,
@@ -26,7 +26,7 @@ class RequestCard extends StatelessWidget {
   final String username;
   final String userImage;
   final DateTime createdAt;
-  final String address;
+  final String? address;
   final num? distance;
   final num price;
   final String? description;
@@ -103,16 +103,17 @@ class RequestCard extends StatelessWidget {
                 color: Colors.grey,
                 size: 18.0.sp,
               ),
-              Expanded(
-                child: Text(
-                  address,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.0.sp,
-                    color: Colors.grey.shade700,
+              if (address != null)
+                Expanded(
+                  child: Text(
+                    address!,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.0.sp,
+                      color: Colors.grey.shade700,
+                    ),
                   ),
                 ),
-              ),
               if (distance != null) const SizedBox(width: 8),
               Icon(
                 Icons.map,

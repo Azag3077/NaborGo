@@ -331,15 +331,20 @@ class BookADateBottomSheet extends ConsumerWidget {
       color: isActive ? Colors.white : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12.0.r),
-        side: BorderSide(
-          color: isActive ? epicBlue : Colors.grey.shade600,
-          width: 1.7.w,
-        ),
+        side: isActive
+            ? BorderSide(
+                color: epicBlue,
+                width: 1.7.w,
+              )
+            : BorderSide(
+                color: Colors.grey.shade300,
+                width: 1.4.w,
+              ),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: isActive ? epicBlue : Colors.grey.shade600,
+          color: isActive ? epicBlue : Colors.grey,
           fontSize: 14.0.sp,
           fontWeight: FontWeight.bold,
         ),
@@ -357,19 +362,16 @@ class BookADateBottomSheet extends ConsumerWidget {
     final state = ref.watch(postRequestPageProvider);
     final notifier = ref.read(postRequestPageProvider.notifier);
 
-    print('adsa $text');
-
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
-      title: 'Make a request',
-      titlePadding: EdgeInsets.only(top: 24.0.h),
+      title: 'When do you need this service?',
+      titleStyle: Theme.of(context).textTheme.titleSmall,
+      titlePadding: EdgeInsets.only(top: 0.0.h),
       contentPadding: EdgeInsets.symmetric(horizontal: 18.0.w),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Center(child: Text('When do you need this service?')),
-          12.0.verticalSpace,
           Row(
             spacing: 12.0.w,
             mainAxisAlignment: MainAxisAlignment.center,

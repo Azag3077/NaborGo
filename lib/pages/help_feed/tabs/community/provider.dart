@@ -16,7 +16,8 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/page.dart';
+import '../../../task_order_details/customer/page.dart';
+import '../../../task_order_details/vendor/page.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -45,8 +46,29 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     );
   }
 
+  void updateStatus(int postId, FeedResponseStatus status) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == postId).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] =
+        item.copyWith(status: status, hasSubmittedOffer: true);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
   void onPressed(BuildContext context, PostDetails details) {
-    pushNamed(context, TaskOrderDetailPage.routeName, arguments: details);
+    final userProfile = ref.read(userProfileProvider);
+
+    final routeName = details.userId == userProfile!.id
+        ? CustomerPostDetailsPage.routeName
+        : VendorPostDetailsPage.routeName;
+
+    pushNamed(context, routeName, arguments: details);
   }
 
   Future<void> onThreeDot(BuildContext context, PostDetails feed) async {

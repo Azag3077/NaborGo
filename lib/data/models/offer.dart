@@ -6,7 +6,7 @@ class Offer {
     required this.name,
     required this.photoFileUri,
     required this.distanceAwayInMetres,
-    required this.address,
+    this.address,
     required this.response,
     required this.price,
     required this.userId,
@@ -17,7 +17,7 @@ class Offer {
   final String? response;
   final double price;
   final num distanceAwayInMetres;
-  final String address;
+  final String? address;
   final String userId;
   final DateTime createdOn;
   final String name;
@@ -73,6 +73,7 @@ class AcceptedVendorProfile {
   final DateTime acceptedDate;
   final DateTime? completedDate;
   final TaskStatus status;
+
   // final FeedStatus status;
   final num price;
 
@@ -103,11 +104,14 @@ class CustomerOffers {
   final List<Offer>? offers;
   final AcceptedVendorProfile? vendor;
 
-  factory CustomerOffers.fromJson(Map<String, dynamic> json, bool isActive) {
+  factory CustomerOffers.fromJson(
+    Map<String, dynamic> json,
+    bool useAddressEndpoint,
+  ) {
     return CustomerOffers(
       customerAddress: json['customerAddress'],
       offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
-      vendor: isActive ? AcceptedVendorProfile.fromJson(json) : null,
+      vendor: useAddressEndpoint ? null : AcceptedVendorProfile.fromJson(json),
     );
   }
 
@@ -132,19 +136,22 @@ class CustomerOffers {
 class PostExtraDetails {
   const PostExtraDetails({
     this.customerAddress,
+    required this.fileUris,
     this.details,
   });
 
   final String? customerAddress;
+  final List<String> fileUris;
   final AcceptedTaskDetails? details;
 
   factory PostExtraDetails.fromJson(
     Map<String, dynamic> json,
-    bool isAccepted,
+    bool useAddressEndpoint,
   ) {
     return PostExtraDetails(
       customerAddress: json['customerAddress'],
-      details: isAccepted ? AcceptedTaskDetails.fromJson(json) : null,
+      fileUris: (json['fileUris'] as List).cast<String>(),
+      details: useAddressEndpoint ? null : AcceptedTaskDetails.fromJson(json),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:extended_image/extended_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -53,6 +54,71 @@ class _ImagePlaceHolder extends StatelessWidget {
   }
 }
 
+class ImageAzag extends StatelessWidget {
+  const ImageAzag(
+    this.url, {
+    super.key,
+    this.height,
+    this.width,
+    this.fit,
+  });
+
+  final String url;
+  final double? height;
+  final double? width;
+  final BoxFit? fit;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExtendedImage.network(
+      url,
+      width: width,
+      height: height,
+      cache: true,
+      loadStateChanged: (ExtendedImageState state) {
+        switch (state.extendedImageLoadState) {
+          case LoadState.loading:
+            return _ImagePlaceHolder();
+
+          case LoadState.completed:
+            return ExtendedRawImage(
+              image: state.extendedImageInfo?.image,
+              height: height,
+              width: width,
+              fit: fit,
+            );
+          case LoadState.failed:
+            return GestureDetector(
+              onTap: state.reLoadImage,
+              child: Center(
+                child: FittedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      spacing: 8.0,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          Icons.error,
+                          size: 30.0,
+                          color: Colors.red.shade200,
+                        ),
+                        const Text(
+                          'Failed to load image\nClick to reload',
+                          textAlign: TextAlign.center,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+        }
+      },
+    );
+  }
+}
+
 class ImageLoader extends StatelessWidget {
   const ImageLoader(
     this.image, {
@@ -97,20 +163,26 @@ class ImageLoader extends StatelessWidget {
       height: height,
       width: width,
       child: _image.isUrl
-          ? CachedNetworkImage(
-              key: ValueKey(Uri.parse(_image).path),
-              imageUrl: _image,
+          // ? CachedNetworkImage(
+          //     key: ValueKey(Uri.parse(_image).path),
+          //     imageUrl: _image,
+          //     fit: fit,
+          //     // cacheKey: Uri.parse(_image).path,
+          //     cacheKey: _cacheKey,
+          //     cacheManager: CustomCacheManager(),
+          //     placeholder: (context, url) => _ImagePlaceHolder(),
+          //     errorWidget: (_, __, ___) => Icon(
+          //       Icons.error,
+          //       color: Colors.red.shade300,
+          //     ),
+          //   )
+          ? ImageAzag(
+              _image,
               fit: fit,
-              // cacheKey: Uri.parse(_image).path,
-              cacheKey: _cacheKey,
-              cacheManager: CustomCacheManager(),
-              placeholder: (context, url) => _ImagePlaceHolder(),
-              errorWidget: (_, __, ___) => Icon(
-                Icons.error,
-                color: Colors.red.shade300,
-              ),
+              width: width,
+              height: height,
             )
-          // ? Image.network(
+// ? Image.network(
           //     _image,
           //     height: widget.height, // height,
           //     width: widget.width, // width,

@@ -12,8 +12,6 @@ import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
 import '../help_feed/tabs/community/provider.dart';
-import '../help_feed/tabs/my_post/provider.dart';
-import '../../pages/task_order_details/viewer/provider.dart';
 
 final offerHelpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -134,8 +132,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     GlobalKey<FormState> formKey,
     PostDetails feed,
   ) async {
-    const status = FeedResponseStatus.$Pending;
-    ref.read(viewerPostDetailsStatus.notifier).state = status;
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context);
@@ -152,7 +148,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     pop(context);
     showToast('Your post was added successfully');
-    ref.read(communityTabProvider.notifier).onRefresh();
-    ref.read(myPostTabProvider.notifier).onRefresh();
+
+    const status = FeedResponseStatus.$Pending;
+    final notifier = ref.read(communityTabProvider.notifier);
+    notifier.updateStatus(feed.id, status);
   }
 }

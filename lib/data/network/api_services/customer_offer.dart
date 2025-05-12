@@ -5,23 +5,34 @@ import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class CustomerOfferController {
-  static Future<CustomerOffers> getCustomerOffers(int id, bool isActive) async {
-    String path = '/posts/$id/with-offers';
-    if (isActive) path = '/customers/me/posts/$id/order';
+  static Future<CustomerOffers> getCustomerOffers(
+    int id,
+    bool useAddressEndpoint,
+  ) async {
+    late final String path;
+    if (useAddressEndpoint) {
+      path = '/posts/$id/with-offers';
+    } else {
+      path = '/customers/me/posts/$id/order';
+    }
     final response = await DioClient.dio.get(path);
 
-    return CustomerOffers.fromJson(response.data, isActive);
+    return CustomerOffers.fromJson(response.data, useAddressEndpoint);
   }
 
   static Future<PostExtraDetails> getPostExtraDetails(
     int id,
-    bool isAccepted,
+    bool useAddressEndpoint,
   ) async {
-    String path = '/posts/$id';
-    if (isAccepted) path = '/vendors/me/posts/$id/order';
+    late final String path;
+    if (useAddressEndpoint) {
+      path = '/posts/$id';
+    } else {
+      path = '/vendors/me/posts/$id/order';
+    }
     final response = await DioClient.dio.get(path);
 
-    return PostExtraDetails.fromJson(response.data, isAccepted);
+    return PostExtraDetails.fromJson(response.data, useAddressEndpoint);
   }
 
   static Future<ApiResponse<bool>> acceptCustomerOffer(int id) async {

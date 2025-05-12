@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/text.dart';
 import '../../../../../core/extensions/datetime.dart';
-import '../../../../../data/enums.dart';
+import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 import '../../community/components/card.dart';
 
@@ -27,7 +27,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
   final String username;
   final String title;
   final String? content;
-  final FeedStatus? status;
+  final FeedResponseStatus? status;
   final DateTime createdOn;
   final int? offersCount;
   final List<String> fileUris;
@@ -91,7 +91,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(5.0.r),
                     ),
                     child: Text(
-                      status!.title,
+                      status!.label,
                       style: TextStyle(
                         color: status!.fgColor,
                         fontWeight: FontWeight.normal,

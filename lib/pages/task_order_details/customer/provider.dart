@@ -17,25 +17,32 @@ import '../../post_request/page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 
-final ownerTaskOrderDetailPageProvider =
-    AutoDisposeAsyncNotifierProviderFamily<_Notifier, CustomerOffers, int>(
-        _Notifier.new);
+final customerPostDetailsPageProvider = AutoDisposeAsyncNotifierProviderFamily<
+    _Notifier, CustomerOffers, (int, FeedResponseStatus)>(_Notifier.new);
 
-class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
+class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
+    (int, FeedResponseStatus)> {
   @override
-  Future<CustomerOffers> build(int id) async {
-    final taskDetails = ref.read(myPostTabProvider).valueOrNull;
-    final details = taskDetails?.data.where((d) => d.id == id);
-    final status = details?.firstOrNull?.status;
+  Future<CustomerOffers> build((int, FeedResponseStatus) args) async {
+    final id = args.$1;
+    final status = args.$2;
 
-    bool isActive = false;
+    late final bool useAddressEndpoint;
 
-    if (status != null) {
-      isActive = status.isActive || status.isAwaitingPayment;
+    switch (status) {
+      case FeedResponseStatus.$Available:
+      case FeedResponseStatus.$Pending:
+      case FeedResponseStatus.$Lost: // Will never be reached.
+        useAddressEndpoint = true;
+      case FeedResponseStatus.$Accepted:
+      case FeedResponseStatus.$Active:
+      case FeedResponseStatus.$AwaitingPayment:
+      case FeedResponseStatus.$Completed:
+        useAddressEndpoint = false;
     }
 
     final result =
-        await CustomerOfferController.getCustomerOffers(id, isActive);
+        await CustomerOfferController.getCustomerOffers(id, useAddressEndpoint);
 
     ref.read(myPostTabProvider.notifier).onRefresh();
 
@@ -45,7 +52,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
   Future<void> retry() async {
     state = const AsyncLoading();
     final value =
-        await ref.refresh(ownerTaskOrderDetailPageProvider(arg).future);
+        await ref.refresh(customerPostDetailsPageProvider(arg).future);
     state = AsyncData(value);
   }
 
@@ -94,14 +101,14 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
       const SnackBar(content: Text('Request accepted!')),
     );
 
-    await ref.read(myPostTabProvider.notifier).onRefresh();
-    ref.read(communityTabProvider.notifier).onRefresh();
-    ref.invalidateSelf();
+    const status = FeedResponseStatus.$Accepted;
+    ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
+    ref.read(communityTabProvider.notifier).updateStatus(arg.$1, status);
   }
 
-  Future<void> onMakePayment(BuildContext context, int postId) async {
+  Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generatePaymentLink(postId);
+    final result = await OrdersController.generatePaymentLink(arg.$1);
 
     if (!context.mounted) return;
     pop(context);
@@ -125,5 +132,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers, int> {
 
     ref.read(myPostTabProvider.notifier).onRefresh();
     showToast(result1.data!.label);
+    const status = FeedResponseStatus.$Completed;
+    ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
   }
 }
