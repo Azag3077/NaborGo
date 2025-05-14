@@ -37,7 +37,7 @@ class RegFormField extends StatelessWidget {
     int? maxLength;
     List<TextInputFormatter>? inputFormatters;
     TextCapitalization textCapitalization = TextCapitalization.none;
-    List<String> autofillHints = [];
+    Iterable<String>? autofillHints;
 
     switch (type) {
       case FieldType.email:

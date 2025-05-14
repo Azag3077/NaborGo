@@ -7,7 +7,6 @@ import '../../../components/buttons.dart';
 import '../../../components/page_indicator.dart';
 import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../utils/enums.dart';
@@ -90,7 +89,7 @@ class _CustomerRegistrationScreenState
       ],
       'Add your phone number',
       'Verify your phone number',
-      'Add your basic details',
+      if (!widget.authType.isEmail) 'Add your basic details',
       'Create your password',
     ];
 
@@ -102,6 +101,7 @@ class _CustomerRegistrationScreenState
       ],
       'Verify Phone Number',
       'Verify OTP',
+      if (!widget.authType.isEmail) 'Continue',
       'Continue',
     ];
 
@@ -125,7 +125,6 @@ class _CustomerRegistrationScreenState
                 notifier.onVerifyCode(context, VerificationType.email),
             onSend: () =>
                 notifier.onSendVerification(context, VerificationType.email),
-            onSkip: () => notifier.onSkip(context),
           ),
         ),
         MapEntry(
@@ -160,16 +159,17 @@ class _CustomerRegistrationScreenState
           onSkip: () => notifier.onSkip(context),
         ),
       ),
-      MapEntry(
-        CustomerRegistrationScreenStep.basicDetails,
-        RegFormField(
-          type: FieldType.name,
-          controller: _firstnameController,
-          controller2: _lastnameController,
-          onChanged: notifier.onFirstnameChanged,
-          onChanged2: notifier.onLastnameChanged,
+      if (!widget.authType.isEmail)
+        MapEntry(
+          CustomerRegistrationScreenStep.basicDetails,
+          RegFormField(
+            type: FieldType.name,
+            controller: _firstnameController,
+            controller2: _lastnameController,
+            onChanged: notifier.onFirstnameChanged,
+            onChanged2: notifier.onLastnameChanged,
+          ),
         ),
-      ),
       MapEntry(
         CustomerRegistrationScreenStep.passwordInput,
         RegFormField(

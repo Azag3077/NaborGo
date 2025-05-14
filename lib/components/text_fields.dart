@@ -64,7 +64,7 @@ class CustomTextFormField extends StatelessWidget {
   final int? maxLength;
   final int? maxLines;
   final int? minLines;
-  final List<String> autofillHints;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
