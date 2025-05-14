@@ -14,7 +14,8 @@ import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<CustomerOrder>, RegularOrderStatus?>(_Notifier.new);
+    PaginatedResponse<CustomerOrder>,
+    RegularOrderStatus?>(_Notifier.new);
 
 class _Notifier
     extends PaginatedFamilyAsyncNotifier<CustomerOrder, RegularOrderStatus?> {
@@ -38,7 +39,24 @@ class _Notifier
       pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: details,
+        arguments: details.id,
+      );
+    } else if (details.isCustomer) {
+      PostDetails;
+      UserFeed;
+      pushNamed(
+        context,
+        CustomerPostOrderDetailsPage.routeName,
+        arguments: CustomerPostOrderDetailsPageArgs(
+          id: details.postId!,
+          title: details.serviceAction,
+          // content: details.content,
+          content: 'details.content',
+          createdOn: details.createdOn,
+          // fileUris: details.fileUris,
+          fileUris: [],
+          status: FeedResponseStatus.parse(details.status.label),
+        ),
       );
     } else {
       PostDetails;
@@ -46,14 +64,16 @@ class _Notifier
       pushNamed(
         context,
         CustomerPostOrderDetailsPage.routeName,
-        // arguments: CustomerPostOrderDetailsPageArgs(
-        //   id: details.postId!,
-        //   title: details.title,
-        //   content: details.content,
-        //   createdOn: details.createdOn,
-        //   fileUris: details.fileUris,
-        //   status: details.status,
-        // ),
+        arguments: CustomerPostOrderDetailsPageArgs(
+          id: details.postId!,
+          title: details.serviceAction,
+          // content: details.content,
+          content: 'details.content',
+          createdOn: details.createdOn,
+          // fileUris: details.fileUris,
+          fileUris: [],
+          status: FeedResponseStatus.parse(details.status.label),
+        ),
       );
     }
   }

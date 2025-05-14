@@ -80,6 +80,14 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           itemBuilder: (_, int index) {
             final order = state.data.elementAt(index);
 
+            // final t = '$'
+            if (!order.isCustomer) {
+              // print(order.vendorName);
+              return Text('.');
+              // print(order.postId);
+            }
+
+            return Text('Azag');
             return OrderCard(
               imageUrl: order.vendorPhotoFileUri,
               name: order.vendorName,

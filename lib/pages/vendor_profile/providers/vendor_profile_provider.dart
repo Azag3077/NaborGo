@@ -60,11 +60,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
     if (existingOrderId != null) {
-      // return pushNamed(
-      //   context,
-      //   CustomerRegularOrderDetailsPage.routeName,
-      //   arguments: existingOrderId,
-      // ).ignore();
+      return pushNamed(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        arguments: existingOrderId,
+      ).ignore();
     }
 
     await showModalBottomSheet(

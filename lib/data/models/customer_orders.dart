@@ -26,6 +26,7 @@ class CustomerOrder {
     required this.status,
     required this.reference,
     required this.postId,
+    required this.isCustomer,
   });
 
   final String id;
@@ -37,6 +38,7 @@ class CustomerOrder {
   final RegularOrderStatus status;
   final String reference;
   final int? postId;
+  final bool isCustomer;
 
   factory CustomerOrder.fromJson(Map<String, dynamic> json) {
     return CustomerOrder(
@@ -49,6 +51,7 @@ class CustomerOrder {
       status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       postId: json['postId'],
+      isCustomer: json['isCustomer'],
     );
   }
 }

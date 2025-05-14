@@ -6,8 +6,13 @@ import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../core/services/geolocator_handler.dart';
 import '../../data/network/api_services/user.dart';
+import '../../pages/help_feed/tabs/community/provider.dart';
+import '../../pages/help_feed/tabs/my_post/provider.dart';
+import '../../pages/help_feed/tabs/my_responses/provider.dart';
 import '../../pages/post_request/page.dart';
 import '../../routers/app_routes.dart';
+import '../orders_screen/customer/provider.dart';
+import '../orders_screen/vendor/provider.dart';
 
 class _Notifier extends AutoDisposeNotifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
@@ -16,15 +21,25 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   @override
   int build() {
-    ref.onDispose(_geolocatorHandler.onDispose);
     _initState();
     return 0;
   }
 
   Future<void> _initState() async {
+    ref.onDispose(_onDispose);
     await Future.delayed(const Duration(seconds: 1));
     await notificationPermission();
     await geolocatorPermission();
+  }
+
+  void _onDispose() {
+    _geolocatorHandler.onDispose();
+
+    ref.invalidate(communityTabProvider);
+    ref.invalidate(myPostTabProvider);
+    ref.invalidate(myResponseTabProvider);
+    ref.invalidate(customerOrdersPageProvider);
+    ref.invalidate(openedCardsStateProvider);
   }
 
   Future<void> geolocatorPermission() async =>
