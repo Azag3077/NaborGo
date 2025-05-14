@@ -1,11 +1,10 @@
-import '../enums.dart';
-import 'user.dart';
-
 class VendorProfile {
   VendorProfile({
     required this.id,
     required this.name,
     required this.description,
+    this.existingOrderId,
+    this.serviceAction,
     required this.vendor,
     required this.medias,
   });
@@ -13,6 +12,8 @@ class VendorProfile {
   final String id;
   final String name;
   final String description;
+  final String? existingOrderId;
+  final String? serviceAction;
   final Vendor vendor;
   final List<String> medias;
 
@@ -21,6 +22,8 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
+      existingOrderId: json['existingOrderId'],
+      serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: (json['fileUris'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -37,31 +40,35 @@ class Vendor {
   });
 
   final int id;
-  final UserProfile user;
+  final User user;
 
   factory Vendor.fromJson(Map<String, dynamic> json) {
-    final roleNames = json['roleNames'] == null
-        ? [Role.vendor]
-        : json['roleNames'].cast<String>().map<Role>((role) => Role.values
-            .singleWhere((e) => e.name.toLowerCase() == role.toLowerCase()));
-
-    final user = json['user'];
-    final userProfile = UserProfile(
-      id: user['id'],
-      firstName: user['firstName'],
-      lastName: user['lastName'],
-      email: user['email'] ?? 'dummyemail@gmail.com',
-      // TODO: TBR
-      phoneNumber: user['phoneNumber'] ?? '64654564',
-      photoFileUri: user['photoFileUri'] ?? '',
-      createdOn: DateTime.parse(user['createdOn']),
-      roleNames: roleNames,
-      // gender: Gender.values
-      //     .singleWhere((e) => e.name == json['gender'].toLowerCase()),
-    );
     return Vendor(
       id: json['id'],
-      user: userProfile,
+      user: User.fromJson(json['user']),
+    );
+  }
+}
+
+class User {
+  const User({
+    required this.id,
+    required this.firstName,
+    required this.lastName,
+    required this.createdOn,
+  });
+
+  final String id;
+  final String firstName;
+  final String lastName;
+  final DateTime createdOn;
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'],
+      firstName: json['firstName'],
+      lastName: json['lastName'],
+      createdOn: DateTime.parse(json['createdOn']),
     );
   }
 }

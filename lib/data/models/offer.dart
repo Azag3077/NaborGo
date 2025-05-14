@@ -1,4 +1,4 @@
-import '../enums.dart';
+import 'feed.dart';
 
 class Offer {
   const Offer({
@@ -72,9 +72,7 @@ class AcceptedVendorProfile {
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
-  final TaskStatus status;
-
-  // final FeedStatus status;
+  final FeedResponseStatus status;
   final num price;
 
   factory AcceptedVendorProfile.fromJson(Map<String, dynamic> json) {
@@ -86,8 +84,9 @@ class AcceptedVendorProfile {
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      status: TaskStatus.parse(json['status']),
       // status: FeedStatus.parse(json['status']),
+      // status: TaskStatus.parse(json['status']),
+      status: FeedResponseStatus.parse(json['status']),
       price: json['price'],
     );
   }
@@ -178,7 +177,7 @@ class AcceptedTaskDetails {
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
-  final TaskStatus status;
+  final FeedResponseStatus status;
   final num price;
 
   factory AcceptedTaskDetails.fromJson(Map<String, dynamic> json) {
@@ -191,7 +190,7 @@ class AcceptedTaskDetails {
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      status: TaskStatus.parse(json['status']),
+      status: FeedResponseStatus.parse(json['status']),
       price: json['price'],
     );
   }

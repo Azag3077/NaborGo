@@ -10,7 +10,6 @@ import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../routers/router.dart';
 import '../../post_request/components/container.dart';
@@ -18,6 +17,8 @@ import '../../post_request/provider.dart';
 import 'buttons.dart';
 
 final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
+
+final _commentStateProvider = StateProvider.autoDispose<String>((_) => '');
 
 final _selectedDateStateProvider =
     StateProvider.autoDispose<DateTime?>((_) => null);
@@ -130,142 +131,13 @@ class _TimePickerSheetContent extends StatelessWidget {
   }
 }
 
-class _ConfirmBookingSheetContent extends StatelessWidget {
-  const _ConfirmBookingSheetContent({
-    required this.datetime,
-    required this.text,
-  });
-
-  final DateTime datetime;
-  final String text;
-
-  Widget _buildContainer({
-    required IconData icon,
-    required String label,
-    required String text,
-  }) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16.0.h,
-          vertical: 16.0.h,
-        ),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF1F0F1),
-          borderRadius: BorderRadius.circular(16.0.r),
-        ),
-        child: Column(
-          spacing: 16.0.h,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              spacing: 4.0.w,
-              children: <Widget>[
-                Icon(icon),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 16.0.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              text,
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                fontWeight: FontWeight.w400,
-                color: const Color(0xFF66707A),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.0.w, 32.0.h, 16.0.w, 24.0.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            'Confirm your booking',
-            style: TextStyle(
-              fontSize: 32.0.sp,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          32.0.verticalSpace,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Booking details',
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF171725),
-              ),
-            ),
-          ),
-          16.0.verticalSpace,
-          Row(
-            spacing: 12.0.w,
-            children: <Widget>[
-              _buildContainer(
-                icon: Icons.calendar_month,
-                label: 'Date',
-                text: datetime.toStr(),
-              ),
-              _buildContainer(
-                icon: Icons.access_time,
-                label: 'Time',
-                text: datetime.toStr(),
-              ),
-            ],
-          ),
-          16.0.verticalSpace,
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: 16.0.w,
-              vertical: 12.0.h,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8.0.r),
-              border: Border.all(
-                color: const Color(0xFFBDBCBF),
-              ),
-            ),
-            child: Text(
-              text.isEmpty ? 'No comment' : text,
-              style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 14.0.sp,
-              ),
-            ),
-          ),
-          48.0.verticalSpace,
-          CustomFilledButton(
-            text: 'Confirm booking',
-            onPressed: () => pop(context, true),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class BookADateBottomSheet extends ConsumerWidget {
   const BookADateBottomSheet({
     super.key,
     required this.onConfirmOrder,
   });
 
-  final Function(DateTime, String) onConfirmOrder;
+  final Function(DateTime?, String, List<String>) onConfirmOrder;
 
   Future<void> _onPickDate(WidgetRef ref) async {
     final datetime = ref.read(_selectedDateStateProvider);
@@ -294,25 +166,18 @@ class BookADateBottomSheet extends ConsumerWidget {
     ref.read(_selectedTimeStateProvider.notifier).state = result;
   }
 
-  Future<void> _onContinue(WidgetRef ref, String text) async {
-    print(['Aag', text]);
+  Future<void> _onContinue(WidgetRef ref) async {
+    final comment = ref.read(_commentStateProvider);
     final selectedDatetime = ref.read(_selectedDateStateProvider);
     final time = ref.read(_selectedTimeStateProvider);
 
-    final datetime =
-        selectedDatetime!.copyWith(hour: time?.hour, minute: time?.minute);
-
-    final result = await showModalBottomSheet<bool?>(
-      context: ref.context,
-      isScrollControlled: true,
-      barrierColor: Colors.transparent,
-      builder: (_) => _ConfirmBookingSheetContent(
-        datetime: datetime,
-        text: text,
-      ),
+    final datetime = selectedDatetime?.copyWith(
+      hour: time?.hour,
+      minute: time?.minute,
     );
 
-    if (result == true) onConfirmOrder(datetime, text);
+    final state = ref.read(postRequestPageProvider);
+    onConfirmOrder(datetime, comment, state.filePaths.toList());
   }
 
   Widget _buildTabButton({
@@ -357,7 +222,6 @@ class BookADateBottomSheet extends ConsumerWidget {
     final isNow = ref.watch(_isNowProvider);
     final selectedDate = ref.watch(_selectedDateStateProvider);
     final selectedTime = ref.watch(_selectedTimeStateProvider);
-    String text = '';
 
     final state = ref.watch(postRequestPageProvider);
     final notifier = ref.read(postRequestPageProvider.notifier);
@@ -406,10 +270,8 @@ class BookADateBottomSheet extends ConsumerWidget {
             radius: 12.0.r,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
-            onChanged: (value) {
-              print([value, text]);
-              text = value;
-            },
+            onChanged: (value) =>
+                ref.read(_commentStateProvider.notifier).state = value,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.sp,
               vertical: 14.0.sp,
@@ -502,7 +364,7 @@ class BookADateBottomSheet extends ConsumerWidget {
             text: Work4MeText.continueStr,
             isDisabled:
                 !isNow && (selectedDate == null || selectedTime == null),
-            onPressed: () => _onContinue(ref, text),
+            onPressed: () => _onContinue(ref),
           )
         ],
       ),
@@ -511,48 +373,64 @@ class BookADateBottomSheet extends ConsumerWidget {
 }
 
 class SuccessfulBottomSheet extends ConsumerWidget {
-  const SuccessfulBottomSheet({
-    super.key,
-    required this.orderId,
-    required this.onBackToHome,
-  });
+  const SuccessfulBottomSheet(this.orderId, {super.key});
 
   final String orderId;
-  final VoidCallback onBackToHome;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopScope(
       canPop: false,
       child: BottomSheetLayout(
-        pryButtonText: Work4MeText.backToHome,
-        onPryButton: onBackToHome,
-        fillPryButton: true,
-        showCancelButton: false,
-        content: SizedBox(
-          width: double.infinity,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                child: Image.asset(ImageAssetNames.successful),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Image.asset(ImageAssetNames.successful)
+                .animate(delay: 300.ms)
+                .fadeIn(duration: 600.ms)
+                .scale(duration: 600.ms, curve: Curves.easeOutBack),
+            Text(
+              'Order Confirmed',
+              style: TextStyle(
+                color: const Color(0XFF1F1F1F),
+                fontSize: 24.sp,
+                fontWeight: FontWeight.bold,
+                fontFamily: Work4MeAssetsPath.work4MeFont,
               ),
-              Text(
-                Work4MeText.bookingSuccessful,
-                style: Work4MeTextStyle.h6SemiBold,
+            )
+                .animate(delay: 300.ms)
+                .slideY(begin: 0.3, duration: 500.ms)
+                .fadeIn(duration: 500.ms),
+            Text(
+              'Order ID: $orderId',
+              style: TextStyle(
+                fontSize: 16.0.sp,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF504D52),
               ),
-              Text(
-                'Order ID: $orderId',
-                style: TextStyle(
-                  fontSize: 16.0.sp,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF504D52),
+            )
+                .animate(delay: 300.ms)
+                .slideY(begin: 0.3, duration: 500.ms)
+                .fadeIn(duration: 500.ms),
+            24.0.verticalSpace,
+            CustomFilledButton(
+              text: 'View order',
+              onPressed: () => pop(context, 0),
+            ),
+            16.0.verticalSpace,
+            OutlinedButton(
+              onPressed: () => pop(context, 1),
+              style: OutlinedButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 12.0.h),
+                foregroundColor: epicBlue,
+                side: BorderSide(color: epicBlue, width: 1.4.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0.r),
                 ),
               ),
-              24.0.verticalSpace,
-            ],
-          ),
+              child: const Center(child: Text('Back to home')),
+            ),
+          ],
         ),
       ),
     );

@@ -10,17 +10,32 @@ abstract class OrdersController {
   static Future<ApiResponse<String>> orderVendor({
     required String id,
     DateTime? scheduledDate,
-    String? comment,
+    required String comment,
+    required List<String> filePaths,
   }) async {
+    final formData = FormData.fromMap({
+      'VendorServiceId': id,
+      'StartDate': scheduledDate,
+    });
+
+    if (comment.isNotEmpty) {
+      formData.fields.add(MapEntry('RequestMessage', comment));
+    }
+    if (scheduledDate != null) {
+      final startDate = scheduledDate.toIso8601String();
+      formData.fields.add(MapEntry('StartDate', startDate));
+    }
+
+    for (String path in filePaths) {
+      final filename = path.split('/').last;
+      final file = await MultipartFile.fromFile(path, filename: filename);
+      formData.files.add(MapEntry('Files', file));
+    }
+
     try {
-      final formData = FormData.fromMap({
-        'VendorServiceId': id,
-        'ScheduledDate': scheduledDate,
-        'AdditionalComment': comment,
-      });
       final result = await DioClient.dio.post(orderEndpoint, data: formData);
 
-      return ApiResponse(data: result.data);
+      return ApiResponse(data: result.data['reference']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -100,7 +115,7 @@ abstract class OrdersController {
   }
 
   static Future<PaginatedResponse<CustomerOrder>> getCustomerOrders({
-    required String status,
+    String? status,
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
@@ -141,6 +156,12 @@ abstract class OrdersController {
     );
 
     return PaginatedResponse.fromJson(response.data, VendorOrder.fromJson);
+  }
+
+  static Future<VendorOrderDetails> geCustomerOrderDetails(String id) async {
+    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
+
+    return VendorOrderDetails.fromJson(response.data);
   }
 
   static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {

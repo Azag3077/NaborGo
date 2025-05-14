@@ -45,13 +45,13 @@ class _AsyncNotifier extends PaginatedNotifier<ChatDetails, Null> {
     state = AsyncData(state.value!);
 
     final details = state.value!.elementAt(index);
-    final order = CustomerOrder(
-      id: details.id,
-      vendorName: details.username,
-      photoFileUri: details.imageUrl!,
-      createdOn: details.datetime,
-    );
-    pushNamed(context, AppRoutes.chat.routeName, arguments: order);
+    // final order = CustomerOrder(
+    //   id: details.id,
+    //   vendorName: details.username,
+    //   photoFileUri: details.imageUrl!,
+    //   createdOn: details.datetime,
+    // );
+    // pushNamed(context, AppRoutes.chat.routeName, arguments: order);
   }
 
   void rateVendor(BuildContext context) =>

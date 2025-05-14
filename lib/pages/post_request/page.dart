@@ -4,13 +4,28 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
-import '../../data/models/feed.dart';
 import '../../utils/validators.dart';
 import 'components/container.dart';
 import 'provider.dart';
 
+class PostRequestPageArgs {
+  const PostRequestPageArgs({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.fileUris,
+  });
+
+  final int id;
+  final String title;
+  final String? content;
+  final List<String> fileUris;
+}
+
 class PostRequestPage extends ConsumerStatefulWidget {
-  const PostRequestPage({super.key});
+  const PostRequestPage(this.pageArgs, {super.key});
+
+  final PostRequestPageArgs? pageArgs;
 
   static const routeName = 'post-request';
 
@@ -23,18 +38,14 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  UserFeed? _post;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _post = ModalRoute.of(context)!.settings.arguments as UserFeed?;
-
-      _titleController.text = _post?.title ?? '';
-      _descriptionController.text = _post?.content ?? '';
+      _titleController.text = widget.pageArgs?.title ?? '';
+      _descriptionController.text = widget.pageArgs?.content ?? '';
       final notifier = ref.read(postRequestPageProvider.notifier);
-      notifier.addImages(_post?.fileUris);
+      notifier.addImages(widget.pageArgs?.fileUris);
 
       _titleController.addListener(_controllerListener);
       _descriptionController.addListener(_controllerListener);
@@ -56,8 +67,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
 
-    final prevTitle = (_post?.title ?? '');
-    final prevDescription = (_post?.content ?? '');
+    final prevTitle = (widget.pageArgs?.title ?? '');
+    final prevDescription = (widget.pageArgs?.content ?? '');
 
     final hasChanged = title != prevTitle || description != prevDescription;
 
@@ -78,7 +89,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
         appBar: AppBar(
           elevation: 1,
           surfaceTintColor: Colors.transparent,
-          title: Text(_post == null ? 'Post a request' : 'Update request'),
+          title: Text(
+              widget.pageArgs == null ? 'Post a request' : 'Update request'),
           shadowColor: Colors.black.withValues(alpha: .4),
         ),
         body: Padding(
@@ -147,7 +159,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                     : () => notifier.onPostRequest(
                           context: context,
                           formKey: _formKey,
-                          postId: _post?.id,
+                          postId: widget.pageArgs?.id,
                           title: _titleController.text.trim(),
                           description: _descriptionController.text.trim(),
                         ),
@@ -158,7 +170,9 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                     borderRadius: BorderRadius.circular(4.0.r),
                   ),
                 ),
-                child: Text('${_post == null ? 'Post' : 'Update'} request'),
+                child: Text(
+                  '${widget.pageArgs == null ? 'Post' : 'Update'} request',
+                ),
               ),
               12.verticalSpace,
             ],

@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/animated_widgets.dart';
-import '../../../components/buttons.dart';
-import '../../../constants/color_constants.dart';
-import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/num.dart';
-import '../../../data/models/feed.dart';
-import '../../../screens/chat/components/profile_image.dart';
-import '../../../screens/image_viewer/provider.dart';
-import '../../help_feed/tabs/community/provider.dart';
-import '../../help_feed/tabs/my_responses/provider.dart';
-import '../components/details_layout.dart';
+import '../../../../data/models/feed.dart';
+import '../../../../components/animated_widgets.dart';
+import '../../../../components/buttons.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/datetime.dart';
+import '../../../../core/extensions/num.dart';
+import '../../../../screens/chat/components/profile_image.dart';
+import '../../../../screens/image_viewer/provider.dart';
+import '../../../help_feed/tabs/community/provider.dart';
+import '../../../help_feed/tabs/my_responses/provider.dart';
+import '../../components/details_layout.dart';
 import 'provider.dart';
 
 class VendorPostDetailsPage extends ConsumerWidget {

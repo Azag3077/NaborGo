@@ -76,7 +76,7 @@ enum FeedStatus {
   }
 }
 
-enum TaskStatus {
+enum RegularOrderStatus {
   $Created,
   $Accepted,
   $PendingStartConfirmation,
@@ -88,8 +88,8 @@ enum TaskStatus {
 
   String get label => name.replaceAll(r'$', '');
 
-  static TaskStatus parse(String str) =>
-      TaskStatus.values.singleWhere((e) => e.label == str);
+  static RegularOrderStatus parse(String str) =>
+      RegularOrderStatus.values.singleWhere((e) => e.label == str);
 }
 
 enum AuthType {

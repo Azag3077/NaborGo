@@ -30,7 +30,7 @@ class NavigationScreen extends ConsumerWidget {
         ? <Widget>[
             const CustomerHomeScreen(),
             const ChatListScreen(),
-            const PostRequestPage(),
+            const PostRequestPage(null),
             const CustomerOrdersScreen(),
             const CustomerAccountScreen(),
           ]

@@ -98,8 +98,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 imageUrl: order.photoFileUri,
                 name: order.customerFullName,
                 datetime: order.acceptedDate,
-                address: order.city,
-                status: status,
+                // status: status,
+                status: RegularOrderStatus.$Completed,
                 isCustomer: false,
                 onPressed: () => notifier.onPressed(context),
               );

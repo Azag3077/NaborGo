@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/place_holders.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
+import '../../chat/components/profile_image.dart';
 
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
-    required this.imageUrl,
+    this.imageUrl,
     required this.name,
     required this.datetime,
-    required this.address,
     required this.status,
     required this.isCustomer,
     this.onPressed,
   });
 
-  final String imageUrl;
+  final String? imageUrl;
   final String name;
   final DateTime? datetime;
-  final String? address;
-  final OrderStatus status;
+  final RegularOrderStatus status;
   final bool isCustomer;
   final VoidCallback? onPressed;
 
@@ -58,15 +56,9 @@ class OrderCard extends StatelessWidget {
                 Row(
                   spacing: 8.0.w,
                   children: <Widget>[
-                    ImageLoader(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      width: 20.0.w,
-                      height: 20.0.w,
-                      clipBehavior: Clip.hardEdge,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20.0.w),
-                      ),
+                    ProfileImage(
+                      imageUrl: imageUrl,
+                      dimension: 40.0.w,
                     ),
                     Expanded(
                       child: Text(

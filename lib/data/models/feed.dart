@@ -403,29 +403,3 @@ enum FeedResponseStatus {
     }
   }
 }
-
-// Color get _getBgColor {
-//   switch (feed.status) {
-//     case FeedResponseStatus.$Pending:
-//       return const Color(0xFFDADBE0);
-//     case FeedResponseStatus.$Accepted:
-//       return const Color(0xFF53B072);
-//     case FeedResponseStatus.$Completed:
-//       return const Color(0xFF53B072);
-//     case FeedResponseStatus.$Lost:
-//       return const Color(0xFFEC4755);
-//   }
-// }
-//
-// Color get _getFgColor {
-//   switch (feed.status) {
-//     case FeedResponseStatus.$Pending:
-//       return Colors.white;
-//     case FeedResponseStatus.$Accepted:
-//       return Colors.white;
-//     case FeedResponseStatus.$Completed:
-//       return Colors.white;
-//     case FeedResponseStatus.$Lost:
-//       return Colors.white;
-//   }
-// }

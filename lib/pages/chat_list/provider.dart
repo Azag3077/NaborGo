@@ -43,13 +43,14 @@ class _AsyncNotifier extends PaginatedNotifier<ChatDetails, Null> {
     state.value![index] = notification.markAsRead();
     state = AsyncData(state.value!);
 
-    final details = state.value!.elementAt(index);
-    final order = CustomerOrder(
-      id: details.id,
-      vendorName: details.username,
-      photoFileUri: details.imageUrl!,
-      createdOn: details.datetime,
-    );
-    pushNamed(context, AppRoutes.chat.routeName, arguments: order);
+    // final details = state.value!.elementAt(index);
+    // final order = CustomerOrder(
+    //   id: details.id,
+    //   vendorName: details.username,
+    //   vendorPhotoFileUri: details.imageUrl,
+    //   createdOn: details.datetime,
+    //   status: details,
+    // );
+    // pushNamed(context, AppRoutes.chat.routeName, arguments: order);
   }
 }

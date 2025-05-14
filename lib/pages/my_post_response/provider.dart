@@ -17,7 +17,6 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../account/components/dialog.dart';
 import '../help_feed/tabs/community/provider.dart';
-import '../help_feed/tabs/my_post/components/bottom_sheet.dart';
 import '../help_feed/tabs/my_post/provider.dart';
 import '../post_request/page.dart';
 import 'page.dart';
@@ -58,8 +57,14 @@ class _AsyncNotifier
     // );
   }
 
-  void _onEdit(BuildContext context, UserFeed feed) =>
-      pushReplacementNamed(context, PostRequestPage.routeName, arguments: feed);
+  void _onEdit(BuildContext context, UserFeed details) =>
+      pushReplacementNamed(context, PostRequestPage.routeName,
+          arguments: PostRequestPageArgs(
+            id: details.id,
+            title: details.title,
+            content: details.content,
+            fileUris: details.fileUris,
+          ));
 
   Future<void> _onDelete(BuildContext context, UserFeed feed) async {
     pop(context);

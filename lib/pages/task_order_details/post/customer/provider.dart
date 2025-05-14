@@ -3,22 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/spinner.dart';
-import '../../../components/webview.dart';
-import '../../../data/models/feed.dart';
-import '../../../data/models/offer.dart';
-import '../../../data/network/api_services/customer_offer.dart';
-import '../../../data/network/api_services/orders.dart';
-import '../../../routers/router.dart';
-import '../../../utils/toast.dart';
-import '../../help_feed/tabs/community/provider.dart';
-import '../../help_feed/tabs/my_post/provider.dart';
-import '../../post_request/page.dart';
+import '../../../../components/spinner.dart';
+import '../../../../components/webview.dart';
+import '../../../../data/models/feed.dart';
+import '../../../../data/models/offer.dart';
+import '../../../../data/network/api_services/customer_offer.dart';
+import '../../../../data/network/api_services/orders.dart';
+import '../../../../routers/router.dart';
+import '../../../../utils/toast.dart';
+import '../../../help_feed/tabs/community/provider.dart';
+import '../../../help_feed/tabs/my_post/provider.dart';
+import '../../../post_request/page.dart';
+import 'page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 
-final customerPostDetailsPageProvider = AutoDisposeAsyncNotifierProviderFamily<
-    _Notifier, CustomerOffers, (int, FeedResponseStatus)>(_Notifier.new);
+final customerPostOrderDetailsPageProvider =
+    AutoDisposeAsyncNotifierProviderFamily<_Notifier, CustomerOffers,
+        (int, FeedResponseStatus)>(_Notifier.new);
 
 class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     (int, FeedResponseStatus)> {
@@ -41,29 +43,32 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
         useAddressEndpoint = false;
     }
 
-    final result =
-        await CustomerOfferController.getCustomerOffers(id, useAddressEndpoint);
-
-    ref.read(myPostTabProvider.notifier).onRefresh();
-
-    return result;
+    return await CustomerOfferController.getCustomerOffers(
+        id, useAddressEndpoint);
   }
 
   Future<void> retry() async {
     state = const AsyncLoading();
     final value =
-        await ref.refresh(customerPostDetailsPageProvider(arg).future);
+        await ref.refresh(customerPostOrderDetailsPageProvider(arg).future);
     state = AsyncData(value);
   }
 
   void onDelete(BuildContext context, int detailsId) =>
       ref.read(myPostTabProvider.notifier).onDelete(context, detailsId);
 
-  void onShare(BuildContext context, UserFeed feed) =>
-      ref.read(myPostTabProvider.notifier).onShare(context, feed);
+  void onShare(BuildContext context, CustomerPostOrderDetailsPageArgs feed) {}
 
-  void onEdit(BuildContext context, UserFeed feed) =>
-      pushNamed(context, PostRequestPage.routeName, arguments: feed);
+  // ref.read(myPostTabProvider.notifier).onShare(context, feed);
+
+  void onEdit(BuildContext context, CustomerPostOrderDetailsPageArgs details) =>
+      pushNamed(context, PostRequestPage.routeName,
+          arguments: PostRequestPageArgs(
+            id: details.id,
+            title: details.title,
+            content: details.content,
+            fileUris: details.fileUris,
+          ));
 
   Future<void> onIgnore(BuildContext context, int id) async {
     _addLoadingKey('Ignore$id');

@@ -12,7 +12,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/vendor/page.dart';
+import '../../../task_order_details/post/vendor/page.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(

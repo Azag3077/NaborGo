@@ -22,8 +22,9 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
-import '../pages/task_order_details/customer/page.dart';
-import '../pages/task_order_details/vendor/page.dart';
+import '../pages/task_order_details/post/customer/page.dart';
+import '../pages/task_order_details/post/vendor/page.dart';
+import '../pages/task_order_details/regular/customer/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
@@ -47,6 +48,9 @@ import '../screens/wallet_screen/wallet_transaction_history_filter.dart';
 
 export 'router.dart';
 
+T _getArgs<T>(BuildContext context) =>
+    ModalRoute.of(context)!.settings.arguments as T;
+
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
@@ -69,11 +73,14 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   RateVendorPage.routeName: (context) => RateVendorPage(),
   OfferHelpPage.routeName: (context) => const OfferHelpPage(),
   PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
-  PostRequestPage.routeName: (context) => const PostRequestPage(),
+  PostRequestPage.routeName: (context) => PostRequestPage(_getArgs(context)),
   MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
   VendorPostDetailsPage.routeName: (_) => const VendorPostDetailsPage(),
-  CustomerPostDetailsPage.routeName: (_) => const CustomerPostDetailsPage(),
+  CustomerPostOrderDetailsPage.routeName: (context) =>
+      CustomerPostOrderDetailsPage(_getArgs(context)),
+  CustomerRegularOrderDetailsPage.routeName: (context) =>
+      CustomerRegularOrderDetailsPage(_getArgs<String>(context)),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

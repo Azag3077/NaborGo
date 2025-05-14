@@ -17,7 +17,7 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/customer/page.dart';
+import '../../../task_order_details/post/customer/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -54,8 +54,18 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     state = AsyncData(value);
   }
 
-  void onPressed(BuildContext context, UserFeed feed) =>
-      pushNamed(context, CustomerPostDetailsPage.routeName, arguments: feed);
+  void onPressed(BuildContext context, UserFeed details) => pushNamed(
+        context,
+        CustomerPostOrderDetailsPage.routeName,
+        arguments: CustomerPostOrderDetailsPageArgs(
+          id: details.id,
+          title: details.title,
+          content: details.content,
+          createdOn: details.createdOn,
+          fileUris: details.fileUris,
+          status: details.status,
+        ),
+      );
 
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
     final result = await showModalBottomSheet<int?>(
@@ -71,8 +81,14 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     if (result == 2) return onDelete(context, feed.id);
   }
 
-  void onEdit(BuildContext context, UserFeed feed) =>
-      pushNamed(context, PostRequestPage.routeName, arguments: feed);
+  void onEdit(BuildContext context, UserFeed details) =>
+      pushNamed(context, PostRequestPage.routeName,
+          arguments: PostRequestPageArgs(
+            id: details.id,
+            title: details.title,
+            content: details.content,
+            fileUris: details.fileUris,
+          ));
 
   Future<void> onDelete(BuildContext context, int detailsId) async {
     final canDelete = await showModalBottomSheet<bool?>(

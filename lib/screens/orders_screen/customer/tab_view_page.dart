@@ -13,14 +13,12 @@ import 'provider.dart';
 class CustomerOrderTabBarView extends ConsumerWidget {
   const CustomerOrderTabBarView(this.status, {super.key});
 
-  final OrderStatus? status;
+  final RegularOrderStatus? status;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = OrderStatus.canceled;
-    final arg = status?.serverName;
-    final stateAsyncValue = ref.watch(customerOrdersPageProvider(arg));
-    final notifier = ref.read(customerOrdersPageProvider(arg).notifier);
+    final stateAsyncValue = ref.watch(customerOrdersPageProvider(status));
+    final notifier = ref.read(customerOrdersPageProvider(status).notifier);
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 5),
@@ -83,13 +81,12 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             final order = state.data.elementAt(index);
 
             return OrderCard(
-              imageUrl: order.photoFileUri,
+              imageUrl: order.vendorPhotoFileUri,
               name: order.vendorName,
-              datetime: order.acceptedDate,
-              address: order.city,
-              status: status,
+              datetime: order.createdOn,
+              status: order.status,
               isCustomer: true,
-              onPressed: () => notifier.onPressed(context, order.id, status),
+              onPressed: () => notifier.onPressed(context, order),
             );
           },
         );

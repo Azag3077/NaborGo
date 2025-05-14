@@ -42,7 +42,11 @@ class FutureErrorWidget extends StatelessWidget {
         child: Column(
           children: <Widget>[
             SizedBox(height: 24.0.h),
-            Text(title, style: Work4MeTextStyle.subHeadLine),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Work4MeTextStyle.subHeadLine,
+            ),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(

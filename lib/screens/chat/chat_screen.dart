@@ -28,14 +28,14 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     late final String receiverId;
-    late final String photoFileUri;
+    late final String? photoFileUri;
     late final String username;
 
     final order = ModalRoute.of(context)!.settings.arguments;
 
     if (order is CustomerOrder) {
       receiverId = order.id;
-      photoFileUri = order.photoFileUri;
+      photoFileUri = order.vendorPhotoFileUri;
       username = order.vendorName;
     } else {
       receiverId = (order as VendorOrder).id;

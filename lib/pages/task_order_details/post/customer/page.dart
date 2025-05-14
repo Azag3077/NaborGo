@@ -4,27 +4,45 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/animated_widgets.dart';
-import '../../../components/buttons.dart';
-import '../../../components/error_widget.dart';
-import '../../../components/place_holders.dart';
-import '../../../constants/asset_path.dart';
-import '../../../constants/color_constants.dart';
-import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/num.dart';
-import '../../../data/models/feed.dart';
-import '../../../screens/chat/components/profile_image.dart';
-import '../../help_feed/tabs/community/provider.dart';
-import '../../help_feed/tabs/my_post/provider.dart';
-import '../components/card.dart';
-import '../components/details_layout.dart';
-import '../components/popup_menu_item.dart';
+import '../../../../components/animated_widgets.dart';
+import '../../../../components/buttons.dart';
+import '../../../../components/error_widget.dart';
+import '../../../../components/place_holders.dart';
+import '../../../../constants/asset_path.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/datetime.dart';
+import '../../../../core/extensions/num.dart';
+import '../../../../data/models/feed.dart';
+import '../../../../screens/chat/components/profile_image.dart';
+import '../../components/card.dart';
+import '../../components/details_layout.dart';
+import '../../components/popup_menu_item.dart';
 import 'provider.dart';
 
-class CustomerPostDetailsPage extends ConsumerWidget {
-  const CustomerPostDetailsPage({super.key});
+class CustomerPostOrderDetailsPageArgs {
+  const CustomerPostOrderDetailsPageArgs({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.createdOn,
+    required this.fileUris,
+    required this.status,
+  });
 
-  static const routeName = 'customer-post-details';
+  final int id;
+  final String title;
+  final String? content;
+  final DateTime createdOn;
+  final List<String> fileUris;
+  final FeedResponseStatus status;
+}
+
+class CustomerPostOrderDetailsPage extends ConsumerWidget {
+  const CustomerPostOrderDetailsPage(this.pageArgs, {super.key});
+
+  final CustomerPostOrderDetailsPageArgs pageArgs;
+
+  static const routeName = 'customer-post-order-details';
 
   Widget _buildTitleText(String text) {
     return Padding(
@@ -67,48 +85,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final args = (pageArgs.id, pageArgs.status);
+    final asyncValue = ref.watch(customerPostOrderDetailsPageProvider(args));
+    final notifier =
+        ref.read(customerPostOrderDetailsPageProvider(args).notifier);
     final loadingState = ref.watch(loadingStateProvider);
-
-    late final String title;
-    late final String? content;
-    late final DateTime createdOn;
-    late final List<String> fileUris;
-    late final UserFeed feed;
-    late final FeedResponseStatus status;
-
-    final details = ModalRoute.of(context)!.settings.arguments as dynamic;
-    final (int, FeedResponseStatus) args = (details.id, details.status);
-
-    /// Offer has not been sent for this post
-    /// therefore the post was clicked from the "Community tab"
-    if (details is PostDetails) {
-      /// Extracting the needed details for this page
-      /// from the [communityTabProvider].
-      final allPostDetails = ref.watch(communityTabProvider).valueOrNull?.data;
-      final postDetails =
-          allPostDetails?.where((d) => d.id == args.$1).firstOrNull ?? details;
-      title = postDetails.title;
-      content = postDetails.content;
-      createdOn = postDetails.createdOn;
-      fileUris = postDetails.fileUris;
-      feed = postDetails.toUserFeed();
-      status = postDetails.status;
-    } else {
-      /// Extracting the needed details for this page
-      /// from the [myPostTabProvider].
-      details as UserFeed;
-      final allPostDetails = ref.watch(myPostTabProvider).valueOrNull?.data;
-      final postDetails =
-          allPostDetails?.where((d) => d.id == args.$1).firstOrNull ?? details;
-      title = postDetails.title;
-      content = postDetails.content;
-      createdOn = postDetails.createdOn;
-      fileUris = postDetails.fileUris;
-      status = postDetails.status;
-    }
-
-    final asyncValue = ref.watch(customerPostDetailsPageProvider(args));
-    final notifier = ref.read(customerPostDetailsPageProvider(args).notifier);
 
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
@@ -120,7 +101,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Your Post Request'),
         actions: <Widget>[
-          if (status.isPending || status.isAvailable)
+          if (pageArgs.status.isPending || pageArgs.status.isAvailable)
             PopupMenuButton(
               position: PopupMenuPosition.under,
               offset: const Offset(0.0, 8.0),
@@ -129,21 +110,21 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                   CustomPopupMenuItem(
                     text: 'Share post',
                     iconData: Icons.share_outlined,
-                    onTap: () => notifier.onShare(context, feed),
+                    onTap: () => notifier.onShare(context, pageArgs),
                   ),
-                  if (status.isPending)
+                  if (pageArgs.status.isPending)
                     CustomPopupMenuItem(
                       text: 'Edit post',
                       iconData: Icons.drive_file_rename_outline,
-                      onTap: () => notifier.onEdit(context, feed),
+                      onTap: () => notifier.onEdit(context, pageArgs),
                     ),
-                  if (status.isPending)
+                  if (pageArgs.status.isPending)
                     CustomPopupMenuItem(
                       text: 'Delete post',
                       iconData: CupertinoIcons.delete,
                       iconColor: Theme.of(context).colorScheme.error,
                       textColor: Theme.of(context).colorScheme.error,
-                      onTap: () => notifier.onDelete(context, args.$1),
+                      onTap: () => notifier.onDelete(context, pageArgs.id),
                     ),
                 ];
               },
@@ -155,7 +136,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.0.w),
         child: RefreshIndicator(
           onRefresh: () =>
-              ref.refresh(customerPostDetailsPageProvider(args).future),
+              ref.refresh(customerPostOrderDetailsPageProvider(args).future),
           child: CustomScrollView(
             slivers: <Widget>[
               /// Poster Profile, Post Description, DateTime and Address
@@ -185,18 +166,9 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                // Text(
-                                //   userprofile!.fullname,
-                                //   style: TextStyle(
-                                //     fontSize: 18.0.sp,
-                                //     fontWeight: FontWeight.w500,
-                                //     color: const Color(0xFF0E0E0E),
-                                //   ),
-                                // ),
                                 Text(
                                   'You posted: '
-                                  '${createdOn.timeAgo1()}',
-                                  // '${distance != null ? ' | $distance' : ''}',
+                                  '${pageArgs.createdOn.timeAgo1()}',
                                   style: TextStyle(
                                     fontSize: 12.0.sp,
                                     fontWeight: FontWeight.w600,
@@ -214,14 +186,14 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                               vertical: 2.0.h,
                             ),
                             decoration: BoxDecoration(
-                              color: status.bgColor,
+                              color: pageArgs.status.bgColor,
                               borderRadius: BorderRadius.circular(5.0.r),
                             ),
                             child: Text(
-                              status.label,
+                              pageArgs.status.label,
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                color: status.fgColor,
+                                color: pageArgs.status.fgColor,
                                 fontSize: 12.0.sp,
                               ),
                             ),
@@ -234,16 +206,17 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                     /// 📋 Request Details
                     PostDetailLayout(
                       username: 'customerName',
-                      title: title,
-                      content: content,
+                      title: pageArgs.title,
+                      content: pageArgs.content,
                       address: address,
-                      createdOn: createdOn,
-                      fileUris: fileUris,
+                      createdOn: pageArgs.createdOn,
+                      fileUris: pageArgs.fileUris,
                       isLoading: asyncValue.isLoading,
                       isCustomer: true,
-                      status: status,
-                      onEdit: (status.isPending || status.isAvailable)
-                          ? () => notifier.onEdit(context, feed)
+                      status: pageArgs.status,
+                      onEdit: (pageArgs.status.isPending ||
+                              pageArgs.status.isAvailable)
+                          ? () => notifier.onEdit(context, pageArgs)
                           : null,
                     ),
                   ],
@@ -251,7 +224,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
               ),
 
               /// 'Interested helper' label
-              if (status.isPending)
+              if (pageArgs.status.isPending)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(top: 8.0.h),
@@ -265,7 +238,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
               /// Error View
               if (error != null && stackTrace != null)
                 if (asyncValue.isLoading)
-                  _buildLoadingWidget(status)
+                  _buildLoadingWidget(pageArgs.status)
                 else
                   SliverToBoxAdapter(
                     child: SizedBox(
@@ -273,21 +246,21 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                       child: FutureErrorWidget(
                         error: error,
                         stackTrace: stackTrace,
-                        actionCallback: () =>
-                            ref.refresh(customerPostDetailsPageProvider(args)),
+                        actionCallback: () => ref.refresh(
+                            customerPostOrderDetailsPageProvider(args)),
                       ),
                     ),
                   )
 
               /// Loading view
               else if (asyncValue.isLoading && !asyncValue.hasValue)
-                _buildLoadingWidget(status)
+                _buildLoadingWidget(pageArgs.status)
 
               ///
-              else if (asyncValue.hasValue && status.isPending)
+              else if (asyncValue.hasValue && pageArgs.status.isPending)
                 if (offers!.isEmpty)
                   if (asyncValue.isLoading)
-                    _buildLoadingWidget(status)
+                    _buildLoadingWidget(pageArgs.status)
                   else
                     SliverToBoxAdapter(
                       child: Container(
@@ -307,7 +280,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                             8.0.verticalSpace,
                             FilledButton(
                               onPressed: () => ref.refresh(
-                                  customerPostDetailsPageProvider(args)),
+                                  customerPostOrderDetailsPageProvider(args)),
                               style: FilledButton.styleFrom(
                                 backgroundColor: epicBlue,
                                 shape: RoundedRectangleBorder(
@@ -483,7 +456,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                         ],
                       ),
                       32.0.verticalSpace,
-                      if (status.isActive)
+                      if (pageArgs.status.isActive)
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 12.0.w,
@@ -529,7 +502,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             /// ☑️ Make payment Button
-            if (status.isAwaitingPayment)
+            if (pageArgs.status.isAwaitingPayment)
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: 16.0.h,

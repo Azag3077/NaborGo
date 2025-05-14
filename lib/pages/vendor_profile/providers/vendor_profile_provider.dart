@@ -3,10 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
-import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
-import '../../../data/enums.dart';
-import '../../../data/models/user.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
@@ -16,6 +13,7 @@ import '../../../screens/media_display/models/media.dart';
 import '../../../screens/media_display/page.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
+import '../../task_order_details/regular/customer/page.dart';
 import '../components/bottom_sheet.dart';
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
@@ -58,31 +56,44 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
-  Future<void> onRequest(BuildContext context) async {
+  Future<void> onRequest(BuildContext context, String? existingOrderId) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
+
+    if (existingOrderId != null) {
+      // return pushNamed(
+      //   context,
+      //   CustomerRegularOrderDetailsPage.routeName,
+      //   arguments: existingOrderId,
+      // ).ignore();
+    }
 
     await showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 800),
+        reverseDuration: const Duration(milliseconds: 400),
+      ),
       isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
-        onConfirmOrder: (selectedDate, text) =>
-            _handleRequest(context, selectedDate, text),
+        onConfirmOrder: (selectedDate, text, filePaths) =>
+            _handleRequest(context, selectedDate, text, filePaths),
       ),
     );
   }
 
   Future<void> _handleRequest(
     BuildContext context,
-    DateTime scheduledDate,
+    DateTime? scheduledDate,
     String comment,
+    List<String> filePaths,
   ) async {
-    pop(context);
     showSpinnerDialog(context, canPop: false);
 
     final response = await OrdersController.orderVendor(
       id: arg,
       comment: comment,
       scheduledDate: scheduledDate,
+      filePaths: filePaths,
     );
 
     if (!context.mounted) return;
@@ -93,15 +104,34 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (response.hasData) return _handleSuccess(context, response.data!);
   }
 
-  Future<void> _handleSuccess(BuildContext context, String orderId) async {
-    showModalBottomSheet(
+  Future<void> _handleSuccess(BuildContext context, String reference) async {
+    pop(context);
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    if (!context.mounted) return;
+
+    final result = await showModalBottomSheet<int?>(
       context: context,
+      enableDrag: false,
       isScrollControlled: true,
-      builder: (_) => SuccessfulBottomSheet(
-        orderId: orderId,
-        onBackToHome: () => popUntil(context, AppRoutes.navigation.routeName),
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 600),
       ),
+      builder: (_) => SuccessfulBottomSheet(reference.split('-').last),
     );
+
+    if (!context.mounted || result is! int) return;
+
+    if (result == 0) {
+      return pushNamedAndRemoveUntil(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        until: AppRoutes.navigation.routeName,
+        arguments: reference,
+      );
+    }
+
+    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 }
 

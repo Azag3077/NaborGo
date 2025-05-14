@@ -6,7 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../data/models/feed.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
-import '../../pages/task_order_details/customer/page.dart';
+import '../../pages/task_order_details/post/customer/page.dart';
 import '../../routers/router.dart';
 
 class FCMHelper {
@@ -97,14 +97,21 @@ class FCMHelper {
     final screen = data['screen'];
 
     if (screen == 'AcceptedPost') {
-      final taskDetails = PostDetails.mapForAcceptedPostScreen(data);
+      final details = PostDetails.mapForAcceptedPostScreen(data);
       final context = navigatorKey.currentContext;
       if (context == null || !context.mounted) return;
 
       pushNamed(
         context,
-        CustomerPostDetailsPage.routeName,
-        arguments: taskDetails,
+        CustomerPostOrderDetailsPage.routeName,
+        arguments: CustomerPostOrderDetailsPageArgs(
+          id: details.id,
+          title: details.title,
+          content: details.content,
+          createdOn: details.createdOn,
+          fileUris: details.fileUris,
+          status: details.status,
+        ),
       );
     }
 
