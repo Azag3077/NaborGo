@@ -98,8 +98,6 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
 
-    print(address);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Post Request'),

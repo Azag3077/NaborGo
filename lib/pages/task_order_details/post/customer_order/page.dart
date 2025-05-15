@@ -82,7 +82,6 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
-    // final vendor = asyncValue.valueOrNull?.vendor;
     final minimal = asyncValue.valueOrNull?.minimal;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
@@ -339,8 +338,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            // details.price!.toPrice(),
-                            'Expected value',
+                            details.price!.toPrice(),
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 16.0.sp,
@@ -383,14 +381,14 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                                         color: const Color(0xFF848484),
                                       ),
                                     ),
-                                    // Text(
-                                    //   ': ${minimal.acceptedDate.timeAgo1()}',
-                                    //   style: TextStyle(
-                                    //     fontSize: 12.0.sp,
-                                    //     fontWeight: FontWeight.w400,
-                                    //     color: const Color(0xFF848484),
-                                    //   ),
-                                    // ),
+                                    Text(
+                                      ': ${minimal.acceptedDate.timeAgo1()}',
+                                      style: TextStyle(
+                                        fontSize: 12.0.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: const Color(0xFF848484),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],

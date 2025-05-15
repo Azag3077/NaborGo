@@ -5,6 +5,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../core/extensions/num.dart';
 import '../../../data/enums.dart';
 import '../../chat/components/profile_image.dart';
 
@@ -13,16 +14,20 @@ class OrderCard extends StatelessWidget {
     super.key,
     this.imageUrl,
     required this.name,
+    required this.serviceAction,
     required this.datetime,
     required this.status,
+    required this.price,
     required this.isCustomer,
     this.onPressed,
   });
 
   final String? imageUrl;
   final String name;
+  final String serviceAction;
   final DateTime? datetime;
   final RegularOrderStatus status;
+  final num? price;
   final bool isCustomer;
   final VoidCallback? onPressed;
 
@@ -47,7 +52,7 @@ class OrderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  name,
+                  serviceAction,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                   style: Work4MeTextStyle.body2SemiBold
@@ -89,7 +94,7 @@ class OrderCard extends StatelessWidget {
             spacing: 6.0.h,
             children: <Widget>[
               Text(
-                '₦20,000',
+                price == null ? 'Not set' : price!.toPrice(),
                 style: TextStyle(
                   color: epicBlue,
                   fontSize: 14.0.sp,
@@ -97,19 +102,21 @@ class OrderCard extends StatelessWidget {
                 ),
               ),
               Container(
+                margin:
+                EdgeInsets.only(bottom: 4.0.h, right: 4.0.w),
                 padding: EdgeInsets.symmetric(
-                  horizontal: 12.0.w,
-                  vertical: 3.0.h,
+                  horizontal: 8.0.w,
+                  vertical: 2.0.h,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.green,
-                  borderRadius: BorderRadius.circular(20.0.r),
+                  color: Colors.primaries[status.index + 3],
+                  borderRadius: BorderRadius.circular(5.0.r),
                 ),
                 child: Text(
-                  'Done',
+                  status.label,
                   style: TextStyle(
+                    fontWeight: FontWeight.w500,
                     color: Colors.white,
-                    fontWeight: FontWeight.normal,
                     fontSize: 12.0.sp,
                   ),
                 ),

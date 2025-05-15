@@ -22,7 +22,7 @@ class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
   final (int, RegularOrderStatus?) pageArgs;
 
-  static const routeName = 'vendor-post-order-details';
+  static const routeName = 'vendor-post-order-details-from-regular';
 
   Widget _buildTitleText(String text) {
     return Padding(

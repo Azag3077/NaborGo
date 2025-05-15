@@ -97,6 +97,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
               return OrderCard(
                 imageUrl: order.photoFileUri,
                 name: order.customerFullName,
+                price: null,
+                serviceAction: order.customerFullName,
                 datetime: order.acceptedDate,
                 // status: status,
                 status: RegularOrderStatus.$Completed,

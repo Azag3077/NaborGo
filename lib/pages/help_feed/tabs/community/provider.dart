@@ -74,7 +74,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
           content: details.content,
           createdOn: details.createdOn,
           fileUris: details.fileUris,
-          status: details.status,
+          status: FeedResponseStatus.$Pending,
         ),
       );
     } else {

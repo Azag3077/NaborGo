@@ -72,7 +72,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         }
 
         // final list =
-        //     // state.data.where((e) => e.postId != null && !e.isCustomer).toList();
+        //     state.data.where((e) => e.postId != null && e.isCustomer).toList();
         //     state.data.where((e) => e.postId == null).toList();
 
         return PaginatedScrollView(
@@ -84,10 +84,13 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 48.0.h),
           itemBuilder: (_, int index) {
             final order = state.data.elementAt(index);
+            // final order = list.elementAt(index);
 
             return OrderCard(
               imageUrl: order.vendorPhotoFileUri,
               name: order.vendorName,
+              price: order.price,
+              serviceAction: order.serviceAction,
               datetime: order.createdOn,
               status: order.status,
               isCustomer: true,

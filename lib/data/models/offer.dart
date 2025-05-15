@@ -98,6 +98,7 @@ class Minimal {
     this.vendorAverageRating,
     this.customerAddress,
     this.content,
+    required this.acceptedDate,
     required this.fileUris,
   });
 
@@ -105,6 +106,7 @@ class Minimal {
   final double? vendorAverageRating;
   final String? customerAddress;
   final String? content;
+  final DateTime acceptedDate;
   final List<String> fileUris;
 
   factory Minimal.fromJson(Map<String, dynamic> json) {
@@ -112,6 +114,7 @@ class Minimal {
       id: json['id'],
       vendorAverageRating: json['vendorAverageRating'],
       customerAddress: json['customerAddress'],
+      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       content: json['content'],
       fileUris: (json['fileUris'] as List).cast<String>(),
     );
