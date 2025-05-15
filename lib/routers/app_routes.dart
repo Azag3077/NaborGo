@@ -23,6 +23,7 @@ import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
 import '../pages/task_order_details/post/customer/page.dart';
+import '../pages/task_order_details/post/customer_order/page.dart';
 import '../pages/task_order_details/post/vendor/page.dart';
 import '../pages/task_order_details/regular/customer/page.dart';
 import '../pages/vendor_profile/page.dart';
@@ -81,6 +82,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       CustomerPostOrderDetailsPage(_getArgs(context)),
   CustomerRegularOrderDetailsPage.routeName: (context) =>
       CustomerRegularOrderDetailsPage(_getArgs<String>(context)),
+  CustomerPostOrderDetailsFromRegularPage.routeName: (context) =>
+      CustomerPostOrderDetailsFromRegularPage(_getArgs(context)),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

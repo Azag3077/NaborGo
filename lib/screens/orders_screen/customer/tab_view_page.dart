@@ -71,23 +71,28 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           );
         }
 
+        final list =
+            state.data.where((e) => e.postId != null && e.isCustomer).toList();
+
         return PaginatedScrollView(
           onRefresh: notifier.onRefresh,
           onFetch: notifier.onFetch,
-          data: state.data,
+          // data: state.data,
+          data: list,
           totalCount: state.totalCount,
           padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 48.0.h),
           itemBuilder: (_, int index) {
-            final order = state.data.elementAt(index);
+            // final order = state.data.elementAt(index);
+            final order = list.elementAt(index);
 
-            // final t = '$'
-            if (!order.isCustomer) {
-              // print(order.vendorName);
-              return Text('.');
-              // print(order.postId);
-            }
-
-            return Text('Azag');
+            // // final t = '$'
+            // if (!order.isCustomer) {
+            //   // print(order.vendorName);
+            //   return Text('.');
+            //   // print(order.postId);
+            // }
+            //
+            // return Text('Azag');
             return OrderCard(
               imageUrl: order.vendorPhotoFileUri,
               name: order.vendorName,

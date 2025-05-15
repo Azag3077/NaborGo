@@ -92,25 +92,57 @@ class AcceptedVendorProfile {
   }
 }
 
+class Minimal {
+  const Minimal({
+    required this.id,
+    this.vendorAverageRating,
+    this.customerAddress,
+    this.content,
+    required this.fileUris,
+  });
+
+  final String id;
+  final double? vendorAverageRating;
+  final String? customerAddress;
+  final String? content;
+  final List<String> fileUris;
+
+  factory Minimal.fromJson(Map<String, dynamic> json) {
+    return Minimal(
+      id: json['id'],
+      vendorAverageRating: json['vendorAverageRating'],
+      customerAddress: json['customerAddress'],
+      content: json['content'],
+      fileUris: (json['fileUris'] as List).cast<String>(),
+    );
+  }
+}
+
 class CustomerOffers {
   const CustomerOffers({
     this.customerAddress,
     this.offers,
     this.vendor,
+    this.minimal,
   });
 
   final String? customerAddress;
   final List<Offer>? offers;
   final AcceptedVendorProfile? vendor;
+  final Minimal? minimal;
 
   factory CustomerOffers.fromJson(
     Map<String, dynamic> json,
     bool useAddressEndpoint,
+    bool useMinimal,
   ) {
     return CustomerOffers(
       customerAddress: json['customerAddress'],
       offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
-      vendor: useAddressEndpoint ? null : AcceptedVendorProfile.fromJson(json),
+      vendor: useMinimal || useAddressEndpoint
+          ? null
+          : AcceptedVendorProfile.fromJson(json),
+      minimal: useMinimal ? Minimal.fromJson(json) : null,
     );
   }
 

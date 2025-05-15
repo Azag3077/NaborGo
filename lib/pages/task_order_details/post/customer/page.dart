@@ -23,7 +23,7 @@ class CustomerPostOrderDetailsPageArgs {
   const CustomerPostOrderDetailsPageArgs({
     required this.id,
     required this.title,
-    required this.content,
+    this.content,
     required this.createdOn,
     required this.fileUris,
     required this.status,
@@ -94,8 +94,11 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
     final vendor = asyncValue.valueOrNull?.vendor;
+    final minimal = asyncValue.valueOrNull?.minimal;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
+
+    print(address);
 
     return Scaffold(
       appBar: AppBar(
@@ -207,10 +210,10 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
                     PostDetailLayout(
                       username: 'customerName',
                       title: pageArgs.title,
-                      content: pageArgs.content,
+                      content: pageArgs.content ?? minimal?.content,
                       address: address,
                       createdOn: pageArgs.createdOn,
-                      fileUris: pageArgs.fileUris,
+                      fileUris: minimal?.fileUris ?? pageArgs.fileUris,
                       isLoading: asyncValue.isLoading,
                       isCustomer: true,
                       status: pageArgs.status,

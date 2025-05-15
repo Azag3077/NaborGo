@@ -8,16 +8,18 @@ abstract class CustomerOfferController {
   static Future<CustomerOffers> getCustomerOffers(
     int id,
     bool useAddressEndpoint,
+    bool useMinimal,
   ) async {
     late final String path;
     if (useAddressEndpoint) {
       path = '/posts/$id/with-offers';
     } else {
-      path = '/customers/me/posts/$id/order';
+      path = '/customers/me/posts/$id/order/${useMinimal ? 'minimal' : ''}';
     }
     final response = await DioClient.dio.get(path);
 
-    return CustomerOffers.fromJson(response.data, useAddressEndpoint);
+    return CustomerOffers.fromJson(
+        response.data, useAddressEndpoint, useMinimal);
   }
 
   static Future<PostExtraDetails> getPostExtraDetails(

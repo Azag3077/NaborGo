@@ -8,14 +8,15 @@ import '../../../data/models/feed.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../pages/task_order_details/post/customer/page.dart';
+import '../../../pages/task_order_details/post/customer/provider.dart';
+import '../../../pages/task_order_details/post/customer_order/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<CustomerOrder>,
-    RegularOrderStatus?>(_Notifier.new);
+    PaginatedResponse<CustomerOrder>, RegularOrderStatus?>(_Notifier.new);
 
 class _Notifier
     extends PaginatedFamilyAsyncNotifier<CustomerOrder, RegularOrderStatus?> {
@@ -42,25 +43,19 @@ class _Notifier
         arguments: details.id,
       );
     } else if (details.isCustomer) {
-      PostDetails;
-      UserFeed;
+      ref.read(comingFromOrderStateProvider.notifier).state = true;
       pushNamed(
         context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: CustomerPostOrderDetailsPageArgs(
+        CustomerPostOrderDetailsFromRegularPage.routeName,
+        arguments: CustomerPostOrderDetailsFromRegularPageArgs(
           id: details.postId!,
           title: details.serviceAction,
-          // content: details.content,
-          content: 'details.content',
           createdOn: details.createdOn,
-          // fileUris: details.fileUris,
           fileUris: [],
           status: FeedResponseStatus.parse(details.status.label),
         ),
       );
     } else {
-      PostDetails;
-      UserFeed;
       pushNamed(
         context,
         CustomerPostOrderDetailsPage.routeName,
