@@ -17,7 +17,6 @@ import '../../../post_request/page.dart';
 import 'page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
-final comingFromOrderStateProvider = StateProvider<bool>((_) => false);
 
 final customerPostOrderDetailsPageProvider =
     AutoDisposeAsyncNotifierProviderFamily<_Notifier, CustomerOffers,
@@ -44,13 +43,8 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
         useAddressEndpoint = false;
     }
 
-    final useMinimal = ref.read(comingFromOrderStateProvider);
-    // ref.read(comingFromOrderStateProvider.notifier).state = false;
-
-    print([useMinimal, 2222]);
-
     return await CustomerOfferController.getCustomerOffers(
-        id, useAddressEndpoint, useMinimal);
+        id, useAddressEndpoint, false);
   }
 
   Future<void> retry() async {

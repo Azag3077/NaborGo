@@ -48,7 +48,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   }
 
   void onPressed(BuildContext context, FeedResponse feed) =>
-      pushNamed(context, VendorPostDetailsPage.routeName, arguments: feed);
+      pushNamed(context, VendorPostOrderDetailsPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {
     if (ref.read(userProfileProvider)!.isGuest) {

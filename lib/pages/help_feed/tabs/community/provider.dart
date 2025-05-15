@@ -80,7 +80,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     } else {
       pushNamed(
         context,
-        VendorPostDetailsPage.routeName,
+        VendorPostOrderDetailsPage.routeName,
         arguments: details,
       );
     }

@@ -14,10 +14,8 @@ import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
-import 'page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
-final comingFromOrderStateProvider = StateProvider<bool>((_) => false);
 
 final customerPostOrderDetailsPageProvider =
     AutoDisposeAsyncNotifierProviderFamily<_Notifier, CustomerOffers,
@@ -44,13 +42,8 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
         useAddressEndpoint = false;
     }
 
-    final useMinimal = ref.read(comingFromOrderStateProvider);
-    // ref.read(comingFromOrderStateProvider.notifier).state = false;
-
-    print([useMinimal, 2222]);
-
     return await CustomerOfferController.getCustomerOffers(
-        id, useAddressEndpoint, useMinimal);
+        id, useAddressEndpoint, true);
   }
 
   Future<void> retry() async {
@@ -64,12 +57,18 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
       ref.read(myPostTabProvider.notifier).onDelete(context, detailsId);
 
   void onShare(
-      BuildContext context, CustomerPostOrderDetailsFromRegularPageArgs feed) {}
+    BuildContext context,
+      feed,
+    // CustomerPostOrderDetailsFromRegularPageArgs feed,
+  ) {}
 
   // ref.read(myPostTabProvider.notifier).onShare(context, feed);
 
-  void onEdit(BuildContext context,
-          CustomerPostOrderDetailsFromRegularPageArgs details) =>
+  void onEdit(
+    BuildContext context,
+    details,
+    // CustomerPostOrderDetailsFromRegularPageArgs details,
+  ) =>
       pushNamed(context, PostRequestPage.routeName,
           arguments: PostRequestPageArgs(
             id: details.id,

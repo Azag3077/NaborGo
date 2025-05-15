@@ -16,10 +16,10 @@ import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../components/details_layout.dart';
 import 'provider.dart';
 
-class VendorPostDetailsPage extends ConsumerWidget {
-  const VendorPostDetailsPage({super.key});
+class VendorPostOrderDetailsPage extends ConsumerWidget {
+  const VendorPostOrderDetailsPage({super.key});
 
-  static const routeName = 'vendor-post-details';
+  static const routeName = 'vendor-post-order-details';
 
   Widget _buildTitleText(String text) {
     return Padding(

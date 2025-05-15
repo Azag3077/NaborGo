@@ -8,8 +8,8 @@ import '../../../data/models/feed.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../pages/task_order_details/post/customer/page.dart';
-import '../../../pages/task_order_details/post/customer/provider.dart';
 import '../../../pages/task_order_details/post/customer_order/page.dart';
+import '../../../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
@@ -43,22 +43,15 @@ class _Notifier
         arguments: details.id,
       );
     } else if (details.isCustomer) {
-      ref.read(comingFromOrderStateProvider.notifier).state = true;
       pushNamed(
         context,
         CustomerPostOrderDetailsFromRegularPage.routeName,
-        arguments: CustomerPostOrderDetailsFromRegularPageArgs(
-          id: details.postId!,
-          title: details.serviceAction,
-          createdOn: details.createdOn,
-          fileUris: [],
-          status: FeedResponseStatus.parse(details.status.label),
-        ),
+        arguments: (details.postId, arg),
       );
     } else {
       pushNamed(
         context,
-        CustomerPostOrderDetailsPage.routeName,
+        VendorPostOrderDetailsFromRegularPage.routeName,
         arguments: CustomerPostOrderDetailsPageArgs(
           id: details.postId!,
           title: details.serviceAction,

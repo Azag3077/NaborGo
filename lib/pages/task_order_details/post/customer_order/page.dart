@@ -12,8 +12,10 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
+import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../components/card.dart';
 import '../../components/details_layout.dart';
 import '../../components/popup_menu_item.dart';
@@ -22,7 +24,7 @@ import 'provider.dart';
 class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
   const CustomerPostOrderDetailsFromRegularPage(this.pageArgs, {super.key});
 
-  final CustomerPostOrderDetailsFromRegularPageArgs pageArgs;
+  final (int, RegularOrderStatus?) pageArgs;
 
   static const routeName = 'customer-post-order-details-from-regular';
 
@@ -67,7 +69,12 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final args = (pageArgs.id, pageArgs.status);
+    final (postId, a) = pageArgs;
+    final data = ref.watch(customerOrdersPageProvider(a)).value!;
+    final details = data.data.singleWhere((e) => e.postId == postId);
+    final status = FeedResponseStatus.parse(details.status.label);
+
+    final args = (postId, status);
     final asyncValue = ref.watch(customerPostOrderDetailsPageProvider(args));
     final notifier =
         ref.read(customerPostOrderDetailsPageProvider(args).notifier);
@@ -75,18 +82,16 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
-    final vendor = asyncValue.valueOrNull?.vendor;
+    // final vendor = asyncValue.valueOrNull?.vendor;
     final minimal = asyncValue.valueOrNull?.minimal;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
-
-    print(address);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Post Request'),
         actions: <Widget>[
-          if (pageArgs.status.isPending || pageArgs.status.isAvailable)
+          if (status.isPending || status.isAvailable)
             PopupMenuButton(
               position: PopupMenuPosition.under,
               offset: const Offset(0.0, 8.0),
@@ -97,19 +102,19 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                     iconData: Icons.share_outlined,
                     onTap: () => notifier.onShare(context, pageArgs),
                   ),
-                  if (pageArgs.status.isPending)
+                  if (status.isPending)
                     CustomPopupMenuItem(
                       text: 'Edit post',
                       iconData: Icons.drive_file_rename_outline,
                       onTap: () => notifier.onEdit(context, pageArgs),
                     ),
-                  if (pageArgs.status.isPending)
+                  if (status.isPending)
                     CustomPopupMenuItem(
                       text: 'Delete post',
                       iconData: CupertinoIcons.delete,
                       iconColor: Theme.of(context).colorScheme.error,
                       textColor: Theme.of(context).colorScheme.error,
-                      onTap: () => notifier.onDelete(context, pageArgs.id),
+                      onTap: () => notifier.onDelete(context, postId),
                     ),
                 ];
               },
@@ -153,7 +158,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               children: <Widget>[
                                 Text(
                                   'You posted: '
-                                  '${pageArgs.createdOn.timeAgo1()}',
+                                  '${details.createdOn.timeAgo1()}',
                                   style: TextStyle(
                                     fontSize: 12.0.sp,
                                     fontWeight: FontWeight.w600,
@@ -171,14 +176,14 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               vertical: 2.0.h,
                             ),
                             decoration: BoxDecoration(
-                              color: pageArgs.status.bgColor,
+                              color: status.bgColor,
                               borderRadius: BorderRadius.circular(5.0.r),
                             ),
                             child: Text(
-                              pageArgs.status.label,
+                              status.label,
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                color: pageArgs.status.fgColor,
+                                color: status.fgColor,
                                 fontSize: 12.0.sp,
                               ),
                             ),
@@ -191,16 +196,16 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                     /// 📋 Request Details
                     PostDetailLayout(
                       username: 'customerName',
-                      title: pageArgs.title,
-                      content: pageArgs.content ?? minimal?.content,
+                      title: details.serviceAction,
+                      content: minimal?.content,
                       address: address,
-                      createdOn: pageArgs.createdOn,
-                      fileUris: minimal?.fileUris ?? pageArgs.fileUris,
+                      createdOn: details.createdOn,
+                      fileUris: minimal?.fileUris ?? [],
                       isLoading: asyncValue.isLoading,
                       isCustomer: true,
-                      status: pageArgs.status,
-                      onEdit: (pageArgs.status.isPending ||
-                              pageArgs.status.isAvailable)
+                      status: status,
+                      onEdit: (status.isPending ||
+                              status.isAvailable)
                           ? () => notifier.onEdit(context, pageArgs)
                           : null,
                     ),
@@ -209,7 +214,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
               ),
 
               /// 'Interested helper' label
-              if (pageArgs.status.isPending)
+              if (status.isPending)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(top: 8.0.h),
@@ -223,7 +228,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
               /// Error View
               if (error != null && stackTrace != null)
                 if (asyncValue.isLoading)
-                  _buildLoadingWidget(pageArgs.status)
+                  _buildLoadingWidget(status)
                 else
                   SliverToBoxAdapter(
                     child: SizedBox(
@@ -239,13 +244,13 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
               /// Loading view
               else if (asyncValue.isLoading && !asyncValue.hasValue)
-                _buildLoadingWidget(pageArgs.status)
+                _buildLoadingWidget(status)
 
               ///
-              else if (asyncValue.hasValue && pageArgs.status.isPending)
+              else if (asyncValue.hasValue && status.isPending)
                 if (offers!.isEmpty)
                   if (asyncValue.isLoading)
-                    _buildLoadingWidget(pageArgs.status)
+                    _buildLoadingWidget(status)
                   else
                     SliverToBoxAdapter(
                       child: Container(
@@ -317,7 +322,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                       },
                     ),
                   )
-              else if (asyncValue.hasValue && vendor != null)
+              else if (asyncValue.hasValue && minimal != null)
                 SliverToBoxAdapter(
                   child: Column(
                     children: <Widget>[
@@ -334,7 +339,8 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            vendor.price.toPrice(),
+                            // details.price!.toPrice(),
+                            'Expected value',
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 16.0.sp,
@@ -349,7 +355,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                       Row(
                         children: <Widget>[
                           ProfileImage(
-                            imageUrl: vendor.vendorPhotoFileUri,
+                            imageUrl: details.vendorPhotoFileUri,
                             dimension: 56.0.w,
                           ),
                           8.0.horizontalSpace,
@@ -358,7 +364,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  vendor.vendorName,
+                                  details.vendorName,
                                   style: TextStyle(
                                     fontSize: 18.0.sp,
                                     fontWeight: FontWeight.w500,
@@ -377,14 +383,14 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                                         color: const Color(0xFF848484),
                                       ),
                                     ),
-                                    Text(
-                                      ': ${vendor.acceptedDate.timeAgo1()}',
-                                      style: TextStyle(
-                                        fontSize: 12.0.sp,
-                                        fontWeight: FontWeight.w400,
-                                        color: const Color(0xFF848484),
-                                      ),
-                                    ),
+                                    // Text(
+                                    //   ': ${minimal.acceptedDate.timeAgo1()}',
+                                    //   style: TextStyle(
+                                    //     fontSize: 12.0.sp,
+                                    //     fontWeight: FontWeight.w400,
+                                    //     color: const Color(0xFF848484),
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                               ],
@@ -396,7 +402,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               Row(
                                 children: List.generate(5, (index) {
                                   final rating =
-                                      vendor.vendorAverageRating ?? 0;
+                                      minimal.vendorAverageRating ?? 0;
                                   return Icon(
                                     Icons.star,
                                     size: 16.0.sp,
@@ -441,7 +447,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                         ],
                       ),
                       32.0.verticalSpace,
-                      if (pageArgs.status.isActive)
+                      if (status.isActive)
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 12.0.w,
@@ -463,7 +469,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               ),
                               Flexible(
                                 child: Text(
-                                  '${vendor.vendorName} is currently helping you',
+                                  '${details.vendorName} is currently helping you',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: Colors.grey.shade700,
@@ -487,7 +493,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             /// ☑️ Make payment Button
-            if (pageArgs.status.isAwaitingPayment)
+            if (status.isAwaitingPayment)
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: 16.0.h,
@@ -497,8 +503,8 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                   spacing: 12.0.h,
                   children: <Widget>[
                     CustomAnimatedSwitcher(
-                      value: vendor?.price != null,
-                      child: vendor?.price == null
+                      value: details.price != null,
+                      child: details.price == null
                           ? const SizedBox.shrink()
                           : Container(
                               padding: EdgeInsets.symmetric(
@@ -510,7 +516,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(12.0.r),
                               ),
                               child: Text(
-                                'You are about to pay ${vendor!.price.toPrice()} '
+                                'You are about to pay ${details.price!.toPrice()} '
                                 'to complete this request. '
                                 'Please confirm payment to proceed',
                                 style: TextStyle(
@@ -521,10 +527,10 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                             ),
                     ),
                     CustomFilledButton(
-                      isLoading: vendor?.price == null,
-                      text: vendor?.price == null
+                      isLoading: details.price == null,
+                      text: details.price == null
                           ? 'Pay'
-                          : 'Pay ${vendor!.price.toPrice()} Now',
+                          : 'Pay ${details.price!.toPrice()} Now',
                       onPressed: () => notifier.onMakePayment(context),
                     )
                         .animate()
