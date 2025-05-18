@@ -102,7 +102,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 datetime: order.acceptedDate,
                 // status: status,
                 status: RegularOrderStatus.$Completed,
-                isCustomer: false,
+                isRegularPostOrder: false,
                 onPressed: () => notifier.onPressed(context),
               );
             },
