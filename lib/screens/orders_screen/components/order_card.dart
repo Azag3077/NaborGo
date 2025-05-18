@@ -94,7 +94,7 @@ class OrderCard extends StatelessWidget {
             spacing: 6.0.h,
             children: <Widget>[
               Text(
-                price == null ? 'Not set' : price!.toPrice(),
+                price == null ? 'Price not set' : price!.toPrice(),
                 style: TextStyle(
                   color: epicBlue,
                   fontSize: 14.0.sp,

@@ -136,12 +136,12 @@ class RequestCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               ElevatedButton(
-                onPressed: ignoreIsLoading ? null : onIgnore,
+                onPressed: acceptIsLoading || ignoreIsLoading ? null : onIgnore,
                 style: ElevatedButton.styleFrom(elevation: 0),
                 child: _buildLabel('Ignore', ignoreIsLoading),
               ),
               FilledButton(
-                onPressed: acceptIsLoading ? null : onAccept,
+                onPressed: acceptIsLoading || ignoreIsLoading ? null : onAccept,
                 style: ElevatedButton.styleFrom(backgroundColor: epicBlue),
                 child: _buildLabel('Accept', acceptIsLoading),
               ),

@@ -2,20 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../components/animated_widgets.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/datetime.dart';
+import '../../../../data/enums.dart';
+import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
+import '../../../../screens/chat/components/profile_image.dart';
+import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../components/details_layout.dart';
+import '../components/banner.dart';
 import 'provider.dart';
 
 class CustomerRegularOrderDetailsPage extends ConsumerWidget {
-  const CustomerRegularOrderDetailsPage(this.id, {super.key});
-
-  final String id;
+  const CustomerRegularOrderDetailsPage(this.pageArgs, {super.key});
 
   static const routeName = 'customer-regular-order-details';
+  final (CustomerOrder, RegularOrderStatus?) pageArgs;
 
-  double get _height => 250.0.h;
+  CustomerOrder get _order => pageArgs.$1;
+
+  RegularOrderStatus? get _status => pageArgs.$2;
 
   Widget _buildLoadingSpinner(BuildContext context) {
     return Center(
@@ -29,10 +37,19 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final id = _order.id;
+
     final stateAsyncValue =
         ref.watch(customerRegularOrderDetailsPageProvider(id));
     final notifier =
-        ref.watch(customerRegularOrderDetailsPageProvider(id).notifier);
+        ref.read(customerRegularOrderDetailsPageProvider(id).notifier);
+
+    final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
+    final order = data?.data.singleWhere((e) => e.id == id) ?? _order;
+    final username = order.vendorName.split(' ').first;
+
+    final isLoading = stateAsyncValue.isLoading;
+    final isAccepting = ref.watch(isAcceptingStateProvider(id));
 
     return Scaffold(
       body: stateAsyncValue.when(
@@ -53,82 +70,145 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
         data: (details) {
           return Scaffold(
             appBar: AppBar(title: const Text('Order Details')),
-            body: ListView(
-              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Text('Service:'),
-                    Text('House Cleaning'),
-                    Text('Order ID 214214'),
-                  ],
-                ),
-
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 16.0.h,
-                    horizontal: 8.0.w,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8.0),
-                    color: tileColor,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+            body: RefreshIndicator(
+              onRefresh: () => ref
+                  .refresh(customerRegularOrderDetailsPageProvider(id).future),
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                children: <Widget>[
+                  Row(
+                    spacing: 6.0.w,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.info,
-                            size: 26.0.sp,
-                            color: Color(0xFF3D96F0),
-                          ),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                children: <InlineSpan>[
-                                  TextSpan(
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.bold),
-                                    text: 'Username',
-                                  ),
-                                  TextSpan(
-                                    text: ' accepted your request. '
-                                        'They\'ll set a price after reviewing your location.',
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: epicBlue),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6.0.r),
-                          ),
+                      Text(
+                        'Service:',
+                        style: TextStyle(
+                          color: Colors.blueGrey.shade600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.0.sp,
                         ),
-                        child: Text('Chat with some username'),
+                      ),
+                      Text(
+                        details.serviceName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15.0.sp,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        'Order ID:',
+                        style: TextStyle(
+                          color: Colors.blueGrey.shade600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.0.sp,
+                        ),
+                      ),
+                      Text(
+                        order.reference.split('-').last,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15.0.sp,
+                        ),
                       ),
                     ],
                   ),
-                ),
+                  8.0.verticalSpace,
 
-                /// 📋 Request Details
-                PostDetailLayout(
-                  username: 'customerName',
-                  title: 'details.vendorName',
-                  content: 'details.content',
-                  address: 'details.city',
-                  createdOn: DateTime.now(),
-                  fileUris: details.fileUris,
-                  isLoading: false,
-                  isCustomer: true,
-                  status: FeedResponseStatus.$Completed,
-                ),
-              ],
+                  StatusBanner(
+                    order: order,
+                    details: details,
+                    username: username,
+                    onAcceptPrice: isAccepting ? null : () => notifier.onAcceptPrice(context, id),
+                    onProposePrice: () => notifier.onProposePrice(context, id, details.price!),
+                    onChatUser: () => notifier.onChatUser(context, id),
+                  ),
+
+                  Divider(height: 32.0.h),
+
+                  /// 📋 Request Details
+                  if (order.status.isAccepted) ...[
+                    Row(
+                      spacing: 8.0.w,
+                      children: <Widget>[
+                        ProfileImage(
+                          imageUrl: order.vendorPhotoFileUri,
+                          dimension: 48.0.w,
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                username,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Row(
+                                spacing: 8.0.w,
+                                children: <Widget>[
+                                  if (isLoading)
+                                    Center(
+                                      child: SizedBox.square(
+                                        dimension: 10.0.w,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 1.6.w,
+                                          color: epicBlue,
+                                          backgroundColor: epicBlueSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  CustomAnimatedSwitcher(
+                                    axis: Axis.horizontal,
+                                    value: !isLoading,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 2.0.h,
+                                        horizontal: 8.0.w,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        // color: order.status!.bgColor,
+                                        color: Colors.teal,
+                                        borderRadius:
+                                            BorderRadius.circular(5.0.r),
+                                      ),
+                                      child: Text(
+                                        order.status.label,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.normal,
+                                          fontSize: 11.0.sp,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    details.acceptedDate!.timeAgo1(),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                      8.0.verticalSpace,
+                    Divider(height: 18.0.h),
+                  ],
+
+                  /// 📋 Request Details
+                  PostDetailLayout(
+                    username: 'customerName',
+                    title: details.requestMessage ?? 'No description',
+                    address: details.customerAddress,
+                    createdOn: order.createdOn,
+                    fileUris: details.fileUris,
+                    isLoading: false,
+                    isCustomer: true,
+                    status: FeedResponseStatus.$Completed,
+                  ),
+                ],
+              ),
             ),
           );
         },

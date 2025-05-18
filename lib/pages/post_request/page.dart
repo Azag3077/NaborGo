@@ -133,7 +133,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           ),
                         ),
                         DescriptionTextField(
-                          labelText: 'Addition note (optional)',
+                          labelText: 'Additional note (optional)',
                           hintText: 'Describe what you need',
                           controller: _descriptionController,
                           textCapitalization: TextCapitalization.sentences,

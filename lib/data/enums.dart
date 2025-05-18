@@ -86,6 +86,22 @@ enum RegularOrderStatus {
   $Rejected,
   $Cancelled;
 
+  bool get isCreated => this == $Created;
+
+  bool get isAccepted => this == $Accepted;
+
+  bool get isPendingStartConfirmation => this == $PendingStartConfirmation;
+
+  bool get isStarted => this == $Started;
+
+  bool get isAwaitingPayment => this == $AwaitingPayment;
+
+  bool get isCompleted => this == $Completed;
+
+  bool get isRejected => this == $Rejected;
+
+  bool get isCancelled => this == $Cancelled;
+
   String get label => name.replaceAll(r'$', '');
 
   static RegularOrderStatus parse(String str) =>

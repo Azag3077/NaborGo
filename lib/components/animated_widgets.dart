@@ -8,10 +8,12 @@ class CustomAnimatedSwitcher extends StatelessWidget {
     required this.value,
     required this.child,
     this.placeholder,
+    this.axis = Axis.vertical,
   });
 
   final bool value;
   final Widget child;
+  final Axis axis;
   final Widget? placeholder;
 
   @override
@@ -25,6 +27,7 @@ class CustomAnimatedSwitcher extends StatelessWidget {
           opacity: animation,
           child: SizeTransition(
             sizeFactor: animation,
+            axis: axis,
             child: child,
           ),
         );

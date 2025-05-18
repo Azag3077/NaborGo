@@ -13,7 +13,7 @@ class PostDetailLayout extends ConsumerWidget {
     super.key,
     required this.username,
     required this.title,
-    required this.content,
+    this.content,
     required this.address,
     required this.createdOn,
     required this.fileUris,

@@ -12,6 +12,7 @@ import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../../screens/image_viewer/provider.dart';
+import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../components/details_layout.dart';
@@ -39,8 +40,8 @@ class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final details = ModalRoute.of(context)!.settings.arguments as dynamic;
-    late final (int, FeedResponseStatus) args;
+    // final details = ModalRoute.of(context)!.settings.arguments as dynamic;
+    // late final (int, FeedResponseStatus) args;
 
     late final String? customerPhotoFileUri;
     late final String customerName;
@@ -49,60 +50,89 @@ class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
     late final String? content;
     late final DateTime createdOn;
     late final List<String>? fileUris;
-    late final FeedResponseStatus status;
+    // late final FeedResponseStatus status;
 
     PostDetails? postDetails;
 
     /// Offer has not been sent for this post
     /// therefore the post was clicked from the "Community tab"
 
-    if (details is PostDetails) {
-      /// Extracting the needed details for this page
-      /// from the [communityTabProvider].
-      final allPostDetails = ref.watch(communityTabProvider).valueOrNull?.data;
-      final postDetails =
-          allPostDetails?.where((d) => d.id == details.id).firstOrNull ??
-              details;
+    // if (details is PostDetails) {
+    //   /// Extracting the needed details for this page
+    //   /// from the [communityTabProvider].
+    //   final allPostDetails = ref.watch(communityTabProvider).valueOrNull?.data;
+    //   final postDetails =
+    //       allPostDetails?.where((d) => d.id == details.id).firstOrNull ??
+    //           details;
+    //
+    //   customerPhotoFileUri = postDetails.customerPhotoFileUri;
+    //   customerName = postDetails.customerName;
+    //   distance = postDetails.distanceAwayInMetres?.formatDistance();
+    //   title = postDetails.title;
+    //   content = postDetails.content;
+    //   createdOn = postDetails.createdOn;
+    //   fileUris = postDetails.fileUris;
+    //   status = postDetails.status;
+    //   args = (postDetails.id, status);
+    // }
+    //
+    // /// Offer has not been sent for this post
+    // /// therefore the post was clicked from the "Community tab"
+    // else {
+    //   /// Extracting the needed details for this page
+    //   /// from the [communityTabProvider].
+    //   details as FeedResponse;
+    //   final allPostDetails = ref.watch(myResponseTabProvider).valueOrNull?.data;
+    //   final postDetails =
+    //       allPostDetails?.where((d) => d.id == details.id).firstOrNull ??
+    //           details;
+    //
+    //   customerPhotoFileUri = postDetails.photoFileUri;
+    //   // distance = postDetails.distanceAwayInMetres?.formatDistance();
+    //   customerName = postDetails.posterName;
+    //   title = postDetails.postTitle;
+    //   content = postDetails.postContent;
+    //   createdOn = postDetails.createdOn;
+    //   status = postDetails.status;
+    //   args = (postDetails.postId, status);
+    // }
 
-      customerPhotoFileUri = postDetails.customerPhotoFileUri;
-      customerName = postDetails.customerName;
-      distance = postDetails.distanceAwayInMetres?.formatDistance();
-      title = postDetails.title;
-      content = postDetails.content;
-      createdOn = postDetails.createdOn;
-      fileUris = postDetails.fileUris;
-      status = postDetails.status;
-      args = (postDetails.id, status);
-    }
 
-    /// Offer has not been sent for this post
-    /// therefore the post was clicked from the "Community tab"
-    else {
-      /// Extracting the needed details for this page
-      /// from the [communityTabProvider].
-      details as FeedResponse;
-      final allPostDetails = ref.watch(myResponseTabProvider).valueOrNull?.data;
-      final postDetails =
-          allPostDetails?.where((d) => d.id == details.id).firstOrNull ??
-              details;
+    final (postId, a) = pageArgs;
+    final data = ref.watch(customerOrdersPageProvider(a)).value!;
+    final details = data.data.singleWhere((e) => e.postId == postId);
+    final status = FeedResponseStatus.parse(details.status.label);
+    final args = (postId, status);
+    details.status;
 
-      customerPhotoFileUri = postDetails.photoFileUri;
-      // distance = postDetails.distanceAwayInMetres?.formatDistance();
-      customerName = postDetails.posterName;
-      title = postDetails.postTitle;
-      content = postDetails.postContent;
-      createdOn = postDetails.createdOn;
-      status = postDetails.status;
-      args = (postDetails.postId, status);
-    }
 
     final notifier = ref.read(vendorPostDetailsPageProvider);
     final asyncValue = ref.watch(vendorPostDetailsPageFutureProvider(args));
 
-    final extraDetails = asyncValue.valueOrNull?.details;
-    final address = asyncValue.valueOrNull?.customerAddress;
+    final value = asyncValue.valueOrNull;
+    final extraDetails = value?.details;
+    final address = value?.customerAddress;
 
-    if (details is FeedResponse) fileUris = asyncValue.valueOrNull?.fileUris;
+    fileUris = value?.fileUris;
+    customerPhotoFileUri = value?.details?.customerPhotoFileUri;
+    customerName = value?.details?.customerName ?? '';
+    distance = '';
+    title = details.serviceAction;
+    content = '';
+    // createdOn = details.createdOn;
+    createdOn = value?.details?.createdOn ?? details.createdOn;
+    //
+    // final args = (postId, status);
+    // final asyncValue = ref.watch(vendorPostDetailsPageFutureProvider(args));
+    // final notifier =
+    // ref.read(vendorPostDetailsPageFutureProvider(args).notifier);
+    // // final loadingState = ref.watch(loadingStateProvider);
+    //
+    // final address = asyncValue.valueOrNull?.customerAddress;
+    // final offers = asyncValue.valueOrNull?.offers;
+    // final minimal = asyncValue.valueOrNull?.minimal;
+    // final error = asyncValue.error;
+    // final stackTrace = asyncValue.stackTrace;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Task Details')),

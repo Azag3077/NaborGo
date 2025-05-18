@@ -133,10 +133,48 @@ abstract class OrdersController {
     return PaginatedResponse.fromJson(response.data, CustomerOrder.fromJson);
   }
 
-  static Future<CustomerOrderDetails> getCustomerOrderDetails(String id) async {
-    final response = await DioClient.dio.get('$customerOrderEndpoint/$id');
+  static Future<CustomerOrderDetails> getCustomerOrderDetails(
+    String id,
+    bool hasValue,
+  ) async {
+    final data = {'hasValue': hasValue};
+    final response = await DioClient.dio.get(
+      '$customerOrderEndpoint/$id',
+      data: data,
+    );
 
     return CustomerOrderDetails.fromJson(response.data);
+  }
+
+  static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
+    try {
+      await DioClient.dio.put('/orders/$id/agree-price');
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> priceOrderPrice(
+    String id,
+    String amount,
+  ) async {
+    final data = {'amount': amount};
+    try {
+      await DioClient.dio.put('/invoices/$id/order/price', data: data);
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> cancelOrderPrice(String id) async {
+    try {
+      await DioClient.dio.put('/orders/$id/cancel');
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
   }
 
   static Future<PaginatedResponse<VendorOrder>> getVendorOrders({

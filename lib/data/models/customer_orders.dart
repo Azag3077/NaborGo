@@ -1,20 +1,5 @@
 import '../enums.dart';
 
-// "serviceName": "string",
-// "requestMessage": "string",
-// "vendorRating": 0,
-// "vendorReviewCount": 0,
-// "customerAddress": "string",
-// "acceptedDate": "2025-05-13T23:09:01.994Z",
-// "completedDate": "2025-05-13T23:09:01.994Z",
-// "fileUris": [
-// "string"
-// ],
-// "createdOn": "2025-05-13T23:09:01.994Z",
-// "status": "Created",
-// "vendorName": "string",
-// "vendorPhotoFileUri": "string",
-// "reference": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
 class CustomerOrder {
   CustomerOrder({
     required this.id,
@@ -60,33 +45,58 @@ class CustomerOrderDetails {
   CustomerOrderDetails({
     required this.serviceName,
     required this.requestMessage,
-    required this.vendorRating,
+    required this.vendorAverageRating,
     required this.vendorReviewCount,
     required this.customerAddress,
     required this.acceptedDate,
     required this.completedDate,
     required this.fileUris,
+    required this.price,
+    required this.priceAgreed,
+    required this.priceLastProposedByCurrentUser,
   });
 
   final String serviceName;
   final String? requestMessage;
-  final double? vendorRating;
+  final double? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
   final DateTime? acceptedDate;
   final DateTime? completedDate;
   final List<String> fileUris;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerOrderDetails(
       serviceName: json['serviceName'],
       requestMessage: json['requestMessage'],
-      vendorRating: json['vendorRating'],
+      vendorAverageRating: json['vendorAverageRating'],
       vendorReviewCount: json['vendorReviewCount'],
       customerAddress: json['customerAddress'],
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
+    );
+  }
+
+  CustomerOrderDetails merge(CustomerOrderDetails details) {
+    return CustomerOrderDetails(
+      serviceName: details.serviceName,
+      requestMessage: details.requestMessage,
+      vendorAverageRating: details.vendorAverageRating,
+      vendorReviewCount: details.vendorReviewCount,
+      customerAddress: details.customerAddress,
+      acceptedDate: details.acceptedDate,
+      completedDate: details.completedDate,
+      fileUris: details.fileUris,
+      price: details.price,
+      priceAgreed: details.priceAgreed,
+      priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
     );
   }
 }

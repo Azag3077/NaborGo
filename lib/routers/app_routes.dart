@@ -82,7 +82,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   CustomerPostOrderDetailsPage.routeName: (context) =>
       CustomerPostOrderDetailsPage(_getArgs(context)),
   CustomerRegularOrderDetailsPage.routeName: (context) =>
-      CustomerRegularOrderDetailsPage(_getArgs<String>(context)),
+      CustomerRegularOrderDetailsPage(_getArgs(context)),
   CustomerPostOrderDetailsFromRegularPage.routeName: (context) =>
       CustomerPostOrderDetailsFromRegularPage(_getArgs(context)),
   VendorPostOrderDetailsFromRegularPage.routeName: (context) =>

@@ -9,11 +9,14 @@ import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../data/network/storage/storage.dart';
 import '../../../../routers/router.dart';
+import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
+import '../../components/modals.dart';
 import 'page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
@@ -71,6 +74,28 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
           ));
 
   Future<void> onIgnore(BuildContext context, int id) async {
+    final userId = ref.read(userProfileProvider)!.id;
+    final ignoreOfferKey = 'IgnoreOfferKey-$userId a';
+    final skipDialog = await AppStorage.getBool(ignoreOfferKey);
+
+    if (!context.mounted) return;
+
+    if (!skipDialog) {
+      final result = await showModalBottomSheet<(bool, bool)?>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => IgnoreAlertModal(),
+      );
+
+      if (result == null) return;
+
+      final (shouldIgnore, skipDialog) = result;
+
+      if (skipDialog) AppStorage.updateBool(ignoreOfferKey, true);
+
+      if (!shouldIgnore) return;
+    }
+
     _addLoadingKey('Ignore$id');
     final result = await CustomerOfferController.ignoreCustomerOffer(id);
     _removeLoadingKey('Ignore$id');
@@ -94,6 +119,14 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
   }
 
   Future<void> onAccept(BuildContext context, int id) async {
+    final canAccept = await showModalBottomSheet<bool?>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const AcceptAlertModal(),
+    );
+
+    if (canAccept != true) return;
+
     _addLoadingKey('Accept$id');
     final result = await CustomerOfferController.acceptCustomerOffer(id);
     _removeLoadingKey('Accept$id');

@@ -57,7 +57,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       /// Extracting the needed details for this page
       /// from the [communityTabProvider].
       final allPostDetails = ref.watch(communityTabProvider).valueOrNull?.data;
-      final postDetails =
+      postDetails =
           allPostDetails?.where((d) => d.id == details.id).firstOrNull ??
               details;
 
@@ -88,7 +88,9 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       customerName = postDetails.posterName;
       title = postDetails.postTitle;
       content = postDetails.postContent;
-      createdOn = postDetails.createdOn;
+      // createdOn = postDetails.postCreatedOn;
+      createdOn = DateTime.parse('2025-04-22T12:35:36.8761158Z').toUtc();
+      print(createdOn);
       status = postDetails.status;
       args = (postDetails.postId, status);
     }

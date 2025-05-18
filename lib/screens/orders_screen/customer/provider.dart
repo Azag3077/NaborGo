@@ -40,7 +40,7 @@ class _Notifier
       pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: details.id,
+        arguments: (details, arg),
       );
     } else if (details.isCustomer) {
       pushNamed(
@@ -52,16 +52,17 @@ class _Notifier
       pushNamed(
         context,
         VendorPostOrderDetailsFromRegularPage.routeName,
-        arguments: CustomerPostOrderDetailsPageArgs(
-          id: details.postId!,
-          title: details.serviceAction,
-          // content: details.content,
-          content: 'details.content',
-          createdOn: details.createdOn,
-          // fileUris: details.fileUris,
-          fileUris: [],
-          status: FeedResponseStatus.parse(details.status.label),
-        ),
+        arguments: (details.postId, arg),
+        // arguments: CustomerPostOrderDetailsPageArgs(
+        //   id: details.postId!,
+        //   title: details.serviceAction,
+        //   // content: details.content,
+        //   content: 'details.content',
+        //   createdOn: details.createdOn,
+        //   // fileUris: details.fileUris,
+        //   fileUris: [],
+        //   status: FeedResponseStatus.parse(details.status.label),
+        // ),
       );
     }
   }
