@@ -1,5 +1,6 @@
 import 'package:device_preview_plus/device_preview_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -27,7 +28,7 @@ void main() async {
   runApp(
     ProviderScope(
       child: DevicePreview(
-        // enabled: !kReleaseMode,
+        // enabled: kDebugMode,
         enabled: false,
         builder: (context) => const Work4Me(),
       ),

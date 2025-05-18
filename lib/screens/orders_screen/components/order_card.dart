@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
@@ -18,7 +17,7 @@ class OrderCard extends StatelessWidget {
     required this.datetime,
     required this.status,
     required this.price,
-    required this.isCustomer,
+    required this.isRegularPostOrder,
     this.onPressed,
   });
 
@@ -28,8 +27,49 @@ class OrderCard extends StatelessWidget {
   final DateTime? datetime;
   final RegularOrderStatus status;
   final num? price;
-  final bool isCustomer;
+  final bool isRegularPostOrder;
   final VoidCallback? onPressed;
+
+  Widget _buildPostTypeContainer() {
+    late final Color color;
+    late final String text;
+
+    if (isRegularPostOrder) {
+      color = Colors.teal;
+      text = 'Vendor';
+    } else {
+      color = epicBlue;
+      text = 'Post';
+    }
+
+    return Container(
+      width: 48.0.w,
+      height: 48.0.w,
+      margin: EdgeInsets.only(left: 4.0.w, top: 4.0.h),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4.0.r),
+        color: color.withValues(alpha: .15),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(
+            Icons.store_outlined,
+            color: color,
+            size: 20.0.sp,
+          ),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 10.0.sp,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,84 +84,97 @@ class OrderCard extends StatelessWidget {
       ),
       child: Row(
         spacing: 8.0,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Image.asset(ImageAssetNames.appLogo),
+          _buildPostTypeContainer(),
           Expanded(
             child: Column(
-              spacing: 6.0.h,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  serviceAction,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                  style: Work4MeTextStyle.body2SemiBold
-                      .copyWith(fontSize: 18.0.sp),
-                ),
                 Row(
                   spacing: 8.0.w,
                   children: <Widget>[
-                    ProfileImage(
-                      imageUrl: imageUrl,
-                      dimension: 40.0.w,
-                    ),
                     Expanded(
                       child: Text(
-                        name,
+                        serviceAction,
                         overflow: TextOverflow.ellipsis,
+                        style: Work4MeTextStyle.body2SemiBold.copyWith(
+                          fontSize: 18.0.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      price == null ? 'Price not set' : price!.toPrice(),
+                      style: TextStyle(
+                        color: epicBlue,
+                        fontSize: 14.0.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        spacing: 2.0.h,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            spacing: 4.0.w,
+                            children: <Widget>[
+                              ProfileImage(
+                                imageUrl: imageUrl,
+                                dimension: 24.0.w,
+                              ),
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14.0.sp,
+                                    fontWeight: FontWeight.normal,
+                                    color: const Color(0xFF222222),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            datetime?.toDateAndTime ?? 'UNKNOWN',
+                            style: TextStyle(
+                              fontSize: 12.0.sp,
+                              fontWeight: FontWeight.normal,
+                              color: const Color(0xFF848484),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      margin: EdgeInsets.only(bottom: 4.0.h, right: 4.0.w),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.0.w,
+                        vertical: 2.0.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.primaries[status.index + 3],
+                        borderRadius: BorderRadius.circular(5.0.r),
+                      ),
+                      child: Text(
+                        status.label,
                         style: TextStyle(
-                          fontSize: 14.0.sp,
-                          fontWeight: FontWeight.normal,
-                          color: const Color(0xFF222222),
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontSize: 12.0.sp,
                         ),
                       ),
                     ),
                   ],
                 ),
-                Text(
-                  datetime?.toDateAndTime ?? 'UNKNOWN',
-                  style: TextStyle(
-                    fontSize: 12.0.sp,
-                    fontWeight: FontWeight.normal,
-                    color: const Color(0xFF848484),
-                  ),
-                ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 6.0.h,
-            children: <Widget>[
-              Text(
-                price == null ? 'Price not set' : price!.toPrice(),
-                style: TextStyle(
-                  color: epicBlue,
-                  fontSize: 14.0.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Container(
-                margin:
-                EdgeInsets.only(bottom: 4.0.h, right: 4.0.w),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 8.0.w,
-                  vertical: 2.0.h,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.primaries[status.index + 3],
-                  borderRadius: BorderRadius.circular(5.0.r),
-                ),
-                child: Text(
-                  status.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    fontSize: 12.0.sp,
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),

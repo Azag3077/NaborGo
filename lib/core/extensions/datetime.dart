@@ -17,7 +17,7 @@ extension DatetimeUtils on DateTime {
   String get fmtOnlyTime => DateFormat('hh:mm aaa').format(this).toLowerCase();
 
   String get toDateAndTime {
-    final formattedDate = DateFormat(r"EEEE, d'th' MMMM - h:mma").format(this);
+    final formattedDate = DateFormat(r"EEE, d'th' MMM - h:mma").format(this);
     return formattedDate.replaceFirst('th', getDaySuffix(day));
   }
 

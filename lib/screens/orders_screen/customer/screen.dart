@@ -11,8 +11,16 @@ class CustomerOrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      RegularOrderStatus.$Created,
+      RegularOrderStatus.$Accepted,
+      RegularOrderStatus.$Started,
+      RegularOrderStatus.$Completed,
+      RegularOrderStatus.$Cancelled,
+    ];
+
     return DefaultTabController(
-      length: RegularOrderStatus.values.length + 1,
+      length: tabs.length + 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -25,16 +33,14 @@ class CustomerOrdersScreen extends StatelessWidget {
             tabAlignment: TabAlignment.start,
             tabs: <Widget>[
               const Tab(text: 'All'),
-              ...RegularOrderStatus.values
-                  .map((status) => Tab(text: status.label))
+              ...tabs.map((status) => Tab(text: status.label))
             ],
           ),
         ),
         body: TabBarView(
           children: <Widget>[
             const CustomerOrderTabBarView(null),
-            ...RegularOrderStatus.values
-                .map((status) => CustomerOrderTabBarView(status))
+            ...tabs.map((status) => CustomerOrderTabBarView(status))
           ],
         ),
       ),

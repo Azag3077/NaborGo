@@ -8,6 +8,7 @@ class CustomerOrder {
     this.price,
     required this.serviceAction,
     required this.createdOn,
+    required this.statusDateChanged,
     required this.status,
     required this.reference,
     required this.postId,
@@ -20,6 +21,7 @@ class CustomerOrder {
   final num? price;
   final String serviceAction;
   final DateTime createdOn;
+  final DateTime statusDateChanged;
   final RegularOrderStatus status;
   final String reference;
   final int? postId;
@@ -33,6 +35,7 @@ class CustomerOrder {
       price: json['price'],
       serviceAction: json['serviceAction'],
       createdOn: DateTime.parse(json['createdOn']),
+      statusDateChanged: DateTime.parse(json['statusDateChanged']),
       status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       postId: json['postId'],

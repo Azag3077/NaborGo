@@ -118,8 +118,11 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     order: order,
                     details: details,
                     username: username,
-                    onAcceptPrice: isAccepting ? null : () => notifier.onAcceptPrice(context, id),
-                    onProposePrice: () => notifier.onProposePrice(context, id, details.price!),
+                    onAcceptPrice: isAccepting
+                        ? null
+                        : () => notifier.onAcceptPrice(context, id),
+                    onProposePrice: () =>
+                        notifier.onProposePrice(context, id, details.price!),
                     onChatUser: () => notifier.onChatUser(context, id),
                   ),
 
@@ -183,7 +186,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                     ),
                                   ),
                                   Text(
-                                    details.acceptedDate!.timeAgo1(),
+                                    order.statusDateChanged.timeAgo1(),
                                   ),
                                 ],
                               ),
@@ -192,7 +195,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         )
                       ],
                     ),
-                      8.0.verticalSpace,
+                    8.0.verticalSpace,
                     Divider(height: 18.0.h),
                   ],
 
@@ -207,6 +210,46 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     isCustomer: true,
                     status: FeedResponseStatus.$Completed,
                   ),
+
+                  if (order.status.isCreated) ...[
+                    4.0.verticalSpace,
+                    Row(
+                      spacing: 12.0.w,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            // onPressed: acceptIsLoading || ignoreIsLoading ? null : onIgnore,
+                            onPressed: () {},
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: pryRed,
+                              side: BorderSide(color: pryRed),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6.0.r),
+                              ),
+                            ),
+                            // child: _buildLabel('Ignore', ignoreIsLoading),
+                            child: _buildLabel('Ignore', false),
+                          ),
+                        ),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () {},
+                            // onPressed: acceptIsLoading || ignoreIsLoading ? null : onAccept,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: epicBlue,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6.0.r),
+                              ),
+                            ),
+                            // child: _buildLabel('Accept', acceptIsLoading),
+                            child: _buildLabel('Accept', false),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Divider(height: 24.0.h),
+                  ],
                 ],
               ),
             ),
@@ -214,5 +257,21 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Widget _buildLabel(String text, bool isLoading) {
+    if (isLoading) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+        child: const SizedBox.square(
+          dimension: 12.0,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.0,
+          ),
+        ),
+      );
+    }
+
+    return Text(text);
   }
 }

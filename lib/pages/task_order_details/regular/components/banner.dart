@@ -36,6 +36,7 @@ class StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     late final Text body;
+    Color color = epicBlue;
     Widget base = .0.verticalSpace;
 
     switch (order.status) {
@@ -194,6 +195,24 @@ class StatusBanner extends StatelessWidget {
       case RegularOrderStatus.$Completed:
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
+        color = Colors.red;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(
+                text: 'The vendor canceled your request.\n',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: pryRed,
+                ),
+              ),
+              const TextSpan(
+                text: 'You may choose another '
+                    'vendor or re-post your request.',
+              ),
+            ],
+          ),
+        );
     }
 
     return AnimatedAlertBanner(
@@ -204,7 +223,7 @@ class StatusBanner extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.0.r),
-          color: tileColor,
+          color: color.withValues(alpha: .1),
         ),
         child: Column(
           spacing: 8.0.h,
@@ -217,7 +236,7 @@ class StatusBanner extends StatelessWidget {
                 Icon(
                   Icons.info,
                   size: 30.0.sp,
-                  color: const Color(0xFF3D96F0),
+                  color: color,
                 ),
                 Expanded(
                   child: DefaultTextStyle(
@@ -261,7 +280,7 @@ class _AnimatedAlertBannerState extends State<AnimatedAlertBanner> {
   }
 
   Future<void> _initialize() async {
-    await Future.delayed(1.seconds);
+    await Future.delayed(.4.seconds);
     if (!mounted) return;
     _shouldShowBannerValueNotifier.value = true;
   }
