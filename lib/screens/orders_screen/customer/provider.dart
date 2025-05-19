@@ -40,7 +40,7 @@ class _Notifier
       pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: (details, arg),
+        arguments: (details.id, arg, null),
       );
     } else if (details.isCustomer) {
       pushNamed(
