@@ -118,7 +118,7 @@ class FCMHelper {
       );
     }
     else if (screen == 'ProposedPrice'){
-      final details = CustomerFullOrderDetails.fromJson(data);
+      final details = CustomerFullOrderDetails.fromJsonString(data);
         final context = navigatorKey.currentContext;
         if (context == null || !context.mounted) return;
 
