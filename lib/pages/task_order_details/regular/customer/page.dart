@@ -19,11 +19,16 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
   const CustomerRegularOrderDetailsPage(this.pageArgs, {super.key});
 
   static const routeName = 'customer-regular-order-details';
-  final (CustomerOrder, RegularOrderStatus?) pageArgs;
+  final (String?, RegularOrderStatus?, CustomerFullOrderDetails?) pageArgs;
 
-  CustomerOrder get _order => pageArgs.$1;
+  String? get _id => pageArgs.$1;
 
   RegularOrderStatus? get _status => pageArgs.$2;
+
+  // Usually, this is used to send full data from push notification
+  // and would be null for all other navigational cases.
+
+  CustomerFullOrderDetails? get _fullOrderDetails => pageArgs.$3;
 
   Widget _buildLoadingSpinner(BuildContext context) {
     return Center(
@@ -37,19 +42,26 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = _order.id;
+    final id = _id ?? _fullOrderDetails?.id;
+    final stateAsyncValue = _fullOrderDetails != null
+        ? AsyncValue<CustomerOrderDetails>.data(_fullOrderDetails!.toOrderDetails())
+        : ref.watch(customerRegularOrderDetailsPageProvider(_id!));
 
-    final stateAsyncValue =
-        ref.watch(customerRegularOrderDetailsPageProvider(id));
-    final notifier =
-        ref.read(customerRegularOrderDetailsPageProvider(id).notifier);
+    final notifier = ref.read(customerRegularOrderDetailsPageProvider(id!).notifier);
 
+    CustomerOrder order;
     final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
-    final order = data?.data.singleWhere((e) => e.id == id) ?? _order;
+    if (_fullOrderDetails == null){
+      order = data?.data.singleWhere((e) => e.id == _id) ?? (throw Exception('Order not found'));
+    }
+    else{
+      order = _fullOrderDetails!.toOrder();
+    }
+    
     final username = order.vendorName.split(' ').first;
 
     final isLoading = stateAsyncValue.isLoading;
-    final isAccepting = ref.watch(isAcceptingStateProvider(id));
+    final isAccepting = ref.watch(isAcceptingStateProvider(order.id));
 
     return Scaffold(
       body: stateAsyncValue.when(
@@ -63,7 +75,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
               error: error,
               stackTrace: stackTrace,
               actionCallback: () =>
-                  ref.refresh(customerRegularOrderDetailsPageProvider(id)),
+                  ref.refresh(customerRegularOrderDetailsPageProvider(order.id)),
             ),
           );
         },
@@ -72,7 +84,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
             appBar: AppBar(title: const Text('Order Details')),
             body: RefreshIndicator(
               onRefresh: () => ref
-                  .refresh(customerRegularOrderDetailsPageProvider(id).future),
+                  .refresh(customerRegularOrderDetailsPageProvider(order.id).future),
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                 children: <Widget>[
@@ -122,8 +134,8 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ? null
                         : () => notifier.onAcceptPrice(context, id),
                     onProposePrice: () =>
-                        notifier.onProposePrice(context, id, details.price!),
-                    onChatUser: () => notifier.onChatUser(context, id),
+                        notifier.onProposePrice(context, order.id, details.price!),
+                    onChatUser: () => notifier.onChatUser(context, order.id),
                   ),
 
                   Divider(height: 32.0.h),

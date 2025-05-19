@@ -1,4 +1,109 @@
+import 'package:intl/intl.dart';
+
 import '../enums.dart';
+
+class CustomerFullOrderDetails {
+  CustomerFullOrderDetails({
+    required this.id,
+    required this.vendorName,
+    required this.vendorPhotoFileUri,
+    required this.serviceAction,
+    required this.createdOn,
+    required this.statusDateChanged,
+    required this.status,
+    required this.reference,
+    required this.isCustomer,
+    required this.serviceName,
+    required this.requestMessage,
+    required this.vendorAverageRating,
+    required this.vendorReviewCount,
+    required this.customerAddress,
+    required this.acceptedDate,
+    required this.completedDate,
+    required this.fileUris,
+    required this.price,
+    required this.priceAgreed,
+    required this.priceLastProposedByCurrentUser
+  });
+
+  final String id;
+  final String vendorName;
+  final String? vendorPhotoFileUri;
+  final String serviceAction;
+  final DateTime createdOn;
+  final DateTime statusDateChanged;
+  final RegularOrderStatus status;
+  final String reference;
+  final bool isCustomer;
+  final String serviceName;
+  final String? requestMessage;
+  final double? vendorAverageRating;
+  final int? vendorReviewCount;
+  final String customerAddress;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final List<String> fileUris;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
+
+  factory CustomerFullOrderDetails.fromJson(Map<String, dynamic> json) {
+    return CustomerFullOrderDetails(
+      id: json['Id'],
+      vendorName: json['VendorName'],
+      vendorPhotoFileUri: json['VendorPhotoFileUri'],
+      serviceAction: json['ServiceAction'],
+      createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
+      statusDateChanged: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
+      status: RegularOrderStatus.parse(json['Status']),
+      reference: json['Reference'],
+      isCustomer: bool.parse(json['IsCustomer'].toLowerCase()),
+      serviceName: json['ServiceName'],
+      requestMessage: json['RequestMessage'],
+      vendorAverageRating: json['VendorAverageRating'] != null ? double.tryParse(json['VendorAverageRating'].toString()) : null,
+      vendorReviewCount: json['VendorReviewCount'] != null ? int.tryParse(json['VendorReviewCount'].toString()) : null,
+      customerAddress: json['CustomerAddress'],
+      price: json['Price'] != null ? double.tryParse(json['Price'].toString()) : null,
+      priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
+      priceLastProposedByCurrentUser: bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
+      acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
+      fileUris: (json['fileUris'] != null) ? (json['fileUris'] as List).cast<String>() : <String>[],
+    );
+  }
+
+  CustomerOrder toOrder() {
+    return CustomerOrder(
+      id: id,
+      vendorName: vendorName,
+      vendorPhotoFileUri: vendorPhotoFileUri,
+      price: price,
+      serviceAction: serviceAction,
+      createdOn: createdOn,
+      statusDateChanged: statusDateChanged,
+      status: status,
+      reference: reference,
+      postId: null,
+      isCustomer: isCustomer
+    );
+  }
+
+  CustomerOrderDetails toOrderDetails() {
+    return CustomerOrderDetails(
+      serviceName: serviceName,
+      requestMessage: requestMessage,
+      vendorAverageRating: vendorAverageRating,
+      vendorReviewCount: vendorReviewCount,
+      customerAddress: customerAddress,
+      acceptedDate: acceptedDate,
+      completedDate: completedDate,
+      fileUris: fileUris,
+      price: price,
+      priceAgreed: priceAgreed,
+      priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
+    );
+  }
+}
 
 class CustomerOrder {
   CustomerOrder({

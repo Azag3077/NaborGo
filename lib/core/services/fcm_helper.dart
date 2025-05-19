@@ -3,10 +3,13 @@ import 'dart:developer';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../data/enums.dart';
+import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/task_order_details/post/customer/page.dart';
+import '../../pages/task_order_details/regular/customer/page.dart';
 import '../../routers/router.dart';
 
 class FCMHelper {
@@ -114,7 +117,17 @@ class FCMHelper {
         ),
       );
     }
+    else if (screen == 'ProposedPrice'){
+      final details = CustomerFullOrderDetails.fromJson(data);
+        final context = navigatorKey.currentContext;
+        if (context == null || !context.mounted) return;
 
+        pushNamed(
+          context,
+          CustomerRegularOrderDetailsPage.routeName,
+          arguments: (null, RegularOrderStatus.$Accepted, details)
+        );
+    }
     // Add more screen handling as needed
   }
 }
