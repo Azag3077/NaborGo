@@ -119,14 +119,26 @@ class FCMHelper {
     }
     else if (screen == 'ProposedPrice'){
       final details = CustomerFullOrderDetails.fromJsonString(data);
-        final context = navigatorKey.currentContext;
-        if (context == null || !context.mounted) return;
+      final context = navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
 
-        pushNamed(
-          context,
-          CustomerRegularOrderDetailsPage.routeName,
-          arguments: (null, RegularOrderStatus.$Accepted, details)
-        );
+      pushNamed(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        arguments: (null, RegularOrderStatus.$Accepted, details)
+      );
+    }
+
+    else if (screen == 'CancelledOrder'){
+      final details = CustomerFullOrderDetails.fromJsonString(data);
+      final context = navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+
+      pushNamed(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        arguments: (null, RegularOrderStatus.$Cancelled, details)
+      );
     }
     // Add more screen handling as needed
   }
