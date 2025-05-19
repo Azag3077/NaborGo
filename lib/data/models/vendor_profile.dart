@@ -24,7 +24,7 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      existingOrder: CustomerFullOrderDetails.fromJson(json['existingOrder']),
+      existingOrder: json['existingOrder'] != null ? CustomerFullOrderDetails.fromJson(json['existingOrder']) : null,
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: (json['fileUris'] as List<dynamic>?)
