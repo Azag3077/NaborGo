@@ -54,10 +54,10 @@ class VendorProfilePage extends ConsumerWidget {
                     ),
                     children: <Widget>[
                       AnimatedAlertBanner(
-                        shouldShowBanner: profile.existingOrderId != null,
+                        shouldShowBanner: profile.existingOrder != null,
                         serviceName: profile.serviceAction,
                         callback: () => notifier.onRequest(
-                            context, profile.existingOrderId),
+                            context, profile.existingOrder),
                       ),
 
                       ClipRRect(
@@ -189,11 +189,11 @@ class VendorProfilePage extends ConsumerWidget {
                   ],
                 ),
                 child: CustomFilledButton(
-                  text: profile.existingOrderId == null
+                  text: profile.existingOrder == null
                       ? 'Make a request'
                       : 'View current request',
                   onPressed: () =>
-                      notifier.onRequest(context, profile.existingOrderId),
+                      notifier.onRequest(context, profile.existingOrder),
                 ),
               ),
             ],
