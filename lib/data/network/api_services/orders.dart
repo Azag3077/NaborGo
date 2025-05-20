@@ -7,7 +7,7 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<String>> orderVendor({
+  static Future<ApiResponse<CustomerFullOrderDetails>> create({
     required String id,
     DateTime? scheduledDate,
     required String comment,
@@ -35,7 +35,7 @@ abstract class OrdersController {
     try {
       final result = await DioClient.dio.post(orderEndpoint, data: formData);
 
-      return ApiResponse(data: result.data['reference']);
+      return ApiResponse(data: CustomerFullOrderDetails.fromJson(result.data));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
