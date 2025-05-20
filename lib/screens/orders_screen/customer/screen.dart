@@ -28,7 +28,7 @@ class CustomerOrdersScreen extends StatelessWidget {
           bottom: TabBar(
             isScrollable: true,
             dividerColor: Colors.transparent,
-            tabAlignment: TabAlignment.start,
+            tabAlignment: TabAlignment.center,
             tabs: <Widget>[
               const Tab(text: 'All'),
               ...tabs.map((status) => Tab(text: status.label))

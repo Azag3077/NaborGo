@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
@@ -250,47 +251,35 @@ class StatusBanner extends StatelessWidget {
   }
 }
 
-class AnimatedAlertBanner extends StatefulWidget {
+final _shouldShowBannerStateProvider1 = FutureProvider.autoDispose<bool>(
+        (_) async => await Future.delayed(1.seconds, () => true));
+
+class AnimatedAlertBanner extends ConsumerWidget {
   const AnimatedAlertBanner({
     super.key,
     required this.child,
+    this.onComplete,
+    this.target,
   });
 
   final Widget child;
+  final VoidCallback? onComplete;
+  final double? target;
 
   @override
-  State<AnimatedAlertBanner> createState() => _AnimatedAlertBannerState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shouldShowBanner = ref.watch(_shouldShowBannerStateProvider1).value;
 
-class _AnimatedAlertBannerState extends State<AnimatedAlertBanner> {
-  final _shouldShowBannerValueNotifier = ValueNotifier<bool>(false);
-
-  @override
-  void initState() {
-    super.initState();
-    _initialize();
-  }
-
-  Future<void> _initialize() async {
-    await Future.delayed(.4.seconds);
-    if (!mounted) return;
-    _shouldShowBannerValueNotifier.value = true;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: _shouldShowBannerValueNotifier,
-      builder: (_, shouldShowBanner, __) {
-        return CustomAnimatedSwitcher(
-          value: shouldShowBanner,
-          child: widget.child
-              .animate()
-              .fadeIn(duration: 600.ms)
-              .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
-              .moveY(begin: 50, duration: 400.ms),
-        );
-      },
+    return CustomAnimatedSwitcher(
+      value: target != null || (shouldShowBanner ?? false),
+      child: child
+          .animate(
+        onComplete: (_) => onComplete?.call(),
+        onPlay: (con) => con.forward(from: 1),
+      )
+          .fadeIn(duration: 600.ms)
+          .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
+          .moveY(begin: 50, duration: 400.ms),
     );
   }
 }

@@ -130,26 +130,29 @@ class _ThrottledExtendedImageState extends State<ThrottledExtendedImage>
               fit: widget.fit,
             );
           case LoadState.failed:
-            return InkWell(
-              onTap: state.reLoadImage,
-              child: Center(
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      spacing: 8.0,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(
-                          Icons.error,
-                          size: 30.0,
-                          color: Colors.red.shade200,
-                        ),
-                        const Text(
-                          'Failed to load image\nClick to reload',
-                          textAlign: TextAlign.center,
-                        )
-                      ],
+            return ColoredBox(
+              color: Colors.grey.shade200,
+              child: InkWell(
+                onTap: state.reLoadImage,
+                child: Center(
+                  child: FittedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        spacing: 8.0,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Icon(
+                            Icons.error,
+                            size: 30.0,
+                            color: Colors.red.shade200,
+                          ),
+                          const Text(
+                            'Failed to load image\nClick to reload',
+                            textAlign: TextAlign.center,
+                          )
+                        ],
+                      ),
                     ),
                   ),
                 ),

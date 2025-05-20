@@ -17,11 +17,18 @@ import '../../../utils/toast.dart';
 import '../../task_order_details/regular/customer/page.dart';
 import '../components/bottom_sheet.dart';
 
+final isCompleteStateProvider = StateProvider<bool>((_) => false);
+
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
+    ref.onCancel(_onCancel);
     return await ServicesController.getVendorProfile(arg);
   }
+
+  void _onCancel() => ref.invalidate(isCompleteStateProvider);
+
+  void onComplete() => ref.read(isCompleteStateProvider.notifier).state = true;
 
   void onTapImage(BuildContext context, String imageUrl) {
     pushNamed(
@@ -57,9 +64,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
-  Future<void> onRequest(BuildContext context, CustomerFullOrderDetails? existingOrder) async {
+  Future<void> onRequest(
+      BuildContext context, CustomerFullOrderDetails? existingOrder) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
-    
+
     if (existingOrder != null) {
       return pushNamed(
         context,
