@@ -33,6 +33,20 @@ class StatusBanner extends StatelessWidget {
     );
   }
 
+  Widget _buildChatButton() {
+    return OutlinedButton(
+      onPressed: onChatUser,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: epicBlue,
+        side: BorderSide(color: epicBlue),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0.r),
+        ),
+      ),
+      child: Text('Chat with $username'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     late final Text body;
@@ -66,59 +80,34 @@ class StatusBanner extends StatelessWidget {
               ],
             ),
           );
-          base = OutlinedButton(
-            onPressed: onChatUser,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: epicBlue,
-              side: BorderSide(color: epicBlue),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.0.r),
-              ),
-            ),
-            child: Text('Chat with $username'),
-          );
+          base = _buildChatButton();
         }
 
         /// Price has been acknowledged by
         /// either the customer or the vendor.
         else if (details.priceAgreed) {
           body = Text.rich(
-            details.priceLastProposedByCurrentUser
-                ? TextSpan(
-                    children: <InlineSpan>[
-                      const TextSpan(
-                          text: 'You have set the service price to '),
-                      _buildBoldTextSpan(
-                          '${details.price!.toPrice()}.\n$username'),
-                      const TextSpan(
-                        text: ' will mark the order as in-progress '
-                            'once they arrive/start the job.',
-                      ),
-                    ],
-                  )
-                : TextSpan(
-                    children: <InlineSpan>[
-                      _buildBoldTextSpan(username),
-                      const TextSpan(text: ' set your service price to '),
-                      _buildBoldTextSpan(details.price!.toPrice()),
-                      const TextSpan(
-                        text: '. They\'ll mark the order as in-progress '
-                            'once they arrive/start the job.',
-                      ),
-                    ],
-                  ),
-          );
-          base = OutlinedButton(
-            onPressed: onChatUser,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: epicBlue,
-              side: BorderSide(color: epicBlue),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.0.r),
-              ),
+            TextSpan(
+              children: <InlineSpan>[
+                if (details.priceLastProposedByCurrentUser) ...[
+                  _buildBoldTextSpan(username),
+                  const TextSpan(
+                      text: ' has agreed to your proposed price of '),
+                  _buildBoldTextSpan(details.price!.toPrice()),
+                ] else ...[
+                  const TextSpan(text: 'You have agreed to the price of '),
+                  _buildBoldTextSpan(details.price!.toPrice()),
+                  const TextSpan(text: ' set by the '),
+                  _buildBoldTextSpan(username),
+                ],
+                const TextSpan(
+                  text: '. They\'ll mark the order as in-progress '
+                      'once they arrive/start the job.',
+                ),
+              ],
             ),
-            child: Text('Chat with $username'),
           );
+          base = _buildChatButton();
         }
 
         /// Customer proposed a price of their choice,
@@ -127,12 +116,15 @@ class StatusBanner extends StatelessWidget {
           body = Text.rich(
             TextSpan(
               children: <InlineSpan>[
-                if (!details.priceLastProposedByCurrentUser)
-                  _buildBoldTextSpan(username),
-                const TextSpan(text: 'Needs retouch')
+                const TextSpan(text: 'You have proposed a new price of '),
+                _buildBoldTextSpan(details.price!.toPrice()),
+                const TextSpan(text: '. Waiting for '),
+                _buildBoldTextSpan(username),
+                const TextSpan(text: ' to accept.'),
               ],
             ),
           );
+          base = _buildChatButton();
         }
 
         /// Price has been set by vendor and
@@ -152,28 +144,6 @@ class StatusBanner extends StatelessWidget {
             spacing: 8.0.w,
             children: <Widget>[
               Expanded(
-                child: FilledButton(
-                  onPressed: onAcceptPrice,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0.r),
-                    ),
-                  ),
-                  // child: ,
-                  child: onAcceptPrice == null
-                      ? SizedBox.square(
-                          dimension: 12.0.w,
-                          child: CircularProgressIndicator(
-                            backgroundColor: epicBlueSecondary,
-                            strokeWidth: 2.0.w,
-                            color: epicBlue,
-                          ),
-                        )
-                      : const Text('Accept price'),
-                ),
-              ),
-              Expanded(
                 child: OutlinedButton(
                   onPressed: onProposePrice,
                   style: OutlinedButton.styleFrom(
@@ -184,6 +154,27 @@ class StatusBanner extends StatelessWidget {
                     ),
                   ),
                   child: const Text('Propose price'),
+                ),
+              ),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onAcceptPrice,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: epicBlue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.0.r),
+                    ),
+                  ),
+                  child: onAcceptPrice == null
+                      ? SizedBox.square(
+                          dimension: 12.0.w,
+                          child: CircularProgressIndicator(
+                            backgroundColor: epicBlueSecondary,
+                            strokeWidth: 2.0.w,
+                            color: epicBlue,
+                          ),
+                        )
+                      : const Text('Accept price'),
                 ),
               ),
             ],
@@ -200,7 +191,8 @@ class StatusBanner extends StatelessWidget {
           TextSpan(
             children: <InlineSpan>[
               TextSpan(
-                text: 'The vendor canceled your request.\n',
+                text: '${details.cancelledByCustomer ? 'You' : 'The vendor'}'
+                    ' canceled your request.\n',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: pryRed,

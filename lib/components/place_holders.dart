@@ -12,6 +12,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../constants/asset_path.dart';
 import '../core/extensions/string.dart';
+import 'image.dart';
 
 class CustomCacheManager extends CacheManager {
   CustomCacheManager()
@@ -157,6 +158,15 @@ class ImageLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ImageLoader1(
+        image,
+        fit: fit,
+        width: width,
+        height: height,
+        // dimension: dimension,
+        // radius: radius,
+        // rounded: rounded,
+    );
     return Container(
       decoration: decoration,
       clipBehavior: clipBehavior,

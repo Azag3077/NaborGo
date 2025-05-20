@@ -108,6 +108,23 @@ enum RegularOrderStatus {
       RegularOrderStatus.values.singleWhere((e) => e.label == str);
 }
 
+enum OrderTab {
+  $Active,
+  $Completed,
+  $Cancelled;
+
+  bool get isActive => this == $Active;
+
+  bool get isCompleted => this == $Completed;
+
+  bool get isCancelled => this == $Cancelled;
+
+  String get label => name.replaceAll(r'$', '');
+
+  static OrderTab parse(String str) =>
+      OrderTab.values.singleWhere((e) => e.label == str);
+}
+
 enum AuthType {
   apple,
   facebook,

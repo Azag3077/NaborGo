@@ -77,6 +77,7 @@ class CustomTextFormField extends StatelessWidget {
         initialValue: controller?.text,
         builder: (FormFieldState<String> state) {
           return Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               if (label != null)

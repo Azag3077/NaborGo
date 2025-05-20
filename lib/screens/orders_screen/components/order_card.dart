@@ -78,7 +78,7 @@ class OrderCard extends StatelessWidget {
       highlightElevation: 0,
       onPressed: onPressed,
       color: tileColor,
-      padding: EdgeInsets.symmetric(vertical: 4.0.h, horizontal: 8.0),
+      padding: EdgeInsets.symmetric(vertical: 4.0.h, horizontal: 8.0.w),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0.r),
       ),
@@ -142,7 +142,7 @@ class OrderCard extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            datetime?.toDateAndTime ?? 'UNKNOWN',
+                            datetime?.toDateAndTime.replaceAll(' - ', '\n') ?? 'UNKNOWN',
                             style: TextStyle(
                               fontSize: 12.0.sp,
                               fontWeight: FontWeight.normal,

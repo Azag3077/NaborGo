@@ -19,11 +19,11 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
   const CustomerRegularOrderDetailsPage(this.pageArgs, {super.key});
 
   static const routeName = 'customer-regular-order-details';
-  final (String?, RegularOrderStatus?, CustomerFullOrderDetails?) pageArgs;
+  final (String?, OrderTab?, CustomerFullOrderDetails?) pageArgs;
 
   String? get _id => pageArgs.$1;
 
-  RegularOrderStatus? get _status => pageArgs.$2;
+  OrderTab? get _status => pageArgs.$2;
 
   // Usually, this is used to send full data from push notification
   // and would be null for all other navigational cases.
@@ -62,6 +62,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
 
     final isLoading = stateAsyncValue.isLoading;
     final isAccepting = ref.watch(isAcceptingStateProvider(order.id));
+    final isCanceling = ref.watch(isCancelingStateProvider(order.id));
 
     return Scaffold(
       body: stateAsyncValue.when(
@@ -116,7 +117,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        order.reference.split('-').last,
+                        order.reference.split('-').first,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15.0.sp,
@@ -223,7 +224,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     status: FeedResponseStatus.$Completed,
                   ),
 
-                  if (order.status.isCreated) ...[
+                  if (order.status.isCreated || order.status.isAccepted) ...[
                     4.0.verticalSpace,
                     Row(
                       spacing: 12.0.w,
@@ -231,8 +232,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                       children: <Widget>[
                         Expanded(
                           child: OutlinedButton(
-                            // onPressed: acceptIsLoading || ignoreIsLoading ? null : onIgnore,
-                            onPressed: () {},
+                            onPressed: isCanceling ? null : () => notifier.onCancelOrder(context, id),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: pryRed,
                               side: BorderSide(color: pryRed),
@@ -240,14 +240,12 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(6.0.r),
                               ),
                             ),
-                            // child: _buildLabel('Ignore', ignoreIsLoading),
-                            child: _buildLabel('Ignore', false),
+                            child: _buildLabel('Cancel', isCanceling),
                           ),
                         ),
                         Expanded(
                           child: FilledButton(
-                            onPressed: () {},
-                            // onPressed: acceptIsLoading || ignoreIsLoading ? null : onAccept,
+                            onPressed: isCanceling ? null : () => notifier.onEditOrderDetails(context, id),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: epicBlue,
                               shape: RoundedRectangleBorder(
@@ -255,7 +253,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                               ),
                             ),
                             // child: _buildLabel('Accept', acceptIsLoading),
-                            child: _buildLabel('Accept', false),
+                            child: _buildLabel('Edit', false),
                           ),
                         ),
                       ],

@@ -126,13 +126,25 @@ class Validator {
     return null;
   }
 
-  static String? amount(String? value) {
+  static String? amount(String? value, {double? minValue, double? maxValue}) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter a amount';
     }
-    // if (value.length != 10) {
-    //   return 'Phone number should be 11 in length';
-    // }
+
+    final n = num.tryParse(value.replaceAll(',', ''));
+
+    if (n == null) {
+      return 'Invalid amount';
+    }
+
+    if (minValue != null && n < minValue) {
+      return 'Amount can not be lesser than $minValue';
+    }
+
+    if (maxValue != null && n > maxValue) {
+      return 'Amount can not be greater than $maxValue';
+    }
+
     return null;
   }
 

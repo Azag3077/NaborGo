@@ -23,7 +23,8 @@ class CustomerFullOrderDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
-    required this.priceLastProposedByCurrentUser
+    required this.priceLastProposedByCurrentUser,
+    required this.cancelledByCustomer,
   });
 
   final String id;
@@ -46,6 +47,7 @@ class CustomerFullOrderDetails {
   final num? price;
   final bool priceAgreed;
   final bool priceLastProposedByCurrentUser;
+  final bool cancelledByCustomer;
 
   factory CustomerFullOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
@@ -66,6 +68,7 @@ class CustomerFullOrderDetails {
       price: json['Price'] != null ? double.tryParse(json['Price'].toString()) : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
       priceLastProposedByCurrentUser: bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
+      cancelledByCustomer: bool.parse(json['CancelledByCustomer'].toLowerCase()),
       acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] != null) ? (json['fileUris'] as List).cast<String>() : <String>[],
@@ -100,6 +103,7 @@ class CustomerFullOrderDetails {
       fileUris: fileUris,
       price: price,
       priceAgreed: priceAgreed,
+      cancelledByCustomer: cancelledByCustomer,
       priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
     );
   }
@@ -162,6 +166,7 @@ class CustomerOrderDetails {
     required this.price,
     required this.priceAgreed,
     required this.priceLastProposedByCurrentUser,
+    required this.cancelledByCustomer,
   });
 
   final String serviceName;
@@ -175,6 +180,7 @@ class CustomerOrderDetails {
   final num? price;
   final bool priceAgreed;
   final bool priceLastProposedByCurrentUser;
+  final bool cancelledByCustomer;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerOrderDetails(
@@ -186,6 +192,7 @@ class CustomerOrderDetails {
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      cancelledByCustomer: json['cancelledByCustomer'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
@@ -205,6 +212,7 @@ class CustomerOrderDetails {
       price: details.price,
       priceAgreed: details.priceAgreed,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
+      cancelledByCustomer: details.cancelledByCustomer,
     );
   }
 }

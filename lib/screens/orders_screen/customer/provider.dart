@@ -4,10 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
-import '../../../data/models/feed.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../pages/task_order_details/post/customer/page.dart';
 import '../../../pages/task_order_details/post/customer_order/page.dart';
 import '../../../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
@@ -16,10 +14,9 @@ import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<CustomerOrder>, RegularOrderStatus?>(_Notifier.new);
+    PaginatedResponse<CustomerOrder>, OrderTab?>(_Notifier.new);
 
-class _Notifier
-    extends PaginatedFamilyAsyncNotifier<CustomerOrder, RegularOrderStatus?> {
+class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, OrderTab?> {
   final _sizePerPage = 20;
 
   @override

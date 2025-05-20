@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/place_holders.dart';
-import '../../../routers/app_routes.dart';
-import '../../../screens/media_display/models/media.dart';
+import '../../../components/image.dart';
 import '../../../screens/media_display/page.dart';
 
 class ImageGallery extends StatelessWidget {
@@ -12,21 +10,23 @@ class ImageGallery extends StatelessWidget {
   final List<String> imageUrls;
 
   void _onMediaTap(BuildContext context, int index) {
-    final media = imageUrls.elementAt(index);
-
-    final medias =
-        imageUrls.map((m) => Media(title: m.split('/').last, path: m));
-    pushNamed(
-      context,
-      AppRoutes.mediaDisplay.routeName,
-      arguments: MediaDisplayPageArgs(
-        heroTag: media,
-        medias: medias.toList(),
-        initialPageIndex: index,
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.transparent,
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return PhotoPreviewPage(
+            imageUrls: imageUrls,
+            initialIndex: index,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 800),
+        reverseTransitionDuration: const Duration(milliseconds: 600),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
       ),
     );
-
-    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   @override
@@ -41,12 +41,14 @@ class ImageGallery extends StatelessWidget {
         crossAxisSpacing: 8.0.w,
       ),
       itemBuilder: (_, index) {
+        final url = imageUrls.elementAt(index);
         return GestureDetector(
           onTap: () => _onMediaTap(context, index),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8.0.r),
-            child: ImageLoader(
-              imageUrls.elementAt(index),
+          child: Hero(
+            tag: url,
+            child: ImageLoader1(
+              url,
+              radius: 8.0.r,
               fit: BoxFit.cover,
             ),
           ),

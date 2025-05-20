@@ -96,8 +96,13 @@ class FCMHelper {
   static Future<void> _handleNotificationTap(RemoteMessage message) async {
     log('[FCM] Notification tapped: ${message.messageId}');
 
+    log(message.toString());
+    log(message.data.toString());
+    print(message.toString());
+    print(message.data.toString());
     final data = message.data;
     final screen = data['screen'];
+
 
     if (screen == 'AcceptedPost') {
       final details = PostDetails.mapForAcceptedPostScreen(data);

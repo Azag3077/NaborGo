@@ -24,7 +24,7 @@ import 'provider.dart';
 class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
   const CustomerPostOrderDetailsFromRegularPage(this.pageArgs, {super.key});
 
-  final (int, RegularOrderStatus?) pageArgs;
+  final (int, OrderTab?) pageArgs;
 
   static const routeName = 'customer-post-order-details-from-regular';
 

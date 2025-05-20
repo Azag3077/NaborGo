@@ -12,11 +12,9 @@ class CustomerOrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      RegularOrderStatus.$Created,
-      RegularOrderStatus.$Accepted,
-      RegularOrderStatus.$Started,
-      RegularOrderStatus.$Completed,
-      RegularOrderStatus.$Cancelled,
+      OrderTab.$Active,
+      OrderTab.$Completed,
+      OrderTab.$Cancelled,
     ];
 
     return DefaultTabController(

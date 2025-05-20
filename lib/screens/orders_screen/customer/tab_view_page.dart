@@ -9,11 +9,12 @@ import '../../../data/enums.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
+import 'screen.dart';
 
 class CustomerOrderTabBarView extends ConsumerWidget {
   const CustomerOrderTabBarView(this.status, {super.key});
 
-  final RegularOrderStatus? status;
+  final OrderTab? status;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

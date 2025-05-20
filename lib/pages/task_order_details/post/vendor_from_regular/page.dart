@@ -13,15 +13,13 @@ import '../../../../core/extensions/num.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
-import '../../../help_feed/tabs/community/provider.dart';
-import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../components/details_layout.dart';
 import 'provider.dart';
 
 class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
   const VendorPostOrderDetailsFromRegularPage(this.pageArgs, {super.key});
 
-  final (int, RegularOrderStatus?) pageArgs;
+  final (int, OrderTab?) pageArgs;
 
   static const routeName = 'vendor-post-order-details-from-regular';
 
@@ -97,14 +95,12 @@ class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
     //   args = (postDetails.postId, status);
     // }
 
-
     final (postId, a) = pageArgs;
     final data = ref.watch(customerOrdersPageProvider(a)).value!;
     final details = data.data.singleWhere((e) => e.postId == postId);
     final status = FeedResponseStatus.parse(details.status.label);
     final args = (postId, status);
     details.status;
-
 
     final notifier = ref.read(vendorPostDetailsPageProvider);
     final asyncValue = ref.watch(vendorPostDetailsPageFutureProvider(args));
