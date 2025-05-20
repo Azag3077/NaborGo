@@ -90,7 +90,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   ) async {
     showSpinnerDialog(context, canPop: false);
 
-    final response = await OrdersController.orderVendor(
+    final response = await OrdersController.create(
       id: arg,
       comment: comment,
       scheduledDate: scheduledDate,
@@ -105,7 +105,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (response.hasData) return _handleSuccess(context, response.data!);
   }
 
-  Future<void> _handleSuccess(BuildContext context, String reference) async {
+  Future<void> _handleSuccess(BuildContext context, CustomerFullOrderDetails fullOrderDetails) async {
     pop(context);
     await Future.delayed(const Duration(milliseconds: 300));
 
@@ -118,7 +118,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
-      builder: (_) => SuccessfulBottomSheet(reference.split('-').last),
+      builder: (_) => SuccessfulBottomSheet(fullOrderDetails.reference.split('-').last),
     );
 
     if (!context.mounted || result is! int) return;
@@ -128,7 +128,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         context,
         CustomerRegularOrderDetailsPage.routeName,
         until: AppRoutes.navigation.routeName,
-        arguments: reference,
+        arguments: (null, null, fullOrderDetails),
       );
     }
 
