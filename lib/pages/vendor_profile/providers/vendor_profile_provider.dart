@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/text_constants.dart';
+import '../../../data/models/customer_orders.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
@@ -56,14 +57,14 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
   }
 
-  Future<void> onRequest(BuildContext context, String? existingOrderId) async {
+  Future<void> onRequest(BuildContext context, CustomerFullOrderDetails? existingOrder) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
-
-    if (existingOrderId != null) {
+    
+    if (existingOrder != null) {
       return pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: existingOrderId,
+        arguments: (null, null, existingOrder),
       ).ignore();
     }
 

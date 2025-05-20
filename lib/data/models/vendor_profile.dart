@@ -1,9 +1,11 @@
+import 'customer_orders.dart';
+
 class VendorProfile {
   VendorProfile({
     required this.id,
     required this.name,
     required this.description,
-    this.existingOrderId,
+    this.existingOrder,
     this.serviceAction,
     required this.vendor,
     required this.medias,
@@ -12,7 +14,7 @@ class VendorProfile {
   final String id;
   final String name;
   final String description;
-  final String? existingOrderId;
+  final CustomerFullOrderDetails? existingOrder;
   final String? serviceAction;
   final Vendor vendor;
   final List<String> medias;
@@ -22,7 +24,7 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      existingOrderId: json['existingOrderId'],
+      existingOrder: json['existingOrder'] != null ? CustomerFullOrderDetails.fromJson(json['existingOrder']) : null,
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: (json['fileUris'] as List<dynamic>?)

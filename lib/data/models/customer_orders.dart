@@ -49,7 +49,7 @@ class CustomerFullOrderDetails {
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
 
-  factory CustomerFullOrderDetails.fromJson(Map<String, dynamic> json) {
+  factory CustomerFullOrderDetails.fromJsonString(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
       id: json['Id'],
       vendorName: json['VendorName'],
@@ -72,6 +72,34 @@ class CustomerFullOrderDetails {
       acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] != null) ? (json['fileUris'] as List).cast<String>() : <String>[],
+    );
+  }
+  
+  factory CustomerFullOrderDetails.fromJson(Map<String, dynamic> json) {
+    return CustomerFullOrderDetails(
+      id: json['id'],
+      vendorName: json['vendorName'],
+      vendorPhotoFileUri: json['vendorPhotoFileUri'],
+      serviceAction: json['serviceAction'],
+      createdOn: DateTime.parse(json['createdOn']),
+      statusDateChanged: DateTime.parse(json['statusDateChanged']),
+      status: RegularOrderStatus.parse(json['status']),
+      reference: json['reference'],
+      isCustomer: json['isCustomer'],
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      vendorAverageRating: json['vendorAverageRating'],
+      vendorReviewCount: json['vendorReviewCount'],
+      customerAddress: json['customerAddress'],
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      fileUris: (json['fileUris'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          []
     );
   }
 
