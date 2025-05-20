@@ -2,15 +2,9 @@ import 'dart:developer';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-
-import '../../data/enums.dart';
-import '../../data/models/customer_orders.dart';
-import '../../data/models/feed.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
-import '../../pages/task_order_details/post/customer/page.dart';
-import '../../pages/task_order_details/regular/customer/page.dart';
-import '../../routers/router.dart';
+import 'fcm-screen-handlers.dart';
 
 class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
@@ -94,52 +88,18 @@ class FCMHelper {
   }
 
   static Future<void> _handleNotificationTap(RemoteMessage message) async {
-    log('[FCM] Notification tapped: ${message.messageId}');
+    log('[FCM] tapped: ${message.messageId}');
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
 
     final data = message.data;
-    final screen = data['screen'];
+    final screen = data['screen'] as String?;
+    final handler = (screen != null) ? screenHandlers[screen] : null;
 
-    if (screen == 'AcceptedPost') {
-      final details = PostDetails.mapForAcceptedPostScreen(data);
-      final context = navigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
-
-      pushNamed(
-        context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: CustomerPostOrderDetailsPageArgs(
-          id: details.id,
-          title: details.title,
-          content: details.content,
-          createdOn: details.createdOn,
-          fileUris: details.fileUris,
-          status: details.status,
-        ),
-      );
+    if (handler != null) {
+      await handler(ctx, data);
+    } else {
+      log('⚠️ No FCM handler registered for screen="$screen"');
     }
-    else if (screen == 'ProposedPrice'){
-      final details = CustomerFullOrderDetails.fromJsonString(data);
-      final context = navigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
-
-      pushNamed(
-        context,
-        CustomerRegularOrderDetailsPage.routeName,
-        arguments: (null, RegularOrderStatus.$Accepted, details)
-      );
-    }
-
-    else if (screen == 'CancelledOrder'){
-      final details = CustomerFullOrderDetails.fromJsonString(data);
-      final context = navigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
-
-      pushNamed(
-        context,
-        CustomerRegularOrderDetailsPage.routeName,
-        arguments: (null, RegularOrderStatus.$Cancelled, details)
-      );
-    }
-    // Add more screen handling as needed
   }
 }
