@@ -251,8 +251,8 @@ class StatusBanner extends StatelessWidget {
   }
 }
 
-final _shouldShowBannerStateProvider1 = FutureProvider.autoDispose<bool>(
-        (_) async => await Future.delayed(1.seconds, () => true));
+final _shouldShowBannerStateProvider = FutureProvider.autoDispose<bool>(
+        (_) async => await Future.delayed(.5.seconds, () => true));
 
 class AnimatedAlertBanner extends ConsumerWidget {
   const AnimatedAlertBanner({
@@ -268,7 +268,7 @@ class AnimatedAlertBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shouldShowBanner = ref.watch(_shouldShowBannerStateProvider1).value;
+    final shouldShowBanner = ref.watch(_shouldShowBannerStateProvider).value;
 
     return CustomAnimatedSwitcher(
       value: target != null || (shouldShowBanner ?? false),

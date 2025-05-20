@@ -26,6 +26,11 @@ class _Notifier extends AutoDisposeNotifier<int> {
   }
 
   Future<void> _initState() async {
+
+    ref.invalidate(communityTabProvider);
+    ref.invalidate(myPostTabProvider);
+    ref.invalidate(myResponseTabProvider);
+    ref.invalidate(customerOrdersPageProvider);
     ref.onDispose(_onDispose);
     await Future.delayed(const Duration(seconds: 1));
     await notificationPermission();
@@ -34,12 +39,6 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   void _onDispose() {
     _geolocatorHandler.onDispose();
-
-    ref.invalidate(communityTabProvider);
-    ref.invalidate(myPostTabProvider);
-    ref.invalidate(myResponseTabProvider);
-    ref.invalidate(customerOrdersPageProvider);
-    ref.invalidate(openedCardsStateProvider);
   }
 
   Future<void> geolocatorPermission() async =>

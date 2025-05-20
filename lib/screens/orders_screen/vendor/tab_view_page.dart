@@ -19,7 +19,6 @@ class VendorOrderTabBarView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final arg = status.serverName;
-    ref.watch(openedCardsStateProvider(arg));
     final stateAsyncValue = ref.watch(vendorOrdersFutureNotifierProvider(arg));
     final notifier = ref.read(vendorOrdersFutureNotifierProvider(arg).notifier);
 

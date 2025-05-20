@@ -147,7 +147,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result.hasError) return showToast(result.error!.message);
 
     pop(context);
-    showToast('Your post was added successfully');
+    showToast('Your offer was sent successfully');
 
     const status = FeedResponseStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);

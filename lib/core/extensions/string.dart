@@ -11,9 +11,12 @@ extension StringUtils on String {
   }
 
   bool get isUrl {
-    const String pattern =
-        r"^((((H|h)(T|t)|(F|f))(T|t)(P|p)((S|s)?))\://)?(www.|[a-zA-Z0-9].)[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,6}(\:[0-9]{1,5})*(/($|[a-zA-Z0-9\.\,\;\?\'\\\+&amp;%\$#\=~_\-]+))*$";
-    return RegExp(pattern).hasMatch(Uri.encodeFull(this));
+    const pattern = r'^(https?:\/\/)?' // optional protocol
+        r'((localhost)|' // allow localhost
+        r'(([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}))' // or domain like example.com
+        r'(:\d+)?' // optional port
+        r'(\/[^\s]*)?$'; // optional path
+    return RegExp(pattern).hasMatch(this);
   }
 
   bool get isValidUrl {

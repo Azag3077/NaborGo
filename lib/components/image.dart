@@ -232,7 +232,7 @@ class ImageLoader1 extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(_radius),
-      child: Uri.encodeFull(image).isUrl
+      child: image.isUrl
           ? ThrottledExtendedImage(
               url: image,
               fit: fit,

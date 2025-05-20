@@ -22,7 +22,9 @@ abstract class PaginatedAsyncNotifier<T>
   });
 
   void onResume() {
-    if (!state.hasValue) Future.microtask(() => onRetry());
+    if (state.valueOrNull?.data.isEmpty ?? true) {
+      Future.microtask(() => onRetry());
+    }
   }
 
   void onCancel() {
@@ -115,7 +117,9 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   });
 
   void onResume() {
-    if (!state.hasValue) Future.microtask(() => onRetry());
+    if (state.valueOrNull?.data.isEmpty ?? true) {
+      Future.microtask(() => onRetry());
+    }
   }
 
   void onCancel() {

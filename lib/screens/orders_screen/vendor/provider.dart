@@ -29,19 +29,6 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
     );
   }
 
-  bool appointmentCardIsExpanded(String value) =>
-      ref.read(openedCardsStateProvider(arg)).contains(value);
-
-  void onExpandVendorOrderCard(String value) {
-    ref.read(openedCardsStateProvider(arg).notifier).update((values) {
-      if (values.contains(value)) {
-        values.removeWhere((i) => i == value);
-        return {...values};
-      }
-      return {...values, value};
-    });
-  }
-
   void onContact(BuildContext context, VendorOrder order) {
     showModalBottomSheet(
       context: context,
@@ -144,44 +131,10 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   void onComplete(BuildContext context, String orderId) {
     pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
     return;
-    Future<void> handleCancelOrder() async {
-      pop(context);
-      showSpinnerDialog(context, canPop: false);
-      final response = await OrdersController.cancelOrder(orderId);
-
-      if (!context.mounted) return;
-      pop(context);
-
-      if (response.hasError) return showToast(response.error!.message);
-
-      if (response.hasData) {
-        showToast('Order successfully canceled');
-
-        /// Remove the deleted order from the list instead of refreshing.
-        removeItem((order) => order.id == orderId);
-      }
-    }
-
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: 'Cancel Order',
-          pryButtonText: 'No',
-          secButtonText: 'Cancel order',
-          onPryButton: () => pop(context),
-          onSecButton: handleCancelOrder,
-          secBtnBgColor: salmonRedColor,
-        );
-      },
-    );
   }
 
   void onPressed(BuildContext context) {}
 }
-
-final openedCardsStateProvider =
-    StateProviderFamily<Set<String>, String>((_, __) => {});
 
 final vendorOrdersFutureNotifierProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorOrder>, String>(

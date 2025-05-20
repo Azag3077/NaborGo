@@ -65,7 +65,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   }
 
   Future<void> onRequest(
-      BuildContext context, CustomerFullOrderDetails? existingOrder) async {
+    BuildContext context,
+    CustomerFullOrderDetails? existingOrder,
+  ) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
     if (existingOrder != null) {
@@ -113,7 +115,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (response.hasData) return _handleSuccess(context, response.data!);
   }
 
-  Future<void> _handleSuccess(BuildContext context, CustomerFullOrderDetails fullOrderDetails) async {
+  Future<void> _handleSuccess(
+      BuildContext context, CustomerFullOrderDetails fullOrderDetails) async {
     pop(context);
     await Future.delayed(const Duration(milliseconds: 300));
 
@@ -126,7 +129,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
-      builder: (_) => SuccessfulBottomSheet(fullOrderDetails.reference.split('-').last),
+      builder: (_) =>
+          SuccessfulBottomSheet(fullOrderDetails.reference.split('-').last),
     );
 
     if (!context.mounted || result is! int) return;
