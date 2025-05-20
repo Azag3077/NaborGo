@@ -93,6 +93,7 @@ class CustomerFullOrderDetails {
       customerAddress: json['customerAddress'],
       price: json['price'],
       priceAgreed: json['priceAgreed'],
+      cancelledByCustomer: json['cancelledByCustomer'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
