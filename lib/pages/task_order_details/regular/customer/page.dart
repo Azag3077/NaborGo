@@ -54,18 +54,11 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
         ref.read(customerRegularOrderDetailsPageProvider(id!).notifier);
 
     CustomerOrder order;
-    final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
-    if (_fullOrderDetails == null) {
-      order = data?.data.singleWhere((e) => e.id == _id) ??
-          (throw Exception('Order not found'));
-    } else {
-// =======
-//     if (_fullOrderDetails == null){
-//       final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
-//       order = data?.data.singleWhere((e) => e.id == _id) ?? (throw Exception('Order not found'));
-//     }
-//     else{
-// >>>>>>> c143810729531f164dc2dedbc10d287dd46a817c
+    if (_fullOrderDetails == null){
+      final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
+      order = data?.data.singleWhere((e) => e.id == _id) ?? (throw Exception('Order not found'));
+    }
+    else{
       order = _fullOrderDetails!.toOrder();
     }
 
