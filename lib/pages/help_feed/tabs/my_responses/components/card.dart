@@ -15,84 +15,71 @@ class ScrollableClippedText extends StatelessWidget {
   const ScrollableClippedText({
     super.key,
     required this.price,
-    required this.imageUrl,
     required this.content,
     required this.datetime,
   });
 
   final num price;
-  final String? imageUrl;
   final String? content;
   final DateTime datetime;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(10.0.w, 8.0.h, 10.0.w, 6.0.h),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
+      // padding: EdgeInsets.fromLTRB(10.0.w, 8.0.h, 10.0.w, 6.0.h),
+      // decoration: BoxDecoration(
+      //   borderRadius: BorderRadius.circular(8.0),
+      //   border: Border.all(color: Colors.grey.shade300),
+      // ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            spacing: 8.0.w,
+            spacing: 4.0.w,
             children: <Widget>[
-              ProfileImage(
-                dimension: 40.0.w,
-                imageUrl: imageUrl,
+              Icon(
+                Icons.arrow_forward,
+                size: 18.0.sp,
+                color: Colors.grey.shade600,
               ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            'Your response',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16.0.sp,
-                              height: 1.0,
-                            ),
-                          ),
-                        ),
-                        Chip(
-                          label: Text(price.toPrice()),
-                          backgroundColor: tileColor,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6.0.w,
-                            vertical: 2.0.h,
-                          ),
-                          labelPadding: EdgeInsets.zero,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: const VisualDensity(
-                            horizontal: -4,
-                            vertical: -4,
-                          ),
-                          labelStyle: TextStyle(
-                            color: epicBlue,
-                            fontSize: 12.0.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      datetime.toTimeAgoWithShortSuffix(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.normal,
-                        color: Colors.grey.shade500,
-                        fontSize: 12.0.sp,
-                        height: 1.0,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Your response',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.0.sp,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+              Chip(
+                label: Text(price.toPrice()),
+                backgroundColor: tileColor,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 6.0.w,
+                  vertical: 2.0.h,
+                ),
+                labelPadding: EdgeInsets.zero,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: const VisualDensity(
+                  horizontal: -4,
+                  vertical: -4,
+                ),
+                labelStyle: TextStyle(
+                  color: epicBlue,
+                  fontSize: 12.0.sp,
                 ),
               ),
             ],
+          ),
+          Text(
+            datetime.toTimeAgoWithShortSuffix(),
+            style: TextStyle(
+              fontWeight: FontWeight.normal,
+              color: Colors.grey.shade500,
+              fontSize: 12.0.sp,
+              height: 1.0,
+            ),
           ),
           if (content != null) ...[
             4.0.verticalSpace,
@@ -128,10 +115,8 @@ class UserResponseFeedCard extends ConsumerWidget {
       elevation: 0,
       highlightElevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-        side: BorderSide(
-          color: Colors.grey.shade300,
-        ),
+        borderRadius: BorderRadius.circular(16.0).r,
+        side: BorderSide(color: Colors.grey.shade300),
       ),
       child: Column(
         spacing: 4.0.h,
@@ -226,10 +211,10 @@ class UserResponseFeedCard extends ConsumerWidget {
               ],
             ),
           ),
+          Divider(color: Colors.grey.shade200,),
           ScrollableClippedText(
             price: feed.price,
             datetime: feed.createdOn,
-            imageUrl: feed.photoFileUri,
             content: feed.response,
           ),
         ],

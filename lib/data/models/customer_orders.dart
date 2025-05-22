@@ -23,6 +23,8 @@ class CustomerFullOrderDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
+    required this.startAgreed,
+    required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
   });
@@ -46,6 +48,8 @@ class CustomerFullOrderDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
+  final bool startAgreed;
+  final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
 
@@ -67,6 +71,8 @@ class CustomerFullOrderDetails {
       customerAddress: json['CustomerAddress'],
       price: json['Price'] != null ? double.tryParse(json['Price'].toString()) : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
+      startAgreed: bool.parse(json['StartAgreed'].toLowerCase()),
+      startAgreementReinitiated: bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
       priceLastProposedByCurrentUser: bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
       cancelledByCustomer: bool.parse(json['CancelledByCustomer'].toLowerCase()),
       acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
@@ -93,6 +99,8 @@ class CustomerFullOrderDetails {
       customerAddress: json['customerAddress'],
       price: json['price'],
       priceAgreed: json['priceAgreed'],
+      startAgreed: json['startAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
       cancelledByCustomer: json['cancelledByCustomer'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
@@ -132,6 +140,8 @@ class CustomerFullOrderDetails {
       fileUris: fileUris,
       price: price,
       priceAgreed: priceAgreed,
+      startAgreed: startAgreed,
+      startAgreementReinitiated: startAgreementReinitiated,
       cancelledByCustomer: cancelledByCustomer,
       priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
     );
@@ -196,6 +206,8 @@ class CustomerOrderDetails {
     required this.priceAgreed,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
+    required this.startAgreed,
+    required this.startAgreementReinitiated,
   });
 
   final String serviceName;
@@ -210,6 +222,8 @@ class CustomerOrderDetails {
   final bool priceAgreed;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
+  final bool startAgreed;
+  final bool startAgreementReinitiated;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerOrderDetails(
@@ -222,6 +236,8 @@ class CustomerOrderDetails {
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
+      startAgreed: json['startAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
@@ -240,6 +256,8 @@ class CustomerOrderDetails {
       fileUris: details.fileUris,
       price: details.price,
       priceAgreed: details.priceAgreed,
+      startAgreed: details.startAgreed,
+      startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,
     );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
+import '../../../../components/app_buttons.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
@@ -18,6 +19,8 @@ class StatusBanner extends StatelessWidget {
     required this.onAcceptPrice,
     required this.onProposePrice,
     required this.onChatUser,
+    required this.onConfirmInProgress,
+    required this.onServiceHasStarted,
   });
 
   final CustomerOrder order;
@@ -26,6 +29,8 @@ class StatusBanner extends StatelessWidget {
   final VoidCallback? onAcceptPrice;
   final VoidCallback onProposePrice;
   final VoidCallback onChatUser;
+  final VoidCallback? onConfirmInProgress;
+  final VoidCallback? onServiceHasStarted;
 
   TextSpan _buildBoldTextSpan(String text) {
     return TextSpan(
@@ -34,25 +39,13 @@ class StatusBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildChatButton() {
-    return OutlinedButton(
-      onPressed: onChatUser,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: epicBlue,
-        side: BorderSide(color: epicBlue),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0.r),
-        ),
-      ),
-      child: Text('Chat with $username'),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     late final Text body;
     Color color = epicBlue;
+    Color? bgColor;
     Widget base = .0.verticalSpace;
+    IconData? icon;
 
     switch (order.status) {
       case RegularOrderStatus.$Created:
@@ -81,7 +74,10 @@ class StatusBanner extends StatelessWidget {
               ],
             ),
           );
-          base = _buildChatButton();
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            child: Text('Chat with $username'),
+          );
         }
 
         /// Price has been acknowledged by
@@ -108,7 +104,10 @@ class StatusBanner extends StatelessWidget {
               ],
             ),
           );
-          base = _buildChatButton();
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            child: Text('Chat with $username'),
+          );
         }
 
         /// Customer proposed a price of their choice,
@@ -125,7 +124,10 @@ class StatusBanner extends StatelessWidget {
               ],
             ),
           );
-          base = _buildChatButton();
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            child: Text('Chat with $username'),
+          );
         }
 
         /// Price has been set by vendor and
@@ -145,44 +147,76 @@ class StatusBanner extends StatelessWidget {
             spacing: 8.0.w,
             children: <Widget>[
               Expanded(
-                child: OutlinedButton(
-                  onPressed: onProposePrice,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: epicBlue,
-                    side: BorderSide(color: epicBlue),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0.r),
-                    ),
-                  ),
+                child: AppButton.outlinedPrimary(
+                  onPressed: onAcceptPrice == null ? null : onProposePrice,
                   child: const Text('Propose price'),
                 ),
               ),
               Expanded(
-                child: FilledButton(
+                child: AppButton.filled(
                   onPressed: onAcceptPrice,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0.r),
-                    ),
-                  ),
-                  child: onAcceptPrice == null
-                      ? SizedBox.square(
-                          dimension: 12.0.w,
-                          child: CircularProgressIndicator(
-                            backgroundColor: epicBlueSecondary,
-                            strokeWidth: 2.0.w,
-                            color: epicBlue,
-                          ),
-                        )
-                      : const Text('Accept price'),
+                  isLoading: onAcceptPrice == null,
+                  child: const Text('Accept price'),
                 ),
               ),
             ],
           );
         }
       case RegularOrderStatus.$PendingStartConfirmation:
+        // if (!details.startAgreed) {
+        color = Colors.amber;
+        icon = Icons.warning;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              _buildBoldTextSpan('The vendor has marked '
+                  'this order as In-Progress.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                text: 'Please confirm if the service has indeed started. '
+                    'This helps us ensure a fair and secure for both parties.',
+              ),
+            ],
+          ),
+        );
+
+        base = Column(
+          children: <Widget>[
+            AppButton.filled(
+              onPressed: onConfirmInProgress,
+              mainAxisSize: MainAxisSize.max,
+              child: const Text('Confirm In Progress'),
+            ),
+            AppButton.outlined(
+              onPressed: onServiceHasStarted,
+              mainAxisSize: MainAxisSize.max,
+              borderColor: Colors.grey.shade300,
+              foregroundColor: Colors.blueGrey.shade600,
+              backgroundColor: Colors.white,
+              child: const Text("Service Hasn't Started"),
+            ),
+          ],
+        );
+      // }
       case RegularOrderStatus.$Started:
+        color = const Color(0xFF30734B);
+        bgColor = const Color(0xFFDAF5E1);
+        icon = Icons.play_circle;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              _buildBoldTextSpan('Your job is now in progress.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              _buildBoldTextSpan(username),
+              const TextSpan(text: ' started cleaning at 135 pm'),
+            ],
+          ),
+        );
+
+        base = AppButton.outlinedPrimary(
+          onPressed: onChatUser,
+          child: Text('Chat with $username'),
+        );
       case RegularOrderStatus.$AwaitingPayment:
       case RegularOrderStatus.$Completed:
       case RegularOrderStatus.$Rejected:
@@ -209,15 +243,13 @@ class StatusBanner extends StatelessWidget {
     }
 
     return AnimatedAlertBanner(
+      borderRadius: BorderRadius.circular(8.0.r),
       child: Container(
         padding: EdgeInsets.symmetric(
           vertical: 8.0.h,
           horizontal: 12.0.w,
         ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0.r),
-          color: color.withValues(alpha: .1),
-        ),
+        color: bgColor ?? color.withValues(alpha: .1),
         child: Column(
           spacing: 8.0.h,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -225,9 +257,10 @@ class StatusBanner extends StatelessWidget {
             2.0.verticalSpace,
             Row(
               spacing: 8.0.w,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Icon(
-                  Icons.info,
+                  icon ?? Icons.info,
                   size: 30.0.sp,
                   color: color,
                 ),
@@ -235,7 +268,7 @@ class StatusBanner extends StatelessWidget {
                   child: DefaultTextStyle(
                     style: TextStyle(
                       fontSize: 14.0.sp,
-                      color: Colors.black.withValues(alpha: .75),
+                      color: Colors.black.withValues(alpha: .7),
                       fontWeight: FontWeight.w500,
                     ),
                     child: body,
@@ -252,7 +285,7 @@ class StatusBanner extends StatelessWidget {
 }
 
 final _shouldShowBannerStateProvider = FutureProvider.autoDispose<bool>(
-        (_) async => await Future.delayed(.5.seconds, () => true));
+    (_) async => await Future.delayed(.5.seconds, () => true));
 
 class AnimatedAlertBanner extends ConsumerWidget {
   const AnimatedAlertBanner({
@@ -260,23 +293,26 @@ class AnimatedAlertBanner extends ConsumerWidget {
     required this.child,
     this.onComplete,
     this.target,
+    this.borderRadius = BorderRadius.zero,
   });
 
   final Widget child;
   final VoidCallback? onComplete;
   final double? target;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shouldShowBanner = ref.watch(_shouldShowBannerStateProvider).value;
 
     return CustomAnimatedSwitcher(
+      borderRadius: borderRadius,
       value: target != null || (shouldShowBanner ?? false),
       child: child
           .animate(
-        onComplete: (_) => onComplete?.call(),
-        onPlay: (con) => con.forward(from: 1),
-      )
+            onComplete: (_) => onComplete?.call(),
+            onPlay: (con) => con.forward(from: 1),
+          )
           .fadeIn(duration: 600.ms)
           .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
           .moveY(begin: 50, duration: 400.ms),

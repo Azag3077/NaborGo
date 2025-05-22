@@ -40,9 +40,9 @@ extension DistanceFormatter on num {
 
     if (n < 1.0) {
       final meters = (n * 1000).round();
-      return '${_format(meters)} m$suffix';
+      return '${_format(meters)}m$suffix';
     } else if (n < 1000) {
-      return '${_format(n)} km$suffix';
+      return '${_format(n)}km$suffix';
     } else if (n < 1000000) {
       final k = (n / 1000);
       return '${_format(k)}k km$suffix';

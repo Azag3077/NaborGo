@@ -24,13 +24,11 @@ class AnimatedAlertBanner1 extends ConsumerWidget {
     return AnimatedAlertBanner(
       target: target,
       onComplete: onComplete,
+      borderRadius: BorderRadius.circular(12.0.r),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.0.w),
         margin: EdgeInsets.only(bottom: 16.0.h),
-        decoration: BoxDecoration(
-          color: Colors.amber.shade100,
-          borderRadius: BorderRadius.circular(12.0.r),
-        ),
+        color: Colors.amber.shade100,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

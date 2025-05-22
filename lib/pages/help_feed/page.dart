@@ -69,14 +69,14 @@ class HelpFeedPage extends ConsumerWidget {
             ),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () => notifier.onPostFeed(context),
-          shape: const CircleBorder(),
-          heroTag: 'help-feed-page-tag',
-          backgroundColor: epicBlue,
-          foregroundColor: Colors.white,
-          child: const Icon(Icons.add),
-        ),
+        // floatingActionButton: FloatingActionButton(
+        //   onPressed: () => notifier.onPostFeed(context),
+        //   shape: const CircleBorder(),
+        //   heroTag: 'help-feed-page-tag',
+        //   backgroundColor: epicBlue,
+        //   foregroundColor: Colors.white,
+        //   child: const Icon(Icons.add),
+        // ),
       ),
     );
   }

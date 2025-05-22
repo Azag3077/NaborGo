@@ -54,8 +54,8 @@ class _Notifier extends AutoDisposeNotifier<int> {
     await UserApiService.updateCoordinates(position);
   }
 
-  void updatePageIndex(BuildContext context, int index) {
-    if (index == 2) return navigateToPostScreen(context);
+  void updatePageIndex(int index, [BuildContext? context]) {
+    if (index == 2) return navigateToPostScreen(context!);
 
     state = index;
   }

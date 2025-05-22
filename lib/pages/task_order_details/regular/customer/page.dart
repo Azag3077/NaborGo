@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
+import '../../../../components/app_buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
@@ -63,6 +64,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
     final isLoading = stateAsyncValue.isLoading;
     final isAccepting = ref.watch(isAcceptingStateProvider(order.id));
     final isCanceling = ref.watch(isCancelingStateProvider(order.id));
+    final loadingButtons = ref.watch(loadingStateProvider(order.id));
 
     return Scaffold(
       body: stateAsyncValue.when(
@@ -137,6 +139,8 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     onProposePrice: () =>
                         notifier.onProposePrice(context, order.id, details.price!),
                     onChatUser: () => notifier.onChatUser(context, order.id),
+                    onConfirmInProgress: loadingButtons.contains(LoadableButton.accept) ? null : () => notifier.onConfirmInProgress(context, order.id),
+                    onServiceHasStarted: loadingButtons.contains(LoadableButton.accept) ? null : () => notifier.onServiceHasStarted(context, order.id),
                   ),
 
                   Divider(height: 32.0.h),
@@ -163,8 +167,12 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                               Row(
                                 spacing: 8.0.w,
                                 children: <Widget>[
-                                  if (isLoading)
-                                    Center(
+                                  CustomAnimatedSwitcher(
+                                    axis: Axis.horizontal,
+                                    value: !isLoading,
+                                    borderRadius:
+                                    BorderRadius.circular(5.0.r),
+                                    placeholder: Center(
                                       child: SizedBox.square(
                                         dimension: 10.0.w,
                                         child: CircularProgressIndicator(
@@ -174,20 +182,12 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                                  CustomAnimatedSwitcher(
-                                    axis: Axis.horizontal,
-                                    value: !isLoading,
                                     child: Container(
                                       padding: EdgeInsets.symmetric(
                                         vertical: 2.0.h,
                                         horizontal: 8.0.w,
                                       ),
-                                      decoration: BoxDecoration(
-                                        // color: order.status!.bgColor,
                                         color: Colors.teal,
-                                        borderRadius:
-                                            BorderRadius.circular(5.0.r),
-                                      ),
                                       child: Text(
                                         order.status.label,
                                         style: TextStyle(
@@ -231,29 +231,16 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
                         Expanded(
-                          child: OutlinedButton(
-                            onPressed: isCanceling ? null : () => notifier.onCancelOrder(context, id),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: pryRed,
-                              side: BorderSide(color: pryRed),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6.0.r),
-                              ),
-                            ),
-                            child: _buildLabel('Cancel', isCanceling),
+                          child: AppButton.outlinedError(
+                            onPressed: () => notifier.onCancelOrder(context, id),
+                            isLoading: isCanceling,
+                            child: const Text('Cancel'),
                           ),
                         ),
                         Expanded(
-                          child: FilledButton(
+                          child: AppButton.filled(
                             onPressed: isCanceling ? null : () => notifier.onEditOrderDetails(context, id),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: epicBlue,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6.0.r),
-                              ),
-                            ),
-                            // child: _buildLabel('Accept', acceptIsLoading),
-                            child: _buildLabel('Edit', false),
+                            child: const Text('Edit'),
                           ),
                         ),
                       ],
@@ -267,21 +254,5 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  Widget _buildLabel(String text, bool isLoading) {
-    if (isLoading) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-        child: const SizedBox.square(
-          dimension: 12.0,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.0,
-          ),
-        ),
-      );
-    }
-
-    return Text(text);
   }
 }

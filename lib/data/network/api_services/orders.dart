@@ -155,6 +155,20 @@ abstract class OrdersController {
     }
   }
 
+  static Future<ApiResponse<bool>> confirmOrderInProgress(
+    String id,
+    bool isStarted,
+  ) async {
+    final data = {'isStarted': isStarted};
+
+    try {
+      await DioClient.dio.put('/orders/$id/confirm-start', data: data);
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<bool>> priceOrderPrice(
     String id,
     String amount,
@@ -170,7 +184,7 @@ abstract class OrdersController {
 
   static Future<ApiResponse<bool>> cancelOrderPrice(String id) async {
     try {
-      await DioClient.dio.put('/orders/$id/cancel');
+      await DioClient.dio.put('/orders/$id/cancels');
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

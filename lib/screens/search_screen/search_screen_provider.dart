@@ -13,10 +13,18 @@ class _AsyncNotifier extends AutoDisposeNotifier<SearchState> {
   final int _pageSize = 28;
   int _totalCount = 0;
 
+  FocusNode? _focusNode;
+
   @override
   SearchState build() {
     return SearchState(services: []);
   }
+
+  void initialize(FocusNode focusNode) {
+    _focusNode = focusNode;
+  }
+
+  void focusSearchField() => _focusNode?.requestFocus();
 
   Future<void> fetchInitial() async {
     _pageNumber = 0;

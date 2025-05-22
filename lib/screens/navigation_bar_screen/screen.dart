@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../components/animated_widgets.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
-import '../../pages/account/customer/page.dart';
-import '../../pages/account/vendor/page.dart';
-import '../../pages/chat_list/page.dart';
+import '../../pages/help_feed/page.dart';
 import '../../pages/post_request/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
 import '../orders_screen/customer/screen.dart';
 import '../orders_screen/vendor/screen.dart';
+import '../search_screen/search_screen.dart';
 import 'provider.dart';
 
 class NavigationScreen extends ConsumerWidget {
@@ -29,24 +29,24 @@ class NavigationScreen extends ConsumerWidget {
     final screens = role == Role.customer
         ? <Widget>[
             const CustomerHomeScreen(),
-            const ChatListScreen(),
+            const SearchScreen(),
             const PostRequestPage(null),
+            const HelpFeedPage(),
             const CustomerOrdersScreen(),
-            const CustomerAccountScreen(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
-            const ChatListScreen(),
+            const SearchScreen(),
             const Placeholder(),
+            const HelpFeedPage(),
             const VendorOrdersScreen(),
-            const VendorProfileScreen(),
           ];
 
     final colorFilter = ColorFilter.mode(epicBlue, BlendMode.srcIn);
 
     return PopScope(
       canPop: currentPageIndex == 0,
-      onPopInvokedWithResult: (_, __) => notifier.updatePageIndex(context, 0),
+      onPopInvokedWithResult: (_, __) => notifier.updatePageIndex(0),
       child: Scaffold(
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 500),
@@ -59,7 +59,7 @@ class NavigationScreen extends ConsumerWidget {
           child: screens[currentPageIndex],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: FloatingActionButton(
+        floatingActionButton: currentPageIndex == 13 ? null : FloatingActionButton(
           onPressed: () => notifier.navigateToPostScreen(context),
           elevation: 0,
           backgroundColor: Colors.white,
@@ -92,44 +92,49 @@ class NavigationScreen extends ConsumerWidget {
             ),
           ),
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          onTap: (index) => notifier.updatePageIndex(context, index),
-          currentIndex: currentPageIndex,
-          elevation: 12.0,
-          backgroundColor: Colors.white,
-          selectedItemColor: epicBlue,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: const TextStyle(height: 1.4),
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(Work4MeSvgAssets.home),
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.home,
-                  colorFilter: colorFilter),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble),
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble,
-                  colorFilter: colorFilter),
-              label: 'Chat',
-            ),
-            BottomNavigationBarItem(
-              icon: SizedBox(height: 18.0.h),
-              label: 'Post',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendar,
-                  colorFilter: colorFilter),
-              label: 'Orders',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(Work4MeSvgAssets.account),
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.account,
-                  colorFilter: colorFilter),
-              label: 'Account',
-            ),
-          ],
+        bottomNavigationBar: CustomAnimatedSwitcher(
+          // value: currentPageIndex != 3,
+          value: true,
+          duration: const Duration(milliseconds: 800),
+          child: BottomNavigationBar(
+            onTap: (index) => notifier.updatePageIndex(index, context),
+            currentIndex: currentPageIndex,
+            elevation: 12.0,
+            backgroundColor: Colors.white,
+            selectedItemColor: epicBlue,
+            type: BottomNavigationBarType.fixed,
+            selectedLabelStyle: const TextStyle(height: 1.4),
+            items: <BottomNavigationBarItem>[
+              BottomNavigationBarItem(
+                icon: SvgPicture.asset(Work4MeSvgAssets.home),
+                activeIcon: SvgPicture.asset(Work4MeSvgAssets.home,
+                    colorFilter: colorFilter),
+                label: 'Home',
+              ),
+              BottomNavigationBarItem(
+                icon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble),
+                activeIcon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble,
+                    colorFilter: colorFilter),
+                label: 'Services',
+              ),
+              BottomNavigationBarItem(
+                icon: SizedBox(height: 18.0.h),
+                label: 'Post',
+              ),
+              BottomNavigationBarItem(
+                icon: SvgPicture.asset(Work4MeSvgAssets.account),
+                activeIcon: SvgPicture.asset(Work4MeSvgAssets.account,
+                    colorFilter: colorFilter),
+                label: 'Community',
+              ),
+              BottomNavigationBarItem(
+                icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
+                activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendar,
+                    colorFilter: colorFilter),
+                label: 'Orders',
+              ),
+            ],
+          ),
         ),
       ),
     );

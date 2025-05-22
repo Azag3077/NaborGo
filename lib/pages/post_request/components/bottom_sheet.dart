@@ -104,103 +104,105 @@ class _SuggestedVendorsBottomSheetContentState
   @override
   Widget build(BuildContext context) {
     final showLeftIconButton = ref.watch(_showLeftIconButtonStateProvider);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Padding(
-          padding: _padding,
-          child: Text(
-            'We found ${widget.vendors.length} trusted vendor'
-            '${widget.vendors.length > 1 ? 's' : ''} very close to you',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 20.0,
-            ),
-          ),
-        ),
-        6.0.verticalSpace,
-        Padding(
-          padding: _padding,
-          child: Text(
-            'Choose one or skip and post your '
-            'request directly for neighbors to help',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: Colors.blueGrey.shade600,
-              fontSize: 15.0.sp,
-            ),
-          ),
-        ),
-        24.0.verticalSpace,
-
-        ///
-        if (widget.vendors.length == 1) ...[
-          VendorCard(
-            vendor: widget.vendors.first,
-            width: _width + 50.0.w,
-          ),
-          12.0.verticalSpace,
-        ] else ...[
-          SizedBox(
-            height: 120.0.h,
-            child: ListView(
-              controller: _controller,
-              padding: _scrollPadding,
-              scrollDirection: Axis.horizontal,
-              children: widget.vendors.asMap().entries.map((entry) {
-                return Padding(
-                  padding: EdgeInsets.only(
-                    left: entry.key == 0 ? 0 : _gap,
-                  ),
-                  child: VendorCard(
-                    vendor: entry.value,
-                    width: _width,
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          4.verticalSpace,
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.0.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                if (showLeftIconButton)
+            padding: _padding,
+            child: Text(
+              'We found ${widget.vendors.length} trusted vendor'
+              '${widget.vendors.length > 1 ? 's' : ''} very close to you',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 20.0,
+              ),
+            ),
+          ),
+          6.0.verticalSpace,
+          Padding(
+            padding: _padding,
+            child: Text(
+              'Choose one or skip and post your '
+              'request directly for neighbors to help',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: Colors.blueGrey.shade600,
+                fontSize: 15.0.sp,
+              ),
+            ),
+          ),
+          24.0.verticalSpace,
+      
+          ///
+          if (widget.vendors.length == 1) ...[
+            VendorCard(
+              vendor: widget.vendors.first,
+              width: _width + 50.0.w,
+            ),
+            12.0.verticalSpace,
+          ] else ...[
+            SizedBox(
+              height: 120.0.h,
+              child: ListView(
+                controller: _controller,
+                padding: _scrollPadding,
+                scrollDirection: Axis.horizontal,
+                children: widget.vendors.asMap().entries.map((entry) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      left: entry.key == 0 ? 0 : _gap,
+                    ),
+                    child: VendorCard(
+                      vendor: entry.value,
+                      width: _width,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            4.verticalSpace,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10.0.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  if (showLeftIconButton)
+                    _buildIconButton(
+                      onPressed: _scrollToPrevious,
+                      icon: Icons.chevron_left,
+                    )
+                        .animate(
+                          onPlay: (controller) => controller.forward(from: 0),
+                        )
+                        .fadeIn(duration: 300.ms)
+                        .slideY(begin: 0.2, end: 0, duration: 300.ms)
+                  else
+                    const Spacer(),
                   _buildIconButton(
-                    onPressed: _scrollToPrevious,
-                    icon: Icons.chevron_left,
-                  )
-                      .animate(
-                        onPlay: (controller) => controller.forward(from: 0),
-                      )
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: 0.2, end: 0, duration: 300.ms)
-                else
-                  const Spacer(),
-                _buildIconButton(
-                  onPressed: _scrollToNext,
-                  icon: Icons.chevron_right,
-                ),
-              ],
+                    onPressed: _scrollToNext,
+                    icon: Icons.chevron_right,
+                  ),
+                ],
+              ),
+            ),
+          ],
+          24.0.verticalSpace,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+            child: SizedBox(
+              width: 200.0.w,
+              child: CustomFilledButton(
+                onPressed: () => pop(context, true),
+                text: 'Skip & Post now',
+              ),
             ),
           ),
+          24.0.verticalSpace,
         ],
-        24.0.verticalSpace,
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-          child: SizedBox(
-            width: 200.0.w,
-            child: CustomFilledButton(
-              onPressed: () => pop(context, true),
-              text: 'Skip & Post now',
-            ),
-          ),
-        ),
-        24.0.verticalSpace,
-      ],
+      ),
     );
   }
 }

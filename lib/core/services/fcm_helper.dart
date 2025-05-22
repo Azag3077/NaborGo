@@ -56,6 +56,8 @@ class FCMHelper {
     if (message.notification != null) {
       log('Notification Title: ${message.notification!.title}');
       log('Notification Body: ${message.notification!.body}');
+      log('Notification Data: ${message.data}');
+
     }
 
     // Example: Trigger a local notification

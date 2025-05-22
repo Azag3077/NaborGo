@@ -1,8 +1,5 @@
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
@@ -11,6 +8,7 @@ import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_request/page.dart';
 import '../../../pages/vendors/page.dart';
+import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 
 class _Provider {
@@ -26,28 +24,17 @@ class _Provider {
     });
   }
 
-  Position? _position;
-
-  Future<void> _leftForExperiment() async {
-    final position = await Geolocator.getCurrentPosition();
-    if (_position != null) {
-      final distance = Geolocator.distanceBetween(
-        // 6.7410598,
-        position.latitude,
-        // 3.4108816,
-        position.longitude,
-        // 6.7440876,
-        _position!.latitude,
-        // 3.4077289,
-        _position!.longitude,
-      );
-      log([position, distance.round(), distance].toString(), name: 'POSITION');
-    }
-    _position = position;
+  Future<void> onSearchService() async {
+    ref.read(navigationScreenProvider.notifier).updatePageIndex(1);
+    await Future.delayed(const Duration(milliseconds: 700));
+    ref.read(searchServicesFutureNotifierProvider.notifier).focusSearchField();
   }
 
-  void onMoreQuickRequest(BuildContext context) =>
-      pushNamed(context, AppRoutes.search.routeName);
+  void onMoreQuickRequest() =>
+      ref.read(navigationScreenProvider.notifier).updatePageIndex(1);
+
+  void onCommunity() =>
+      ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
 
   Future<void> onRetry() async {
     ref.read(communityTabProvider.notifier).onRetry();

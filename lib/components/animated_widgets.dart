@@ -8,40 +8,46 @@ class CustomAnimatedSwitcher extends StatelessWidget {
     required this.value,
     required this.child,
     this.placeholder,
+    this.duration,
     this.axis = Axis.vertical,
+    this.borderRadius = BorderRadius.zero,
   });
 
   final bool value;
   final Widget child;
   final Axis axis;
   final Widget? placeholder;
+  final Duration? duration;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: 300.ms,
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: SizeTransition(
-            sizeFactor: animation,
-            axis: axis,
-            child: child,
-          ),
-        );
-      },
-      child: value
-          ? SizedBox(
-              key: ValueKey<bool>(value),
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: AnimatedSwitcher(
+        duration: duration ?? 300.ms,
+        switchInCurve: Curves.easeInOut,
+        switchOutCurve: Curves.easeInOut,
+        transitionBuilder: (Widget child, Animation<double> animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: SizeTransition(
+              sizeFactor: animation,
+              axis: axis,
               child: child,
-            )
-          // : placeholder ?? SizedBox.shrink(key: ValueKey<bool>(value)),
-          : SizedBox(
-              key: ValueKey<bool>(value),
-              child: placeholder,
             ),
+          );
+        },
+        child: value
+            ? SizedBox(
+                key: ValueKey<bool>(value),
+                child: child,
+              )
+            : SizedBox(
+                key: ValueKey<bool>(value),
+                child: placeholder,
+              ),
+      ),
     );
   }
 }

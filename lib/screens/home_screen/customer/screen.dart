@@ -13,7 +13,6 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../components/scrollview.dart';
-import '../../../pages/help_feed/page.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../utils/providers.dart';
@@ -101,8 +100,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             canRequestFocus: false,
             borderColor: epicBlue,
             radius: 8.0.r,
-            onTap: () =>
-                pushNamed(context, AppRoutes.search.routeName, arguments: true),
+            onTap: notifier.onSearchService,
           ),
           SizedBox(height: 26.0.h),
         ],
@@ -197,9 +195,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: _buildClickableTitle(
-                    titleText: 'Categories',
+                    titleText: 'Services',
                     buttonText: 'View more',
-                    onTap: () => notifier.onMoreQuickRequest(context),
+                    onTap: notifier.onMoreQuickRequest,
                   ).child!,
                 ),
               ),
@@ -269,7 +267,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                           iconUrl: Work4MeSvgAssets.more,
                           color: serviceColor8,
                           text: Work4MeText.service8,
-                          onPressed: () => notifier.onMoreQuickRequest(context),
+                          onPressed: notifier.onMoreQuickRequest,
                         ),
                     ],
                   ),
@@ -284,7 +282,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                     icon: ImageAssetNames.dollar,
                     titleText: 'Earn by helping',
                     buttonText: 'Community',
-                    onTap: () => pushNamed(context, HelpFeedPage.routeName),
+                    onTap: notifier.onCommunity,
                   ).child!,
                 ),
               ),

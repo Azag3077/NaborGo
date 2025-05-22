@@ -93,89 +93,91 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               widget.pageArgs == null ? 'Post a request' : 'Update request'),
           shadowColor: Colors.black.withValues(alpha: .4),
         ),
-        body: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 16.0.w,
-            vertical: 8.0.h,
-          ),
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: <Widget>[
-                        16.0.verticalSpace,
-                        CustomTextFormField(
-                          label: 'Request Title',
-                          hintText: 'What do you need?',
-                          validator: Validator.validateName,
-                          controller: _titleController,
-                          textCapitalization: TextCapitalization.sentences,
-                          margin: EdgeInsets.zero,
-                          maxLength: 250,
-                          maxLines: 4,
-                          minLines: 1,
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              '${_titleController.text.length}/250',
-                              style: TextStyle(
-                                fontSize: 12.0.sp,
-                                fontWeight: FontWeight.normal,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16.0.w,
+              vertical: 8.0.h,
+            ),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.max,
+                        children: <Widget>[
+                          16.0.verticalSpace,
+                          CustomTextFormField(
+                            label: 'Request Title',
+                            hintText: 'What do you need?',
+                            validator: Validator.validateName,
+                            controller: _titleController,
+                            textCapitalization: TextCapitalization.sentences,
+                            margin: EdgeInsets.zero,
+                            maxLength: 250,
+                            maxLines: 4,
+                            minLines: 1,
+                          ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                '${_titleController.text.length}/250',
+                                style: TextStyle(
+                                  fontSize: 12.0.sp,
+                                  fontWeight: FontWeight.normal,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        DescriptionTextField(
-                          labelText: 'Additional note (optional)',
-                          hintText: 'Describe what you need',
-                          controller: _descriptionController,
-                          textCapitalization: TextCapitalization.sentences,
-                          maxLength: 400,
-                          onAttachment: notifier.openFilePicker,
-                          onCamera: notifier.takePicture,
-                        ),
-                        ...state.filePaths.map((path) {
-                          return FileDetailsContainer(
-                            image: path,
-                            onRemoveImage: (img) => notifier.removeImage(img),
-                          );
-                        }),
-                      ],
+                          DescriptionTextField(
+                            labelText: 'Additional note (optional)',
+                            hintText: 'Describe what you need',
+                            controller: _descriptionController,
+                            textCapitalization: TextCapitalization.sentences,
+                            maxLength: 400,
+                            onAttachment: notifier.openFilePicker,
+                            onCamera: notifier.takePicture,
+                          ),
+                          ...state.filePaths.map((path) {
+                            return FileDetailsContainer(
+                              image: path,
+                              onRemoveImage: (img) => notifier.removeImage(img),
+                            );
+                          }),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              12.verticalSpace,
-              FilledButton(
-                onPressed: !state.hasChanged || state.isEmpty
-                    ? null
-                    : () => notifier.onPostRequest(
-                          context: context,
-                          formKey: _formKey,
-                          postId: widget.pageArgs?.id,
-                          title: _titleController.text.trim(),
-                          description: _descriptionController.text.trim(),
-                        ),
-                style: FilledButton.styleFrom(
-                  minimumSize: Size(120.0.w, 40.0.h),
-                  backgroundColor: epicBlue,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4.0.r),
+                12.verticalSpace,
+                FilledButton(
+                  onPressed: !state.hasChanged || state.isEmpty
+                      ? null
+                      : () => notifier.onPostRequest(
+                            context: context,
+                            formKey: _formKey,
+                            postId: widget.pageArgs?.id,
+                            title: _titleController.text.trim(),
+                            description: _descriptionController.text.trim(),
+                          ),
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size(120.0.w, 40.0.h),
+                    backgroundColor: epicBlue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4.0.r),
+                    ),
+                  ),
+                  child: Text(
+                    '${widget.pageArgs == null ? 'Post' : 'Update'} request',
                   ),
                 ),
-                child: Text(
-                  '${widget.pageArgs == null ? 'Post' : 'Update'} request',
-                ),
-              ),
-              12.verticalSpace,
-            ],
+                12.verticalSpace,
+              ],
+            ),
           ),
         ),
       ),

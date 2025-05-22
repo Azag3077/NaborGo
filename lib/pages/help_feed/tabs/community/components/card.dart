@@ -23,6 +23,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
     required this.createdOn,
     required this.fileUris,
     this.extra,
+    this.distance,
   });
 
   final VoidCallback? onPressed;
@@ -34,6 +35,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
   final String? content;
   final DateTime createdOn;
   final Widget? extra;
+  final String? distance;
   final List<String> fileUris;
 
   @override
@@ -52,36 +54,38 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 ProfileImage(
-                  dimension: 40.0.w,
+                  dimension: 48.0.w,
                   imageUrl: imageUrl,
                 ),
                 8.0.horizontalSpace,
                 Expanded(
-                  child: Row(
-                    spacing: 6.0.w,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          username,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17.0.sp,
-                            color: Colors.black,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.normal,
-                          ),
+                      Text(
+                        username,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontSize: 17.0.sp,
+                          color: Colors.black,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.normal,
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.only(top: 4.0.h),
-                        child: Text(
-                          createdOn.toTimeAgoWithShortSuffix(),
-                          style: TextStyle(
-                            fontSize: 16.0.sp,
-                            fontWeight: FontWeight.normal,
-                            color: const Color(0xFFB4BBC6),
+                      Row(
+                        children: <Widget>[
+                          Text(
+                            '${createdOn.toTimeAgoWithShortSuffix()} '
+                            '${distance == null ? '' : '· $distance'}',
+                            style: TextStyle(
+                              fontSize: 14.0.sp,
+                              fontWeight: FontWeight.w500,
+                              // color: const Color(0xFFB4BBC6),
+                              color: const Color(0xFF8D8A90),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
@@ -163,6 +167,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       content: taskDetails.content,
       createdOn: taskDetails.createdOn,
       fileUris: taskDetails.fileUris,
+      distance: taskDetails.distanceAwayInMetres?.formatDistance(),
       extra: Row(
         children: <Widget>[
           if (taskDetails.hasSubmittedOffer)
@@ -200,23 +205,6 @@ class ViewerTaskDetailsCard extends StatelessWidget {
             ),
             icon: const Icon(Icons.share_outlined),
           ),
-          if (taskDetails.distanceAwayInMetres != null) ...[
-            Image.asset(
-              ImageAssetNames.location,
-              color: const Color(0xFF8D8A90),
-              width: 16.0.w,
-              height: 16.0.w,
-            ),
-            8.0.horizontalSpace,
-            Text(
-              taskDetails.distanceAwayInMetres!.formatDistance(),
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                color: const Color(0xFF8D8A90),
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
         ],
       ),
     );

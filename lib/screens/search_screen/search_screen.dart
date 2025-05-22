@@ -39,23 +39,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     // Initial fetch
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
-
-      final focus = ModalRoute.of(context)!.settings.arguments as bool?;
-
-      if (focus == true) _focusSearchField();
+      final notifier = ref.read(searchServicesFutureNotifierProvider.notifier);
+      notifier.initialize(_focusNode);
+      notifier.fetchInitial();
     });
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _focusNode.dispose();
     super.dispose();
-  }
-
-  Future<void> _focusSearchField() async {
-    await Future.delayed(const Duration(milliseconds: 700));
-    _focusNode.requestFocus();
   }
 
   @override
@@ -65,53 +59,55 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.searchService)),
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-            child: CustomTextField(
-              hintText: Work4MeText.searchService,
-              onChanged: notifier.onChanged,
-              prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
-              suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
-              focusNode: _focusNode,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+              child: CustomTextField(
+                hintText: Work4MeText.searchService,
+                onChanged: notifier.onChanged,
+                prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
+                suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
+                focusNode: _focusNode,
+              ),
             ),
-          ),
-          SizedBox(height: 8.0.h),
-          Expanded(
-            child: state.isFetching && state.services.isEmpty
-                ? const QuickRequestLoadingGrid(length: 28)
-                : RefreshIndicator(
-                    onRefresh: notifier.retry,
-                    child: state.services.isEmpty
-                        ? const Center(child: Text('No results found.'))
-                        : GridView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.all(16.0).dg,
-                            itemCount: state.services.length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 4,
-                              crossAxisSpacing: 16.0.w,
-                              mainAxisSpacing: 8.h,
-                              childAspectRatio: 0.7,
+            SizedBox(height: 8.0.h),
+            Expanded(
+              child: state.isFetching && state.services.isEmpty
+                  ? const QuickRequestLoadingGrid(length: 28)
+                  : RefreshIndicator(
+                      onRefresh: notifier.retry,
+                      child: state.services.isEmpty
+                          ? const Center(child: Text('No results found.'))
+                          : GridView.builder(
+                              controller: _scrollController,
+                              padding: const EdgeInsets.all(16.0).dg,
+                              itemCount: state.services.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 4,
+                                crossAxisSpacing: 16.0.w,
+                                mainAxisSpacing: 8.h,
+                                childAspectRatio: 0.7,
+                              ),
+                              itemBuilder: (context, index) {
+                                final service = state.services[index];
+                                return QuickRequestCard(
+                                  key: ValueKey<int>(service.id),
+                                  id: service.id,
+                                  iconUrl: service.iconUrl,
+                                  color: service.iconBgColor,
+                                  text: service.name,
+                                  onPressed: () =>
+                                      notifier.onQuickRequest(context, service),
+                                );
+                              },
                             ),
-                            itemBuilder: (context, index) {
-                              final service = state.services[index];
-                              return QuickRequestCard(
-                                key: ValueKey<int>(service.id),
-                                id: service.id,
-                                iconUrl: service.iconUrl,
-                                color: service.iconBgColor,
-                                text: service.name,
-                                onPressed: () =>
-                                    notifier.onQuickRequest(context, service),
-                              );
-                            },
-                          ),
-                  ),
-          ),
-        ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
