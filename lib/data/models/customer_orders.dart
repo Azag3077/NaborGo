@@ -23,7 +23,7 @@ class CustomerFullOrderDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
-    required this.startAgreed,
+    this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
@@ -48,7 +48,7 @@ class CustomerFullOrderDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
-  final bool startAgreed;
+  final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
@@ -71,7 +71,8 @@ class CustomerFullOrderDetails {
       customerAddress: json['CustomerAddress'],
       price: json['Price'] != null ? double.tryParse(json['Price'].toString()) : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
-      startAgreed: bool.parse(json['StartAgreed'].toLowerCase()),
+      startAgreed: (json['StartAgreed'] == null || json['StartAgreed'].toString().isEmpty)
+          ? null : bool.parse(json['StartAgreed'].toLowerCase()),
       startAgreementReinitiated: bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
       priceLastProposedByCurrentUser: bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
       cancelledByCustomer: bool.parse(json['CancelledByCustomer'].toLowerCase()),
@@ -206,7 +207,7 @@ class CustomerOrderDetails {
     required this.priceAgreed,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
-    required this.startAgreed,
+    this.startAgreed,
     required this.startAgreementReinitiated,
   });
 
@@ -222,7 +223,7 @@ class CustomerOrderDetails {
   final bool priceAgreed;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
-  final bool startAgreed;
+  final bool? startAgreed;
   final bool startAgreementReinitiated;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json) {
