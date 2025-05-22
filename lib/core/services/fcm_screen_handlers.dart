@@ -34,7 +34,7 @@ final Map<String, ScreenHandler> screenHandlers = {
     await pushNamed(
       ctx,
       CustomerRegularOrderDetailsPage.routeName,
-      arguments: (null, RegularOrderStatus.$Accepted, details),
+      arguments: (null, OrderTab.$Active, details),
     );
   },
   'CancelledOrder': (ctx, data) async {
@@ -42,7 +42,7 @@ final Map<String, ScreenHandler> screenHandlers = {
     await pushNamed(
       ctx,
       CustomerRegularOrderDetailsPage.routeName,
-      arguments: (null, RegularOrderStatus.$Cancelled, details),
+      arguments: (null, OrderTab.$Cancelled, details),
     );
   },
 };

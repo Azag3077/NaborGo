@@ -1,10 +1,11 @@
 import 'dart:developer';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
-import 'fcm-screen-handlers.dart';
+import 'fcm_screen_handlers.dart';
 
 class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
@@ -83,6 +84,24 @@ class FCMHelper {
 
   static void _onMessage(RemoteMessage message) {
     log('Message received in foreground: ${message.messageId}');
+    final notif = message.notification;
+    if (notif == null) return;
+
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
+
+    ScaffoldMessenger.of(ctx).showSnackBar(
+      SnackBar(
+        content: Text('${notif.title ?? ''}\n${notif.body ?? ''}'),
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'Open',
+          onPressed: () {
+            _handleNotificationTap(message);
+          },
+        ),
+      ),
+    );
   }
 
   static void _onMessageOpenedApp(RemoteMessage message) {
@@ -93,7 +112,10 @@ class FCMHelper {
     log('[FCM] tapped: ${message.messageId}');
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
-
+    await _handleNotificationData(ctx, message);
+  }
+  
+  static _handleNotificationData(BuildContext ctx, RemoteMessage message) {
     log(message.toString());
     log(message.data.toString());
     print(message.toString());
@@ -104,7 +126,7 @@ class FCMHelper {
     final handler = (screen != null) ? screenHandlers[screen] : null;
 
     if (handler != null) {
-      await handler(ctx, data);
+      handler(ctx, data);
     } else {
       log('⚠️ No FCM handler registered for screen="$screen"');
     }
