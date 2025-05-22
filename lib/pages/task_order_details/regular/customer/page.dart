@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -45,20 +46,22 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = _id ?? _fullOrderDetails?.id;
     final stateAsyncValue = _fullOrderDetails != null
-        ? AsyncValue<CustomerOrderDetails>.data(_fullOrderDetails!.toOrderDetails())
+        ? AsyncValue<CustomerOrderDetails>.data(
+            _fullOrderDetails!.toOrderDetails())
         : ref.watch(customerRegularOrderDetailsPageProvider(_id!));
 
-    final notifier = ref.read(customerRegularOrderDetailsPageProvider(id!).notifier);
+    final notifier =
+        ref.read(customerRegularOrderDetailsPageProvider(id!).notifier);
 
     CustomerOrder order;
     final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
-    if (_fullOrderDetails == null){
-      order = data?.data.singleWhere((e) => e.id == _id) ?? (throw Exception('Order not found'));
-    }
-    else{
+    if (_fullOrderDetails == null) {
+      order = data?.data.singleWhere((e) => e.id == _id) ??
+          (throw Exception('Order not found'));
+    } else {
       order = _fullOrderDetails!.toOrder();
     }
-    
+
     final username = order.vendorName.split(' ').first;
 
     final isLoading = stateAsyncValue.isLoading;
@@ -77,8 +80,8 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
             child: FutureErrorWidget(
               error: error,
               stackTrace: stackTrace,
-              actionCallback: () =>
-                  ref.refresh(customerRegularOrderDetailsPageProvider(order.id)),
+              actionCallback: () => ref
+                  .refresh(customerRegularOrderDetailsPageProvider(order.id)),
             ),
           );
         },
@@ -86,8 +89,8 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
           return Scaffold(
             appBar: AppBar(title: const Text('Order Details')),
             body: RefreshIndicator(
-              onRefresh: () => ref
-                  .refresh(customerRegularOrderDetailsPageProvider(order.id).future),
+              onRefresh: () => ref.refresh(
+                  customerRegularOrderDetailsPageProvider(order.id).future),
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                 children: <Widget>[
@@ -136,11 +139,17 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     onAcceptPrice: isAccepting
                         ? null
                         : () => notifier.onAcceptPrice(context, id),
-                    onProposePrice: () =>
-                        notifier.onProposePrice(context, order.id, details.price!),
+                    onProposePrice: () => notifier.onProposePrice(
+                        context, order.id, details.price!),
                     onChatUser: () => notifier.onChatUser(context, order.id),
-                    onConfirmInProgress: loadingButtons.contains(LoadableButton.accept) ? null : () => notifier.onConfirmInProgress(context, order.id),
-                    onServiceHasStarted: loadingButtons.contains(LoadableButton.accept) ? null : () => notifier.onServiceHasStarted(context, order.id),
+                    onConfirmInProgress: loadingButtons
+                            .contains(LoadableButton.accept)
+                        ? null
+                        : () => notifier.onConfirmInProgress(context, order.id),
+                    onServiceHasStarted: loadingButtons
+                            .contains(LoadableButton.accept)
+                        ? null
+                        : () => notifier.onServiceHasStarted(context, order.id),
                   ),
 
                   Divider(height: 32.0.h),
@@ -170,8 +179,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                   CustomAnimatedSwitcher(
                                     axis: Axis.horizontal,
                                     value: !isLoading,
-                                    borderRadius:
-                                    BorderRadius.circular(5.0.r),
+                                    borderRadius: BorderRadius.circular(5.0.r),
                                     placeholder: Center(
                                       child: SizedBox.square(
                                         dimension: 10.0.w,
@@ -187,7 +195,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                         vertical: 2.0.h,
                                         horizontal: 8.0.w,
                                       ),
-                                        color: Colors.teal,
+                                      color: Colors.teal,
                                       child: Text(
                                         order.status.label,
                                         style: TextStyle(
@@ -232,14 +240,18 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                       children: <Widget>[
                         Expanded(
                           child: AppButton.outlinedError(
-                            onPressed: () => notifier.onCancelOrder(context, id),
+                            onPressed: () =>
+                                notifier.onCancelOrder(context, id),
                             isLoading: isCanceling,
                             child: const Text('Cancel'),
                           ),
                         ),
                         Expanded(
                           child: AppButton.filled(
-                            onPressed: isCanceling ? null : () => notifier.onEditOrderDetails(context, id),
+                            onPressed: isCanceling
+                                ? null
+                                : () =>
+                                    notifier.onEditOrderDetails(context, id),
                             child: const Text('Edit'),
                           ),
                         ),
@@ -252,6 +264,40 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
             ),
           );
         },
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            /// ☑️ Where is my helper
+            if (order.status.isStarted)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: 16.0.h,
+                  horizontal: 16.0.w,
+                ),
+                child: AppButton.elevated(
+                  onPressed: () {},
+                  mainAxisSize: MainAxisSize.max,
+                  child: const Text('Where is my helper?'),
+                ),
+              ),
+          ],
+        )
+            .animate()
+            .fadeIn(duration: 900.ms, curve: Curves.easeOut)
+            .slideY(
+              begin: 0.4,
+              end: 0.2,
+              duration: 100.ms,
+              curve: Curves.easeOut,
+            )
+            .slideY(
+              begin: 0.0,
+              end: -0.2,
+              duration: 1200.ms,
+              curve: Curves.easeOut,
+            ),
       ),
     );
   }
