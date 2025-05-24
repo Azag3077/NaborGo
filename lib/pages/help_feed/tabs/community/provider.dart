@@ -9,6 +9,7 @@ import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/spinner.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
+import '../../../../data/network/constants.dart';
 import '../../../../pages/offer_help/page.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
@@ -20,6 +21,7 @@ import '../../../task_order_details/post/customer/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
+import 'package:share_plus/share_plus.dart';
 
 final communityTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<PostDetails>>(
@@ -126,7 +128,15 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     ref.read(communityTabProvider.notifier).onRefresh();
   }
 
-  void onShare(BuildContext context, PostDetails feed) {}
+  void onShare(BuildContext context, PostDetails feed) async {
+    final link = '${baseUrl}deeplinks/posts/${feed.id}?api-version=1.0';
+    await SharePlus.instance.share(
+      ShareParams(
+        text: 'Check out this post: $link',
+        subject: feed.title,
+      ),
+    );
+  }
 
   void onOfferHelp(BuildContext context, PostDetails feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
