@@ -98,6 +98,25 @@ abstract class FeedController {
     return PaginatedResponse.fromJson(response.data, UserFeedResponse.fromJson);
   }
 
+  static Future<ApiResponse<PostDetails>> getById({
+    required int id,
+    required double latitude,
+    required double longitude,
+  }) async {
+    try {
+      final response = await DioClient.dio.get(
+        '/sharable/posts/$id',
+        queryParameters: {
+          'latitude': latitude,
+          'longitude': longitude,
+        }
+      );
+      return ApiResponse(data: PostDetails.fromJson(response.data));
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<String>> postFeed({
     int? id,
     required String title,

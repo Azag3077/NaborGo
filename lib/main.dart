@@ -1,6 +1,5 @@
 import 'package:device_preview_plus/device_preview_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,6 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'data/network/dio_client.dart';
+import 'pages/task_order_details/post/vendor/page.dart';
+import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -39,8 +40,35 @@ void main() async {
 class Work4Me extends ConsumerWidget {
   const Work4Me({super.key});
 
+  void _handleDeepLink(Uri uri, BuildContext context) {
+    // Example: myapp:posts/123
+    final segments = uri.pathSegments;
+    if (segments.isNotEmpty) {
+      final id = int.tryParse(segments[0]);
+      if (id == null) return;
+      navigatorKey.currentState?.pushNamed(
+        VendorPostOrderDetailsPage.routeName,
+        arguments: id
+      );
+    }
+  }
+  
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 1) Cold-start deep link
+    ref.listen<AsyncValue<Uri?>>(initialAppLinkProvider, (_, next) {
+      next.whenData((uri) {
+        if (uri != null) _handleDeepLink(uri, context);
+      });
+    });
+
+    // 2) In-app deep link
+    ref.listen<AsyncValue<Uri?>>(appLinkStreamProvider, (_, next) {
+      next.whenData((uri) {
+        if (uri != null) _handleDeepLink(uri, context);
+      });
+    });
+
     return ScreenUtilInit(
       minTextAdapt: true,
       splitScreenMode: true,
