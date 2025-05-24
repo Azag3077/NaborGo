@@ -16,7 +16,7 @@ class CustomerOrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(_customerOrdersScreenNotifierProvider);
+    // ref.watch(_customerOrdersScreenNotifierProvider);
 
     final tabs = [
       OrderTab.$Active,

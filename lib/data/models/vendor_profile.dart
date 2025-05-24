@@ -14,7 +14,7 @@ class VendorProfile {
   final String id;
   final String name;
   final String description;
-  final CustomerFullOrderDetails? existingOrder;
+  final OrderDetails? existingOrder;
   final String? serviceAction;
   final Vendor vendor;
   final List<String> medias;
@@ -24,7 +24,7 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      existingOrder: json['existingOrder'] != null ? CustomerFullOrderDetails.fromJson(json['existingOrder']) : null,
+      existingOrder: json['existingOrder'] != null ? OrderDetails.fromJson(json['existingOrder'], hasExtra: true) : null,
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: (json['fileUris'] as List<dynamic>?)

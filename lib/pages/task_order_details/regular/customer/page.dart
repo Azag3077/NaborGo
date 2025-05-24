@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -8,29 +7,16 @@ import '../../../../components/app_buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
-import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../components/details_layout.dart';
 import '../components/banner.dart';
 import 'provider.dart';
 
 class CustomerRegularOrderDetailsPage extends ConsumerWidget {
-  const CustomerRegularOrderDetailsPage(this.pageArgs, {super.key});
+  const CustomerRegularOrderDetailsPage({super.key});
 
   static const routeName = 'customer-regular-order-details';
-  final (String?, OrderTab?, CustomerFullOrderDetails?) pageArgs;
-
-  String? get _id => pageArgs.$1;
-
-  OrderTab? get _status => pageArgs.$2;
-
-  // Usually, this is used to send full data from push notification
-  // and would be null for all other navigational cases.
-
-  CustomerFullOrderDetails? get _fullOrderDetails => pageArgs.$3;
 
   Widget _buildLoadingSpinner(BuildContext context) {
     return Center(
@@ -44,53 +30,45 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = _id ?? _fullOrderDetails?.id;
-    final stateAsyncValue = _fullOrderDetails != null
-        ? AsyncValue<CustomerOrderDetails>.data(
-            _fullOrderDetails!.toOrderDetails())
-        : ref.watch(customerRegularOrderDetailsPageProvider(_id!));
-
+    final orderId = ref.read(orderDetailsStateProvider)!.id;
+    final orderDetailsAsyncValue =
+        ref.watch(customerRegularOrderDetailsPageProvider(orderId));
     final notifier =
-        ref.read(customerRegularOrderDetailsPageProvider(id!).notifier);
+        ref.read(customerRegularOrderDetailsPageProvider(orderId).notifier);
 
-    CustomerOrder order;
-    if (_fullOrderDetails == null){
-      final data = ref.watch(customerOrdersPageProvider(_status)).valueOrNull;
-      order = data?.data.singleWhere((e) => e.id == _id) ?? (throw Exception('Order not found'));
-    }
-    else{
-      order = _fullOrderDetails!.toOrder();
-    }
-
-    final username = order.vendorName.split(' ').first;
-
-    final isLoading = stateAsyncValue.isLoading;
-    final isAccepting = ref.watch(isAcceptingStateProvider(order.id));
-    final isCanceling = ref.watch(isCancelingStateProvider(order.id));
-    final loadingButtons = ref.watch(loadingStateProvider(order.id));
+    final loadingButtons = ref.watch(loadingStateProvider(orderId));
+    final isAccepting = loadingButtons.contains(LoadableButton.accept);
+    final isCanceling = loadingButtons.contains(LoadableButton.cancel);
+    final isConfirmingProgress = loadingButtons.contains(LoadableButton.confirmInProgress);
+    final isReportingNotStarted = loadingButtons.contains(LoadableButton.serviceNotStarted);
 
     return Scaffold(
-      body: stateAsyncValue.when(
+      body: orderDetailsAsyncValue.when(
         loading: () => _buildLoadingSpinner(context),
         error: (error, stackTrace) {
-          if (stateAsyncValue.isLoading) return _buildLoadingSpinner(context);
+          if (orderDetailsAsyncValue.isLoading) {
+            return _buildLoadingSpinner(context);
+          }
 
           return Padding(
             padding: EdgeInsets.only(top: 120.0.h),
             child: FutureErrorWidget(
               error: error,
               stackTrace: stackTrace,
-              actionCallback: () => ref
-                  .refresh(customerRegularOrderDetailsPageProvider(order.id)),
+              actionCallback: () =>
+                  ref.refresh(customerRegularOrderDetailsPageProvider(orderId)),
             ),
           );
         },
-        data: (details) {
+        data: (orderDetails) {
+          final extraDetails = orderDetails.extraDetails!;
+          final username = orderDetails.vendorName.split(' ').first;
+
           return Scaffold(
             appBar: AppBar(title: const Text('Order Details')),
             body: RefreshIndicator(
               onRefresh: () => ref.refresh(
-                  customerRegularOrderDetailsPageProvider(order.id).future),
+                  customerRegularOrderDetailsPageProvider(orderId).future),
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                 children: <Widget>[
@@ -106,7 +84,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        details.serviceName,
+                        extraDetails.serviceName,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15.0.sp,
@@ -122,7 +100,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        order.reference.split('-').first,
+                        orderDetails.reference.split('-').first,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15.0.sp,
@@ -133,34 +111,29 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                   8.0.verticalSpace,
 
                   StatusBanner(
-                    order: order,
-                    details: details,
+                    orderDetails: orderDetails,
                     username: username,
-                    onAcceptPrice: isAccepting
-                        ? null
-                        : () => notifier.onAcceptPrice(context, id),
-                    onProposePrice: () => notifier.onProposePrice(
-                        context, order.id, details.price!),
-                    onChatUser: () => notifier.onChatUser(context, order.id),
-                    onConfirmInProgress: loadingButtons
-                            .contains(LoadableButton.accept)
-                        ? null
-                        : () => notifier.onConfirmInProgress(context, order.id),
-                    onServiceHasStarted: loadingButtons
-                            .contains(LoadableButton.accept)
-                        ? null
-                        : () => notifier.onServiceHasStarted(context, order.id),
+                    isAccepting: isAccepting,
+                    isCanceling: isCanceling,
+                    isConfirmingProgress: isConfirmingProgress,
+                    isReportingNotStarted: isReportingNotStarted,
+                    onAcceptPrice: () => notifier.onAcceptPrice(context),
+                    onCancelOrder: () => notifier.onCancelOrder(context),
+                    onProposePrice: () => notifier.onProposePrice(context),
+                    onChatUser: () => notifier.onChatUser(context),
+                    onConfirmInProgress: () => notifier.onConfirmInProgress(context),
+                    onServiceHasStarted: () => notifier.onServiceHasStarted(context),
                   ),
 
                   Divider(height: 32.0.h),
 
                   /// 📋 Request Details
-                  if (order.status.isAccepted) ...[
+                  if (orderDetails.status.isAccepted) ...[
                     Row(
                       spacing: 8.0.w,
                       children: <Widget>[
                         ProfileImage(
-                          imageUrl: order.vendorPhotoFileUri,
+                          imageUrl: orderDetails.vendorPhotoFileUri,
                           dimension: 48.0.w,
                         ),
                         Expanded(
@@ -178,7 +151,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                 children: <Widget>[
                                   CustomAnimatedSwitcher(
                                     axis: Axis.horizontal,
-                                    value: !isLoading,
+                                    value: !orderDetailsAsyncValue.isLoading,
                                     borderRadius: BorderRadius.circular(5.0.r),
                                     placeholder: Center(
                                       child: SizedBox.square(
@@ -197,7 +170,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                       ),
                                       color: Colors.teal,
                                       child: Text(
-                                        order.status.label,
+                                        orderDetails.status.label,
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.normal,
@@ -207,7 +180,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                     ),
                                   ),
                                   Text(
-                                    order.statusDateChanged.timeAgo1(),
+                                    orderDetails.statusDateChanged.timeAgo1(),
                                   ),
                                 ],
                               ),
@@ -223,16 +196,17 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                   /// 📋 Request Details
                   PostDetailLayout(
                     username: 'customerName',
-                    title: details.requestMessage ?? 'No description',
-                    address: details.customerAddress,
-                    createdOn: order.createdOn,
-                    fileUris: details.fileUris,
+                    title: extraDetails.requestMessage ?? 'No description',
+                    address: extraDetails.customerAddress,
+                    createdOn: orderDetails.createdOn,
+                    fileUris: extraDetails.fileUris,
                     isLoading: false,
                     isCustomer: true,
                     status: FeedResponseStatus.$Completed,
                   ),
 
-                  if (order.status.isCreated || order.status.isAccepted) ...[
+                  if (extraDetails.status.isCreated ||
+                      extraDetails.status.isAccepted) ...[
                     4.0.verticalSpace,
                     Row(
                       spacing: 12.0.w,
@@ -241,18 +215,18 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         Expanded(
                           child: AppButton.outlinedError(
                             onPressed: () =>
-                                notifier.onCancelOrder(context, id),
+                                notifier.onCancelOrder(context, orderId),
                             isLoading: isCanceling,
-                            child: const Text('Cancel'),
+                            text: 'Cancel',
                           ),
                         ),
                         Expanded(
                           child: AppButton.filled(
                             onPressed: isCanceling
                                 ? null
-                                : () =>
-                                    notifier.onEditOrderDetails(context, id),
-                            child: const Text('Edit'),
+                                : () => notifier.onEditOrderDetails(
+                                    context, orderId),
+                            text: 'Edit',
                           ),
                         ),
                       ],
@@ -264,40 +238,6 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
             ),
           );
         },
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            /// ☑️ Where is my helper
-            if (order.status.isStarted)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 16.0.h,
-                  horizontal: 16.0.w,
-                ),
-                child: AppButton.elevated(
-                  onPressed: () {},
-                  mainAxisSize: MainAxisSize.max,
-                  child: const Text('Where is my helper?'),
-                ),
-              ),
-          ],
-        )
-            .animate()
-            .fadeIn(duration: 900.ms, curve: Curves.easeOut)
-            .slideY(
-              begin: 0.4,
-              end: 0.2,
-              duration: 100.ms,
-              curve: Curves.easeOut,
-            )
-            .slideY(
-              begin: 0.0,
-              end: -0.2,
-              duration: 1200.ms,
-              curve: Curves.easeOut,
-            ),
       ),
     );
   }

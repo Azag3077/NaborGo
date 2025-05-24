@@ -13,24 +13,32 @@ import '../../../../data/models/customer_orders.dart';
 class StatusBanner extends StatelessWidget {
   const StatusBanner({
     super.key,
-    required this.order,
-    required this.details,
+    required this.orderDetails,
     required this.username,
+    required this.isAccepting,
+    required this.isCanceling,
+    required this.isConfirmingProgress,
+    required this.isReportingNotStarted,
     required this.onAcceptPrice,
+    required this.onCancelOrder,
     required this.onProposePrice,
     required this.onChatUser,
     required this.onConfirmInProgress,
     required this.onServiceHasStarted,
   });
 
-  final CustomerOrder order;
-  final CustomerOrderDetails details;
+  final OrderDetails orderDetails;
   final String username;
-  final VoidCallback? onAcceptPrice;
+  final bool isAccepting;
+  final bool isCanceling;
+  final bool isConfirmingProgress;
+  final bool isReportingNotStarted;
+  final VoidCallback onAcceptPrice;
+  final VoidCallback onCancelOrder;
   final VoidCallback onProposePrice;
   final VoidCallback onChatUser;
-  final VoidCallback? onConfirmInProgress;
-  final VoidCallback? onServiceHasStarted;
+  final VoidCallback onConfirmInProgress;
+  final VoidCallback onServiceHasStarted;
 
   TextSpan _buildBoldTextSpan(String text) {
     return TextSpan(
@@ -47,7 +55,9 @@ class StatusBanner extends StatelessWidget {
     Widget base = .0.verticalSpace;
     IconData? icon;
 
-    switch (order.status) {
+    final details = orderDetails.extraDetails!;
+
+    switch (details.status) {
       case RegularOrderStatus.$Created:
         body = Text.rich(
           TextSpan(
@@ -76,7 +86,7 @@ class StatusBanner extends StatelessWidget {
           );
           base = AppButton.outlinedPrimary(
             onPressed: onChatUser,
-            child: Text('Chat with $username'),
+            text: 'Chat with $username',
           );
         }
 
@@ -106,7 +116,7 @@ class StatusBanner extends StatelessWidget {
           );
           base = AppButton.outlinedPrimary(
             onPressed: onChatUser,
-            child: Text('Chat with $username'),
+            text: 'Chat with $username',
           );
         }
 
@@ -126,7 +136,7 @@ class StatusBanner extends StatelessWidget {
           );
           base = AppButton.outlinedPrimary(
             onPressed: onChatUser,
-            child: Text('Chat with $username'),
+            text: 'Chat with $username',
           );
         }
 
@@ -148,56 +158,119 @@ class StatusBanner extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: AppButton.outlinedPrimary(
-                  onPressed: onAcceptPrice == null ? null : onProposePrice,
-                  child: const Text('Propose price'),
+                  onPressed: isAccepting ? null : onProposePrice,
+                  text: 'Propose price',
                 ),
               ),
               Expanded(
                 child: AppButton.filled(
                   onPressed: onAcceptPrice,
-                  isLoading: onAcceptPrice == null,
-                  child: const Text('Accept price'),
+                  isLoading: isAccepting,
+                  text: 'Accept price',
                 ),
               ),
             ],
           );
         }
       case RegularOrderStatus.$PendingStartConfirmation:
-        // if (!details.startAgreed) {
         color = Colors.amber;
-        icon = Icons.warning;
-        body = Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              _buildBoldTextSpan('The vendor has marked '
-                  'this order as In-Progress.'),
-              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-              const TextSpan(
-                text: 'Please confirm if the service has indeed started. '
-                    'This helps us ensure a fair and secure for both parties.',
+        final canDisable =
+            isCanceling || isReportingNotStarted || isConfirmingProgress;
+
+        if (details.startAgreed == false) {
+          icon = Icons.hourglass_top_rounded;
+          body = const Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                TextSpan(
+                  text: "You indicated that the service hasn't started yet. "
+                      'We\'re wait for the vendor to begin. '
+                      'You can cancel the order or wait.',
+                ),
+              ],
+            ),
+          );
+
+          base = Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              Expanded(
+                child: AppButton.outlinedError(
+                  onPressed: canDisable ? null : onCancelOrder,
+                  isLoading: isCanceling,
+                  text: 'Cancel order',
+                ),
+              ),
+              Expanded(
+                child: AppButton.outlinedPrimary(
+                  onPressed: canDisable ? null : onChatUser,
+                  padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                  text: 'Chat with $username',
+                ),
               ),
             ],
-          ),
-        );
+          );
+        } else {
+          icon = Icons.warning;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _buildBoldTextSpan(
+                  'The vendor has '
+                  '${details.startAgreementReinitiated ? 're-' : ''}marked '
+                  'this order as In-Progress.',
+                ),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                const TextSpan(
+                  text: 'Please confirm if the service has indeed started. '
+                      'This helps us ensure a fair and secure for both parties.',
+                ),
+              ],
+            ),
+          );
 
-        base = Column(
-          children: <Widget>[
-            AppButton.filled(
-              onPressed: onConfirmInProgress,
-              mainAxisSize: MainAxisSize.max,
-              child: const Text('Confirm In Progress'),
-            ),
-            AppButton.outlined(
-              onPressed: onServiceHasStarted,
-              mainAxisSize: MainAxisSize.max,
-              borderColor: Colors.grey.shade300,
-              foregroundColor: Colors.blueGrey.shade600,
-              backgroundColor: Colors.white,
-              child: const Text("Service Hasn't Started"),
-            ),
-          ],
-        );
-      // }
+          base = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              AppButton.filled(
+                onPressed: canDisable ? null : onConfirmInProgress,
+                isLoading: isConfirmingProgress,
+                text: 'Confirm In Progress',
+              ),
+
+              ///
+              if (!details.startAgreementReinitiated)
+                AppButton.outlined(
+                  onPressed: canDisable ? null : onServiceHasStarted,
+                  isLoading: isReportingNotStarted,
+                  borderColor: Colors.grey.shade300,
+                  foregroundColor: Colors.blueGrey.shade600,
+                  backgroundColor: const Color(0xFFF1F1F1),
+                  text: "Service Hasn't Started",
+                ),
+
+              Row(
+                spacing: 8.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: AppButton.outlinedError(
+                      onPressed: canDisable ? null : onCancelOrder,
+                      isLoading: isCanceling,
+                      text: 'Cancel order',
+                    ),
+                  ),
+                  Expanded(
+                    child: AppButton.outlinedPrimary(
+                      onPressed: canDisable ? null : onChatUser,
+                      padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                      text: 'Chat with $username',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
       case RegularOrderStatus.$Started:
         color = const Color(0xFF30734B);
         bgColor = const Color(0xFFDAF5E1);
@@ -215,9 +288,14 @@ class StatusBanner extends StatelessWidget {
 
         base = AppButton.outlinedPrimary(
           onPressed: onChatUser,
-          child: Text('Chat with $username'),
+          text: 'Chat with $username',
         );
       case RegularOrderStatus.$AwaitingPayment:
+        body = const Text.rich(
+          TextSpan(
+            text: 'Vendor is done and waiting for payment\n\nUnImplemented UI',
+          ),
+        );
       case RegularOrderStatus.$Completed:
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:

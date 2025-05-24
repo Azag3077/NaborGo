@@ -88,9 +88,9 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       customerName = postDetails.posterName;
       title = postDetails.postTitle;
       content = postDetails.postContent;
-      // createdOn = postDetails.postCreatedOn;
-      createdOn = DateTime.parse('2025-04-22T12:35:36.8761158Z').toUtc();
-      print(createdOn);
+      createdOn = postDetails.postCreatedOn;
+      // createdOn = DateTime.parse('2025-04-22T12:35:36.8761158Z').toUtc();
+      // print(createdOn);
       status = postDetails.status;
       args = (postDetails.postId, status);
     }

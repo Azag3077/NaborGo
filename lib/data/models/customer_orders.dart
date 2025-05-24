@@ -60,91 +60,116 @@ class CustomerFullOrderDetails {
       vendorPhotoFileUri: json['VendorPhotoFileUri'],
       serviceAction: json['ServiceAction'],
       createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
-      statusDateChanged: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
+      statusDateChanged:
+          DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
       status: RegularOrderStatus.parse(json['Status']),
       reference: json['Reference'],
       isCustomer: bool.parse(json['IsCustomer'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
-      vendorAverageRating: json['VendorAverageRating'] != null ? double.tryParse(json['VendorAverageRating'].toString()) : null,
-      vendorReviewCount: json['VendorReviewCount'] != null ? int.tryParse(json['VendorReviewCount'].toString()) : null,
+      vendorAverageRating: json['VendorAverageRating'] != null
+          ? double.tryParse(json['VendorAverageRating'].toString())
+          : null,
+      vendorReviewCount: json['VendorReviewCount'] != null
+          ? int.tryParse(json['VendorReviewCount'].toString())
+          : null,
       customerAddress: json['CustomerAddress'],
-      price: json['Price'] != null ? double.tryParse(json['Price'].toString()) : null,
+      price: json['Price'] != null
+          ? double.tryParse(json['Price'].toString())
+          : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
-      startAgreed: (json['StartAgreed'] == null || json['StartAgreed'].toString().isEmpty)
-          ? null : bool.parse(json['StartAgreed'].toLowerCase()),
-      startAgreementReinitiated: bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
-      priceLastProposedByCurrentUser: bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
-      cancelledByCustomer: bool.parse(json['CancelledByCustomer'].toLowerCase()),
+      startAgreed: (json['StartAgreed'] == null ||
+              json['StartAgreed'].toString().isEmpty)
+          ? null
+          : bool.parse(json['StartAgreed'].toLowerCase()),
+      startAgreementReinitiated:
+          bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
+      priceLastProposedByCurrentUser:
+          bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
+      cancelledByCustomer:
+          bool.parse(json['CancelledByCustomer'].toLowerCase()),
       acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
-      fileUris: (json['fileUris'] != null) ? (json['fileUris'] as List).cast<String>() : <String>[],
+      fileUris: (json['fileUris'] != null)
+          ? (json['fileUris'] as List).cast<String>()
+          : <String>[],
     );
   }
-  
+
   factory CustomerFullOrderDetails.fromJson(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
-      id: json['id'],
-      vendorName: json['vendorName'],
-      vendorPhotoFileUri: json['vendorPhotoFileUri'],
-      serviceAction: json['serviceAction'],
-      createdOn: DateTime.parse(json['createdOn']),
-      statusDateChanged: DateTime.parse(json['statusDateChanged']),
-      status: RegularOrderStatus.parse(json['status']),
-      reference: json['reference'],
-      isCustomer: json['isCustomer'],
-      serviceName: json['serviceName'],
-      requestMessage: json['requestMessage'],
-      vendorAverageRating: json['vendorAverageRating'],
-      vendorReviewCount: json['vendorReviewCount'],
-      customerAddress: json['customerAddress'],
-      price: json['price'],
-      priceAgreed: json['priceAgreed'],
-      startAgreed: json['startAgreed'],
-      startAgreementReinitiated: json['startAgreementReinitiated'],
-      cancelledByCustomer: json['cancelledByCustomer'],
-      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
-      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      fileUris: (json['fileUris'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          []
-    );
+        id: json['id'],
+        vendorName: json['vendorName'],
+        vendorPhotoFileUri: json['vendorPhotoFileUri'],
+        serviceAction: json['serviceAction'],
+        createdOn: DateTime.parse(json['createdOn']),
+        statusDateChanged: DateTime.parse(json['statusDateChanged']),
+        status: RegularOrderStatus.parse(json['status']),
+        reference: json['reference'],
+        isCustomer: json['isCustomer'],
+        serviceName: json['serviceName'],
+        requestMessage: json['requestMessage'],
+        vendorAverageRating: json['vendorAverageRating'],
+        vendorReviewCount: json['vendorReviewCount'],
+        customerAddress: json['customerAddress'],
+        price: json['price'],
+        priceAgreed: json['priceAgreed'],
+        startAgreed: json['startAgreed'],
+        startAgreementReinitiated: json['startAgreementReinitiated'],
+        cancelledByCustomer: json['cancelledByCustomer'],
+        priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+        acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+        completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+        fileUris: (json['fileUris'] as List<dynamic>?)
+                ?.map((e) => e as String)
+                .toList() ??
+            []);
   }
 
   CustomerOrder toOrder() {
     return CustomerOrder(
+        id: id,
+        vendorName: vendorName,
+        vendorPhotoFileUri: vendorPhotoFileUri,
+        price: price,
+        serviceAction: serviceAction,
+        createdOn: createdOn,
+        statusDateChanged: statusDateChanged,
+        status: status,
+        reference: reference,
+        postId: null,
+        isCustomer: isCustomer);
+  }
+
+  OrderDetails toOrderDetails() {
+    return OrderDetails(
       id: id,
       vendorName: vendorName,
       vendorPhotoFileUri: vendorPhotoFileUri,
-      price: price,
       serviceAction: serviceAction,
       createdOn: createdOn,
       statusDateChanged: statusDateChanged,
       status: status,
       reference: reference,
       postId: null,
-      isCustomer: isCustomer
-    );
-  }
-
-  CustomerOrderDetails toOrderDetails() {
-    return CustomerOrderDetails(
-      serviceName: serviceName,
-      requestMessage: requestMessage,
-      vendorAverageRating: vendorAverageRating,
-      vendorReviewCount: vendorReviewCount,
-      customerAddress: customerAddress,
-      acceptedDate: acceptedDate,
-      completedDate: completedDate,
-      fileUris: fileUris,
-      price: price,
-      priceAgreed: priceAgreed,
-      startAgreed: startAgreed,
-      startAgreementReinitiated: startAgreementReinitiated,
-      cancelledByCustomer: cancelledByCustomer,
-      priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
+      isCustomer: isCustomer,
+      hasExtra: true,
+      extraDetails: OrderExtraDetails(
+        serviceName: serviceName,
+        requestMessage: requestMessage,
+        vendorAverageRating: vendorAverageRating,
+        vendorReviewCount: vendorReviewCount,
+        customerAddress: customerAddress,
+        acceptedDate: acceptedDate,
+        completedDate: completedDate,
+        fileUris: fileUris,
+        price: price,
+        status: status,
+        priceAgreed: priceAgreed,
+        priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
+        cancelledByCustomer: cancelledByCustomer,
+        startAgreementReinitiated: startAgreementReinitiated,
+      ),
     );
   }
 }
@@ -261,6 +286,205 @@ class CustomerOrderDetails {
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,
+    );
+  }
+}
+
+class OrderDetails {
+  OrderDetails({
+    required this.id,
+    required this.vendorName,
+    required this.vendorPhotoFileUri,
+    this.price,
+    required this.serviceAction,
+    required this.createdOn,
+    required this.statusDateChanged,
+    required this.status,
+    required this.reference,
+    required this.postId,
+    required this.isCustomer,
+    required this.extraDetails,
+    required this.hasExtra,
+  });
+
+  final String id;
+  final String vendorName;
+  final String? vendorPhotoFileUri;
+  final num? price;
+  final String serviceAction;
+  final DateTime createdOn;
+  final DateTime statusDateChanged;
+  final RegularOrderStatus status;
+  final String reference;
+  final int? postId;
+  final bool isCustomer;
+  final OrderExtraDetails? extraDetails;
+  final bool hasExtra;
+
+  factory OrderDetails.fromJson(
+    Map<String, dynamic> json, {
+    required bool hasExtra,
+  }) {
+    return OrderDetails(
+      id: json['id'],
+      vendorName: json['vendorName'],
+      vendorPhotoFileUri: json['vendorPhotoFileUri'],
+      price: json['price'],
+      serviceAction: json['serviceAction'],
+      createdOn: DateTime.parse(json['createdOn']),
+      statusDateChanged: DateTime.parse(json['statusDateChanged']),
+      status: RegularOrderStatus.parse(json['status']),
+      reference: json['reference'],
+      postId: json['postId'],
+      isCustomer: json['isCustomer'],
+      hasExtra: hasExtra,
+      extraDetails: hasExtra ? OrderExtraDetails.fromJson(json) : null,
+    );
+  }
+
+  OrderDetails copyWith({
+    String? id,
+    String? vendorName,
+    String? vendorPhotoFileUri,
+    num? price,
+    String? serviceAction,
+    DateTime? createdOn,
+    DateTime? statusDateChanged,
+    RegularOrderStatus? status,
+    String? reference,
+    int? postId,
+    bool? isCustomer,
+    bool? hasExtra,
+    OrderExtraDetails? extraDetails,
+  }) {
+    return OrderDetails(
+      id: id ?? this.id,
+      vendorName: vendorName ?? this.vendorName,
+      price: price ?? this.price,
+      vendorPhotoFileUri: vendorPhotoFileUri ?? this.vendorPhotoFileUri,
+      serviceAction: serviceAction ?? this.serviceAction,
+      createdOn: createdOn ?? this.createdOn,
+      statusDateChanged: statusDateChanged ?? this.statusDateChanged,
+      status: status ?? this.status,
+      reference: reference ?? this.reference,
+      postId: postId ?? this.postId,
+      isCustomer: isCustomer ?? this.isCustomer,
+      extraDetails: extraDetails ?? this.extraDetails,
+      hasExtra: hasExtra ?? this.hasExtra,
+    );
+  }
+}
+
+class OrderExtraDetails {
+  OrderExtraDetails({
+    required this.serviceName,
+    required this.requestMessage,
+    required this.vendorAverageRating,
+    required this.vendorReviewCount,
+    required this.customerAddress,
+    required this.acceptedDate,
+    required this.completedDate,
+    required this.fileUris,
+    required this.price,
+    required this.priceAgreed,
+    required this.priceLastProposedByCurrentUser,
+    required this.cancelledByCustomer,
+    this.startAgreed,
+    required this.startAgreementReinitiated,
+    required this.status,
+  });
+
+  final String serviceName;
+  final String? requestMessage;
+  final double? vendorAverageRating;
+  final int? vendorReviewCount;
+  final String customerAddress;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final List<String> fileUris;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
+  final bool cancelledByCustomer;
+  final bool? startAgreed;
+  final bool startAgreementReinitiated;
+  final RegularOrderStatus status;
+
+  factory OrderExtraDetails.fromJson(Map<String, dynamic> json) {
+    return OrderExtraDetails(
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      vendorAverageRating: json['vendorAverageRating'],
+      vendorReviewCount: json['vendorReviewCount'],
+      customerAddress: json['customerAddress'],
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      cancelledByCustomer: json['cancelledByCustomer'],
+      startAgreed: json['startAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      fileUris: (json['fileUris'] as List).cast<String>(),
+      status: RegularOrderStatus.parse(json['status']),
+    );
+  }
+
+  OrderExtraDetails copyWith({
+    String? serviceName,
+    String? requestMessage,
+    double? vendorAverageRating,
+    int? vendorReviewCount,
+    String? customerAddress,
+    DateTime? acceptedDate,
+    DateTime? completedDate,
+    List<String>? fileUris,
+    num? price,
+    bool? priceAgreed,
+    bool? priceLastProposedByCurrentUser,
+    bool? cancelledByCustomer,
+    bool? startAgreed,
+    bool? startAgreementReinitiated,
+    RegularOrderStatus? status,
+  }) {
+    return OrderExtraDetails(
+      serviceName: serviceName ?? this.serviceName,
+      requestMessage: requestMessage ?? this.requestMessage,
+      vendorAverageRating: vendorAverageRating ?? this.vendorAverageRating,
+      vendorReviewCount: vendorReviewCount ?? this.vendorReviewCount,
+      customerAddress: customerAddress ?? this.customerAddress,
+      acceptedDate: acceptedDate ?? this.acceptedDate,
+      completedDate: completedDate ?? this.completedDate,
+      fileUris: fileUris ?? this.fileUris,
+      price: price ?? this.price,
+      startAgreed: startAgreed ?? this.startAgreed,
+      priceAgreed: priceAgreed ?? this.priceAgreed,
+      priceLastProposedByCurrentUser:
+          priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+      cancelledByCustomer: cancelledByCustomer ?? this.cancelledByCustomer,
+      startAgreementReinitiated:
+          startAgreementReinitiated ?? this.startAgreementReinitiated,
+      status: status ?? this.status,
+    );
+  }
+
+  OrderExtraDetails merge(OrderExtraDetails details) {
+    return OrderExtraDetails(
+      serviceName: details.serviceName,
+      requestMessage: details.requestMessage,
+      vendorAverageRating: details.vendorAverageRating,
+      vendorReviewCount: details.vendorReviewCount,
+      customerAddress: details.customerAddress,
+      acceptedDate: details.acceptedDate,
+      completedDate: details.completedDate,
+      fileUris: details.fileUris,
+      price: details.price,
+      priceAgreed: details.priceAgreed,
+      startAgreed: details.startAgreed,
+      startAgreementReinitiated: details.startAgreementReinitiated,
+      priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
+      cancelledByCustomer: details.cancelledByCustomer,
+      status: details.status,
     );
   }
 }

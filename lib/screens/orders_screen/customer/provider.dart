@@ -9,18 +9,19 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../pages/task_order_details/post/customer_order/page.dart';
 import '../../../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
+import '../../../pages/task_order_details/regular/customer/provider.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<CustomerOrder>, OrderTab?>(_Notifier.new);
+    PaginatedResponse<OrderDetails>, OrderTab?>(_Notifier.new);
 
-class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, OrderTab?> {
+class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
   final _sizePerPage = 20;
 
   @override
-  Future<PaginatedResponse<CustomerOrder>> fetchData({
+  Future<PaginatedResponse<OrderDetails>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
@@ -32,12 +33,45 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, OrderTab?> {
     );
   }
 
-  void onPressed(BuildContext context, CustomerOrder details) async {
+  void updateSingle(OrderDetails orderDetails) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == orderDetails.id).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] = orderDetails;
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
+  void addSingle(OrderDetails orderDetails) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final newData = [orderDetails, ...data];
+    final value = state.value!.copyWith(data: newData);
+    state = AsyncData(value);
+  }
+
+  void removeSingle(String orderId) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    data.removeWhere((e) => e.id == orderId);
+    final value = state.value!.copyWith(data: [...data]);
+    state = AsyncData(value);
+  }
+
+  void onPressed(BuildContext context, OrderDetails details) async {
+    ref.read(orderDetailsStateProvider.notifier).state = details;
+
     if (details.postId == null) {
       pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: (details.id, arg, null),
       );
     } else if (details.isCustomer) {
       pushNamed(
@@ -50,16 +84,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<CustomerOrder, OrderTab?> {
         context,
         VendorPostOrderDetailsFromRegularPage.routeName,
         arguments: (details.postId, arg),
-        // arguments: CustomerPostOrderDetailsPageArgs(
-        //   id: details.postId!,
-        //   title: details.serviceAction,
-        //   // content: details.content,
-        //   content: 'details.content',
-        //   createdOn: details.createdOn,
-        //   // fileUris: details.fileUris,
-        //   fileUris: [],
-        //   status: FeedResponseStatus.parse(details.status.label),
-        // ),
       );
     }
   }

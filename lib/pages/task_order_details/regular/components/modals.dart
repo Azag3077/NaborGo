@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../components/app_buttons.dart';
+import '../../../../components/spinner.dart';
 import '../../../../components/text_fields.dart';
-import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/validators.dart';
@@ -14,16 +15,31 @@ class RenegotiateDialog extends StatelessWidget {
     required this.price,
     required this.notifier,
     required this.onCancelOrder,
+    required this.onProposePrice,
   });
 
   final num price;
   final ValueNotifier<bool> notifier;
   final Future Function(BuildContext) onCancelOrder;
+  final Future Function(BuildContext, num) onProposePrice;
 
   Future<void> _onCancelOrder(BuildContext context) async {
     notifier.value = true;
     await onCancelOrder(context);
     if (context.mounted) notifier.value = false;
+  }
+
+  Future<void> _showPriceDialog(BuildContext context) async {
+    pop(context);
+    await showDialog(
+      context: context,
+      builder: (_) => _ProposeNewPriceDialog(
+        price: price,
+        notifier: notifier,
+        callback: (context, price) => onProposePrice(context, price),
+      ),
+    );
+    notifier.dispose();
   }
 
   @override
@@ -34,6 +50,10 @@ class RenegotiateDialog extends StatelessWidget {
         return PopScope(
           canPop: !isLoading,
           child: AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.0.r),
+            ),
             title: Center(
               child: Text(
                 'Renegotiate Price?',
@@ -43,64 +63,35 @@ class RenegotiateDialog extends StatelessWidget {
                 ),
               ),
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text.rich(
+            content: Text.rich(
+              TextSpan(
+                text: 'You rejected the price of ',
+                children: <InlineSpan>[
                   TextSpan(
-                    text: 'You rejected the price of ',
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: price.toPrice(),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const TextSpan(text: '. What will you like to do?'),
-                    ],
+                    text: price.toPrice(),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14.0.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+                  const TextSpan(text: '. What will you like to do?'),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14.0.sp,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             actions: <Widget>[
-              FilledButton(
-                onPressed: isLoading ? null : () => pop(context, true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: epicBlue,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.0.r),
-                  ),
-                ),
-                child: const Center(child: Text('Propose new price')),
+              AppButton.filled(
+                onPressed: isLoading ? null : () => _showPriceDialog(context),
+                mainAxisSize: MainAxisSize.max,
+                text: 'Propose new price',
               ),
               4.0.verticalSpace,
-              FilledButton(
-                onPressed: isLoading ? null : () => _onCancelOrder(context),
-                style: FilledButton.styleFrom(
-                  backgroundColor: pryRed,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.0.r),
-                  ),
-                ),
-                child: isLoading
-                    ? Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-                          child: SizedBox.square(
-                            dimension: 12.0.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.0.w,
-                              color: epicBlue,
-                              backgroundColor: epicBlueSecondary,
-                              strokeCap: StrokeCap.round,
-                            ),
-                          ),
-                        ),
-                      )
-                    : const Center(child: Text('Cancel order')),
+              AppButton.filledError(
+                onPressed: () => _onCancelOrder(context),
+                mainAxisSize: MainAxisSize.max,
+                isLoading: isLoading,
+                text: 'Cancel order',
               ),
             ],
           ),
@@ -110,15 +101,16 @@ class RenegotiateDialog extends StatelessWidget {
   }
 }
 
-class ProposeNewPriceDialog extends StatelessWidget {
-  const ProposeNewPriceDialog({
-    super.key,
+class _ProposeNewPriceDialog extends StatelessWidget {
+  const _ProposeNewPriceDialog({
+    required this.price,
     required this.notifier,
     required this.callback,
   });
 
+  final num price;
   final ValueNotifier<bool> notifier;
-  final Future Function(BuildContext, String) callback;
+  final Future Function(BuildContext, num) callback;
 
   static final _formKey = GlobalKey<FormState>();
   static String _text = '';
@@ -126,91 +118,88 @@ class ProposeNewPriceDialog extends StatelessWidget {
   Future<void> _onValidate(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return HapticFeedback.vibrate();
     notifier.value = true;
-    await callback(context, _text.replaceAll(',', ''));
+
+    final price = num.parse(_text.replaceAll(',', ''));
+    await callback(context, price);
+
     if (context.mounted) notifier.value = false;
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: notifier,
-      builder: (context, isLoading, __) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          title: Text(
-            'Propose new price',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 20.0.sp,
-            ),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0.r),
-          ),
-          content: Form(
-            key: _formKey,
-            child: CustomTextFormField(
-              label: 'Enter price (₦)',
-              hintText: '0.0',
-              validator: (value) => Validator.amount(value, minValue: 1000),
-              inputFormatters: [NumberInputFormatter()],
-              keyboardType: TextInputType.number,
-              margin: EdgeInsets.zero,
-              onChanged: (value) => _text = value,
-            ),
-          ),
-          actions: <Widget>[
-            Row(
-              spacing: 8.0.w,
-              children: <Widget>[
-                FilledButton(
-                  onPressed: isLoading ? null : () => _onValidate(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6.0.r),
-                    ),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      FittedBox(
-                        child: Opacity(
-                          opacity: isLoading ? .5 : 1,
-                          child: const Text('Send proposal'),
-                        ),
-                      ),
-                      if (isLoading)
-                        SizedBox.square(
-                          dimension: 12.0.w,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.0.w,
-                            color: epicBlue,
-                            backgroundColor: epicBlueSecondary,
-                            strokeCap: StrokeCap.round,
-                          ),
-                        ),
-                    ],
-                  ),
+    return BlurryBackground(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: notifier,
+        builder: (context, isLoading, __) {
+          return PopScope(
+            canPop: !isLoading,
+            child: AlertDialog(
+              backgroundColor: Colors.white,
+              title: Text(
+                'Propose new price',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20.0.sp,
                 ),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : () => pop(context),
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6.0.r),
-                      ),
-                      padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.0.r),
+              ),
+              content: Column(
+                spacing: 8.0.h,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text.rich(
+                    TextSpan(
+                      text: 'Current proposed price: ',
+                      style: TextStyle(fontSize: 13.0.sp),
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: price.toPrice(),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
                     ),
-                    child: const FittedBox(child: Text('Cancel')),
                   ),
+                  Form(
+                    key: _formKey,
+                    child: CustomTextFormField(
+                      label: 'Enter price (₦)',
+                      hintText: '0.0',
+                      validator: (value) =>
+                          Validator.amount(value, minValue: 1000),
+                      inputFormatters: [NumberInputFormatter()],
+                      keyboardType: TextInputType.number,
+                      margin: EdgeInsets.zero,
+                      onChanged: (value) => _text = value,
+                    ),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                Row(
+                  spacing: 8.0.w,
+                  children: <Widget>[
+                    AppButton.filled(
+                      onPressed: () => _onValidate(context),
+                      isLoading: isLoading,
+                      text: 'Send proposal',
+                    ),
+                    Expanded(
+                      child: AppButton.plain(
+                        onPressed: isLoading ? null : () => pop(context),
+                        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+                        text: 'Dismiss',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -240,78 +229,48 @@ class CancelAlertModal extends StatelessWidget {
       builder: (context, isLoading, __) {
         return PopScope(
           canPop: !isLoading,
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    'Cancel this order?',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 20.0.sp,
-                    ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'Cancel this order?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20.0.sp,
                   ),
-                  18.0.verticalSpace,
-                  Text(
-                    message ?? 'Are you sure you want to continue?',
-                    style: TextStyle(
-                      fontSize: 14.0.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
+                ),
+                18.0.verticalSpace,
+                Text(
+                  message ?? 'Are you sure you want to continue?',
+                  style: TextStyle(
+                    fontSize: 14.0.sp,
+                    fontWeight: FontWeight.w500,
                   ),
-                  16.0.verticalSpace,
-                  Row(
-                    spacing: 16.0.w,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : () => pop(context),
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6.0.r),
-                            ),
-                          ),
-                          child: const Text('Dismiss'),
-                        ),
+                ),
+                16.0.verticalSpace,
+                Row(
+                  spacing: 16.0.w,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Expanded(
+                      child: AppButton.plain(
+                        onPressed: isLoading ? null : () => pop(context),
+                        text: 'Dismiss',
                       ),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed:
-                              isLoading ? null : () => _onCancel(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: pryRed,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6.0.r),
-                            ),
-                          ),
-                          child: isLoading
-                              ? Center(
-                                  child: Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 8.0.w),
-                                    child: SizedBox.square(
-                                      dimension: 12.0.w,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.0.w,
-                                        color: epicBlue,
-                                        backgroundColor: epicBlueSecondary,
-                                        strokeCap: StrokeCap.round,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : const Text('Cancel'),
-                        ),
+                    ),
+                    Expanded(
+                      child: AppButton.filledError(
+                        onPressed: () => _onCancel(context),
+                        isLoading: isLoading,
+                        text: 'Cancel',
                       ),
-                    ],
-                  ),
-                  24.0.verticalSpace,
-                ],
-              ),
+                    ),
+                  ],
+                ),
+                24.0.verticalSpace,
+              ],
             ),
           ),
         );
@@ -325,66 +284,53 @@ class OrderNotStartedModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    'Thanks for your\nresponse',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20.0.sp,
-                    ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+            child: Column(
+              children: <Widget>[
+                Text(
+                  'Thanks for your\nresponse',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20.0.sp,
                   ),
-                  18.0.verticalSpace,
-                  Text(
-                    "We've noted that the service hasn't started yet.\n\n"
-                    'The vendor has been notified. They may contact '
-                    'you or try again when ready\n\n'
-                    'You can still cancel this order '
-                    'or wait for the vendor to begin',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.0.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
+                ),
+                18.0.verticalSpace,
+                Text(
+                  "We've noted that the service hasn't started yet.\n\n"
+                  'The vendor has been notified. They may contact '
+                  'you or try again when ready\n\n'
+                  'You can still cancel this order '
+                  'or wait for the vendor to begin',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.0.sp,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
-              ),
-            ),
-            16.0.verticalSpace,
-            OutlinedButton(
-              onPressed: () => pop(context, true),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: pryRed),
-                foregroundColor: pryRed,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6.0.r),
                 ),
-              ),
-              child: const Center(child: Text('Cancel order')),
+              ],
             ),
-            4.0.verticalSpace,
-            FilledButton(
-              onPressed: () => pop(context, false),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: epicBlue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6.0.r),
-                ),
-              ),
-              child: const Center(child: Text('Go Back to Order')),
-            ),
-            24.0.verticalSpace,
-          ],
-        ),
+          ),
+          16.0.verticalSpace,
+          AppButton.outlinedError(
+            onPressed: () => pop(context, true),
+            mainAxisSize: MainAxisSize.max,
+            text: 'Cancel order',
+          ),
+          4.0.verticalSpace,
+          AppButton.filled(
+            onPressed: () => pop(context, false),
+            mainAxisSize: MainAxisSize.max,
+            text: 'Go Back to Order',
+          ),
+          24.0.verticalSpace,
+        ],
       ),
     );
   }

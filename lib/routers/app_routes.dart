@@ -27,6 +27,7 @@ import '../pages/task_order_details/post/customer_order/page.dart';
 import '../pages/task_order_details/post/vendor/page.dart';
 import '../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../pages/task_order_details/regular/customer/page.dart';
+import '../pages/task_order_details/regular/customer/pre_page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
@@ -82,7 +83,9 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   CustomerPostOrderDetailsPage.routeName: (context) =>
       CustomerPostOrderDetailsPage(_getArgs(context)),
   CustomerRegularOrderDetailsPage.routeName: (context) =>
-      CustomerRegularOrderDetailsPage(_getArgs(context)),
+      const CustomerRegularOrderDetailsPage(),
+  CustomerRegularOrderDetailsPrePage.routeName: (context) =>
+      const CustomerRegularOrderDetailsPrePage(),
   CustomerPostOrderDetailsFromRegularPage.routeName: (context) =>
       CustomerPostOrderDetailsFromRegularPage(_getArgs(context)),
   VendorPostOrderDetailsFromRegularPage.routeName: (context) =>

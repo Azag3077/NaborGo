@@ -21,7 +21,7 @@ class SuccessfulScreen extends StatelessWidget {
           child: Column(
             children: <Widget>[
               const Spacer(),
-              Lottie.asset('assets/jsons/checkmark-anim.json'),
+              // Lottie.asset('assets/jsons/checkmark-anim.json'),
               const Spacer(),
               Text(
                 Work4MeText.registrationSuccessful,

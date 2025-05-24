@@ -7,7 +7,7 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<CustomerFullOrderDetails>> create({
+  static Future<ApiResponse<OrderDetails>> create({
     required String id,
     DateTime? scheduledDate,
     required String comment,
@@ -21,6 +21,7 @@ abstract class OrdersController {
     if (comment.isNotEmpty) {
       formData.fields.add(MapEntry('RequestMessage', comment));
     }
+
     if (scheduledDate != null) {
       final startDate = scheduledDate.toIso8601String();
       formData.fields.add(MapEntry('StartDate', startDate));
@@ -35,7 +36,8 @@ abstract class OrdersController {
     try {
       final result = await DioClient.dio.post(orderEndpoint, data: formData);
 
-      return ApiResponse(data: CustomerFullOrderDetails.fromJson(result.data));
+      return ApiResponse(
+          data: OrderDetails.fromJson(result.data, hasExtra: true));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -114,7 +116,7 @@ abstract class OrdersController {
     }
   }
 
-  static Future<PaginatedResponse<CustomerOrder>> getCustomerOrders({
+  static Future<PaginatedResponse<OrderDetails>> getCustomerOrders({
     String? status,
     String? searchTerm,
     int? pageNumber,
@@ -130,10 +132,11 @@ abstract class OrdersController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, CustomerOrder.fromJson);
+    return PaginatedResponse.fromJson(
+        response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
   }
 
-  static Future<CustomerOrderDetails> getCustomerOrderDetails(
+  static Future<CustomerOrderDetails> getCustomerOrderDetailsOld(
     String id,
     bool hasValue,
   ) async {
@@ -146,46 +149,73 @@ abstract class OrdersController {
     return CustomerOrderDetails.fromJson(response.data);
   }
 
-  static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
+  static Future<OrderExtraDetails> getCustomerOrderDetails(
+    String id,
+    bool hasValue,
+  ) async {
+    final data = {'hasValue': hasValue};
+    final response = await DioClient.dio.get(
+      '$customerOrderEndpoint/$id',
+      data: data,
+    );
+
+    return OrderExtraDetails.fromJson(response.data);
+  }
+
+  static Future<ApiResponse<DateTime>> acceptOrderPrice(String id) async {
     try {
-      await DioClient.dio.put('/orders/$id/agree-price');
-      return ApiResponse<bool>(data: true);
+      final response = await DioClient.dio.put('/orders/$id/agree-price');
+
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
   }
 
-  static Future<ApiResponse<bool>> confirmOrderInProgress(
+  static Future<ApiResponse<DateTime>> confirmOrderInProgress(
     String id,
     bool isStarted,
   ) async {
     final data = {'isStarted': isStarted};
 
     try {
-      await DioClient.dio.put('/orders/$id/confirm-start', data: data);
-      return ApiResponse<bool>(data: true);
+      final response =
+          await DioClient.dio.put('/orders/$id/confirm-start', data: data);
+
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
   }
 
-  static Future<ApiResponse<bool>> priceOrderPrice(
+  static Future<ApiResponse<DateTime>> priceOrderPrice(
     String id,
-    String amount,
+    num amount,
   ) async {
     final data = {'amount': amount};
     try {
-      await DioClient.dio.put('/invoices/$id/order/price', data: data);
-      return ApiResponse<bool>(data: true);
+      final response =
+          await DioClient.dio.put('/invoices/$id/order/price', data: data);
+
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
   }
 
-  static Future<ApiResponse<bool>> cancelOrderPrice(String id) async {
+  static Future<ApiResponse<DateTime>> cancelOrderPrice(String id) async {
     try {
-      await DioClient.dio.put('/orders/$id/cancels');
-      return ApiResponse<bool>(data: true);
+      final response = await DioClient.dio.put('/orders/$id/cancel');
+
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

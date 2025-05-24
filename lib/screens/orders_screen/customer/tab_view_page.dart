@@ -9,7 +9,6 @@ import '../../../data/enums.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
-import 'screen.dart';
 
 class CustomerOrderTabBarView extends ConsumerWidget {
   const CustomerOrderTabBarView(this.status, {super.key});
@@ -86,7 +85,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               name: order.vendorName,
               price: order.price,
               serviceAction: order.serviceAction,
-              datetime: order.createdOn,
+              datetime: order.statusDateChanged,
               status: order.status,
               isRegularPostOrder: order.postId == null,
               onPressed: () => notifier.onPressed(context, order),

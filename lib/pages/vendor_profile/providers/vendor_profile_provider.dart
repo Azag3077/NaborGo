@@ -15,6 +15,7 @@ import '../../../screens/media_display/page.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
 import '../../task_order_details/regular/customer/page.dart';
+import '../../task_order_details/regular/customer/provider.dart';
 import '../components/bottom_sheet.dart';
 
 final isCompleteStateProvider = StateProvider<bool>((_) => false);
@@ -66,15 +67,15 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
   Future<void> onRequest(
     BuildContext context,
-    CustomerFullOrderDetails? existingOrder,
+    OrderDetails? orderDetails,
   ) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
 
-    if (existingOrder != null) {
+    if (orderDetails != null) {
+      ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
       return pushNamed(
         context,
         CustomerRegularOrderDetailsPage.routeName,
-        arguments: (null, null, existingOrder),
       ).ignore();
     }
 
@@ -116,7 +117,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   }
 
   Future<void> _handleSuccess(
-      BuildContext context, CustomerFullOrderDetails fullOrderDetails) async {
+    BuildContext context,
+    OrderDetails orderDetails,
+  ) async {
     pop(context);
     await Future.delayed(const Duration(milliseconds: 300));
 
@@ -130,17 +133,17 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         duration: const Duration(milliseconds: 600),
       ),
       builder: (_) =>
-          SuccessfulBottomSheet(fullOrderDetails.reference.split('-').last),
+          SuccessfulBottomSheet(orderDetails.reference.split('-').last),
     );
 
     if (!context.mounted || result is! int) return;
 
     if (result == 0) {
+      ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
       return pushNamedAndRemoveUntil(
         context,
         CustomerRegularOrderDetailsPage.routeName,
         until: AppRoutes.navigation.routeName,
-        arguments: (null, null, fullOrderDetails),
       );
     }
 

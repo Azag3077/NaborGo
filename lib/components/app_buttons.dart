@@ -8,19 +8,21 @@ final kButtonRadius = 6.0.r;
 
 class AppButton {
   static Widget filled({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     Color? backgroundColor,
     Color? foregroundColor,
     Color? disabledBackgroundColor,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return FilledButton(
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: backgroundColor ?? epicBlue,
         foregroundColor: foregroundColor,
+        padding: padding,
         disabledBackgroundColor:
             disabledBackgroundColor ?? disabledButtonBgColor,
         shape: RoundedRectangleBorder(
@@ -28,38 +30,40 @@ class AppButton {
         ),
       ),
       child: _LoadableChild(
+        text: text,
         isLoading: isLoading,
         mainAxisSize: mainAxisSize,
-        child: child,
       ),
     );
   }
 
   static Widget filledError({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     Color? backgroundColor,
     Color? foregroundColor,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return filled(
+      text: text,
       onPressed: onPressed,
       isLoading: isLoading,
       backgroundColor: pryRed,
       disabledBackgroundColor: secRed,
       mainAxisSize: mainAxisSize,
-      child: child,
     );
   }
 
   static Widget plain({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     Color? backgroundColor,
     Color? foregroundColor,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
@@ -67,25 +71,27 @@ class AppButton {
         elevation: 0,
         backgroundColor: backgroundColor,
         foregroundColor: foregroundColor,
+        padding: padding,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kButtonRadius),
         ),
       ),
       child: _LoadableChild(
+        text: text,
         isLoading: isLoading,
         mainAxisSize: mainAxisSize,
-        child: child,
       ),
     );
   }
 
   static Widget elevated({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     Color? backgroundColor,
     Color? foregroundColor,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -105,118 +111,131 @@ class AppButton {
         style: FilledButton.styleFrom(
           backgroundColor: backgroundColor ?? epicBlue,
           foregroundColor: foregroundColor,
+          padding: padding,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kButtonRadius),
           ),
         ),
         child: _LoadableChild(
+          text: text,
           isLoading: isLoading,
           mainAxisSize: mainAxisSize,
-          child: child,
         ),
       ),
     );
   }
 
   static Widget text({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     bool isLoading = false,
     Color? foregroundColor,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return TextButton(
       onPressed: isLoading ? null : onPressed,
       style: TextButton.styleFrom(
+        padding: padding,
         foregroundColor: foregroundColor ?? epicBlue,
       ),
       child: _LoadableChild(
+        text: text,
         isLoading: isLoading,
         mainAxisSize: mainAxisSize,
-        child: child,
       ),
     );
   }
 
   static Widget outlined({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     bool isLoading = false,
     Color? borderColor,
     Color? foregroundColor,
     Color? backgroundColor,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return OutlinedButton(
       onPressed: isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
+        padding: padding,
         foregroundColor: foregroundColor,
         backgroundColor: backgroundColor,
-        side: BorderSide(color: borderColor ?? Colors.grey),
+        side: BorderSide(
+          color: isLoading || onPressed == null
+              ? Colors.grey.shade400
+              : (borderColor ?? Colors.grey),
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kButtonRadius),
         ),
       ),
       child: _LoadableChild(
+        text: text,
         isLoading: isLoading,
         mainAxisSize: mainAxisSize,
-        child: child,
       ),
     );
   }
 
   static Widget outlinedError({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
   }) {
     return outlined(
+      text: text,
+      padding: padding,
       onPressed: onPressed,
       isLoading: isLoading,
       borderColor: pryRed,
       foregroundColor: pryRed,
       mainAxisSize: mainAxisSize,
-      child: child,
     );
   }
 
   static Widget outlinedPrimary({
+    required String text,
     required VoidCallback? onPressed,
-    required Widget child,
+    MainAxisSize? mainAxisSize,
+    EdgeInsets? padding,
     bool isLoading = false,
-    MainAxisSize mainAxisSize = MainAxisSize.min,
   }) {
     return outlined(
+      text: text,
+      padding: padding,
       onPressed: onPressed,
       isLoading: isLoading,
       borderColor: epicBlue,
       foregroundColor: epicBlue,
       mainAxisSize: mainAxisSize,
-      child: child,
     );
   }
 }
 
 class _LoadableChild extends StatelessWidget {
   const _LoadableChild({
+    required this.text,
     required this.isLoading,
-    required this.mainAxisSize,
-    required this.child,
+    this.mainAxisSize,
   });
 
+  final String text;
   final bool isLoading;
-  final MainAxisSize mainAxisSize;
-  final Widget child;
+  final MainAxisSize? mainAxisSize;
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: mainAxisSize,
+      mainAxisSize: mainAxisSize ?? MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Flexible(child: FittedBox(child: child)),
+        Flexible(child: FittedBox(child: Text(text))),
         CustomAnimatedSwitcher(
           value: isLoading,
           axis: Axis.horizontal,
