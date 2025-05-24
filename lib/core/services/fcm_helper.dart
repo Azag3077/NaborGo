@@ -103,7 +103,7 @@ class FCMHelper {
       ),
     );
   }
-
+  
   static void _onMessageOpenedApp(RemoteMessage message) {
     log('Notification clicked: ${message.messageId}');
   }

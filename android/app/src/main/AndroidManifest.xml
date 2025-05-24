@@ -31,9 +31,32 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
+
+            <!-- LAUNCHER -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+             <!-- 1) HTTPS Deep Link: your ngrok/API endpoint -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:scheme="https"
+                    android:host="5529-2c0f-2a80-a27-ae10-bf-7bf7-39a3-755f.ngrok-free.app"
+                    android:pathPrefix="/deeplinks/posts/" />
+            </intent-filter>
+
+            <!-- 2) Custom-scheme fallback (optional) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="myapp" android:host="item" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

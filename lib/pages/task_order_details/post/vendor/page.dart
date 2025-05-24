@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../components/error_widget.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../components/animated_widgets.dart';
 import '../../../../components/buttons.dart';
@@ -12,6 +13,7 @@ import '../../../../core/extensions/num.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../../help_feed/tabs/community/provider.dart';
+import '../../../help_feed/tabs/community/shared_post_provider.dart';
 import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../components/details_layout.dart';
 import 'provider.dart';
@@ -70,6 +72,33 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       fileUris = postDetails.fileUris;
       status = postDetails.status;
       args = (postDetails.id, status);
+    }
+  
+    else if (details is int) {
+      final postAsync = ref.watch(postByIdProvider(details));
+      
+      if (postAsync.isLoading) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (postAsync.hasError) {
+        return Scaffold(
+          body: FutureErrorWidget(
+            error: postAsync.error!,
+            stackTrace: postAsync.stackTrace!,
+            actionCallback: () => ref.refresh(postByIdProvider(details).future),
+          ),
+        );
+      }
+      final post = postAsync.value!;
+      customerPhotoFileUri = post.customerPhotoFileUri;
+      customerName = post.customerName;
+      distance = post.distanceAwayInMetres?.formatDistance();
+      title = post.title;
+      content = post.content;
+      createdOn = post.createdOn;
+      fileUris = post.fileUris;
+      status = post.status;
+      args = (post.id, status);
     }
 
     /// Offer has not been sent for this post
