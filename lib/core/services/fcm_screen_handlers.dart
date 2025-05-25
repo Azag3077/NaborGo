@@ -37,6 +37,14 @@ final Map<String, ScreenHandler> screenHandlers = {
       arguments: (null, OrderTab.$Active, details),
     );
   },
+  'CompletedOrder': (ctx, data) async {
+    final details = CustomerFullOrderDetails.fromJsonString(data);
+    await pushNamed(
+      ctx,
+      CustomerRegularOrderDetailsPage.routeName,
+      arguments: (null, OrderTab.$Completed, details),
+    );
+  },
   'CancelledOrder': (ctx, data) async {
     final details = CustomerFullOrderDetails.fromJsonString(data);
     await pushNamed(
