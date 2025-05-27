@@ -52,7 +52,7 @@ class Work4MeAssetsPath {
 
   // Splash Screen Images
   static const logo = 'assets/icons/logo.png';
-  static const launcherIcon = 'assets/icons/launcher_icon.png';
+  static const launcherIcon = 'assets/icons/launcher-icon.png';
 
   static const checkmarkAnim = 'assets/json/checkmark-anim.json';
 

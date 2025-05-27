@@ -203,8 +203,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                       isLoading: asyncValue.isLoading,
                       isCustomer: true,
                       status: status,
-                      onEdit: (status.isPending ||
-                              status.isAvailable)
+                      onEdit: (status.isPending || status.isAvailable)
                           ? () => notifier.onEdit(context, pageArgs)
                           : null,
                     ),
@@ -530,33 +529,44 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                           ? 'Pay'
                           : 'Pay ${details.price!.toPrice()} Now',
                       onPressed: () => notifier.onMakePayment(context),
-                    )
-                        .animate()
-                        .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-                        .slideY(
-                          begin: 0.3,
-                          end: 0.0,
-                          duration: 500.ms,
-                          curve: Curves.easeOut,
-                        )
-                        .then()
-                        .slideY(
-                          begin: 0.0,
-                          end: -0.02,
-                          duration: 200.ms,
-                          curve: Curves.easeOut,
-                        )
-                        .slideY(
-                          begin: -0.02,
-                          end: 0.0,
-                          duration: 150.ms,
-                          curve: Curves.easeIn,
-                        ),
+                    ),
                   ],
+                ),
+              )
+            else if (status.isCompleted)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: 16.0.h,
+                  horizontal: 16.0.w,
+                ),
+                child: CustomFilledButton(
+                  text: 'Review order',
+                  onPressed: () => notifier.onReviewOrder(context, details.id),
                 ),
               ),
           ],
-        ),
+        )
+            .animate()
+            .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+            .slideY(
+              begin: 0.3,
+              end: 0.0,
+              duration: 500.ms,
+              curve: Curves.easeOut,
+            )
+            .then()
+            .slideY(
+              begin: 0.0,
+              end: -0.02,
+              duration: 200.ms,
+              curve: Curves.easeOut,
+            )
+            .slideY(
+              begin: -0.02,
+              end: 0.0,
+              duration: 150.ms,
+              curve: Curves.easeIn,
+            ),
       ),
     );
   }

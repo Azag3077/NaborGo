@@ -52,7 +52,7 @@ class Work4Me extends ConsumerWidget {
       );
     }
   }
-  
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // 1) Cold-start deep link
@@ -75,6 +75,7 @@ class Work4Me extends ConsumerWidget {
       designSize: const Size(375, 812),
       builder: (context, child) {
         return MaterialApp(
+          title: 'NaborGo',
           debugShowCheckedModeBanner: false,
           locale: DevicePreview.locale(context),
           builder: DevicePreview.appBuilder,

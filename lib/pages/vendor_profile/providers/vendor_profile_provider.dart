@@ -1,82 +1,70 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/spinner.dart';
-import '../../../constants/text_constants.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
-import '../../../screens/media_display/models/media.dart';
-import '../../../screens/media_display/page.dart';
-import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
 import '../../task_order_details/regular/customer/page.dart';
 import '../../task_order_details/regular/customer/provider.dart';
 import '../components/bottom_sheet.dart';
+import 'vendor_reviews_provider.dart';
 
 final isCompleteStateProvider = StateProvider<bool>((_) => false);
+final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   @override
   Future<VendorProfile> build(String arg) async {
     ref.onCancel(_onCancel);
+    ref.onResume(_onResume);
     return await ServicesController.getVendorProfile(arg);
   }
 
   void _onCancel() => ref.invalidate(isCompleteStateProvider);
 
+  Future<void> _onResume() async {
+    ref.invalidateSelf();
+    ref.invalidate(isSilentlyReloadingStateProvider);
+    await ref
+        .read(vendorReviewsFutureNotifierProvider(arg).notifier)
+        .onRefresh();
+    ref.read(isSilentlyReloadingStateProvider.notifier).state = false;
+  }
+
   void onComplete() => ref.read(isCompleteStateProvider.notifier).state = true;
 
-  void onTapImage(BuildContext context, String imageUrl) {
-    pushNamed(
-      context,
-      AppRoutes.mediaDisplay.routeName,
-      arguments: MediaDisplayPageArgs(
-        heroTag: imageUrl,
-        medias: <Media>[
-          Media(title: 'Profile Image', path: imageUrl),
-        ],
-      ),
-    );
+  void onViewOnMap(BuildContext context, String address) async {
+    final mapUrl = Platform.isAndroid
+        ? 'https://www.google.com/maps/dir/?api=1&destination='
+        : 'https://maps.apple.com/?daddr=';
+
+    final encodedAddress = Uri.encodeComponent(address);
+    final mapUri = Uri.parse('$mapUrl$encodedAddress');
+
+    try {
+      await launchUrl(mapUri);
+    } catch (e) {
+      showToast('Could not launch map');
+    }
   }
 
-  void onChat(BuildContext context, String userId) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
-
-  void onContact(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return BottomSheetLayout(
-          title: Work4MeText.callVendor,
-          pryButtonText: Work4MeText.inAppCall,
-          secButtonText: Work4MeText.dialNumber,
-          onPryButton: () {},
-          onSecButton: () {
-            pop(context);
-            dialContact('123456789');
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> onRequest(
-    BuildContext context,
-    OrderDetails? orderDetails,
-  ) async {
+  Future<void> onRequest(BuildContext context) async {
     if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
+
+    final orderDetails = state.value!.existingOrder;
 
     if (orderDetails != null) {
       ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
-      return pushNamed(
-        context,
-        CustomerRegularOrderDetailsPage.routeName,
-      ).ignore();
+      pushNamed(context, CustomerRegularOrderDetailsPage.routeName);
+      return;
     }
 
     await showModalBottomSheet(

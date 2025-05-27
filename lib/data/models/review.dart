@@ -29,14 +29,14 @@ class Review {
   final String lastname;
   final String? profilePic;
   final String comment;
-  final double rating;
+  final int rating;
 
   String get fullname => '$firstname $lastname';
 
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      firstname: json['reviewerFirstName'],
-      lastname: json['reviewerLastName'],
+      firstname: json['firstName'],
+      lastname: json['lastName'],
       comment: json['comment'],
       rating: json['rating'],
     );

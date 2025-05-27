@@ -21,13 +21,14 @@ class SplashScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
-      backgroundColor: epicBlue,
+      // backgroundColor: epicBlue,
+      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Image.asset(
-              Work4MeAssetsPath.logo,
+              Work4MeAssetsPath.launcherIcon,
               height: 92.h,
               width: 102.w,
             ),

@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../models/review.dart';
 import '../../models/service.dart';
 import '../../models/vendor_profile.dart';
@@ -53,7 +55,7 @@ abstract class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
-  static Future<Reviews> getVendorReviews({
+  static Future<PaginatedResponse<Review>> getVendorReviews({
     required String id,
     String? searchTerm,
     int? pageNumber,
@@ -69,6 +71,26 @@ abstract class ServicesController {
       },
     );
 
-    return Reviews.fromJson(response.data);
+    return PaginatedResponse.fromJson(response.data, Review.fromJson);
+  }
+
+  static Future<ApiResponse<bool>> reviewVendor({
+    required String orderId,
+    required String comment,
+    required int rating,
+  }) async {
+    try {
+      await DioClient.dio.post(
+        vendorReviewsEndpoint,
+        data: {
+          'orderId': orderId,
+          'rating': rating,
+          'comment': comment,
+        },
+      );
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
   }
 }

@@ -11,6 +11,7 @@ abstract class FeedController {
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
+    required int filter,
     double? longitude,
     double? latitude,
   }) async {
@@ -20,6 +21,7 @@ abstract class FeedController {
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
+        'Filter': filter,
         'Longitude': longitude,
         'Latitude': latitude,
       },

@@ -72,7 +72,7 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   android: "launcher_icon"
-  image_path: "assets/icons/launcher_icon.png"
+  image_path: "assets/icons/launcher-icon.png"
 
 flutter:
   uses-material-design: true

@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../components/spinner.dart';
+import '../../../../components/webview.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/toast.dart';
+import '../../../rate_vendor/page.dart';
 import '../components/modals.dart';
 
 enum LoadableButton {
@@ -284,4 +287,70 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       });
 
   void onEditOrderDetails(BuildContext context, String id) {}
+
+  Future<void> onMakePayment(BuildContext context) async {
+    showSpinnerDialog(context);
+    final result = await OrdersController.generateRegularOrderPaymentLink(arg);
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (result.hasError) return showToast(result.error!.message);
+
+    final queryParams = await pushNamed(
+      context,
+      WebViewPage.routeName,
+      arguments: result.data!,
+    );
+
+    if (queryParams is! Map) return;
+
+    if (!context.mounted) return;
+    showSpinnerDialog(context);
+    final response = await OrdersController.verifyTransactions(
+      transactionId: queryParams['transaction_id'],
+      uniqueReference: queryParams['tx_ref'],
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    final data = response.data!;
+
+    if (!data.status.isSuccessful) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Your transaction is ${data.status.label}')),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Price proposed successfully!')),
+    );
+
+    /// Update the state of the orderDetails tied to this page.
+    final orderDetails = state.value!;
+    final extraDetails = orderDetails.extraDetails!;
+    final value = orderDetails.copyWith(
+      status: RegularOrderStatus.$Completed,
+      statusDateChanged: data.statusDateChanged,
+      extraDetails: extraDetails.copyWith(
+        status: RegularOrderStatus.$Completed,
+      ),
+    );
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+      final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+      notifier.updateSingle(value);
+    }
+  }
+
+  void onReviewOrder(BuildContext context) =>
+      pushNamed(context, RateVendorPage.routeName, arguments: arg);
 }

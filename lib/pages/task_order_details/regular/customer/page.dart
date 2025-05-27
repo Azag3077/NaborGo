@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
+import '../../../../components/buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
+import '../../../../core/extensions/num.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../components/details_layout.dart';
@@ -39,38 +42,46 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
     final loadingButtons = ref.watch(loadingStateProvider(orderId));
     final isAccepting = loadingButtons.contains(LoadableButton.accept);
     final isCanceling = loadingButtons.contains(LoadableButton.cancel);
-    final isConfirmingProgress = loadingButtons.contains(LoadableButton.confirmInProgress);
-    final isReportingNotStarted = loadingButtons.contains(LoadableButton.serviceNotStarted);
+    final isConfirmingProgress =
+        loadingButtons.contains(LoadableButton.confirmInProgress);
+    final isReportingNotStarted =
+        loadingButtons.contains(LoadableButton.serviceNotStarted);
+
+    final orderDetailsOrNull = orderDetailsAsyncValue.valueOrNull;
+    final status = orderDetailsOrNull?.status;
+    final price = orderDetailsOrNull?.price;
 
     return Scaffold(
-      body: orderDetailsAsyncValue.when(
-        loading: () => _buildLoadingSpinner(context),
-        error: (error, stackTrace) {
-          if (orderDetailsAsyncValue.isLoading) {
-            return _buildLoadingSpinner(context);
-          }
+        appBar: AppBar(title: const Text('Order Details')),
+        body: orderDetailsAsyncValue.when(
+          loading: () => _buildLoadingSpinner(context),
+          error: (error, stackTrace) {
+            if (orderDetailsAsyncValue.isLoading) {
+              return _buildLoadingSpinner(context);
+            }
 
-          return Padding(
-            padding: EdgeInsets.only(top: 120.0.h),
-            child: FutureErrorWidget(
-              error: error,
-              stackTrace: stackTrace,
-              actionCallback: () =>
-                  ref.refresh(customerRegularOrderDetailsPageProvider(orderId)),
-            ),
-          );
-        },
-        data: (orderDetails) {
-          final extraDetails = orderDetails.extraDetails!;
-          final username = orderDetails.vendorName.split(' ').first;
+            return Padding(
+              padding: EdgeInsets.only(top: 120.0.h),
+              child: FutureErrorWidget(
+                error: error,
+                stackTrace: stackTrace,
+                actionCallback: () => ref
+                    .refresh(customerRegularOrderDetailsPageProvider(orderId)),
+              ),
+            );
+          },
+          data: (orderDetails) {
+            final extraDetails = orderDetails.extraDetails!;
+            final username = orderDetails.vendorName.split(' ').first;
 
-          return Scaffold(
-            appBar: AppBar(title: const Text('Order Details')),
-            body: RefreshIndicator(
+            return RefreshIndicator(
               onRefresh: () => ref.refresh(
                   customerRegularOrderDetailsPageProvider(orderId).future),
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16.0.w,
+                  vertical: 8.0.h,
+                ),
                 children: <Widget>[
                   Row(
                     spacing: 6.0.w,
@@ -121,8 +132,10 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                     onCancelOrder: () => notifier.onCancelOrder(context),
                     onProposePrice: () => notifier.onProposePrice(context),
                     onChatUser: () => notifier.onChatUser(context),
-                    onConfirmInProgress: () => notifier.onConfirmInProgress(context),
-                    onServiceHasStarted: () => notifier.onServiceHasStarted(context),
+                    onConfirmInProgress: () =>
+                        notifier.onConfirmInProgress(context),
+                    onServiceHasStarted: () =>
+                        notifier.onServiceHasStarted(context),
                   ),
 
                   Divider(height: 32.0.h),
@@ -235,10 +248,97 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                   ],
                 ],
               ),
-            ),
-          );
-        },
-      ),
-    );
+            );
+          },
+        ),
+        bottomNavigationBar: orderDetailsAsyncValue.hasValue
+            ? SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    /// ☑️ Make payment Button
+                    if (status!.isAwaitingPayment)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 16.0.h,
+                          horizontal: 16.0.w,
+                        ),
+                        child: Column(
+                          spacing: 12.0.h,
+                          children: <Widget>[
+                            CustomAnimatedSwitcher(
+                              value: price != null,
+                              child: price == null
+                                  ? const SizedBox.shrink()
+                                  : Container(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 16.0.h,
+                                        horizontal: 16.0.w,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade200,
+                                        borderRadius:
+                                            BorderRadius.circular(12.0.r),
+                                      ),
+                                      child: Text(
+                                        'You are about to pay ${price.toPrice()} '
+                                        'to complete this request. '
+                                        'Please confirm payment to proceed',
+                                        style: TextStyle(
+                                          fontSize: 14.0.sp,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                            )
+                                .animate()
+                                .fadeIn(delay: 500.ms, duration: 500.ms, curve: Curves.easeOut)
+                                .scaleXY(delay: 500.ms, curve: Curves.easeOut),
+                            CustomFilledButton(
+                              isLoading: price == null,
+                              text: price == null
+                                  ? 'Pay'
+                                  : 'Pay ${price.toPrice()} Now',
+                              onPressed: () => notifier.onMakePayment(context),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (status.isCompleted)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 16.0.h,
+                          horizontal: 16.0.w,
+                        ),
+                        child: CustomFilledButton(
+                          text: 'Review order',
+                          onPressed: () => notifier.onReviewOrder(context),
+                        ),
+                      ),
+                  ],
+                )
+                    .animate()
+                    .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+                    .slideY(
+                      begin: 0.3,
+                      end: 0.0,
+                      duration: 500.ms,
+                      curve: Curves.easeOut,
+                    )
+                    .then()
+                    .slideY(
+                      begin: 0.0,
+                      end: -0.02,
+                      duration: 200.ms,
+                      curve: Curves.easeOut,
+                    )
+                    .slideY(
+                      begin: -0.02,
+                      end: 0.0,
+                      duration: 150.ms,
+                      curve: Curves.easeIn,
+                    ),
+              )
+            : null);
   }
 }

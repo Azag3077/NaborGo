@@ -302,8 +302,9 @@ abstract class OrdersController {
     return VendorOrder.fromJson(response.data);
   }
 
-  static Future<ApiResponse<String>> generatePaymentLink(orderId) async {
-    final path = '/invoices/$orderId/post/payment-link';
+  static Future<ApiResponse<String>> generatePostOrderPaymentLink(
+      postId) async {
+    final path = '/invoices/$postId/post/payment-link';
     try {
       final response = await DioClient.dio.post(path);
 
@@ -313,7 +314,19 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<TxnStatus>> verifyTransactions({
+  static Future<ApiResponse<String>> generateRegularOrderPaymentLink(
+      orderId) async {
+    final path = '/invoices/$orderId/vendor-service/payment-link';
+    try {
+      final response = await DioClient.dio.post(path);
+
+      return ApiResponse(data: response.data['paymentUri']);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<TxnResponse>> verifyTransactions({
     required String transactionId,
     required String uniqueReference,
   }) async {
@@ -324,10 +337,9 @@ abstract class OrdersController {
     };
 
     try {
-      final response = await DioClient.dio.get(path, data: data);
+      final response = await DioClient.dio.post(path, data: data);
 
-      final status = TxnStatus.parse(response.data['status']);
-      return ApiResponse(data: status);
+      return ApiResponse(data: TxnResponse.fromJson(response.data));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -349,5 +361,22 @@ enum TxnStatus {
 
   static TxnStatus parse(String str) {
     return TxnStatus.values.singleWhere((e) => e.label == str);
+  }
+}
+
+class TxnResponse {
+  const TxnResponse({
+    required this.status,
+    required this.statusDateChanged,
+  });
+
+  final TxnStatus status;
+  final DateTime statusDateChanged;
+
+  factory TxnResponse.fromJson(Map<String, dynamic> json) {
+    return TxnResponse(
+      status: json['status'],
+      statusDateChanged: json['statusDateChanged'],
+    );
   }
 }

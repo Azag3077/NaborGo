@@ -12,6 +12,7 @@ import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../routers/app_routes.dart';
+import '../../../components/app_buttons.dart';
 import '../../../components/scrollview.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
@@ -123,6 +124,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
           sublist.removeRange(0, min(4, sublist.length));
 
           final showMoreButton = len > limit;
+
+          final filterIndex = ref.watch(filterIndexStateProvider);
 
           return PaginatedScrollView(
             data: state.data,
@@ -284,6 +287,42 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                     buttonText: 'Community',
                     onTap: notifier.onCommunity,
                   ).child!,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.grey.shade200,
+                        spreadRadius: 2.32,
+                        blurRadius: 3,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    spacing: 8.0.w,
+                    // children: <Widget>[
+                    //   Expanded(
+                    //     child: AppButton.plain(
+                    //       text: 'Nearest',
+                    //       backgroundColor: filterIndex == 0 ? epicBlue : null,
+                    //       foregroundColor: filterIndex == 0 ? Colors.white : null,
+                    //       onPressed: () => postNotifier.onFilterTabSwitch(0),
+                    //     ),
+                    //   ),
+                    //   Expanded(
+                    //     child: AppButton.plain(
+                    //       text: 'Newest',
+                    //       backgroundColor: filterIndex == 1 ? epicBlue : null,
+                    //       foregroundColor: filterIndex == 1 ? Colors.white : null,
+                    //       onPressed: () => postNotifier.onFilterTabSwitch(1),
+                    //     ),
+                    //   ),
+                    // ],
+                  ),
                 ),
               ),
 

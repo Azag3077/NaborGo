@@ -44,10 +44,12 @@ class ApiError {
 
 class PaginatedResponse<T> {
   PaginatedResponse({
+    this.isFetching = false,
     required this.totalCount,
     required this.data,
   });
 
+  final bool isFetching;
   final int totalCount;
   final List<T> data;
 
@@ -64,10 +66,12 @@ class PaginatedResponse<T> {
   PaginatedResponse<T> copyWith({
     List<T>? data,
     int? totalCount,
+    bool? isFetching,
   }) {
     return PaginatedResponse<T>(
       data: data ?? this.data,
       totalCount: totalCount ?? this.totalCount,
+      isFetching: isFetching ?? this.isFetching,
     );
   }
 }

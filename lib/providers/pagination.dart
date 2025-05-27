@@ -38,21 +38,11 @@ abstract class PaginatedAsyncNotifier<T>
   Future<PaginatedResponse<T>> build() async {
     ref.onResume(onResume);
     ref.onCancel(onCancel);
-
     return _build();
   }
 
-  Future<PaginatedResponse<T>> _build() async {
-    final result = await fetchData(
-      page: _page,
-      search: _search,
-      cancelToken: _cancelToken,
-    );
-
-    final previousData = _page == initPage ? [] : state.value!.data;
-
-    return result.copyWith(data: [...previousData, ...result.data]);
-  }
+  Future<PaginatedResponse<T>> _build() async =>
+      await fetchData(page: _page, search: _search, cancelToken: _cancelToken);
 
   void onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
@@ -71,31 +61,44 @@ abstract class PaginatedAsyncNotifier<T>
     await _fetchData(rebuild: true);
   }
 
-  Future<void> onRefresh() async => await _fetchData(rebuild: true);
+  Future<bool?> onRefresh() async => await _fetchData(rebuild: true);
 
-  Future<void> onFetch() async => await _fetchData(rebuild: false);
+  Future<bool?> onFetch() async => await _fetchData(rebuild: false);
 
-  Future<void> _fetchData({required bool rebuild}) async {
-    if (_isFetching) return;
+  Future<bool?> _fetchData({required bool rebuild}) async {
+    if (_isFetching) return null;
 
     _page++;
-    _isFetching = true;
 
     if (rebuild) {
       _page = initPage;
     } else if (state.value!.data.length >= state.value!.totalCount) {
-      return;
+      return null;
     }
+    _isFetching = true;
 
     try {
-      state = AsyncValue.data(await _build());
+      final result = await _build();
+
+      if (rebuild) {
+        state = AsyncData(result);
+      } else {
+        final prevData = state.value!.data;
+        final data = [...prevData, ...result.data];
+        final value = result.copyWith(data: data);
+
+        state = AsyncData(value);
+      }
+
+      return true;
     } catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) {
-        if (!rebuild) _page--;
+        if (!rebuild) _page = initPage;
       } else {
         state = AsyncValue.error(e, st);
-        _page--;
+        _page = initPage;
       }
+      return false;
     } finally {
       _isFetching = false;
     }
@@ -187,10 +190,10 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
       state = AsyncValue.data(value);
     } catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) {
-        if (!rebuild) _page--;
+        if (!rebuild) _page = initPage;
       } else {
         state = AsyncValue.error(e, st);
-        _page--;
+        _page = initPage;
       }
     } finally {
       _isFetching = false;

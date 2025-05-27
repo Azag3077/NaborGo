@@ -40,7 +40,7 @@ class CustomerFullOrderDetails {
   final bool isCustomer;
   final String serviceName;
   final String? requestMessage;
-  final double? vendorAverageRating;
+  final int? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
   final DateTime? acceptedDate;
@@ -68,7 +68,7 @@ class CustomerFullOrderDetails {
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
       vendorAverageRating: json['VendorAverageRating'] != null
-          ? double.tryParse(json['VendorAverageRating'].toString())
+          ? int.tryParse(json['VendorAverageRating'].toString())
           : null,
       vendorReviewCount: json['VendorReviewCount'] != null
           ? int.tryParse(json['VendorReviewCount'].toString())
@@ -396,7 +396,7 @@ class OrderExtraDetails {
 
   final String serviceName;
   final String? requestMessage;
-  final double? vendorAverageRating;
+  final int? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
   final DateTime? acceptedDate;
@@ -433,7 +433,7 @@ class OrderExtraDetails {
   OrderExtraDetails copyWith({
     String? serviceName,
     String? requestMessage,
-    double? vendorAverageRating,
+    int? vendorAverageRating,
     int? vendorReviewCount,
     String? customerAddress,
     DateTime? acceptedDate,

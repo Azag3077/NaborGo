@@ -23,6 +23,9 @@ import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 
+final filterIndexStateProvider = StateProvider<int>((_) => 0);
+final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
+
 final communityTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<PostDetails>>(
         _AsyncNotifier.new);
@@ -40,12 +43,28 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
 
     position ??= await Geolocator.getCurrentPosition();
 
+    final filter = ref.read(filterIndexStateProvider);
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,
+      filter: filter,
       longitude: position.longitude,
       latitude: position.latitude,
     );
+  }
+
+  Future<void> onFilterTabSwitch(int index, ScrollController controller) async {
+    if (index == ref.read(filterIndexStateProvider)) return;
+
+    ref.read(filterIndexStateProvider.notifier).state = index;
+    ref.read(isSilentlyReloadingStateProvider.notifier).state = true;
+    final wasSuccessful = await onRefresh();
+    ref.read(isSilentlyReloadingStateProvider.notifier).state = false;
+
+    if (wasSuccessful == true) {
+      controller.animateTo(0,
+          duration: const Duration(milliseconds: 500), curve: Curves.linear);
+    }
   }
 
   void updateStatus(int postId, FeedResponseStatus status) {
@@ -125,7 +144,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    ref.read(communityTabProvider.notifier).onRefresh();
+    onRefresh();
   }
 
   void onShare(BuildContext context, PostDetails feed) async {

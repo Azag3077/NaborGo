@@ -146,7 +146,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generatePaymentLink(arg.$1);
+    final result = await OrdersController.generatePostOrderPaymentLink(arg.$1);
 
     if (!context.mounted) return;
     pop(context);
@@ -169,7 +169,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     if (result.hasError) return showToast(result1.error!.message);
 
     ref.read(myPostTabProvider.notifier).onRefresh();
-    showToast(result1.data!.label);
+    showToast(result1.data!.status.label);
     const status = FeedResponseStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
   }

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../constants/color_constants.dart';
-import 'provider.dart';
 import 'tabs/community/page.dart';
 import 'tabs/my_post/page.dart';
 import 'tabs/my_responses/page.dart';
@@ -15,8 +13,6 @@ class HelpFeedPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(helpFeedPageProvider);
-
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -26,7 +22,7 @@ class HelpFeedPage extends ConsumerWidget {
         ),
         body: Column(
           children: <Widget>[
-            Container(
+            DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white,
                 boxShadow: <BoxShadow>[
@@ -69,14 +65,6 @@ class HelpFeedPage extends ConsumerWidget {
             ),
           ],
         ),
-        // floatingActionButton: FloatingActionButton(
-        //   onPressed: () => notifier.onPostFeed(context),
-        //   shape: const CircleBorder(),
-        //   heroTag: 'help-feed-page-tag',
-        //   backgroundColor: epicBlue,
-        //   foregroundColor: Colors.white,
-        //   child: const Icon(Icons.add),
-        // ),
       ),
     );
   }

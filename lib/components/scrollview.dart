@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class PaginatedScrollView<T> extends StatelessWidget {
   const PaginatedScrollView({
     super.key,
+    this.controller,
     required this.totalCount,
     required this.itemBuilder,
     this.separatorBuilder,
@@ -17,6 +18,7 @@ class PaginatedScrollView<T> extends StatelessWidget {
     this.padding,
   });
 
+  final ScrollController? controller;
   final int totalCount;
   final IndexedWidgetBuilder itemBuilder;
   final IndexedWidgetBuilder? separatorBuilder;
@@ -67,6 +69,7 @@ class PaginatedScrollView<T> extends StatelessWidget {
       notificationPredicate: _onNotificationPredicate,
       child: slivers == null
           ? ListView.separated(
+              controller: controller,
               itemCount: _itemCount,
               padding: _padding,
               separatorBuilder: separatorBuilder ??
@@ -80,6 +83,7 @@ class PaginatedScrollView<T> extends StatelessWidget {
               },
             )
           : CustomScrollView(
+              controller: controller,
               slivers: <Widget>[
                 ...slivers!,
                 SliverPadding(

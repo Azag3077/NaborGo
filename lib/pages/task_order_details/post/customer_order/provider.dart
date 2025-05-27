@@ -14,6 +14,7 @@ import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
+import '../../../rate_vendor/page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 
@@ -58,7 +59,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
 
   void onShare(
     BuildContext context,
-      feed,
+    feed,
     // CustomerPostOrderDetailsFromRegularPageArgs feed,
   ) {}
 
@@ -120,7 +121,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generatePaymentLink(arg.$1);
+    final result = await OrdersController.generatePostOrderPaymentLink(arg.$1);
 
     if (!context.mounted) return;
     pop(context);
@@ -143,8 +144,11 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     if (result.hasError) return showToast(result1.error!.message);
 
     ref.read(myPostTabProvider.notifier).onRefresh();
-    showToast(result1.data!.label);
+    showToast(result1.data!.status.label);
     const status = FeedResponseStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
   }
+
+  void onReviewOrder(BuildContext context, String id) =>
+      pushNamed(context, RateVendorPage.routeName, arguments: id);
 }

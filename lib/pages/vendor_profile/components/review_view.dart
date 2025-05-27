@@ -1,95 +1,92 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/error_widget.dart';
 import '../../../components/place_holders.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/models/review.dart';
-import '../providers/vendor_reviews_provider.dart';
 
-class ReviewView extends ConsumerWidget {
-  const ReviewView(this.id, {super.key});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
-    final _ = ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
-
-    return stateAsyncValue.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (Object error, StackTrace stackTrace) {
-        return SizedBox(
-          height: 200.0.h,
-          child: FutureErrorWidget(
-            error: error,
-            stackTrace: stackTrace,
-            actionCallback: () =>
-                ref.invalidate(vendorReviewsFutureNotifierProvider),
-          ),
-        );
-      },
-      data: (data) {
-        if (data.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.all(16.0.sp),
-              child: Column(
-                children: <Widget>[
-                  SizedBox(height: 16.0.h),
-                  Icon(
-                    Icons.blinds_closed,
-                    color: Colors.grey.shade300,
-                    size: 72.0,
-                  ),
-                  const Text('No reviews yet'),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final isRefreshing = stateAsyncValue.isRefreshing;
-
-        return CustomScrollView(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          slivers: <Widget>[
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                childCount: data.length + (isRefreshing ? 1 : 0),
-                (context, index) {
-                  if (index == data.length && isRefreshing) {
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3.0.w,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor: epicBlueSecondary,
-                          color: epicBlue,
-                        ),
-                      ),
-                    );
-                  }
-
-                  final review = data.elementAt(index);
-                  return ReviewCard(
-                    index: index,
-                    review: review,
-                  );
-                },
-              ),
-            )
-          ],
-        );
-      },
-    );
-  }
-}
+// class ReviewView extends ConsumerWidget {
+//   const ReviewView(this.id, {super.key});
+//
+//   final String id;
+//
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     final stateAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
+//     final _ = ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
+//
+//     return stateAsyncValue.when(
+//       loading: () => const Center(child: CircularProgressIndicator()),
+//       error: (Object error, StackTrace stackTrace) {
+//         return SizedBox(
+//           height: 200.0.h,
+//           child: FutureErrorWidget(
+//             error: error,
+//             stackTrace: stackTrace,
+//             actionCallback: () =>
+//                 ref.invalidate(vendorReviewsFutureNotifierProvider),
+//           ),
+//         );
+//       },
+//       data: (data) {
+//         if (data.isEmpty) {
+//           return Center(
+//             child: Padding(
+//               padding: EdgeInsets.all(16.0.sp),
+//               child: Column(
+//                 children: <Widget>[
+//                   SizedBox(height: 16.0.h),
+//                   Icon(
+//                     Icons.blinds_closed,
+//                     color: Colors.grey.shade300,
+//                     size: 72.0,
+//                   ),
+//                   const Text('No reviews yet'),
+//                 ],
+//               ),
+//             ),
+//           );
+//         }
+//
+//         final isRefreshing = stateAsyncValue.isRefreshing;
+//
+//         return CustomScrollView(
+//           shrinkWrap: true,
+//           physics: const NeverScrollableScrollPhysics(),
+//           slivers: <Widget>[
+//             SliverList(
+//               delegate: SliverChildBuilderDelegate(
+//                 childCount: data.length + (isRefreshing ? 1 : 0),
+//                 (context, index) {
+//                   if (index == data.length && isRefreshing) {
+//                     return Padding(
+//                       padding: EdgeInsets.symmetric(vertical: 16.0.h),
+//                       child: Center(
+//                         child: CircularProgressIndicator(
+//                           strokeWidth: 3.0.w,
+//                           strokeCap: StrokeCap.round,
+//                           backgroundColor: epicBlueSecondary,
+//                           color: epicBlue,
+//                         ),
+//                       ),
+//                     );
+//                   }
+//
+//                   final review = data.elementAt(index);
+//                   return ReviewCard(
+//                     index: index,
+//                     review: review,
+//                   );
+//                 },
+//               ),
+//             )
+//           ],
+//         );
+//       },
+//     );
+//   }
+// }
 
 class ReviewCard extends StatelessWidget {
   const ReviewCard({
