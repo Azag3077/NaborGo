@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../components/webview.dart';
 import '../core/extensions/string.dart';
+import '../pages/account/customer/page.dart';
 import '../pages/booking_summary/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
@@ -90,6 +91,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       CustomerPostOrderDetailsFromRegularPage(_getArgs(context)),
   VendorPostOrderDetailsFromRegularPage.routeName: (context) =>
       VendorPostOrderDetailsFromRegularPage(_getArgs(context)),
+  ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
+  CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),
@@ -101,7 +104,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const WalletTransactionHistoryScreen(),
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
-  AppRoutes.chat.routeName: (context) => const ChatScreen(),
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),

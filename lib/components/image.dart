@@ -110,55 +110,64 @@ class _ThrottledExtendedImageState extends State<ThrottledExtendedImage>
       );
     }
 
-    return ExtendedImage.network(
-      widget.url,
-      fit: widget.fit,
-      width: widget.width,
-      height: widget.height,
-      clearMemoryCacheWhenDispose: true,
-      cacheKey: Uri.parse(widget.url).pathSegments.last,
-      loadStateChanged: (ExtendedImageState state) {
-        switch (state.extendedImageLoadState) {
-          case LoadState.loading:
-            return IgnorePointer(child: _ImagePlaceHolder());
+    return LayoutBuilder(
+      builder: (context, c) {
+        final logicalWidth = c.maxWidth.isFinite ? c.maxWidth : 300;
 
-          case LoadState.completed:
-            return ExtendedRawImage(
-              image: state.extendedImageInfo?.image,
-              height: widget.height,
-              width: widget.width,
-              fit: widget.fit,
-            );
-          case LoadState.failed:
-            return ColoredBox(
-              color: Colors.grey.shade200,
-              child: InkWell(
-                onTap: state.reLoadImage,
-                child: Center(
-                  child: FittedBox(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        spacing: 8.0,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            Icons.error,
-                            size: 30.0,
-                            color: Colors.red.shade200,
+        final pixelRatio = MediaQuery.of(context).devicePixelRatio;
+        final cacheWidth = ((logicalWidth + 200) * pixelRatio).toInt();
+
+        return ExtendedImage.network(
+          widget.url,
+          fit: widget.fit,
+          width: widget.width,
+          height: widget.height,
+          cacheWidth: cacheWidth,
+          cacheKey: Uri.parse(widget.url).pathSegments.last,
+          loadStateChanged: (ExtendedImageState state) {
+            switch (state.extendedImageLoadState) {
+              case LoadState.loading:
+                return IgnorePointer(child: _ImagePlaceHolder());
+
+              case LoadState.completed:
+                return ExtendedRawImage(
+                  image: state.extendedImageInfo?.image,
+                  height: widget.height,
+                  width: widget.width,
+                  fit: widget.fit,
+                );
+              case LoadState.failed:
+                return ColoredBox(
+                  color: Colors.grey.shade200,
+                  child: InkWell(
+                    onTap: state.reLoadImage,
+                    child: Center(
+                      child: FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            spacing: 8.0,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(
+                                Icons.error,
+                                size: 30.0,
+                                color: Colors.red.shade200,
+                              ),
+                              const Text(
+                                'Failed to load image\nClick to reload',
+                                textAlign: TextAlign.center,
+                              )
+                            ],
                           ),
-                          const Text(
-                            'Failed to load image\nClick to reload',
-                            textAlign: TextAlign.center,
-                          )
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            );
-        }
+                );
+            }
+          },
+        );
       },
     );
   }

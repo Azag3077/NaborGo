@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/enums.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../pages/task_order_details/post/customer/page.dart';
+import '../../pages/task_order_details/regular/customer/page.dart';
 import '../../pages/task_order_details/regular/customer/pre_page.dart';
 import '../../routers/router.dart';
 

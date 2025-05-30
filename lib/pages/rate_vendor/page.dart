@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/app_buttons.dart';
 import '../../constants/color_constants.dart';
 import 'provider.dart';
 
@@ -82,16 +83,12 @@ class RateVendorPage extends ConsumerWidget {
                 ),
               ),
             ),
-            FilledButton(
-              onPressed: () => notifier.onDone(context, _formKey),
-              style: FilledButton.styleFrom(
-                backgroundColor: epicBlue,
-                minimumSize: Size(180.0.w, 40.0.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4.0),
-                ),
+            SizedBox(
+              width: 180.0.w,
+              child: AppButton.filled(
+                text: 'Done',
+                onPressed: () => notifier.onDone(context, _formKey),
               ),
-              child: const Text('Done'),
             ),
           ],
         ),
@@ -106,6 +103,7 @@ class AnimatedStarRating extends StatelessWidget {
     required this.rating,
     required this.onTap,
   });
+
   final int rating;
   final ValueChanged<int> onTap;
 

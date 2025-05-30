@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../components/animated_widgets.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
@@ -59,82 +58,87 @@ class NavigationScreen extends ConsumerWidget {
           child: screens[currentPageIndex],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: currentPageIndex == 13 ? null : FloatingActionButton(
-          onPressed: () => notifier.navigateToPostScreen(context),
-          elevation: 0,
-          backgroundColor: Colors.white,
-          heroTag: 'bottom-nav-button-tag',
-          shape: const CircleBorder(),
-          child: Container(
-            padding: EdgeInsets.all(4.0.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: <BoxShadow>[
-                if (currentPageIndex == 2)
-                  BoxShadow(
-                    offset: const Offset(0, 4.0),
-                    blurRadius: 7.0,
-                    spreadRadius: 7.0,
-                    color: epicBlue.withValues(alpha: .15),
+        floatingActionButton: currentPageIndex == 13
+            ? null
+            : FloatingActionButton(
+                onPressed: () => notifier.navigateToPostScreen(context),
+                elevation: 0,
+                backgroundColor: Colors.white,
+                heroTag: 'bottom-nav-button-tag',
+                shape: const CircleBorder(),
+                child: Container(
+                  padding: EdgeInsets.all(4.0.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      if (currentPageIndex == 2)
+                        BoxShadow(
+                          offset: const Offset(0, 4.0),
+                          blurRadius: 7.0,
+                          spreadRadius: 7.0,
+                          color: epicBlue.withValues(alpha: .15),
+                        ),
+                    ],
+                    border: Border.all(
+                      color: currentPageIndex == 2
+                          ? epicBlue
+                          : const Color(0xFF2B2B2B),
+                      width: 3.0.w,
+                    ),
                   ),
-              ],
-              border: Border.all(
-                color:
-                    currentPageIndex == 2 ? epicBlue : const Color(0xFF2B2B2B),
-                width: 3.0.w,
+                  child: Icon(
+                    Icons.add_circle,
+                    size: 32.0.sp,
+                    color: currentPageIndex == 2
+                        ? epicBlue
+                        : const Color(0xFF2B2B2B),
+                  ),
+                ),
               ),
-            ),
-            child: Icon(
-              Icons.add_circle,
-              size: 32.0.sp,
-              color: currentPageIndex == 2 ? epicBlue : const Color(0xFF2B2B2B),
-            ),
+        bottomNavigationBar: BottomNavigationBar(
+          onTap: (index) => notifier.updatePageIndex(index, context),
+          currentIndex: currentPageIndex,
+          elevation: 12.0,
+          backgroundColor: Colors.white,
+          selectedItemColor: epicBlue,
+          type: BottomNavigationBarType.fixed,
+          selectedLabelStyle: TextStyle(
+            height: 1.4,
+            fontSize: 13.0.sp,
+            fontWeight: FontWeight.w500,
           ),
-        ),
-        bottomNavigationBar: CustomAnimatedSwitcher(
-          // value: currentPageIndex != 3,
-          value: true,
-          duration: const Duration(milliseconds: 800),
-          child: BottomNavigationBar(
-            onTap: (index) => notifier.updatePageIndex(index, context),
-            currentIndex: currentPageIndex,
-            elevation: 12.0,
-            backgroundColor: Colors.white,
-            selectedItemColor: epicBlue,
-            type: BottomNavigationBarType.fixed,
-            selectedLabelStyle: const TextStyle(height: 1.4),
-            items: <BottomNavigationBarItem>[
-              BottomNavigationBarItem(
-                icon: SvgPicture.asset(Work4MeSvgAssets.home),
-                activeIcon: SvgPicture.asset(Work4MeSvgAssets.home,
-                    colorFilter: colorFilter),
-                label: 'Home',
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(Work4MeSvgAssets.home),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.homeFill,
+                  colorFilter: colorFilter),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.grid_view),
+              activeIcon: Icon(Icons.grid_view_rounded, color: epicBlue),
+              label: 'Services',
+            ),
+            BottomNavigationBarItem(
+              icon: SizedBox(height: 18.0.h),
+              label: 'Post',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.groups_outlined),
+              activeIcon: Icon(
+                Icons.groups,
+                color: epicBlue,
               ),
-              BottomNavigationBarItem(
-                icon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble),
-                activeIcon: SvgPicture.asset(Work4MeSvgAssets.chatsBubble,
-                    colorFilter: colorFilter),
-                label: 'Services',
-              ),
-              BottomNavigationBarItem(
-                icon: SizedBox(height: 18.0.h),
-                label: 'Post',
-              ),
-              BottomNavigationBarItem(
-                icon: SvgPicture.asset(Work4MeSvgAssets.account),
-                activeIcon: SvgPicture.asset(Work4MeSvgAssets.account,
-                    colorFilter: colorFilter),
-                label: 'Community',
-              ),
-              BottomNavigationBarItem(
-                icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
-                activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendar,
-                    colorFilter: colorFilter),
-                label: 'Orders',
-              ),
-            ],
-          ),
+              label: 'Community',
+            ),
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
+              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill,
+                  colorFilter: colorFilter),
+              label: 'Orders',
+            ),
+          ],
         ),
       ),
     );

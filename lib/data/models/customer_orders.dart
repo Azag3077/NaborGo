@@ -23,6 +23,7 @@ class CustomerFullOrderDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
+    required this.hasReviewed,
     this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
@@ -48,6 +49,7 @@ class CustomerFullOrderDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
+  final bool hasReviewed;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
@@ -78,6 +80,7 @@ class CustomerFullOrderDetails {
           ? double.tryParse(json['Price'].toString())
           : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
+      hasReviewed: bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
       startAgreed: (json['StartAgreed'] == null ||
               json['StartAgreed'].toString().isEmpty)
           ? null
@@ -114,6 +117,7 @@ class CustomerFullOrderDetails {
         customerAddress: json['customerAddress'],
         price: json['price'],
         priceAgreed: json['priceAgreed'],
+        hasReviewed: json['hasReviewed'],
         startAgreed: json['startAgreed'],
         startAgreementReinitiated: json['startAgreementReinitiated'],
         cancelledByCustomer: json['cancelledByCustomer'],
@@ -128,17 +132,18 @@ class CustomerFullOrderDetails {
 
   CustomerOrder toOrder() {
     return CustomerOrder(
-        id: id,
-        vendorName: vendorName,
-        vendorPhotoFileUri: vendorPhotoFileUri,
-        price: price,
-        serviceAction: serviceAction,
-        createdOn: createdOn,
-        statusDateChanged: statusDateChanged,
-        status: status,
-        reference: reference,
-        postId: null,
-        isCustomer: isCustomer);
+      id: id,
+      vendorName: vendorName,
+      vendorPhotoFileUri: vendorPhotoFileUri,
+      price: price,
+      serviceAction: serviceAction,
+      createdOn: createdOn,
+      statusDateChanged: statusDateChanged,
+      status: status,
+      reference: reference,
+      postId: null,
+      isCustomer: isCustomer,
+    );
   }
 
   OrderDetails toOrderDetails() {
@@ -166,6 +171,7 @@ class CustomerFullOrderDetails {
         price: price,
         status: status,
         priceAgreed: priceAgreed,
+        hasReviewed: hasReviewed,
         priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
         cancelledByCustomer: cancelledByCustomer,
         startAgreementReinitiated: startAgreementReinitiated,
@@ -387,6 +393,7 @@ class OrderExtraDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
+    required this.hasReviewed,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
     this.startAgreed,
@@ -404,6 +411,7 @@ class OrderExtraDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
+  final bool hasReviewed;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
   final bool? startAgreed;
@@ -422,6 +430,7 @@ class OrderExtraDetails {
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
       startAgreed: json['startAgreed'],
+      hasReviewed: json['hasReviewed'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
@@ -446,6 +455,7 @@ class OrderExtraDetails {
     bool? startAgreed,
     bool? startAgreementReinitiated,
     RegularOrderStatus? status,
+    bool? hasReviewed,
   }) {
     return OrderExtraDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -465,6 +475,7 @@ class OrderExtraDetails {
       startAgreementReinitiated:
           startAgreementReinitiated ?? this.startAgreementReinitiated,
       status: status ?? this.status,
+      hasReviewed: hasReviewed ?? this.hasReviewed,
     );
   }
 
@@ -481,6 +492,7 @@ class OrderExtraDetails {
       price: details.price,
       priceAgreed: details.priceAgreed,
       startAgreed: details.startAgreed,
+      hasReviewed: details.hasReviewed,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,

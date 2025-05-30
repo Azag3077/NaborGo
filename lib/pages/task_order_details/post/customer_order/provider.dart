@@ -150,5 +150,5 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
   }
 
   void onReviewOrder(BuildContext context, String id) =>
-      pushNamed(context, RateVendorPage.routeName, arguments: id);
+      pushNamed(context, RateVendorPage.routeName, arguments: (id, false));
 }

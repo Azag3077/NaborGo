@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
-import '../../data/network/api_services/orders.dart';
 import '../../data/network/api_services/services.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
@@ -22,18 +21,23 @@ class _Notifier extends AutoDisposeNotifier<int> {
   Future<void> onDone(BuildContext context, GlobalKey<FormState> formKey) async {
     if (!formKey.currentState!.validate()) return;
 
-    final id = ModalRoute.of(context)!.settings.arguments as String;
+    final arg = ModalRoute.of(context)!.settings.arguments;
+    final (id, isRegularOrder) = arg as (String, bool);
+
     showSpinnerDialog(context);
     final result = await ServicesController.reviewVendor(
-      orderId: id,
+      id: id,
       comment: _text,
       rating: state,
+      isRegularOrder: isRegularOrder,
     );
 
     if (!context.mounted) return;
     pop(context);
 
     if (result.hasError) return showToast(result.error!.message);
+
+    pop(context, true);
 
   }
 }

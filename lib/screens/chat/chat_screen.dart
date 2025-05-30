@@ -16,32 +16,33 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/duration.dart';
 import '../../core/extensions/string.dart';
-import '../../data/models/customer_orders.dart';
-import '../../data/models/vendor_orders.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
 
+class ChatScreenArgs {
+  const ChatScreenArgs({
+    required this.receiverId,
+    required this.photoFileUri,
+    required this.username,
+  });
+
+  final String receiverId;
+  final String? photoFileUri;
+  final String username;
+}
+
 class ChatScreen extends ConsumerWidget {
-  const ChatScreen({super.key});
+  const ChatScreen(this.args, {super.key});
+  final ChatScreenArgs args;
+
+  static const routeName = 'chat';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    late final String receiverId;
-    late final String? photoFileUri;
-    late final String username;
-
-    final order = ModalRoute.of(context)!.settings.arguments;
-
-    if (order is CustomerOrder) {
-      receiverId = order.id;
-      photoFileUri = order.vendorPhotoFileUri;
-      username = order.vendorName;
-    } else {
-      receiverId = (order as VendorOrder).id;
-      photoFileUri = order.photoFileUri;
-      username = order.customerFullName;
-    }
+    final receiverId = args.receiverId;
+    final photoFileUri = args.photoFileUri;
+    final username = args.username;
 
     final state = ref.watch(chatNotifierProvider(receiverId));
     final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
@@ -49,9 +50,6 @@ class ChatScreen extends ConsumerWidget {
     const dimension = 64.0;
     const margin = 8.0;
     const boxHeight = dimension + (margin * 2);
-
-    // bool isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
-    // print(MediaQuery.of(context).viewInsets.bottom);
 
     return Scaffold(
       appBar: AppBar(

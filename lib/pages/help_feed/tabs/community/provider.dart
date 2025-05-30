@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
+import r'package:geolocator/geolocator.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/spinner.dart';
@@ -23,8 +23,18 @@ import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 
-final filterIndexStateProvider = StateProvider<int>((_) => 0);
-final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
+enum FilterKey {
+  $Default,
+  $Nearest,
+  $Newest;
+
+  String get label => name.replaceFirst('\$', '');
+}
+
+final filterKeysStateProvider =
+    StateProvider<Set<FilterKey>>((_) => {FilterKey.$Default});
+
+final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => false);
 
 final communityTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<PostDetails>>(
@@ -43,27 +53,50 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
 
     position ??= await Geolocator.getCurrentPosition();
 
-    final filter = ref.read(filterIndexStateProvider);
+    final filterKeys = ref.read(filterKeysStateProvider);
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,
-      filter: filter,
+      filterKeys: filterKeys.map((e) => e.label).toList(),
       longitude: position.longitude,
       latitude: position.latitude,
     );
   }
 
-  Future<void> onFilterTabSwitch(int index, ScrollController controller) async {
-    if (index == ref.read(filterIndexStateProvider)) return;
+  Future<void> onFilterTabSwitch(
+    FilterKey filterKey,
+    ScrollController controller,
+  ) async {
+    final filterKeys = ref.read(filterKeysStateProvider);
 
-    ref.read(filterIndexStateProvider.notifier).state = index;
+    if (filterKey == FilterKey.$Default) {
+      ref.read(filterKeysStateProvider.notifier).state = {filterKey};
+
+      if (filterKeys.contains(filterKey)) return;
+    } else {
+      filterKeys.remove(FilterKey.$Default);
+      if (filterKeys.contains(filterKey)) {
+        filterKeys.remove(filterKey);
+
+        if (filterKeys.isEmpty) {
+          filterKeys.add(FilterKey.$Default);
+        }
+      } else {
+        filterKeys.add(filterKey);
+      }
+      ref.read(filterKeysStateProvider.notifier).state = filterKeys;
+    }
+
     ref.read(isSilentlyReloadingStateProvider.notifier).state = true;
     final wasSuccessful = await onRefresh();
     ref.read(isSilentlyReloadingStateProvider.notifier).state = false;
 
     if (wasSuccessful == true) {
-      controller.animateTo(0,
-          duration: const Duration(milliseconds: 500), curve: Curves.linear);
+      controller.animateTo(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.linear,
+      );
     }
   }
 

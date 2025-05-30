@@ -36,7 +36,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
     final notifier = ref.read(communityTabProvider.notifier);
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
-    final filterIndex = ref.watch(filterIndexStateProvider);
+    final filterKeys = ref.watch(filterKeysStateProvider);
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 6),
@@ -65,32 +65,18 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
               ),
               child: Row(
                 spacing: 8.0.w,
-                children: <Widget>[
-                  Expanded(
+                children: FilterKey.values.map((filterKey) {
+                  final isSelected = filterKeys.contains(filterKey);
+
+                  return Expanded(
                     child: AppButton.plain(
-                      text: 'Default',
-                      backgroundColor: filterIndex == 1 ? epicBlue : null,
-                      foregroundColor: filterIndex == 1 ? Colors.white : null,
-                      onPressed: () => notifier.onFilterTabSwitch(1, _controller),
+                      text: filterKey.label,
+                      backgroundColor: isSelected ? epicBlue : null,
+                      foregroundColor: isSelected ? Colors.white : null,
+                      onPressed: () => notifier.onFilterTabSwitch(filterKey, _controller),
                     ),
-                  ),
-                  Expanded(
-                    child: AppButton.plain(
-                      text: 'Nearest',
-                      backgroundColor: filterIndex == 0 ? epicBlue : null,
-                      foregroundColor: filterIndex == 0 ? Colors.white : null,
-                      onPressed: () => notifier.onFilterTabSwitch(0, _controller),
-                    ),
-                  ),
-                  Expanded(
-                    child: AppButton.plain(
-                      text: 'Newest',
-                      backgroundColor: filterIndex == 1 ? epicBlue : null,
-                      foregroundColor: filterIndex == 1 ? Colors.white : null,
-                      onPressed: () => notifier.onFilterTabSwitch(1, _controller),
-                    ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
             ),
             CustomAnimatedSwitcher(

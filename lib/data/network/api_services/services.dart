@@ -75,18 +75,17 @@ abstract class ServicesController {
   }
 
   static Future<ApiResponse<bool>> reviewVendor({
-    required String orderId,
+    required String id,
     required String comment,
     required int rating,
+    required bool isRegularOrder,
   }) async {
     try {
       await DioClient.dio.post(
-        vendorReviewsEndpoint,
-        data: {
-          'orderId': orderId,
-          'rating': rating,
-          'comment': comment,
-        },
+        isRegularOrder
+            ? '/vendor-orders/$id/reviews'
+            : '/post-orders/$id/reviews',
+        data: {'rating': rating, 'comment': comment},
       );
       return ApiResponse(data: true);
     } on DioException catch (e) {

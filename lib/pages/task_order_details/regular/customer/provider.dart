@@ -9,6 +9,7 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
+import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/toast.dart';
 import '../../../rate_vendor/page.dart';
@@ -72,7 +73,6 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     final orderDetails = state.value!;
     final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
-      statusDateChanged: response.data,
       extraDetails: extraDetails.copyWith(priceAgreed: true),
     );
     state = AsyncData(value);
@@ -168,7 +168,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   Future<void> _onProposeNewPrice(BuildContext context, num price) async {
-    final response = await OrdersController.priceOrderPrice(arg, price);
+    final response = await OrdersController.setOrderPrice(arg, price);
 
     if (response.hasError) return showToast(response.error!.message);
 
@@ -185,7 +185,6 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       price: price,
-      statusDateChanged: response.data,
       extraDetails: extraDetails.copyWith(
         price: price,
         priceLastProposedByCurrentUser: true,
@@ -202,7 +201,18 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     }
   }
 
-  void onChatUser(BuildContext context) {}
+  void onChatUser(BuildContext context) {
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        receiverId: arg,
+        // photoFileUri: state.value!.vendorName,
+        photoFileUri: null,
+        username: state.value!.vendorName,
+      ),
+    );
+  }
 
   Future<void> onConfirmInProgress(BuildContext context) async {
     _updateLoadingButton(LoadableButton.confirmInProgress, true);
@@ -351,6 +361,33 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     }
   }
 
-  void onReviewOrder(BuildContext context) =>
-      pushNamed(context, RateVendorPage.routeName, arguments: arg);
+  Future<void> onReviewOrder(BuildContext context) async {
+    final result = await pushNamed(
+      context,
+      RateVendorPage.routeName,
+      arguments: (arg, true),
+    );
+
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Review sent successfully')),
+      );
+
+      /// Update the state of the orderDetails tied to this page.
+      final orderDetails = state.value!;
+      final extraDetails = orderDetails.extraDetails!;
+      final value = orderDetails.copyWith(
+        extraDetails: extraDetails.copyWith(hasReviewed: true),
+      );
+      state = AsyncData(value);
+
+      /// Find and update orderDetails (if exists)
+      /// from the 'ALL' and 'Active' tab.
+      for (var tab in [null, OrderTab.$Completed]) {
+        if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+        notifier.updateSingle(value);
+      }
+    }
+  }
 }

@@ -14,6 +14,8 @@ import '../provider.dart';
 class CustomerAccountScreen extends ConsumerWidget {
   const CustomerAccountScreen({super.key});
 
+  static const routeName = 'customer-account';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;

@@ -83,6 +83,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
     final address = asyncValue.valueOrNull?.customerAddress;
     final offers = asyncValue.valueOrNull?.offers;
     final minimal = asyncValue.valueOrNull?.minimal;
+    final hasReviewed = asyncValue.valueOrNull?.hasReviewed ?? false;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
 
@@ -533,7 +534,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                   ],
                 ),
               )
-            else if (status.isCompleted)
+            else if (status.isCompleted && !hasReviewed)
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: 16.0.h,

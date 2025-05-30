@@ -124,6 +124,7 @@ class Minimal {
 class CustomerOffers {
   const CustomerOffers({
     this.customerAddress,
+    required this.hasReviewed,
     this.offers,
     this.vendor,
     this.minimal,
@@ -132,6 +133,7 @@ class CustomerOffers {
   final String? customerAddress;
   final List<Offer>? offers;
   final AcceptedVendorProfile? vendor;
+  final bool hasReviewed;
   final Minimal? minimal;
 
   factory CustomerOffers.fromJson(
@@ -141,6 +143,7 @@ class CustomerOffers {
   ) {
     return CustomerOffers(
       customerAddress: json['customerAddress'],
+      hasReviewed: json['hasReviewed'] ?? false,
       offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
       vendor: useMinimal || useAddressEndpoint
           ? null
@@ -152,9 +155,11 @@ class CustomerOffers {
   CustomerOffers copyWith({
     String? customerAddress,
     List<Offer>? offers,
+    bool? hasReviewed,
   }) {
     return CustomerOffers(
       customerAddress: customerAddress ?? this.customerAddress,
+      hasReviewed: hasReviewed ?? this.hasReviewed,
       offers: offers ?? this.offers,
     );
   }

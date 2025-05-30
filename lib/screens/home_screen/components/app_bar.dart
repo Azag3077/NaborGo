@@ -14,6 +14,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.toolbarHeight,
     this.onProfileImage,
     this.onProfileName,
+    this.onFirstname,
   });
 
   final double? toolbarHeight;
@@ -22,6 +23,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileImage;
   final VoidCallback? onProfileName;
   final VoidCallback onBellIcon;
+  final VoidCallback? onFirstname;
 
   @override
   Size get preferredSize => Size.fromHeight(toolbarHeight ?? kToolbarHeight);
@@ -68,20 +70,23 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           if (firstname != null)
-            Text.rich(
-              TextSpan(
-                text: 'Hey, ',
-                style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontSize: 16.0.sp,
-                ),
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: '$firstname!',
-                    style: TextStyle(color: epicBlue),
+            GestureDetector(
+              onTap: onFirstname,
+              child: Text.rich(
+                TextSpan(
+                  text: 'Hey, ',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 16.0.sp,
                   ),
-                  const TextSpan(text: ' What service do you need?'),
-                ],
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: '$firstname!',
+                      style: TextStyle(color: epicBlue),
+                    ),
+                    const TextSpan(text: ' What service do you need?'),
+                  ],
+                ),
               ),
             ),
           ...extraChildren,

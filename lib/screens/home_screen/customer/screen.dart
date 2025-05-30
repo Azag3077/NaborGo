@@ -91,6 +91,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
       appBar: HomeAppBar(
         toolbarHeight: 132.0.h,
         firstname: userProfile?.firstName,
+        onFirstname: () => notifier.onFirstname(context),
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
           SizedBox(height: 8.0.h),
@@ -124,8 +125,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
           sublist.removeRange(0, min(4, sublist.length));
 
           final showMoreButton = len > limit;
-
-          final filterIndex = ref.watch(filterIndexStateProvider);
 
           return PaginatedScrollView(
             data: state.data,

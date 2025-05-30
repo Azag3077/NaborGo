@@ -162,13 +162,11 @@ abstract class OrdersController {
     return OrderExtraDetails.fromJson(response.data);
   }
 
-  static Future<ApiResponse<DateTime>> acceptOrderPrice(String id) async {
+  static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
     try {
-      final response = await DioClient.dio.put('/orders/$id/agree-price');
+      await DioClient.dio.put('/orders/$id/agree-price');
 
-      final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
-      return ApiResponse<DateTime>(data: result);
+      return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -192,18 +190,15 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<DateTime>> priceOrderPrice(
+  static Future<ApiResponse<bool>> setOrderPrice(
     String id,
     num amount,
   ) async {
     final data = {'amount': amount};
     try {
-      final response =
-          await DioClient.dio.put('/invoices/$id/order/price', data: data);
+      await DioClient.dio.put('/invoices/$id/order/price', data: data);
 
-      final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
-      return ApiResponse<DateTime>(data: result);
+      return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

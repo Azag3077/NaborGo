@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../../pages/account/customer/page.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_request/page.dart';
@@ -47,6 +48,9 @@ class _Provider {
 
   void onBellIcon(BuildContext context) =>
       pushNamed(context, NotificationPage.routeName);
+
+  void onFirstname(BuildContext context) =>
+      pushNamed(context, CustomerAccountScreen.routeName);
 
   void onPostFeed(BuildContext context) =>
       pushNamed(context, PostRequestPage.routeName);

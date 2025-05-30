@@ -234,6 +234,7 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
       key: slidePageKey,
       slideAxis: SlideAxis.vertical,
       slideType: SlideType.onlyImage,
+      resetPageDuration: const Duration(milliseconds: 300),
       slidePageBackgroundHandler: (offset, size) {
         final opacity = offset.dy.abs() / (size.height / 2.0);
 
@@ -253,7 +254,7 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
               fit: BoxFit.contain,
               mode: ExtendedImageMode.gesture,
               enableSlideOutPage: true,
-              clearMemoryCacheWhenDispose: true,
+              cacheWidth: 1000,
               cacheKey: Uri.parse(url).pathSegments.last,
               initGestureConfigHandler: (_) {
                 return GestureConfig(
