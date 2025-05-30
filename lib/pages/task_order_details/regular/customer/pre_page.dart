@@ -34,7 +34,6 @@ class _CustomerRegularOrderDetailsPrePageState
 
   @override
   Widget build(BuildContext context) {
-    print('Azag Got here');
     final isInitialized = ref.watch(_isInitializedStateProvider);
 
     if (!isInitialized) {

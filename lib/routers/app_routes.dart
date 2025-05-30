@@ -6,6 +6,7 @@ import '../pages/account/customer/page.dart';
 import '../pages/booking_summary/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
+import '../pages/issue_report/page.dart';
 import '../pages/kyc/page.dart';
 import '../pages/login/page.dart';
 import '../pages/my_post_response/page.dart';
@@ -93,6 +94,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       VendorPostOrderDetailsFromRegularPage(_getArgs(context)),
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
   CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
+  IssueReportPage.routeName: (context) => const IssueReportPage(),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

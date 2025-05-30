@@ -296,7 +296,7 @@ class BookADateBottomSheet extends ConsumerWidget {
                   ),
                   Flexible(
                     child: Text(
-                      item.fullname,
+                      item.text,
                       style: TextStyle(
                         color: Colors.blueGrey.shade600,
                       ),
@@ -441,9 +441,9 @@ enum AttachMode {
   camera('Take a picture'),
   gallery('Upload form gallery');
 
-  final String fullname;
+  final String text;
 
-  const AttachMode(this.fullname);
+  const AttachMode(this.text);
 
   bool get isCamera => this == camera;
 

@@ -5,6 +5,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/num.dart';
+import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../chat/components/profile_image.dart';
 
@@ -163,7 +164,7 @@ class OrderCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5.0.r),
                       ),
                       child: Text(
-                        status.label,
+                        status.label.camelCaseToWords,
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: Colors.white,

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,7 @@ class StatusBanner extends StatelessWidget {
     required this.onChatUser,
     required this.onConfirmInProgress,
     required this.onServiceHasStarted,
+    required this.onViewDisputeThread,
   });
 
   final OrderDetails orderDetails;
@@ -39,6 +41,7 @@ class StatusBanner extends StatelessWidget {
   final VoidCallback onChatUser;
   final VoidCallback onConfirmInProgress;
   final VoidCallback onServiceHasStarted;
+  final VoidCallback onViewDisputeThread;
 
   TextSpan _buildBoldTextSpan(String text) {
     return TextSpan(
@@ -179,14 +182,17 @@ class StatusBanner extends StatelessWidget {
 
         if (details.startAgreed == false) {
           icon = Icons.hourglass_top_rounded;
-          body = const Text.rich(
+          body = Text.rich(
             TextSpan(
+              text: "You indicated that the service hasn't started yet. "
+                  'We\'re wait for the vendor to begin. You can ',
               children: <InlineSpan>[
                 TextSpan(
-                  text: "You indicated that the service hasn't started yet. "
-                      'We\'re wait for the vendor to begin. '
-                      'You can cancel the order or wait.',
+                  text: 'cancel',
+                  style: TextStyle(color: pryRed),
+                  recognizer: TapGestureRecognizer()..onTap = onCancelOrder,
                 ),
+                const TextSpan(text: ' the order or wait.'),
               ],
             ),
           );
@@ -272,24 +278,46 @@ class StatusBanner extends StatelessWidget {
           );
         }
       case RegularOrderStatus.$Started:
-        color = const Color(0xFF30734B);
-        bgColor = const Color(0xFFDAF5E1);
-        icon = Icons.play_circle;
-        body = Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              _buildBoldTextSpan('Your job is now in progress.'),
-              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-              _buildBoldTextSpan(username),
-              const TextSpan(text: ' started cleaning at 135 pm'),
-            ],
-          ),
-        );
+        if (details.hasDispute) {
+          color = Colors.amber;
+          icon = Icons.warning;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _buildBoldTextSpan('The job is on hold.'),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                const TextSpan(
+                  text: 'A problem was reported on this order '
+                      'and is awaiting resolution by an admin.',
+                ),
+              ],
+            ),
+          );
 
-        base = AppButton.outlinedPrimary(
-          onPressed: onChatUser,
-          text: 'Chat with $username',
-        );
+          base = AppButton.outlinedPrimary(
+            onPressed: onViewDisputeThread,
+            text: 'View Dispute Thread',
+          );
+        } else {
+          color = const Color(0xFF30734B);
+          bgColor = const Color(0xFFDAF5E1);
+          icon = Icons.play_circle;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _buildBoldTextSpan('Your job is now in progress.'),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                _buildBoldTextSpan(username),
+                const TextSpan(text: ' started cleaning at 135 pm'),
+              ],
+            ),
+          );
+
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            text: 'Chat with $username',
+          );
+        }
       case RegularOrderStatus.$AwaitingPayment:
         body = const Text.rich(
           TextSpan(
@@ -297,6 +325,7 @@ class StatusBanner extends StatelessWidget {
           ),
         );
       case RegularOrderStatus.$Completed:
+        body = const Text('This order has been completed successfully');
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
         color = Colors.red;

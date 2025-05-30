@@ -24,6 +24,7 @@ class CustomerFullOrderDetails {
     required this.price,
     required this.priceAgreed,
     required this.hasReviewed,
+    required this.hasDispute,
     this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
@@ -50,6 +51,7 @@ class CustomerFullOrderDetails {
   final num? price;
   final bool priceAgreed;
   final bool hasReviewed;
+  final bool hasDispute;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
@@ -81,6 +83,7 @@ class CustomerFullOrderDetails {
           : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
       hasReviewed: bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
+      hasDispute: bool.tryParse(json['hasDispute']?.toLowerCase() ?? '') ?? false,
       startAgreed: (json['StartAgreed'] == null ||
               json['StartAgreed'].toString().isEmpty)
           ? null
@@ -119,6 +122,7 @@ class CustomerFullOrderDetails {
         priceAgreed: json['priceAgreed'],
         hasReviewed: json['hasReviewed'],
         startAgreed: json['startAgreed'],
+        hasDispute: json['hasDispute'] ?? false,
         startAgreementReinitiated: json['startAgreementReinitiated'],
         cancelledByCustomer: json['cancelledByCustomer'],
         priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -172,6 +176,7 @@ class CustomerFullOrderDetails {
         status: status,
         priceAgreed: priceAgreed,
         hasReviewed: hasReviewed,
+        hasDispute: hasDispute,
         priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
         cancelledByCustomer: cancelledByCustomer,
         startAgreementReinitiated: startAgreementReinitiated,
@@ -393,6 +398,7 @@ class OrderExtraDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
+    required this.hasDispute,
     required this.hasReviewed,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
@@ -411,6 +417,7 @@ class OrderExtraDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
+  final bool hasDispute;
   final bool hasReviewed;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
@@ -430,6 +437,7 @@ class OrderExtraDetails {
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
       startAgreed: json['startAgreed'],
+      hasDispute: json['hasDispute'],
       hasReviewed: json['hasReviewed'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
@@ -450,6 +458,7 @@ class OrderExtraDetails {
     List<String>? fileUris,
     num? price,
     bool? priceAgreed,
+    bool? hasDispute,
     bool? priceLastProposedByCurrentUser,
     bool? cancelledByCustomer,
     bool? startAgreed,
@@ -469,6 +478,7 @@ class OrderExtraDetails {
       price: price ?? this.price,
       startAgreed: startAgreed ?? this.startAgreed,
       priceAgreed: priceAgreed ?? this.priceAgreed,
+      hasDispute: hasDispute ?? this.hasDispute,
       priceLastProposedByCurrentUser:
           priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
       cancelledByCustomer: cancelledByCustomer ?? this.cancelledByCustomer,
@@ -493,6 +503,7 @@ class OrderExtraDetails {
       priceAgreed: details.priceAgreed,
       startAgreed: details.startAgreed,
       hasReviewed: details.hasReviewed,
+      hasDispute: details.hasDispute,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,

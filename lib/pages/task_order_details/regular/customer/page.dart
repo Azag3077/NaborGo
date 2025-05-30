@@ -10,6 +10,7 @@ import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../core/extensions/string.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../components/details_layout.dart';
@@ -132,79 +133,82 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                   onCancelOrder: () => notifier.onCancelOrder(context),
                   onProposePrice: () => notifier.onProposePrice(context),
                   onChatUser: () => notifier.onChatUser(context),
+                  onViewDisputeThread: () =>
+                      notifier.onViewDisputeThread(context),
                   onConfirmInProgress: () =>
                       notifier.onConfirmInProgress(context),
                   onServiceHasStarted: () =>
                       notifier.onServiceHasStarted(context),
                 ),
 
-                Divider(height: 32.0.h),
+                SizedBox(height: 12.0.h),
+                Divider(height: 8.0.h),
+                Text('Vendor', style: Theme.of(context).textTheme.titleMedium),
+                SizedBox(height: 6.0.h),
 
                 /// 📋 Request Details
-                if (orderDetails.status.isAccepted) ...[
-                  Row(
-                    spacing: 8.0.w,
-                    children: <Widget>[
-                      ProfileImage(
-                        imageUrl: orderDetails.vendorPhotoFileUri,
-                        dimension: 48.0.w,
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              username,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                Row(
+                  spacing: 8.0.w,
+                  children: <Widget>[
+                    ProfileImage(
+                      imageUrl: orderDetails.vendorPhotoFileUri,
+                      dimension: 48.0.w,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            username,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Row(
+                            spacing: 8.0.w,
+                            children: <Widget>[
+                              CustomAnimatedSwitcher(
+                                axis: Axis.horizontal,
+                                value: !orderDetailsAsyncValue.isLoading,
+                                borderRadius: BorderRadius.circular(5.0.r),
+                                placeholder: Center(
+                                  child: SizedBox.square(
+                                    dimension: 10.0.w,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1.6.w,
+                                      color: epicBlue,
+                                      backgroundColor: epicBlueSecondary,
+                                    ),
+                                  ),
+                                ),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 2.0.h,
+                                    horizontal: 8.0.w,
+                                  ),
+                                  color: Colors.teal,
+                                  child: Text(
+                                    orderDetails.status.label.camelCaseToWords,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.normal,
+                                      fontSize: 11.0.sp,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            Row(
-                              spacing: 8.0.w,
-                              children: <Widget>[
-                                CustomAnimatedSwitcher(
-                                  axis: Axis.horizontal,
-                                  value: !orderDetailsAsyncValue.isLoading,
-                                  borderRadius: BorderRadius.circular(5.0.r),
-                                  placeholder: Center(
-                                    child: SizedBox.square(
-                                      dimension: 10.0.w,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 1.6.w,
-                                        color: epicBlue,
-                                        backgroundColor: epicBlueSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 2.0.h,
-                                      horizontal: 8.0.w,
-                                    ),
-                                    color: Colors.teal,
-                                    child: Text(
-                                      orderDetails.status.label,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.normal,
-                                        fontSize: 11.0.sp,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  orderDetails.statusDateChanged.timeAgo1(),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
-                  8.0.verticalSpace,
-                  Divider(height: 18.0.h),
-                ],
+                              Text(
+                                orderDetails.statusDateChanged.timeAgo1(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+                8.0.verticalSpace,
+                Divider(height: 18.0.h),
 
                 /// 📋 Request Details
                 PostDetailLayout(
@@ -237,14 +241,31 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         child: AppButton.filled(
                           onPressed: isCanceling
                               ? null
-                              : () =>
-                                  notifier.onEditOrderDetails(context, orderId),
+                              : () => notifier.onEditOrderDetails(context),
                           text: 'Edit',
                         ),
                       ),
                     ],
                   ),
                   Divider(height: 24.0.h),
+                ] else if (extraDetails.status.isStarted &&
+                    orderDetails.statusDateChanged.isBefore(
+                        DateTime.now().subtract(const Duration(minutes: 1))) &&
+                    !extraDetails.hasDispute) ...[
+                  32.0.verticalSpace,
+                  Center(
+                    child: Text(
+                      'Having issue with this order?',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  8.0.verticalSpace,
+                  Center(
+                    child: AppButton.outlinedPrimary(
+                      text: 'Report a Problem',
+                      onPressed: () => notifier.onReportIssue(context),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -307,7 +328,8 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ],
                       ),
                     )
-                  else if (!orderDetailsOrNull!.extraDetails!.hasReviewed)
+                  else if (status.isCompleted &&
+                      !orderDetailsOrNull!.extraDetails!.hasReviewed)
                     Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: 16.0.h,
@@ -315,6 +337,17 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                       ),
                       child: CustomFilledButton(
                         text: 'Review order',
+                        onPressed: () => notifier.onReviewOrder(context),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16.0.h,
+                        horizontal: 16.0.w,
+                      ),
+                      child: CustomFilledButton(
+                        icon: const Icon(Icons.location_pin),
+                        text: 'Where is my helper?',
                         onPressed: () => notifier.onReviewOrder(context),
                       ),
                     ),

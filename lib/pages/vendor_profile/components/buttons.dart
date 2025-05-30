@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/num_duration.dart';
 
 class SelectionOutlinedButton<T> extends StatelessWidget {
@@ -68,20 +67,22 @@ class SelectionOutlinedButton<T> extends StatelessWidget {
                   spacing: 8.0.w,
                   children: <Widget>[
                     if (prefixIcon != null) prefixIcon!,
-                    // if (selected != null)
-                    //   Expanded(
-                    //     child: Text(
-                    //       textBuilder(selected as T),
-                    //       style: Theme.of(context).textTheme.bodyMedium,
-                    //     ),
-                    //   )
-                    // else
+                    if (selected != null)
+              Expanded(child: itemBuilder(selected as T))
+                      // Expanded(
+                      //   child: Text(
+                      //     textBuilder(selected as T),
+                      //     style: Theme.of(context).textTheme.bodyMedium,
+                      //   ),
+                      // )
+                    else
                     Expanded(
                       child: Text(
                         hintText,
-                        style: Work4MeTextStyle.body2Regular.copyWith(
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w500,
+                        style: TextStyle(
+                          color: Colors.grey.shade800,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14.0.sp,
                         ),
                       ),
                     ),

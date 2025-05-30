@@ -12,6 +12,7 @@ import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/toast.dart';
+import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../components/modals.dart';
 
@@ -51,8 +52,6 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     final newExtraDetails = prevExtraDetails.merge(extraDetails);
     return state.value!.copyWith(extraDetails: newExtraDetails);
   }
-
-  void initialize(CustomerFullOrderDetails orderDetails) {}
 
   void _onResume() => ref.invalidateSelf();
 
@@ -296,7 +295,40 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
         return {...loadingButtons};
       });
 
-  void onEditOrderDetails(BuildContext context, String id) {}
+  void onEditOrderDetails(BuildContext context) {
+    pushNamed(context, IssueReportPage.routeName);
+  }
+
+  Future<void> onReportIssue(BuildContext context) async {
+    final didReport =
+        await pushNamed(context, IssueReportPage.routeName, arguments: arg);
+
+    if (didReport == true) {
+      /// Update the state of the orderDetails tied to this page.
+      final orderDetails = state.value!;
+      final extraDetails = orderDetails.extraDetails!;
+      final value = orderDetails.copyWith(
+        extraDetails: extraDetails.copyWith(hasDispute: true),
+      );
+      state = AsyncData(value);
+
+      /// Find and update orderDetails (if exists)
+      /// from the 'ALL' and 'Active' tab.
+      for (var tab in [null, OrderTab.$Active]) {
+        if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+        notifier.updateSingle(value);
+      }
+    }
+  }
+
+  void onViewDisputeThread(BuildContext context) =>
+      pushNamed(context, ChatScreen.routeName, arguments: ChatScreenArgs(
+        receiverId: arg,
+        // photoFileUri: state.value!.vendorName,
+        photoFileUri: null,
+        username: state.value!.vendorName,
+      ));
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);

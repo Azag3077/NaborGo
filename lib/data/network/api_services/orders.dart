@@ -216,6 +216,39 @@ abstract class OrdersController {
     }
   }
 
+  static Future<ApiResponse<String>> reportIssue({
+    required String orderId,
+    required String type,
+    required String description,
+    required double longitude,
+    required double latitude,
+    List<String> filePaths = const [],
+  }) async {
+    final data = FormData.fromMap({
+      'Type': type,
+      'OrderId': orderId,
+      'Latitude': latitude,
+      'Longitude': longitude,
+    });
+
+    if (description.isNotEmpty) {
+      data.fields.add(MapEntry('Description', description));
+    }
+
+    for (String path in filePaths) {
+      final filename = path.split('/').last;
+      final file = await MultipartFile.fromFile(path, filename: filename);
+      data.files.add(MapEntry('Files', file));
+    }
+
+    try {
+      final response = await DioClient.dio.post('/order-disputes', data: data);
+      return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<PaginatedResponse<VendorOrder>> getVendorOrders({
     required String status,
     String? searchTerm,
