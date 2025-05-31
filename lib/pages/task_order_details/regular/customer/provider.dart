@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
+import '../../../../constants/text_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
+import '../../../../utils/dail_contact.dart';
 import '../../../../utils/toast.dart';
 import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
@@ -213,6 +216,27 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     );
   }
 
+  void onCallUser(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call ${state.value!.vendorName}',
+          pryButtonText: Work4MeText.inAppCall,
+          secButtonText: Work4MeText.dialNumber,
+          onPryButton: () {
+            pop(context);
+            showToast('Feature coming soon');
+          },
+          onSecButton: () {
+            pop(context);
+            dialContact('08143780745');
+          },
+        );
+      },
+    );
+  }
+
   Future<void> onConfirmInProgress(BuildContext context) async {
     _updateLoadingButton(LoadableButton.confirmInProgress, true);
     final response = await OrdersController.confirmOrderInProgress(arg, true);
@@ -323,12 +347,13 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   void onViewDisputeThread(BuildContext context) =>
-      pushNamed(context, ChatScreen.routeName, arguments: ChatScreenArgs(
-        receiverId: arg,
-        // photoFileUri: state.value!.vendorName,
-        photoFileUri: null,
-        username: state.value!.vendorName,
-      ));
+      pushNamed(context, ChatScreen.routeName,
+          arguments: ChatScreenArgs(
+            receiverId: arg,
+            // photoFileUri: state.value!.vendorName,
+            photoFileUri: null,
+            username: state.value!.vendorName,
+          ));
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
@@ -421,5 +446,21 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
         notifier.updateSingle(value);
       }
     }
+  }
+
+  Future<void> onWhereIsMyVendor(BuildContext context) async {
+    await showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+      ),
+      builder: (_) {
+        return WhereIsMyVendorModal(
+          id: arg,
+          vendorName: state.value!.vendorName,
+        );
+      },
+    );
   }
 }

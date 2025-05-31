@@ -299,6 +299,14 @@ abstract class OrdersController {
     return VendorOrder.fromJson(response.data);
   }
 
+  static Future<(String, int)> trackVendor(String id) async {
+    final response = await DioClient.dio.put('/orders/$id/track-vendor');
+
+    final String address = response.data['address'];
+    final int lastSeen = response.data['lastSeen'];
+    return (address, lastSeen);
+  }
+
   static Future<VendorOrder> sendMessage({
     String? orderId,
     String? message,

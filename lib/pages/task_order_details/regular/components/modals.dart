@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/app_buttons.dart';
+import '../../../../components/error_widget.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/text_fields.dart';
+import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/validators.dart';
 
@@ -224,57 +228,59 @@ class CancelAlertModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: notifier,
-      builder: (context, isLoading, __) {
-        return PopScope(
-          canPop: !isLoading,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  'Cancel this order?',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20.0.sp,
-                  ),
-                ),
-                18.0.verticalSpace,
-                Text(
-                  message ?? 'Are you sure you want to continue?',
-                  style: TextStyle(
-                    fontSize: 14.0.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                16.0.verticalSpace,
-                Row(
-                  spacing: 16.0.w,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Expanded(
-                      child: AppButton.plain(
-                        onPressed: isLoading ? null : () => pop(context),
-                        text: 'Dismiss',
-                      ),
+    return SafeArea(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: notifier,
+        builder: (context, isLoading, __) {
+          return PopScope(
+            canPop: !isLoading,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'Cancel this order?',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20.0.sp,
                     ),
-                    Expanded(
-                      child: AppButton.filledError(
-                        onPressed: () => _onCancel(context),
-                        isLoading: isLoading,
-                        text: 'Cancel',
-                      ),
+                  ),
+                  18.0.verticalSpace,
+                  Text(
+                    message ?? 'Are you sure you want to continue?',
+                    style: TextStyle(
+                      fontSize: 14.0.sp,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
-                24.0.verticalSpace,
-              ],
+                  ),
+                  16.0.verticalSpace,
+                  Row(
+                    spacing: 16.0.w,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Expanded(
+                        child: AppButton.plain(
+                          onPressed: isLoading ? null : () => pop(context),
+                          text: 'Dismiss',
+                        ),
+                      ),
+                      Expanded(
+                        child: AppButton.filledError(
+                          onPressed: () => _onCancel(context),
+                          isLoading: isLoading,
+                          text: 'Cancel',
+                        ),
+                      ),
+                    ],
+                  ),
+                  24.0.verticalSpace,
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -284,53 +290,181 @@ class OrderNotStartedModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    'Thanks for your\nresponse',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20.0.sp,
+                    ),
+                  ),
+                  18.0.verticalSpace,
+                  Text(
+                    "We've noted that the service hasn't started yet.\n\n"
+                    'The vendor has been notified. They may contact '
+                    'you or try again when ready\n\n'
+                    'You can still cancel this order '
+                    'or wait for the vendor to begin',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.0.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            16.0.verticalSpace,
+            AppButton.outlinedError(
+              onPressed: () => pop(context, true),
+              mainAxisSize: MainAxisSize.max,
+              text: 'Cancel order',
+            ),
+            4.0.verticalSpace,
+            AppButton.filled(
+              onPressed: () => pop(context, false),
+              mainAxisSize: MainAxisSize.max,
+              text: 'Go Back to Order',
+            ),
+            24.0.verticalSpace,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class VendorLocation {
+  const VendorLocation({
+    required this.address,
+    required this.time,
+  });
+
+  final String address;
+  final String time;
+}
+
+final _vendorLocationProvider = FutureProvider.family
+    .autoDispose<(String, int), String>(
+        (_, id) async => await OrdersController.trackVendor(id));
+
+class WhereIsMyVendorModal extends ConsumerWidget {
+  const WhereIsMyVendorModal({
+    super.key,
+    required this.id,
+    required this.vendorName,
+  });
+
+  final String id;
+  final String vendorName;
+
+  EdgeInsets get _padding => EdgeInsets.symmetric(horizontal: 48.0.w);
+
+  Widget _buildLoadingSpinner(BuildContext context) {
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-            child: Column(
-              children: <Widget>[
-                Text(
-                  'Thanks for your\nresponse',
+          CircularProgressIndicator(
+            color: epicBlue,
+            strokeCap: StrokeCap.round,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          ),
+          12.0.verticalSpace,
+          Text('Locating for your vendor...',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              color: Colors.blueGrey.shade600,
+              fontSize: 15.0.sp,
+            ),),
+          48.0.verticalSpace,
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vendorLocationAsyncValue = ref.watch(_vendorLocationProvider(id));
+
+    return SafeArea(
+      child: vendorLocationAsyncValue.when(
+        loading: () => _buildLoadingSpinner(context),
+        error: (error, stackTrace) {
+          if (vendorLocationAsyncValue.isLoading) {
+            return _buildLoadingSpinner(context);
+          }
+
+          return Padding(
+            padding: EdgeInsets.only(top: 70.0.h),
+            child: FutureErrorWidget(
+              error: error,
+              stackTrace: stackTrace,
+              actionCallback: () => ref.refresh(_vendorLocationProvider(id)),
+            ),
+          );
+        },
+        data: (data) {
+          final (address, lastseen) = data;
+          final timeAgo = lastseen;
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Padding(
+                padding: _padding,
+                child: Text(
+                  ' very close to you',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 20.0.sp,
                   ),
                 ),
-                18.0.verticalSpace,
-                Text(
-                  "We've noted that the service hasn't started yet.\n\n"
-                  'The vendor has been notified. They may contact '
-                  'you or try again when ready\n\n'
-                  'You can still cancel this order '
-                  'or wait for the vendor to begin',
+              ),
+              6.0.verticalSpace,
+              Padding(
+                padding: _padding,
+                child: Text(
+                  '$vendorName was last seen around $address $timeAgo',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14.0.sp,
                     fontWeight: FontWeight.w500,
+                    color: Colors.blueGrey.shade600,
+                    fontSize: 15.0.sp,
                   ),
                 ),
-              ],
-            ),
-          ),
-          16.0.verticalSpace,
-          AppButton.outlinedError(
-            onPressed: () => pop(context, true),
-            mainAxisSize: MainAxisSize.max,
-            text: 'Cancel order',
-          ),
-          4.0.verticalSpace,
-          AppButton.filled(
-            onPressed: () => pop(context, false),
-            mainAxisSize: MainAxisSize.max,
-            text: 'Go Back to Order',
-          ),
-          24.0.verticalSpace,
-        ],
+              ),
+              24.0.verticalSpace,
+
+              ///
+              // 24.0.verticalSpace,
+              // Padding(
+              //   padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+              //   child: SizedBox(
+              //     width: 200.0.w,
+              //     child: CustomFilledButton(
+              //       onPressed: () => pop(context, true),
+              //       text: 'Skip & Post now',
+              //     ),
+              //   ),
+              // ),
+              // 24.0.verticalSpace,
+            ],
+          );
+        },
       ),
     );
   }

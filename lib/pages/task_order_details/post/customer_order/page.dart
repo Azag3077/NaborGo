@@ -411,33 +411,38 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                                 }),
                               ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
                                   IconButton(
-                                    onPressed: () => {},
-                                    // notifier.onChat(context, service.id),
-                                    padding: EdgeInsets.all(12.0.sp),
+                                    onPressed: () => notifier.onChatUser(context, details.id),
                                     style: IconButton.styleFrom(
                                       foregroundColor: epicBlue,
+                                      backgroundColor:
+                                      Colors.grey.shade400.withAlpha(50),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12.0.r),
+                                      ),
                                       minimumSize: Size.zero,
                                       iconSize: 18.0.sp,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     icon: const Icon(Icons.chat_bubble),
                                   ),
+                                  8.0.horizontalSpace,
                                   IconButton(
-                                    onPressed: () {},
+                                    onPressed: () => notifier.onCallUser(context),
                                     style: IconButton.styleFrom(
                                       foregroundColor: epicBlue,
+                                      backgroundColor:
+                                      Colors.grey.shade400.withAlpha(50),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12.0.r),
+                                      ),
                                       minimumSize: Size.zero,
                                       iconSize: 18.0.sp,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     icon: const Icon(CupertinoIcons.phone_fill),
                                   ),
-                                  14.0.horizontalSpace,
                                 ],
                               ),
                             ],

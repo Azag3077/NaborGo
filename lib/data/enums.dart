@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/extensions/string.dart';
+
 enum Role { customer, vendor, admin }
 
 enum OrderStatus {
@@ -103,6 +105,15 @@ enum RegularOrderStatus {
   bool get isCancelled => this == $Cancelled;
 
   String get label => name.replaceAll(r'$', '');
+
+  String get text => label.camelCaseToWords
+      .split('')
+      .reversed
+      .join()
+      .replaceFirst(' ', '\n')
+      .split('')
+      .reversed
+      .join();
 
   static RegularOrderStatus parse(String str) =>
       RegularOrderStatus.values.singleWhere((e) => e.label == str);

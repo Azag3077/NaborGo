@@ -164,7 +164,7 @@ class OrderCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5.0.r),
                       ),
                       child: Text(
-                        status.label.camelCaseToWords,
+                        status.text,
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: Colors.white,

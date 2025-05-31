@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +50,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
         loadingButtons.contains(LoadableButton.serviceNotStarted);
 
     final orderDetailsOrNull = orderDetailsAsyncValue.valueOrNull;
+    final extraDetails = orderDetailsOrNull?.extraDetails;
     final status = orderDetailsOrNull?.status;
     final price = orderDetailsOrNull?.price;
 
@@ -188,7 +190,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                                   ),
                                   color: Colors.teal,
                                   child: Text(
-                                    orderDetails.status.label.camelCaseToWords,
+                                    orderDetails.status.text.camelCaseToWords,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.normal,
@@ -204,7 +206,47 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                    )
+                    ),
+                    if (!extraDetails.status.isCompleted &&
+                        !extraDetails.status.isRejected &&
+                        !extraDetails.status.isCancelled &&
+                        !extraDetails.hasDispute)
+                      Row(
+                        spacing: 8.0.w,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: <Widget>[
+                          IconButton(
+                            onPressed: () => notifier.onChatUser(context),
+                            style: IconButton.styleFrom(
+                              foregroundColor: epicBlue,
+                              backgroundColor:
+                                  Colors.grey.shade400.withAlpha(50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0.r),
+                              ),
+                              minimumSize: Size.zero,
+                              iconSize: 18.0.sp,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.chat_bubble),
+                          ),
+                          IconButton(
+                            onPressed: () => notifier.onCallUser(context),
+                            style: IconButton.styleFrom(
+                              foregroundColor: epicBlue,
+                              backgroundColor:
+                                  Colors.grey.shade400.withAlpha(50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0.r),
+                              ),
+                              minimumSize: Size.zero,
+                              iconSize: 18.0.sp,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(CupertinoIcons.phone_fill),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
                 8.0.verticalSpace,
@@ -249,8 +291,7 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                   ),
                   Divider(height: 24.0.h),
                 ] else if (extraDetails.status.isStarted &&
-                    orderDetails.statusDateChanged.isBefore(
-                        DateTime.now().subtract(const Duration(minutes: 1))) &&
+                    extraDetails.isVendorPossiblyAwol &&
                     !extraDetails.hasDispute) ...[
                   32.0.verticalSpace,
                   Center(
@@ -328,18 +369,10 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                         ],
                       ),
                     )
-                  else if (status.isCompleted &&
-                      !orderDetailsOrNull!.extraDetails!.hasReviewed)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: CustomFilledButton(
-                        text: 'Review order',
-                        onPressed: () => notifier.onReviewOrder(context),
-                      ),
-                    ),
+                  else if (status.isStarted)
+                    // else if (extraDetails!.status.isStarted &&
+                    //       extraDetails.isVendorPossiblyAwol &&
+                    //       !extraDetails.hasDispute)
                     Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: 16.0.h,
@@ -347,7 +380,18 @@ class CustomerRegularOrderDetailsPage extends ConsumerWidget {
                       ),
                       child: CustomFilledButton(
                         icon: const Icon(Icons.location_pin),
-                        text: 'Where is my helper?',
+                        text: 'Where is my vendor?',
+                        onPressed: () => notifier.onWhereIsMyVendor(context),
+                      ),
+                    )
+                  else if (status.isCompleted && !extraDetails!.hasReviewed)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16.0.h,
+                        horizontal: 16.0.w,
+                      ),
+                      child: CustomFilledButton(
+                        text: 'Review order',
                         onPressed: () => notifier.onReviewOrder(context),
                       ),
                     ),

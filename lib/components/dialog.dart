@@ -25,64 +25,66 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlurryBackground(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
-        child: Column(
-          spacing: 24.0.h,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Image.asset(icon),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18.0.sp,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF0E0E0E),
-              ),
-            ),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                fontWeight: FontWeight.normal,
-                color: Colors.black.withValues(alpha: .65),
-              ),
-            ),
-            Row(
-              spacing: 15.0.w,
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => pop(context, false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: epicBlue,
-                      side: BorderSide(color: btnOutlineColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0.r),
-                      ),
-                    ),
-                    child: Center(child: Text(secBtnText)),
-                  ),
+    return SafeArea(
+      child: BlurryBackground(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
+          child: Column(
+            spacing: 24.0.h,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Image.asset(icon),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18.0.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF0E0E0E),
                 ),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => pop(context, true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isError ? secRed : tileColor,
-                      foregroundColor: isError ? pryRed : epicBlue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0.r),
-                      ),
-                    ),
-                    child: Center(child: Text(pryBtnText)),
-                  ),
+              ),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16.0.sp,
+                  fontWeight: FontWeight.normal,
+                  color: Colors.black.withValues(alpha: .65),
                 ),
-              ],
-            ),
-          ],
+              ),
+              Row(
+                spacing: 15.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: epicBlue,
+                        side: BorderSide(color: btnOutlineColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0.r),
+                        ),
+                      ),
+                      child: Center(child: Text(secBtnText)),
+                    ),
+                  ),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => pop(context, true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isError ? secRed : tileColor,
+                        foregroundColor: isError ? pryRed : epicBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.0.r),
+                        ),
+                      ),
+                      child: Center(child: Text(pryBtnText)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

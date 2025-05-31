@@ -25,6 +25,7 @@ class CustomerFullOrderDetails {
     required this.priceAgreed,
     required this.hasReviewed,
     required this.hasDispute,
+    required this.isVendorPossiblyAwol,
     this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
@@ -52,6 +53,7 @@ class CustomerFullOrderDetails {
   final bool priceAgreed;
   final bool hasReviewed;
   final bool hasDispute;
+  final bool isVendorPossiblyAwol;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
@@ -83,7 +85,8 @@ class CustomerFullOrderDetails {
           : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
       hasReviewed: bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
-      hasDispute: bool.tryParse(json['hasDispute']?.toLowerCase() ?? '') ?? false,
+      hasDispute: bool.tryParse(json['HasDispute']?.toLowerCase() ?? '') ?? false,
+      isVendorPossiblyAwol: bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ?? false,
       startAgreed: (json['StartAgreed'] == null ||
               json['StartAgreed'].toString().isEmpty)
           ? null
@@ -123,6 +126,7 @@ class CustomerFullOrderDetails {
         hasReviewed: json['hasReviewed'],
         startAgreed: json['startAgreed'],
         hasDispute: json['hasDispute'] ?? false,
+        isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
         startAgreementReinitiated: json['startAgreementReinitiated'],
         cancelledByCustomer: json['cancelledByCustomer'],
         priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -177,6 +181,7 @@ class CustomerFullOrderDetails {
         priceAgreed: priceAgreed,
         hasReviewed: hasReviewed,
         hasDispute: hasDispute,
+        isVendorPossiblyAwol: isVendorPossiblyAwol,
         priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
         cancelledByCustomer: cancelledByCustomer,
         startAgreementReinitiated: startAgreementReinitiated,
@@ -400,6 +405,7 @@ class OrderExtraDetails {
     required this.priceAgreed,
     required this.hasDispute,
     required this.hasReviewed,
+    required this.isVendorPossiblyAwol,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCustomer,
     this.startAgreed,
@@ -418,6 +424,7 @@ class OrderExtraDetails {
   final num? price;
   final bool priceAgreed;
   final bool hasDispute;
+  final bool isVendorPossiblyAwol;
   final bool hasReviewed;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCustomer;
@@ -437,8 +444,9 @@ class OrderExtraDetails {
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
       startAgreed: json['startAgreed'],
-      hasDispute: json['hasDispute'],
+      hasDispute: json['hasDispute'] ?? false,
       hasReviewed: json['hasReviewed'] ?? false,
+      isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
@@ -459,6 +467,7 @@ class OrderExtraDetails {
     num? price,
     bool? priceAgreed,
     bool? hasDispute,
+    bool? isVendorPossiblyAwol,
     bool? priceLastProposedByCurrentUser,
     bool? cancelledByCustomer,
     bool? startAgreed,
@@ -479,6 +488,7 @@ class OrderExtraDetails {
       startAgreed: startAgreed ?? this.startAgreed,
       priceAgreed: priceAgreed ?? this.priceAgreed,
       hasDispute: hasDispute ?? this.hasDispute,
+      isVendorPossiblyAwol: isVendorPossiblyAwol ?? this.isVendorPossiblyAwol,
       priceLastProposedByCurrentUser:
           priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
       cancelledByCustomer: cancelledByCustomer ?? this.cancelledByCustomer,
@@ -504,6 +514,7 @@ class OrderExtraDetails {
       startAgreed: details.startAgreed,
       hasReviewed: details.hasReviewed,
       hasDispute: details.hasDispute,
+      isVendorPossiblyAwol: details.isVendorPossiblyAwol,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,

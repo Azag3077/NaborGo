@@ -129,27 +129,29 @@ class BottomSheetLayout extends StatelessWidget {
       ],
     );
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: BlurryBackground(
-        child: Container(
-          constraints: constraints ??
-              BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * .73,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: BlurryBackground(
+          child: Container(
+            constraints: constraints ??
+                BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .73,
+                ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(28.0.r),
               ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(28.0.r),
             ),
+            child: useScrollView
+                ? SingleChildScrollView(
+                    child: child,
+                  )
+                : child,
           ),
-          child: useScrollView
-              ? SingleChildScrollView(
-                  child: child,
-                )
-              : child,
         ),
       ),
     );

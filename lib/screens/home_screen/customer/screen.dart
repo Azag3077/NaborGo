@@ -11,8 +11,6 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
-import '../../../../routers/app_routes.dart';
-import '../../../components/app_buttons.dart';
 import '../../../components/scrollview.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
@@ -137,7 +135,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
-                    padding: EdgeInsets.only(left: 24.0.w),
+                    padding: EdgeInsets.only(left: 18.0.w),
                     decoration: BoxDecoration(
                       color: epicBlue,
                       borderRadius: BorderRadius.circular(16.0.r),
@@ -170,14 +168,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                             height: 1,
                           ),
                         ),
-                        Text(
-                          'NaborGo',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            fontSize: 23.51.sp,
-                            height: 1,
-                          ),
+                        Image.asset(
+                          Work4MeAssetsPath.logo,
+                          height: 32.0.h,
+                          color: Colors.white,
                         ),
                         Text(
                           'Work with people and earn extra',

@@ -40,62 +40,64 @@ class LogoutBottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlurryBackground(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
-        child: Column(
-          spacing: 24.0.h,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'Log Out',
-              style: TextStyle(
-                fontSize: 32.0.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF0E0E0E),
-              ),
-            ),
-            Text(
-              'Are you sure you want to log out?',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                fontWeight: FontWeight.normal,
-                color: Colors.black.withValues(alpha: .65),
-              ),
-            ),
-            Row(
-              spacing: 15.0.w,
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => pop(context, false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: epicBlue,
-                      side: BorderSide(color: btnOutlineColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0.r),
-                      ),
-                    ),
-                    child: const Center(child: Text(Work4MeText.cancel)),
-                  ),
+    return SafeArea(
+      child: BlurryBackground(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
+          child: Column(
+            spacing: 24.0.h,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'Log Out',
+                style: TextStyle(
+                  fontSize: 32.0.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF0E0E0E),
                 ),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => pop(context, true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: secRed,
-                      foregroundColor: pryRed,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0.r),
-                      ),
-                    ),
-                    child: const Center(child: Text('Yes, Log out')),
-                  ),
+              ),
+              Text(
+                'Are you sure you want to log out?',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16.0.sp,
+                  fontWeight: FontWeight.normal,
+                  color: Colors.black.withValues(alpha: .65),
                 ),
-              ],
-            ),
-          ],
+              ),
+              Row(
+                spacing: 15.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: epicBlue,
+                        side: BorderSide(color: btnOutlineColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0.r),
+                        ),
+                      ),
+                      child: const Center(child: Text(Work4MeText.cancel)),
+                    ),
+                  ),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => pop(context, true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: secRed,
+                        foregroundColor: pryRed,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.0.r),
+                        ),
+                      ),
+                      child: const Center(child: Text('Yes, Log out')),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

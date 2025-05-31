@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
+import '../../../../constants/text_constants.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
+import '../../../../screens/chat/chat_screen.dart';
+import '../../../../utils/dail_contact.dart';
 import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_post/provider.dart';
@@ -151,4 +155,38 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
 
   void onReviewOrder(BuildContext context, String id) =>
       pushNamed(context, RateVendorPage.routeName, arguments: (id, false));
+
+  void onChatUser(BuildContext context, String id) {
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        receiverId: id,
+        // photoFileUri: state.value!.vendorName,
+        photoFileUri: null,
+        username: state.value!.vendor!.vendorName,
+      ),
+    );
+  }
+
+  void onCallUser(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call ${state.value!.vendor!.vendorName}',
+          pryButtonText: Work4MeText.inAppCall,
+          secButtonText: Work4MeText.dialNumber,
+          onPryButton: () {
+            pop(context);
+            showToast('Feature coming soon');
+          },
+          onSecButton: () {
+            pop(context);
+            dialContact('08143780745');
+          },
+        );
+      },
+    );
+  }
 }

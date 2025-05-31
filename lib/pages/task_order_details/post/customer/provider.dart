@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
+import '../../../../constants/text_constants.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../data/network/storage/storage.dart';
 import '../../../../routers/router.dart';
+import '../../../../screens/chat/chat_screen.dart';
+import '../../../../utils/dail_contact.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
@@ -172,5 +176,39 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     showToast(result1.data!.status.label);
     const status = FeedResponseStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
+  }
+
+  void onChatUser(BuildContext context) {
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        receiverId: state.value!.vendor!.id,
+        // photoFileUri: state.value!.vendorName,
+        photoFileUri: null,
+        username: state.value!.vendor!.vendorName,
+      ),
+    );
+  }
+
+  void onCallUser(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call ${state.value!.vendor!.vendorName}',
+          pryButtonText: Work4MeText.inAppCall,
+          secButtonText: Work4MeText.dialNumber,
+          onPryButton: () {
+            pop(context);
+            showToast('Feature coming soon');
+          },
+          onSecButton: () {
+            pop(context);
+            dialContact('08143780745');
+          },
+        );
+      },
+    );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/place_holders.dart';
+import '../../../components/image.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/duration.dart';
@@ -31,16 +31,11 @@ class VendorServiceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          ImageLoader(
+          ImageLoader1(
             vendorService.photoUri,
-            width: 80.w,
-            height: 80.w,
+            dimension: 80.0.w,
+            radius: 8.0.r,
             fit: BoxFit.cover,
-            clipBehavior: Clip.hardEdge,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8.0),
-              color: Colors.grey.shade200,
-            ),
           ),
           SizedBox(width: 12.0.w),
           Expanded(

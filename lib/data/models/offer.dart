@@ -80,12 +80,10 @@ class AcceptedVendorProfile {
       id: json['id'],
       vendorName: json['vendorName'],
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
-      vendorAverageRating: json['vendorAverageRating'],
+      vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      // status: FeedStatus.parse(json['status']),
-      // status: TaskStatus.parse(json['status']),
       status: FeedResponseStatus.parse(json['status']),
       price: json['price'],
     );

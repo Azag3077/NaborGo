@@ -87,40 +87,43 @@ class VendorsPage extends ConsumerWidget {
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      childCount:
-                          data.length + (showBottomLoadingSpinner ? 1 : 0),
-                      (context, index) {
-                        if (index == data.length && showBottomLoadingSpinner) {
+                  SliverPadding(
+                    padding: EdgeInsets.only(bottom: 30.0.h),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        childCount:
+                        data.length + (showBottomLoadingSpinner ? 1 : 0),
+                            (context, index) {
+                          if (index == data.length && showBottomLoadingSpinner) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.0.w,
+                                  strokeCap: StrokeCap.round,
+                                  backgroundColor: epicBlueSecondary,
+                                  color: epicBlue,
+                                ),
+                              ),
+                            );
+                          }
+
+                          final vendorService = data.elementAt(index);
+
                           return Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3.0.w,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: epicBlueSecondary,
-                                color: epicBlue,
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : 12.0.h,
+                            ),
+                            child: VendorServiceCard(
+                              vendorService: vendorService,
+                              onPressed: () => notifier.onVendorService(
+                                context,
+                                vendorService,
                               ),
                             ),
                           );
-                        }
-
-                        final vendorService = data.elementAt(index);
-
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            top: index == 0 ? 0 : 12.0.h,
-                          ),
-                          child: VendorServiceCard(
-                            vendorService: vendorService,
-                            onPressed: () => notifier.onVendorService(
-                              context,
-                              vendorService,
-                            ),
-                          ),
-                        );
-                      },
+                        },
+                      ),
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 32.0.h)),
