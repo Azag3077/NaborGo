@@ -32,7 +32,7 @@ class ChatBox extends StatelessWidget {
   final MessageData? nextItem;
   final VoidCallback? onTap;
 
-  bool get _isSender => currentUserId == item.senderId;
+  bool get _isSender => currentUserId == item.senderUserId;
 
   Alignment get _alignment =>
       _isSender ? Alignment.centerRight : Alignment.centerLeft;
@@ -68,7 +68,7 @@ class ChatBox extends StatelessWidget {
     if (nextItem == null) {
       return true;
     }
-    if (_isSender && nextItem!.senderId == currentUserId) {
+    if (_isSender && nextItem!.senderUserId == currentUserId) {
       return false;
     }
     return true;

@@ -3,8 +3,9 @@ import '../network/file_download_service.dart';
 class MessageData {
   MessageData({
     required this.orderId,
-    required this.senderId,
-    this.receiverId,
+    required this.senderUserId,
+    this.receiverUserId,
+    this.id,
     this.message = '',
     this.file = '',
     this.fileUri = '',
@@ -17,9 +18,10 @@ class MessageData {
     this.sentTime,
   }): medias = medias ?? [], attachments = attachments ?? [];
 
+  final String? id;
   final String? orderId;
-  final String? senderId;
-  final String? receiverId;
+  final String? senderUserId;
+  final String? receiverUserId;
   final String? message;
   final String? file;
   final String? fileUri; // TODO: Refactor. This field is only used in response not create.
@@ -70,9 +72,10 @@ class MessageData {
   factory MessageData.fromJson(Map<String, dynamic> json) {
 
     return MessageData(
+      id: json['id'] as String,
       orderId: json['orderId'] as String?,
-      senderId: json['senderId'] as String,
-      receiverId: json['receiverId'] as String?,
+      senderUserId: json['senderUserId'] as String,
+      receiverUserId: json['receiverUserId'] as String?,
       message: json['message'] as String? ?? '',
       fileUri: json['fileUri'],
       isRead: json['isRead'] as bool? ?? false,
@@ -84,13 +87,14 @@ class MessageData {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'orderId': orderId,
-      'senderId': senderId,
+      'senderUserId': senderUserId,
       'file': file,
       'fileUri': fileUri,
       'fileName': fileName,
       'contentType': contentType,
-      'receiverId': receiverId,
+      'receiverId': receiverUserId,
       'message': message,
       'attachments': attachments,
       'medias': medias,

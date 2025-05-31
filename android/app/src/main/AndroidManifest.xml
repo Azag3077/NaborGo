@@ -46,7 +46,7 @@
 
                 <data
                     android:scheme="https"
-                    android:host="5529-2c0f-2a80-a27-ae10-bf-7bf7-39a3-755f.ngrok-free.app"
+                    android:host="7a4d-2c0f-2a80-a27-ae10-e074-349a-f5cb-f4fd.ngrok-free.app"
                     android:pathPrefix="/deeplinks/posts/" />
             </intent-filter>
 
