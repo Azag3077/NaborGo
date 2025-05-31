@@ -156,7 +156,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
   void onReviewOrder(BuildContext context, String id) =>
       pushNamed(context, RateVendorPage.routeName, arguments: (id, false));
 
-  void onChatUser(BuildContext context, String id) {
+  void onChatUser(BuildContext context, String id, String vendorName) {
     pushNamed(
       context,
       ChatScreen.routeName,
@@ -164,7 +164,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
         receiverId: id,
         // photoFileUri: state.value!.vendorName,
         photoFileUri: null,
-        username: state.value!.vendor!.vendorName,
+        username: vendorName,
       ),
     );
   }

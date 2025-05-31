@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import '../../data/enums.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../pages/task_order_details/post/customer/page.dart';
 import '../../pages/task_order_details/regular/customer/page.dart';
-import '../../pages/task_order_details/regular/customer/pre_page.dart';
 import '../../routers/router.dart';
 
 typedef ScreenHandler = Future<void> Function(
@@ -32,29 +30,24 @@ final Map<String, ScreenHandler> screenHandlers = {
     );
   },
   'ProposedPrice': (ctx, data) async {
-    final details =
-        CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
-    await pushNamed(
-      ctx,
-      CustomerRegularOrderDetailsPrePage.routeName,
-      arguments: details,
-    );
-  },
-  'CompletedOrder': (ctx, data) async {
-    final details = CustomerFullOrderDetails.fromJsonString(data);
     await pushNamed(
       ctx,
       CustomerRegularOrderDetailsPage.routeName,
-      arguments: (null, OrderTab.$Completed, details),
+      arguments: CustomerFullOrderDetails.fromJsonString(data).toOrderDetails(),
+    );
+  },
+  'CompletedOrder': (ctx, data) async {
+    await pushNamed(
+      ctx,
+      CustomerRegularOrderDetailsPage.routeName,
+      arguments: CustomerFullOrderDetails.fromJsonString(data),
     );
   },
   'CancelledOrder': (ctx, data) async {
-    final details =
-        CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     await pushNamed(
       ctx,
-      CustomerRegularOrderDetailsPrePage.routeName,
-      arguments: details,
+      CustomerRegularOrderDetailsPage.routeName,
+      arguments: CustomerFullOrderDetails.fromJsonString(data).toOrderDetails(),
     );
   },
 };

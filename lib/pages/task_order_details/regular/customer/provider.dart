@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
-import '../../../../components/webview.dart';
+import r'../../../../components/webview.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';

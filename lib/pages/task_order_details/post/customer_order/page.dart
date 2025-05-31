@@ -413,7 +413,7 @@ class CustomerPostOrderDetailsFromRegularPage extends ConsumerWidget {
                               Row(
                                 children: <Widget>[
                                   IconButton(
-                                    onPressed: () => notifier.onChatUser(context, details.id),
+                                    onPressed: () => notifier.onChatUser(context, details.id, details.vendorName),
                                     style: IconButton.styleFrom(
                                       foregroundColor: epicBlue,
                                       backgroundColor:

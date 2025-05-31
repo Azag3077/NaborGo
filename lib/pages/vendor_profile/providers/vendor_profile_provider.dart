@@ -13,7 +13,6 @@ import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/toast.dart';
 import '../../task_order_details/regular/customer/page.dart';
-import '../../task_order_details/regular/customer/provider.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
 
@@ -62,9 +61,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     final orderDetails = state.value!.existingOrder;
 
     if (orderDetails != null) {
-      ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
-      pushNamed(context, CustomerRegularOrderDetailsPage.routeName);
-      return;
+      return pushNamed(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        arguments: orderDetails,
+      ).ignore();
     }
 
     await showModalBottomSheet(
@@ -127,11 +128,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (!context.mounted || result is! int) return;
 
     if (result == 0) {
-      ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
       return pushNamedAndRemoveUntil(
         context,
         CustomerRegularOrderDetailsPage.routeName,
         until: AppRoutes.navigation.routeName,
+        arguments: orderDetails,
       );
     }
 

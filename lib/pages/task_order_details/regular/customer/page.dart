@@ -12,16 +12,61 @@ import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../core/extensions/string.dart';
+import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../components/details_layout.dart';
 import '../components/banner.dart';
 import 'provider.dart';
 
-class CustomerRegularOrderDetailsPage extends ConsumerWidget {
-  const CustomerRegularOrderDetailsPage({super.key});
+final _isInitializedStateProvider =
+    StateProvider.family<bool, String>((_, __) => false);
+
+class CustomerRegularOrderDetailsPage extends ConsumerStatefulWidget {
+  const CustomerRegularOrderDetailsPage(this.orderDetails, {super.key});
+
+  final OrderDetails orderDetails;
 
   static const routeName = 'customer-regular-order-details';
+
+  @override
+  ConsumerState<CustomerRegularOrderDetailsPage> createState() =>
+      _CustomerRegularOrderDetailsPageState();
+}
+
+class _CustomerRegularOrderDetailsPageState
+    extends ConsumerState<CustomerRegularOrderDetailsPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final details = widget.orderDetails;
+      ref.read(orderDetailsStateProvider.notifier).state = details;
+      ref.read(_isInitializedStateProvider(details.id).notifier).state = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isInitialized =
+        ref.watch(_isInitializedStateProvider(widget.orderDetails.id));
+
+    if (!isInitialized) {
+      return Center(
+        child: CircularProgressIndicator(
+          color: epicBlue,
+          strokeCap: StrokeCap.round,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        ),
+      );
+    }
+    return const _Page();
+  }
+}
+
+class _Page extends ConsumerWidget {
+  const _Page();
 
   Widget _buildLoadingSpinner(BuildContext context) {
     return Center(
