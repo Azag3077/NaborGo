@@ -23,6 +23,7 @@ import 'model.dart';
 
 class _State {
   _State({
+    this.id,
     this.message = '',
     this.emojiShowing = false,
     this.medias = const [],
@@ -30,7 +31,8 @@ class _State {
     this.recorderState,
     this.elapsedDuration,
   });
-
+  
+  final String? id;
   final String message;
   final bool emojiShowing;
   final List<String> medias;
@@ -39,6 +41,7 @@ class _State {
   final Duration? elapsedDuration;
 
   _State copyWith({
+    String? id,
     String? message,
     bool? emojiShowing,
     List<String>? medias,
@@ -47,6 +50,7 @@ class _State {
     Duration? elapsedDuration,
   }) {
     return _State(
+      id: id ?? this.id,
       message: message ?? this.message,
       emojiShowing: emojiShowing ?? this.emojiShowing,
       medias: medias ?? this.medias,
@@ -87,10 +91,22 @@ class ChatNotifier extends StateNotifier<_State> {
         return ChatBox(animation: animation, item: item);
       },
     );
+    
+    final latestMessage = list.length > 0 ? list[0] : null;
+    final latestTimestamp = latestMessage?.sentTime;
+    await fetchExistingMessages(after: latestTimestamp);
 
-    await fetchExistingMessages();
+    Future<void> reconnectedHandler() async {
+      final latestMessage = list.length > 0 ? list[0] : null;
+      final latestTimestamp = latestMessage?.sentTime;
+      await fetchExistingMessages(after: latestTimestamp);
+    }
+
+    chatHub.setOnReconnected(reconnectedHandler);
+    chatHub.setOnDisconnected((error) => showToast('Connection lost. Reconnecting...'));
 
     await chatHub.connect();
+
     chatHub.onReceiveMessage((message) async {
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
@@ -120,20 +136,18 @@ class ChatNotifier extends StateNotifier<_State> {
     );
   }
 
-  Future<void> fetchExistingMessages() async {
-    try {
-      final paginatedData = await OrderMessagesController.getByOrderId(
-        orderId: orderId,
-        pageNumber: 0,
-        pageSize: 40,
-      );
-      
-      for (final message in paginatedData.data) {
-        list.insert(list.length, message);
+   Future<void> fetchExistingMessages({DateTime? after}) async {
+    final paginatedData = await OrderMessagesController.getByOrderId(
+      orderId: orderId,
+      after: after,
+      pageNumber: 0,
+      pageSize: 40,
+    );
+
+    for (final message in paginatedData.data.reversed) {
+      if (!list.contains((m) => m.id == message.id)) {
+        list.insert(0, message);
       }
-      
-    } catch (error) {
-      showToast('Error fetching messages');
     }
   }
 
@@ -223,7 +237,7 @@ class ChatNotifier extends StateNotifier<_State> {
     if (canSend || selectedFilePath != null) {
       final newMessage = MessageData(
         orderId: orderId,
-        senderId: currentUserId,
+        senderUserId: currentUserId,
         file: await getFileBase64(selectedFilePath),
         fileName: selectedFilePath?.split('/').last,
         contentType: selectedFilePath != null ? lookupMimeType(selectedFilePath) : null,
