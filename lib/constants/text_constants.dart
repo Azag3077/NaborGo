@@ -255,11 +255,11 @@ class Work4MeText {
   static const changePassword = 'Change Password';
   static const passwordManager = 'Password manager';
   static const contactSupport1 = 'Contact Support';
-  static const about = 'About Work For Me';
+  static const about = 'About NaborGo';
   static const switchToVendor = 'Switch to vendor';
   static const logout = 'Logout';
   static const aboutWork4Me =
-      'Work for me is a registered company recognized by the necessary bodies in Nigeria to protect consumers rights.';
+      'NaborGo is a registered company recognized by the necessary bodies in Nigeria to protect consumers rights.';
   static const viewLicense = 'View License';
   static const version = 'V 2.0';
 

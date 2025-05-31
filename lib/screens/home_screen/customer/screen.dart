@@ -171,7 +171,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                           ),
                         ),
                         Text(
-                          'Work For Me',
+                          'NaborGo',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,

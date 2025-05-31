@@ -134,7 +134,7 @@ class PrivacyPolicyText extends StatelessWidget {
           vertical: 24.0.h,
         ),
         child: Text(
-          'By using Work For Me, you agree to the Terms and Privacy Policy.',
+          'By using NaborGo, you agree to the Terms and Privacy Policy.',
           style: Work4MeTextStyle.caption1Regular,
           textAlign: TextAlign.center,
         ),
