@@ -36,4 +36,4 @@ const isOnBoardedKey = 'is-onboarded';
 const biometricEnabledKey = 'biometric-enabled';
 
 // // Hubs // //
-const chatHub = '/chathub';
+const chatHub = 'chathub';
