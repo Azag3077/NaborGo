@@ -26,8 +26,6 @@ class FCMHelper {
     FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
 
     FirebaseMessaging.onMessage.listen(_onMessage);
-
-    FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
   }
 
   static Future<void> _requestPermission() async {
@@ -45,9 +43,8 @@ class FCMHelper {
     final result = await UserApiService.updateDeviceToken(token);
 
     if (result.hasError) {
-      // TODO: Temporarily commented
-      // await Future.delayed(const Duration(seconds: 5));
-      // _sendTokenToServer(token);
+      await Future.delayed(const Duration(seconds: 5));
+      _sendTokenToServer(token);
     }
   }
 
@@ -104,10 +101,6 @@ class FCMHelper {
     );
   }
   
-  static void _onMessageOpenedApp(RemoteMessage message) {
-    log('Notification clicked: ${message.messageId}');
-  }
-
   static Future<void> _handleNotificationTap(RemoteMessage message) async {
     log('[FCM] tapped: ${message.messageId}');
     final ctx = navigatorKey.currentContext;
