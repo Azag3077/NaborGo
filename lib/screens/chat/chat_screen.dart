@@ -22,14 +22,16 @@ import 'provider.dart';
 
 class ChatScreenArgs {
   const ChatScreenArgs({
-    required this.receiverId,
+    required this.orderId,
     required this.photoFileUri,
     required this.username,
+    required this.isVendorOrder
   });
 
-  final String receiverId;
+  final String orderId;
   final String? photoFileUri;
   final String username;
+  final bool isVendorOrder;
 }
 
 class ChatScreen extends ConsumerWidget {
@@ -40,12 +42,11 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiverId = args.receiverId;
     final photoFileUri = args.photoFileUri;
     final username = args.username;
 
-    final state = ref.watch(chatNotifierProvider(receiverId));
-    final notifier = ref.read(chatNotifierProvider(receiverId).notifier);
+    final state = ref.watch(chatNotifierProvider(args));
+    final notifier = ref.read(chatNotifierProvider(args).notifier);
 
     const dimension = 64.0;
     const margin = 8.0;
@@ -99,7 +100,7 @@ class ChatScreen extends ConsumerWidget {
                   Animation<double> animation,
                 ) {
                   return ChatBox(
-                    currentUserId: notifier.currentUserId,
+                    currentUserId: notifier.senderUserId,
                     animation: animation,
                     item: notifier.list[index],
                     nextItem: index > 0 ? notifier.list[index - 1] : null,
