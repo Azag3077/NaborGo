@@ -21,7 +21,7 @@ abstract class FeedController {
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
-        'Filter': filterKeys,
+        if (filterKeys.isNotEmpty) 'sortTypes': filterKeys,
         'Longitude': longitude,
         'Latitude': latitude,
       },
@@ -106,13 +106,11 @@ abstract class FeedController {
     required double longitude,
   }) async {
     try {
-      final response = await DioClient.dio.get(
-        '/sharable/posts/$id',
-        queryParameters: {
-          'latitude': latitude,
-          'longitude': longitude,
-        }
-      );
+      final response =
+          await DioClient.dio.get('/sharable/posts/$id', queryParameters: {
+        'latitude': latitude,
+        'longitude': longitude,
+      });
       return ApiResponse(data: PostDetails.fromJson(response.data));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

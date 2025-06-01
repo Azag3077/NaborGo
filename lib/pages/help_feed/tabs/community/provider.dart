@@ -57,7 +57,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,
-      filterKeys: filterKeys.map((e) => e.label).toList(),
+      filterKeys: filterKeys.contains(FilterKey.$Default)
+          ? []
+          : filterKeys.map((e) => e.label).toList(),
       longitude: position.longitude,
       latitude: position.latitude,
     );
