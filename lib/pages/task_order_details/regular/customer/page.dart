@@ -11,7 +11,7 @@ import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
-import '../../../../core/extensions/string.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
@@ -235,7 +235,7 @@ class _Page extends ConsumerWidget {
                                   ),
                                   color: Colors.teal,
                                   child: Text(
-                                    orderDetails.status.text.camelCaseToWords,
+                                    orderDetails.status.text,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.normal,
@@ -359,112 +359,332 @@ class _Page extends ConsumerWidget {
         },
       ),
       bottomNavigationBar: orderDetailsAsyncValue.hasValue
-          ? SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  /// ☑️ Make payment Button
-                  if (status!.isAwaitingPayment)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: Column(
-                        spacing: 12.0.h,
-                        children: <Widget>[
-                          CustomAnimatedSwitcher(
-                            value: price != null,
-                            child: price == null
-                                ? const SizedBox.shrink()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 16.0.h,
-                                      horizontal: 16.0.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade200,
-                                      borderRadius:
-                                          BorderRadius.circular(12.0.r),
-                                    ),
-                                    child: Text(
-                                      'You are about to pay ${price.toPrice()} '
-                                      'to complete this request. '
-                                      'Please confirm payment to proceed',
-                                      style: TextStyle(
-                                        fontSize: 14.0.sp,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                          )
-                              .animate()
-                              .fadeIn(
-                                  delay: 500.ms,
-                                  duration: 500.ms,
-                                  curve: Curves.easeOut)
-                              .scaleXY(delay: 500.ms, curve: Curves.easeOut),
-                          CustomFilledButton(
-                            isLoading: price == null,
-                            text: price == null
-                                ? 'Pay'
-                                : 'Pay ${price.toPrice()} Now',
-                            onPressed: () => notifier.onMakePayment(context),
-                          ),
-                        ],
-                      ),
-                    )
-                  else if (status.isStarted)
-                    // else if (extraDetails!.status.isStarted &&
-                    //       extraDetails.isVendorPossiblyAwol &&
-                    //       !extraDetails.hasDispute)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: CustomFilledButton(
-                        icon: const Icon(Icons.location_pin),
-                        text: 'Where is my vendor?',
-                        onPressed: () => notifier.onWhereIsMyVendor(context),
-                      ),
-                    )
-                  else if (status.isCompleted && !extraDetails!.hasReviewed)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: CustomFilledButton(
-                        text: 'Review order',
-                        onPressed: () => notifier.onReviewOrder(context),
-                      ),
-                    ),
-                ],
-              )
-                  .animate()
-                  .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-                  .slideY(
-                    begin: 0.3,
-                    end: 0.0,
-                    duration: 500.ms,
-                    curve: Curves.easeOut,
-                  )
-                  .then()
-                  .slideY(
-                    begin: 0.0,
-                    end: -0.02,
-                    duration: 200.ms,
-                    curve: Curves.easeOut,
-                  )
-                  .slideY(
-                    begin: -0.02,
-                    end: 0.0,
-                    duration: 150.ms,
-                    curve: Curves.easeIn,
-                  ),
+          ? ActionButton(
+              orderDetails: orderDetailsAsyncValue.value!,
+              onMakePayment: () => notifier.onMakePayment(context),
+              onWhereIsMyVendor: () => notifier.onWhereIsMyVendor(context),
+              onReviewOrder: () => notifier.onReviewOrder(context),
             )
           : null,
+      // bottomNavigationBar: orderDetailsAsyncValue.hasValue
+      //     ? SafeArea(
+      //         child: Column(
+      //           mainAxisSize: MainAxisSize.min,
+      //           children: <Widget>[
+      //             /// ☑️ Make payment Button
+      //             if (status!.isAwaitingPayment)
+      //               Padding(
+      //                 padding: EdgeInsets.symmetric(
+      //                   vertical: 16.0.h,
+      //                   horizontal: 16.0.w,
+      //                 ),
+      //                 child: Column(
+      //                   spacing: 12.0.h,
+      //                   children: <Widget>[
+      //                     CustomAnimatedSwitcher(
+      //                       value: price != null,
+      //                       child: price == null
+      //                           ? const SizedBox.shrink()
+      //                           : Container(
+      //                               padding: EdgeInsets.symmetric(
+      //                                 vertical: 16.0.h,
+      //                                 horizontal: 16.0.w,
+      //                               ),
+      //                               decoration: BoxDecoration(
+      //                                 color: Colors.grey.shade200,
+      //                                 borderRadius:
+      //                                     BorderRadius.circular(12.0.r),
+      //                               ),
+      //                               child: Text(
+      //                                 'You are about to pay ${price.toPrice()} '
+      //                                 'to complete this request. '
+      //                                 'Please confirm payment to proceed',
+      //                                 style: TextStyle(
+      //                                   fontSize: 14.0.sp,
+      //                                   fontWeight: FontWeight.w500,
+      //                                 ),
+      //                               ),
+      //                             ),
+      //                     )
+      //                         .animate()
+      //                         .fadeIn(
+      //                             delay: 500.ms,
+      //                             duration: 500.ms,
+      //                             curve: Curves.easeOut)
+      //                         .scaleXY(delay: 500.ms, curve: Curves.easeOut),
+      //                     CustomFilledButton(
+      //                       isLoading: price == null,
+      //                       text: price == null
+      //                           ? 'Pay'
+      //                           : 'Pay ${price.toPrice()} Now',
+      //                       onPressed: () => notifier.onMakePayment(context),
+      //                     ),
+      //                   ],
+      //                 ),
+      //               )
+      //             else if (status.isStarted)
+      //               // else if (extraDetails!.status.isStarted &&
+      //               //       extraDetails.isVendorPossiblyAwol &&
+      //               //       !extraDetails.hasDispute)
+      //               Padding(
+      //                 padding: EdgeInsets.symmetric(
+      //                   vertical: 16.0.h,
+      //                   horizontal: 16.0.w,
+      //                 ),
+      //                 child: CustomFilledButton(
+      //                   icon: const Icon(Icons.location_pin),
+      //                   text: 'Where is my vendor?',
+      //                   onPressed: () => notifier.onWhereIsMyVendor(context),
+      //                 ),
+      //               )
+      //             else if (status.isCompleted && !extraDetails!.hasReviewed)
+      //               Padding(
+      //                 padding: EdgeInsets.symmetric(
+      //                   vertical: 16.0.h,
+      //                   horizontal: 16.0.w,
+      //                 ),
+      //                 child: CustomFilledButton(
+      //                   text: 'Review order',
+      //                   onPressed: () => notifier.onReviewOrder(context),
+      //                 ),
+      //               ),
+      //           ],
+      //         )
+      //             .animate()
+      //             .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+      //             .slideY(
+      //               begin: 0.3,
+      //               end: 0.0,
+      //               duration: 500.ms,
+      //               curve: Curves.easeOut,
+      //             )
+      //             .then()
+      //             .slideY(
+      //               begin: 0.0,
+      //               end: -0.02,
+      //               duration: 200.ms,
+      //               curve: Curves.easeOut,
+      //             )
+      //             .slideY(
+      //               begin: -0.02,
+      //               end: 0.0,
+      //               duration: 150.ms,
+      //               curve: Curves.easeIn,
+      //             ),
+      //       )
+      //     : null,
     );
+  }
+}
+
+class ActionButton extends StatelessWidget {
+  const ActionButton({
+    super.key,
+    required this.orderDetails,
+    required this.onMakePayment,
+    required this.onWhereIsMyVendor,
+    required this.onReviewOrder,
+  });
+
+  final OrderDetails orderDetails;
+  final VoidCallback onMakePayment;
+  final VoidCallback onWhereIsMyVendor;
+  final VoidCallback onReviewOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final price = orderDetails.extraDetails!.price;
+
+    switch (orderDetails.status) {
+      case RegularOrderStatus.$Created:
+        break;
+      case RegularOrderStatus.$Accepted:
+        break;
+      case RegularOrderStatus.$PendingStartConfirmation:
+        break;
+      case RegularOrderStatus.$Started:
+        if (orderDetails.status.isStarted &&
+            orderDetails.extraDetails!.isVendorPossiblyAwol &&
+            !orderDetails.extraDetails!.hasDispute) {
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: 16.0.h,
+              horizontal: 16.0.w,
+            ),
+            child: CustomFilledButton(
+              icon: const Icon(Icons.location_pin),
+              text: 'Where is my vendor?',
+              onPressed: onWhereIsMyVendor,
+            ),
+          );
+        }
+      case RegularOrderStatus.$AwaitingPayment:
+        return Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: 16.0.h,
+            horizontal: 16.0.w,
+          ),
+          child: Column(
+            spacing: 12.0.h,
+            children: <Widget>[
+              CustomAnimatedSwitcher(
+                value: price != null,
+                child: price == null
+                    ? const SizedBox.shrink()
+                    : Container(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 16.0.h,
+                          horizontal: 16.0.w,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade200,
+                          borderRadius: BorderRadius.circular(12.0.r),
+                        ),
+                        child: Text(
+                          'You are about to pay ${price.toPrice()} '
+                          'to complete this request. '
+                          'Please confirm payment to proceed',
+                          style: TextStyle(
+                            fontSize: 14.0.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+              )
+                  .animate()
+                  .fadeIn(
+                      delay: 500.ms, duration: 500.ms, curve: Curves.easeOut)
+                  .scaleXY(delay: 500.ms, curve: Curves.easeOut),
+              CustomFilledButton(
+                isLoading: price == null,
+                text: price == null ? 'Pay' : 'Pay ${price.toPrice()} Now',
+                onPressed: onMakePayment,
+              ),
+            ],
+          ),
+        );
+
+      case RegularOrderStatus.$Completed:
+        if (orderDetails.status.isCompleted &&
+            !orderDetails.extraDetails!.hasReviewed) {
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: 16.0.h,
+              horizontal: 16.0.w,
+            ),
+            child: CustomFilledButton(
+              text: 'Review order',
+              onPressed: onReviewOrder,
+            ),
+          );
+        }
+      case RegularOrderStatus.$Rejected:
+        break;
+      case RegularOrderStatus.$Cancelled:
+        break;
+    }
+    return const SizedBox.shrink();
+    // return SafeArea(
+    //   child: Column(
+    //     mainAxisSize: MainAxisSize.min,
+    //     children: <Widget>[
+    //       /// ☑️ Make payment Button
+    //       if (status!.isAwaitingPayment)
+    //         Padding(
+    //           padding: EdgeInsets.symmetric(
+    //             vertical: 16.0.h,
+    //             horizontal: 16.0.w,
+    //           ),
+    //           child: Column(
+    //             spacing: 12.0.h,
+    //             children: <Widget>[
+    //               CustomAnimatedSwitcher(
+    //                 value: price != null,
+    //                 child: price == null
+    //                     ? const SizedBox.shrink()
+    //                     : Container(
+    //                         padding: EdgeInsets.symmetric(
+    //                           vertical: 16.0.h,
+    //                           horizontal: 16.0.w,
+    //                         ),
+    //                         decoration: BoxDecoration(
+    //                           color: Colors.grey.shade200,
+    //                           borderRadius: BorderRadius.circular(12.0.r),
+    //                         ),
+    //                         child: Text(
+    //                           'You are about to pay ${price.toPrice()} '
+    //                           'to complete this request. '
+    //                           'Please confirm payment to proceed',
+    //                           style: TextStyle(
+    //                             fontSize: 14.0.sp,
+    //                             fontWeight: FontWeight.w500,
+    //                           ),
+    //                         ),
+    //                       ),
+    //               )
+    //                   .animate()
+    //                   .fadeIn(
+    //                       delay: 500.ms,
+    //                       duration: 500.ms,
+    //                       curve: Curves.easeOut)
+    //                   .scaleXY(delay: 500.ms, curve: Curves.easeOut),
+    //               CustomFilledButton(
+    //                 isLoading: price == null,
+    //                 text: price == null ? 'Pay' : 'Pay ${price.toPrice()} Now',
+    //                 onPressed: () => notifier.onMakePayment(context),
+    //               ),
+    //             ],
+    //           ),
+    //         )
+    //       else if (status.isStarted)
+    //         // else if (extraDetails!.status.isStarted &&
+    //         //       extraDetails.isVendorPossiblyAwol &&
+    //         //       !extraDetails.hasDispute)
+    //         Padding(
+    //           padding: EdgeInsets.symmetric(
+    //             vertical: 16.0.h,
+    //             horizontal: 16.0.w,
+    //           ),
+    //           child: CustomFilledButton(
+    //             icon: const Icon(Icons.location_pin),
+    //             text: 'Where is my vendor?',
+    //             onPressed: () => notifier.onWhereIsMyVendor(context),
+    //           ),
+    //         )
+    //       else if (status.isCompleted && !extraDetails!.hasReviewed)
+    //         Padding(
+    //           padding: EdgeInsets.symmetric(
+    //             vertical: 16.0.h,
+    //             horizontal: 16.0.w,
+    //           ),
+    //           child: CustomFilledButton(
+    //             text: 'Review order',
+    //             onPressed: () => notifier.onReviewOrder(context),
+    //           ),
+    //         ),
+    //     ],
+    //   )
+    //       .animate()
+    //       .fadeIn(duration: 500.ms, curve: Curves.easeOut)
+    //       .slideY(
+    //         begin: 0.3,
+    //         end: 0.0,
+    //         duration: 500.ms,
+    //         curve: Curves.easeOut,
+    //       )
+    //       .then()
+    //       .slideY(
+    //         begin: 0.0,
+    //         end: -0.02,
+    //         duration: 200.ms,
+    //         curve: Curves.easeOut,
+    //       )
+    //       .slideY(
+    //         begin: -0.02,
+    //         end: 0.0,
+    //         duration: 150.ms,
+    //         curve: Curves.easeIn,
+    //       ),
+    // );
   }
 }

@@ -12,6 +12,7 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../core/extensions/string.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../components/card.dart';
@@ -373,26 +374,83 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  vendor.vendorName,
-                                  style: TextStyle(
-                                    fontSize: 18.0.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF0E0E0E),
-                                  ),
+                                Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        vendor.vendorName,
+                                        style: TextStyle(
+                                          fontSize: 18.0.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: const Color(0xFF0E0E0E),
+                                        ),
+                                      ),
+                                    ),
+                                    if (vendor.vendorAverageRating != null) Padding(
+                                      padding: EdgeInsets.only(top: 5.0.h),
+                                      child: Row(
+                                        children: <Widget>[
+                                          4.0.horizontalSpace,
+                                          Icon(
+                                            Icons.star,
+                                            size: 16.0.sp,
+                                            color: Colors.amber.shade700,
+                                          ),
+                                          Text(
+                                            vendor.vendorAverageRating.toString(),
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 11.0.sp,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
-                                    Text(
-                                      'Date Accepted',
-                                      style: TextStyle(
-                                        fontSize: 12.0.sp,
-                                        fontWeight: FontWeight.w400,
-                                        color: const Color(0xFF848484),
+                                    CustomAnimatedSwitcher(
+                                      axis: Axis.horizontal,
+                                      // value: !orderDetailsAsyncValue.isLoading,
+                                      value: true,
+                                      borderRadius: BorderRadius.circular(5.0.r),
+                                      placeholder: Center(
+                                        child: SizedBox.square(
+                                          dimension: 10.0.w,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 1.6.w,
+                                            color: epicBlue,
+                                            backgroundColor: epicBlueSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 2.0.h,
+                                          horizontal: 8.0.w,
+                                        ),
+                                        color: Colors.teal,
+                                        child: Text(
+                                          pageArgs.status.label.camelCaseToWords,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.normal,
+                                            fontSize: 11.0.sp,
+                                          ),
+                                        ),
                                       ),
                                     ),
+                                    // Text(
+                                    //   'Date Accepted',
+                                    //   style: TextStyle(
+                                    //     fontSize: 12.0.sp,
+                                    //     fontWeight: FontWeight.w400,
+                                    //     color: const Color(0xFF848484),
+                                    //   ),
+                                    // ),
                                     Text(
                                       ': ${vendor.acceptedDate.timeAgo1()}',
                                       style: TextStyle(
@@ -406,57 +464,40 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          Column(
-                            spacing: 2.0.h,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          Row(
                             children: <Widget>[
-                              Row(
-                                children: List.generate(5, (index) {
-                                  final rating =
-                                      vendor.vendorAverageRating ?? 0;
-                                  return Icon(
-                                    Icons.star,
-                                    size: 16.0.sp,
-                                    color: rating >= index + 1
-                                        ? Colors.amber.shade700
-                                        : starHintColor,
-                                  );
-                                }),
+                              IconButton(
+                                onPressed: () => notifier.onChatUser(context),
+                                style: IconButton.styleFrom(
+                                  foregroundColor: epicBlue,
+                                  backgroundColor:
+                                      Colors.grey.shade400.withAlpha(50),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.0.r),
+                                  ),
+                                  minimumSize: Size.zero,
+                                  iconSize: 18.0.sp,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                icon: const Icon(Icons.chat_bubble),
                               ),
-                              Row(
-                                children: <Widget>[
-                                  IconButton(
-                                    onPressed: () => notifier.onChatUser(context),
-                                    style: IconButton.styleFrom(
-                                      foregroundColor: epicBlue,
-                                      backgroundColor:
+                              8.0.horizontalSpace,
+                              IconButton(
+                                onPressed: () => notifier.onCallUser(context),
+                                style: IconButton.styleFrom(
+                                  foregroundColor: epicBlue,
+                                  backgroundColor:
                                       Colors.grey.shade400.withAlpha(50),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12.0.r),
-                                      ),
-                                      minimumSize: Size.zero,
-                                      iconSize: 18.0.sp,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    icon: const Icon(Icons.chat_bubble),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.0.r),
                                   ),
-                                  8.0.horizontalSpace,
-                                  IconButton(
-                                    onPressed: () => notifier.onCallUser(context),
-                                    style: IconButton.styleFrom(
-                                      foregroundColor: epicBlue,
-                                      backgroundColor:
-                                      Colors.grey.shade400.withAlpha(50),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12.0.r),
-                                      ),
-                                      minimumSize: Size.zero,
-                                      iconSize: 18.0.sp,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    icon: const Icon(CupertinoIcons.phone_fill),
-                                  ),
-                                ],
+                                  minimumSize: Size.zero,
+                                  iconSize: 18.0.sp,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                icon: const Icon(CupertinoIcons.phone_fill),
                               ),
                             ],
                           ),
