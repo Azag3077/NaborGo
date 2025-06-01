@@ -307,37 +307,6 @@ abstract class OrdersController {
     return (address, lastSeen);
   }
 
-  static Future<VendorOrder> sendMessage({
-    String? orderId,
-    String? message,
-    String? filePath,
-  }) async {
-    final formData = FormData.fromMap({
-      // 'file': await MultipartFile.fromFile(
-      //   'file',
-      //   filename: filePath!.split('/').last,
-      // ),
-      'OrderId': orderId,
-      'Message': message,
-    });
-
-    if (filePath != null) {
-      formData.files.add(
-        MapEntry(
-          'file',
-          await MultipartFile.fromFile(filePath),
-        ),
-      );
-    }
-
-    final response = await DioClient.dio.post(
-      orderMessagesEndpoint,
-      data: formData,
-    );
-
-    return VendorOrder.fromJson(response.data);
-  }
-
   static Future<ApiResponse<String>> generatePostOrderPaymentLink(
       postId) async {
     final path = '/invoices/$postId/post/payment-link';

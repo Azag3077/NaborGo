@@ -204,14 +204,15 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   void onChatUser(BuildContext context) {
+    // Initialize ChatScreenArgs before navigating to ChatScreen
     pushNamed(
       context,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        receiverId: arg,
-        // photoFileUri: state.value!.vendorName,
+        isVendorOrder: true,
+        orderId: arg,
         photoFileUri: null,
-        username: state.value!.vendorName,
+        username: '',
       ),
     );
   }
@@ -349,7 +350,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   void onViewDisputeThread(BuildContext context) =>
       pushNamed(context, ChatScreen.routeName,
           arguments: ChatScreenArgs(
-            receiverId: arg,
+            isVendorOrder: true,
+            orderId: arg,
             // photoFileUri: state.value!.vendorName,
             photoFileUri: null,
             username: state.value!.vendorName,

@@ -18,6 +18,7 @@ import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
+import 'chat_screen.dart';
 import 'components/message_box.dart';
 import 'model.dart';
 
@@ -64,14 +65,14 @@ class _State {
 class ChatNotifier extends StateNotifier<_State> {
   final ChatHub chatHub;
 
-  ChatNotifier(this.orderId, String hubUrl, this.currentUserId)
+  ChatNotifier(this.senderUserId, String hubUrl, this.args)
       : chatHub = ChatHub(hubUrl),
         super(_State(attachments: [], medias: [])) {
     _initState();
   }
 
-  final String orderId;
-  final String? currentUserId;
+  final String senderUserId;
+  final ChatScreenArgs args;
 
   final focusNode = FocusNode();
   final scrollController = ScrollController();
@@ -137,12 +138,19 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
    Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = await OrderMessagesController.getByOrderId(
-      orderId: orderId,
-      after: after,
-      pageNumber: 0,
-      pageSize: 40,
-    );
+    final paginatedData = args.isVendorOrder
+      ? await OrderMessagesController.getByVendorOrderId(
+          orderId: args.orderId,
+          after: after,
+          pageNumber: 0,
+          pageSize: 40
+        )
+        : await OrderMessagesController.getByPostOrderId(
+            orderId: args.orderId,
+            after: after,
+            pageNumber: 0,
+            pageSize: 40,
+          );
 
     for (final message in paginatedData.data.reversed) {
       if (!list.contains((m) => m.id == message.id)) {
@@ -236,8 +244,8 @@ class ChatNotifier extends StateNotifier<_State> {
 
     if (canSend || selectedFilePath != null) {
       final newMessage = MessageData(
-        orderId: orderId,
-        senderUserId: currentUserId,
+        orderId: args.orderId,
+        senderUserId: senderUserId,
         file: await getFileBase64(selectedFilePath),
         fileName: selectedFilePath?.split('/').last,
         contentType: selectedFilePath != null ? lookupMimeType(selectedFilePath) : null,
@@ -292,9 +300,10 @@ class ChatNotifier extends StateNotifier<_State> {
 
     return base64File;
   }
-
 }
 
 final chatNotifierProvider =
-    StateNotifierProvider.family<ChatNotifier, _State, String>(
-        (ref, receiverId) => ChatNotifier(receiverId, '$baseUrl$chatHub', ref.watch(userProfileProvider)?.id));
+    StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
+        (ref, args) => 
+          ChatNotifier(ref.watch(userProfileProvider)?.id ?? '', 
+            '$baseUrl$chatHub', args));
