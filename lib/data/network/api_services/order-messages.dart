@@ -11,7 +11,7 @@ abstract class OrderMessagesController {
     int? pageSize}) async {
     try {
       final response = await DioClient.dio.get(
-        orderMessagesEndpoint,
+        vendorOrderMessagesEndpoint,
         queryParameters: {
           'orderId': orderId,
           'after': after,
