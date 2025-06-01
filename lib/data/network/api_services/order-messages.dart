@@ -4,14 +4,46 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrderMessagesController {
-  static Future<PaginatedResponse<MessageData>> getByOrderId({
+  static Future<PaginatedResponse<MessageData>> getByVendorOrderId({
     required String orderId,
     DateTime? after,
     int? pageNumber,
-    int? pageSize}) async {
+    int? pageSize
+    }) {
+      return _getMessages(
+        endpoint: vendorOrderMessagesEndpoint,
+        orderId: orderId,
+        after: after,
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+      );
+  }
+
+  static Future<PaginatedResponse<MessageData>> getByPostOrderId({
+    required String orderId,
+    DateTime? after,
+    int? pageNumber,
+    int? pageSize
+    }) {
+      return _getMessages(
+        endpoint: postOrderMessagesEndpoint,
+        orderId: orderId,
+        after: after,
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+      );
+  }
+
+  static Future<PaginatedResponse<MessageData>> _getMessages({
+    required String endpoint,
+    required String orderId,
+    DateTime? after,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
     try {
       final response = await DioClient.dio.get(
-        vendorOrderMessagesEndpoint,
+        endpoint,
         queryParameters: {
           'orderId': orderId,
           'after': after,
