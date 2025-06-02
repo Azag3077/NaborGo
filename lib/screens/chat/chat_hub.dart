@@ -1,17 +1,39 @@
 import 'package:signalr_netcore/signalr_client.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../data/network/constants.dart';
 
 class ChatHub {
   late HubConnection _connection;
+  final String url;
+  final FlutterSecureStorage _secureStorage;
+
   void Function()? _onReconnected;
   void Function(Object?)? _onDisconnected;
   bool _isConnecting = false;
 
-  ChatHub(String url, {void Function()? onReconnected, void Function(Object?)? onDisconnected}) {
-    _onReconnected = onReconnected;
-    _onDisconnected = onDisconnected;
+  ChatHub(
+    this.url, {
+    void Function()? onReconnected,
+    void Function(Object?)? onDisconnected,
+  })  : _onReconnected = onReconnected,
+        _onDisconnected = onDisconnected,
+        _secureStorage = const FlutterSecureStorage()
+  {
+    _buildConnection();
+  }
 
+  void _buildConnection() {
     _connection = HubConnectionBuilder()
-        .withUrl(url)
+        .withUrl(
+          url,
+          options: HttpConnectionOptions(
+            accessTokenFactory: () async {
+              final token = await _secureStorage.read(key: accessTokenKey);
+              return token ?? '';
+            },
+          ),
+        )
         .withAutomaticReconnect()
         .build();
 
@@ -24,24 +46,29 @@ class ChatHub {
     });
   }
 
+  /// Starts (or retries) the connection. SignalR will automatically 
+  /// pick up the latest token from accessTokenFactory each time it reconnects.
   Future<void> connect() async {
-    if (_connection.state == HubConnectionState.Connected || _isConnecting) return;
+    if (_connection.state == HubConnectionState.Connected || _isConnecting) {
+      return;
+    }
 
     _isConnecting = true;
     try {
       await _connection.start();
     } catch (e) {
+      // Wait 5 seconds and try again
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;
     }
   }
 
+  /// Sends your message DTO (as JSON) to the Hub method "SendMessage"
   Future<void> sendMessage(Map<String, dynamic> message) async {
     if (_connection.state != HubConnectionState.Connected) {
       await connect();
     }
-
     if (_connection.state == HubConnectionState.Connected) {
       await _connection.invoke('SendMessage', args: [message]);
     } else {
@@ -49,6 +76,7 @@ class ChatHub {
     }
   }
 
+  /// Registers a handler for incoming "ReceiveMessage" calls
   void onReceiveMessage(Function(Map<String, dynamic>) callback) {
     _connection.on('ReceiveMessage', (message) {
       if (message?.isNotEmpty ?? false) {
