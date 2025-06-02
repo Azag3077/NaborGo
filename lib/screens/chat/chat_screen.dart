@@ -25,17 +25,20 @@ class ChatScreenArgs {
     required this.orderId,
     required this.photoFileUri,
     required this.username,
-    required this.isVendorOrder
+    required this.isVendorOrder,
+    this.isDispute = false,
   });
 
   final String orderId;
   final String? photoFileUri;
   final String username;
   final bool isVendorOrder;
+  final bool isDispute;
 }
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen(this.args, {super.key});
+
   final ChatScreenArgs args;
 
   static const routeName = 'chat';
@@ -155,7 +158,8 @@ class ChatScreen extends ConsumerWidget {
                                   child: Container(
                                     clipBehavior: Clip.hardEdge,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12.0.r),
+                                      borderRadius:
+                                          BorderRadius.circular(12.0.r),
                                       border: Border.all(
                                         color: epicBlue.withAlpha(150),
                                         width: 1.5.w,
@@ -225,8 +229,8 @@ class ChatScreen extends ConsumerWidget {
                                           onPressed: () =>
                                               notifier.onEmoji(context),
                                           style: IconButton.styleFrom(
-                                            tapTargetSize:
-                                                MaterialTapTargetSize.shrinkWrap,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
                                           ),
                                           icon: Icon(
                                             Icons.emoji_emotions,
@@ -261,8 +265,9 @@ class ChatScreen extends ConsumerWidget {
                                           IconButton(
                                             onPressed: notifier.onAttachment,
                                             style: IconButton.styleFrom(
-                                              tapTargetSize: MaterialTapTargetSize
-                                                  .shrinkWrap,
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
                                             ),
                                             icon: const Icon(
                                               Icons.attachment,
@@ -385,7 +390,9 @@ class ChatScreen extends ConsumerWidget {
                     columns: 8,
                     // Issue: https://github.com/flutter/flutter/issues/28894
                     emojiSizeMax: 28 *
-                        (defaultTargetPlatform == TargetPlatform.iOS ? 1.2 : 1.0),
+                        (defaultTargetPlatform == TargetPlatform.iOS
+                            ? 1.2
+                            : 1.0),
                   ),
                   // skinToneConfig: const SkinToneConfig(),
                   categoryViewConfig: const CategoryViewConfig(),

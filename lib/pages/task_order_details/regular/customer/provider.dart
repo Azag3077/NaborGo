@@ -354,6 +354,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
             orderId: arg,
             // photoFileUri: state.value!.vendorName,
             photoFileUri: null,
+            isDispute: true,
             username: state.value!.vendorName,
           ));
 
