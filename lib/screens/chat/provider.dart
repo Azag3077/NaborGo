@@ -306,4 +306,4 @@ final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
         (ref, args) => 
           ChatNotifier(ref.watch(userProfileProvider)?.id ?? '', 
-            '$baseUrl$chatHub', args));
+            '$baseUrl$orderMessageChatHub', args));
