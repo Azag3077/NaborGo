@@ -29,6 +29,9 @@ enum LoadableButton {
 final loadingStateProvider =
     StateProvider.family<Set<LoadableButton>, String>((_, __) => {});
 
+final isSilentlyReloadingStateProvider =
+    StateProvider.family<bool, String>((_, __) => false);
+
 final customerRegularOrderDetailsPageProvider =
     AsyncNotifierProviderFamily<_Notifier, OrderDetails, String>(_Notifier.new);
 
@@ -56,7 +59,16 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     return state.value!.copyWith(extraDetails: newExtraDetails);
   }
 
-  void _onResume() => ref.invalidateSelf();
+  void _onResume() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = true;
+      await ref
+          .refresh(customerRegularOrderDetailsPageProvider(arg).future)
+          .whenComplete(() {});
+
+      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = false;
+    });
+  }
 
   Future<void> onAcceptPrice(BuildContext context) async {
     _updateLoadingButton(LoadableButton.accept, true);

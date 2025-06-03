@@ -1,22 +1,17 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
-import '../../../../components/buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
-import '../../../../core/extensions/datetime.dart';
-import '../../../../core/extensions/num.dart';
-import '../../../../core/extensions/string.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
-import '../../../../screens/chat/components/profile_image.dart';
 import '../../components/details_layout.dart';
 import '../components/banner.dart';
+import '../components/base_button.dart';
+import '../components/profile_and_contact_row.dart';
 import 'provider.dart';
 
 final _isInitializedStateProvider =
@@ -94,10 +89,8 @@ class _Page extends ConsumerWidget {
     final isReportingNotStarted =
         loadingButtons.contains(LoadableButton.serviceNotStarted);
 
-    final orderDetailsOrNull = orderDetailsAsyncValue.valueOrNull;
-    final extraDetails = orderDetailsOrNull?.extraDetails;
-    final status = orderDetailsOrNull?.status;
-    final price = orderDetailsOrNull?.price;
+    final isSilentlyReloading =
+        ref.watch(isSilentlyReloadingStateProvider(orderId));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Order Details')),
@@ -122,349 +115,176 @@ class _Page extends ConsumerWidget {
           final extraDetails = orderDetails.extraDetails!;
           final username = orderDetails.vendorName.split(' ').first;
 
-          return RefreshIndicator(
-            onRefresh: () => ref.refresh(
-                customerRegularOrderDetailsPageProvider(orderId).future),
-            child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.0.w,
-                vertical: 8.0.h,
+          return Column(
+            children: <Widget>[
+              CustomAnimatedSwitcher(
+                value: isSilentlyReloading,
+                child: LinearProgressIndicator(
+                  color: epicBlue,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
+                  minHeight: 2.0.h,
+                ),
               ),
-              children: <Widget>[
-                Row(
-                  spacing: 6.0.w,
-                  children: <Widget>[
-                    Text(
-                      'Service:',
-                      style: TextStyle(
-                        color: Colors.blueGrey.shade600,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14.0.sp,
-                      ),
-                    ),
-                    Text(
-                      extraDetails.serviceName,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15.0.sp,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'Order ID:',
-                      style: TextStyle(
-                        color: Colors.blueGrey.shade600,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14.0.sp,
-                      ),
-                    ),
-                    Text(
-                      orderDetails.reference.split('-').first,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15.0.sp,
-                      ),
-                    ),
-                  ],
-                ),
-                8.0.verticalSpace,
-
-                StatusBanner(
-                  orderDetails: orderDetails,
-                  username: username,
-                  isAccepting: isAccepting,
-                  isCanceling: isCanceling,
-                  isConfirmingProgress: isConfirmingProgress,
-                  isReportingNotStarted: isReportingNotStarted,
-                  onAcceptPrice: () => notifier.onAcceptPrice(context),
-                  onCancelOrder: () => notifier.onCancelOrder(context),
-                  onProposePrice: () => notifier.onProposePrice(context),
-                  onChatUser: () => notifier.onChatUser(context),
-                  onViewDisputeThread: () =>
-                      notifier.onViewDisputeThread(context),
-                  onConfirmInProgress: () =>
-                      notifier.onConfirmInProgress(context),
-                  onServiceHasStarted: () =>
-                      notifier.onServiceHasStarted(context),
-                ),
-
-                SizedBox(height: 12.0.h),
-                Divider(height: 8.0.h),
-                Text('Vendor', style: Theme.of(context).textTheme.titleMedium),
-                SizedBox(height: 6.0.h),
-
-                /// 📋 Request Details
-                Row(
-                  spacing: 8.0.w,
-                  children: <Widget>[
-                    ProfileImage(
-                      imageUrl: orderDetails.vendorPhotoFileUri,
-                      dimension: 48.0.w,
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => ref.refresh(
+                      customerRegularOrderDetailsPageProvider(orderId).future),
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 64.0.h),
+                    children: <Widget>[
+                      Row(
+                        spacing: 6.0.w,
                         children: <Widget>[
                           Text(
-                            username,
-                            style: const TextStyle(
+                            'Service:',
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade600,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.0.sp,
+                            ),
+                          ),
+                          Text(
+                            extraDetails.serviceName,
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
+                              fontSize: 15.0.sp,
                             ),
                           ),
-                          Row(
-                            spacing: 8.0.w,
-                            children: <Widget>[
-                              CustomAnimatedSwitcher(
-                                axis: Axis.horizontal,
-                                value: !orderDetailsAsyncValue.isLoading,
-                                borderRadius: BorderRadius.circular(5.0.r),
-                                placeholder: Center(
-                                  child: SizedBox.square(
-                                    dimension: 10.0.w,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.6.w,
-                                      color: epicBlue,
-                                      backgroundColor: epicBlueSecondary,
-                                    ),
-                                  ),
-                                ),
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 2.0.h,
-                                    horizontal: 8.0.w,
-                                  ),
-                                  color: Colors.teal,
-                                  child: Text(
-                                    orderDetails.status.text.camelCaseToWords,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.normal,
-                                      fontSize: 11.0.sp,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                orderDetails.statusDateChanged.timeAgo1(),
-                              ),
-                            ],
+                          const Spacer(),
+                          Text(
+                            'Order ID:',
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade600,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.0.sp,
+                            ),
+                          ),
+                          Text(
+                            orderDetails.reference.split('-').first,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15.0.sp,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    if (!extraDetails.status.isCompleted &&
-                        !extraDetails.status.isRejected &&
-                        !extraDetails.status.isCancelled &&
-                        !extraDetails.hasDispute)
-                      Row(
-                        spacing: 8.0.w,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: <Widget>[
-                          IconButton(
-                            onPressed: () => notifier.onChatUser(context),
-                            style: IconButton.styleFrom(
-                              foregroundColor: epicBlue,
-                              backgroundColor:
-                                  Colors.grey.shade400.withAlpha(50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.0.r),
-                              ),
-                              minimumSize: Size.zero,
-                              iconSize: 18.0.sp,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            icon: const Icon(Icons.chat_bubble),
-                          ),
-                          IconButton(
-                            onPressed: () => notifier.onCallUser(context),
-                            style: IconButton.styleFrom(
-                              foregroundColor: epicBlue,
-                              backgroundColor:
-                                  Colors.grey.shade400.withAlpha(50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.0.r),
-                              ),
-                              minimumSize: Size.zero,
-                              iconSize: 18.0.sp,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            icon: const Icon(CupertinoIcons.phone_fill),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-                8.0.verticalSpace,
-                Divider(height: 18.0.h),
+                      8.0.verticalSpace,
 
-                /// 📋 Request Details
-                PostDetailLayout(
-                  username: 'customerName',
-                  title: extraDetails.requestMessage ?? 'No description',
-                  address: extraDetails.customerAddress,
-                  createdOn: orderDetails.createdOn,
-                  fileUris: extraDetails.fileUris,
-                  isLoading: false,
-                  isCustomer: true,
-                  status: FeedResponseStatus.$Completed,
-                ),
+                      if (!isSilentlyReloading)
+                        StatusBanner(
+                          orderDetails: orderDetails,
+                          username: username,
+                          isAccepting: isAccepting,
+                          isCanceling: isCanceling,
+                          isConfirmingProgress: isConfirmingProgress,
+                          isReportingNotStarted: isReportingNotStarted,
+                          onAcceptPrice: () => notifier.onAcceptPrice(context),
+                          onCancelOrder: () => notifier.onCancelOrder(context),
+                          onProposePrice: () =>
+                              notifier.onProposePrice(context),
+                          onChatUser: () => notifier.onChatUser(context),
+                          onViewDisputeThread: () =>
+                              notifier.onViewDisputeThread(context),
+                          onConfirmInProgress: () =>
+                              notifier.onConfirmInProgress(context),
+                          onServiceHasStarted: () =>
+                              notifier.onServiceHasStarted(context),
+                        ),
 
-                if (extraDetails.status.isCreated ||
-                    extraDetails.status.isAccepted) ...[
-                  4.0.verticalSpace,
-                  Row(
-                    spacing: 12.0.w,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: AppButton.outlinedError(
-                          onPressed: () =>
-                              notifier.onCancelOrder(context, orderId),
-                          isLoading: isCanceling,
-                          text: 'Cancel',
-                        ),
+                      SizedBox(height: 6.0.h),
+                      Divider(height: 14.0.h),
+                      Text(
+                        'Vendor',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      Expanded(
-                        child: AppButton.filled(
-                          onPressed: isCanceling
-                              ? null
-                              : () => notifier.onEditOrderDetails(context),
-                          text: 'Edit',
-                        ),
+                      SizedBox(height: 6.0.h),
+
+                      /// 📋 Request Details
+                      ProfileAndContactRow(
+                        imageUrl: orderDetails.vendorPhotoFileUri,
+                        username: username,
+                        showStatus: !orderDetailsAsyncValue.isLoading,
+                        status: orderDetails.status,
+                        statusDateChanged: orderDetails.statusDateChanged,
+                        hasDispute: extraDetails.hasDispute,
+                        onChatUser: () => notifier.onChatUser(context),
+                        onCallUser: () => notifier.onCallUser(context),
                       ),
+                      8.0.verticalSpace,
+                      Divider(height: 18.0.h),
+
+                      /// 📋 Request Details
+                      PostDetailLayout(
+                        username: 'customerName',
+                        title: extraDetails.requestMessage ?? 'No description',
+                        address: extraDetails.customerAddress,
+                        createdOn: orderDetails.createdOn,
+                        fileUris: extraDetails.fileUris,
+                        isLoading: false,
+                        isCustomer: true,
+                        status: FeedResponseStatus.$Completed,
+                      ),
+
+                      if (extraDetails.status.isCreated ||
+                          extraDetails.status.isAccepted) ...[
+                        4.0.verticalSpace,
+                        Row(
+                          spacing: 12.0.w,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Expanded(
+                              child: AppButton.outlinedError(
+                                onPressed: () =>
+                                    notifier.onCancelOrder(context, orderId),
+                                isLoading: isCanceling,
+                                text: 'Cancel',
+                              ),
+                            ),
+                            Expanded(
+                              child: AppButton.filled(
+                                onPressed: isCanceling
+                                    ? null
+                                    : () =>
+                                        notifier.onEditOrderDetails(context),
+                                text: 'Edit',
+                              ),
+                            ),
+                          ],
+                        ),
+                        Divider(height: 24.0.h),
+                      ] else if (extraDetails.status.isStarted &&
+                          extraDetails.isVendorPossiblyAwol &&
+                          !extraDetails.hasDispute) ...[
+                        32.0.verticalSpace,
+                        Center(
+                          child: Text(
+                            'Having issue with this order?',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        8.0.verticalSpace,
+                        Center(
+                          child: AppButton.outlinedPrimary(
+                            text: 'Report a Problem',
+                            onPressed: () => notifier.onReportIssue(context),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  Divider(height: 24.0.h),
-                ] else if (extraDetails.status.isStarted &&
-                    extraDetails.isVendorPossiblyAwol &&
-                    !extraDetails.hasDispute) ...[
-                  32.0.verticalSpace,
-                  Center(
-                    child: Text(
-                      'Having issue with this order?',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  8.0.verticalSpace,
-                  Center(
-                    child: AppButton.outlinedPrimary(
-                      text: 'Report a Problem',
-                      onPressed: () => notifier.onReportIssue(context),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+                ),
+              ),
+            ],
           );
         },
       ),
-      bottomNavigationBar: orderDetailsAsyncValue.hasValue
-          ? SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  /// ☑️ Make payment Button
-                  if (status!.isAwaitingPayment)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: Column(
-                        spacing: 12.0.h,
-                        children: <Widget>[
-                          CustomAnimatedSwitcher(
-                            value: price != null,
-                            child: price == null
-                                ? const SizedBox.shrink()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 16.0.h,
-                                      horizontal: 16.0.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade200,
-                                      borderRadius:
-                                          BorderRadius.circular(12.0.r),
-                                    ),
-                                    child: Text(
-                                      'You are about to pay ${price.toPrice()} '
-                                      'to complete this request. '
-                                      'Please confirm payment to proceed',
-                                      style: TextStyle(
-                                        fontSize: 14.0.sp,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                          )
-                              .animate()
-                              .fadeIn(
-                                  delay: 500.ms,
-                                  duration: 500.ms,
-                                  curve: Curves.easeOut)
-                              .scaleXY(delay: 500.ms, curve: Curves.easeOut),
-                          CustomFilledButton(
-                            isLoading: price == null,
-                            text: price == null
-                                ? 'Pay'
-                                : 'Pay ${price.toPrice()} Now',
-                            onPressed: () => notifier.onMakePayment(context),
-                          ),
-                        ],
-                      ),
-                    )
-                  else if (status.isStarted)
-                    // else if (extraDetails!.status.isStarted &&
-                    //       extraDetails.isVendorPossiblyAwol &&
-                    //       !extraDetails.hasDispute)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: CustomFilledButton(
-                        icon: const Icon(Icons.location_pin),
-                        text: 'Where is my vendor?',
-                        onPressed: () => notifier.onWhereIsMyVendor(context),
-                      ),
-                    )
-                  else if (status.isCompleted && !extraDetails!.hasReviewed)
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 16.0.h,
-                        horizontal: 16.0.w,
-                      ),
-                      child: CustomFilledButton(
-                        text: 'Review order',
-                        onPressed: () => notifier.onReviewOrder(context),
-                      ),
-                    ),
-                ],
-              )
-                  .animate()
-                  .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-                  .slideY(
-                    begin: 0.3,
-                    end: 0.0,
-                    duration: 500.ms,
-                    curve: Curves.easeOut,
-                  )
-                  .then()
-                  .slideY(
-                    begin: 0.0,
-                    end: -0.02,
-                    duration: 200.ms,
-                    curve: Curves.easeOut,
-                  )
-                  .slideY(
-                    begin: -0.02,
-                    end: 0.0,
-                    duration: 150.ms,
-                    curve: Curves.easeIn,
-                  ),
-            )
-          : null,
+      bottomNavigationBar: ActionButton(
+        orderDetails: orderDetailsAsyncValue.value,
+        onMakePayment: () => notifier.onMakePayment(context),
+        onWhereIsMyVendor: () => notifier.onWhereIsMyVendor(context),
+        onReviewOrder: () => notifier.onReviewOrder(context),
+      ),
     );
   }
 }
