@@ -9,12 +9,14 @@ import r'../../../../components/webview.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
+import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/dail_contact.dart';
 import '../../../../utils/toast.dart';
+import '../../../dispute/page.dart';
 import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../components/modals.dart';
@@ -345,7 +347,11 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       final orderDetails = state.value!;
       final extraDetails = orderDetails.extraDetails!;
       final value = orderDetails.copyWith(
-        extraDetails: extraDetails.copyWith(hasDispute: true),
+        extraDetails: extraDetails.copyWith(
+          dispute: const Dispute(
+            status: DisputeStatus.$Pending,
+          ),
+        ),
       );
       state = AsyncData(value);
 
@@ -360,15 +366,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   void onViewDisputeThread(BuildContext context) =>
-      pushNamed(context, ChatScreen.routeName,
-          arguments: ChatScreenArgs(
-            isVendorOrder: true,
-            orderId: arg,
-            // photoFileUri: state.value!.vendorName,
-            photoFileUri: null,
-            isDispute: true,
-            username: state.value!.vendorName,
-          ));
+      pushNamed(context, DisputePage.routeName, arguments: (arg, true));
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);

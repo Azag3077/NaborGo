@@ -7,6 +7,7 @@ import '../../components/app_buttons.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../core/extensions/string.dart';
+import '../../data/network/api_services/dispute.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import '../vendor_profile/components/buttons.dart';
 import 'components/container.dart';
@@ -68,11 +69,11 @@ class IssueReportPage extends ConsumerWidget {
                   ]),
                 ),
               ),
-              SelectionOutlinedButton<IssueType>(
+              SelectionOutlinedButton<DisputeType>(
                 hintText: 'Select an issue type',
                 itemBuilder: (item) =>
                     Text(item.label.camelCaseToWords.toLowerCase().title),
-                items: IssueType.values,
+                items: DisputeType.values,
                 selected: state.type,
                 onSelected: notifier.updateType,
               ),
@@ -193,17 +194,4 @@ class IssueReportPage extends ConsumerWidget {
       ),
     );
   }
-}
-
-enum IssueType {
-  $ServiceNotDelivered,
-  $PoorQuality,
-  $Theft,
-  $PhysicalAssault,
-  $Harassment,
-  $VerbalThreat,
-  $PropertyDamage,
-  $Others;
-
-  String get label => name.replaceFirst('\$', '');
 }

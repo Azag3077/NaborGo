@@ -207,7 +207,7 @@ class _Page extends ConsumerWidget {
                         showStatus: !orderDetailsAsyncValue.isLoading,
                         status: orderDetails.status,
                         statusDateChanged: orderDetails.statusDateChanged,
-                        hasDispute: extraDetails.hasDispute,
+                        hasDispute: extraDetails.dispute != null,
                         onChatUser: () => notifier.onChatUser(context),
                         onCallUser: () => notifier.onCallUser(context),
                       ),
@@ -255,7 +255,7 @@ class _Page extends ConsumerWidget {
                         Divider(height: 24.0.h),
                       ] else if (extraDetails.status.isStarted &&
                           extraDetails.isVendorPossiblyAwol &&
-                          !extraDetails.hasDispute) ...[
+                          extraDetails.dispute == null) ...[
                         32.0.verticalSpace,
                         Center(
                           child: Text(

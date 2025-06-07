@@ -7,10 +7,10 @@ import 'package:image_picker/image_picker.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/network/api_services/dispute.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
-import 'page.dart';
 
 final issueReportPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -26,7 +26,7 @@ class _State {
 
   final bool isEmpty;
   final bool hasChanged;
-  final IssueType? type;
+  final DisputeType? type;
   final String description;
   final Set<String> filePaths;
 
@@ -35,7 +35,7 @@ class _State {
   _State copyWith({
     bool? isEmpty,
     bool? hasChanged,
-    IssueType? type,
+    DisputeType? type,
     String? description,
     Set<String>? filePaths,
   }) {
@@ -86,7 +86,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void updateHasChanged(bool value) =>
       state = state.copyWith(hasChanged: value);
 
-  void updateType(IssueType type) => state = state.copyWith(type: type);
+  void updateType(DisputeType type) => state = state.copyWith(type: type);
 
   Future<void> openFilePicker() async {
     if (_isPicking || !_canPickMoreMedia()) return;

@@ -42,36 +42,44 @@ class ApiError {
   }
 }
 
-class PaginatedResponse<T> {
-  PaginatedResponse({
-    this.isFetching = false,
+typedef PaginatedResponse<T> = _PaginatedResponse<T, void>;
+
+typedef PaginatedResponseWithExtra<T, E> = _PaginatedResponse<T, E>;
+
+class _PaginatedResponse<T, E> {
+  _PaginatedResponse({
     required this.totalCount,
     required this.data,
+    this.extra,
   });
 
-  final bool isFetching;
   final int totalCount;
   final List<T> data;
+  final E? extra;
 
-  factory PaginatedResponse.fromJson(
+  factory _PaginatedResponse.fromJson(
     Map<String, dynamic> json,
-    T Function(Map<String, dynamic>) fromJsonT,
-  ) {
-    return PaginatedResponse(
+    T Function(Map<String, dynamic>) fromJsonT, [
+    E Function(Map<String, dynamic>)? fromJsonE,
+  ]) {
+    return _PaginatedResponse(
       totalCount: json['totalCount'],
       data: (json['data'] as List).map((e) => fromJsonT(e)).toList(),
+      extra: fromJsonE != null && json['extra'] != null
+          ? fromJsonE(json['extra'])
+          : null,
     );
   }
 
-  PaginatedResponse<T> copyWith({
+  _PaginatedResponse<T, E> copyWith({
     List<T>? data,
     int? totalCount,
-    bool? isFetching,
+    E? extra,
   }) {
-    return PaginatedResponse<T>(
+    return _PaginatedResponse<T, E>(
       data: data ?? this.data,
       totalCount: totalCount ?? this.totalCount,
-      isFetching: isFetching ?? this.isFetching,
+      extra: extra ?? this.extra,
     );
   }
 }

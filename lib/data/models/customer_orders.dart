@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../enums.dart';
+import '../network/api_services/dispute.dart';
 
 class CustomerFullOrderDetails {
   CustomerFullOrderDetails({
@@ -24,7 +25,7 @@ class CustomerFullOrderDetails {
     required this.price,
     required this.priceAgreed,
     required this.hasReviewed,
-    required this.hasDispute,
+    this.dispute,
     required this.isVendorPossiblyAwol,
     this.startAgreed,
     required this.startAgreementReinitiated,
@@ -52,7 +53,7 @@ class CustomerFullOrderDetails {
   final num? price;
   final bool priceAgreed;
   final bool hasReviewed;
-  final bool hasDispute;
+  final Dispute? dispute;
   final bool isVendorPossiblyAwol;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
@@ -84,9 +85,12 @@ class CustomerFullOrderDetails {
           ? double.tryParse(json['Price'].toString())
           : null,
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
-      hasReviewed: bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
-      hasDispute: bool.tryParse(json['HasDispute']?.toLowerCase() ?? '') ?? false,
-      isVendorPossiblyAwol: bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ?? false,
+      hasReviewed:
+          bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
+      dispute: Dispute?.fromJson(json['Dispute']),
+      isVendorPossiblyAwol:
+          bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ??
+              false,
       startAgreed: (json['StartAgreed'] == null ||
               json['StartAgreed'].toString().isEmpty)
           ? null
@@ -125,7 +129,7 @@ class CustomerFullOrderDetails {
         priceAgreed: json['priceAgreed'],
         hasReviewed: json['hasReviewed'],
         startAgreed: json['startAgreed'],
-        hasDispute: json['hasDispute'] ?? false,
+        dispute: Dispute?.fromJson(json['dispute']),
         isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
         startAgreementReinitiated: json['startAgreementReinitiated'],
         cancelledByCustomer: json['cancelledByCustomer'],
@@ -180,7 +184,7 @@ class CustomerFullOrderDetails {
         status: status,
         priceAgreed: priceAgreed,
         hasReviewed: hasReviewed,
-        hasDispute: hasDispute,
+        dispute: dispute,
         isVendorPossiblyAwol: isVendorPossiblyAwol,
         priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
         cancelledByCustomer: cancelledByCustomer,
@@ -403,7 +407,7 @@ class OrderExtraDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
-    required this.hasDispute,
+    this.dispute,
     required this.hasReviewed,
     required this.isVendorPossiblyAwol,
     required this.priceLastProposedByCurrentUser,
@@ -423,7 +427,7 @@ class OrderExtraDetails {
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
-  final bool hasDispute;
+  final Dispute? dispute;
   final bool isVendorPossiblyAwol;
   final bool hasReviewed;
   final bool priceLastProposedByCurrentUser;
@@ -444,7 +448,7 @@ class OrderExtraDetails {
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
       startAgreed: json['startAgreed'],
-      hasDispute: json['hasDispute'] ?? false,
+      dispute: Dispute?.fromJson(json['dispute']),
       hasReviewed: json['hasReviewed'] ?? false,
       isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
@@ -466,7 +470,7 @@ class OrderExtraDetails {
     List<String>? fileUris,
     num? price,
     bool? priceAgreed,
-    bool? hasDispute,
+    Dispute? dispute,
     bool? isVendorPossiblyAwol,
     bool? priceLastProposedByCurrentUser,
     bool? cancelledByCustomer,
@@ -487,7 +491,7 @@ class OrderExtraDetails {
       price: price ?? this.price,
       startAgreed: startAgreed ?? this.startAgreed,
       priceAgreed: priceAgreed ?? this.priceAgreed,
-      hasDispute: hasDispute ?? this.hasDispute,
+      dispute: dispute ?? this.dispute,
       isVendorPossiblyAwol: isVendorPossiblyAwol ?? this.isVendorPossiblyAwol,
       priceLastProposedByCurrentUser:
           priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
@@ -513,12 +517,29 @@ class OrderExtraDetails {
       priceAgreed: details.priceAgreed,
       startAgreed: details.startAgreed,
       hasReviewed: details.hasReviewed,
-      hasDispute: details.hasDispute,
+      dispute: details.dispute,
       isVendorPossiblyAwol: details.isVendorPossiblyAwol,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
       cancelledByCustomer: details.cancelledByCustomer,
       status: details.status,
+    );
+  }
+}
+
+class Dispute {
+  const Dispute({
+    required this.status,
+    this.outcome,
+  });
+
+  final DisputeStatus status;
+  final DisputeOutcome? outcome;
+
+  factory Dispute.fromJson(Map<String, dynamic> json) {
+    return Dispute(
+      status: DisputeStatus.parse('status'),
+      outcome: DisputeOutcome.parse('outcome'),
     );
   }
 }

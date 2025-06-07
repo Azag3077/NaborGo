@@ -42,7 +42,7 @@ class ActionButton extends StatelessWidget {
         break;
       case RegularOrderStatus.$Started:
         if (orderDetails!.extraDetails!.isVendorPossiblyAwol &&
-            !orderDetails!.extraDetails!.hasDispute) {
+            orderDetails!.extraDetails!.dispute == null) {
           icon = const Icon(Icons.location_pin);
           text = 'Where is my vendor?';
           callback = onWhereIsMyVendor;

@@ -116,7 +116,7 @@ enum RegularOrderStatus {
       .join();
 
   static RegularOrderStatus parse(String str) =>
-      RegularOrderStatus.values.singleWhere((e) => e.label == str);
+      values.singleWhere((e) => e.label == str);
 }
 
 enum OrderTab {
