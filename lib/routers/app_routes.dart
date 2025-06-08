@@ -4,6 +4,7 @@ import '../components/webview.dart';
 import '../core/extensions/string.dart';
 import '../pages/account/customer/page.dart';
 import '../pages/booking_summary/page.dart';
+import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
 import '../pages/issue_report/page.dart';
@@ -93,6 +94,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
   CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
   IssueReportPage.routeName: (context) => const IssueReportPage(),
+  DisputePage.routeName: (context) => DisputePage(_getArgs(context)),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

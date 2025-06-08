@@ -5,14 +5,13 @@ import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:work4me/screens/chat/chat_hub.dart';
 import 'package:mime/mime.dart';
+import 'package:work4me/screens/chat/chat_hub.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/message.dart';
 import '../../data/network/api_services/order-messages.dart';
 import '../../data/network/constants.dart';
-import '../../data/network/dio_client.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -32,7 +31,7 @@ class _State {
     this.recorderState,
     this.elapsedDuration,
   });
-  
+
   final String? id;
   final String message;
   final bool emojiShowing;
@@ -92,7 +91,7 @@ class ChatNotifier extends StateNotifier<_State> {
         return ChatBox(animation: animation, item: item);
       },
     );
-    
+
     final latestMessage = list.length > 0 ? list[0] : null;
     final latestTimestamp = latestMessage?.sentTime;
     await fetchExistingMessages(after: latestTimestamp);
@@ -104,7 +103,8 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected((error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected(
+        (error) => showToast('Connection lost. Reconnecting...'));
 
     await chatHub.connect();
 
@@ -137,14 +137,10 @@ class ChatNotifier extends StateNotifier<_State> {
     );
   }
 
-   Future<void> fetchExistingMessages({DateTime? after}) async {
+  Future<void> fetchExistingMessages({DateTime? after}) async {
     final paginatedData = args.isVendorOrder
-      ? await OrderMessagesController.getByVendorOrderId(
-          orderId: args.orderId,
-          after: after,
-          pageNumber: 0,
-          pageSize: 40
-        )
+        ? await OrderMessagesController.getByVendorOrderId(
+            orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(
             orderId: args.orderId,
             after: after,
@@ -159,7 +155,7 @@ class ChatNotifier extends StateNotifier<_State> {
     }
   }
 
-  void onEmoji(BuildContext context) {
+  void onEmoji() {
     focusNode.unfocus();
     // Simulating a delay to ensure the keyboard is dismissed before showing the emoji picker
     state = state.copyWith(emojiShowing: !state.emojiShowing);
@@ -244,19 +240,20 @@ class ChatNotifier extends StateNotifier<_State> {
 
     if (canSend || selectedFilePath != null) {
       final newMessage = MessageData(
-        orderId: args.orderId,
-        senderUserId: senderUserId,
-        file: await getFileBase64(selectedFilePath),
-        fileName: selectedFilePath?.split('/').last,
-        contentType: selectedFilePath != null ? lookupMimeType(selectedFilePath) : null,
-        message: state.message
-      );
+          orderId: args.orderId,
+          senderUserId: senderUserId,
+          file: await getFileBase64(selectedFilePath),
+          fileName: selectedFilePath?.split('/').last,
+          contentType: selectedFilePath != null
+              ? lookupMimeType(selectedFilePath)
+              : null,
+          message: state.message);
 
-       try {
-          await chatHub.sendMessage(newMessage.toJson());
-        } catch (e) {
-          showToast('Failed to send message');
-          return;
+      try {
+        await chatHub.sendMessage(newMessage.toJson());
+      } catch (e) {
+        showToast('Failed to send message');
+        return;
       }
 
       messageController.clear();
@@ -304,6 +301,5 @@ class ChatNotifier extends StateNotifier<_State> {
 
 final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
-        (ref, args) => 
-          ChatNotifier(ref.watch(userProfileProvider)?.id ?? '', 
+        (ref, args) => ChatNotifier(ref.watch(userProfileProvider)?.id ?? '',
             '$baseUrl$orderMessageChatHub', args));

@@ -278,7 +278,7 @@ class StatusBanner extends StatelessWidget {
           );
         }
       case RegularOrderStatus.$Started:
-        if (details.hasDispute) {
+        if (details.dispute != null) {
           color = Colors.amber;
           icon = Icons.warning;
           body = Text.rich(

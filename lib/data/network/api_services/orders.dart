@@ -28,7 +28,9 @@ abstract class OrdersController {
     }
 
     for (String path in filePaths) {
-      final filename = path.split('/').last;
+      final filename = path
+          .split('/')
+          .last;
       final file = await MultipartFile.fromFile(path, filename: filename);
       formData.files.add(MapEntry('Files', file));
     }
@@ -136,10 +138,8 @@ abstract class OrdersController {
         response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
   }
 
-  static Future<CustomerOrderDetails> getCustomerOrderDetailsOld(
-    String id,
-    bool hasValue,
-  ) async {
+  static Future<CustomerOrderDetails> getCustomerOrderDetailsOld(String id,
+      bool hasValue,) async {
     final data = {'hasValue': hasValue};
     final response = await DioClient.dio.get(
       '$customerOrderEndpoint/$id',
@@ -149,10 +149,8 @@ abstract class OrdersController {
     return CustomerOrderDetails.fromJson(response.data);
   }
 
-  static Future<OrderExtraDetails> getCustomerOrderDetails(
-    String id,
-    bool hasValue,
-  ) async {
+  static Future<OrderExtraDetails> getCustomerOrderDetails(String id,
+      bool hasValue,) async {
     final data = {'hasValue': hasValue};
     final response = await DioClient.dio.get(
       '$customerOrderEndpoint/$id',
@@ -172,15 +170,13 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<DateTime>> confirmOrderInProgress(
-    String id,
-    bool isStarted,
-  ) async {
+  static Future<ApiResponse<DateTime>> confirmOrderInProgress(String id,
+      bool isStarted,) async {
     final data = {'isStarted': isStarted};
 
     try {
       final response =
-          await DioClient.dio.put('/orders/$id/confirm-start', data: data);
+      await DioClient.dio.put('/orders/$id/confirm-start', data: data);
 
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
@@ -190,10 +186,8 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> setOrderPrice(
-    String id,
-    num amount,
-  ) async {
+  static Future<ApiResponse<bool>> setOrderPrice(String id,
+      num amount,) async {
     final data = {'amount': amount};
     try {
       await DioClient.dio.put('/invoices/$id/order/price', data: data);
@@ -236,13 +230,16 @@ abstract class OrdersController {
     }
 
     for (String path in filePaths) {
-      final filename = path.split('/').last;
+      final filename = path
+          .split('/')
+          .last;
       final file = await MultipartFile.fromFile(path, filename: filename);
       data.files.add(MapEntry('Files', file));
     }
 
     try {
-      final response = await DioClient.dio.post('/order-disputes', data: data);
+      final response =
+      await DioClient.dio.post('/vendor/order-disputes', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

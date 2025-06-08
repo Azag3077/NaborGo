@@ -38,3 +38,4 @@ const biometricEnabledKey = 'biometric-enabled';
 
 // // Hubs // //
 const orderMessageChatHub = 'chathub/order-message';
+const orderDisputeMessageChatHub = 'chathub/order-dispute-message';

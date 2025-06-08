@@ -2,15 +2,16 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/network/api_services/dispute.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
-import 'page.dart';
 
 final issueReportPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -26,7 +27,7 @@ class _State {
 
   final bool isEmpty;
   final bool hasChanged;
-  final IssueType? type;
+  final DisputeType? type;
   final String description;
   final Set<String> filePaths;
 
@@ -35,7 +36,7 @@ class _State {
   _State copyWith({
     bool? isEmpty,
     bool? hasChanged,
-    IssueType? type,
+    DisputeType? type,
     String? description,
     Set<String>? filePaths,
   }) {
@@ -52,9 +53,16 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   bool _isPicking = false;
   final _maxMediaLength = 6;
+  Position? _position;
 
   @override
-  _State build() => const _State();
+  _State build() {
+    _getUserCurrentPosition();
+    return const _State();
+  }
+
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
 
   Future<void> onPopInvokedWithResult(
     BuildContext context,
@@ -86,7 +94,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void updateHasChanged(bool value) =>
       state = state.copyWith(hasChanged: value);
 
-  void updateType(IssueType type) => state = state.copyWith(type: type);
+  void updateType(DisputeType type) => state = state.copyWith(type: type);
 
   Future<void> openFilePicker() async {
     if (_isPicking || !_canPickMoreMedia()) return;
@@ -149,14 +157,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
+    // Oh praise thy name, of thy Lord our God. Oh praise his name.
+
     final orderId = ModalRoute.of(context)!.settings.arguments as String;
+    _position ??= await _getUserCurrentPosition();
     final response = await OrdersController.reportIssue(
       orderId: orderId,
       type: state.type!.label,
       description: state.description,
       filePaths: state.filePaths.toList(),
-      longitude: 0,
-      latitude: 0,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
     );
 
     if (!context.mounted) return;
