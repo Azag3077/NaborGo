@@ -250,7 +250,7 @@ class ChatNotifier extends StateNotifier<_State> {
           message: state.message);
 
       try {
-        await chatHub.sendMessage(newMessage.toJson());
+        await chatHub.sendMessage(newMessage.toJson(), sendMessageHubMethod);
       } catch (e) {
         showToast('Failed to send message');
         return;
