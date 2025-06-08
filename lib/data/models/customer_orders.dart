@@ -87,7 +87,8 @@ class CustomerFullOrderDetails {
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
       hasReviewed:
           bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
-      dispute: Dispute?.fromJson(json['Dispute']),
+      dispute:
+          json['Dispute'] == null ? null : Dispute.fromJson(json['Dispute']),
       isVendorPossiblyAwol:
           bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ??
               false,
@@ -129,7 +130,8 @@ class CustomerFullOrderDetails {
         priceAgreed: json['priceAgreed'],
         hasReviewed: json['hasReviewed'],
         startAgreed: json['startAgreed'],
-        dispute: Dispute?.fromJson(json['dispute']),
+        dispute:
+            json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
         isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
         startAgreementReinitiated: json['startAgreementReinitiated'],
         cancelledByCustomer: json['cancelledByCustomer'],
@@ -448,7 +450,8 @@ class OrderExtraDetails {
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       cancelledByCustomer: json['cancelledByCustomer'],
       startAgreed: json['startAgreed'],
-      dispute: Dispute?.fromJson(json['dispute']),
+      dispute:
+          json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
       hasReviewed: json['hasReviewed'] ?? false,
       isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
@@ -531,15 +534,20 @@ class Dispute {
   const Dispute({
     required this.status,
     this.outcome,
+    this.adminNotes,
   });
 
   final DisputeStatus status;
   final DisputeOutcome? outcome;
+  final String? adminNotes;
 
   factory Dispute.fromJson(Map<String, dynamic> json) {
     return Dispute(
-      status: DisputeStatus.parse('status'),
-      outcome: DisputeOutcome.parse('outcome'),
+      status: DisputeStatus.parse(json['status']),
+      outcome: json['outcome'] == null
+          ? null
+          : DisputeOutcome.parse(json['outcome']),
+      adminNotes: json['adminNotes'],
     );
   }
 }

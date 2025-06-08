@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../components/dialog.dart';
@@ -52,9 +53,16 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   bool _isPicking = false;
   final _maxMediaLength = 6;
+  Position? _position;
 
   @override
-  _State build() => const _State();
+  _State build() {
+    _getUserCurrentPosition();
+    return const _State();
+  }
+
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
 
   Future<void> onPopInvokedWithResult(
     BuildContext context,
@@ -149,14 +157,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
+    // Oh praise thy name, of thy Lord our God. Oh praise his name.
+
     final orderId = ModalRoute.of(context)!.settings.arguments as String;
+    _position ??= await _getUserCurrentPosition();
     final response = await OrdersController.reportIssue(
       orderId: orderId,
       type: state.type!.label,
       description: state.description,
       filePaths: state.filePaths.toList(),
-      longitude: 0,
-      latitude: 0,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
     );
 
     if (!context.mounted) return;

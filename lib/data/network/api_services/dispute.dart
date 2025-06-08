@@ -1,16 +1,17 @@
+import '../../models/message.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class DisputeController {
-  static Future<PaginatedResponseWithExtra<DisputeMessage, DisputeResponse>>
-      getDisputeData({
+  static Future<DisputeResponse> getDisputeData({
     required String id,
+    required bool isRegularOrder,
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
   }) async {
     final response = await DioClient.dio.get(
-      '/vendor/order-disputes',
+      '/${isRegularOrder ? 'vendor' : 'post'}/order-disputes',
       queryParameters: {
         'OrderId': id,
         // 'MessageAfter': id,
@@ -20,11 +21,7 @@ abstract class DisputeController {
       },
     );
 
-    return PaginatedResponseWithExtra.fromJson(
-      response.data['messages'],
-      DisputeMessage.fromJson,
-      DisputeResponse.fromJson,
-    );
+    return DisputeResponse.fromJson(response.data);
   }
 }
 
@@ -36,14 +33,16 @@ class DisputeResponse {
     required this.type,
     required this.outcome,
     required this.fileUris,
+    required this.messages,
   });
 
   final String? description;
   final DateTime createdOn;
   final DisputeStatus status;
   final DisputeType type;
-  final DisputeOutcome outcome;
+  final DisputeOutcome? outcome;
   final List<String> fileUris;
+  final PaginatedResponse<MessageData> messages;
 
   factory DisputeResponse.fromJson(Map<String, dynamic> json) {
     return DisputeResponse(
@@ -51,8 +50,12 @@ class DisputeResponse {
       createdOn: DateTime.parse(json['createdOn'] + 'Z'),
       status: DisputeStatus.parse(json['status']),
       type: DisputeType.parse(json['type']),
-      outcome: DisputeOutcome.parse(json['outcome']),
+      outcome: json['outcome'] == null
+          ? null
+          : DisputeOutcome.parse(json['outcome']),
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
+      messages:
+          PaginatedResponse.fromJson(json['messages'], MessageData.fromJson),
     );
   }
 }
@@ -90,8 +93,10 @@ enum DisputeStatus {
   $EscalatedToAuthorities,
   $Dismissed;
 
+  String get label => name.replaceFirst('\$', '');
+
   static DisputeStatus parse(String str) =>
-      values.singleWhere((e) => e.name == str);
+      values.singleWhere((e) => e.label == str);
 }
 
 enum DisputeOutcome {
@@ -100,8 +105,10 @@ enum DisputeOutcome {
   $ResolvedManually,
   $Dismissed;
 
+  String get label => name.replaceFirst('\$', '');
+
   static DisputeOutcome parse(String str) =>
-      values.singleWhere((e) => e.name == str);
+      values.singleWhere((e) => e.label == str);
 }
 
 enum DisputeType {
@@ -117,5 +124,5 @@ enum DisputeType {
   String get label => name.replaceFirst('\$', '');
 
   static DisputeType parse(String str) =>
-      values.singleWhere((e) => e.name == str);
+      values.singleWhere((e) => e.label == str);
 }
