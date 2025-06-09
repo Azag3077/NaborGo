@@ -29,7 +29,9 @@ class DisputePage extends ConsumerWidget {
     final state = ref.watch(disputePageFutureProvider(args));
     // final stateAsyncValue = ref.watch(disputePageFutureProvider(args));
     final notifier = ref.read(disputePageFutureProvider(args).notifier);
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifier.registerAnimatedListReady();
+    });
     final description = state.disputeData?.description;
     final files = state.disputeData?.fileUris ?? [];
 

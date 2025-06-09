@@ -21,7 +21,9 @@ abstract class DisputeController {
       },
     );
 
-    return DisputeResponse.fromJson(response.data);
+    var responseData = DisputeResponse.fromJson(response.data);
+    await Future.wait(responseData.messages.data.map((message) => message.processFileUri()));
+    return responseData;
   }
 }
 

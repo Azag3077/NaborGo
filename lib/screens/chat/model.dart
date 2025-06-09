@@ -18,7 +18,9 @@ class ListModel<E> {
 
   void insert(int index, E item) {
     _items.insert(index, item);
-    _animatedList!.insertItem(index);
+    if (_animatedList != null) {
+      _animatedList!.insertItem(index);
+    }
   }
 
   E removeAt(int index) {

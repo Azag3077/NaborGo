@@ -80,6 +80,8 @@ class ChatNotifier extends StateNotifier<_State> {
   final (String, bool) args;
   late final _orderId = args.$1;
   late final _isRegularOrder = args.$2;
+  final List<MessageData> _pendingInserts = [];
+  bool _hasAnimatedList = false;
 
   final focusNode = FocusNode();
   final scrollController = ScrollController();
@@ -145,7 +147,17 @@ class ChatNotifier extends StateNotifier<_State> {
     );
   }
 
+  void registerAnimatedListReady() {
+    _hasAnimatedList = true;
+    for (final msg in _pendingInserts.reversed) {
+      list.insert(0, msg);
+    }
+    _pendingInserts.clear();
+  }
+
+
   Future<void> fetchExistingMessages({DateTime? after}) async {
+
     final disputeData = await DisputeController.getDisputeData(
       id: _orderId,
       isRegularOrder: _isRegularOrder,
@@ -155,10 +167,13 @@ class ChatNotifier extends StateNotifier<_State> {
     );
 
     state = state.copyWith(disputeData: disputeData);
-
     for (final message in disputeData.messages.data.reversed) {
       if (!list.contains((m) => m.id == message.id)) {
-        list.insert(0, message);
+        if (_hasAnimatedList) {
+          list.insert(0, message);
+        } else {
+          _pendingInserts.add(message);
+        }
       }
     }
   }
@@ -282,14 +297,6 @@ class ChatNotifier extends StateNotifier<_State> {
         return;
       }
 
-      // Reset UI state
-      messageController.clear();
-      audioController.stop();
-      state.attachments.clear();
-      state.medias.clear();
-      state = state.copyWith();
-
-      // Locally classify files for UI preview
       final newMessage = MessageData(
         orderId: _orderId,
         senderUserId: senderUserId,
@@ -297,6 +304,13 @@ class ChatNotifier extends StateNotifier<_State> {
         message: state.message,
         sentTime: newMessageDto.sentTime,
       );
+
+      // Reset UI state
+      messageController.clear();
+      audioController.stop();
+      state.attachments.clear();
+      state.medias.clear();
+      state = state.copyWith();
       
       for (final filePath in allFilePaths) {
         newMessage.processLocalPath(filePath);
