@@ -6,7 +6,6 @@ class MessageDto {
     required this.senderUserId,
     this.message,
     this.files = const [],
-    this.sentTime,
     this.latitude,
     this.longitude,
   });
@@ -15,7 +14,6 @@ class MessageDto {
   final String senderUserId;
   final String? message;
   final List<FileString> files;
-  final DateTime? sentTime;
   final double? latitude;
   final double? longitude;
 
@@ -24,9 +22,6 @@ class MessageDto {
       orderId: json['orderId'],
       senderUserId: json['senderUserId'],
       message: json['message'],
-      sentTime: json['sentTime'] != null
-          ? DateTime.tryParse(json['sentTime'])
-          : null,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
       files: (json['files'] as List<dynamic>?)
@@ -41,7 +36,6 @@ class MessageDto {
       'orderId': orderId,
       'senderUserId': senderUserId,
       'message': message,
-      'sentTime': sentTime?.toIso8601String(),
       'latitude': latitude,
       'longitude': longitude,
       'files': files.map((f) => f.toJson()).toList(),
