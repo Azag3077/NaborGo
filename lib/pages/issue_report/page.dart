@@ -8,9 +8,9 @@ import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../core/extensions/string.dart';
 import '../../data/network/api_services/dispute.dart';
+import '../../components/picked_image_container.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import '../vendor_profile/components/buttons.dart';
-import 'components/container.dart';
 import 'provider.dart';
 
 class IssueReportPage extends ConsumerWidget {

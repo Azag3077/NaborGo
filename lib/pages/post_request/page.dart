@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../utils/validators.dart';
-import 'components/container.dart';
 import 'provider.dart';
 
 class PostRequestPageArgs {
@@ -121,7 +121,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             minLines: 1,
                           ),
                           Padding(
-                            padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
+                            padding:
+                                EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
                             child: Align(
                               alignment: Alignment.centerRight,
                               child: Text(

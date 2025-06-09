@@ -6,13 +6,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/animated_widgets.dart';
 import '../../../components/bottom_sheet_layout.dart';
 import '../../../components/buttons.dart';
+import '../../../components/picked_image_container.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../routers/router.dart';
-import '../../post_request/components/container.dart';
 import '../../post_request/provider.dart';
 import 'buttons.dart';
 

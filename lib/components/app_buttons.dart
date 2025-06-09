@@ -236,21 +236,26 @@ class _LoadableChild extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         Flexible(child: FittedBox(child: Text(text))),
-        CustomAnimatedSwitcher(
-          value: isLoading,
-          axis: Axis.horizontal,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(8.0.w, 2.0.h, 2.0.w, 2.0.h),
-            child: SizedBox.square(
-              dimension: 14.0.w,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.0.w,
-                color: epicBlue,
-                backgroundColor: epicBlueSecondary,
-                strokeCap: StrokeCap.round,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            CustomAnimatedSwitcher(
+              value: isLoading,
+              axis: Axis.horizontal,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(8.0.w, 2.0.h, 2.0.w, 2.0.h),
+                child: SizedBox.square(
+                  dimension: 14.0.w,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.0.w,
+                    color: epicBlue,
+                    backgroundColor: epicBlueSecondary,
+                    strokeCap: StrokeCap.round,
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ],
     );

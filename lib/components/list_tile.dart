@@ -36,54 +36,51 @@ class CustomListTile extends StatelessWidget {
         color: tileIconColor,
       );
     } else if (leadingSvgIconPath != null) {
-      child = SvgPicture.asset(leadingSvgIconPath!);
+      child = SvgPicture.asset(
+        leadingSvgIconPath!,
+        height: 24.w,
+        width: 24.w,
+      );
     } else {
       child = Image.asset(
         leadingPngIconPath!,
-        height: 20.h,
-        width: 20.w,
+        height: 24.w,
+        width: 24.w,
       );
     }
 
-    return Container(
-      height: 44.h,
-      width: 44.w,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: tileIconBgColor,
-      ),
-      child: child,
-    );
+    return child;
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      leading: leading ?? _buildLeading,
-      title: Text(
-        titleText,
-        style: Work4MeTextStyle.caption1Regular.copyWith(
-          fontSize: 16.0.sp,
-          color: blackText,
-          fontWeight: FontWeight.w500,
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.0.h),
+      child: ListTile(
+        onTap: onTap,
+        leading: leading ?? _buildLeading,
+        horizontalTitleGap: 18.0.w,
+        title: Text(
+          titleText,
+          style: Work4MeTextStyle.caption1Regular.copyWith(
+            fontSize: 16.0.sp,
+            color: blackText,
+            fontWeight: FontWeight.w500,
+          ),
         ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0.r),
+          side: BorderSide(color: Colors.grey.shade300),
+        ),
+        trailing: trailing ??
+            Icon(
+              Icons.chevron_right,
+              color: mithrilColor,
+            ),
+        visualDensity: VisualDensity(horizontal: -4, vertical: -4),
+        contentPadding:
+            contentPadding ?? EdgeInsets.symmetric(horizontal: 12.0.w),
       ),
-      tileColor: tileColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0.r),
-      ),
-      trailing: trailing ??
-          Icon(
-            Icons.chevron_right,
-            color: mithrilColor,
-          ),
-      contentPadding: contentPadding ??
-          EdgeInsets.symmetric(
-            horizontal: 12.0.w,
-            vertical: 4.0.h,
-          ),
     );
   }
 }

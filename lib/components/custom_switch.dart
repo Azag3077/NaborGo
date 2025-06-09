@@ -21,6 +21,8 @@ class CustomSwitch extends StatelessWidget {
           value: value,
           activeTrackColor: epicBlue,
           activeColor: whiteText,
+          padding: EdgeInsets.zero,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onChanged: onChanged ?? (_) {},
         ),
       ),
