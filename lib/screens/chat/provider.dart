@@ -5,11 +5,14 @@ import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:mime/mime.dart';
 import 'package:work4me/screens/chat/chat_hub.dart';
 
 import '../../constants/asset_path.dart';
+import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
+import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order-messages.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
@@ -225,45 +228,67 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onSend() async {
-    String? selectedFilePath;
+    final List<String> allFilePaths = [];
 
     if (audioController.isRecording) {
-      selectedFilePath = await audioController.stop(true);
+      final String? audioPath = await audioController.stop(true);
+      if (audioPath != null) {
+        allFilePaths.add(audioPath);
+      }
     }
 
-    // If no audio is recorded, check attachments or media
-    if (selectedFilePath == null && state.attachments.isNotEmpty) {
-      selectedFilePath = state.attachments.first; // Use the first attachment
-    } else if (selectedFilePath == null && state.medias.isNotEmpty) {
-      selectedFilePath = state.medias.first; // Use the first media
+    allFilePaths.addAll(state.attachments);
+    allFilePaths.addAll(state.medias);
+
+    // Prepare file payloads
+    final List<FileString> files = [];
+    for (final filePath in allFilePaths) {
+      final base64 = await getFileBase64(filePath);
+      final mimeType = lookupMimeType(filePath);
+      final fileName = filePath.split('/').last;
+
+      files.add(FileString(
+        file: base64,
+        contentType: mimeType,
+        fileName: fileName,
+      ));
     }
 
-    if (canSend || selectedFilePath != null) {
-      final newMessage = MessageData(
-          orderId: args.orderId,
-          senderUserId: senderUserId,
-          file: await getFileBase64(selectedFilePath),
-          fileName: selectedFilePath?.split('/').last,
-          contentType: selectedFilePath != null
-              ? lookupMimeType(selectedFilePath)
-              : null,
-          message: state.message);
-
+    if (canSend || files.isNotEmpty) {
+      final position = await Geolocator.getCurrentPosition();
+      final newMessageDto = MessageDto(
+        orderId: args.orderId,
+        senderUserId: senderUserId,
+        message: state.message,
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude
+      );
       try {
-        await chatHub.sendMessage(newMessage.toJson(), sendMessageHubMethod);
+        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
       } catch (e) {
         showToast('Failed to send message');
         return;
       }
+
+      final newMessage = MessageData(
+        orderId: args.orderId,
+        senderUserId: senderUserId,
+        id: null,
+        message: state.message,
+        sentTime: DateTime.now()
+      );
 
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
-      if (selectedFilePath != null) {
-        newMessage.processLocalPath(selectedFilePath);
+      
+      for (final filePath in allFilePaths) {
+        newMessage.processLocalPath(filePath);
       }
+
       list.insert(0, newMessage);
     } else {
       startAudioRecord();

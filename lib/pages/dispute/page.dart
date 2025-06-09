@@ -6,7 +6,7 @@ import '../../constants/color_constants.dart';
 import '../../screens/chat/components/emoji_picker_layout.dart';
 import '../../screens/chat/components/media_layout.dart';
 import '../../screens/chat/components/message_box.dart';
-import 'provider1.dart';
+import 'provider.dart';
 
 class DisputePage extends ConsumerWidget {
   const DisputePage(this.args, {super.key});

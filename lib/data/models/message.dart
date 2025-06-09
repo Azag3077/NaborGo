@@ -37,39 +37,18 @@ class MessageData {
   final DateTime? sentTime;
 
   Future<void> processFileUri() async {
-    // TODO: Remove when fileUri field is removed.
-    // Handle single fileUri
-    if (fileUri != null && fileUri!.isNotEmpty) {
-      try {
-        final filePath = await FileDownloadService().downloadFile(fileUri!);
-        String extension = fileUri!.split('.').last.toLowerCase();
-
-        if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
-          medias.add(filePath);
-        } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
-          audio = filePath;
-        } else {
-          attachments.add(filePath);
-        }
-      } catch (e) {
-        throw('Failed to download file: $e');
-      }
-    }
-
     // Handle multiple fileUris
     if (fileUris.isNotEmpty) {
       for (final uri in fileUris) {
-        if (uri.isEmpty) continue;
         try {
-          final filePath = await FileDownloadService().downloadFile(uri);
           String extension = uri.split('.').last.toLowerCase();
 
           if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
-            medias.add(filePath);
+            medias.add(uri);
           } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
-            audio = filePath;
+            audio = uri;
           } else {
-            attachments.add(filePath);
+            attachments.add(uri);
           }
         } catch (e) {
           throw('Failed to download file: $e');
