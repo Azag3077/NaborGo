@@ -101,7 +101,7 @@ class CustomerAccountScreen extends ConsumerWidget {
           ),
           _buildTitle('Edit Profile'),
           CustomListTile(
-            onTap: () => notifier.onEditEmail(context),
+            onTap: () => notifier.onEditPhone(context),
             leadingIconData: CupertinoIcons.phone_fill,
             titleText: 'Change phone number',
           ),
