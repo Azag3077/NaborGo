@@ -65,12 +65,12 @@ class ChatHub {
   }
 
   /// Sends your message DTO (as JSON) to the Hub method "SendMessage"
-  Future<void> sendMessage(Map<String, dynamic> message) async {
+  Future<void> sendMessage(Map<String, dynamic> message, String hubMethod) async {
     if (_connection.state != HubConnectionState.Connected) {
       await connect();
     }
     if (_connection.state == HubConnectionState.Connected) {
-      await _connection.invoke('SendMessage', args: [message]);
+      await _connection.invoke(hubMethod, args: [message]);
     } else {
       throw Exception('Connection is not active.');
     }

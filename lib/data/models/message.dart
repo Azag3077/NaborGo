@@ -12,11 +12,12 @@ class MessageData {
     this.contentType = '',
     this.fileName = '',
     attachments,
+    fileUris,
     medias,
     this.audio,
     this.isRead = false,
     this.sentTime,
-  }): medias = medias ?? [], attachments = attachments ?? [];
+  }): medias = medias ?? [], attachments = attachments ?? [], fileUris = fileUris ?? [];
 
   final String? id;
   final String? orderId;
@@ -25,6 +26,7 @@ class MessageData {
   final String? message;
   final String? file;
   final String? fileUri; // TODO: Refactor. This field is only used in response not create.
+  final List<String> fileUris; // For response only, not used in create
   final String? fileName;
   final String? contentType;
   List<String> attachments;
@@ -35,23 +37,23 @@ class MessageData {
   final DateTime? sentTime;
 
   Future<void> processFileUri() async {
-    if (fileUri == null || fileUri!.isEmpty) {
-      return;
-    }
+    // Handle multiple fileUris
+    if (fileUris.isNotEmpty) {
+      for (final uri in fileUris) {
+        try {
+          String extension = uri.split('.').last.toLowerCase();
 
-    try {
-      final filePath = await FileDownloadService().downloadFile(fileUri!);
-      String extension = fileUri!.split('.').last.toLowerCase();
-
-      if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
-        medias.add(filePath); // Treat as media (image)
-      } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
-        audio = filePath;
-      } else {
-        attachments.add(filePath); // Default to attachment
+          if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
+            medias.add(uri);
+          } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
+            audio = uri;
+          } else {
+            attachments.add(uri);
+          }
+        } catch (e) {
+          throw('Failed to download file: $e');
+        }
       }
-    } catch (e) {
-      throw('Failed to download file: $e');
     }
   }
 
@@ -59,15 +61,13 @@ class MessageData {
     String extension = filePath.split('.').last.toLowerCase();
 
     if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
-      medias.add(filePath!);
+      medias.add(filePath);
     } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
       audio = filePath;
     } else {
-      attachments.add(filePath!);
+      attachments.add(filePath);
     }
   }
-
-
 
   factory MessageData.fromJson(Map<String, dynamic> json) {
 
@@ -78,6 +78,10 @@ class MessageData {
       receiverUserId: json['receiverUserId'] as String?,
       message: json['message'] as String? ?? '',
       fileUri: json['fileUri'],
+      fileUris: (json['fileUris'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+          [],
       isRead: json['isRead'] as bool? ?? false,
       sentTime: json['sentTime'] != null
           ? DateTime.tryParse(json['sentTime'] as String)
@@ -92,6 +96,7 @@ class MessageData {
       'senderUserId': senderUserId,
       'file': file,
       'fileUri': fileUri,
+      'fileUris': fileUris,
       'fileName': fileName,
       'contentType': contentType,
       'receiverId': receiverUserId,

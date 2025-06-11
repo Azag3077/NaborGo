@@ -5,14 +5,16 @@ import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:work4me/screens/chat/chat_hub.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:mime/mime.dart';
+import 'package:work4me/screens/chat/chat_hub.dart';
 
 import '../../constants/asset_path.dart';
+import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
+import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order-messages.dart';
 import '../../data/network/constants.dart';
-import '../../data/network/dio_client.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -32,7 +34,7 @@ class _State {
     this.recorderState,
     this.elapsedDuration,
   });
-  
+
   final String? id;
   final String message;
   final bool emojiShowing;
@@ -92,7 +94,7 @@ class ChatNotifier extends StateNotifier<_State> {
         return ChatBox(animation: animation, item: item);
       },
     );
-    
+
     final latestMessage = list.length > 0 ? list[0] : null;
     final latestTimestamp = latestMessage?.sentTime;
     await fetchExistingMessages(after: latestTimestamp);
@@ -104,7 +106,8 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected((error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected(
+        (error) => showToast('Connection lost. Reconnecting...'));
 
     await chatHub.connect();
 
@@ -137,14 +140,10 @@ class ChatNotifier extends StateNotifier<_State> {
     );
   }
 
-   Future<void> fetchExistingMessages({DateTime? after}) async {
+  Future<void> fetchExistingMessages({DateTime? after}) async {
     final paginatedData = args.isVendorOrder
-      ? await OrderMessagesController.getByVendorOrderId(
-          orderId: args.orderId,
-          after: after,
-          pageNumber: 0,
-          pageSize: 40
-        )
+        ? await OrderMessagesController.getByVendorOrderId(
+            orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(
             orderId: args.orderId,
             after: after,
@@ -159,7 +158,7 @@ class ChatNotifier extends StateNotifier<_State> {
     }
   }
 
-  void onEmoji(BuildContext context) {
+  void onEmoji() {
     focusNode.unfocus();
     // Simulating a delay to ensure the keyboard is dismissed before showing the emoji picker
     state = state.copyWith(emojiShowing: !state.emojiShowing);
@@ -229,44 +228,67 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onSend() async {
-    String? selectedFilePath;
+    final List<String> allFilePaths = [];
 
     if (audioController.isRecording) {
-      selectedFilePath = await audioController.stop(true);
+      final String? audioPath = await audioController.stop(true);
+      if (audioPath != null) {
+        allFilePaths.add(audioPath);
+      }
     }
 
-    // If no audio is recorded, check attachments or media
-    if (selectedFilePath == null && state.attachments.isNotEmpty) {
-      selectedFilePath = state.attachments.first; // Use the first attachment
-    } else if (selectedFilePath == null && state.medias.isNotEmpty) {
-      selectedFilePath = state.medias.first; // Use the first media
+    allFilePaths.addAll(state.attachments);
+    allFilePaths.addAll(state.medias);
+
+    // Prepare file payloads
+    final List<FileString> files = [];
+    for (final filePath in allFilePaths) {
+      final base64 = await getFileBase64(filePath);
+      final mimeType = lookupMimeType(filePath);
+      final fileName = filePath.split('/').last;
+
+      files.add(FileString(
+        file: base64,
+        contentType: mimeType,
+        fileName: fileName,
+      ));
     }
 
-    if (canSend || selectedFilePath != null) {
+    if (canSend || files.isNotEmpty) {
+      final position = await Geolocator.getCurrentPosition();
+      final newMessageDto = MessageDto(
+        orderId: args.orderId,
+        senderUserId: senderUserId,
+        message: state.message,
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude
+      );
+      try {
+        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
+      } catch (e) {
+        showToast('Failed to send message');
+        return;
+      }
+
       final newMessage = MessageData(
         orderId: args.orderId,
         senderUserId: senderUserId,
-        file: await getFileBase64(selectedFilePath),
-        fileName: selectedFilePath?.split('/').last,
-        contentType: selectedFilePath != null ? lookupMimeType(selectedFilePath) : null,
-        message: state.message
+        id: null,
+        message: state.message,
+        sentTime: DateTime.now()
       );
-
-       try {
-          await chatHub.sendMessage(newMessage.toJson());
-        } catch (e) {
-          showToast('Failed to send message');
-          return;
-      }
 
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
-      if (selectedFilePath != null) {
-        newMessage.processLocalPath(selectedFilePath);
+      
+      for (final filePath in allFilePaths) {
+        newMessage.processLocalPath(filePath);
       }
+
       list.insert(0, newMessage);
     } else {
       startAudioRecord();
@@ -304,6 +326,5 @@ class ChatNotifier extends StateNotifier<_State> {
 
 final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
-        (ref, args) => 
-          ChatNotifier(ref.watch(userProfileProvider)?.id ?? '', 
+        (ref, args) => ChatNotifier(ref.watch(userProfileProvider)?.id ?? '',
             '$baseUrl$orderMessageChatHub', args));

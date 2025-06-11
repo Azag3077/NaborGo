@@ -226,7 +226,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
         isVendorOrder: true,
         orderId: arg,
         photoFileUri: null,
-        username: '',
+        username: state.value!.vendorName,
       ),
     );
   }

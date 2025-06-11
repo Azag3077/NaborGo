@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:device_preview_plus/device_preview_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -11,10 +13,43 @@ import 'pages/task_order_details/post/vendor/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 
+class KeyboardService with WidgetsBindingObserver {
+  KeyboardService._privateConstructor() {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  static final KeyboardService instance = KeyboardService._privateConstructor();
+
+  static double keyboardHeight = 320.0;
+  static double keyboardAnimHeight = 0.0;
+
+  Timer? _keyboardDebounce;
+
+  @override
+  void didChangeMetrics() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    final pixelRatio = views.firstOrNull?.devicePixelRatio ?? 1.0;
+    final bottomInset = views.firstOrNull?.viewInsets.bottom ?? 0.0;
+
+    keyboardAnimHeight = bottomInset / pixelRatio;
+
+    _keyboardDebounce?.cancel();
+    _keyboardDebounce = Timer(const Duration(milliseconds: 200), () {
+      if (bottomInset > 0) keyboardHeight = bottomInset / pixelRatio;
+    });
+  }
+
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+  }
+}
+
 final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  KeyboardService.instance; // Initialize it
+
   await DioClient().initializeClient();
   await Firebase.initializeApp(
     options: const FirebaseOptions(
@@ -46,10 +81,8 @@ class Work4Me extends ConsumerWidget {
     if (segments.isNotEmpty) {
       final id = int.tryParse(segments[0]);
       if (id == null) return;
-      navigatorKey.currentState?.pushNamed(
-        VendorPostOrderDetailsPage.routeName,
-        arguments: id
-      );
+      navigatorKey.currentState
+          ?.pushNamed(VendorPostOrderDetailsPage.routeName, arguments: id);
     }
   }
 
