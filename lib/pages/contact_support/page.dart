@@ -58,7 +58,7 @@ class ContactSupportPage extends ConsumerWidget {
               8.0.verticalSpace,
               Center(
                 child: Text(
-                  'How can will help you?',
+                  'How can we help you?',
                   style: TextStyle(
                     fontSize: 18.0.sp,
                     fontWeight: FontWeight.bold,
