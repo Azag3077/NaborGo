@@ -270,7 +270,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       image: ImageAssetNames.circleCheckmark,
       title: 'Your account was successfully created!',
       subtitle: 'Only one click to explore '
-          'getting yor needed service provider.',
+          'getting your needed service provider.',
       buttonText: 'Log In',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
