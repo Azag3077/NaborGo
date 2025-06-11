@@ -110,7 +110,7 @@ class CustomerAccountScreen extends ConsumerWidget {
             leadingIconData: CupertinoIcons.mail_solid,
             titleText: 'Change email address',
           ),
-          _buildTitle('Edit Profile'),
+          _buildTitle('Account Options'),
           CustomListTile(
             onTap: () => notifier.onLogout(context),
             leadingIconData: Icons.logout,
