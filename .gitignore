@@ -44,3 +44,6 @@ app.*.map.json
 
 rough.dart
 .env/
+
+.fvm
+.fvmrc
