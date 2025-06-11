@@ -166,7 +166,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (response.data != true) return showToast('Invalid code');
 
     _timer?.cancel();
-    onPhoneCodeChanged('');
+    if (verificationType.isEmail) {
+      onEmailCodeChanged('');
+    } else {
+      onPhoneCodeChanged('');
+    }
     state = state.copyWith(popIndex: state.index + 1);
 
     showSuccessDialog(
