@@ -92,7 +92,7 @@ class MyPostTab extends ConsumerWidget {
             return OwnerTaskDetailsCard(
               key: ValueKey(details.id),
               imageUrl: userProfile.photoFileUri,
-              username: userProfile.fullname,
+              username: userProfile.fullName,
               title: details.title,
               content: details.content,
               createdOn: details.createdOn,

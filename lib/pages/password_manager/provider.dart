@@ -36,7 +36,6 @@ class _State {
 class _Notifier extends StateNotifier<_State> {
   _Notifier(this._ref) : super(_State());
   final Ref _ref;
-  final formKey = GlobalKey<FormState>();
   final oldPasswordController = TextEditingController();
   final newPasswordController = TextEditingController();
   final confirmNewPasswordController = TextEditingController();
@@ -58,7 +57,10 @@ class _Notifier extends StateNotifier<_State> {
   void toggleConfirmPasswordTextVisibility() => state = state.copyWith(
       isSecureConfirmNewPassword: !state.isSecureConfirmNewPassword);
 
-  Future<void> onSave(BuildContext context) async {
+  Future<void> onSave(
+    BuildContext context,
+    GlobalKey<FormState> formKey,
+  ) async {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context, canPop: false);

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../core/extensions/string.dart';
 import '../../models/user.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -48,6 +49,31 @@ abstract class UserApiService {
     }
   }
 
+  static Future<ApiResponse> changeEmailOrPhoneNumber({
+    required String text,
+    required String password,
+  }) async {
+    try {
+      await DioClient.dio.put(
+        text.isEmail
+            ? '/users/me/request-email-change'
+            : r'/users/me/request-phonenumber-change',
+        data: json.encode({
+          text.isEmail ? 'newEmail' : 'newPhoneNumber': text,
+          'password': password,
+        }),
+      );
+      return ApiResponse();
+    } on DioException catch (err) {
+      ApiError error = err.error as ApiError;
+      if (err.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
+      }
+
+      return ApiResponse(error: error);
+    }
+  }
+
   static Future<ApiResponse> updateDeviceToken(String token) async {
     try {
       await DioClient.dio.post(deviceTokens, data: {'token': token});
@@ -76,6 +102,21 @@ abstract class UserApiService {
       final response =
           await DioClient.dio.post('/support-messages', data: data);
       return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<String>> updateProfileImage(String filePath) async {
+    const path = '/users/me/photo';
+    final filename = filePath.split('/').last;
+    final formData = FormData.fromMap({
+      'PhotoFile': await MultipartFile.fromFile(filePath, filename: filename),
+    });
+
+    try {
+      final response = await DioClient.dio.put(path, data: formData);
+      return ApiResponse<String>(data: response.data['photoFileUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

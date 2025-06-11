@@ -12,6 +12,7 @@ import '../../components/place_holders.dart';
 import '../../components/video_player/ui.dart';
 import '../../components/video_thumbnail.dart';
 import '../../core/extensions/num_duration.dart';
+import '../../core/extensions/string.dart';
 import 'components/painter.dart';
 import 'models/media.dart';
 import 'provider.dart';
@@ -249,13 +250,27 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
           final url = widget.imageUrls[index];
           return Hero(
             tag: url,
-            child: ExtendedImage.network(
+            child: url.isUrl ? ExtendedImage.network(
               url,
               fit: BoxFit.contain,
               mode: ExtendedImageMode.gesture,
               enableSlideOutPage: true,
               cacheWidth: 1000,
               cacheKey: Uri.parse(url).pathSegments.last,
+              initGestureConfigHandler: (_) {
+                return GestureConfig(
+                  minScale: 1.0,
+                  maxScale: 4.0,
+                  initialScale: 1.0,
+                  inPageView: true,
+                );
+              },
+            ) : ExtendedImage.file(
+              File(url),
+              fit: BoxFit.contain,
+              mode: ExtendedImageMode.gesture,
+              enableSlideOutPage: true,
+              cacheWidth: 1000,
               initGestureConfigHandler: (_) {
                 return GestureConfig(
                   minScale: 1.0,

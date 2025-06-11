@@ -44,9 +44,11 @@ class CustomerAccountScreen extends ConsumerWidget {
         children: <Widget>[
           Center(
             child: UserProfileImage(
+              dimension: 124.0.w,
               imageUrl: userProfile.photoFileUri,
-              onTap: () => notifier.onEditProfile(context),
-              onEdit: () => notifier.onEditProfile(context),
+              isLoading: state.updatingImage,
+              onUpdate: (value) => notifier.onUpdateProfileImage(context, value),
+              onRemove: () => notifier.onRemoveProfileImage(context),
             ),
           ),
           SizedBox(height: 24.0.h),
