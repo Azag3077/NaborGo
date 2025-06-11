@@ -7,6 +7,7 @@ import '../../data/network/api_services/user.dart';
 import '../../pages/select_login_type/page.dart';
 import '../../routers/app_routes.dart';
 import '../contact_support/page.dart';
+import '../edit_profile/page.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
 import 'components/dialog.dart';
@@ -87,9 +88,11 @@ class _ProfileNotifier extends Notifier<_State> {
 
   void onAbout(BuildContext context) {}
 
-  void onEditPhone(BuildContext context) {}
+  void onEditPhone(BuildContext context) =>
+      pushNamed(context, EditProfileScreen.routeName, arguments: true);
 
-  void onEditEmail(BuildContext context) {}
+  void onEditEmail(BuildContext context) =>
+      pushNamed(context, EditProfileScreen.routeName, arguments: false);
 
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(
@@ -107,4 +110,4 @@ class _ProfileNotifier extends Notifier<_State> {
 }
 
 final profileNotifierProvider =
-NotifierProvider<_ProfileNotifier, _State>(_ProfileNotifier.new);
+    NotifierProvider<_ProfileNotifier, _State>(_ProfileNotifier.new);

@@ -12,7 +12,7 @@ import '../../routers/router.dart';
 import '../../utils/toast.dart';
 
 final contactSupportPageProvider =
-    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
   const _State({
@@ -55,11 +55,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
-  Future<void> onPopInvokedWithResult(
-    BuildContext context,
-    bool didPop,
-    bool? result,
-  ) async {
+  Future<void> onPopInvokedWithResult(BuildContext context,
+      bool didPop,
+      bool? result,) async {
     if (didPop) return;
 
     final canPop = await showModalBottomSheet<bool>(
@@ -70,7 +68,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           icon: ImageAssetNames.trashCan,
           title: 'Discard',
           subtitle:
-              'Are you sure you want to discard your report? Changes made will be lost.',
+          'Are you sure you want to discard your report? Changes made will be lost.',
           isError: true,
           pryBtnText: 'Yes, discard',
         );
@@ -132,16 +130,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(filePaths: images?.toSet());
   }
 
-  Future<void> onSubmit(
-    BuildContext context,
-    GlobalKey<FormState> formKey,
-  ) async {
+  Future<void> onSubmit(BuildContext context,
+      GlobalKey<FormState> formKey,) async {
     if (!formKey.currentState!.validate()) return;
-
-    // if (state.message.isEmpty && state.filePaths.isEmpty) {
-    //   return showToast(
-    //       'Please provide either a message or photo(s) of your issue.');
-    // }
 
     showSpinnerDialog(context);
 
