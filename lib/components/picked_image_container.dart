@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/place_holders.dart';
-import '../../../core/extensions/num.dart';
-import '../../../core/extensions/string.dart';
+import 'place_holders.dart';
+import '../core/extensions/num.dart';
+import '../core/extensions/string.dart';
 
 Future<int> _getNetworkImageSizeInBytes(String imageUrl) async {
   if (imageUrl.isNotUrl) return await File(imageUrl).length();

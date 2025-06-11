@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/feed.dart';
 import '../../utils/validators.dart';
 import '../post_order_details/components/scrollable_clipped_text.dart';
-import '../post_request/components/container.dart';
 import 'provider.dart';
 
 class OfferHelpPage extends ConsumerWidget {

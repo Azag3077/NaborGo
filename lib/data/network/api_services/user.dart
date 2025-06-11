@@ -57,6 +57,31 @@ abstract class UserApiService {
     }
   }
 
+  static Future<ApiResponse<String>> contactSupport({
+    required String subject,
+    required String message,
+    List<String> filePaths = const [],
+  }) async {
+    final data = FormData.fromMap({'Subject': subject});
+
+    if (message.isNotEmpty) {
+      data.fields.add(MapEntry('Message', message));
+    }
+
+    for (String path in filePaths) {
+      final filename = path.split('/').last;
+      final file = await MultipartFile.fromFile(path, filename: filename);
+      data.files.add(MapEntry('Files', file));
+    }
+
+    try {
+      final response = await DioClient.dio.post('/contact-support', data: data);
+      return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<void> logout() async {
     await DioClient().clearToken();
     await DioClient.updateUser({});

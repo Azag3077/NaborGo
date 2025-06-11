@@ -1,12 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/custom_switch.dart';
 import '../../../components/list_tile.dart';
-import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
-import '../../../core/extensions/string.dart';
 import '../../../utils/providers.dart';
 import '../components/profile_image.dart';
 import '../provider.dart';
@@ -15,6 +14,19 @@ class CustomerAccountScreen extends ConsumerWidget {
   const CustomerAccountScreen({super.key});
 
   static const routeName = 'customer-account';
+
+  Widget _buildTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.only(top: 4.0.h, bottom: 4.0.h),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 17.0.sp,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,77 +39,86 @@ class CustomerAccountScreen extends ConsumerWidget {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: const Text('Account'),
       ),
-      body: SingleChildScrollView(
+      body: ListView(
         padding: EdgeInsets.all(16.0.sp),
-        child: Column(
-          spacing: 8.0.h,
-          children: <Widget>[
-            UserProfileImage(
+        children: <Widget>[
+          Center(
+            child: UserProfileImage(
               imageUrl: userProfile.photoFileUri,
               onTap: () => notifier.onEditProfile(context),
               onEdit: () => notifier.onEditProfile(context),
             ),
-            SizedBox(height: 24.0.h),
-            //////////////////////////////////////////////////////////
-            /// PROFILE PAGE
-            /////////////////////////////////////////////////////////
-            CustomListTile(
-              onTap: () => notifier.togglePushNotificationSwitch(context),
-              leadingIconData: Icons.notifications_none_outlined,
-              titleText: Work4MeText.pushNotification,
-              trailing: CustomSwitch(
-                value: state.pushNotification,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
-              ),
+          ),
+          SizedBox(height: 24.0.h),
+          //////////////////////////////////////////////////////////
+          /// PROFILE PAGE
+          /////////////////////////////////////////////////////////
+          _buildTitle('Notification'),
+          CustomListTile(
+            onTap: () => notifier.togglePushNotificationSwitch(context),
+            leadingIconData: Icons.notifications_none_outlined,
+            titleText: Work4MeText.pushNotification,
+            trailing: CustomSwitch(
+              value: state.pushNotification,
             ),
-            CustomListTile(
-              onTap: () => notifier.toggleBioSignInSwitch(context),
-              leadingIconData: Icons.fingerprint_outlined,
-              titleText: Work4MeText.biometric,
-              trailing: CustomSwitch(
-                value: state.bioSignIn,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
-              ),
+            contentPadding: EdgeInsets.fromLTRB(
+              16.0.w,
+              4.0.h,
+              8.0.w,
+              4.0.h,
             ),
-            CustomListTile(
-              onTap: () => notifier.onChangePassword(context),
-              leadingIconData: Icons.verified_user,
-              titleText: Work4MeText.changePassword.title,
+          ),
+          _buildTitle('Security'),
+          CustomListTile(
+            onTap: () => notifier.toggleBioSignInSwitch(context),
+            leadingIconData: Icons.fingerprint_outlined,
+            titleText: Work4MeText.biometric,
+            trailing: CustomSwitch(
+              value: state.bioSignIn,
             ),
-            CustomListTile(
-              onTap: () => notifier.onContactSupport(context),
-              leadingIconData: Icons.headset_mic_outlined,
-              titleText: Work4MeText.contactSupport1.title,
+            contentPadding: EdgeInsets.fromLTRB(
+              16.0.w,
+              4.0.h,
+              8.0.w,
+              4.0.h,
             ),
-            CustomListTile(
-              onTap: () => notifier.onAbout(context),
-              leadingPngIconPath: Work4MeAssetsPath.about,
-              titleText: Work4MeText.about,
-            ),
-            // CustomListTile(
-            //   onTap: () => notifier.onLogout(context),
-            //   leadingIconData: Icons.logout_outlined,
-            //   titleText: Work4MeText.logout,
-            // ),
-            CustomListTile(
-              onTap: () => notifier.onLogout(context),
-              leadingIconData: Icons.logout_outlined,
-              titleText: Work4MeText.switchToVendor,
-            ),
+          ),
+          CustomListTile(
+            onTap: () => notifier.onChangePassword(context),
+            leadingIconData: Icons.verified_user,
+            titleText: 'Change password',
+          ),
+          _buildTitle('Support'),
+          CustomListTile(
+            onTap: () => notifier.onContactSupport(context),
+            leadingIconData: Icons.headset_mic,
+            titleText: 'Contact support',
+          ),
+          CustomListTile(
+            onTap: () => notifier.onAbout(context),
+            leadingIconData: Icons.info,
+            titleText: Work4MeText.about,
+          ),
+          _buildTitle('Edit Profile'),
+          CustomListTile(
+            onTap: () => notifier.onEditPhone(context),
+            leadingIconData: CupertinoIcons.phone_fill,
+            titleText: 'Change phone number',
+          ),
+          CustomListTile(
+            onTap: () => notifier.onEditEmail(context),
+            leadingIconData: CupertinoIcons.mail_solid,
+            titleText: 'Change email address',
+          ),
+          _buildTitle('Account Options'),
+          CustomListTile(
+            onTap: () => notifier.onLogout(context),
+            leadingIconData: Icons.logout,
+            titleText: Work4MeText.switchToVendor,
+          ),
 
-            SizedBox(height: 24.0.h),
-          ],
-        ),
+          SizedBox(height: 64.0.h),
+        ],
       ),
     );
   }
