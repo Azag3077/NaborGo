@@ -4,7 +4,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
+import '../../data/network/api_response.dart';
+import '../../data/network/api_services/user.dart';
 import '../../data/network/api_services/verification_codes.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 
 final verifyOtpPageProvider =
@@ -15,21 +18,25 @@ class _State {
     this.countdown = 0,
     this.code = '',
     this.isLoading = false,
+    this.isResending = false,
   });
 
   final int countdown;
   final String code;
   final bool isLoading;
+  final bool isResending;
 
   _State copyWith({
     int? countdown,
     String? code,
     bool? isLoading,
+    bool? isResending,
   }) {
     return _State(
       countdown: countdown ?? this.countdown,
       code: code ?? this.code,
       isLoading: isLoading ?? this.isLoading,
+      isResending: isResending ?? this.isResending,
     );
   }
 }
@@ -62,35 +69,64 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onSendVerification(
     String provider,
     VerificationType verificationType,
+    [String? password,]
   ) async {
-    final response = await _verificationController.create(
-      userName: provider,
-      verificationType: verificationType,
-    );
+    state = state.copyWith(isResending: true);
+
+    late final ApiResponse response;
+    if (password == null) {
+      response = await _verificationController.create(
+        userName: provider,
+        verificationType: verificationType,
+      );
+    } else {
+      response = await UserApiService.changeEmailOrPhoneNumber(
+        text: provider,
+        password: password,
+      );
+    }
+
+    state = state.copyWith(isResending: false);
 
     // TODO: Implement shared error message info.
-    if (response.data != true) return showToast(response.error!.message);
+    if (response.hasError) return showToast(response.error!.message);
+
+    startTimer();
   }
 
   Future<void> onVerifyCode(
     BuildContext context,
     String provider,
-    VoidCallback onComplete,
+    String? password,
+    VoidCallback? onComplete,
   ) async {
     state = state.copyWith(isLoading: true);
 
-    final response = await _verificationController.validate(
-      userName: provider,
-      code: state.code,
-    );
+    late final ApiResponse response;
+    if (password == null) {
+      response = await _verificationController.validate(
+        userName: provider,
+        code: state.code,
+      );
+    } else {
+      response = await UserApiService.verifyEmailOrPhoneNumber(
+        text: provider,
+        code: state.code,
+      );
+    }
 
     if (!context.mounted) return;
     state = state.copyWith(isLoading: false);
 
-    if (response.data != true) return showToast('Invalid code');
+    if (response.hasError) return showToast(response.error!.message);
 
     _timer?.cancel();
 
-    onComplete();
+    onComplete?.call();
+    if (onComplete == null) {
+      pop(context, response.data);
+    } else {
+      onComplete();
+    }
   }
 }

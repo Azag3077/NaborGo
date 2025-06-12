@@ -13,11 +13,13 @@ import 'provider.dart';
 class VerifyOtpPageArgs {
   const VerifyOtpPageArgs({
     required this.provider,
-    required this.onComplete,
+    this.onComplete,
+    this.password,
   });
 
   final String provider;
-  final VoidCallback onComplete;
+  final String? password;
+  final VoidCallback? onComplete;
 }
 
 class VerifyOtpPage extends ConsumerWidget {
@@ -54,18 +56,30 @@ class VerifyOtpPage extends ConsumerWidget {
                   VerifyOtpView(
                     provider: pageArgs.provider,
                     countdown: state.countdown,
+                    isResending: state.isResending,
                     onChanged: notifier.onChanged,
                     onCompleted: (_) => notifier.onVerifyCode(
-                        context, pageArgs.provider, pageArgs.onComplete),
+                      context,
+                      pageArgs.provider,
+                      pageArgs.password,
+                      pageArgs.onComplete,
+                    ),
                     onSend: () => notifier.onSendVerification(
-                        pageArgs.provider, verificationType),
+                      pageArgs.provider,
+                      verificationType,
+                      pageArgs.password,
+                    ),
                   ),
                   CustomFilledButton(
                     text: 'Verify OTP',
                     isLoading: state.isLoading,
                     isDisabled: state.code.length != 4,
                     onPressed: () => notifier.onVerifyCode(
-                        context, pageArgs.provider, pageArgs.onComplete),
+                      context,
+                      pageArgs.provider,
+                      pageArgs.password,
+                      pageArgs.onComplete,
+                    ),
                   ),
                 ],
               ),

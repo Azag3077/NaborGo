@@ -58,12 +58,37 @@ abstract class UserApiService {
         text.isEmail
             ? '/users/me/request-email-change'
             : r'/users/me/request-phonenumber-change',
-        data: json.encode({
+        data: {
           text.isEmail ? 'newEmail' : 'newPhoneNumber': text,
           'password': password,
-        }),
+        },
       );
       return ApiResponse();
+    } on DioException catch (err) {
+      ApiError error = err.error as ApiError;
+      if (err.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
+      }
+
+      return ApiResponse(error: error);
+    }
+  }
+
+  static Future<ApiResponse> verifyEmailOrPhoneNumber({
+    required String text,
+    required String code,
+  }) async {
+    try {
+      final response = await DioClient.dio.put(
+        text.isEmail
+            ? '/users/me/verify-email'
+            : '/users/me/verify-phone-number',
+        data: {
+          text.isEmail ? 'newEmail' : 'newPhoneNumber': text,
+          'code': code,
+        },
+      );
+      return ApiResponse(data: response.data['user']);
     } on DioException catch (err) {
       ApiError error = err.error as ApiError;
       if (err.type == DioExceptionType.badResponse) {
