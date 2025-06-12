@@ -49,7 +49,7 @@ class _Provider {
   void onBellIcon(BuildContext context) =>
       pushNamed(context, NotificationPage.routeName);
 
-  void onFirstname(BuildContext context) =>
+  void onProfile(BuildContext context) =>
       pushNamed(context, CustomerAccountScreen.routeName);
 
   void onPostFeed(BuildContext context) =>

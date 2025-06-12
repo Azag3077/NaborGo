@@ -77,6 +77,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required to make keepAlive work
+
     final userProfile = ref.watch(userProfileProvider);
     final catAsyncValue = ref.watch(customerHomeFutureProvider);
     final notifier = ref.read(customerHomeFutureProvider1);
@@ -87,12 +88,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
     return Scaffold(
       appBar: HomeAppBar(
-        toolbarHeight: 132.0.h,
+        toolbarHeight: 110.0.h,
         firstname: userProfile?.firstName,
-        onFirstname: () => notifier.onFirstname(context),
+        imageUrl: userProfile?.photoFileUri,
+        onProfile: () => notifier.onProfile(context),
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
-          SizedBox(height: 8.0.h),
           CustomTextField(
             hintText: Work4MeText.searchService,
             prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
@@ -102,7 +103,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             radius: 8.0.r,
             onTap: notifier.onSearchService,
           ),
-          SizedBox(height: 26.0.h),
+          SizedBox(height: 12.0.h),
         ],
       ),
       body: postAsyncValue.when(
