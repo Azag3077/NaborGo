@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
+import 'animated_widgets.dart';
 
 class CustomTextFormField extends StatelessWidget {
   const CustomTextFormField({
@@ -148,8 +149,9 @@ class CustomTextFormField extends StatelessWidget {
                   ),
                 ),
               ),
-              if (state.hasError && state.errorText != null)
-                Padding(
+              CustomAnimatedSwitcher(
+                value: state.hasError && state.errorText != null,
+                child: Padding(
                   padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
                   child: Row(
                     children: <Widget>[
@@ -161,7 +163,7 @@ class CustomTextFormField extends StatelessWidget {
                       SizedBox(width: 8.0.w),
                       Expanded(
                         child: Text(
-                          state.errorText!,
+                          state.errorText ?? '',
                           style: Work4MeTextStyle.caption2Regular.copyWith(
                             color: Theme.of(context).colorScheme.error,
                           ),
@@ -170,6 +172,7 @@ class CustomTextFormField extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
             ],
           );
         },

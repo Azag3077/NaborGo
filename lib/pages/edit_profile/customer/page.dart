@@ -2,112 +2,128 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
+import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
+import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
-import '../../../pages/account/components/profile_image.dart';
+import '../../../core/extensions/animation.dart';
 import '../../../utils/providers.dart';
+import '../../../utils/validators.dart';
 import '../provider.dart';
 
-class CustomerEditProfileScreen extends ConsumerStatefulWidget {
+class CustomerEditProfileScreen extends ConsumerWidget {
   const CustomerEditProfileScreen({super.key});
 
-  @override
-  ConsumerState<CustomerEditProfileScreen> createState() =>
-      _CustomerEditProfileScreenState();
-}
-
-class _CustomerEditProfileScreenState
-    extends ConsumerState<CustomerEditProfileScreen> {
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
+  static final _formKey = GlobalKey<FormState>();
 
   @override
-  void initState() {
-    super.initState();
-
-    final userProfile = ref.read(userProfileProvider)!;
-    _emailController.text = userProfile.email;
-    _phoneController.text = userProfile.phoneNumber;
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _phoneController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    ref.watch(editProfileNotifierProvider);
+    final state = ref.watch(editProfileNotifierProvider);
     final notifier = ref.read(editProfileNotifierProvider.notifier);
+
+    late final String title;
+    late final String label;
+    late final String value;
+    late final String fieldLabel;
+    late final String fieldHintText;
+    late final TextInputType keyboardType;
+    Iterable<String>? autofillHints;
+    List<TextInputFormatter>? inputFormatters;
+    int? maxLength;
+    late final FormFieldValidator<String> validator;
+
+    final isEmail = ModalRoute.of(context)!.settings.arguments as bool;
+
+    if (isEmail) {
+      title = 'Edit email';
+      label = 'edit address';
+      value = userProfile.email ?? '';
+      fieldLabel = 'Email';
+      fieldHintText = 'Enter ${value.isEmpty ? '' : 'new '}email address';
+      autofillHints = const [AutofillHints.email];
+      keyboardType = TextInputType.emailAddress;
+      validator = Validator.validateEmail;
+    } else {
+      title = 'Edit phone number';
+      label = 'phone number';
+      value = userProfile.phoneNumber;
+      fieldLabel = 'Phone number';
+      fieldHintText = 'Enter ${value.isEmpty ? '' : 'new '}phone number';
+      keyboardType = TextInputType.phone;
+      maxLength = 11;
+      inputFormatters = [FilteringTextInputFormatter.digitsOnly];
+      validator = Validator.validatePhoneNumber;
+    }
 
     return Scaffold(
       appBar: AppBar(
+        title: Text(title),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: const Text(Work4MeText.editProfile),
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0.sp),
-        child: Column(
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: EdgeInsets.all(16.0.sp),
           children: <Widget>[
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: <Widget>[
-                    UserProfileImage(
-                      imageUrl: userProfile.photoFileUri,
-                      onTap: () => notifier.onEditProfile(context),
-                      onEdit: () => notifier.onEditProfile(context),
-                    ),
-                    SizedBox(height: 40.0.h),
-                    CustomTextFormField(
-                      readOnly: true,
-                      label: Work4MeText.firstName,
-                      initialValue: userProfile.firstName,
-                    ),
-                    CustomTextFormField(
-                      readOnly: true,
-                      label: Work4MeText.lastName,
-                      initialValue: userProfile.lastName,
-                    ),
-                    CustomTextFormField(
-                      label: Work4MeText.email,
-                      hintText: Work4MeText.emailHintText,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      controller: _emailController,
-                    ),
-                    CustomTextFormField(
-                      label: 'Phone',
-                      hintText: 'Enter phone',
-                      keyboardType: TextInputType.phone,
-                      maxLength: 11,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      controller: _phoneController,
-                    ),
-                  ],
-                ),
+            if (value.isNotEmpty)
+              CustomTextFormField(
+                readOnly: true,
+                label: 'Current $label',
+                hintText: userProfile.email,
+              ),
+            CustomTextFormField(
+              label: fieldLabel,
+              hintText: fieldHintText,
+              keyboardType: keyboardType,
+              autofillHints: autofillHints,
+              maxLength: maxLength,
+              inputFormatters: inputFormatters,
+              validator: validator,
+              onChanged: notifier.updateText,
+            ),
+            CustomTextFormField(
+              label: Work4MeText.currentPassword,
+              hintText: Work4MeText.currentPasswordHintText,
+              obscureText: state.isSecureOldPassword,
+              onChanged: notifier.updatePassword,
+              textInputAction: TextInputAction.next,
+              validator: Validator.validateLoginPassword,
+              margin: EdgeInsets.zero,
+              suffixIcon: IconButton(
+                onPressed: notifier.toggleOldPasswordTextVisibility,
+                icon: state.isSecureOldPassword
+                    ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
+                    : SvgPicture.asset(Work4MeSvgAssets.eye),
               ),
             ),
-            FilledButton(
-              onPressed: () => notifier.onSave(context),
-              style: FilledButton.styleFrom(
-                backgroundColor: epicBlue,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4.0.r),
-                ),
-              ),
-              child: const Text('Save profile'),
-            ),
-            SizedBox(height: 24.0.h),
           ],
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: borderColor,
+                spreadRadius: 2,
+                blurRadius: 5,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
+          child: AppButton.filled(
+            onPressed: () => notifier.onSave(context, _formKey),
+            padding: EdgeInsets.symmetric(vertical: 14.0.h),
+            text: 'Save',
+          ),
+        ).animateBaseButton(),
       ),
     );
   }

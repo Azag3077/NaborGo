@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../utils/providers.dart';
 import '../../constants/text_constants.dart';
+import '../../core/services/fcm_helper.dart';
 import '../../data/network/api_services/user.dart';
 import '../../pages/select_login_type/page.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/toast.dart';
 import '../contact_support/page.dart';
 import '../edit_profile/page.dart';
 import '../password_manager/page.dart';
@@ -17,26 +20,32 @@ class _State {
     this.availabilityStatus = false,
     this.bioSignIn = false,
     this.pushNotification = true,
+    this.updatingImage = false,
   });
 
   final bool availabilityStatus;
   final bool bioSignIn;
   final bool pushNotification;
+  final bool updatingImage;
 
   _State copyWith({
     bool? availabilityStatus,
     bool? bioSignIn,
     bool? pushNotification,
+    bool? updatingImage,
   }) {
     return _State(
       bioSignIn: bioSignIn ?? this.bioSignIn,
       availabilityStatus: availabilityStatus ?? this.availabilityStatus,
       pushNotification: pushNotification ?? this.pushNotification,
+      updatingImage: updatingImage ?? this.updatingImage,
     );
   }
 }
 
 class _ProfileNotifier extends Notifier<_State> {
+  bool _isPicking = false;
+
   @override
   _State build() => _State();
 
@@ -53,6 +62,8 @@ class _ProfileNotifier extends Notifier<_State> {
   void togglePushNotificationSwitch(BuildContext context) {
     if (isGuestUser(context)) return;
     state = state.copyWith(pushNotification: !state.pushNotification);
+
+    if (state.pushNotification) FCMHelper.initialize();
   }
 
   void onEditProfile(BuildContext context) {
@@ -63,6 +74,31 @@ class _ProfileNotifier extends Notifier<_State> {
       ProfileScreen.routeName,
       arguments: Work4MeText.editProfile,
     );
+  }
+
+  void onRemoveProfileImage(BuildContext context) {}
+
+  Future<void> onUpdateProfileImage(BuildContext context, int index) async {
+    if (_isPicking) return;
+    _isPicking = true;
+
+    final source = ImageSource.values.elementAt(index);
+    final result = await ImagePicker().pickImage(source: source);
+    _isPicking = false;
+
+    if (result == null) return;
+
+    state = state.copyWith(updatingImage: true);
+    final response = await UserApiService.updateProfileImage(result.path);
+    state = state.copyWith(updatingImage: false);
+
+    if (!context.mounted) return;
+
+    if (response.hasError) return showToast('Error updating profile picture');
+
+    ref.read(userProfileProvider.notifier).update((userProfile) {
+      return userProfile!.copyWith(photoFileUri: response.data);
+    });
   }
 
   bool isGuestUser(BuildContext context) {
@@ -89,10 +125,10 @@ class _ProfileNotifier extends Notifier<_State> {
   void onAbout(BuildContext context) {}
 
   void onEditPhone(BuildContext context) =>
-      pushNamed(context, EditProfileScreen.routeName, arguments: true);
+      pushNamed(context, EditProfileScreen.routeName, arguments: false);
 
   void onEditEmail(BuildContext context) =>
-      pushNamed(context, EditProfileScreen.routeName, arguments: false);
+      pushNamed(context, EditProfileScreen.routeName, arguments: true);
 
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(

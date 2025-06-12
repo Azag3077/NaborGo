@@ -1,8 +1,6 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
@@ -12,7 +10,7 @@ import '../../routers/router.dart';
 import '../../utils/toast.dart';
 
 final contactSupportPageProvider =
-AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
   const _State({
@@ -20,44 +18,51 @@ class _State {
     this.hasChanged = false,
     this.subject = '',
     this.message = '',
-    this.filePaths = const {},
+    this.contact = '',
   });
 
   final bool isEmpty;
   final bool hasChanged;
   final String subject;
   final String message;
-  final Set<String> filePaths;
+  final String contact;
 
-  bool get canPop => subject.isEmpty && message.isEmpty && filePaths.isEmpty;
+  bool get canPop => subject.isEmpty && message.isEmpty && contact.isEmpty;
 
   _State copyWith({
     bool? isEmpty,
     bool? hasChanged,
     String? subject,
     String? message,
-    Set<String>? filePaths,
+    String? contact,
   }) {
     return _State(
       isEmpty: isEmpty ?? this.isEmpty,
       hasChanged: hasChanged ?? this.hasChanged,
       subject: subject ?? this.subject,
       message: message ?? this.message,
-      filePaths: filePaths ?? this.filePaths,
+      contact: contact ?? this.contact,
     );
   }
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
-  bool _isPicking = false;
-  final _maxMediaLength = 6;
+  Position? _position;
 
   @override
-  _State build() => const _State();
+  _State build() {
+    _getUserCurrentPosition();
+    return const _State();
+  }
 
-  Future<void> onPopInvokedWithResult(BuildContext context,
-      bool didPop,
-      bool? result,) async {
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
+
+  Future<void> onPopInvokedWithResult(
+    BuildContext context,
+    bool didPop,
+    bool? result,
+  ) async {
     if (didPop) return;
 
     final canPop = await showModalBottomSheet<bool>(
@@ -68,7 +73,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           icon: ImageAssetNames.trashCan,
           title: 'Discard',
           subtitle:
-          'Are you sure you want to discard your report? Changes made will be lost.',
+              'Are you sure you want to discard your report? Changes made will be lost.',
           isError: true,
           pryBtnText: 'Yes, discard',
         );
@@ -78,68 +83,30 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (context.mounted && canPop == true) pop(context);
   }
 
-  void updateIsEmpty(bool value) => state = state.copyWith(isEmpty: value);
+  void updateSubject(String value) =>
+      state = state.copyWith(subject: value.trim());
 
-  void updateHasChanged(bool value) =>
-      state = state.copyWith(hasChanged: value);
+  void updateContact(String value) =>
+      state = state.copyWith(contact: value.trim());
 
-  Future<void> openFilePicker() async {
-    if (_isPicking || !_canPickMoreMedia()) return;
+  void updateMessage(String value) =>
+      state = state.copyWith(message: value.trim());
 
-    _isPicking = true;
-    final result = await ImagePicker().pickMultiImage();
-    _isPicking = false;
-
-    final lst = [...state.filePaths, ...result.map((e) => e.path)];
-
-    if (lst.length > _maxMediaLength) {
-      showToast('Can not upload more than $_maxMediaLength media');
-    }
-
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
-    state = state.copyWith(filePaths: filePaths.toSet());
-  }
-
-  Future<void> takePicture() async {
-    if (_isPicking || !_canPickMoreMedia()) return;
-
-    _isPicking = true;
-    final result = await ImagePicker().pickImage(source: ImageSource.camera);
-    _isPicking = false;
-
-    if (result == null) return;
-
-    final lst = [...state.filePaths, result.path];
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
-    state = state.copyWith(filePaths: filePaths.toSet());
-  }
-
-  bool _canPickMoreMedia() {
-    if (state.filePaths.length < _maxMediaLength) return true;
-
-    showToast('Can not upload more than $_maxMediaLength media');
-    return false;
-  }
-
-  void removeImage(String image) {
-    state.filePaths.remove(image);
-    state = state.copyWith(filePaths: {...state.filePaths});
-  }
-
-  void addImages(List<String>? images) {
-    state = state.copyWith(filePaths: images?.toSet());
-  }
-
-  Future<void> onSubmit(BuildContext context,
-      GlobalKey<FormState> formKey,) async {
+  Future<void> onSubmit(
+    BuildContext context,
+    GlobalKey<FormState> formKey,
+  ) async {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context);
 
+    _position ??= await _getUserCurrentPosition();
     final response = await UserApiService.contactSupport(
       subject: state.subject,
       message: state.message,
-      filePaths: state.filePaths.toList(),
+      contact: state.contact,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
     );
 
     if (!context.mounted) return;
@@ -147,12 +114,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (response.hasError) return showToast(response.error!.message);
 
-    pop(context, true);
+    pop(context);
+    showToast('Message sent successfully');
   }
-
-  void updateSubject(String value) =>
-      state = state.copyWith(subject: value.trim());
-
-  void updateMessage(String value) =>
-      state = state.copyWith(message: value.trim());
 }

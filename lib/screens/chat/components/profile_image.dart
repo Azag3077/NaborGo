@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/place_holders.dart';
+import '../../../components/image.dart';
 import '../../../constants/color_constants.dart';
 
 class ProfileImage extends StatelessWidget {
@@ -46,13 +46,11 @@ class ProfileImage extends StatelessWidget {
       onTap: onTap,
       child: Stack(
         children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(_dimension / 2),
-            child: ImageLoader(
-              imageUrl!,
-              width: _dimension,
-              height: _dimension,
-            ),
+          ImageLoader1(
+            imageUrl!,
+            dimension: _dimension,
+            rounded: true,
+            fit: BoxFit.cover,
           ),
           if (isActive != null)
             Positioned(

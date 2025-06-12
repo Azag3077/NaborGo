@@ -21,14 +21,14 @@ class UserProfile {
   final String id;
   final String firstName;
   final String lastName;
-  final String email;
+  final String? email;
   final bool isGuest;
   final String phoneNumber;
   final String photoFileUri;
   final DateTime createdOn;
   final List<Role> roleNames;
 
-  String get fullname => '$firstName $lastName';
+  String get fullName => '$firstName $lastName';
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final roleNames = json['roleNames'].cast<String>().map<Role>((role) => Role
@@ -39,7 +39,8 @@ class UserProfile {
       id: json['id'],
       firstName: json['firstName'],
       lastName: json['lastName'],
-      email: json['email'] ?? 'dummy@gmail.com',
+      // email: json['email'] ?? 'dummy@gmail.com',
+      email: json['email'],
       phoneNumber: json['phoneNumber'] ?? '08012344567',
       photoFileUri: json['photoFileUri'],
       createdOn: DateTime.parse(json['createdOn']),
@@ -67,21 +68,47 @@ class UserProfile {
       'firstName': firstName,
       'lastName': lastName,
       'email': email,
+      'isGuest': isGuest,
       'phoneNumber': phoneNumber,
-      'createdOn': createdOn.toString(),
-      'roleNames': roleNames.toString(),
+      'photoFileUri': photoFileUri,
+      'createdOn': createdOn.toIso8601String(),
+      'roleNames': roleNames.map((role) => role.name).toList(),
     };
+  }
+
+  UserProfile copyWith({
+    String? firstName,
+    String? lastName,
+    String? email,
+    bool? isGuest,
+    String? phoneNumber,
+    String? photoFileUri,
+    DateTime? createdOn,
+    List<Role>? roleNames,
+}) {
+    return UserProfile(
+      id: id,
+      firstName: firstName?? this.firstName,
+      lastName: lastName?? this.lastName,
+      email: email?? this.email,
+      isGuest: isGuest?? this.isGuest,
+      phoneNumber: phoneNumber?? this.phoneNumber,
+      photoFileUri: photoFileUri?? this.photoFileUri,
+      createdOn: createdOn?? this.createdOn,
+      roleNames: roleNames?? this.roleNames,
+    )..save();
   }
 
   @override
   String toString() => jsonEncode(toJson());
 
-  Future<void> save(FlutterSecureStorage storage) async =>
+  Future<void> save() async =>
       await const FlutterSecureStorage().write(key: userKey, value: toString());
 
   static Future<UserProfile?> get fromStorage async {
-    final user = await const FlutterSecureStorage().read(key: userKey);
-    if (user != null) return UserProfile.fromJson(jsonDecode(user));
-    return null;
+    final jsonString = await const FlutterSecureStorage().read(key: userKey);
+    if (jsonString == null) return null;
+
+    return UserProfile.fromJson(jsonDecode(jsonString));
   }
 }

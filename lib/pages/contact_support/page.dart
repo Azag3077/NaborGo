@@ -3,13 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/app_buttons.dart';
-import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../core/extensions/animation.dart';
+import '../../utils/providers.dart';
 import '../../utils/validators.dart';
-import '../vendor_profile/components/bottom_sheet.dart';
-import '../vendor_profile/components/buttons.dart';
 import 'provider.dart';
 
 class ContactSupportPage extends ConsumerWidget {
@@ -21,6 +19,7 @@ class ContactSupportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userprofile = ref.watch(userProfileProvider);
     final state = ref.watch(contactSupportPageProvider);
     final notifier = ref.read(contactSupportPageProvider.notifier);
 
@@ -91,7 +90,6 @@ class ContactSupportPage extends ConsumerWidget {
                 onChanged: notifier.updateSubject,
                 validator: Validator.validateName,
               ),
-              16.0.verticalSpace,
               Padding(
                 padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
                 child: Text(
@@ -103,56 +101,33 @@ class ContactSupportPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              CustomTextField(
+              CustomTextFormField(
                 radius: 12.0.r,
                 maxLines: 4,
+                hintText: 'Leave a message...',
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: notifier.updateMessage,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16.sp,
-                  vertical: 14.0.sp,
-                ),
               ),
-              24.0.verticalSpace,
-              SelectionOutlinedButton<AttachMode>(
-                prefixIcon: const Icon(
-                  Icons.attach_file,
-                  color: Color(0XFF717171),
+              if (userprofile!.isGuest) ...[
+                Padding(
+                  padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
+                  child: Text(
+                    'Contact',
+                    style: TextStyle(
+                      fontSize: 16.0.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF121A2C),
+                    ),
+                  ),
                 ),
-                hintText: 'Attach images (Optional)',
-                itemBuilder: (item) {
-                  return Row(
-                    spacing: 8.0.w,
-                    children: <Widget>[
-                      Icon(
-                        item.isCamera
-                            ? Icons.camera_alt_outlined
-                            : Icons.image_outlined,
-                        color: Colors.blueGrey.shade600,
-                      ),
-                      Flexible(
-                        child: Text(
-                          item.text,
-                          style: TextStyle(
-                            color: Colors.blueGrey.shade600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-                items: AttachMode.values,
-                onSelected: (mode) {
-                  if (mode.isCamera) return notifier.takePicture().ignore();
-                  notifier.openFilePicker();
-                },
-              ),
-              ...state.filePaths.map((path) {
-                return FileDetailsContainer(
-                  image: path,
-                  onRemoveImage: (img) => notifier.removeImage(img),
-                );
-              }),
+                CustomTextFormField(
+                  radius: 12.0.r,
+                  hintText: 'Email or phone number',
+                  textCapitalization: TextCapitalization.sentences,
+                  validator: Validator.validateEmailOrPhoneNumber,
+                  onChanged: notifier.updateContact,
+                ),
+              ],
             ],
           ),
         ),

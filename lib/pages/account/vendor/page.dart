@@ -23,7 +23,7 @@ class VendorProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: ProfileAppBar(
-        profileName: userProfile.fullname,
+        profileName: userProfile.fullName,
         profileImageUrl: userProfile.photoFileUri,
       ),
       body: Column(

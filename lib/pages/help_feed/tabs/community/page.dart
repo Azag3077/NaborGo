@@ -150,7 +150,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
 
                     if (isUserFeed) {
                       return OwnerTaskDetailsCard(
-                        username: userProfile.fullname,
+                        username: userProfile.fullName,
                         imageUrl: userProfile.photoFileUri,
                         title: details.title,
                         content: details.content,

@@ -33,6 +33,7 @@ class CustomerProfileScreen extends ConsumerWidget {
                   children: <Widget>[
                     UserProfileImage(
                       imageUrl: userProfile.photoFileUri,
+                      onUpdate: (int value) {},
                     ),
                     SizedBox(height: 40.0.h),
                     CustomTextFormField(
