@@ -2,11 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
+import '../../core/extensions/string.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
+import '../verify_otp/page.dart';
 
 class _State {
   _State({
@@ -28,7 +30,7 @@ class _State {
       isSecureOldPassword: isSecureOldPassword ?? this.isSecureOldPassword,
       isSecureNewPassword: isSecureNewPassword ?? this.isSecureNewPassword,
       isSecureConfirmNewPassword:
-      isSecureConfirmNewPassword ?? this.isSecureConfirmNewPassword,
+          isSecureConfirmNewPassword ?? this.isSecureConfirmNewPassword,
     );
   }
 }
@@ -55,6 +57,7 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
       state = state.copyWith(isSecureOldPassword: !state.isSecureOldPassword);
 
   void updateText(String value) => _text = value;
+
   void updatePassword(String value) => _password = value;
 
   Future<void> onSave(
@@ -64,10 +67,7 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context, canPop: false);
-    _handleChangePassword(context);
-  }
 
-  Future<void> _handleChangePassword(BuildContext context) async {
     final response = await UserApiService.changeEmailOrPhoneNumber(
       text: _text,
       password: _password,
@@ -76,17 +76,22 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) showToast(response.error!.message);
+    if (response.hasError) return showToast(response.error!.message);
 
-    if (response.hasData) {
-      return _handleSuccess(context, response.data!);
-    }
-  }
+    final user = await pushNamed(
+      context,
+      VerifyOtpPage.routeName,
+      arguments: VerifyOtpPageArgs(
+        provider: _text,
+        password: _password,
+      ),
+    );
 
-  void _handleSuccess(BuildContext context, UserProfile user) {
-    _ref.read(userProfileProvider.notifier).state = user;
+    if (!context.mounted || user != UserProfile) return;
+    final name = _text.isEmail ? 'Email' : 'Phone number';
+    showToast('$name change successfully');
 
-    showToast('Password change successfully');
+    _ref.read(userProfileProvider.notifier).state = user as UserProfile;
     pop(context);
   }
 }

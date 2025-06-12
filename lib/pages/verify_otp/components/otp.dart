@@ -15,21 +15,25 @@ class VerifyOtpView extends StatelessWidget {
     required this.onChanged,
     required this.onCompleted,
     required this.onSend,
+    this.isResending = false,
     this.onSkip,
   });
 
   final String provider;
   final int countdown;
+  final bool isResending;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
   final VoidCallback onSend;
   final VoidCallback? onSkip;
 
   Row _buildRow({
+    required BuildContext context,
     required String text,
     required String buttonText,
     VoidCallback? onPressed,
     double spacing = 0,
+    bool isResending = false,
   }) {
     const color = Color(0xFF2B2B2B);
 
@@ -51,19 +55,29 @@ class VerifyOtpView extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    buttonText,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15.0.sp,
-                      color: color,
+              child: isResending
+                  ? SizedBox.square(
+                      dimension: 14.0.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 1.8.w,
+                        color: epicBlue,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                      ),
+                    )
+                  : Column(
+                      children: <Widget>[
+                        Text(
+                          buttonText,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15.0.sp,
+                            color: color,
+                          ),
+                        ),
+                        const Divider(height: 0, color: color),
+                      ],
                     ),
-                  ),
-                  const Divider(height: 0, color: color),
-                ],
-              ),
             ),
           ),
         ),
@@ -165,12 +179,15 @@ class VerifyOtpView extends StatelessWidget {
           ),
           8.0.verticalSpace,
           _buildRow(
+            context: context,
             text: r'Didn’t get the code?',
             buttonText: 'Resend OTP',
-            onPressed: countdown == 0 ? onSend : null,
+            isResending: isResending,
+            onPressed: countdown > 0 ? null : onSend,
           ),
           if (onSkip != null)
             _buildRow(
+              context: context,
               text: 'Or',
               buttonText: 'Skip and verify later',
               spacing: 10.0.w,
