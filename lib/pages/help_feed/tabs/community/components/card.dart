@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/place_holders.dart';
 import '../../../../../components/text.dart';
-import '../../../../../constants/asset_path.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../core/extensions/num.dart';
