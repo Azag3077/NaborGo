@@ -163,6 +163,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       onPressed: onPressed,
       onThreeDot: onThreeDot,
       title: taskDetails.title,
+      imageUrl: taskDetails.customerPhotoFileUri,
       username: taskDetails.customerName,
       content: taskDetails.content,
       createdOn: taskDetails.createdOn,
