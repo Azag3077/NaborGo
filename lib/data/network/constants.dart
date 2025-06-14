@@ -31,6 +31,12 @@ const accessTokenKey = 'access-token';
 const refreshTokenKey = 'refresh-token';
 const accessTokenExpirationDateKey = 'access-token-expiration-date';
 
+// Web URL paths
+const naborGoWebUrl = 'https://www.naborgo.com';
+const termsOfUseUrl = '$naborGoWebUrl/terms';
+const privacyPolicyUrl = '$naborGoWebUrl/privacy-policy';
+const aboutUrl = '$naborGoWebUrl/about';
+
 // // USER KEYS // //
 const userKey = 'user';
 const isOnBoardedKey = 'is-onboarded';

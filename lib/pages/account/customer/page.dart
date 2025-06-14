@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/custom_switch.dart';
 import '../../../components/list_tile.dart';
+import '../../../components/inappwebview.dart';
 import '../../../constants/text_constants.dart';
+import '../../../data/network/constants.dart';
 import '../../../utils/providers.dart';
 import '../components/profile_image.dart';
 import '../provider.dart';
@@ -96,11 +98,7 @@ class CustomerAccountScreen extends ConsumerWidget {
             leadingIconData: Icons.headset_mic,
             titleText: 'Contact support',
           ),
-          CustomListTile(
-            onTap: () => notifier.onAbout(context),
-            leadingIconData: Icons.info,
-            titleText: Work4MeText.about,
-          ),
+          
           _buildTitle('Edit Profile'),
           CustomListTile(
             onTap: () => notifier.onEditPhone(context),
@@ -112,6 +110,48 @@ class CustomerAccountScreen extends ConsumerWidget {
             leadingIconData: CupertinoIcons.mail_solid,
             titleText: 'Change email address',
           ),
+
+          _buildTitle('Legal & About'),
+          CustomListTile(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const InAppWebViewPage(
+                  title: 'About NaborGo',
+                  url: aboutUrl,
+                ),
+              ),
+            ),
+            leadingIconData: Icons.privacy_tip,
+            titleText: 'About NaborGo',
+          ),
+          CustomListTile(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const InAppWebViewPage(
+                  title: 'Privacy Policy',
+                  url: privacyPolicyUrl,
+                ),
+              ),
+            ),
+            leadingIconData: Icons.privacy_tip,
+            titleText: 'Privacy Policy',
+          ),
+          CustomListTile(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const InAppWebViewPage(
+                  title: 'Terms of Use',
+                  url: termsOfUseUrl,
+                ),
+              ),
+            ),
+            leadingIconData: Icons.description,
+            titleText: 'Terms of Use',
+          ),
+
           _buildTitle('Account Options'),
           CustomListTile(
             onTap: () => notifier.onLogout(context),
