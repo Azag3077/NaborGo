@@ -144,6 +144,7 @@ class CustomerAccountScreen extends ConsumerWidget {
               MaterialPageRoute(
                 builder: (context) => const InAppWebViewPage(
                   url: termsOfUseUrl,
+                  title: 'Terms of Use'
                 ),
               ),
             ),

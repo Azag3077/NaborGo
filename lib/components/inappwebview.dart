@@ -34,6 +34,17 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             });
           },
           onWebResourceError: (error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Failed to load page'),
+                action: SnackBarAction(
+                  label: 'Retry',
+                  onPressed: () {
+                    _controller.reload();
+                  },
+                ),
+              ),
+            );
           },
         ),
       )
