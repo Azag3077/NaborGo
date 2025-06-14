@@ -122,8 +122,6 @@ class _ProfileNotifier extends Notifier<_State> {
   void onContactSupport(BuildContext context) =>
       pushNamed(context, ContactSupportPage.routeName);
 
-  void onAbout(BuildContext context) {}
-
   void onEditPhone(BuildContext context) =>
       pushNamed(context, EditProfileScreen.routeName, arguments: false);
 
