@@ -169,7 +169,12 @@ abstract class OrdersController {
         return ApiResponse(data: null);
       }
 
-      final data = OrderPendingAction.fromJson(response.data);
+      OrderPendingAction? data;
+      try {
+        data = OrderPendingAction.fromJson(response.data);
+      } catch (e) {
+        return ApiResponse();
+      }
       return ApiResponse(data: data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

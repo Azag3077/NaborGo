@@ -43,6 +43,7 @@ const isOnBoardedKey = 'is-onboarded';
 const biometricEnabledKey = 'biometric-enabled';
 
 // // Hubs // //
+const orderStatusNotifierHub = 'orderStatusNotifierHub';
 const orderMessageChatHub = 'chathub/order-message';
 const orderDisputeMessageChatHub = 'chathub/order-dispute-message';
 const sendMessageHubMethod = 'SendMessage';
