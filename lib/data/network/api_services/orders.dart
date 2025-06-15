@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../models/customer_orders.dart';
+import '../../models/order_pending_action.dart';
 import '../../models/vendor_orders.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -158,6 +159,21 @@ abstract class OrdersController {
     );
 
     return OrderExtraDetails.fromJson(response.data);
+  }
+
+  static Future<ApiResponse<OrderPendingAction?>> getPendingAction() async {
+    try {
+      final response = await DioClient.dio.get('$customerOrderEndpoint/pending-action');
+
+      if (response.data == null || response.data.toString().isEmpty) {
+        return ApiResponse(data: null);
+      }
+
+      final data = OrderPendingAction.fromJson(response.data);
+      return ApiResponse(data: data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
   }
 
   static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
