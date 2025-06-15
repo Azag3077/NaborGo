@@ -118,7 +118,7 @@ class PendingActionBanner extends StatelessWidget {
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
-        return 'Vendor proposed start date. Please confirm to begin.';
+        return 'Vendor has requested to start. Please confirm to begin.';
 
       case RegularOrderStatus.$Started:
         return 'The work has started. Monitor progress.';
