@@ -1,6 +1,6 @@
 const apiKey = 1;
 const apiVersion = 1;
-const baseUrl = 'https://f34d-2c0f-2a80-a27-ae10-7c3d-d5d3-1086-c564.ngrok-free.app/';
+const baseUrl = 'https://04d8-2c0f-2a80-afe-b310-3c55-9a74-514f-aa75.ngrok-free.app/';
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';
@@ -43,6 +43,7 @@ const isOnBoardedKey = 'is-onboarded';
 const biometricEnabledKey = 'biometric-enabled';
 
 // // Hubs // //
+const orderStatusNotifierHub = 'orderStatusNotifierHub';
 const orderMessageChatHub = 'chathub/order-message';
 const orderDisputeMessageChatHub = 'chathub/order-dispute-message';
 const sendMessageHubMethod = 'SendMessage';

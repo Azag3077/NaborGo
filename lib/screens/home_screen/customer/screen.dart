@@ -19,6 +19,7 @@ import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
 import 'components/home_card.dart';
+import 'components/pending_action_banner.dart';
 import 'components/swiper.dart';
 import 'provider.dart';
 
@@ -86,6 +87,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
     final postAsyncValue = ref.watch(communityTabProvider);
     final postNotifier = ref.read(communityTabProvider.notifier);
 
+    final pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
+
     return Scaffold(
       appBar: HomeAppBar(
         toolbarHeight: 110.0.h,
@@ -132,7 +135,21 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             onRefresh: postNotifier.onRefresh,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              _sliverHSpacer(),
+              _sliverHSpacer(4.0.h),
+
+              // Pending action
+              pendingActionAsyncValue.when(
+                data: (order) {
+                  if (order == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
+
+                  return PendingActionBanner(
+                    order: order,
+                    onViewOrder: () => notifier.onViewOrder(context, order),
+                  );
+                },
+                loading: () => const SliverToBoxAdapter(),
+                error: (e, st) => const SliverToBoxAdapter(),
+              ),
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
@@ -188,6 +205,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   );
                 }),
               ),
+              
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
@@ -199,7 +217,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 ),
               ),
               _sliverHSpacer(8.0.h),
-
+              
               // First 4 categories
               SliverToBoxAdapter(
                 child: GridView(

@@ -85,6 +85,15 @@ class ChatHub {
     });
   }
 
+  /// Registers a handler for incoming OrderStatusChanged calls
+  void onOrderStatusChanged(Function(Map<String, dynamic>) callback) {
+    _connection.on('OrderStatusChanged', (message) {
+      if (message?.isNotEmpty ?? false) {
+        callback(message!.first as Map<String, dynamic>);
+      }
+    });
+  }
+
   void setOnReconnected(void Function() callback) => _onReconnected = callback;
   void setOnDisconnected(void Function(Object?) callback) => _onDisconnected = callback;
 
