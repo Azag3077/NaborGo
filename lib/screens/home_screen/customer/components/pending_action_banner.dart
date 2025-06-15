@@ -106,7 +106,7 @@ class PendingActionBanner extends StatelessWidget {
   String get _descriptionText {
     switch (order.status) {
       case RegularOrderStatus.$Created:
-        return 'Your request has been submitted. Waiting for a vendor to accept your order.';
+        return 'Waiting for the vendor to accept your order.';
 
       case RegularOrderStatus.$Accepted:
         if (order.priceAgreed == true) {
