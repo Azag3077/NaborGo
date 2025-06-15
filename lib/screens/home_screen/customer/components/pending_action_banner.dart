@@ -46,7 +46,7 @@ class PendingActionBanner extends StatelessWidget {
                     Text(_titleText, style: Work4MeTextStyle.body2SemiBold),
                     SizedBox(height: 8.h),
                     Text(_descriptionText, style: Work4MeTextStyle.body2Regular),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 10.h),
                     Align(
                       alignment: Alignment.centerRight,
                       child: ConstrainedBox(
