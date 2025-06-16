@@ -333,7 +333,7 @@ class StatusBanner extends StatelessWidget {
           TextSpan(
             children: <InlineSpan>[
               TextSpan(
-                text: '${details.cancelledByCustomer ? 'You' : 'The vendor'}'
+                text: '${details.cancelledByCurrentUser ? 'You' : 'The vendor'}'
                     ' canceled your request.\n',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,

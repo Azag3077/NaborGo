@@ -30,7 +30,7 @@ class CustomerFullOrderDetails {
     this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
-    required this.cancelledByCustomer,
+    required this.cancelledByCurrentUser,
   });
 
   final String id;
@@ -58,7 +58,7 @@ class CustomerFullOrderDetails {
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
-  final bool cancelledByCustomer;
+  final bool cancelledByCurrentUser;
 
   factory CustomerFullOrderDetails.fromJsonString(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
@@ -100,8 +100,8 @@ class CustomerFullOrderDetails {
           bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
       priceLastProposedByCurrentUser:
           bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
-      cancelledByCustomer:
-          bool.parse(json['CancelledByCustomer'].toLowerCase()),
+      cancelledByCurrentUser:
+          bool.parse(json['CancelledByCurrentUser'].toLowerCase()),
       acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] != null)
@@ -134,7 +134,7 @@ class CustomerFullOrderDetails {
             json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
         isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
         startAgreementReinitiated: json['startAgreementReinitiated'],
-        cancelledByCustomer: json['cancelledByCustomer'],
+        cancelledByCurrentUser: json['cancelledByCurrentUser'],
         priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
         acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
         completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
@@ -189,7 +189,7 @@ class CustomerFullOrderDetails {
         dispute: dispute,
         isVendorPossiblyAwol: isVendorPossiblyAwol,
         priceLastProposedByCurrentUser: priceLastProposedByCurrentUser,
-        cancelledByCustomer: cancelledByCustomer,
+        cancelledByCurrentUser: cancelledByCurrentUser,
         startAgreementReinitiated: startAgreementReinitiated,
       ),
     );
@@ -253,7 +253,7 @@ class CustomerOrderDetails {
     required this.price,
     required this.priceAgreed,
     required this.priceLastProposedByCurrentUser,
-    required this.cancelledByCustomer,
+    required this.cancelledByCurrentUser,
     this.startAgreed,
     required this.startAgreementReinitiated,
   });
@@ -269,7 +269,7 @@ class CustomerOrderDetails {
   final num? price;
   final bool priceAgreed;
   final bool priceLastProposedByCurrentUser;
-  final bool cancelledByCustomer;
+  final bool cancelledByCurrentUser;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
 
@@ -283,7 +283,7 @@ class CustomerOrderDetails {
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
-      cancelledByCustomer: json['cancelledByCustomer'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
       startAgreed: json['startAgreed'],
       startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
@@ -307,7 +307,7 @@ class CustomerOrderDetails {
       startAgreed: details.startAgreed,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
-      cancelledByCustomer: details.cancelledByCustomer,
+      cancelledByCurrentUser: details.cancelledByCurrentUser,
     );
   }
 }
@@ -413,7 +413,7 @@ class OrderExtraDetails {
     required this.hasReviewed,
     required this.isVendorPossiblyAwol,
     required this.priceLastProposedByCurrentUser,
-    required this.cancelledByCustomer,
+    required this.cancelledByCurrentUser,
     this.startAgreed,
     required this.startAgreementReinitiated,
     required this.status,
@@ -433,7 +433,7 @@ class OrderExtraDetails {
   final bool isVendorPossiblyAwol;
   final bool hasReviewed;
   final bool priceLastProposedByCurrentUser;
-  final bool cancelledByCustomer;
+  final bool cancelledByCurrentUser;
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final RegularOrderStatus status;
@@ -448,7 +448,7 @@ class OrderExtraDetails {
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
-      cancelledByCustomer: json['cancelledByCustomer'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
       startAgreed: json['startAgreed'],
       dispute:
           json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
@@ -476,7 +476,7 @@ class OrderExtraDetails {
     Dispute? dispute,
     bool? isVendorPossiblyAwol,
     bool? priceLastProposedByCurrentUser,
-    bool? cancelledByCustomer,
+    bool? cancelledByCurrentUser,
     bool? startAgreed,
     bool? startAgreementReinitiated,
     RegularOrderStatus? status,
@@ -498,7 +498,7 @@ class OrderExtraDetails {
       isVendorPossiblyAwol: isVendorPossiblyAwol ?? this.isVendorPossiblyAwol,
       priceLastProposedByCurrentUser:
           priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
-      cancelledByCustomer: cancelledByCustomer ?? this.cancelledByCustomer,
+      cancelledByCurrentUser: cancelledByCurrentUser ?? this.cancelledByCurrentUser,
       startAgreementReinitiated:
           startAgreementReinitiated ?? this.startAgreementReinitiated,
       status: status ?? this.status,
@@ -524,7 +524,7 @@ class OrderExtraDetails {
       isVendorPossiblyAwol: details.isVendorPossiblyAwol,
       startAgreementReinitiated: details.startAgreementReinitiated,
       priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
-      cancelledByCustomer: details.cancelledByCustomer,
+      cancelledByCurrentUser: details.cancelledByCurrentUser,
       status: details.status,
     );
   }
