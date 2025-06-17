@@ -8,6 +8,7 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
+import '../../../unauthenticated/page.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
@@ -17,6 +18,11 @@ class MyPostTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
+
+    if (userProfile.isGuest) {
+      return const UnAuthenticatedPage('view your posts');
+    }
+
     final stateAsyncValue = ref.watch(myPostTabProvider);
     final notifier = ref.read(myPostTabProvider.notifier);
 

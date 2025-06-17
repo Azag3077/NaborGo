@@ -56,7 +56,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   }
 
   Future<void> onRequest(BuildContext context) async {
-    if (ref.read(profileNotifierProvider.notifier).isGuestUser(context)) return;
+    final notifier = ref.read(profileNotifierProvider.notifier);
+    if (notifier.isGuestUser(context, 'order this service')) return;
 
     final orderDetails = state.value!.existingOrder;
 

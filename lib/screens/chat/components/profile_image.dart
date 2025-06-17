@@ -46,14 +46,11 @@ class ProfileImage extends StatelessWidget {
       onTap: onTap,
       child: Stack(
         children: <Widget>[
-          Hero(
-            tag: imageUrl!,
-            child: ImageLoader1(
-              imageUrl!,
-              dimension: _dimension,
-              rounded: true,
-              fit: BoxFit.cover,
-            ),
+          ImageLoader1(
+            imageUrl!,
+            dimension: _dimension,
+            rounded: true,
+            fit: BoxFit.cover,
           ),
           if (isActive != null)
             Positioned(
