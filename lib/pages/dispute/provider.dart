@@ -10,8 +10,8 @@ import 'package:mime/mime.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
-import '../../data/models/message_dto.dart';
 import '../../data/models/message.dart';
+import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/dispute.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
@@ -68,20 +68,25 @@ class _State {
 }
 
 class ChatNotifier extends StateNotifier<_State> {
-  final ChatHub chatHub;
-
-  ChatNotifier(this.senderUserId, String hubUrl, this.args)
-      : chatHub = ChatHub(hubUrl),
+  ChatNotifier(
+    this.ref,
+    this.senderUserId,
+    String hubUrl,
+    this.args,
+  )   : chatHub = ChatHub(hubUrl),
         super(_State(attachments: [], medias: [])) {
     _initState();
   }
 
+  final Ref ref;
+  final ChatHub chatHub;
   final String senderUserId;
   final (String, bool) args;
   late final _orderId = args.$1;
   late final _isRegularOrder = args.$2;
   final List<MessageData> _pendingInserts = [];
   bool _hasAnimatedList = false;
+  Position? _position;
 
   final focusNode = FocusNode();
   final scrollController = ScrollController();
@@ -92,6 +97,9 @@ class ChatNotifier extends StateNotifier<_State> {
   final audioController = RecorderController()..bitRate = 16000;
 
   Future<void> _initState() async {
+    _getUserCurrentPosition();
+    ref.onResume(_onResume);
+
     messageController.addListener(_messageControllerListener);
     audioController.addListener(_audioControllerListener);
     list = ListModel<MessageData>(
@@ -125,6 +133,11 @@ class ChatNotifier extends StateNotifier<_State> {
     });
   }
 
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
+
+  void _onResume() => fetchExistingMessages();
+
   @override
   void dispose() {
     scrollController.dispose();
@@ -155,9 +168,7 @@ class ChatNotifier extends StateNotifier<_State> {
     _pendingInserts.clear();
   }
 
-
   Future<void> fetchExistingMessages({DateTime? after}) async {
-
     final disputeData = await DisputeController.getDisputeData(
       id: _orderId,
       isRegularOrder: _isRegularOrder,
@@ -165,7 +176,7 @@ class ChatNotifier extends StateNotifier<_State> {
       pageNumber: 0,
       pageSize: 40,
     );
-
+    if (!mounted) return;
     state = state.copyWith(disputeData: disputeData);
     for (final message in disputeData.messages.data.reversed) {
       if (!list.contains((m) => m.id == message.id)) {
@@ -275,14 +286,14 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     if (canSend || files.isNotEmpty) {
-      final position = await Geolocator.getCurrentPosition();
+      _position ??= await _getUserCurrentPosition();
       final newMessageDto = MessageDto(
         orderId: _orderId,
         senderUserId: senderUserId,
         message: state.message,
         files: files,
-        latitude: position.latitude,
-        longitude: position.longitude
+        latitude: _position!.latitude,
+        longitude: _position!.longitude,
       );
 
       try {
@@ -301,7 +312,7 @@ class ChatNotifier extends StateNotifier<_State> {
         senderUserId: senderUserId,
         id: null,
         message: state.message,
-        sentTime: DateTime.now()
+        sentTime: DateTime.now(),
       );
 
       // Reset UI state
@@ -310,12 +321,14 @@ class ChatNotifier extends StateNotifier<_State> {
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
-      
+
       for (final filePath in allFilePaths) {
         newMessage.processLocalPath(filePath);
       }
-      
+
       list.insert(0, newMessage);
+
+      _getUserCurrentPosition();
     } else {
       startAudioRecord(); // fallback to recording if nothing to send
     }
@@ -352,5 +365,8 @@ class ChatNotifier extends StateNotifier<_State> {
 
 final disputePageFutureProvider =
     StateNotifierProvider.family<ChatNotifier, _State, (String, bool)>(
-        (ref, args) => ChatNotifier(ref.watch(userProfileProvider)?.id ?? '',
-            '$baseUrl$orderDisputeMessageChatHub', args));
+        (ref, args) {
+  final userId = ref.watch(userProfileProvider)?.id ?? '';
+  const url = '$baseUrl$orderDisputeMessageChatHub';
+  return ChatNotifier(ref, userId, url, args);
+});

@@ -38,3 +38,37 @@ void popUntil(BuildContext context, [String routeName = '/']) {
 
 void pop<T extends Object?>(BuildContext context, [T? result]) =>
     Navigator.of(context).pop<T>(result);
+
+void navigateWithFade(BuildContext context, Widget page) {
+  Navigator.of(context).push(
+    PageRouteBuilder(
+      opaque: false,
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 500),
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (_, __, ___) => page,
+      transitionsBuilder: (_, animation, __, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+}
+
+// void _onMediaTap(BuildContext context, int index) {
+//   Navigator.of(context).push(
+//     PageRouteBuilder(
+//       opaque: false,
+//       barrierColor: Colors.transparent,
+//       pageBuilder: (context, animation, secondaryAnimation) {
+//         return PhotoPreviewPage(
+//           imageUrls: imageUrls,
+//           initialIndex: index,
+//         );
+//       },
+//       transitionDuration: const Duration(milliseconds: 500),
+//       reverseTransitionDuration: const Duration(milliseconds: 300),
+//       transitionsBuilder: (context, animation, secondaryAnimation, child) {
+//         return FadeTransition(opacity: animation, child: child);
+//       },
+//     ),
+//   );
+// }
