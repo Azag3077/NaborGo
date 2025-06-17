@@ -9,8 +9,6 @@ import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../utils/providers.dart';
-import '../../../account/components/dialog.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
 
@@ -50,14 +48,6 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   void onPressed(BuildContext context, FeedResponse feed) =>
       pushNamed(context, VendorPostOrderDetailsPage.routeName, arguments: feed);
 
-  void onPostFeed(BuildContext context) {
-    if (ref.read(userProfileProvider)!.isGuest) {
-      return showAdaptiveDialog(
-        context: context,
-        builder: (_) => const GuestSigninDialog(),
-      ).ignore();
-    }
-
-    pushNamed(context, PostRequestPage.routeName);
-  }
+  void onPostFeed(BuildContext context) =>
+      pushNamed(context, PostRequestPage.routeName);
 }

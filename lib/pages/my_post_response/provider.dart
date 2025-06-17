@@ -13,9 +13,7 @@ import '../../../../data/network/api_response.dart';
 import '../../../../pages/offer_help/page.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
-import '../account/components/dialog.dart';
 import '../help_feed/tabs/community/provider.dart';
 import '../help_feed/tabs/my_post/provider.dart';
 import '../post_request/page.dart';
@@ -99,15 +97,4 @@ class _AsyncNotifier
 
   void onOfferHelp(BuildContext context, UserFeed feed) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
-
-  void onPostFeed(BuildContext context) {
-    if (ref.read(userProfileProvider)!.isGuest) {
-      return showAdaptiveDialog(
-        context: context,
-        builder: (_) => const GuestSigninDialog(),
-      ).ignore();
-    }
-
-    pushNamed(context, PostRequestPage.routeName);
-  }
 }

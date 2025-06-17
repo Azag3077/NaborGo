@@ -50,24 +50,24 @@ class _ProfileNotifier extends Notifier<_State> {
   _State build() => _State();
 
   void toggleAvailabilityStatus(BuildContext context) {
-    if (isGuestUser(context)) return;
+    if (isGuestUser(context, 'update your profile')) return;
     state = state.copyWith(availabilityStatus: !state.availabilityStatus);
   }
 
   void toggleBioSignInSwitch(BuildContext context) {
-    if (isGuestUser(context)) return;
+    if (isGuestUser(context, 'update your profile')) return;
     state = state.copyWith(bioSignIn: !state.bioSignIn);
   }
 
   void togglePushNotificationSwitch(BuildContext context) {
-    if (isGuestUser(context)) return;
+    if (isGuestUser(context, 'update your profile')) return;
     state = state.copyWith(pushNotification: !state.pushNotification);
 
     if (state.pushNotification) FCMHelper.initialize();
   }
 
   void onEditProfile(BuildContext context) {
-    if (isGuestUser(context)) return;
+    if (isGuestUser(context, 'update your profile')) return;
 
     pushNamed(
       context,
@@ -101,11 +101,12 @@ class _ProfileNotifier extends Notifier<_State> {
     });
   }
 
-  bool isGuestUser(BuildContext context) {
+  bool isGuestUser(BuildContext context, String action) {
     if (ref.read(userProfileProvider)!.isGuest) {
-      showAdaptiveDialog(
+      showModalBottomSheet(
         context: context,
-        builder: (_) => const GuestSigninDialog(),
+        isScrollControlled: true,
+        builder: (_) => GuestSignInDialog(action),
       );
       return true;
     }
@@ -114,7 +115,7 @@ class _ProfileNotifier extends Notifier<_State> {
   }
 
   void onChangePassword(BuildContext context) {
-    if (isGuestUser(context)) return;
+    if (isGuestUser(context, 'update your profile')) return;
 
     pushNamed(context, PasswordManager.routeName);
   }
@@ -122,11 +123,19 @@ class _ProfileNotifier extends Notifier<_State> {
   void onContactSupport(BuildContext context) =>
       pushNamed(context, ContactSupportPage.routeName);
 
-  void onEditPhone(BuildContext context) =>
-      pushNamed(context, EditProfileScreen.routeName, arguments: false);
+  void onEditPhone(BuildContext context) {
+    final notifier = ref.read(profileNotifierProvider.notifier);
+    if (notifier.isGuestUser(context, 'update your profile')) return;
 
-  void onEditEmail(BuildContext context) =>
-      pushNamed(context, EditProfileScreen.routeName, arguments: true);
+    pushNamed(context, EditProfileScreen.routeName, arguments: false);
+  }
+
+  void onEditEmail(BuildContext context) {
+    final notifier = ref.read(profileNotifierProvider.notifier);
+    if (notifier.isGuestUser(context, 'update your profile')) return;
+
+    pushNamed(context, EditProfileScreen.routeName, arguments: true);
+  }
 
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(

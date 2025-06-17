@@ -6,6 +6,8 @@ import '../../../components/error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
+import '../../../pages/unauthenticated/page.dart';
+import '../../../utils/providers.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
 import 'provider.dart';
@@ -17,6 +19,12 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
+
+    if (userProfile.isGuest) {
+      return const UnAuthenticatedPage('view your orders and activities.');
+    }
+
     final stateAsyncValue = ref.watch(customerOrdersPageProvider(status));
     final notifier = ref.read(customerOrdersPageProvider(status).notifier);
 
