@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/image.dart';
 import '../../constants/color_constants.dart';
+import '../../core/extensions/string.dart';
 import '../../screens/chat/components/emoji_picker_layout.dart';
 import '../../screens/chat/components/media_layout.dart';
 import '../../screens/chat/components/message_box.dart';
@@ -14,20 +16,9 @@ class DisputePage extends ConsumerWidget {
   final (String, bool) args;
   static const routeName = 'dispute';
 
-  Widget _buildLoadingSpinner(BuildContext context) {
-    return Center(
-      child: CircularProgressIndicator(
-        color: epicBlue,
-        strokeCap: StrokeCap.round,
-        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(disputePageFutureProvider(args));
-    // final stateAsyncValue = ref.watch(disputePageFutureProvider(args));
     final notifier = ref.read(disputePageFutureProvider(args).notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifier.registerAnimatedListReady();
@@ -45,192 +36,269 @@ class DisputePage extends ConsumerWidget {
               ),
             )
           : SafeArea(
-              child: Column(
-                children: <Widget>[
-                  // THE CHAT BOX
-
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8.0.r),
-                      border: Border.all(color: Colors.grey.shade400),
-                    ),
-                    child: Column(
-                      spacing: 4.0.h,
-                      children: <Widget>[
-                        Text(
-                          'Dispute: ${state.disputeData!.type.label}',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+              child: RefreshIndicator(
+                onRefresh: () async => ref.invalidate(disputePageFutureProvider(args)),
+                child: Column(
+                  children: <Widget>[
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.0.w,
+                        vertical: 14.0.h,
+                      ),
+                      margin: EdgeInsets.symmetric(
+                        horizontal: 16.0.w,
+                        vertical: 14.0.h,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                        color: Colors.white,
+                        border: Border.all(
+                          color: Colors.grey.shade300,
+                          width: 1.5.w,
                         ),
-                        if (description != null) Text(description),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
+                      ),
+                      child: Column(
+                        spacing: 4.0.h,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Dispute: '
+                            '${state.disputeData!.type.label.camelCaseToWords}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              height: 1.0,
+                            ),
+                          ),
+                          if (description != null)
                             Text(
-                              'Filed by you',
+                              description,
                               style: TextStyle(
-                                fontSize: 12.0.sp,
+                                fontSize: 15.0.sp,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            Text(
-                              '${files.length} '
-                              'file${files.length > 1 ? 's' : ''}',
-                              style: TextStyle(color: epicBlue),
+                          if (files.isNotEmpty)
+                            Container(
+                              width: double.infinity,
+                              clipBehavior: Clip.hardEdge,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8.0.r),
+                              ),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  spacing: 8.0.w,
+                                  children: files.map((file) {
+                                    return ImageLoader1(
+                                      file,
+                                      dimension: 56.0.w,
+                                      radius: 8.0.r,
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
                             ),
+                        ],
+                      ),
+                    ),
+                    if (state.disputeData!.status.isPending)
+                      Container(
+                        margin: EdgeInsets.only(
+                          left: 16.0.w,
+                          right: 16.0.w,
+                          bottom: 14.0.h,
+                        ),
+                        // margin: EdgeInsets.only(top: 16.0.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.0.w,
+                          vertical: 14.0.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade50.withValues(alpha: .5),
+                          borderRadius: BorderRadius.circular(12.0.r),
+                          border: Border.all(
+                            color: Colors.amber.shade100.withValues(alpha: .5),
+                            width: 1.5.w,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            const Text(
+                              'Pending',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF8C5119),
+                              ),
+                            ),
+                            Text(
+                              'Your review is in pending review by an admin.',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13.0.sp,
+                              ),
+                            )
                           ],
                         ),
+                      )
+                    else ...[
+                      Expanded(
+                        child: AnimatedList(
+                          key: notifier.listKey,
+                          initialItemCount: notifier.list.length,
+                          padding: EdgeInsets.all(16.0.sp),
+                          reverse: true,
+                          itemBuilder: (
+                            BuildContext context,
+                            int index,
+                            Animation<double> animation,
+                          ) {
+                            return ChatBox(
+                              currentUserId: notifier.senderUserId,
+                              animation: animation,
+                              item: notifier.list[index],
+                              nextItem:
+                                  index > 0 ? notifier.list[index - 1] : null,
+                              onTap: () {},
+                            );
+                          },
+                        ),
+                      ),
+
+                      // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
+                      // 1. Media/Attachment Scrollable Row
+                      // 2. Major Interactive Row, Which contains;
+                      // 2.1. Attachment Button
+                      // 2.2. Text Field
+                      // 2.3. Media Button and
+                      // 2.4. Send/Audio Record Button.
+
+                      if (!(state.disputeData!.outcome?.isDismissed ?? true))
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.0.w,
+                            vertical: 14.0.h,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12.0.r),
+                            color: Colors.white,
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                              width: 1.5.w,
+                            ),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.teal,
+                              ),
+                              Expanded(
+                                child: Column(
+                                  spacing: 4.0.h,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'Resolved: '
+                                      '${state.disputeData!.outcome!.label.replaceFirst('Resolved', '').camelCaseToWords}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                    Text(
+                                      'The dispute was resolved in your favor. '
+                                      'You are not required to make payment',
+                                      style: TextStyle(
+                                        fontSize: 15.0.sp,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      if (state.disputeData!.status.isResolved)
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.0.w,
+                            vertical: 14.0.h,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12.0.r),
+                            color: Colors.white,
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                              width: 1.5.w,
+                            ),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.teal,
+                              ),
+                              Expanded(
+                                child: Column(
+                                  spacing: 4.0.h,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'Resolved: '
+                                      '${state.disputeData!.outcome!.label.replaceFirst('Resolved', '').camelCaseToWords}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                    Text(
+                                      'The dispute was resolved in your favor. '
+                                      'You are not required to make payment',
+                                      style: TextStyle(
+                                        fontSize: 15.0.sp,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        MediaLayout(
+                          medias: state.medias,
+                          recorderState: state.recorderState,
+                          removeMedia: notifier.removeMedia,
+                          onPauseOrResume: notifier.pauseOrResumeRecord,
+                          onEmoji: notifier.onEmoji,
+                          focusNode: notifier.focusNode,
+                          controller: notifier.messageController,
+                          onTap: notifier.onTapTextField,
+                          message: state.message,
+                          onAttachment: notifier.onAttachment,
+                          onMedia: notifier.onMedia,
+                          onSend: notifier.onSend,
+                          canSend: notifier.canSend,
+                          emojiShowing: state.emojiShowing,
+                          elapsedDuration: state.elapsedDuration,
+                          recorderController: notifier.audioController,
+                          onDeleteRecording: notifier.deleteRecording,
+                        ),
+                        EmojiPickerLayout(
+                          textEditingController: notifier.messageController,
+                          scrollController: notifier.scrollController,
+                          emojiShowing: state.emojiShowing,
+                          onPop: notifier.onEmoji,
+                        ),
                       ],
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      ref.invalidate(disputePageFutureProvider);
-                    },
-                    child: Text('Retry'),
-                  ),
-                  Expanded(
-                    child: AnimatedList(
-                      key: notifier.listKey,
-                      initialItemCount: notifier.list.length,
-                      padding: EdgeInsets.all(16.0.sp),
-                      reverse: true,
-                      itemBuilder: (
-                        BuildContext context,
-                        int index,
-                        Animation<double> animation,
-                      ) {
-                        return ChatBox(
-                          currentUserId: notifier.senderUserId,
-                          animation: animation,
-                          item: notifier.list[index],
-                          nextItem: index > 0 ? notifier.list[index - 1] : null,
-                          onTap: () {},
-                        );
-                      },
-                    ),
-                  ),
-
-                  // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
-                  // 1. Media/Attachment Scrollable Row
-                  // 2. Major Interactive Row, Which contains;
-                  // 2.1. Attachment Button
-                  // 2.2. Text Field
-                  // 2.3. Media Button and
-                  // 2.4. Send/Audio Record Button.
-
-                  MediaLayout(
-                    medias: state.medias,
-                    recorderState: state.recorderState,
-                    removeMedia: notifier.removeMedia,
-                    onPauseOrResume: notifier.pauseOrResumeRecord,
-                    onEmoji: notifier.onEmoji,
-                    focusNode: notifier.focusNode,
-                    controller: notifier.messageController,
-                    onTap: notifier.onTapTextField,
-                    message: state.message,
-                    onAttachment: notifier.onAttachment,
-                    onMedia: notifier.onMedia,
-                    onSend: notifier.onSend,
-                    canSend: notifier.canSend,
-                    emojiShowing: state.emojiShowing,
-                    elapsedDuration: state.elapsedDuration,
-                    recorderController: notifier.audioController,
-                    onDeleteRecording: notifier.deleteRecording,
-                  ),
-                  EmojiPickerLayout(
-                    textEditingController: notifier.messageController,
-                    scrollController: notifier.scrollController,
-                    emojiShowing: state.emojiShowing,
-                    onPop: notifier.onEmoji,
-                  ),
-                ],
+                    ],
+                  ],
+                ),
               ),
-              // stateAsyncValue.when(
-              //   loading: () => _buildLoadingSpinner(context),
-              //   error: (error, stackTrace) {
-              //     if (orderDetailsAsyncValue.isLoading) {
-              //       return _buildLoadingSpinner(context);
-              //     }
-              //
-              //     return Padding(
-              //       padding: EdgeInsets.only(top: 120.0.h),
-              //       child: FutureErrorWidget(
-              //         error: error,
-              //         stackTrace: stackTrace,
-              //         actionCallback: () =>
-              //             ref.refresh(customerRegularOrderDetailsPageProvider(orderId)),
-              //       ),
-              //     );
-              //   },
-              //   data: (state) {
-              //     return Column(
-              //       children: <Widget>[
-              //         // THE CHAT BOX
-              //         FilledButton(
-              //           onPressed: () {
-              //             ref.invalidate(disputePageFutureProvider);
-              //           },
-              //           child: Text('Retry'),
-              //         ),
-              //         Expanded(
-              //           child: AnimatedList(
-              //             key: notifier.listKey,
-              //             initialItemCount: notifier.list.length,
-              //             padding: EdgeInsets.all(16.0.sp),
-              //             reverse: true,
-              //             itemBuilder: (
-              //                 BuildContext context,
-              //                 int index,
-              //                 Animation<double> animation,
-              //                 ) {
-              //               return ChatBox(
-              //                 currentUserId: notifier.senderUserId,
-              //                 animation: animation,
-              //                 item: notifier.list[index],
-              //                 nextItem: index > 0 ? notifier.list[index - 1] : null,
-              //                 onTap: () {},
-              //               );
-              //             },
-              //           ),
-              //         ),
-              //
-              //         // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
-              //         // 1. Media/Attachment Scrollable Row
-              //         // 2. Major Interactive Row, Which contains;
-              //         // 2.1. Attachment Button
-              //         // 2.2. Text Field
-              //         // 2.3. Media Button and
-              //         // 2.4. Send/Audio Record Button.
-              //
-              //         MediaLayout(
-              //           medias: state.medias,
-              //           recorderState: state.recorderState,
-              //           removeMedia: notifier.removeMedia,
-              //           onPauseOrResume: notifier.pauseOrResumeRecord,
-              //           onEmoji: notifier.onEmoji,
-              //           focusNode: notifier.focusNode,
-              //           controller: notifier.messageController,
-              //           onTap: notifier.onTapTextField,
-              //           message: state.message,
-              //           onAttachment: notifier.onAttachment,
-              //           onMedia: notifier.onMedia,
-              //           onSend: notifier.onSend,
-              //           canSend: notifier.canSend,
-              //           emojiShowing: state.emojiShowing,
-              //           elapsedDuration: state.elapsedDuration,
-              //           recorderController: notifier.audioController,
-              //           onDeleteRecording: notifier.deleteRecording,
-              //         ),
-              //         EmojiPickerLayout(
-              //           textEditingController: notifier.messageController,
-              //           scrollController: notifier.scrollController,
-              //           emojiShowing: state.emojiShowing,
-              //           onPop: notifier.onEmoji,
-              //         ),
-              //       ],
-              //     );
-              //   },
-              // ),
             ),
     );
   }

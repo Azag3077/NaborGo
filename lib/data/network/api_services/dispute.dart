@@ -11,7 +11,7 @@ abstract class DisputeController {
     int? pageSize,
   }) async {
     final response = await DioClient.dio.get(
-      '/${isRegularOrder ? 'vendor' : 'post'}/order-disputes',
+      '/${isRegularOrder ? 'vendor' : 'post'}-service/order-disputes',
       queryParameters: {
         'OrderId': id,
         // 'MessageAfter': id,
@@ -22,7 +22,8 @@ abstract class DisputeController {
     );
 
     var responseData = DisputeResponse.fromJson(response.data);
-    await Future.wait(responseData.messages.data.map((message) => message.processFileUri()));
+    await Future.wait(
+        responseData.messages.data.map((message) => message.processFileUri()));
     return responseData;
   }
 }
@@ -95,6 +96,16 @@ enum DisputeStatus {
   $EscalatedToAuthorities,
   $Dismissed;
 
+  bool get isPending => this == $Pending;
+
+  bool get isUnderInvestigation => this == $UnderInvestigation;
+
+  bool get isResolved => this == $Resolved;
+
+  bool get isEscalatedToAuthorities => this == $EscalatedToAuthorities;
+
+  bool get isDismissed => this == $Dismissed;
+
   String get label => name.replaceFirst('\$', '');
 
   static DisputeStatus parse(String str) =>
@@ -106,6 +117,14 @@ enum DisputeOutcome {
   $ResolvedInFavorOfVendor,
   $ResolvedManually,
   $Dismissed;
+
+  bool get isResolvedInFavorOfCustomer => this == $ResolvedInFavorOfCustomer;
+
+  bool get isResolvedInFavorOfVendor => this == $ResolvedInFavorOfVendor;
+
+  bool get isResolvedManually => this == $ResolvedManually;
+
+  bool get isDismissed => this == $Dismissed;
 
   String get label => name.replaceFirst('\$', '');
 

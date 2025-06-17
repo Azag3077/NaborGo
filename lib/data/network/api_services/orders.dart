@@ -239,7 +239,7 @@ abstract class OrdersController {
 
     try {
       final response =
-      await DioClient.dio.post('/vendor/order-disputes', data: data);
+      await DioClient.dio.post('/vendor-service/order-disputes', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
