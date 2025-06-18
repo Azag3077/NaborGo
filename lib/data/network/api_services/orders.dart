@@ -139,27 +139,41 @@ abstract class OrdersController {
         response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
   }
 
-  static Future<CustomerOrderDetails> getCustomerOrderDetailsOld(String id,
-      bool hasValue,) async {
-    final data = {'hasValue': hasValue};
-    final response = await DioClient.dio.get(
-      '$customerOrderEndpoint/$id',
-      data: data,
-    );
-
-    return CustomerOrderDetails.fromJson(response.data);
-  }
-
   static Future<OrderExtraDetails> getCustomerOrderDetails(String id,
-      bool hasValue,) async {
+      bool hasValue) async {
     final data = {'hasValue': hasValue};
     final response = await DioClient.dio.get(
       '$customerOrderEndpoint/$id',
-      data: data,
+      data: data
     );
 
     return OrderExtraDetails.fromJson(response.data);
   }
+
+  static Future<OrderDetails> getFullOrderDetails(String id) async {
+    final response = await DioClient.dio.get('$customerOrderEndpoint/$id/full');
+      return OrderDetails.fromJson(response.data, hasExtra: true);
+  }
+
+  static Future<ApiResponse<OrderDetails?>> getFullOrderDetails1(String id) async {
+    try {
+      final response = await DioClient.dio.get('$customerOrderEndpoint/$id');
+      final json = response.data;
+      if (json == null || (json is String && json.trim().isEmpty)) {
+        return ApiResponse(data: null);
+      }
+
+      try {
+        final orderDetails = CustomerFullOrderDetails.fromJson(json).toOrderDetails();
+        return ApiResponse(data: orderDetails);
+      } catch (e) {
+        return ApiResponse();
+      }
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
 
   static Future<ApiResponse<OrderPendingAction?>> getPendingAction() async {
     try {

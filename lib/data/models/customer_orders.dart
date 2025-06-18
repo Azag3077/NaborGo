@@ -327,6 +327,7 @@ class OrderDetails {
     required this.isCustomer,
     required this.extraDetails,
     required this.hasExtra,
+    this.allFieldsEmpty = false
   });
 
   final String id;
@@ -342,6 +343,7 @@ class OrderDetails {
   final bool isCustomer;
   final OrderExtraDetails? extraDetails;
   final bool hasExtra;
+  final bool allFieldsEmpty;
 
   factory OrderDetails.fromJson(
     Map<String, dynamic> json, {
@@ -377,6 +379,7 @@ class OrderDetails {
     int? postId,
     bool? isCustomer,
     bool? hasExtra,
+    bool? allFieldsEmpty,
     OrderExtraDetails? extraDetails,
   }) {
     return OrderDetails(
@@ -393,6 +396,7 @@ class OrderDetails {
       isCustomer: isCustomer ?? this.isCustomer,
       extraDetails: extraDetails ?? this.extraDetails,
       hasExtra: hasExtra ?? this.hasExtra,
+      allFieldsEmpty: allFieldsEmpty ?? this.allFieldsEmpty
     );
   }
 }

@@ -37,14 +37,16 @@ final isSilentlyReloadingStateProvider =
 final customerRegularOrderDetailsPageProvider =
     AsyncNotifierProviderFamily<_Notifier, OrderDetails, String>(_Notifier.new);
 
-/// This provider is need just for retrieval ad
+/// This provider is needed just for retrieval ad
 final orderDetailsStateProvider = StateProvider<OrderDetails?>((_) => null);
 
 class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   @override
   Future<OrderDetails> build(String args) async {
     ref.onResume(_onResume);
-    final orderDetails = ref.read(orderDetailsStateProvider)!;
+    var orderDetails = ref.read(orderDetailsStateProvider);
+
+    orderDetails ??= await OrdersController.getFullOrderDetails(args);
 
     if (orderDetails.hasExtra) return orderDetails;
 
