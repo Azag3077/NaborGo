@@ -137,6 +137,18 @@ class _ProfileNotifier extends Notifier<_State> {
     pushNamed(context, EditProfileScreen.routeName, arguments: true);
   }
 
+  Future<void> switchAccount(BuildContext context) async {
+    // return
+    final result = await showModalBottomSheet<bool?>(
+      context: context,
+      builder: (_) => const LogoutBottomSheetContent(),
+    );
+
+    if (!context.mounted || result != true) return;
+
+    pushNamedAndRemoveUntil(context, SelectLoginTypeScreen.routeName);
+    UserApiService.logout();
+  }
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(
       context: context,

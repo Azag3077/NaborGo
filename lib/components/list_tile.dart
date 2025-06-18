@@ -15,6 +15,7 @@ class CustomListTile extends StatelessWidget {
     this.leadingPngIconPath,
     required this.titleText,
     this.trailing,
+    this.textColor,
     this.contentPadding,
   });
 
@@ -24,6 +25,7 @@ class CustomListTile extends StatelessWidget {
   final String? leadingPngIconPath;
   final Widget? leading;
   final Widget? trailing;
+  final Color? textColor;
   final String titleText;
   final EdgeInsets? contentPadding;
 
@@ -33,7 +35,7 @@ class CustomListTile extends StatelessWidget {
     if (leadingIconData != null) {
       child = Icon(
         leadingIconData!,
-        color: tileIconColor,
+        color: textColor ?? tileIconColor,
       );
     } else if (leadingSvgIconPath != null) {
       child = SvgPicture.asset(
@@ -64,7 +66,7 @@ class CustomListTile extends StatelessWidget {
           titleText,
           style: Work4MeTextStyle.caption1Regular.copyWith(
             fontSize: 16.0.sp,
-            color: blackText,
+            color: textColor ?? blackText,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -77,7 +79,7 @@ class CustomListTile extends StatelessWidget {
               Icons.chevron_right,
               color: mithrilColor,
             ),
-        visualDensity: VisualDensity(horizontal: -4, vertical: -4),
+        visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
         contentPadding:
             contentPadding ?? EdgeInsets.symmetric(horizontal: 12.0.w),
       ),
