@@ -10,7 +10,9 @@ class PendingActionSeenStorage {
   static Future<bool> hasSeen(String orderId, RegularOrderStatus status) async {
     final key = '$keyPrefix${orderId}_$status';
     final value = await _storage.read(key: key);
-    return value == 'true';
+    //return value == 'true';
+    // TODO: Remove when logic is determined.
+    return false;
   }
 
   static Future<void> markSeen(String orderId, RegularOrderStatus status) async {

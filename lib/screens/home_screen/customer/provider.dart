@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../routers/app_routes.dart';
+import '../../../data/models/customer_orders.dart';
 import '../../../data/models/order_pending_action.dart';
 import '../../../data/models/service.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -11,6 +12,8 @@ import '../../../pages/account/customer/page.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_request/page.dart';
+import '../../../pages/task_order_details/post/customer/page.dart';
+import '../../../pages/task_order_details/regular/customer/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_hub.dart';
@@ -62,11 +65,17 @@ class _Provider {
   void onCommunity() =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
 
-  void onViewOrder(BuildContext context, OrderPendingAction? order) async {
-    /* pushNamed(context, OrderDetailsPage.routeName, arguments: order.orderId);
+  void onViewOrder(BuildContext context, OrderPendingAction order) async {
+    if (order.isPost){
+      // TODO: Handle post order details
+      //pushNamed(context, CustomerPostOrderDetailsPage.routeName, arguments: order.id);
+    }
+    else{
+      pushNamed(context, CustomerRegularOrderDetailsPage.routeName, arguments: order.toOrderDetails());
+    }
 
-    await PendingActionSeenStorage.markSeen(order.orderId, order.status);
-    ref.invalidate(customerPendingActionsProvider); */
+    await PendingActionSeenStorage.markSeen(order.id, order.status);
+    ref.invalidate(customerPendingActionsProvider);
   }
 
   Future<void> onRetry() async {

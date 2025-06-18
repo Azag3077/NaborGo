@@ -36,9 +36,19 @@ class _CustomerRegularOrderDetailsPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final details = widget.orderDetails;
-      ref.read(orderDetailsStateProvider.notifier).state = details;
-      ref.read(_isInitializedStateProvider(details.id).notifier).state = true;
+      if (widget.orderDetails.allFieldsEmpty) {
+        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = false;
+
+        ref.refresh(customerRegularOrderDetailsPageProvider(widget.orderDetails.id).future).then((fetchedOrderDetails) {
+          final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
+          ref.read(orderDetailsStateProvider.notifier).state = updated;
+          ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+        });
+      }
+      else{
+        ref.read(orderDetailsStateProvider.notifier).state = widget.orderDetails;
+        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+      }
     });
   }
 
@@ -48,11 +58,14 @@ class _CustomerRegularOrderDetailsPageState
         ref.watch(_isInitializedStateProvider(widget.orderDetails.id));
 
     if (!isInitialized) {
-      return Center(
-        child: CircularProgressIndicator(
-          color: epicBlue,
-          strokeCap: StrokeCap.round,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      return Scaffold(
+        appBar: AppBar(title: const Text('Order Details')),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: epicBlue,
+            strokeCap: StrokeCap.round,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          ),
         ),
       );
     }

@@ -11,7 +11,7 @@ abstract class DisputeController {
     int? pageSize,
   }) async {
     final response = await DioClient.dio.get(
-      '/${isRegularOrder ? 'vendor' : 'post'}/order-disputes',
+      '/${isRegularOrder ? 'vendor-service' : 'post'}/order-disputes',
       queryParameters: {
         'OrderId': id,
         // 'MessageAfter': id,
