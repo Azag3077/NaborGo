@@ -11,6 +11,7 @@ import '../../data/models/feed.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
+import '../account/provider.dart';
 import '../help_feed/tabs/community/provider.dart';
 
 final offerHelpPageProvider =
@@ -132,6 +133,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     GlobalKey<FormState> formKey,
     PostDetails feed,
   ) async {
+    final pNotifier = ref.read(profileNotifierProvider.notifier);
+    if (pNotifier.isGuestUser(context, 'make an offer')) return;
+
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context);

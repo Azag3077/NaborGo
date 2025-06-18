@@ -19,7 +19,7 @@ const changePasswordEndpoint = '/users/me/change-password';
 const orderEndpoint = '/orders';
 const customerOrderEndpoint = '/customer/orders';
 const vendorOrderEndpoint = '/vendor/orders';
-const vendorOrderMessagesEndpoint = '/vendor/order-messages';
+const vendorOrderMessagesEndpoint = '/vendor-service/order-messages';
 const postOrderMessagesEndpoint = '/post/order-messages';
 const generatePaymentLinkEndpoint = '/invoices/generate-link';
 

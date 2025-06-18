@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import r'package:geolocator/geolocator.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/spinner.dart';
@@ -15,13 +16,12 @@ import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
-import '../../../account/components/dialog.dart';
+import '../../../account/provider.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/customer/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
-import 'package:share_plus/share_plus.dart';
 
 enum FilterKey {
   $Default,
@@ -196,12 +196,8 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
       pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {
-    if (ref.read(userProfileProvider)!.isGuest) {
-      return showAdaptiveDialog(
-        context: context,
-        builder: (_) => const GuestSigninDialog(),
-      ).ignore();
-    }
+    final notifier = ref.read(profileNotifierProvider.notifier);
+    if (notifier.isGuestUser(context, 'post your request')) return;
 
     pushNamed(context, PostRequestPage.routeName);
   }

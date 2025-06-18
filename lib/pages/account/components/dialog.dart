@@ -1,35 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/buttons.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
-import '../../../pages/select_user_type/screen.dart';
 import '../../../routers/app_routes.dart';
+import '../../unauthenticated/page.dart';
 
-class GuestSigninDialog extends StatelessWidget {
-  const GuestSigninDialog({super.key});
+class GuestSignInDialog extends StatelessWidget {
+  const GuestSignInDialog(this.action, {super.key});
+  final String action;
 
   @override
   Widget build(BuildContext context) {
     return BlurryBackground(
-      child: AlertDialog(
-        title: const Text('Acton required'),
-        content: const Text(
-          'You have to be signed-in before you can make any request',
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30.0.r)),
         ),
-        actions: <Widget>[
-          CustomFilledButton(
-            text: 'Yes, Sign me up now',
-            onPressed: () => popUntil(context, SelectUserTypeScreen.routeName),
-          ),
-          SizedBox(height: 12.0.h),
-          CustomOutlinedButton(
-            text: "No, I'll do this later",
-            onPressed: () => pop(context),
-          ),
-        ],
+        child: UnAuthenticatedPage(action, shouldPop: true),
       ),
     );
   }
