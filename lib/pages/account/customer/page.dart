@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/custom_switch.dart';
 import '../../../components/list_tile.dart';
 import '../../../components/inappwebview.dart';
+import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../data/network/constants.dart';
 import '../../../utils/providers.dart';
@@ -49,7 +50,8 @@ class CustomerAccountScreen extends ConsumerWidget {
               dimension: 124.0.w,
               imageUrl: userProfile.photoFileUri,
               isLoading: state.updatingImage,
-              onUpdate: (value) => notifier.onUpdateProfileImage(context, value),
+              onUpdate: (value) =>
+                  notifier.onUpdateProfileImage(context, value),
               onRemove: () => notifier.onRemoveProfileImage(context),
             ),
           ),
@@ -98,7 +100,7 @@ class CustomerAccountScreen extends ConsumerWidget {
             leadingIconData: Icons.headset_mic,
             titleText: 'Contact support',
           ),
-          
+
           _buildTitle('Edit Profile'),
           CustomListTile(
             onTap: () => notifier.onEditPhone(context),
@@ -143,9 +145,7 @@ class CustomerAccountScreen extends ConsumerWidget {
               context,
               MaterialPageRoute(
                 builder: (context) => const InAppWebViewPage(
-                  url: termsOfUseUrl,
-                  title: 'Terms of Use'
-                ),
+                    url: termsOfUseUrl, title: 'Terms of Use'),
               ),
             ),
             leadingIconData: Icons.description,
@@ -153,10 +153,17 @@ class CustomerAccountScreen extends ConsumerWidget {
           ),
 
           _buildTitle('Account Options'),
+          if (userProfile.roleNames.length > 1)
+            CustomListTile(
+              onTap: () => notifier.onLogout(context),
+              leadingIconData: Icons.logout,
+              titleText: Work4MeText.switchToVendor,
+            ),
           CustomListTile(
             onTap: () => notifier.onLogout(context),
             leadingIconData: Icons.logout,
-            titleText: Work4MeText.switchToVendor,
+            titleText: 'Logout',
+            textColor: pryRed,
           ),
 
           SizedBox(height: 64.0.h),
