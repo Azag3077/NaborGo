@@ -112,11 +112,6 @@ class FCMHelper {
   }
   
   static _handleNotificationData(BuildContext ctx, RemoteMessage message) {
-    log(message.toString());
-    log(message.data.toString());
-    print(message.toString());
-    print(message.data.toString());
-
     final data = message.data;
     final screen = data['screen'] as String?;
     final handler = (screen != null) ? screenHandlers[screen] : null;

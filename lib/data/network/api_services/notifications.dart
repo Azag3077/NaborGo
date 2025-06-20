@@ -30,7 +30,7 @@ abstract class NotificationsController {
 
   static Future<void> markAsRead(String notificationId) async {
     try {
-      await DioClient.dio.patch(
+      await DioClient.dio.put(
         '$notificationEndpoint/$notificationId/read',
       );
     } catch (e) {

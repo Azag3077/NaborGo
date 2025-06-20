@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/enums.dart';
+import '../../data/models/customer_orders.dart';
 import '../../data/models/notification.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/notifications.dart';
@@ -34,19 +36,6 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
     );
   }
 
-  void onTapNotification1(BuildContext context, int index) {
-    final notification = state.value!.elementAt(index);
-    state.value![index] = notification.markAsRead();
-    state = AsyncData(state.value!);
-
-    // Navigate
-    if (notification.screenIdentifier != null){
-      if (notification.screenIdentifier == 'OrderDetails'){
-        pushNamed(context, notification.screenIdentifier!, arguments: CustomerRegularOrderDetailsPage(null, notification.screenIdentifier));
-      }
-    }
-  }
-
   void onTapNotification(BuildContext context, int index) async {
     final notification = state.value![index];
 
@@ -57,13 +46,24 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     if (!context.mounted) return;
 
-    if (notification.screenIdentifier != null) {
-      if (notification.screenIdentifier == 'OrderDetails') {
-        pushNamed(
-          context,
-          notification.screenIdentifier!,
-          arguments: CustomerRegularOrderDetailsPage(null, notification.entityId),
+    if (notification.screenIdentifier != null){
+      if (notification.screenIdentifier == 'OrderDetails' && notification.entityId != null){
+        final orderDetails = OrderDetails(
+          id: notification.entityId!,
+          vendorName: '',
+          vendorPhotoFileUri: null,
+          serviceAction: '',
+          createdOn: DateTime.now(),
+          statusDateChanged: DateTime.now(),
+          status: RegularOrderStatus.$Created,
+          reference: '',
+          postId: null,
+          isCustomer: true,
+          hasExtra: false,
+          extraDetails: null,
+          allFieldsEmpty: true,
         );
+        pushNamed(context, CustomerRegularOrderDetailsPage.routeName, arguments: orderDetails);
       }
     }
   }
