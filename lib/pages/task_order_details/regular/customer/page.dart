@@ -20,8 +20,8 @@ final _isInitializedStateProvider =
 class CustomerRegularOrderDetailsPage extends ConsumerStatefulWidget {
   const CustomerRegularOrderDetailsPage(this.orderDetails, {super.key});
 
-  final OrderDetails orderDetails;
-
+  final OrderDetails? orderDetails;
+  
   static const routeName = 'customer-regular-order-details';
 
   @override
@@ -36,18 +36,18 @@ class _CustomerRegularOrderDetailsPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.orderDetails.allFieldsEmpty) {
-        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = false;
+      if (widget.orderDetails!.allFieldsEmpty) {
+        ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = false;
 
-        ref.refresh(customerRegularOrderDetailsPageProvider(widget.orderDetails.id).future).then((fetchedOrderDetails) {
+        ref.refresh(customerRegularOrderDetailsPageProvider(widget.orderDetails!.id).future).then((fetchedOrderDetails) {
           final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
           ref.read(orderDetailsStateProvider.notifier).state = updated;
-          ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+          ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = true;
         });
       }
       else{
         ref.read(orderDetailsStateProvider.notifier).state = widget.orderDetails;
-        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+        ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = true;
       }
     });
   }
@@ -55,7 +55,7 @@ class _CustomerRegularOrderDetailsPageState
   @override
   Widget build(BuildContext context) {
     final isInitialized =
-        ref.watch(_isInitializedStateProvider(widget.orderDetails.id));
+        ref.watch(_isInitializedStateProvider(widget.orderDetails!.id));
 
     if (!isInitialized) {
       return Scaffold(

@@ -44,7 +44,7 @@ class NotificationListTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        notification.subtitle,
+        notification.message,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 12.0.sp,
