@@ -1,3 +1,5 @@
+import '../enums.dart';
+import 'customer_orders.dart';
 import 'feed.dart';
 
 class Offer {
@@ -63,6 +65,10 @@ class AcceptedVendorProfile {
     this.completedDate,
     required this.status,
     required this.price,
+    required this.customerAddress,
+    required this.statusDateChanged,
+    required this.reference,
+    required this.dispute,
   });
 
   final String id;
@@ -72,8 +78,12 @@ class AcceptedVendorProfile {
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final num price;
+  final String? customerAddress;
+  final DateTime statusDateChanged;
+  final String reference;
+  final Dispute? dispute;
 
   factory AcceptedVendorProfile.fromJson(Map<String, dynamic> json) {
     return AcceptedVendorProfile(
@@ -81,11 +91,17 @@ class AcceptedVendorProfile {
       vendorName: json['vendorName'],
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
       vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
+      customerAddress: json['customerAddress'],
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      status: FeedResponseStatus.parse(json['status']),
+      statusDateChanged:
+          DateTime.parse(json['statusDateChanged'] + 'Z').toUtc(),
+      status: RegularOrderStatus.parse(json['status']),
       price: json['price'],
+      reference: json['reference'],
+      dispute:
+          json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
     );
   }
 }
@@ -170,8 +186,184 @@ class CustomerOffers {
   }
 }
 
-class PostExtraDetails {
-  const PostExtraDetails({
+class PostOrderDetails {
+  const PostOrderDetails({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.createdOn,
+    required this.fileUris,
+    required this.status,
+    this.customerAddress,
+    this.offers,
+    this.extraDetails,
+  });
+
+  final int id;
+  final String title;
+  final String? content;
+  final DateTime createdOn;
+  final List<String> fileUris;
+  final FeedResponseStatus status;
+  final String? customerAddress;
+  final List<Offer>? offers;
+  final PostOrderExtraDetails? extraDetails;
+
+  PostOrderDetails copyWith({
+    int? id,
+    String? title,
+    String? content,
+    DateTime? createdOn,
+    List<String>? fileUris,
+    FeedResponseStatus? status,
+    String? customerAddress,
+    List<Offer>? offers,
+    PostOrderExtraDetails? extraDetails,
+  }) {
+    return PostOrderDetails(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      createdOn: createdOn ?? this.createdOn,
+      fileUris: fileUris ?? this.fileUris,
+      status: status ?? this.status,
+      customerAddress: customerAddress ?? this.customerAddress,
+      offers: offers ?? this.offers,
+      extraDetails: extraDetails ?? this.extraDetails,
+    );
+  }
+}
+
+class PostOrderOffers {
+  const PostOrderOffers({
+    this.customerAddress,
+    this.offers,
+  });
+
+  final String? customerAddress;
+  final List<Offer>? offers;
+
+  factory PostOrderOffers.fromJson(Map<String, dynamic> json) {
+    return PostOrderOffers(
+      customerAddress: json['customerAddress'],
+      offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
+    );
+  }
+
+  PostOrderOffers copyWith({
+    String? customerAddress,
+    List<Offer>? offers,
+  }) {
+    return PostOrderOffers(
+      customerAddress: customerAddress ?? this.customerAddress,
+      offers: offers ?? this.offers,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'customerAddress': customerAddress,
+      'offers': offers?.map((x) => x.toJson()).toList(),
+    };
+  }
+}
+
+class PostOrderExtraDetails {
+  const PostOrderExtraDetails({
+    required this.id,
+    required this.vendorName,
+    this.vendorPhotoFileUri,
+    required this.vendorAverageRating,
+    required this.customerAddress,
+    required this.createdOn,
+    required this.acceptedDate,
+    this.completedDate,
+    required this.status,
+    this.price,
+    required this.hasReviewed,
+    required this.statusDateChanged,
+    required this.reference,
+    this.dispute,
+  });
+
+  final String id;
+  final String vendorName;
+  final String? vendorPhotoFileUri;
+  final double? vendorAverageRating;
+  final String? customerAddress;
+  final DateTime createdOn;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final RegularOrderStatus status;
+  final num? price;
+  final bool hasReviewed;
+  final DateTime? statusDateChanged;
+  final String reference;
+  final Dispute? dispute;
+
+  factory PostOrderExtraDetails.fromJson(Map<String, dynamic> json) {
+    return PostOrderExtraDetails(
+      id: json['id'],
+      vendorName: json['vendorName'],
+      vendorPhotoFileUri: json['vendorPhotoFileUri'],
+      vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
+      customerAddress: json['customerAddress'],
+      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      status: RegularOrderStatus.parse(json['status']),
+      price: json['price'],
+      hasReviewed: json['hasReviewed'],
+      statusDateChanged:
+          DateTime.tryParse(json['statusDateChanged'] + 'Z')?.toUtc(),
+      reference: json['reference'],
+      dispute:
+          json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
+    );
+  }
+}
+
+class PostOrderMinimalDetails {
+  const PostOrderMinimalDetails({
+    required this.id,
+    required this.vendorAverageRating,
+    required this.customerAddress,
+    required this.reference,
+    required this.content,
+    required this.acceptedDate,
+    required this.hasReviewed,
+    this.dispute,
+    required this.fileUris,
+  });
+
+  final String id;
+  final double? vendorAverageRating;
+  final String? customerAddress;
+  final String reference;
+  final String? content;
+  final DateTime? acceptedDate;
+  final bool hasReviewed;
+  final Dispute? dispute;
+  final List<String> fileUris;
+
+  factory PostOrderMinimalDetails.fromJson(Map<String, dynamic> json) {
+    return PostOrderMinimalDetails(
+      id: json['id'],
+      vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
+      customerAddress: json['customerAddress'],
+      reference: json['reference'],
+      content: json['content'],
+      acceptedDate: DateTime.parse('${json['acceptedDate']}Z').toUtc(),
+      hasReviewed: json['hasReviewed'],
+      fileUris: List<String>.from(json['fileUris']),
+      dispute:
+          json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
+    );
+  }
+}
+
+class PostExtraDetailsOld {
+  const PostExtraDetailsOld({
     this.customerAddress,
     required this.fileUris,
     this.details,
@@ -181,11 +373,11 @@ class PostExtraDetails {
   final List<String> fileUris;
   final AcceptedTaskDetails? details;
 
-  factory PostExtraDetails.fromJson(
+  factory PostExtraDetailsOld.fromJson(
     Map<String, dynamic> json,
     bool useAddressEndpoint,
   ) {
-    return PostExtraDetails(
+    return PostExtraDetailsOld(
       customerAddress: json['customerAddress'],
       fileUris: (json['fileUris'] as List).cast<String>(),
       details: useAddressEndpoint ? null : AcceptedTaskDetails.fromJson(json),

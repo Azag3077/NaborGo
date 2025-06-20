@@ -42,9 +42,9 @@ class OrderPendingAction {
       serviceAction: '', // Provide appropriate value
       createdOn: DateTime.now(), // Provide appropriate value
       statusDateChanged: DateTime.now(), // Provide appropriate value
-      reference: '', // Provide appropriate value
       postId: null, // Provide appropriate value
       isCustomer: false, // Provide appropriate value
+      onHold: false, // Provide appropriate value
       extraDetails: null, // Provide appropriate value
       hasExtra: false // Provide appropriate value
     );

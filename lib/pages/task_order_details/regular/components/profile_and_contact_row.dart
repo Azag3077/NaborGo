@@ -11,20 +11,24 @@ import '../../../../screens/chat/components/profile_image.dart';
 class ProfileAndContactRow extends StatelessWidget {
   const ProfileAndContactRow({
     super.key,
+    required this.userType,
     required this.imageUrl,
+    this.averageRating,
     required this.username,
     required this.showStatus,
-    required this.hasDispute,
+    required this.showContactIcons,
     required this.status,
     required this.statusDateChanged,
     required this.onChatUser,
     required this.onCallUser,
   });
 
+  final String userType;
   final String? imageUrl;
+  final double? averageRating;
   final String username;
   final bool showStatus;
-  final bool hasDispute;
+  final bool showContactIcons;
   final RegularOrderStatus status;
   final DateTime statusDateChanged;
   final VoidCallback onChatUser;
@@ -32,102 +36,143 @@ class ProfileAndContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 8.0.w,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        ProfileImage(
-          imageUrl: imageUrl,
-          dimension: 48.0.w,
+        Text(
+          userType,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                username,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Row(
-                spacing: 8.0.w,
+        SizedBox(height: 6.0.h),
+        Row(
+          spacing: 8.0.w,
+          children: <Widget>[
+            ProfileImage(
+              imageUrl: imageUrl,
+              dimension: 48.0.w,
+            ),
+            Expanded(
+              child: Column(
+                spacing: 4.0.h,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  CustomAnimatedSwitcher(
-                    axis: Axis.horizontal,
-                    value: showStatus,
-                    borderRadius: BorderRadius.circular(5.0.r),
-                    placeholder: Center(
-                      child: SizedBox.square(
-                        dimension: 10.0.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.6.w,
-                          color: epicBlue,
-                          backgroundColor: epicBlueSecondary,
+                  Row(
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          username,
+                          style: const TextStyle(
+                            height: 1.0,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 2.0.h,
-                        horizontal: 8.0.w,
-                      ),
-                      color: Colors.teal,
-                      child: Text(
-                        status.text,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.normal,
-                          fontSize: 11.0.sp,
+                      if (averageRating != null)
+                        Row(
+                          children: <Widget>[
+                            4.0.horizontalSpace,
+                            Icon(
+                              Icons.star,
+                              size: 16.0.sp,
+                              color: Colors.amber.shade700,
+                            ),
+                            Text(
+                              averageRating.toString(),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 11.0.sp,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-                  Text(
-                    statusDateChanged.timeAgo1(),
+                  Row(
+                    spacing: 8.0.w,
+                    children: <Widget>[
+                      CustomAnimatedSwitcher(
+                        axis: Axis.horizontal,
+                        value: showStatus,
+                        borderRadius: BorderRadius.circular(5.0.r),
+                        placeholder: Center(
+                          child: SizedBox.square(
+                            dimension: 10.0.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.6.w,
+                              color: epicBlue,
+                              backgroundColor: epicBlueSecondary,
+                            ),
+                          ),
+                        ),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            vertical: 2.0.h,
+                            horizontal: 8.0.w,
+                          ),
+                          color: status.bgColor,
+                          child: Text(
+                            status.text,
+                            style: TextStyle(
+                              color: status.fgColor,
+                              fontWeight: FontWeight.normal,
+                              fontSize: 11.0.sp,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        statusDateChanged.timeAgo1(),
+                        style: TextStyle(
+                          fontSize: 12.0.sp,
+                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF848484),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+            if (!status.isCompleted &&
+                !status.isRejected &&
+                !status.isCancelled &&
+                showContactIcons)
+              Row(
+                spacing: 8.0.w,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  IconButton(
+                    onPressed: onChatUser,
+                    style: IconButton.styleFrom(
+                      foregroundColor: epicBlue,
+                      backgroundColor: Colors.grey.shade400.withAlpha(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                      ),
+                      minimumSize: Size.zero,
+                      iconSize: 18.0.sp,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.chat_bubble),
+                  ),
+                  IconButton(
+                    onPressed: onCallUser,
+                    style: IconButton.styleFrom(
+                      foregroundColor: epicBlue,
+                      backgroundColor: Colors.grey.shade400.withAlpha(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                      ),
+                      minimumSize: Size.zero,
+                      iconSize: 18.0.sp,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(CupertinoIcons.phone_fill),
+                  ),
+                ],
+              ),
+          ],
         ),
-        if (!status.isCompleted &&
-            !status.isRejected &&
-            !status.isCancelled &&
-            !hasDispute)
-          Row(
-            spacing: 8.0.w,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              IconButton(
-                onPressed: onChatUser,
-                style: IconButton.styleFrom(
-                  foregroundColor: epicBlue,
-                  backgroundColor: Colors.grey.shade400.withAlpha(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0.r),
-                  ),
-                  minimumSize: Size.zero,
-                  iconSize: 18.0.sp,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.chat_bubble),
-              ),
-              IconButton(
-                onPressed: onCallUser,
-                style: IconButton.styleFrom(
-                  foregroundColor: epicBlue,
-                  backgroundColor: Colors.grey.shade400.withAlpha(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0.r),
-                  ),
-                  minimumSize: Size.zero,
-                  iconSize: 18.0.sp,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(CupertinoIcons.phone_fill),
-              ),
-            ],
-          ),
       ],
     );
   }

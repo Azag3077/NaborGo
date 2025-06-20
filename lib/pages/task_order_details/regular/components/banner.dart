@@ -356,7 +356,11 @@ class StatusBanner extends StatelessWidget {
           vertical: 8.0.h,
           horizontal: 12.0.w,
         ),
-        color: bgColor ?? color.withValues(alpha: .1),
+        margin: EdgeInsets.symmetric(vertical: 6.0.h),
+        decoration: BoxDecoration(
+          color: bgColor ?? color.withValues(alpha: .1),
+          borderRadius: BorderRadius.circular(8.0.r),
+        ),
         child: Column(
           spacing: 8.0.h,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -414,6 +418,7 @@ class AnimatedAlertBanner extends ConsumerWidget {
 
     return CustomAnimatedSwitcher(
       borderRadius: borderRadius,
+      duration: 200.ms,
       value: target != null || (shouldShowBanner ?? false),
       child: child
           .animate(

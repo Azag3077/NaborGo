@@ -122,8 +122,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
-      builder: (_) =>
-          SuccessfulBottomSheet(orderDetails.reference.split('-').last),
+      builder: (_) => SuccessfulBottomSheet(
+          orderDetails.extraDetails!.reference.split('-').last),
     );
 
     if (!context.mounted || result is! int) return;

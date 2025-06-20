@@ -197,22 +197,22 @@ class PostDetailLayout extends ConsumerWidget {
               35.0.verticalSpace,
           ],
         ),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 14.0.sp,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        4.0.verticalSpace,
         if (content != null)
           Text(
-            content!,
+            title,
             style: TextStyle(
               fontSize: 14.0.sp,
-              fontWeight: FontWeight.normal,
+              fontWeight: FontWeight.w700,
             ),
           ),
+        4.0.verticalSpace,
+        Text(
+          content ?? title,
+          style: TextStyle(
+            fontSize: 14.0.sp,
+            fontWeight: FontWeight.normal,
+          ),
+        ),
 
         8.0.verticalSpace,
 

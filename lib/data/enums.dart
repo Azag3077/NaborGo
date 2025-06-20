@@ -117,6 +117,74 @@ enum RegularOrderStatus {
 
   static RegularOrderStatus parse(String str) =>
       values.singleWhere((e) => e.label == str);
+
+  Color get fgColor {
+    switch (this) {
+      case $Created:
+        return const Color(0xFFE0F7FA);
+      case $Accepted:
+        return Colors.white;
+      case $PendingStartConfirmation:
+      case $Started:
+      case $AwaitingPayment:
+        return const Color(0xFFFFF3E0);
+      case $Completed:
+        return const Color(0xFFE3F2FD);
+      case $Rejected:
+      case $Cancelled:
+        return const Color(0xFFFFEBEE);
+    }
+
+    // switch (this) {
+    //   case RegularOrderStatus.$Available:
+    //     return const Color(0xFFE0F7FA);
+    //   case RegularOrderStatus.$Pending:
+    //     return Colors.grey.shade700;
+    //   case RegularOrderStatus.$Accepted:
+    //   case RegularOrderStatus.$Active:
+    //     return Colors.white;
+    //   case RegularOrderStatus.$AwaitingPayment:
+    //     return const Color(0xFFFFF3E0);
+    //   case RegularOrderStatus.$Completed:
+    //     return const Color(0xFFE3F2FD);
+    //   case RegularOrderStatus.$Lost:
+    //     return const Color(0xFFFFEBEE);
+    // }
+  }
+
+  Color get bgColor {
+    switch (this) {
+      case $Created:
+        return const Color(0xFF006064);
+      case $Accepted:
+        return const Color(0xFFDADBE0);
+      case $PendingStartConfirmation:
+        return const Color(0xFF2E7D32);
+      case $Started:
+      case $AwaitingPayment:
+        return const Color(0xFFEF6C00);
+      case $Completed:
+        return const Color(0xFF1565C0);
+      case $Rejected:
+      case $Cancelled:
+        return const Color(0xFFB71C1C);
+    }
+    // switch (this) {
+    //   case RegularOrderStatus.$Available:
+    //     return const Color(0xFF006064);
+    //   case RegularOrderStatus.$Pending:
+    //     return const Color(0xFFDADBE0);
+    //   case RegularOrderStatus.$Accepted:
+    //   case RegularOrderStatus.$Active:
+    //     return const Color(0xFF2E7D32);
+    //   case RegularOrderStatus.$AwaitingPayment:
+    //     return const Color(0xFFEF6C00);
+    //   case RegularOrderStatus.$Completed:
+    //     return const Color(0xFF1565C0);
+    //   case RegularOrderStatus.$Lost:
+    //     return const Color(0xFFB71C1C);
+    // }
+  }
 }
 
 enum OrderTab {

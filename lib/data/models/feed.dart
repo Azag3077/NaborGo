@@ -363,9 +363,8 @@ enum FeedResponseStatus {
 
   String get label => name.replaceAll(r'$', '');
 
-  static FeedResponseStatus parse(String str) {
-    return FeedResponseStatus.values.singleWhere((e) => e.label == str);
-  }
+  static FeedResponseStatus parse(String str) =>
+      FeedResponseStatus.values.singleWhere((e) => e.label == str);
 
   Color get fgColor {
     switch (this) {

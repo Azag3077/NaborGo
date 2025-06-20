@@ -174,7 +174,7 @@ class _Page extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            orderDetails.reference.split('-').first,
+                            extraDetails.reference.split('-').first,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15.0.sp,
@@ -182,7 +182,6 @@ class _Page extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      8.0.verticalSpace,
 
                       if (!isSilentlyReloading)
                         StatusBanner(
@@ -205,22 +204,18 @@ class _Page extends ConsumerWidget {
                               notifier.onServiceHasStarted(context),
                         ),
 
-                      SizedBox(height: 6.0.h),
                       Divider(height: 14.0.h),
-                      Text(
-                        'Vendor',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      SizedBox(height: 6.0.h),
 
-                      /// 📋 Request Details
+                      /// 📋 Profile & Contact Row
                       ProfileAndContactRow(
+                        userType: 'Vendor',
                         imageUrl: orderDetails.vendorPhotoFileUri,
                         username: username,
+                        averageRating: extraDetails.vendorAverageRating,
                         showStatus: !orderDetailsAsyncValue.isLoading,
                         status: orderDetails.status,
                         statusDateChanged: orderDetails.statusDateChanged,
-                        hasDispute: extraDetails.dispute != null,
+                        showContactIcons: extraDetails.dispute == null,
                         onChatUser: () => notifier.onChatUser(context),
                         onCallUser: () => notifier.onCallUser(context),
                       ),
