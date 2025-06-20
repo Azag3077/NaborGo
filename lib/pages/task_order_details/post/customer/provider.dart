@@ -82,7 +82,6 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
           content: '',
           createdOn: item.createdOn,
           fileUris: [],
-          // status: item.status,
           status: FeedResponseStatus.parse(item.status.label),
         );
 

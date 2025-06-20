@@ -80,6 +80,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
         arguments: PostOrderDetailsPageArgs(
           postId: details.postId!,
           routeFrom: PostOrderDetailsRouteFrom.order,
+          tab: arg,
         ),
       );
     } else {
