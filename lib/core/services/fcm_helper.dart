@@ -3,8 +3,11 @@ import 'dart:developer';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
+import '../../pages/notification/provider.dart';
 import 'fcm_screen_handlers.dart';
 
 class FCMHelper {
@@ -117,11 +120,23 @@ class FCMHelper {
     final data = message.data;
     final screen = data['screen'] as String?;
     final handler = (screen != null) ? screenHandlers[screen] : null;
-
     if (handler != null) {
       handler(ctx, data);
+      final notificationId = data['notificationId'] as String?;
+      if (notificationId != null){
+        markNotificationAsReadAndUpdateState(notificationId);
+      }
     } else {
       log('⚠️ No FCM handler registered for screen="$screen"');
     }
+  }
+
+  static Future<void> markNotificationAsReadAndUpdateState(String notificationId) async {
+    await NotificationsController.markAsRead(notificationId);
+
+    final container = ProviderContainer();
+    final notifier = container.read(notificationPageProvider(null).notifier);
+
+    notifier.markAsReadById(notificationId);
   }
 }

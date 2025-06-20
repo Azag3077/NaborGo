@@ -6,6 +6,7 @@ import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../components/details_layout.dart';
@@ -18,10 +19,12 @@ final _isInitializedStateProvider =
     StateProvider.family<bool, String>((_, __) => false);
 
 class CustomerRegularOrderDetailsPage extends ConsumerStatefulWidget {
-  const CustomerRegularOrderDetailsPage(this.orderDetails, {super.key});
+  const CustomerRegularOrderDetailsPage(this.orderDetails, this.id, {super.key});
 
-  final OrderDetails orderDetails;
-
+  // Only one of orderDetails and id can be passed.
+  final OrderDetails? orderDetails;
+  final String? id;
+  
   static const routeName = 'customer-regular-order-details';
 
   @override
@@ -36,18 +39,47 @@ class _CustomerRegularOrderDetailsPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.orderDetails.allFieldsEmpty) {
-        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = false;
+      if (widget.orderDetails == null && widget.id != null) {
+        final placeholder = OrderDetails(
+          id: widget.id!,
+          vendorName: '',
+          vendorPhotoFileUri: null,
+          serviceAction: '',
+          createdOn: DateTime.now(),
+          statusDateChanged: DateTime.now(),
+          status: RegularOrderStatus.$Created,
+          reference: '',
+          postId: null,
+          isCustomer: true,
+          hasExtra: false,
+          extraDetails: null,
+          allFieldsEmpty: true,
+        );
 
-        ref.refresh(customerRegularOrderDetailsPageProvider(widget.orderDetails.id).future).then((fetchedOrderDetails) {
+        ref.read(orderDetailsStateProvider.notifier).state = placeholder;
+        ref.read(_isInitializedStateProvider(widget.id!).notifier).state = false;
+
+        ref.refresh(customerRegularOrderDetailsPageProvider(widget.id!).future).then((fetchedOrderDetails) {
           final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
           ref.read(orderDetailsStateProvider.notifier).state = updated;
-          ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+          ref.read(_isInitializedStateProvider(widget.id!).notifier).state = true;
+        });
+
+        return;
+      }
+
+      if (widget.orderDetails!.allFieldsEmpty) {
+        ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = false;
+
+        ref.refresh(customerRegularOrderDetailsPageProvider(widget.orderDetails!.id).future).then((fetchedOrderDetails) {
+          final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
+          ref.read(orderDetailsStateProvider.notifier).state = updated;
+          ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = true;
         });
       }
       else{
         ref.read(orderDetailsStateProvider.notifier).state = widget.orderDetails;
-        ref.read(_isInitializedStateProvider(widget.orderDetails.id).notifier).state = true;
+        ref.read(_isInitializedStateProvider(widget.orderDetails!.id).notifier).state = true;
       }
     });
   }
@@ -55,7 +87,7 @@ class _CustomerRegularOrderDetailsPageState
   @override
   Widget build(BuildContext context) {
     final isInitialized =
-        ref.watch(_isInitializedStateProvider(widget.orderDetails.id));
+        ref.watch(_isInitializedStateProvider(widget.orderDetails!.id));
 
     if (!isInitialized) {
       return Scaffold(
