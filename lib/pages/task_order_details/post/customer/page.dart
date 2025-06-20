@@ -9,37 +9,14 @@ import '../../../../components/error_widget.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
-import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
-import '../../../../data/models/offer.dart';
 import '../../components/card.dart';
 import '../../components/details_layout.dart';
 import '../../components/popup_menu_item.dart';
 import '../../regular/components/profile_and_contact_row.dart';
+import '../../state.dart';
 import '../components/base_button.dart';
 import 'provider.dart';
-
-enum PostOrderDetailsRouteFrom {
-  community,
-  myPost,
-  order,
-  notification,
-  id,
-}
-
-class PostOrderDetailsPageArgs {
-  const PostOrderDetailsPageArgs({
-    required this.postId,
-    required this.routeFrom,
-    this.tab,
-    this.orderDetails,
-  });
-
-  final int postId;
-  final PostOrderDetailsRouteFrom routeFrom;
-  final OrderTab? tab;
-  final PostOrderDetails? orderDetails;
-}
 
 final _isInitializedStateProvider =
     StateProvider.family<bool, int>((_, __) => false);

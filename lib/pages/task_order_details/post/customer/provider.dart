@@ -24,7 +24,7 @@ import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../../components/modals.dart';
-import 'page.dart';
+import '../../state.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 

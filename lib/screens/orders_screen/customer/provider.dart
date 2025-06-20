@@ -9,6 +9,7 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../pages/task_order_details/post/customer/page.dart';
 import '../../../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
+import '../../../pages/task_order_details/state.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
@@ -74,8 +75,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
     } else if (details.isCustomer) {
       pushNamed(
         context,
-        // CustomerPostOrderDetailsFromRegularPage.routeName,
-        // arguments: (details.postId, arg),
         CustomerPostOrderDetailsPage.routeName,
         arguments: PostOrderDetailsPageArgs(
           postId: details.postId!,
