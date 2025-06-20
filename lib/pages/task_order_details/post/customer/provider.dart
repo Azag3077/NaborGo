@@ -35,10 +35,10 @@ final postOrderDetailsPageArgsStateProvider =
     StateProvider<PostOrderDetailsPageArgs?>((_) => null);
 
 final customerPostOrderDetailsFutureProvider =
-    AsyncNotifierProviderFamily<_Notifier1, PostOrderDetails, int>(
-        _Notifier1.new);
+    AsyncNotifierProviderFamily<_Notifier, PostOrderDetails, int>(
+        _Notifier.new);
 
-class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
+class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
   @override
   Future<PostOrderDetails> build(int id) async {
     ref.onResume(_onResume);
