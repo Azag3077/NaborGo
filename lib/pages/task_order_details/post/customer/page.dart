@@ -473,7 +473,7 @@ class _Page extends ConsumerWidget {
                                         ),
                                       ),
                                       Text(
-                                        extraDetails.price.toPrice(),
+                                        extraDetails.price!.toPrice(),
                                         style: TextStyle(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 16.0.sp,

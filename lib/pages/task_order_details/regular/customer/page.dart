@@ -174,7 +174,7 @@ class _Page extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            orderDetails.reference.split('-').first,
+                            extraDetails.reference.split('-').first,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15.0.sp,

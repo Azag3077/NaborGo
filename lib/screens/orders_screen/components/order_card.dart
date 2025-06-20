@@ -5,7 +5,6 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/num.dart';
-import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../chat/components/profile_image.dart';
 
@@ -17,6 +16,7 @@ class OrderCard extends StatelessWidget {
     required this.serviceAction,
     required this.datetime,
     required this.status,
+    required this.isOnHold,
     required this.price,
     required this.isRegularPostOrder,
     this.onPressed,
@@ -27,6 +27,7 @@ class OrderCard extends StatelessWidget {
   final String serviceAction;
   final DateTime? datetime;
   final RegularOrderStatus status;
+  final bool isOnHold;
   final num? price;
   final bool isRegularPostOrder;
   final VoidCallback? onPressed;
@@ -143,7 +144,8 @@ class OrderCard extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            datetime?.toDateAndTime.replaceAll(' - ', '\n') ?? 'UNKNOWN',
+                            datetime?.toDateAndTime.replaceAll(' - ', '\n') ??
+                                'UNKNOWN',
                             style: TextStyle(
                               fontSize: 12.0.sp,
                               fontWeight: FontWeight.normal,
@@ -160,11 +162,13 @@ class OrderCard extends StatelessWidget {
                         vertical: 2.0.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.primaries[status.index + 3],
+                        color: isOnHold
+                            ? Colors.amber.shade800
+                            : Colors.primaries[status.index + 3],
                         borderRadius: BorderRadius.circular(5.0.r),
                       ),
                       child: Text(
-                        status.text,
+                        isOnHold ? 'On Hold' : status.text,
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: Colors.white,

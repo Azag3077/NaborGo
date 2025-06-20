@@ -272,14 +272,14 @@ class PostOrderExtraDetails {
   const PostOrderExtraDetails({
     required this.id,
     required this.vendorName,
-    required this.vendorPhotoFileUri,
+    this.vendorPhotoFileUri,
     required this.vendorAverageRating,
     required this.customerAddress,
     required this.createdOn,
     required this.acceptedDate,
-    required this.completedDate,
+    this.completedDate,
     required this.status,
-    required this.price,
+    this.price,
     required this.hasReviewed,
     required this.statusDateChanged,
     required this.reference,
@@ -288,14 +288,14 @@ class PostOrderExtraDetails {
 
   final String id;
   final String vendorName;
-  final String vendorPhotoFileUri;
+  final String? vendorPhotoFileUri;
   final double? vendorAverageRating;
   final String? customerAddress;
   final DateTime createdOn;
   final DateTime? acceptedDate;
   final DateTime? completedDate;
   final RegularOrderStatus status;
-  final num price;
+  final num? price;
   final bool hasReviewed;
   final DateTime? statusDateChanged;
   final String reference;
@@ -317,6 +317,45 @@ class PostOrderExtraDetails {
       statusDateChanged:
           DateTime.tryParse(json['statusDateChanged'] + 'Z')?.toUtc(),
       reference: json['reference'],
+      dispute:
+          json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
+    );
+  }
+}
+
+class PostOrderMinimalDetails {
+  const PostOrderMinimalDetails({
+    required this.id,
+    required this.vendorAverageRating,
+    required this.customerAddress,
+    required this.reference,
+    required this.content,
+    required this.acceptedDate,
+    required this.hasReviewed,
+    this.dispute,
+    required this.fileUris,
+  });
+
+  final String id;
+  final double? vendorAverageRating;
+  final String? customerAddress;
+  final String reference;
+  final String? content;
+  final DateTime? acceptedDate;
+  final bool hasReviewed;
+  final Dispute? dispute;
+  final List<String> fileUris;
+
+  factory PostOrderMinimalDetails.fromJson(Map<String, dynamic> json) {
+    return PostOrderMinimalDetails(
+      id: json['id'],
+      vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
+      customerAddress: json['customerAddress'],
+      reference: json['reference'],
+      content: json['content'],
+      acceptedDate: DateTime.parse('${json['acceptedDate']}Z').toUtc(),
+      hasReviewed: json['hasReviewed'],
+      fileUris: List<String>.from(json['fileUris']),
       dispute:
           json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
     );

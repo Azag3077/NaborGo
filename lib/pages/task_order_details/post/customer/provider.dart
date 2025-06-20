@@ -7,6 +7,7 @@ import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
 import '../../../../constants/text_constants.dart';
+import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
@@ -44,6 +45,7 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
 
     final pageArgs = ref.read(postOrderDetailsPageArgsStateProvider)!;
     late final PostOrderDetails orderDetails;
+    late final OrderDetails item;
 
     switch (pageArgs.routeFrom) {
       case PostOrderDetailsRouteFrom.community:
@@ -73,15 +75,16 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
       case PostOrderDetailsRouteFrom.order:
         final tab = pageArgs.tab;
         final data = ref.read(customerOrdersPageProvider(tab)).value!.data;
-        final item = data.singleWhere((e) => e.postId == pageArgs.postId);
-        // PostOrderDetails(
-        //   id: pageArgs.postId,
-        //   title: item.title,
-        //   content: item.content,
-        //   createdOn: item.createdOn,
-        //   fileUris: item.fileUris,
-        //   status: item.status,
-        // );
+        item = data.singleWhere((e) => e.postId == pageArgs.postId);
+        orderDetails = PostOrderDetails(
+          id: pageArgs.postId,
+          title: item.serviceAction,
+          content: '',
+          createdOn: item.createdOn,
+          fileUris: [],
+          // status: item.status,
+          status: FeedResponseStatus.parse(item.status.label),
+        );
 
       case PostOrderDetailsRouteFrom.notification:
         return pageArgs.orderDetails!;
@@ -103,11 +106,36 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
       case FeedResponseStatus.$Active:
       case FeedResponseStatus.$AwaitingPayment:
       case FeedResponseStatus.$Completed:
-        final result = await CustomerOfferController.getPostExtraDetails(id);
-        return orderDetails.copyWith(
-          customerAddress: result.customerAddress,
-          extraDetails: result,
-        );
+        if (pageArgs.routeFrom == PostOrderDetailsRouteFrom.order) {
+          final result =
+              await CustomerOfferController.getPostMinimalDetails(id);
+          return orderDetails.copyWith(
+            fileUris: result.fileUris,
+            customerAddress: result.customerAddress,
+            extraDetails: PostOrderExtraDetails(
+              id: result.id,
+              vendorName: item.vendorName,
+              vendorPhotoFileUri: item.vendorPhotoFileUri,
+              vendorAverageRating: result.vendorAverageRating,
+              customerAddress: result.customerAddress,
+              createdOn: item.createdOn,
+              acceptedDate: result.acceptedDate,
+              // completedDate: result.completedDate,
+              status: item.status,
+              price: item.price,
+              hasReviewed: result.hasReviewed,
+              dispute: result.dispute,
+              statusDateChanged: item.statusDateChanged,
+              reference: result.reference,
+            ),
+          );
+        } else {
+          final result = await CustomerOfferController.getPostExtraDetails(id);
+          return orderDetails.copyWith(
+            customerAddress: result.customerAddress,
+            extraDetails: result,
+          );
+        }
     }
   }
 

@@ -6,7 +6,7 @@ import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../pages/task_order_details/post/customer_order/page.dart';
+import '../../../pages/task_order_details/post/customer/page.dart';
 import '../../../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
 import '../../../providers/pagination.dart';
@@ -74,8 +74,13 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
     } else if (details.isCustomer) {
       pushNamed(
         context,
-        CustomerPostOrderDetailsFromRegularPage.routeName,
-        arguments: (details.postId, arg),
+        // CustomerPostOrderDetailsFromRegularPage.routeName,
+        // arguments: (details.postId, arg),
+        CustomerPostOrderDetailsPage.routeName,
+        arguments: PostOrderDetailsPageArgs(
+          postId: details.postId!,
+          routeFrom: PostOrderDetailsRouteFrom.order,
+        ),
       );
     } else {
       pushNamed(

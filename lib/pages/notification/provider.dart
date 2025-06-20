@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,9 +55,9 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           createdOn: DateTime.now(),
           statusDateChanged: DateTime.now(),
           status: RegularOrderStatus.$Created,
-          reference: '',
           postId: null,
           isCustomer: true,
+          onHold: true,
           hasExtra: false,
           extraDetails: null,
           allFieldsEmpty: true,

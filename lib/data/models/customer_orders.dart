@@ -14,6 +14,7 @@ class CustomerFullOrderDetails {
     required this.status,
     required this.reference,
     required this.isCustomer,
+    required this.onHold,
     required this.serviceName,
     required this.requestMessage,
     required this.vendorAverageRating,
@@ -42,6 +43,7 @@ class CustomerFullOrderDetails {
   final RegularOrderStatus status;
   final String reference;
   final bool isCustomer;
+  final bool onHold;
   final String serviceName;
   final String? requestMessage;
   final double? vendorAverageRating;
@@ -72,6 +74,7 @@ class CustomerFullOrderDetails {
       status: RegularOrderStatus.parse(json['Status']),
       reference: json['Reference'],
       isCustomer: bool.parse(json['IsCustomer'].toLowerCase()),
+      onHold: bool.parse(json['OnHold'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
       vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
@@ -119,6 +122,7 @@ class CustomerFullOrderDetails {
         status: RegularOrderStatus.parse(json['status']),
         reference: json['reference'],
         isCustomer: json['isCustomer'],
+        onHold: json['onHold'],
         serviceName: json['serviceName'],
         requestMessage: json['requestMessage'],
         vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
@@ -167,9 +171,9 @@ class CustomerFullOrderDetails {
       createdOn: createdOn,
       statusDateChanged: statusDateChanged,
       status: status,
-      reference: reference,
       postId: null,
       isCustomer: isCustomer,
+      onHold: onHold,
       hasExtra: true,
       extraDetails: OrderExtraDetails(
         serviceName: serviceName,
@@ -177,6 +181,7 @@ class CustomerFullOrderDetails {
         vendorAverageRating: vendorAverageRating,
         vendorReviewCount: vendorReviewCount,
         customerAddress: customerAddress,
+        reference: reference,
         acceptedDate: acceptedDate,
         completedDate: completedDate,
         fileUris: fileUris,
@@ -311,22 +316,21 @@ class CustomerOrderDetails {
 }
 
 class OrderDetails {
-  OrderDetails({
-    required this.id,
-    required this.vendorName,
-    required this.vendorPhotoFileUri,
-    this.price,
-    required this.serviceAction,
-    required this.createdOn,
-    required this.statusDateChanged,
-    required this.status,
-    required this.reference,
-    required this.postId,
-    required this.isCustomer,
-    required this.extraDetails,
-    required this.hasExtra,
-    this.allFieldsEmpty = false
-  });
+  OrderDetails(
+      {required this.id,
+      required this.vendorName,
+      required this.vendorPhotoFileUri,
+      this.price,
+      required this.serviceAction,
+      required this.createdOn,
+      required this.statusDateChanged,
+      required this.status,
+      required this.postId,
+      required this.isCustomer,
+      required this.onHold,
+      required this.extraDetails,
+      required this.hasExtra,
+      this.allFieldsEmpty = false});
 
   final String id;
   final String vendorName;
@@ -336,9 +340,9 @@ class OrderDetails {
   final DateTime createdOn;
   final DateTime statusDateChanged;
   final RegularOrderStatus status;
-  final String reference;
   final int? postId;
   final bool isCustomer;
+  final bool onHold;
   final OrderExtraDetails? extraDetails;
   final bool hasExtra;
   final bool allFieldsEmpty;
@@ -356,9 +360,9 @@ class OrderDetails {
       createdOn: DateTime.parse(json['createdOn']),
       statusDateChanged: DateTime.parse(json['statusDateChanged']),
       status: RegularOrderStatus.parse(json['status']),
-      reference: json['reference'],
       postId: json['postId'],
       isCustomer: json['isCustomer'],
+      onHold: json['onHold'],
       hasExtra: hasExtra,
       extraDetails: hasExtra ? OrderExtraDetails.fromJson(json) : null,
     );
@@ -376,6 +380,7 @@ class OrderDetails {
     String? reference,
     int? postId,
     bool? isCustomer,
+    bool? onHold,
     bool? hasExtra,
     bool? allFieldsEmpty,
     OrderExtraDetails? extraDetails,
@@ -389,12 +394,12 @@ class OrderDetails {
       createdOn: createdOn ?? this.createdOn,
       statusDateChanged: statusDateChanged ?? this.statusDateChanged,
       status: status ?? this.status,
-      reference: reference ?? this.reference,
       postId: postId ?? this.postId,
       isCustomer: isCustomer ?? this.isCustomer,
+      onHold: onHold ?? this.onHold,
       extraDetails: extraDetails ?? this.extraDetails,
       hasExtra: hasExtra ?? this.hasExtra,
-      allFieldsEmpty: allFieldsEmpty ?? this.allFieldsEmpty
+      allFieldsEmpty: allFieldsEmpty ?? this.allFieldsEmpty,
     );
   }
 }
@@ -406,6 +411,7 @@ class OrderExtraDetails {
     required this.vendorAverageRating,
     required this.vendorReviewCount,
     required this.customerAddress,
+    required this.reference,
     required this.acceptedDate,
     required this.completedDate,
     required this.fileUris,
@@ -426,6 +432,7 @@ class OrderExtraDetails {
   final double? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
+  final String reference;
   final DateTime? acceptedDate;
   final DateTime? completedDate;
   final List<String> fileUris;
@@ -447,6 +454,7 @@ class OrderExtraDetails {
       vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
       vendorReviewCount: json['vendorReviewCount'],
       customerAddress: json['customerAddress'],
+      reference: json['reference'],
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -470,6 +478,7 @@ class OrderExtraDetails {
     double? vendorAverageRating,
     int? vendorReviewCount,
     String? customerAddress,
+    String? reference,
     DateTime? acceptedDate,
     DateTime? completedDate,
     List<String>? fileUris,
@@ -490,6 +499,7 @@ class OrderExtraDetails {
       vendorAverageRating: vendorAverageRating ?? this.vendorAverageRating,
       vendorReviewCount: vendorReviewCount ?? this.vendorReviewCount,
       customerAddress: customerAddress ?? this.customerAddress,
+      reference: reference ?? this.reference,
       acceptedDate: acceptedDate ?? this.acceptedDate,
       completedDate: completedDate ?? this.completedDate,
       fileUris: fileUris ?? this.fileUris,
@@ -500,7 +510,8 @@ class OrderExtraDetails {
       isVendorPossiblyAwol: isVendorPossiblyAwol ?? this.isVendorPossiblyAwol,
       priceLastProposedByCurrentUser:
           priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
-      cancelledByCurrentUser: cancelledByCurrentUser ?? this.cancelledByCurrentUser,
+      cancelledByCurrentUser:
+          cancelledByCurrentUser ?? this.cancelledByCurrentUser,
       startAgreementReinitiated:
           startAgreementReinitiated ?? this.startAgreementReinitiated,
       status: status ?? this.status,
@@ -515,6 +526,7 @@ class OrderExtraDetails {
       vendorAverageRating: details.vendorAverageRating,
       vendorReviewCount: details.vendorReviewCount,
       customerAddress: details.customerAddress,
+      reference: details.reference,
       acceptedDate: details.acceptedDate,
       completedDate: details.completedDate,
       fileUris: details.fileUris,
