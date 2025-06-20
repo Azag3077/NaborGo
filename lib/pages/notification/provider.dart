@@ -4,15 +4,22 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/enums.dart';
+import '../../data/models/customer_orders.dart';
 import '../../data/models/notification.dart';
 import '../../data/network/api_response.dart';
+import '../../data/network/api_services/notifications.dart';
+import '../../routers/router.dart';
 import '../../utils/paginated_provider.dart';
+import '../task_order_details/regular/customer/page.dart';
 
 final notificationPageProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<Notification>, Null>(
         _AsyncNotifier.new);
 
 class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
+  final _sizePerPage = 20;
+
   @override
   void onResume() => onRefresh();
 
@@ -20,23 +27,56 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
   Future<PaginatedResponse<Notification>> fetchData({
     required int pageNumber,
     required int pageSize,
+    DateTime? after
   }) async {
-    const datLen = 63;
-    final lstLen = min(pageSize, datLen - (pageNumber * pageSize));
-    final data = List.generate(lstLen, (index) {
-      return Notification(
-        title: 'Order Accepted ${index + 1 + pageNumber * pageSize}',
-        subtitle: 'Your order was accepted',
-      );
-    });
-
-    await Future.delayed(const Duration(seconds: 2));
-    return PaginatedResponse<Notification>(totalCount: datLen, data: data);
+    return await NotificationsController.getByUser(
+      after: after,
+      pageSize: _sizePerPage,
+      pageNumber: pageNumber,
+    );
   }
 
-  void onTapNotification(BuildContext context, int index) {
-    final notification = state.value!.elementAt(index);
+  void onTapNotification(BuildContext context, int index) async {
+    final notification = state.value![index];
+
     state.value![index] = notification.markAsRead();
-    state = AsyncData(state.value!);
+    state = AsyncData([...state.value!]);
+
+    await NotificationsController.markAsRead(notification.id);
+
+    if (!context.mounted) return;
+
+    if (notification.screenIdentifier != null){
+      if (notification.screenIdentifier == 'OrderDetails' && notification.entityId != null){
+        final orderDetails = OrderDetails(
+          id: notification.entityId!,
+          vendorName: '',
+          vendorPhotoFileUri: null,
+          serviceAction: '',
+          createdOn: DateTime.now(),
+          statusDateChanged: DateTime.now(),
+          status: RegularOrderStatus.$Created,
+          reference: '',
+          postId: null,
+          isCustomer: true,
+          hasExtra: false,
+          extraDetails: null,
+          allFieldsEmpty: true,
+        );
+        pushNamed(context, CustomerRegularOrderDetailsPage.routeName, arguments: orderDetails);
+      }
+    }
+  }
+
+  void markAsReadById(String notificationId) {
+    final currentList = state.value;
+    if (currentList == null) return;
+
+    final index = currentList.indexWhere((n) => n.id == notificationId);
+    if (index == -1) return;
+
+    final updatedList = [...currentList];
+    updatedList[index] = currentList[index].markAsRead();
+    state = AsyncData(updatedList);
   }
 }
