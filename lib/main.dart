@@ -45,6 +45,7 @@ class KeyboardService with WidgetsBindingObserver {
 }
 
 final navigatorKey = GlobalKey<NavigatorState>();
+final routeObserver = RouteObserver<ModalRoute<void>>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -157,6 +158,7 @@ class Work4Me extends ConsumerWidget {
           ),
           routes: appRoutes,
           navigatorKey: navigatorKey,
+          navigatorObservers: [routeObserver],
         );
       },
     );
