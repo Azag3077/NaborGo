@@ -5,6 +5,19 @@ import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class CustomerOfferController {
+  static Future<PostOrderOffers> getPostOffers(int id) async {
+    final response = await DioClient.dio.get('/posts/$id/with-offers');
+
+    return PostOrderOffers.fromJson(response.data);
+  }
+
+  static Future<PostOrderExtraDetails> getPostExtraDetails(int id) async {
+    final path = '/customers/me/posts/$id/order';
+    final response = await DioClient.dio.get(path);
+
+    return PostOrderExtraDetails.fromJson(response.data);
+  }
+
   static Future<CustomerOffers> getCustomerOffers(
     int id,
     bool useAddressEndpoint,
@@ -22,7 +35,7 @@ abstract class CustomerOfferController {
         response.data, useAddressEndpoint, useMinimal);
   }
 
-  static Future<PostExtraDetails> getPostExtraDetails(
+  static Future<PostExtraDetailsOld> getPostExtraDetailsOld(
     int id,
     bool useAddressEndpoint,
   ) async {
@@ -34,7 +47,7 @@ abstract class CustomerOfferController {
     }
     final response = await DioClient.dio.get(path);
 
-    return PostExtraDetails.fromJson(response.data, useAddressEndpoint);
+    return PostExtraDetailsOld.fromJson(response.data, useAddressEndpoint);
   }
 
   static Future<ApiResponse<bool>> acceptCustomerOffer(int id) async {

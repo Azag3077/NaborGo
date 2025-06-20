@@ -12,7 +12,7 @@ import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../../offer_help/page.dart';
 
 final vendorPostDetailsPageFutureProvider = FutureProvider.autoDispose
-    .family<PostExtraDetails, (int, FeedResponseStatus)>((ref, args) async {
+    .family<PostExtraDetailsOld, (int, FeedResponseStatus)>((ref, args) async {
   final id = args.$1;
   final status = args.$2;
 
@@ -30,7 +30,7 @@ final vendorPostDetailsPageFutureProvider = FutureProvider.autoDispose
       useAddressEndpoint = false;
   }
 
-  return await CustomerOfferController.getPostExtraDetails(
+  return await CustomerOfferController.getPostExtraDetailsOld(
       id, useAddressEndpoint);
 });
 
@@ -44,7 +44,7 @@ class _Provider {
   void onPostOffer(BuildContext context, PostDetails details) =>
       pushNamed(context, OfferHelpPage.routeName, arguments: details);
 
-  Future<void> markAsComplete(BuildContext context, int postId) async {
+  Future<void> onMarkAsComplete(BuildContext context, int postId) async {
     showSpinnerDialog(context);
 
     final result = await OrdersController.completePostOrder(postId);

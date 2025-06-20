@@ -14,67 +14,135 @@ import '../../../../data/network/api_services/orders.dart';
 import '../../../../data/network/storage/storage.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
+import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/dail_contact.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
+import '../../../rate_vendor/page.dart';
 import '../../components/modals.dart';
 import 'page.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 
-final customerPostOrderDetailsPageProvider =
-    AutoDisposeAsyncNotifierProviderFamily<_Notifier, CustomerOffers,
-        (int, FeedResponseStatus)>(_Notifier.new);
+final isSilentlyReloadingStateProvider =
+    StateProvider.family<bool, int>((_, __) => false);
 
-class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
-    (int, FeedResponseStatus)> {
+final postOrderDetailsPageArgsStateProvider =
+    StateProvider<PostOrderDetailsPageArgs?>((_) => null);
+
+final customerPostOrderDetailsFutureProvider =
+    AsyncNotifierProviderFamily<_Notifier1, PostOrderDetails, int>(
+        _Notifier1.new);
+
+class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
   @override
-  Future<CustomerOffers> build((int, FeedResponseStatus) args) async {
-    final id = args.$1;
-    final status = args.$2;
+  Future<PostOrderDetails> build(int id) async {
+    ref.onResume(_onResume);
 
-    late final bool useAddressEndpoint;
+    final pageArgs = ref.read(postOrderDetailsPageArgsStateProvider)!;
+    late final PostOrderDetails orderDetails;
 
-    switch (status) {
+    switch (pageArgs.routeFrom) {
+      case PostOrderDetailsRouteFrom.community:
+        final data = ref.read(communityTabProvider).value!.data;
+        final item = data.singleWhere((e) => e.id == pageArgs.postId);
+        orderDetails = PostOrderDetails(
+          id: pageArgs.postId,
+          title: item.title,
+          content: item.content,
+          createdOn: item.createdOn,
+          fileUris: item.fileUris,
+          status: item.status,
+        );
+
+      case PostOrderDetailsRouteFrom.myPost:
+        final data = ref.read(myPostTabProvider).value!.data;
+        final item = data.singleWhere((e) => e.id == pageArgs.postId);
+        orderDetails = PostOrderDetails(
+          id: pageArgs.postId,
+          title: item.title,
+          content: item.content,
+          createdOn: item.createdOn,
+          fileUris: item.fileUris,
+          status: item.status,
+        );
+
+      case PostOrderDetailsRouteFrom.order:
+        final tab = pageArgs.tab;
+        final data = ref.read(customerOrdersPageProvider(tab)).value!.data;
+        final item = data.singleWhere((e) => e.postId == pageArgs.postId);
+        // PostOrderDetails(
+        //   id: pageArgs.postId,
+        //   title: item.title,
+        //   content: item.content,
+        //   createdOn: item.createdOn,
+        //   fileUris: item.fileUris,
+        //   status: item.status,
+        // );
+
+      case PostOrderDetailsRouteFrom.notification:
+        return pageArgs.orderDetails!;
+
+      case PostOrderDetailsRouteFrom.id:
+    }
+
+    switch (orderDetails.status) {
       case FeedResponseStatus.$Available:
       case FeedResponseStatus.$Pending:
       case FeedResponseStatus.$Lost: // Will never be reached.
-        useAddressEndpoint = true;
+        final result = await CustomerOfferController.getPostOffers(id);
+        return orderDetails.copyWith(
+          customerAddress: result.customerAddress,
+          offers: result.offers,
+        );
+
       case FeedResponseStatus.$Accepted:
       case FeedResponseStatus.$Active:
       case FeedResponseStatus.$AwaitingPayment:
       case FeedResponseStatus.$Completed:
-        useAddressEndpoint = false;
+        final result = await CustomerOfferController.getPostExtraDetails(id);
+        return orderDetails.copyWith(
+          customerAddress: result.customerAddress,
+          extraDetails: result,
+        );
     }
-
-    return await CustomerOfferController.getCustomerOffers(
-        id, useAddressEndpoint, false);
   }
 
-  Future<void> retry() async {
-    state = const AsyncLoading();
-    final value =
-        await ref.refresh(customerPostOrderDetailsPageProvider(arg).future);
-    state = AsyncData(value);
+  void _onResume() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = true;
+      await ref
+          .refresh(customerPostOrderDetailsFutureProvider(arg).future)
+          .whenComplete(() {});
+
+      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = false;
+    });
   }
 
-  void onDelete(BuildContext context, int detailsId) =>
-      ref.read(myPostTabProvider.notifier).onDelete(context, detailsId);
+// Future<void> retry() async {
+//   state = const AsyncLoading();
+//   final value =
+//       await ref.refresh(customerPostOrderDetailsPageProvider(arg).future);
+//   state = AsyncData(value);
+// }
+//
+  void onDelete(BuildContext context) =>
+      ref.read(myPostTabProvider.notifier).onDelete(context, arg);
 
-  void onShare(BuildContext context, CustomerPostOrderDetailsPageArgs feed) {}
+  void onShare(BuildContext context) {}
 
-  // ref.read(myPostTabProvider.notifier).onShare(context, feed);
+// ref.read(myPostTabProvider.notifier).onShare(context, feed);
 
-  void onEdit(BuildContext context, CustomerPostOrderDetailsPageArgs details) =>
+  void onEdit(BuildContext context) =>
       pushNamed(context, PostRequestPage.routeName,
           arguments: PostRequestPageArgs(
-            id: details.id,
-            title: details.title,
-            content: details.content,
-            fileUris: details.fileUris,
+            id: arg,
+            title: state.value!.title,
+            content: state.value!.content,
+            fileUris: state.value!.fileUris,
           ));
 
   Future<void> onIgnore(BuildContext context, int id) async {
@@ -144,13 +212,13 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     );
 
     const status = FeedResponseStatus.$Accepted;
-    ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
-    ref.read(communityTabProvider.notifier).updateStatus(arg.$1, status);
+    ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
+    ref.read(communityTabProvider.notifier).updateStatus(arg, status);
   }
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generatePostOrderPaymentLink(arg.$1);
+    final result = await OrdersController.generatePostOrderPaymentLink(arg);
 
     if (!context.mounted) return;
     pop(context);
@@ -175,8 +243,11 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
     ref.read(myPostTabProvider.notifier).onRefresh();
     showToast(result1.data!.status.label);
     const status = FeedResponseStatus.$Completed;
-    ref.read(myPostTabProvider.notifier).updateStatus(arg.$1, status);
+    ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
   }
+
+  void onReviewOrder(BuildContext context, String id) =>
+      pushNamed(context, RateVendorPage.routeName, arguments: (id, false));
 
   void onChatUser(BuildContext context) {
     pushNamed(
@@ -184,10 +255,9 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
         isVendorOrder: false,
-        orderId: state.value!.vendor!.id,
-        // photoFileUri: state.value!.vendorName,
-        photoFileUri: null,
-        username: state.value!.vendor!.vendorName,
+        orderId: state.value!.extraDetails!.id,
+        photoFileUri: state.value!.extraDetails!.vendorPhotoFileUri,
+        username: state.value!.extraDetails!.vendorName,
       ),
     );
   }
@@ -197,7 +267,7 @@ class _Notifier extends AutoDisposeFamilyAsyncNotifier<CustomerOffers,
       context: context,
       builder: (_) {
         return BottomSheetLayout(
-          title: 'Call ${state.value!.vendor!.vendorName}',
+          title: 'Call ${state.value!.extraDetails!.vendorName}',
           pryButtonText: Work4MeText.inAppCall,
           secButtonText: Work4MeText.dialNumber,
           onPryButton: () {

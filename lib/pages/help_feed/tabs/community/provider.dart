@@ -124,13 +124,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
       pushNamed(
         context,
         CustomerPostOrderDetailsPage.routeName,
-        arguments: CustomerPostOrderDetailsPageArgs(
-          id: details.id,
-          title: details.title,
-          content: details.content,
-          createdOn: details.createdOn,
-          fileUris: details.fileUris,
-          status: FeedResponseStatus.$Pending,
+        arguments: PostOrderDetailsPageArgs(
+          postId: details.id,
+          routeFrom: PostOrderDetailsRouteFrom.community,
         ),
       );
     } else {

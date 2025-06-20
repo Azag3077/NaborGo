@@ -44,7 +44,7 @@ class CustomerFullOrderDetails {
   final bool isCustomer;
   final String serviceName;
   final String? requestMessage;
-  final int? vendorAverageRating;
+  final double? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
   final DateTime? acceptedDate;
@@ -74,9 +74,7 @@ class CustomerFullOrderDetails {
       isCustomer: bool.parse(json['IsCustomer'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
-      vendorAverageRating: json['VendorAverageRating'] != null
-          ? int.tryParse(json['VendorAverageRating'].toString())
-          : null,
+      vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
       vendorReviewCount: json['VendorReviewCount'] != null
           ? int.tryParse(json['VendorReviewCount'].toString())
           : null,
@@ -123,7 +121,7 @@ class CustomerFullOrderDetails {
         isCustomer: json['isCustomer'],
         serviceName: json['serviceName'],
         requestMessage: json['requestMessage'],
-        vendorAverageRating: json['vendorAverageRating'],
+        vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
         vendorReviewCount: json['vendorReviewCount'],
         customerAddress: json['customerAddress'],
         price: json['price'],
@@ -277,7 +275,7 @@ class CustomerOrderDetails {
     return CustomerOrderDetails(
       serviceName: json['serviceName'],
       requestMessage: json['requestMessage'],
-      vendorAverageRating: json['vendorAverageRating'],
+      vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       vendorReviewCount: json['vendorReviewCount'],
       customerAddress: json['customerAddress'],
       price: json['price'],
@@ -425,7 +423,7 @@ class OrderExtraDetails {
 
   final String serviceName;
   final String? requestMessage;
-  final int? vendorAverageRating;
+  final double? vendorAverageRating;
   final int? vendorReviewCount;
   final String customerAddress;
   final DateTime? acceptedDate;
@@ -446,7 +444,7 @@ class OrderExtraDetails {
     return OrderExtraDetails(
       serviceName: json['serviceName'],
       requestMessage: json['requestMessage'],
-      vendorAverageRating: json['vendorAverageRating'],
+      vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
       vendorReviewCount: json['vendorReviewCount'],
       customerAddress: json['customerAddress'],
       price: json['price'],
@@ -469,7 +467,7 @@ class OrderExtraDetails {
   OrderExtraDetails copyWith({
     String? serviceName,
     String? requestMessage,
-    int? vendorAverageRating,
+    double? vendorAverageRating,
     int? vendorReviewCount,
     String? customerAddress,
     DateTime? acceptedDate,

@@ -1,21 +1,20 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/error_widget.dart';
-import '../../../../data/models/feed.dart';
 import '../../../../components/animated_widgets.dart';
-import '../../../../components/buttons.dart';
+import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../data/models/feed.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../../help_feed/tabs/community/provider.dart';
 import '../../../help_feed/tabs/community/shared_post_provider.dart';
 import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../components/details_layout.dart';
+import '../components/base_button.dart';
 import 'provider.dart';
 
 class VendorPostOrderDetailsPage extends ConsumerWidget {
@@ -72,11 +71,9 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       fileUris = postDetails.fileUris;
       status = postDetails.status;
       args = (postDetails.id, status);
-    }
-  
-    else if (details is int) {
+    } else if (details is int) {
       final postAsync = ref.watch(postByIdProvider(details));
-      
+
       if (postAsync.isLoading) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
@@ -376,59 +373,11 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            /// ☑️ Mark as complete Button
-            if (status.isAccepted)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 16.0.h,
-                  horizontal: 16.0.w,
-                ),
-                child: CustomFilledButton(
-                  text: 'Mark as completed',
-                  icon: const Icon(CupertinoIcons.checkmark_circle),
-                  onPressed: () => notifier.markAsComplete(context, args.$1),
-                ),
-              ),
-
-            /// ☑️ Offer Help Button
-            if (status.isAvailable)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 16.0.h,
-                  horizontal: 16.0.w,
-                ),
-                child: CustomFilledButton(
-                  text: 'Offer help',
-                  onPressed: () => notifier.onPostOffer(context, postDetails!),
-                ),
-              )
-          ],
-        )
-            .animate()
-            .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-            .slideY(
-              begin: 0.3,
-              end: 0.0,
-              duration: 500.ms,
-              curve: Curves.easeOut,
-            )
-            .then()
-            .slideY(
-              begin: 0.0,
-              end: -0.02,
-              duration: 200.ms,
-              curve: Curves.easeOut,
-            )
-            .slideY(
-              begin: -0.02,
-              end: 0.0,
-              duration: 150.ms,
-              curve: Curves.easeIn,
-            ),
+      bottomNavigationBar: ActionButton(
+        orderDetails: null,
+        isCustomer: false,
+        onMarkAsComplete: () => notifier.onMarkAsComplete(context, args.$1),
+        onPostOffer: () => notifier.onPostOffer(context, postDetails!),
       ),
     );
   }

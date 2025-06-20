@@ -20,14 +20,18 @@ final Map<String, ScreenHandler> screenHandlers = {
     await pushNamed(
       ctx,
       CustomerPostOrderDetailsPage.routeName,
-      arguments: CustomerPostOrderDetailsPageArgs(
-        id: details.id,
-        title: details.title,
-        content: details.content,
-        createdOn: details.createdOn,
-        fileUris: details.fileUris,
-        status: details.status,
+      arguments: PostOrderDetailsPageArgs(
+        postId: details.id,
+        routeFrom: PostOrderDetailsRouteFrom.notification,
       ),
+      // arguments: CustomerPostOrderDetailsPageArgs(
+      //   id: details.id,
+      //   title: details.title,
+      //   content: details.content,
+      //   createdOn: details.createdOn,
+      //   fileUris: details.fileUris,
+      //   status: details.status,
+      // ),
     );
   },
   'OrderDetails': (ctx, data) async {
