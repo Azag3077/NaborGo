@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -89,18 +90,6 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                8.0.horizontalSpace,
-                IconButton(
-                  onPressed: onThreeDot,
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: const Color(0xFF2B2B2B),
-                    padding: EdgeInsets.all(6.0.sp),
-                    minimumSize: Size.zero,
-                    iconSize: 20.0,
-                  ),
-                  icon: const Icon(Icons.more_vert),
-                ),
               ],
             ),
             4.0.verticalSpace,
@@ -133,6 +122,12 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             ],
 
             if (extra != null) extra!,
+
+            Divider(
+              thickness: 2.0.h,
+              color: const Color(0xFFE0E0E0),
+              height: 10,
+            ),
           ],
         ),
       ),
@@ -194,16 +189,54 @@ class ViewerTaskDetailsCard extends StatelessWidget {
               ),
               child: const Text('Offer help'),
             ),
-          SizedBox(width: 4.0.w),
+            SizedBox(width: 4.0.w),
+            
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: onShare,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFF2B2B2B),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0.sp,
+                  ),
+                  icon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Transform.flip(
+                        flipX: true,
+                        child: const Icon(CupertinoIcons.reply, size: 20),
+                      ),
+                      const SizedBox(width: 6),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Text(
+                          'Share',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+          ),
+          const Spacer(),
           IconButton(
-            onPressed: onShare,
+            onPressed: onThreeDot,
+            icon: const Icon(Icons.more_horiz),
             style: IconButton.styleFrom(
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               foregroundColor: const Color(0xFF2B2B2B),
+              padding: EdgeInsets.all(6.0.sp),
               minimumSize: Size.zero,
-              iconSize: 20.0.sp,
+              iconSize: 20.0,
             ),
-            icon: const Icon(Icons.share_outlined),
           ),
         ],
       ),
