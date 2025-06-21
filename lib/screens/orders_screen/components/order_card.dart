@@ -134,7 +134,7 @@ class OrderCard extends StatelessWidget {
                               ),
                               Expanded(
                                 child: Text(
-                                  '${isCustomer ? 'Customer' : 'Vendor'}'
+                                  '${isCustomer ? 'Vendor' : 'Customer'}'
                                   ': ${name.split(' ').first}',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(

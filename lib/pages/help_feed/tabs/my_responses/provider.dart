@@ -11,6 +11,7 @@ import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
+import '../../../task_order_details/state.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
@@ -45,8 +46,16 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
     state = AsyncData(value);
   }
 
-  void onPressed(BuildContext context, FeedResponse feed) =>
-      pushNamed(context, VendorPostOrderDetailsPage.routeName, arguments: feed);
+  void onPressed(BuildContext context, FeedResponse feed) {
+    pushNamed(
+      context,
+      VendorPostOrderDetailsPage.routeName,
+      arguments: PostOrderDetailsPageArgs(
+        postId: feed.postId,
+        routeFrom: PostOrderDetailsRouteFrom.myPost,
+      ),
+    );
+  }
 
   void onPostFeed(BuildContext context) =>
       pushNamed(context, PostRequestPage.routeName);

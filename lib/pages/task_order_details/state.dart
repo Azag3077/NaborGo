@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/enums.dart';
 import '../../data/models/offer.dart';
 
@@ -22,3 +24,6 @@ class PostOrderDetailsPageArgs {
   final OrderTab? tab;
   final PostOrderDetails? orderDetails;
 }
+
+final postOrderDetailsPageArgsStateProvider =
+    StateProvider<PostOrderDetailsPageArgs?>((_) => null);

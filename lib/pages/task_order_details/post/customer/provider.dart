@@ -31,9 +31,6 @@ final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 final isSilentlyReloadingStateProvider =
     StateProvider.family<bool, int>((_, __) => false);
 
-final postOrderDetailsPageArgsStateProvider =
-    StateProvider<PostOrderDetailsPageArgs?>((_) => null);
-
 final customerPostOrderDetailsFutureProvider =
     AsyncNotifierProviderFamily<_Notifier, PostOrderDetails, int>(
         _Notifier.new);

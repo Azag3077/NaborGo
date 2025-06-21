@@ -72,21 +72,17 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
         CustomerRegularOrderDetailsPage.routeName,
         arguments: details,
       );
-    } else if (details.isCustomer) {
+    } else {
       pushNamed(
         context,
-        CustomerPostOrderDetailsPage.routeName,
+        details.isCustomer
+            ? CustomerPostOrderDetailsPage.routeName
+            : VendorPostOrderDetailsFromRegularPage.routeName,
         arguments: PostOrderDetailsPageArgs(
           postId: details.postId!,
           routeFrom: PostOrderDetailsRouteFrom.order,
           tab: arg,
         ),
-      );
-    } else {
-      pushNamed(
-        context,
-        VendorPostOrderDetailsFromRegularPage.routeName,
-        arguments: (details.postId, arg),
       );
     }
   }
