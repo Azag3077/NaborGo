@@ -264,7 +264,7 @@ class _Page extends ConsumerWidget {
                                 /// 📋 Profile & Contact Row
                                 if (extraDetails != null)
                                   ProfileAndContactRow(
-                                    userType: 'Helper',
+                                    userType: 'Helping Neighbor',
                                     imageUrl: extraDetails.vendorPhotoFileUri,
                                     username: extraDetails.vendorName,
                                     averageRating:

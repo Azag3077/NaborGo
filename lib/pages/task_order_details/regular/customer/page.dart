@@ -126,7 +126,7 @@ class _Page extends ConsumerWidget {
         },
         data: (orderDetails) {
           final extraDetails = orderDetails.extraDetails!;
-          final username = orderDetails.vendorName.split(' ').first;
+          final username = orderDetails.otherPartyName.split(' ').first;
 
           return Column(
             children: <Widget>[
@@ -209,7 +209,7 @@ class _Page extends ConsumerWidget {
                       /// 📋 Profile & Contact Row
                       ProfileAndContactRow(
                         userType: 'Vendor',
-                        imageUrl: orderDetails.vendorPhotoFileUri,
+                        imageUrl: orderDetails.otherPartyPhotoFileUri,
                         username: username,
                         averageRating: extraDetails.vendorAverageRating,
                         showStatus: !orderDetailsAsyncValue.isLoading,

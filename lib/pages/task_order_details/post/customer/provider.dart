@@ -113,8 +113,8 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
             customerAddress: result.customerAddress,
             extraDetails: PostOrderExtraDetails(
               id: result.id,
-              vendorName: item.vendorName,
-              vendorPhotoFileUri: item.vendorPhotoFileUri,
+              vendorName: item.otherPartyName,
+              vendorPhotoFileUri: item.otherPartyPhotoFileUri,
               vendorAverageRating: result.vendorAverageRating,
               customerAddress: result.customerAddress,
               createdOn: item.createdOn,

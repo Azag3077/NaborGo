@@ -165,8 +165,8 @@ class CustomerFullOrderDetails {
   OrderDetails toOrderDetails() {
     return OrderDetails(
       id: id,
-      vendorName: vendorName,
-      vendorPhotoFileUri: vendorPhotoFileUri,
+      otherPartyName: vendorName,
+      otherPartyPhotoFileUri: vendorPhotoFileUri,
       serviceAction: serviceAction,
       createdOn: createdOn,
       statusDateChanged: statusDateChanged,
@@ -316,25 +316,26 @@ class CustomerOrderDetails {
 }
 
 class OrderDetails {
-  OrderDetails(
-      {required this.id,
-      required this.vendorName,
-      required this.vendorPhotoFileUri,
-      this.price,
-      required this.serviceAction,
-      required this.createdOn,
-      required this.statusDateChanged,
-      required this.status,
-      required this.postId,
-      required this.isCustomer,
-      required this.onHold,
-      required this.extraDetails,
-      required this.hasExtra,
-      this.allFieldsEmpty = false});
+  OrderDetails({
+    required this.id,
+    required this.otherPartyName,
+    required this.otherPartyPhotoFileUri,
+    this.price,
+    required this.serviceAction,
+    required this.createdOn,
+    required this.statusDateChanged,
+    required this.status,
+    required this.postId,
+    required this.isCustomer,
+    required this.onHold,
+    required this.extraDetails,
+    required this.hasExtra,
+    this.allFieldsEmpty = false,
+  });
 
   final String id;
-  final String vendorName;
-  final String? vendorPhotoFileUri;
+  final String otherPartyName;
+  final String? otherPartyPhotoFileUri;
   final num? price;
   final String serviceAction;
   final DateTime createdOn;
@@ -353,8 +354,8 @@ class OrderDetails {
   }) {
     return OrderDetails(
       id: json['id'],
-      vendorName: json['vendorName'],
-      vendorPhotoFileUri: json['vendorPhotoFileUri'],
+      otherPartyName: json['otherPartyName'],
+      otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
       price: json['price'],
       serviceAction: json['serviceAction'],
       createdOn: DateTime.parse(json['createdOn']),
@@ -387,9 +388,9 @@ class OrderDetails {
   }) {
     return OrderDetails(
       id: id ?? this.id,
-      vendorName: vendorName ?? this.vendorName,
+      otherPartyName: vendorName ?? this.otherPartyName,
       price: price ?? this.price,
-      vendorPhotoFileUri: vendorPhotoFileUri ?? this.vendorPhotoFileUri,
+      otherPartyPhotoFileUri: vendorPhotoFileUri ?? this.otherPartyPhotoFileUri,
       serviceAction: serviceAction ?? this.serviceAction,
       createdOn: createdOn ?? this.createdOn,
       statusDateChanged: statusDateChanged ?? this.statusDateChanged,

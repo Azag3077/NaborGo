@@ -89,13 +89,14 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             final order = state.data.elementAt(index);
 
             return OrderCard(
-              imageUrl: order.vendorPhotoFileUri,
-              name: order.vendorName,
+              imageUrl: order.otherPartyPhotoFileUri,
+              name: order.otherPartyName,
               price: order.price,
               serviceAction: order.serviceAction,
               datetime: order.statusDateChanged,
               status: order.status,
               isOnHold: order.onHold,
+              isCustomer: order.isCustomer,
               isRegularPostOrder: order.postId == null,
               onPressed: () => notifier.onPressed(context, order),
             );

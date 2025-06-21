@@ -228,7 +228,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
         isVendorOrder: true,
         orderId: arg,
         photoFileUri: null,
-        username: state.value!.vendorName,
+        username: state.value!.otherPartyName,
       ),
     );
   }
@@ -238,7 +238,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       context: context,
       builder: (_) {
         return BottomSheetLayout(
-          title: 'Call ${state.value!.vendorName}',
+          title: 'Call ${state.value!.otherPartyName}',
           pryButtonText: Work4MeText.inAppCall,
           secButtonText: Work4MeText.dialNumber,
           onPryButton: () {
@@ -473,7 +473,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       builder: (_) {
         return WhereIsMyVendorModal(
           id: arg,
-          vendorName: state.value!.vendorName,
+          vendorName: state.value!.otherPartyName,
         );
       },
     );
