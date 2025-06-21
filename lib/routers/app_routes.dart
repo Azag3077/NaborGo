@@ -28,7 +28,6 @@ import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
 import '../pages/task_order_details/post/customer/page.dart';
 import '../pages/task_order_details/post/vendor/page.dart';
-import '../pages/task_order_details/post/vendor_from_regular/page.dart';
 import '../pages/task_order_details/regular/customer/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
@@ -81,14 +80,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   PostRequestPage.routeName: (context) => PostRequestPage(_getArgs(context)),
   MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
-  VendorPostOrderDetailsPage.routeName: (_) =>
-      const VendorPostOrderDetailsPage(),
+  VendorPostOrderDetailsPage.routeName: (context) =>
+      VendorPostOrderDetailsPage(_getArgs(context)),
   CustomerPostOrderDetailsPage.routeName: (context) =>
       CustomerPostOrderDetailsPage(_getArgs(context)),
   CustomerRegularOrderDetailsPage.routeName: (context) =>
       CustomerRegularOrderDetailsPage(_getArgs(context)),
-  VendorPostOrderDetailsFromRegularPage.routeName: (context) =>
-      VendorPostOrderDetailsFromRegularPage(_getArgs(context)),
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
   CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
   IssueReportPage.routeName: (context) => const IssueReportPage(),

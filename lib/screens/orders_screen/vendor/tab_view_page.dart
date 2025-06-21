@@ -103,6 +103,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 // isOnHold: order.onHold,
                 status: RegularOrderStatus.$Completed,
                 isOnHold: false,
+                isCustomer: false,
                 isRegularPostOrder: false,
                 onPressed: () => notifier.onPressed(context),
               );

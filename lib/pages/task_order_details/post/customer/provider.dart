@@ -24,21 +24,18 @@ import '../../../help_feed/tabs/my_post/provider.dart';
 import '../../../post_request/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../../components/modals.dart';
-import 'page.dart';
+import '../../state.dart';
 
 final loadingStateProvider = StateProvider.autoDispose<Set<String>>((_) => {});
 
 final isSilentlyReloadingStateProvider =
     StateProvider.family<bool, int>((_, __) => false);
 
-final postOrderDetailsPageArgsStateProvider =
-    StateProvider<PostOrderDetailsPageArgs?>((_) => null);
-
 final customerPostOrderDetailsFutureProvider =
-    AsyncNotifierProviderFamily<_Notifier1, PostOrderDetails, int>(
-        _Notifier1.new);
+    AsyncNotifierProviderFamily<_Notifier, PostOrderDetails, int>(
+        _Notifier.new);
 
-class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
+class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
   @override
   Future<PostOrderDetails> build(int id) async {
     ref.onResume(_onResume);
@@ -82,7 +79,6 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
           content: '',
           createdOn: item.createdOn,
           fileUris: [],
-          // status: item.status,
           status: FeedResponseStatus.parse(item.status.label),
         );
 
@@ -114,8 +110,8 @@ class _Notifier1 extends FamilyAsyncNotifier<PostOrderDetails, int> {
             customerAddress: result.customerAddress,
             extraDetails: PostOrderExtraDetails(
               id: result.id,
-              vendorName: item.vendorName,
-              vendorPhotoFileUri: item.vendorPhotoFileUri,
+              vendorName: item.otherPartyName,
+              vendorPhotoFileUri: item.otherPartyPhotoFileUri,
               vendorAverageRating: result.vendorAverageRating,
               customerAddress: result.customerAddress,
               createdOn: item.createdOn,

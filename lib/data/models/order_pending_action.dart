@@ -37,8 +37,8 @@ class OrderPendingAction {
       id: id,
       status: status,
       allFieldsEmpty: true,
-      vendorName: '', // Provide appropriate value
-      vendorPhotoFileUri: '', // Provide appropriate value
+      otherPartyName: '', // Provide appropriate value
+      otherPartyPhotoFileUri: '', // Provide appropriate value
       serviceAction: '', // Provide appropriate value
       createdOn: DateTime.now(), // Provide appropriate value
       statusDateChanged: DateTime.now(), // Provide appropriate value

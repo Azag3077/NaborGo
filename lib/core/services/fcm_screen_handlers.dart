@@ -5,6 +5,7 @@ import '../../data/models/feed.dart';
 import '../../main.dart';
 import '../../pages/task_order_details/post/customer/page.dart';
 import '../../pages/task_order_details/regular/customer/page.dart';
+import '../../pages/task_order_details/state.dart';
 import '../../routers/router.dart';
 
 typedef ScreenHandler = Future<void> Function(
@@ -23,15 +24,8 @@ final Map<String, ScreenHandler> screenHandlers = {
       arguments: PostOrderDetailsPageArgs(
         postId: details.id,
         routeFrom: PostOrderDetailsRouteFrom.notification,
+        // orderDetails: details,
       ),
-      // arguments: CustomerPostOrderDetailsPageArgs(
-      //   id: details.id,
-      //   title: details.title,
-      //   content: details.content,
-      //   createdOn: details.createdOn,
-      //   fileUris: details.fileUris,
-      //   status: details.status,
-      // ),
     );
   },
   'OrderDetails': (ctx, data) async {

@@ -17,6 +17,7 @@ class OrderCard extends StatelessWidget {
     required this.datetime,
     required this.status,
     required this.isOnHold,
+    required this.isCustomer,
     required this.price,
     required this.isRegularPostOrder,
     this.onPressed,
@@ -28,6 +29,7 @@ class OrderCard extends StatelessWidget {
   final DateTime? datetime;
   final RegularOrderStatus status;
   final bool isOnHold;
+  final bool isCustomer;
   final num? price;
   final bool isRegularPostOrder;
   final VoidCallback? onPressed;
@@ -132,7 +134,8 @@ class OrderCard extends StatelessWidget {
                               ),
                               Expanded(
                                 child: Text(
-                                  name,
+                                  '${isCustomer ? 'Vendor' : 'Customer'}'
+                                  ': ${name.split(' ').first}',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 14.0.sp,

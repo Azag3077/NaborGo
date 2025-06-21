@@ -20,6 +20,7 @@ import '../../../account/provider.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/customer/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
+import '../../../task_order_details/state.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -133,7 +134,10 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
       pushNamed(
         context,
         VendorPostOrderDetailsPage.routeName,
-        arguments: details,
+        arguments: PostOrderDetailsPageArgs(
+          postId: details.id,
+          routeFrom: PostOrderDetailsRouteFrom.community,
+        ),
       );
     }
   }

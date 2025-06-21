@@ -10,6 +10,7 @@ import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'data/network/dio_client.dart';
 import 'pages/task_order_details/post/vendor/page.dart';
+import 'pages/task_order_details/state.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 
@@ -45,6 +46,7 @@ class KeyboardService with WidgetsBindingObserver {
 }
 
 final navigatorKey = GlobalKey<NavigatorState>();
+final routeObserver = RouteObserver<ModalRoute<void>>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,8 +83,20 @@ class Work4Me extends ConsumerWidget {
     if (segments.isNotEmpty) {
       final id = int.tryParse(segments[0]);
       if (id == null) return;
-      navigatorKey.currentState
-          ?.pushNamed(VendorPostOrderDetailsPage.routeName, arguments: id);
+
+      /// FIXME: We could search for the object by the specified [id] in
+      /// FIXME: any of the states it could be but there's no guarantee
+      /// FIXME: we would get a result or the latest. Best approach is
+      /// FIXME: to send the object instead of the id, or retain the
+      /// FIXME: id and provide an endpoint for getting the object.
+      navigatorKey.currentState?.pushNamed(
+        VendorPostOrderDetailsPage.routeName,
+        arguments: PostOrderDetailsPageArgs(
+          postId: id,
+          routeFrom: PostOrderDetailsRouteFrom.notification,
+          // orderDetails: details,
+        ),
+      );
     }
   }
 
@@ -157,6 +171,7 @@ class Work4Me extends ConsumerWidget {
           ),
           routes: appRoutes,
           navigatorKey: navigatorKey,
+          navigatorObservers: [routeObserver],
         );
       },
     );
