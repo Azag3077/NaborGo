@@ -63,20 +63,42 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                   ),
                 ],
               ),
-              child: Row(
-                spacing: 8.0.w,
-                children: FilterKey.values.map((filterKey) {
-                  final isSelected = filterKeys.contains(filterKey);
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F2F2),
+                  borderRadius: BorderRadius.circular(32.r),
+                ),
+                padding: EdgeInsets.all(4.sp),
+                child: Row(
+                  children: FilterKey.values.map((filterKey) {
+                    final bool isSelected = filterKeys.contains(filterKey);
 
-                  return Expanded(
-                    child: AppButton.plain(
-                      text: filterKey.label,
-                      backgroundColor: isSelected ? epicBlue : null,
-                      foregroundColor: isSelected ? Colors.white : null,
-                      onPressed: () => notifier.onFilterTabSwitch(filterKey, _controller),
-                    ),
-                  );
-                }).toList(),
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => notifier.onFilterTabSwitch(filterKey, _controller),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
+                          padding: EdgeInsets.symmetric(vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.white : Colors.transparent,
+                            borderRadius: BorderRadius.circular(24.r),
+                          ),
+                          child: Center(
+                            child: Text(
+                              filterKey.label,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: isSelected ? Colors.black : Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
             CustomAnimatedSwitcher(
@@ -143,7 +165,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                   onRefresh: notifier.onRefresh,
                   onFetch: notifier.onFetch,
                   padding: EdgeInsets.all(6.0.sp),
-                  separatorGap: 0,
+                  separatorGap: 1,
                   itemBuilder: (context, int index) {
                     final details = data.data.elementAt(index);
                     final isUserFeed = details.userId == userProfile!.id;

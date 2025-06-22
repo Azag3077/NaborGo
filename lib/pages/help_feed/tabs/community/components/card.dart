@@ -67,10 +67,10 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
                         style: TextStyle(
-                          fontSize: 17.0.sp,
+                          fontSize: 15.0.sp,
                           color: Colors.black,
                           letterSpacing: 0,
-                          fontWeight: FontWeight.normal,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Row(
@@ -124,7 +124,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             if (extra != null) extra!,
 
             Divider(
-              thickness: 2.0.h,
+              thickness: 1.1.h,
               color: const Color(0xFFE0E0E0),
               height: 10,
             ),
@@ -172,24 +172,31 @@ class ViewerTaskDetailsCard extends StatelessWidget {
               avatar: Icon(Icons.check_circle_outline, size: 18.0.sp),
             )
           else
-            FilledButton(
+            IconButton(
               onPressed: onOfferHelp,
-              style: FilledButton.styleFrom(
+              style: IconButton.styleFrom(
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 minimumSize: Size.zero,
-                foregroundColor: Colors.white,
-                backgroundColor: epicBlue,
-                side: BorderSide(color: epicBlue),
-                padding: EdgeInsets.symmetric(
-                  vertical: 6.0.h,
-                  horizontal: 12.0.w,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4.0.r),
-                ),
+                foregroundColor: epicBlue,
               ),
-              child: const Text('Offer help'),
+              icon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.front_hand_outlined, size: 20.sp),
+                  SizedBox(width: 4.w),
+                  Text(
+                    'Offer Help',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                      color: epicBlue,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            SizedBox(width: 4.0.w),
+            SizedBox(width: 6.0.w),
             
             Row(
               mainAxisSize: MainAxisSize.min,

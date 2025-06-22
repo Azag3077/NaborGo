@@ -289,6 +289,17 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 ),
               ),
 
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Divider(
+                    thickness: 1.2.h,
+                    height: 1.0,
+                    color: const Color(0xFFE0E0E0),
+                  ),
+                ),
+              ),
+
               _sliverHSpacer(12.0.h),
               SliverPersistentHeader(
                 pinned: true,
