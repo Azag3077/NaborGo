@@ -68,24 +68,58 @@ class _Provider {
 final isSilentlyReloadingStateProvider =
     StateProvider.family<bool, int>((_, __) => false);
 
+class _State {
+  const _State({
+    required this.profileImage,
+    required this.username,
+    required this.createdOn,
+    this.distance,
+    required this.status,
+    required this.title,
+    required this.content,
+    this.address,
+    this.imageUrls = const [],
+    this.price,
+    this.acceptedDate,
+  });
+
+  final String? profileImage;
+  final String username;
+  final DateTime createdOn;
+  final String? distance; // Not in response
+  final FeedResponseStatus? status;
+  final String title;
+  final String? content; // Not in order
+  final String? address; // Not in community, response and order
+  final List<String> imageUrls; // Not in response and order
+  final num? price; // Not in community, response and order
+  final DateTime? acceptedDate; // Not in community and response and order
+}
+
+final azagTempStateProvider =
+    StateProvider.family<_State?, int>((_, __) => null);
+
 final vendorPostOrderDetailsFutureProvider =
-    AsyncNotifierProviderFamily<_Notifier, PostOrderDetails, int>(
+    AsyncNotifierProviderFamily<_Notifier, VendorPostOrderDetails, int>(
         _Notifier.new);
 
-class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
+class _Notifier extends FamilyAsyncNotifier<VendorPostOrderDetails, int> {
+  PostDetails? _postDetailsFromCommunity;
+
   @override
-  Future<PostOrderDetails> build(int id) async {
+  Future<VendorPostOrderDetails> build(int id) async {
     ref.onResume(_onResume);
 
-    final pageArgs = ref.read(postOrderDetailsPageArgsStateProvider)!;
-    late final PostOrderDetails orderDetails;
+    final pageArgs = ref.read(vendorPostOrderDetailsPageArgsStateProvider)!;
+    late final VendorPostOrderDetails orderDetails;
     late final OrderDetails item;
 
     switch (pageArgs.routeFrom) {
-      case PostOrderDetailsRouteFrom.community:
+      case VendorPostOrderDetailsRouteFrom.community:
         final data = ref.read(communityTabProvider).value!.data;
         final item = data.singleWhere((e) => e.id == pageArgs.postId);
-        orderDetails = PostOrderDetails(
+        _postDetailsFromCommunity = item;
+        orderDetails = VendorPostOrderDetails(
           id: pageArgs.postId,
           title: item.title,
           content: item.content,
@@ -94,10 +128,25 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
           status: item.status,
         );
 
-      case PostOrderDetailsRouteFrom.myPost:
+        final value = _State(
+          profileImage: item.customerPhotoFileUri,
+          username: item.customerName,
+          createdOn: item.createdOn,
+          // distance: item.distance,
+          status: item.status,
+          title: item.title,
+          content: item.content,
+          // address: item.address,
+          imageUrls: item.fileUris,
+          // price: item.price,
+          // acceptedDate: item.acceptedDate,
+        );
+        // ref.read(azagTempStateProvider(id).notifier).state = value;
+
+      case VendorPostOrderDetailsRouteFrom.myResponse:
         final data = ref.read(myResponseTabProvider).value!.data;
         final item = data.singleWhere((e) => e.postId == pageArgs.postId);
-        orderDetails = PostOrderDetails(
+        orderDetails = VendorPostOrderDetails(
           id: pageArgs.postId,
           title: item.postTitle,
           content: item.postContent,
@@ -106,11 +155,11 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
           status: item.status,
         );
 
-      case PostOrderDetailsRouteFrom.order:
+      case VendorPostOrderDetailsRouteFrom.order:
         final tab = pageArgs.tab;
         final data = ref.read(customerOrdersPageProvider(tab)).value!.data;
         item = data.singleWhere((e) => e.postId == pageArgs.postId);
-        orderDetails = PostOrderDetails(
+        orderDetails = VendorPostOrderDetails(
           id: pageArgs.postId,
           title: item.serviceAction,
           content: '',
@@ -119,10 +168,10 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
           status: FeedResponseStatus.parse(item.status.label),
         );
 
-      case PostOrderDetailsRouteFrom.notification:
+      case VendorPostOrderDetailsRouteFrom.notification:
         return pageArgs.orderDetails!;
 
-      case PostOrderDetailsRouteFrom.id:
+      case VendorPostOrderDetailsRouteFrom.id:
     }
 
     switch (orderDetails.status) {
@@ -131,47 +180,46 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
       case FeedResponseStatus.$Lost: // Will never be reached.
         // final result = await CustomerOfferController.getPostOffers(id);
 
-        final result = await CustomerOfferController.getPostExtraDetailsOld(
-            id, true);
+        final result =
+            await CustomerOfferController.getPostExtraDetailsOld(id, true);
         return orderDetails.copyWith(
           customerAddress: result.customerAddress,
-          // offers: result.offers,
         );
 
       case FeedResponseStatus.$Accepted:
       case FeedResponseStatus.$Active:
       case FeedResponseStatus.$AwaitingPayment:
       case FeedResponseStatus.$Completed:
-        if (pageArgs.routeFrom == PostOrderDetailsRouteFrom.order) {
+        if (pageArgs.routeFrom == VendorPostOrderDetailsRouteFrom.order) {
           final result =
               await CustomerOfferController.getPostMinimalDetails(id);
           return orderDetails.copyWith(
             fileUris: result.fileUris,
             customerAddress: result.customerAddress,
-            extraDetails: PostOrderExtraDetails(
+            extraDetails: VendorPostOrderExtraDetails(
               id: result.id,
-              vendorName: item.otherPartyName,
-              vendorPhotoFileUri: item.otherPartyPhotoFileUri,
-              vendorAverageRating: result.vendorAverageRating,
+              customerName: item.otherPartyName,
+              customerPhotoFileUri: item.otherPartyPhotoFileUri,
+              customerAverageRating: result.vendorAverageRating,
               customerAddress: result.customerAddress,
               createdOn: item.createdOn,
               acceptedDate: result.acceptedDate,
               // completedDate: result.completedDate,
               status: item.status,
               price: item.price,
-              hasReviewed: result.hasReviewed,
+              // hasReviewed: result.hasReviewed,
               dispute: result.dispute,
-              statusDateChanged: item.statusDateChanged,
+              // statusDateChanged: item.statusDateChanged,
               reference: result.reference,
+              fileUris: [],
             ),
           );
         } else {
-          // final result = await CustomerOfferController.getPostExtraDetails(id);
-          final result = await CustomerOfferController.getPostExtraDetailsOld(
-              id, false);
+          final result =
+              await CustomerOfferController.getVendorPostExtraDetails(id);
           return orderDetails.copyWith(
             customerAddress: result.customerAddress,
-            // extraDetails: result,
+            extraDetails: result,
           );
         }
     }
@@ -186,5 +234,25 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
 
       ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = false;
     });
+  }
+
+  void onPostOffer(BuildContext context) =>
+      pushNamed(context, OfferHelpPage.routeName,
+          arguments: _postDetailsFromCommunity);
+
+  Future<void> onMarkAsComplete(BuildContext context) async {
+    showSpinnerDialog(context);
+
+    final result = await OrdersController.completePostOrder(state.value!.id);
+
+    if (!context.mounted) return;
+
+    pop(context);
+
+    if (result.hasError) return showToast(result.error!.message);
+
+    const status = FeedResponseStatus.$AwaitingPayment;
+    final notifier = ref.read(myResponseTabProvider.notifier);
+    notifier.updateStatus(state.value!.id, status);
   }
 }
