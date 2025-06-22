@@ -36,15 +36,37 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
     return SliverToBoxAdapter(child: SizedBox(height: height ?? 16.0.h));
   }
 
+  SliverPersistentHeader _getEarnByHelpingDivider({double? paddingTop, double? paddingBottom}){
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: StickyHeaderDelegate(
+        child: Padding(
+          padding: EdgeInsets.only(top: paddingTop ?? 0, bottom: paddingBottom ?? 0),
+          child: Divider(
+            thickness: 1.2.h,
+            height: 1.0,
+            endIndent: 16.w,
+            indent: 16.w,
+            color: const Color(0xFFE0E0E0),
+          ),
+        ),
+      ),
+    );
+  }
+
   SliverToBoxAdapter _buildClickableTitle({
     String? icon,
     required String titleText,
     required String buttonText,
     required VoidCallback onTap,
+    double? paddingTop,
+    double? paddingBottom,
+    double? paddingLeft,
+    double? paddingRight
   }) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
+        padding: EdgeInsets.fromLTRB(paddingLeft ?? 16.0.w, paddingTop ?? 16.0.h, paddingRight ?? 16.0.w, paddingBottom ?? 8.0.h),
         child: InkWell(
           onTap: onTap,
           child: Row(
@@ -289,22 +311,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 ),
               ),
 
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Divider(
-                    thickness: 1.2.h,
-                    height: 1.0,
-                    color: const Color(0xFFE0E0E0),
-                  ),
-                ),
-              ),
+              _getEarnByHelpingDivider(paddingTop: 12.h),
 
-              _sliverHSpacer(12.0.h),
+              _sliverHSpacer(6.0.h),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: _buildClickableTitle(
+                    paddingTop: 0.0.h,
                     icon: ImageAssetNames.dollar,
                     titleText: 'Earn by helping',
                     buttonText: 'Community',
@@ -312,6 +326,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   ).child!,
                 ),
               ),
+              _getEarnByHelpingDivider(paddingBottom: 0.h),
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.0.w),
@@ -348,7 +363,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   ),
                 ),
               ),
-
+              _sliverHSpacer(12.0.h),
               if (state.data.isEmpty)
                 SliverToBoxAdapter(
                   child: Center(

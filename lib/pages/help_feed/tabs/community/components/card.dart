@@ -54,7 +54,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 ProfileImage(
-                  dimension: 48.0.w,
+                  dimension: 40.0.w,
                   imageUrl: imageUrl,
                 ),
                 8.0.horizontalSpace,
@@ -79,10 +79,10 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                             '${createdOn.toTimeAgoWithShortSuffix()} '
                             '${distance == null ? '' : '· $distance'}',
                             style: TextStyle(
-                              fontSize: 14.0.sp,
+                              fontSize: 12.0.sp,
                               fontWeight: FontWeight.w500,
                               // color: const Color(0xFFB4BBC6),
-                              color: const Color(0xFF8D8A90),
+                              color: Colors.grey.shade600,
                             ),
                           ),
                         ],
@@ -98,8 +98,8 @@ class _TaskDetailsBaseCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 letterSpacing: 0,
-                fontSize: 15.0.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 14.0.sp,
+                fontWeight: FontWeight.w600,
                 color: const Color(0xFF272727),
               ),
             ),
@@ -109,9 +109,10 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                 triggerMode: ReadMoreTriggerMode.none,
                 style: TextStyle(
                   letterSpacing: 0,
-                  fontSize: 15.0.sp,
+                  fontSize: 13.0.sp,
                   color: const Color(0xFF272727),
-                  fontWeight: FontWeight.normal,
+                  height: 1.4.h,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
 
@@ -151,6 +152,14 @@ class ViewerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onOfferHelp;
   final PostDetails taskDetails;
 
+  TextStyle _getPostFooterActionStyle(){
+    return TextStyle(
+      fontWeight: FontWeight.w500,
+        fontSize: 13.sp,
+        letterSpacing: 0.2,
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return _TaskDetailsBaseCard(
@@ -187,11 +196,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                   SizedBox(width: 4.w),
                   Text(
                     'Offer Help',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: epicBlue,
-                    ),
+                    style: _getPostFooterActionStyle().copyWith(color: epicBlue)
                   ),
                 ],
               ),
@@ -218,14 +223,11 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                         child: const Icon(CupertinoIcons.reply, size: 20),
                       ),
                       const SizedBox(width: 6),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 1),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
                         child: Text(
                           'Share',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: _getPostFooterActionStyle()
                         ),
                       ),
                     ],
