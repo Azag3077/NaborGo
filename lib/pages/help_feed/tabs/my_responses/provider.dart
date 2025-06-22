@@ -50,9 +50,11 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
     pushNamed(
       context,
       VendorPostOrderDetailsPage.routeName,
-      arguments: PostOrderDetailsPageArgs(
+      arguments: AzagDart(
         postId: feed.postId,
-        routeFrom: PostOrderDetailsRouteFrom.myPost,
+        isRegularOrder: false,
+        isOwnedByCustomer: false,
+        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
   }
