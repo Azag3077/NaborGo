@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -53,7 +54,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 ProfileImage(
-                  dimension: 48.0.w,
+                  dimension: 40.0.w,
                   imageUrl: imageUrl,
                 ),
                 8.0.horizontalSpace,
@@ -66,10 +67,10 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
                         style: TextStyle(
-                          fontSize: 17.0.sp,
+                          fontSize: 15.0.sp,
                           color: Colors.black,
                           letterSpacing: 0,
-                          fontWeight: FontWeight.normal,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Row(
@@ -78,28 +79,16 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                             '${createdOn.toTimeAgoWithShortSuffix()} '
                             '${distance == null ? '' : '· $distance'}',
                             style: TextStyle(
-                              fontSize: 14.0.sp,
+                              fontSize: 12.0.sp,
                               fontWeight: FontWeight.w500,
                               // color: const Color(0xFFB4BBC6),
-                              color: const Color(0xFF8D8A90),
+                              color: Colors.grey.shade600,
                             ),
                           ),
                         ],
                       ),
                     ],
                   ),
-                ),
-                8.0.horizontalSpace,
-                IconButton(
-                  onPressed: onThreeDot,
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: const Color(0xFF2B2B2B),
-                    padding: EdgeInsets.all(6.0.sp),
-                    minimumSize: Size.zero,
-                    iconSize: 20.0,
-                  ),
-                  icon: const Icon(Icons.more_vert),
                 ),
               ],
             ),
@@ -109,8 +98,8 @@ class _TaskDetailsBaseCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 letterSpacing: 0,
-                fontSize: 15.0.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 14.0.sp,
+                fontWeight: FontWeight.w600,
                 color: const Color(0xFF272727),
               ),
             ),
@@ -120,9 +109,10 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                 triggerMode: ReadMoreTriggerMode.none,
                 style: TextStyle(
                   letterSpacing: 0,
-                  fontSize: 15.0.sp,
+                  fontSize: 13.0.sp,
                   color: const Color(0xFF272727),
-                  fontWeight: FontWeight.normal,
+                  height: 1.4.h,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
 
@@ -133,6 +123,12 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             ],
 
             if (extra != null) extra!,
+
+            Divider(
+              thickness: 1.1.h,
+              color: const Color(0xFFE0E0E0),
+              height: 10,
+            ),
           ],
         ),
       ),
@@ -156,6 +152,14 @@ class ViewerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onOfferHelp;
   final PostDetails taskDetails;
 
+  TextStyle _getPostFooterActionStyle(){
+    return TextStyle(
+      fontWeight: FontWeight.w500,
+        fontSize: 13.sp,
+        letterSpacing: 0.2,
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return _TaskDetailsBaseCard(
@@ -177,33 +181,71 @@ class ViewerTaskDetailsCard extends StatelessWidget {
               avatar: Icon(Icons.check_circle_outline, size: 18.0.sp),
             )
           else
-            FilledButton(
+            IconButton(
               onPressed: onOfferHelp,
-              style: FilledButton.styleFrom(
+              style: IconButton.styleFrom(
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 minimumSize: Size.zero,
-                foregroundColor: Colors.white,
-                backgroundColor: epicBlue,
-                side: BorderSide(color: epicBlue),
-                padding: EdgeInsets.symmetric(
-                  vertical: 6.0.h,
-                  horizontal: 12.0.w,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4.0.r),
-                ),
+                foregroundColor: epicBlue,
               ),
-              child: const Text('Offer help'),
+              icon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.front_hand_outlined, size: 20.sp),
+                  SizedBox(width: 4.w),
+                  Text(
+                    'Offer Help',
+                    style: _getPostFooterActionStyle().copyWith(color: epicBlue)
+                  ),
+                ],
+              ),
             ),
-          SizedBox(width: 4.0.w),
+            SizedBox(width: 6.0.w),
+            
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: onShare,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFF2B2B2B),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0.sp,
+                  ),
+                  icon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Transform.flip(
+                        flipX: true,
+                        child: const Icon(CupertinoIcons.reply, size: 20),
+                      ),
+                      const SizedBox(width: 6),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Text(
+                          'Share',
+                          style: _getPostFooterActionStyle()
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+          ),
+          const Spacer(),
           IconButton(
-            onPressed: onShare,
+            onPressed: onThreeDot,
+            icon: const Icon(Icons.more_horiz),
             style: IconButton.styleFrom(
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               foregroundColor: const Color(0xFF2B2B2B),
+              padding: EdgeInsets.all(6.0.sp),
               minimumSize: Size.zero,
-              iconSize: 20.0.sp,
+              iconSize: 20.0,
             ),
-            icon: const Icon(Icons.share_outlined),
           ),
         ],
       ),
