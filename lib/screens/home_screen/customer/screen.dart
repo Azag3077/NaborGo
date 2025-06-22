@@ -12,6 +12,7 @@ import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../components/scrollview.dart';
+import '../../../data/models/order_pending_action.dart';
 import '../../../pages/help_feed/tabs/community/components/card.dart';
 import '../../../pages/help_feed/tabs/community/provider.dart';
 import '../../../utils/providers.dart';
@@ -108,8 +109,15 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
     final postAsyncValue = ref.watch(communityTabProvider);
     final postNotifier = ref.read(communityTabProvider.notifier);
+    
+    bool isAuthenticated(){
+      return userProfile != null && !userProfile.isGuest;
+    }
+    AsyncValue<OrderPendingAction?> pendingActionAsyncValue = const AsyncValue.data(null);
 
-    final pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
+    if (isAuthenticated()){
+      pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
+    }
 
     return Scaffold(
       appBar: HomeAppBar(
@@ -160,7 +168,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               _sliverHSpacer(4.0.h),
 
               // Pending action
-              pendingActionAsyncValue.when(
+              if (isAuthenticated())
+                pendingActionAsyncValue.when(
                 data: (order) {
                   if (order == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
 
@@ -172,6 +181,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 loading: () => const SliverToBoxAdapter(),
                 error: (e, st) => const SliverToBoxAdapter(),
               ),
+              
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
