@@ -313,12 +313,13 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
               _getEarnByHelpingDivider(paddingTop: 12.h),
 
-              _sliverHSpacer(6.0.h),
+              _sliverHSpacer(5.0.h),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: _buildClickableTitle(
-                    paddingTop: 0.0.h,
+                    paddingTop: 1.0.h,
+                    paddingBottom: 1.0.h,
                     icon: ImageAssetNames.dollar,
                     titleText: 'Earn by helping',
                     buttonText: 'Community',
@@ -326,6 +327,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   ).child!,
                 ),
               ),
+              _sliverHSpacer(5.0.h),
               _getEarnByHelpingDivider(paddingBottom: 0.h),
               SliverToBoxAdapter(
                 child: Container(

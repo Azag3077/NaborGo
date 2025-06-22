@@ -31,7 +31,7 @@ abstract class Work4MeTextStyle {
 
   static TextStyle get body2Medium => TextStyle(
         color: const Color(0XFF1F1F1F),
-        fontSize: 16.sp,
+        fontSize: 15.sp,
         fontWeight: FontWeight.w400,
       );
 
