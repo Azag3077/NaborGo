@@ -115,8 +115,10 @@ enum RegularOrderStatus {
       .reversed
       .join();
 
-  static RegularOrderStatus parse(String str) =>
-      values.singleWhere((e) => e.label == str);
+  static RegularOrderStatus parse(String str) {
+    print(str);
+    return values.singleWhere((e) => e.label == str);
+  }
 
   Color get fgColor {
     switch (this) {

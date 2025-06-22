@@ -91,9 +91,9 @@ class Work4Me extends ConsumerWidget {
       /// FIXME: id and provide an endpoint for getting the object.
       navigatorKey.currentState?.pushNamed(
         VendorPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
+        arguments: VendorPostOrderDetailsPageArgs(
           postId: id,
-          routeFrom: PostOrderDetailsRouteFrom.notification,
+          routeFrom: VendorPostOrderDetailsRouteFrom.notification,
           // orderDetails: details,
         ),
       );

@@ -134,9 +134,9 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
       pushNamed(
         context,
         VendorPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
+        arguments: VendorPostOrderDetailsPageArgs(
           postId: details.id,
-          routeFrom: PostOrderDetailsRouteFrom.community,
+          routeFrom: VendorPostOrderDetailsRouteFrom.community,
         ),
       );
     }

@@ -13,7 +13,8 @@ import '../../../../data/models/offer.dart';
 class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
-    required this.orderDetails,
+    this.orderDetails,
+    this.status,
     required this.isCustomer,
     this.onMakePayment,
     this.onMarkAsComplete,
@@ -23,6 +24,7 @@ class ActionButton extends StatelessWidget {
 
   final bool isCustomer;
   final PostOrderDetails? orderDetails;
+  final FeedResponseStatus? status;
   final VoidCallback? onMakePayment;
   final VoidCallback? onMarkAsComplete;
   final VoidCallback? onReviewOrder;
@@ -30,9 +32,6 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (orderDetails == null) return const SizedBox.shrink();
-
-    final price = orderDetails!.extraDetails?.price;
     String? text;
     Widget? icon;
     Widget? extra;
@@ -40,6 +39,10 @@ class ActionButton extends StatelessWidget {
     VoidCallback? callback;
 
     if (isCustomer) {
+      if (orderDetails == null) return const SizedBox.shrink();
+
+      final price = orderDetails!.extraDetails?.price;
+
       switch (orderDetails!.status) {
         case FeedResponseStatus.$Available:
         case FeedResponseStatus.$Pending:
@@ -86,7 +89,7 @@ class ActionButton extends StatelessWidget {
         case FeedResponseStatus.$Lost:
       }
     } else {
-      switch (orderDetails!.status) {
+      switch (status!) {
         case FeedResponseStatus.$Available:
           text = 'Offer help';
           callback = onPostOffer;
