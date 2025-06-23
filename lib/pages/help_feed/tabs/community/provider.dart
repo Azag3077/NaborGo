@@ -183,7 +183,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
   }
 
   void onShare(BuildContext context, PostDetails feed) async {
-    final link = '${baseUrl}deeplinks/posts/${feed.id}?api-version=1.0';
+    final link = '${baseUrl}deeplinks/posts/${feed.id}';
     await SharePlus.instance.share(
       ShareParams(
         text: 'Check out this post: $link',
