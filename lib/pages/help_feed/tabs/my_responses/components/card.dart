@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/text.dart';
 import '../../../../../constants/color_constants.dart';
+import '../../../../../constants/text_style_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../core/extensions/num.dart';
 import '../../../../../data/models/feed.dart';
@@ -47,7 +48,7 @@ class ScrollableClippedText extends StatelessWidget {
                   'Your response',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 16.0.sp,
+                    fontSize: 14.0.sp,
                     height: 1.0,
                   ),
                 ),
@@ -147,7 +148,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                                 child: Text(
                                   feed.posterName,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 18.0.sp),
+                                  style: Work4MeTextStyle.userName,
                                 ),
                               ),
                               Container(
@@ -173,11 +174,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                           ),
                           Text(
                             feed.postCreatedOn.toTimeAgoWithShortSuffix(),
-                            style: TextStyle(
-                              fontSize: 14.0.sp,
-                              fontWeight: FontWeight.normal,
-                              color: const Color(0xFFB4BBC6),
-                            ),
+                            style: Work4MeTextStyle.distanceTimeAgo
                           ),
                         ],
                       ),
@@ -187,10 +184,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                 Text(
                   feed.postTitle,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16.0.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Work4MeTextStyle.postTitle
                 ),
 
                 /// Description
@@ -199,12 +193,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                     feed.postContent!,
                     maxLines: 3,
                     triggerMode: ReadMoreTriggerMode.wholeText,
-                    style: TextStyle(
-                      color: Colors.grey.shade800,
-                      wordSpacing: 1,
-                      letterSpacing: .5,
-                      fontSize: 15.0.sp,
-                    ),
+                    style: Work4MeTextStyle.postContent
                   ),
                   2.0.verticalSpace,
                 ],

@@ -67,24 +67,14 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                         username,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
-                        style: TextStyle(
-                          fontSize: 15.0.sp,
-                          color: Colors.black,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Work4MeTextStyle.userName
                       ),
                       Row(
                         children: <Widget>[
                           Text(
                             '${createdOn.toTimeAgoWithShortSuffix()} '
                             '${distance == null ? '' : '· $distance'}',
-                            style: TextStyle(
-                              fontSize: 12.0.sp,
-                              fontWeight: FontWeight.w500,
-                              // color: const Color(0xFFB4BBC6),
-                              color: Colors.grey.shade600,
-                            ),
+                            style: Work4MeTextStyle.distanceTimeAgo
                           ),
                         ],
                       ),
@@ -97,24 +87,13 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             Text(
               title,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                letterSpacing: 0,
-                fontSize: 14.0.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF272727),
-              ),
+              style: Work4MeTextStyle.postTitle,
             ),
             if (content != null)
               ReadMoreText(
                 content!,
                 triggerMode: ReadMoreTriggerMode.none,
-                style: TextStyle(
-                  letterSpacing: 0,
-                  fontSize: 13.0.sp,
-                  color: const Color(0xFF272727),
-                  height: 1.4.h,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: Work4MeTextStyle.postContent,
               ),
 
             /// The Images
@@ -173,7 +152,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
               avatar: Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
               label: Text(
                 'Offer sent',
-                style: Work4MeTextStyle.postFooterActionStyle.copyWith(color: epicBlue),
+                style: Work4MeTextStyle.postFooterAction.copyWith(color: epicBlue),
               ),
               backgroundColor: const Color(0xFFE6F0FF),
               shape: RoundedRectangleBorder(
@@ -199,7 +178,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                   SizedBox(width: 4.w),
                   Text(
                     'Offer Help',
-                    style: Work4MeTextStyle.postFooterActionStyle.copyWith(color: epicBlue)
+                    style: Work4MeTextStyle.postFooterAction.copyWith(color: epicBlue)
                   ),
                 ],
               ),
@@ -230,7 +209,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 1),
                         child: Text(
                           'Share',
-                          style: Work4MeTextStyle.postFooterActionStyle
+                          style: Work4MeTextStyle.postFooterAction
                         ),
                       ),
                     ],
@@ -339,7 +318,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 1),
                       child: Text(
                         'Share',
-                        style: Work4MeTextStyle.postFooterActionStyle
+                        style: Work4MeTextStyle.postFooterAction
                       ),
                     ),
                   ],

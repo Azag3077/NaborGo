@@ -68,9 +68,37 @@ abstract class Work4MeTextStyle {
         fontFamily: Work4MeAssetsPath.work4MeFont,
       );
 
-  static TextStyle get postFooterActionStyle => TextStyle(
+  static TextStyle get postFooterAction => TextStyle(
     fontSize: 13.sp,
     letterSpacing: 0.2,
     fontWeight: FontWeight.w500,
+  );
+
+  static TextStyle get distanceTimeAgo => TextStyle(
+    fontSize: 12.0.sp,
+    fontWeight: FontWeight.w500,
+    color: Colors.grey.shade600
+  );
+
+  static TextStyle get userName => TextStyle(
+    fontSize: 15.0.sp,
+    color: Colors.black,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w600
+  );
+
+  static TextStyle get postTitle => TextStyle(
+    letterSpacing: 0,
+    fontSize: 14.0.sp,
+    fontWeight: FontWeight.w600,
+    color: const Color(0xFF272727)
+  );
+
+  static TextStyle get postContent => TextStyle(
+    letterSpacing: 0,
+    fontSize: 13.0.sp,
+    color: const Color(0xFF272727),
+    height: 1.4.h,
+    fontWeight: FontWeight.w400
   );
 }
