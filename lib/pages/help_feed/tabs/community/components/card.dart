@@ -179,9 +179,10 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 children: [
                   Icon(Icons.front_hand_outlined, size: 18.sp),
                   SizedBox(width: 4.w),
-                  Text('Offer Help',
-                      style: _getPostFooterActionStyle()
-                          .copyWith(color: epicBlue)),
+                  Text(
+                    'Offer Help',
+                    style: Work4MeTextStyle.postFooterAction,
+                  ),
                 ],
               ),
             ),
