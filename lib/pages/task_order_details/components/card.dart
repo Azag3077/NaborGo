@@ -3,37 +3,29 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/text.dart';
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/num.dart';
+import '../../../data/models/offer.dart';
 import '../../../screens/chat/components/profile_image.dart';
 
-class RequestCard extends StatelessWidget {
-  const RequestCard({
+class InterestedHelperCard extends StatelessWidget {
+  const InterestedHelperCard({
     super.key,
-    required this.username,
-    required this.userImage,
-    required this.createdAt,
-    this.address,
-    this.distance,
-    required this.price,
-    required this.description,
+    required this.interestedHelper,
     this.ignoreIsLoading = false,
     this.acceptIsLoading = false,
     required this.onIgnore,
     required this.onAccept,
+    required this.onViewProfile,
   });
 
-  final String username;
-  final String userImage;
-  final DateTime createdAt;
-  final String? address;
-  final num? distance;
-  final num price;
-  final String? description;
+  final InterestedHelper interestedHelper;
   final bool ignoreIsLoading;
   final bool acceptIsLoading;
   final VoidCallback onIgnore;
   final VoidCallback onAccept;
+  final VoidCallback onViewProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -53,24 +45,44 @@ class RequestCard extends StatelessWidget {
           Row(
             spacing: 8.0.w,
             children: <Widget>[
-              ProfileImage(imageUrl: userImage),
+              ProfileImage(imageUrl: interestedHelper.photoFileUri),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      username,
-                      style: Theme.of(context).textTheme.titleMedium,
+                      interestedHelper.name,
+                      style: Work4MeTextStyle.userName,
                     ),
-                    Text(
-                      createdAt.timeAgo1(),
-                      style: Theme.of(context).textTheme.bodySmall,
+                    Row(
+                      spacing: 3.0.w,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          interestedHelper.createdOn.timeAgo1(),
+                          style: Work4MeTextStyle.distanceTimeAgo,
+                        ),
+                        SizedBox.square(
+                          dimension: 3.0.w,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              shape: const CircleBorder(),
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          interestedHelper.distanceAwayInMetres
+                              .formatDistance(),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               Chip(
-                label: Text(price.toPrice()),
+                label: Text(interestedHelper.price.toPrice()),
                 backgroundColor: tileColor,
                 labelStyle: TextStyle(color: epicBlue),
               ),
@@ -79,17 +91,12 @@ class RequestCard extends StatelessWidget {
           12.0.verticalSpace,
 
           /// Description
-          if (description != null) ...[
+          if (interestedHelper.response != null) ...[
             ReadMoreText(
-              description!,
+              interestedHelper.response!,
               maxLines: 2,
               triggerMode: ReadMoreTriggerMode.wholeText,
-              style: TextStyle(
-                color: Colors.grey.shade800,
-                wordSpacing: 1,
-                letterSpacing: .5,
-                fontSize: 15.0.sp,
-              ),
+              style: Work4MeTextStyle.postTitle,
             ),
             12.0.verticalSpace,
           ],
@@ -103,10 +110,10 @@ class RequestCard extends StatelessWidget {
                 color: Colors.grey,
                 size: 18.0.sp,
               ),
-              if (address != null)
+              if (interestedHelper.address != null)
                 Expanded(
                   child: Text(
-                    address!,
+                    interestedHelper.address!,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12.0.sp,
@@ -114,14 +121,14 @@ class RequestCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (distance != null) const SizedBox(width: 8),
+              8.0.horizontalSpace,
               Icon(
                 Icons.map,
                 size: 18.0.sp,
                 color: Colors.grey,
               ),
               Text(
-                distance!.formatDistance(),
+                interestedHelper.distanceAwayInMetres.formatDistance(),
                 style: TextStyle(
                   fontSize: 12.0.sp,
                   color: Colors.grey.shade700,

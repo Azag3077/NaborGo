@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
+import '../../../../data/models/offer.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../providers.dart';
 import '../../state.dart';
@@ -28,11 +29,13 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
     double? averageRating;
     Dispute? dispute;
     List<String>? imageUrls;
+    List<InterestedHelper>? interestedHelpers;
     num? price;
     DateTime? acceptedDate;
     RefreshCallback onRefresh;
     bool isLoading;
     bool? expandBottomSheet;
+    bool showInterestedHelpers = false;
 
     final provider = vendorPostOrderDetailsStateProvider(pageArgs.postId);
     final state = ref.watch(provider);
@@ -80,6 +83,19 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       case FeedResponseStatus.$Available:
       case FeedResponseStatus.$Pending:
       case FeedResponseStatus.$Lost:
+        if (pageArgs.isOwnedByCustomer && status.isAvailable) {
+          final provider = postOffersFutureProvider;
+          final asyncValue = ref.watch(provider(pageArgs.postId));
+          onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
+
+          isLoading = asyncValue.isLoading;
+          address = asyncValue.valueOrNull?.customerAddress ?? address;
+          interestedHelpers = asyncValue.valueOrNull?.interestedHelpers;
+          expandBottomSheet = state.expandBottomSheet;
+          showInterestedHelpers = true;
+          break;
+        }
+
         final provider = postAddressAndFilesFutureProvider;
         final asyncValue = ref.watch(provider(pageArgs.postId));
         onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
@@ -87,9 +103,6 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         isLoading = asyncValue.isLoading;
         address = asyncValue.valueOrNull?.customerAddress ?? address;
         imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
-
-        if (!pageArgs.isOwnedByCustomer || !status.isAvailable) break;
-        expandBottomSheet = state.expandBottomSheet;
 
       case FeedResponseStatus.$Accepted:
       case FeedResponseStatus.$AwaitingPayment:
@@ -127,6 +140,8 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       averageRating: averageRating,
       dispute: dispute,
       imageUrls: imageUrls,
+      interestedHelpers: interestedHelpers,
+      showInterestedHelpers: showInterestedHelpers,
       price: price,
       acceptedDate: acceptedDate,
       onRefresh: onRefresh,

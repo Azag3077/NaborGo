@@ -95,7 +95,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
         final result = await CustomerOfferController.getPostOffers(id);
         return orderDetails.copyWith(
           customerAddress: result.customerAddress,
-          offers: result.offers,
+          interestedHelpers: result.interestedHelpers,
         );
 
       case FeedResponseStatus.$Accepted:
@@ -198,9 +198,9 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    final offers = state.value!.offers;
+    final offers = state.value!.interestedHelpers;
     offers?.removeWhere((offer) => offer.id == id);
-    final value = state.value!.copyWith(offers: offers);
+    final value = state.value!.copyWith(interestedHelpers: offers);
     state = AsyncValue.data(value);
   }
 
