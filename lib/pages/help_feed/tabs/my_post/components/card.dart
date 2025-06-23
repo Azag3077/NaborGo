@@ -121,15 +121,14 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                 padding: EdgeInsets.only(top: 4.0.h),
                 child: Row(
                   children: <Widget>[
-                    SizedBox(width: 4.0.w),
                     if (offersCount != null)
                       Text(
                         offersCount == 0
                             ? 'No responses yet'
                             : '$offersCount Response${offersCount! > 1 ? 's' : ''}',
-                        style: Work4MeTextStyle.postFooterAction,
+                        style: Work4MeTextStyle.postFooterAction.copyWith(letterSpacing: 0),
                       ),
-                    SizedBox(width: 6.0.w),
+                    SizedBox(width: 6.2.w),
                     IconButton(
                       onPressed: onShare,
                       style: IconButton.styleFrom(

@@ -96,6 +96,17 @@ class UserResponseFeedCard extends ConsumerWidget {
 
   final FeedResponse feed;
 
+  String _getMyResponseStatusLabel(FeedResponseStatus status) {
+    switch (status) {
+      case FeedResponseStatus.$Pending:
+        return 'Waiting for neighbor’s response';
+      case FeedResponseStatus.$AwaitingPayment:
+        return 'Waiting for neighbor’s payment';
+      default:
+        return status.label;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
@@ -112,13 +123,13 @@ class UserResponseFeedCard extends ConsumerWidget {
         side: BorderSide(color: Colors.grey.shade300),
       ),
       child: Column(
-        spacing: 4.0.h,
+        spacing: 1.0.h,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: 8.0.w,
-              vertical: 8.0.h,
+              horizontal: 4.0.w,
+              vertical: 2.0.h,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,25 +154,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                                   style: Work4MeTextStyle.userName,
                                 ),
                               ),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.0.w,
-                                  vertical: 2.0.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: feed.status.bgColor,
-                                  borderRadius:
-                                      BorderRadiusDirectional.circular(5.0.r),
-                                ),
-                                child: Text(
-                                  feed.status.label,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: feed.status.fgColor,
-                                    fontSize: 12.0.sp,
-                                  ),
-                                ),
-                              ),
+                              
                             ],
                           ),
                           Text(
@@ -169,6 +162,32 @@ class UserResponseFeedCard extends ConsumerWidget {
                             style: Work4MeTextStyle.distanceTimeAgo
                           ),
                         ],
+                      ),
+                    ),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 0.0.w,
+                        vertical: 4.0.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: feed.status.bgColor,
+                        borderRadius:
+                            BorderRadiusDirectional.circular(5.0.r),
+                      ),
+                      child: SizedBox(
+                        width: 90.w,
+                        child: Text(
+                          _getMyResponseStatusLabel(feed.status),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            color: feed.status.fgColor,
+                            fontSize: 12.0.sp,
+                            height: 1.1,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                   ],

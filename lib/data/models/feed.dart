@@ -387,18 +387,28 @@ enum FeedResponseStatus {
   Color get bgColor {
     switch (this) {
       case FeedResponseStatus.$Available:
-        return const Color(0xFF006064);
+        // Teal for availability
+        return const Color(0xFF00838F); // Material teal[600]
+
       case FeedResponseStatus.$Pending:
-        return const Color(0xFFDADBE0);
+        // Light grey for pending/inactive
+        return const Color(0xFFE0E0E0); // Material grey[300]
+
       case FeedResponseStatus.$Accepted:
       case FeedResponseStatus.$Active:
-        return const Color(0xFF2E7D32);
+        // Green for active or accepted
+        return const Color(0xFF43A047); // Material green[600]
+
       case FeedResponseStatus.$AwaitingPayment:
-        return const Color(0xFFEF6C00);
+        // Amber/orange for requiring attention
+        return const Color(0xFFFFA000); // Material amber[700]
+
       case FeedResponseStatus.$Completed:
-        return const Color(0xFF1565C0);
+        // Blue for completion
+        return const Color(0xFF1976D2); // Material blue[700]
+
       case FeedResponseStatus.$Lost:
-        return const Color(0xFFB71C1C);
+        return const Color(0xFFD32F2F); // Material red[700]
     }
   }
 }
