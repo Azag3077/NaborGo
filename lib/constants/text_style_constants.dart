@@ -29,6 +29,11 @@ abstract class Work4MeTextStyle {
         fontSize: 16.sp,
       );
 
+  static TextStyle get body3Regular => TextStyle(
+        color: const Color(0XFF717171),
+        fontSize: 14.sp,
+      );
+
   static TextStyle get body2Medium => TextStyle(
         color: const Color(0XFF1F1F1F),
         fontSize: 15.sp,
