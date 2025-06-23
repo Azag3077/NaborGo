@@ -75,22 +75,14 @@ class ScrollableClippedText extends StatelessWidget {
           ),
           Text(
             datetime.toTimeAgoWithShortSuffix(),
-            style: TextStyle(
-              fontWeight: FontWeight.normal,
-              color: Colors.grey.shade500,
-              fontSize: 12.0.sp,
-              height: 1.0,
-            ),
+            style: Work4MeTextStyle.distanceTimeAgo
           ),
           if (content != null) ...[
             4.0.verticalSpace,
             ReadMoreText(
               content!,
               triggerMode: ReadMoreTriggerMode.wholeText,
-              style: TextStyle(
-                fontSize: 13.0.sp,
-                fontWeight: FontWeight.w400,
-              ),
+              style: Work4MeTextStyle.postContent.copyWith(height: 1.0)
             ),
           ],
         ],

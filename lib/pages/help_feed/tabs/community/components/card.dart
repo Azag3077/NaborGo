@@ -148,19 +148,17 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       extra: Row(
         children: <Widget>[
           if (taskDetails.hasSubmittedOffer)
-            Chip(
-              avatar: Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
-              label: Text(
+           Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
+              SizedBox(width: 4.w),
+              Text(
                 'Offer sent',
                 style: Work4MeTextStyle.postFooterAction.copyWith(color: epicBlue),
               ),
-              backgroundColor: const Color(0xFFE6F0FF),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-            )
+            ],
+          )
 
           else
             IconButton(
@@ -174,7 +172,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
               icon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.front_hand_outlined, size: 20.sp),
+                  Icon(Icons.front_hand_outlined, size: 18.sp),
                   SizedBox(width: 4.w),
                   Text(
                     'Offer Help',
