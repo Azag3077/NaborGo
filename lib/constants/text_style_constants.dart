@@ -67,4 +67,10 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.bold,
         fontFamily: Work4MeAssetsPath.work4MeFont,
       );
+
+  static TextStyle get postFooterActionStyle => TextStyle(
+    fontSize: 13.sp,
+    letterSpacing: 0.2,
+    fontWeight: FontWeight.w500,
+  );
 }
