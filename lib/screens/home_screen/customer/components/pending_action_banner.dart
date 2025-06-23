@@ -33,7 +33,7 @@ class PendingActionBanner extends StatelessWidget {
               )
             ],
           ),
-          padding: EdgeInsets.all(16.0.w),
+          padding: EdgeInsets.all(12.0.w),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
