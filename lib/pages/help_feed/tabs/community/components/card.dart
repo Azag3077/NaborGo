@@ -130,14 +130,6 @@ class ViewerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onOfferHelp;
   final PostDetails taskDetails;
 
-  TextStyle _getPostFooterActionStyle() {
-    return TextStyle(
-      fontWeight: FontWeight.w500,
-      fontSize: 13.sp,
-      letterSpacing: 0.2,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return _TaskDetailsBaseCard(
