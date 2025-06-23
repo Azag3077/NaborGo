@@ -121,7 +121,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
     return Scaffold(
       appBar: HomeAppBar(
-        toolbarHeight: 110.0.h,
+        toolbarHeight: 98.0.h,
         firstname: userProfile?.firstName,
         imageUrl: userProfile?.photoFileUri,
         onProfile: () => notifier.onProfile(context),
@@ -136,7 +136,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             radius: 8.0.r,
             onTap: notifier.onSearchService,
           ),
-          SizedBox(height: 12.0.h),
         ],
       ),
       body: postAsyncValue.when(
