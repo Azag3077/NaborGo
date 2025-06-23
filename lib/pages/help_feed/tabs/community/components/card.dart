@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/place_holders.dart';
+import '../../../../../components/image.dart';
 import '../../../../../components/text.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
@@ -152,12 +152,12 @@ class ViewerTaskDetailsCard extends StatelessWidget {
   final VoidCallback onOfferHelp;
   final PostDetails taskDetails;
 
-  TextStyle _getPostFooterActionStyle(){
+  TextStyle _getPostFooterActionStyle() {
     return TextStyle(
       fontWeight: FontWeight.w500,
-        fontSize: 13.sp,
-        letterSpacing: 0.2,
-      );
+      fontSize: 13.sp,
+      letterSpacing: 0.2,
+    );
   }
 
   @override
@@ -194,46 +194,41 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 children: [
                   Icon(Icons.front_hand_outlined, size: 20.sp),
                   SizedBox(width: 4.w),
-                  Text(
-                    'Offer Help',
-                    style: _getPostFooterActionStyle().copyWith(color: epicBlue)
-                  ),
+                  Text('Offer Help',
+                      style: _getPostFooterActionStyle()
+                          .copyWith(color: epicBlue)),
                 ],
               ),
             ),
-            SizedBox(width: 6.0.w),
-            
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(width: 4),
-                IconButton(
-                  onPressed: onShare,
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: const Color(0xFF2B2B2B),
-                    minimumSize: Size.zero,
-                    iconSize: 20.0.sp,
-                  ),
-                  icon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Transform.flip(
-                        flipX: true,
-                        child: const Icon(CupertinoIcons.reply, size: 20),
-                      ),
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Text(
-                          'Share',
-                          style: _getPostFooterActionStyle()
-                        ),
-                      ),
-                    ],
-                  ),
+          SizedBox(width: 6.0.w),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: onShare,
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: const Color(0xFF2B2B2B),
+                  minimumSize: Size.zero,
+                  iconSize: 20.0.sp,
                 ),
-              ],
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Transform.flip(
+                      flipX: true,
+                      child: const Icon(CupertinoIcons.reply, size: 20),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Text('Share', style: _getPostFooterActionStyle()),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const Spacer(),
           IconButton(
@@ -320,13 +315,15 @@ class ScatteredImageGrid extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: <Widget>[
-        ClipRRect(
-          borderRadius: borderRadius,
-          child: ImageLoader(
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            images.elementAt(index),
+        Hero(
+          tag: images.elementAt(index),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: ImageLoader1(
+              images.elementAt(index),
+              dimension: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         if (extra > 0 && index == 3)

@@ -61,7 +61,10 @@ class StatusBanner extends StatelessWidget {
     final details = orderDetails.extraDetails!;
 
     switch (details.status) {
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
+      case RegularOrderStatus.$Available:
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[

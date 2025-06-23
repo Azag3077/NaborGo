@@ -4,209 +4,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
 import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/animation.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
+import '../../../../data/models/vendor_service.dart';
 import '../../../../screens/image_viewer/provider.dart';
-import '../../../../screens/orders_screen/customer/provider.dart';
-import '../../../help_feed/tabs/community/provider.dart';
-import '../../../help_feed/tabs/my_responses/provider.dart';
+import '../../../post_order_details/page.dart';
+import '../../components/card.dart';
 import '../../components/details_layout.dart';
 import '../../components/service_and_ref_row.dart';
-import '../../providers.dart';
+import '../../components/swiper.dart';
 import '../../regular/components/profile_and_contact_row.dart';
-import '../../state.dart';
 import '../components/base_button.dart';
-
-class AzagPage extends ConsumerWidget {
-  const AzagPage(this.pageArgs, {super.key});
-
-  final AzagDart pageArgs;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    String? profileImage;
-    String username;
-    DateTime createdOn;
-    String? distance;
-    FeedResponseStatus status;
-    String title;
-    String? content;
-    String? address;
-    String? reference;
-    double? averageRating;
-    Dispute? dispute;
-    List<String>? imageUrls;
-    num? price;
-    DateTime? acceptedDate;
-    VoidCallback? onPostOffer;
-    VoidCallback? onMarkAsComplete;
-    RefreshCallback onRefresh;
-
-    // late final VendorPostOrderDetails orderDetails;
-    // late final OrderDetails item;
-
-    switch (pageArgs.routedFrom) {
-      case OrderDetailsRoutedFrom.community:
-        final data = ref.read(communityTabProvider).value!.data;
-        final item = data.singleWhere((e) => e.id == pageArgs.postId);
-        title = item.title;
-        content = item.content;
-        username = item.customerName;
-        profileImage = item.customerPhotoFileUri;
-        distance = item.distanceAwayInMetres
-            .toString(); // FIXME:: Should be formatted instead
-        createdOn = item.createdOn;
-        imageUrls = item.fileUris;
-        status = item.status;
-
-      case OrderDetailsRoutedFrom.myOrMyPostResponse:
-        final data = ref.read(myResponseTabProvider).value!.data;
-        final item = data.singleWhere((e) => e.postId == pageArgs.postId);
-        username = item.posterName;
-        profileImage = item.posterPhotoFileUri;
-        title = item.postTitle;
-        content = item.postContent;
-        createdOn = item.postCreatedOn;
-        price = item.price;
-        status = item.status;
-
-      case OrderDetailsRoutedFrom.myOrders:
-        final tab = pageArgs.orderTab;
-        final data = ref.read(customerOrdersPageProvider(tab)).value!.data;
-        final item = data.singleWhere((e) => e.postId == pageArgs.postId);
-        username = item.otherPartyName;
-        profileImage = item.otherPartyPhotoFileUri;
-        price = item.price;
-        title = item.serviceAction;
-        createdOn = item.createdOn;
-        status = FeedResponseStatus.parse(item.status.label);
-        item.extraDetails;
-
-      case OrderDetailsRoutedFrom.notification:
-      case OrderDetailsRoutedFrom.id:
-        return const Center(child: Text('Un Implemented'));
-    }
-
-    switch (status) {
-      case FeedResponseStatus.$Available:
-      case FeedResponseStatus.$Pending:
-      case FeedResponseStatus.$Lost:
-        // // final result = await CustomerOfferController.getPostOffers(id);
-        //
-        // final result =
-        //     await CustomerOfferController.getPostExtraDetailsOld(id, true);
-        // return orderDetails.copyWith(
-        //   customerAddress: result.customerAddress,
-        // );
-
-        final provider = postAddressAndFilesFutureProvider;
-        final asyncValue = ref.watch(provider(pageArgs.postId));
-        address = asyncValue.valueOrNull?.customerAddress;
-        imageUrls = asyncValue.valueOrNull?.fileUris;
-        onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
-
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$Active:
-      case FeedResponseStatus.$AwaitingPayment:
-      case FeedResponseStatus.$Completed:
-        final provider = acceptedPostDetailsFutureProvider;
-        final asyncValue = ref.watch(provider(pageArgs.postId));
-        final details = asyncValue.valueOrNull;
-        address = details?.customerAddress;
-        imageUrls = details?.fileUris;
-        username = details?.customerName ?? username;
-        profileImage = details?.customerPhotoFileUri ?? profileImage;
-        averageRating = details?.customerAverageRating;
-        address = details?.customerAddress;
-        createdOn = details?.createdOn ?? createdOn;
-        acceptedDate = details?.acceptedDate;
-        // completedDate = details?.completedDate;
-        status = details?.status ?? status;
-        reference = details?.reference;
-        price = details?.price;
-        // distanceAwayInMetres = details?.distanceAwayInMetres;
-        dispute = details?.dispute;
-        imageUrls = details?.fileUris;
-
-        onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
-      // if (pageArgs.routedFrom == VendorPostOrderDetailsRouteFrom.order) {
-      //   final result =
-      //       await CustomerOfferController.getPostMinimalDetails(id);
-      //   return orderDetails.copyWith(
-      //     fileUris: result.fileUris,
-      //     customerAddress: result.customerAddress,
-      //     extraDetails: VendorPostOrderExtraDetails(
-      //       id: result.id,
-      //       customerName: item.otherPartyName,
-      //       customerPhotoFileUri: item.otherPartyPhotoFileUri,
-      //       customerAverageRating: result.vendorAverageRating,
-      //       customerAddress: result.customerAddress,
-      //       createdOn: item.createdOn,
-      //       acceptedDate: result.acceptedDate,
-      //       // completedDate: result.completedDate,
-      //       status: item.status,
-      //       price: item.price,
-      //       // hasReviewed: result.hasReviewed,
-      //       dispute: result.dispute,
-      //       // statusDateChanged: item.statusDateChanged,
-      //       reference: result.reference,
-      //       fileUris: [],
-      //     ),
-      //   );
-      // } else {
-      //   final result =
-      //       await CustomerOfferController.getVendorPostExtraDetails(id);
-      //   return orderDetails.copyWith(
-      //     customerAddress: result.customerAddress,
-      //     extraDetails: result,
-      //   );
-      // }
-    }
-
-    // MainDetailsPage(
-    //   profileImage: '',
-    //   username: 'Azag Dart',
-    //   createdOn: DateTime.now(),
-    //   distance: '1.2',
-    //   status: FeedResponseStatus.$Accepted,
-    //   title: 'title',
-    //   content: 'content',
-    //   address: 'address',
-    //   averageRating: 2.3,
-    //   dispute: null,
-    //   imageUrls: const [],
-    //   price: 23,
-    //   acceptedDate: DateTime.now(),
-    //   onRefresh: () async {},
-    //   onPostOffer: () {},
-    //   onMarkAsComplete: () {},
-    //   reference: 'azag',
-    // );
-    return MainDetailsPage(
-      profileImage: profileImage,
-      username: username,
-      createdOn: createdOn,
-      distance: distance,
-      status: status,
-      title: title,
-      content: content,
-      // address: address,
-      // averageRating: averageRating,
-      // dispute: dispute,
-      imageUrls: imageUrls,
-      price: price,
-      // acceptedDate: acceptedDate,
-      onRefresh: onRefresh,
-      onPostOffer: () {},
-      // onPostOffer,
-      onMarkAsComplete: () {},
-      // onMarkAsComplete,
-      reference: reference?.split('-').first,
-    );
-  }
-}
 
 class MainDetailsPage extends ConsumerWidget {
   const MainDetailsPage({
@@ -225,15 +36,21 @@ class MainDetailsPage extends ConsumerWidget {
     required this.imageUrls,
     required this.price,
     this.acceptedDate,
+    this.expandBottomSheet,
+    required this.isLoading,
+    required this.isLoadingSilently,
+    required this.toggleExpandButton,
     required this.onRefresh,
     required this.onPostOffer,
+    required this.onChatUser,
+    required this.onCallUser,
     required this.onMarkAsComplete,
   });
 
   final String? profileImage;
   final String username;
   final DateTime createdOn;
-  final String? distance; // Not in response
+  final num? distance; // Not in response
   final FeedResponseStatus status;
   final String title;
   final String? content; // Not in order
@@ -244,9 +61,14 @@ class MainDetailsPage extends ConsumerWidget {
   final List<String>? imageUrls; // Not in response and order
   final num? price; // Not in community, response and order
   final DateTime? acceptedDate; // Not in community and response and order
-  final VoidCallback? onPostOffer; // Not in community and response and order
-  final VoidCallback?
-      onMarkAsComplete; // Not in community and response and order
+  final bool? expandBottomSheet;
+  final bool isLoading;
+  final bool isLoadingSilently;
+  final VoidCallback? toggleExpandButton;
+  final VoidCallback? onPostOffer;
+  final VoidCallback? onMarkAsComplete;
+  final VoidCallback? onChatUser;
+  final VoidCallback? onCallUser;
   final RefreshCallback onRefresh;
 
   @override
@@ -256,7 +78,7 @@ class MainDetailsPage extends ConsumerWidget {
       body: Column(
         children: <Widget>[
           CustomAnimatedSwitcher(
-            value: false,
+            value: isLoadingSilently,
             child: LinearProgressIndicator(
               color: epicBlue,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
@@ -270,58 +92,49 @@ class MainDetailsPage extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 48.0.h),
                 children: <Widget>[
                   /// Poster Profile, Post Description, DateTime and Address
-                  if (!status.isAvailable && !status.isPending)
+                  if (!status.isAvailable &&
+                      !status.isPending &&
+                      !status.isLost)
                     ServiceAndRefRow(
                       service: 'Post request',
                       reference: reference,
                     ),
 
-                  Divider(height: 14.0.h),
-
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(
-                    userType: 'Helping Neighbor',
+                    userType: true ? 'Poster Details' : 'Helping Neighbor',
                     imageUrl: profileImage,
                     username: username,
                     averageRating: averageRating,
-                    // showStatus: !orderDetailsAsyncValue.isLoading,
-                    showStatus: true,
-                    // status: status,
+                    showStatus: !isLoading,
+                    distance: distance,
                     status: RegularOrderStatus.parse(status.label),
-                    // statusDateChanged:
-                    //     extraDetails.statusDateChanged!,
                     statusDateChanged: createdOn,
-                    showContactIcons: dispute == null,
-                    onChatUser: () =>
-                        // notifier.onChatUser(context),
-                        {},
-                    onCallUser: () =>
-                        // notifier.onCallUser(context),
-                        {},
+                    showContactIcons: !status.isPending &&
+                        !status.isAvailable &&
+                        !status.isLost &&
+                        dispute == null,
+                    onChatUser: onChatUser,
+                    onCallUser: onCallUser,
                   ),
                   8.0.verticalSpace,
                   Divider(height: 18.0.h),
 
                   /// 📋 Request Details
                   PostDetailLayout(
-                    username: 'customerName',
+                    username: username,
                     title: title,
                     content: content,
                     address: address,
                     createdOn: createdOn,
                     fileUris: imageUrls ?? [],
-                    // isLoading: asyncValue.isLoading,
-                    isLoading: false,
+                    isLoading: isLoading,
                     isCustomer: false,
                     status: status,
-                    // onEdit: (orderDetails.status.isPending ||
-                    //         orderDetails.status.isAvailable)
-                    //     ? () => notifier.onEdit(context)
-                    //     : null,
                   ),
 
                   ///
-                  if (!status.isPending) ...[
+                  if (!status.isPending && !status.isAvailable) ...[
                     8.0.verticalSpace,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -388,12 +201,197 @@ class MainDetailsPage extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: ActionButton(
-        isCustomer: false,
-        status: status,
-        onPostOffer: onPostOffer,
-        onMarkAsComplete: onMarkAsComplete,
-      ),
+      bottomNavigationBar: expandBottomSheet == null
+          ? ActionButton(
+              isCustomer: false,
+              status: status,
+              onPostOffer: onPostOffer,
+              onMarkAsComplete: onMarkAsComplete,
+            )
+          : null,
+      bottomSheet: expandBottomSheet == null
+          ? null
+          : SafeArea(
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(30.0.r),
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .1),
+                      offset: Offset(0, -1.0.h),
+                      spreadRadius: 1.0.r,
+                      blurRadius: 3.0.r,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    /// Drag Handle
+                    Container(
+                      width: 48.0.w,
+                      height: 4.0.h,
+                      decoration: ShapeDecoration(
+                        shape: const StadiumBorder(),
+                        color: Colors.grey.shade300,
+                      ),
+                    ),
+
+                    8.0.verticalSpace,
+
+                    /// Title and Expand/Collapse Icon
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text.rich(
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16.0.sp,
+                            ),
+                            TextSpan(
+                              text: 'Interested Helpers (',
+                              children: <InlineSpan>[
+                                if (isLoading)
+                                  WidgetSpan(
+                                    child: Container(
+                                      width: 14.0.w,
+                                      height: 14.0.w,
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 1.0.w),
+                                      child: CircularProgressIndicator(
+                                        color: epicBlue,
+                                        strokeWidth: 2.0.w,
+                                        strokeCap: StrokeCap.round,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .primaryContainer,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  TextSpan(text: '7'),
+                                TextSpan(text: ')'),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: toggleExpandButton,
+                            style: IconButton.styleFrom(
+                              padding: EdgeInsets.all(6.0.w),
+                              minimumSize: Size.zero,
+                              foregroundColor: epicBlue,
+                              backgroundColor: epicBlueSecondary,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.expand_more),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    CustomAnimatedSwitcher(
+                      value: expandBottomSheet!,
+                      child: Column(
+                        children: <Widget>[
+                          12.0.verticalSpace,
+                          SwiperView(
+                            contents: List.generate(5, (_) {
+                              final vendor = VendorService(
+                                id: 'id',
+                                name: 'Agboola Odunayo',
+                                rating: 2,
+                                totalReviewCount: 123,
+                                photoUri:
+                                    'https://04d8-2c0f-2a80-afe-b310-3c55-9a74-514f-aa75.ngrok-free.app/uploads/5dcd0c97-8d9a-447c-b88e-298af0a425c7_1000021348.jpg',
+                                completedJobCount: 23,
+                              );
+
+                              return SwiperContainer(
+                                vendor: vendor,
+                                onViewProfile: () {},
+                                onPost: () {},
+                              );
+                            }),
+                            onViewProfile: (_) {},
+                            onPost: (_) {},
+                          ),
+                          12.0.verticalSpace,
+                          if (true) // If there's value
+                            SwiperView(
+                              contents: List.generate(0, (_) {
+                                final a = VendorService(
+                                  id: 'id',
+                                  name: 'name',
+                                  rating: 2,
+                                  totalReviewCount: 123,
+                                  photoUri:
+                                      'https://04d8-2c0f-2a80-afe-b310-3c55-9a74-514f-aa75.ngrok-free.app/uploads/5dcd0c97-8d9a-447c-b88e-298af0a425c7_1000021348.jpg',
+                                  completedJobCount: 23,
+                                );
+
+                                return RequestCard(
+                                  username: username,
+                                  userImage: a.photoUri,
+                                  createdAt: DateTime.now(),
+                                  price: 23500,
+                                  description: 'description',
+                                  onIgnore: () {},
+                                  onAccept: () {},
+                                  address: 'Some bunch of string',
+                                  distance: 23,
+
+                                );
+                                return RequestCard1(
+                                  username: username,
+                                  userImage: a.photoUri,
+                                  duration: '2.3',
+                                  address: 'address',
+                                  distance: '2.3',
+                                  price: '234',
+                                  description: 'description',
+                                  onReject: () {},
+                                  onAccept: () {},
+                                );
+                              }),
+                              onViewProfile: (_) {},
+                              onPost: (_) {},
+                            )
+                          else if (isLoading) ...[
+                            SizedBox.square(
+                              dimension: 24.0.h,
+                              child: CircularProgressIndicator(
+                                color: epicBlue,
+                                strokeWidth: 2.5.w,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
+                              ),
+                            ),
+                            Text(
+                              'Searching for interested'
+                              '\nhelping neighbor...',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14.0.sp,
+                              ),
+                            ),
+                          ] else
+                            Text('')
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ).animateBaseButton(),
     );
   }
 }

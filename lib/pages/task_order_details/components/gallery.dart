@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/image.dart';
@@ -31,17 +32,24 @@ class ImageGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const crossAxisCount = 4;
+    final baseDelay = 100.ms;
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: imageUrls.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount: crossAxisCount,
         mainAxisSpacing: 8.0.h,
         crossAxisSpacing: 8.0.w,
       ),
       itemBuilder: (_, index) {
         final url = imageUrls.elementAt(index);
+        final row = index ~/ crossAxisCount;
+        final col = index % crossAxisCount;
+        final delay = ((row + col + 1) * baseDelay.inMilliseconds).ms;
+
         return GestureDetector(
           onTap: () => _onMediaTap(context, index),
           child: Hero(
@@ -52,7 +60,11 @@ class ImageGallery extends StatelessWidget {
               fit: BoxFit.cover,
             ),
           ),
-        );
+        ).animate(delay: delay).fadeIn(duration: 400.ms).scale(
+              duration: 500.ms,
+              alignment: Alignment.topCenter,
+              curve: Curves.easeOutBack,
+            );
       },
     );
   }
