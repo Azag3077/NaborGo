@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/place_holders.dart';
+import '../../../../../components/image.dart';
 import '../../../../../components/text.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../constants/text_style_constants.dart';
@@ -63,19 +63,16 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        username,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                        style: Work4MeTextStyle.userName
-                      ),
+                      Text(username,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                          style: Work4MeTextStyle.userName),
                       Row(
                         children: <Widget>[
                           Text(
-                            '${createdOn.toTimeAgoWithShortSuffix()} '
-                            '${distance == null ? '' : '· $distance'}',
-                            style: Work4MeTextStyle.distanceTimeAgo
-                          ),
+                              '${createdOn.toTimeAgoWithShortSuffix()} '
+                              '${distance == null ? '' : '· $distance'}',
+                              style: Work4MeTextStyle.distanceTimeAgo),
                         ],
                       ),
                     ],
@@ -148,18 +145,18 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       extra: Row(
         children: <Widget>[
           if (taskDetails.hasSubmittedOffer)
-           Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
-              SizedBox(width: 4.w),
-              Text(
-                'Offer sent',
-                style: Work4MeTextStyle.postFooterAction.copyWith(color: epicBlue),
-              ),
-            ],
-          )
-
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
+                SizedBox(width: 4.w),
+                Text(
+                  'Offer sent',
+                  style: Work4MeTextStyle.postFooterAction
+                      .copyWith(color: epicBlue),
+                ),
+              ],
+            )
           else
             IconButton(
               onPressed: onOfferHelp,
@@ -176,44 +173,42 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                   SizedBox(width: 4.w),
                   Text(
                     'Offer Help',
-                    style: Work4MeTextStyle.postFooterAction.copyWith(color: epicBlue)
+                    style: Work4MeTextStyle.postFooterAction
+                        .copyWith(color: epicBlue),
                   ),
                 ],
               ),
             ),
-            SizedBox(width: 6.0.w),
-            
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(width: 4),
-                IconButton(
-                  onPressed: onShare,
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: const Color(0xFF2B2B2B),
-                    minimumSize: Size.zero,
-                    iconSize: 20.0.sp,
-                  ),
-                  icon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Transform.flip(
-                        flipX: true,
-                        child: const Icon(CupertinoIcons.reply, size: 20),
-                      ),
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Text(
-                          'Share',
-                          style: Work4MeTextStyle.postFooterAction
-                        ),
-                      ),
-                    ],
-                  ),
+          SizedBox(width: 6.0.w),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: onShare,
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: const Color(0xFF2B2B2B),
+                  minimumSize: Size.zero,
+                  iconSize: 20.0.sp,
                 ),
-              ],
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Transform.flip(
+                      flipX: true,
+                      child: const Icon(CupertinoIcons.reply, size: 20),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Text('Share',
+                          style: Work4MeTextStyle.postFooterAction),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const Spacer(),
           IconButton(
@@ -291,7 +286,6 @@ class OwnerTaskDetailsCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: 6.0.w),
-            
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -314,16 +308,14 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Text(
-                        'Share',
-                        style: Work4MeTextStyle.postFooterAction
-                      ),
+                      child: Text('Share',
+                          style: Work4MeTextStyle.postFooterAction),
                     ),
                   ],
                 ),
               ),
             ],
-        ),
+          ),
           const Spacer(),
           IconButton(
             onPressed: onThreeDot,
@@ -364,13 +356,15 @@ class ScatteredImageGrid extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: <Widget>[
-        ClipRRect(
-          borderRadius: borderRadius,
-          child: ImageLoader(
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            images.elementAt(index),
+        Hero(
+          tag: images.elementAt(index),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: ImageLoader1(
+              images.elementAt(index),
+              dimension: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         if (extra > 0 && index == 3)

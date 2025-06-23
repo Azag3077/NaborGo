@@ -9,7 +9,7 @@ import '../../../core/extensions/duration.dart';
 import '../../../core/extensions/int.dart';
 import '../../../data/models/vendor_service.dart';
 
-class SwiperView extends ConsumerStatefulWidget {
+class SwiperView<T> extends ConsumerStatefulWidget {
   const SwiperView({
     super.key,
     required this.contents,
@@ -17,9 +17,9 @@ class SwiperView extends ConsumerStatefulWidget {
     required this.onPost,
   });
 
-  final List<VendorService> contents;
-  final ValueChanged<VendorService> onViewProfile;
-  final ValueChanged<VendorService> onPost;
+  final List<T> contents;
+  final ValueChanged<T> onViewProfile;
+  final ValueChanged<T> onPost;
 
   @override
   ConsumerState<SwiperView> createState() => _SwiperViewState();
@@ -101,11 +101,9 @@ class _SwiperViewState extends ConsumerState<SwiperView> {
                       right: _marginSpacing,
                       left: widget.contents.length == 1 ? _marginSpacing : 0,
                     ),
-                    child: SwiperContainer(
+                    child: SizedBox(
                       key: _keys[index],
-                      vendor: vendor,
-                      onViewProfile: () => widget.onViewProfile(vendor),
-                      onPost: () => widget.onPost(vendor),
+                      child: widget.contents[index],
                     ),
                   ),
                 ],
@@ -142,11 +140,9 @@ class SwiperContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = 64.0.w;
-    final rating = 2.3;
-    // final rating = vendor.rating;
+    final rating = vendor.rating;
     final mta = vendor.minutesToArrive;
-    final review = 3214;
-    // final review = vendor.totalReviewCount;
+    final review = vendor.totalReviewCount;
     final jobCount = vendor.completedJobCount;
 
     return Container(
@@ -156,6 +152,7 @@ class SwiperContainer extends StatelessWidget {
         borderRadius: BorderRadius.circular(12.0.r),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
@@ -247,6 +244,31 @@ class SwiperContainer extends StatelessWidget {
           ),
           4.0.verticalSpace,
           const Divider(height: 24.0),
+
+          ///
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Responded 2h ago: ',
+                    style: TextStyle(
+                      fontSize: 14.0.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: 'I can do this',
+                        style: TextStyle(
+                          fontSize: 13.0.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
 
           /// Base Buttons (View profile & Post)
           Row(

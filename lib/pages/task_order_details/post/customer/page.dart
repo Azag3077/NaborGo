@@ -130,7 +130,7 @@ class _Page extends ConsumerWidget {
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider(id));
 
     final address = asyncValue.valueOrNull?.customerAddress;
-    final offers = asyncValue.valueOrNull?.offers;
+    final offers = asyncValue.valueOrNull?.interestedHelpers;
     final error = asyncValue.error;
     final stackTrace = asyncValue.stackTrace;
 
@@ -413,21 +413,21 @@ class _Page extends ConsumerWidget {
 
                                     return Padding(
                                       padding: EdgeInsets.only(bottom: 12.0.h),
-                                      child: RequestCard(
-                                        username: customer.name,
-                                        userImage: customer.photoFileUri,
-                                        createdAt: customer.createdOn,
-                                        address: customer.address,
-                                        distance: customer.distanceAwayInMetres,
-                                        price: customer.price,
-                                        description: customer.response,
-                                        ignoreIsLoading: ignoreIsLoading,
-                                        acceptIsLoading: acceptIsLoading,
-                                        onIgnore: () => notifier.onIgnore(
-                                            context, customer.id),
-                                        onAccept: () => notifier.onAccept(
-                                            context, customer.id),
-                                      ),
+                                      // child: InterestedHelperCard(
+                                      //   username: customer.name,
+                                      //   userImage: customer.photoFileUri,
+                                      //   createdAt: customer.createdOn,
+                                      //   address: customer.address,
+                                      //   distance: customer.distanceAwayInMetres,
+                                      //   price: customer.price,
+                                      //   description: customer.response,
+                                      //   ignoreIsLoading: ignoreIsLoading,
+                                      //   acceptIsLoading: acceptIsLoading,
+                                      //   onIgnore: () => notifier.onIgnore(
+                                      //       context, customer.id),
+                                      //   onAccept: () => notifier.onAccept(
+                                      //       context, customer.id),
+                                      // ),
                                     );
                                   },
                                 ),

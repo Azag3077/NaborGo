@@ -70,7 +70,10 @@ class PendingActionBanner extends StatelessWidget {
   // TITLE
   String get _titleText {
     switch (order.status) {
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
+      case RegularOrderStatus.$Available:
         return 'Waiting for Vendor';
 
       case RegularOrderStatus.$Accepted:
@@ -105,6 +108,9 @@ class PendingActionBanner extends StatelessWidget {
   // DESCRIPTION
   String get _descriptionText {
     switch (order.status) {
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Created:
         return 'Waiting for the vendor to accept your order.';
 
@@ -141,7 +147,10 @@ class PendingActionBanner extends StatelessWidget {
   // ICON BUILDER
   Widget _buildStatusIcon() {
     switch (order.status) {
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
+      case RegularOrderStatus.$Available:
         return _buildPendingIcon();
 
       case RegularOrderStatus.$Accepted:

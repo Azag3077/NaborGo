@@ -36,6 +36,9 @@ class ActionButton extends StatelessWidget {
     VoidCallback? callback;
 
     switch (orderDetails!.status) {
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$PendingStartConfirmation:

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../components/animated_widgets.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/datetime.dart';
+import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 
@@ -19,8 +20,9 @@ class ProfileAndContactRow extends StatelessWidget {
     required this.showContactIcons,
     required this.status,
     required this.statusDateChanged,
-    required this.onChatUser,
-    required this.onCallUser,
+    this.distance,
+    this.onChatUser,
+    this.onCallUser,
   });
 
   final String userType;
@@ -31,8 +33,9 @@ class ProfileAndContactRow extends StatelessWidget {
   final bool showContactIcons;
   final RegularOrderStatus status;
   final DateTime statusDateChanged;
-  final VoidCallback onChatUser;
-  final VoidCallback onCallUser;
+  final num? distance;
+  final VoidCallback? onChatUser;
+  final VoidCallback? onCallUser;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +124,7 @@ class ProfileAndContactRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        statusDateChanged.timeAgo1(),
+                        '${statusDateChanged.timeAgo1()} ${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
                         style: TextStyle(
                           fontSize: 12.0.sp,
                           fontWeight: FontWeight.w400,

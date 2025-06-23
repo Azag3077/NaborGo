@@ -86,7 +86,15 @@ enum RegularOrderStatus {
   $AwaitingPayment,
   $Completed,
   $Rejected,
-  $Cancelled;
+  $Cancelled,
+
+  /// Only related to post order
+  $Available,
+  $Pending,
+  // $Accepted,
+  // $AwaitingPayment,
+  // $Completed,
+  $Lost;
 
   bool get isCreated => this == $Created;
 
@@ -115,13 +123,13 @@ enum RegularOrderStatus {
       .reversed
       .join();
 
-  static RegularOrderStatus parse(String str) {
-    print(str);
-    return values.singleWhere((e) => e.label == str);
-  }
+  static RegularOrderStatus parse(String str) =>
+      values.singleWhere((e) => e.label == str);
 
   Color get fgColor {
     switch (this) {
+      case $Available:
+      case $Pending:
       case $Created:
         return const Color(0xFFE0F7FA);
       case $Accepted:
@@ -134,6 +142,7 @@ enum RegularOrderStatus {
         return const Color(0xFFE3F2FD);
       case $Rejected:
       case $Cancelled:
+      case $Lost:
         return const Color(0xFFFFEBEE);
     }
 
@@ -157,6 +166,8 @@ enum RegularOrderStatus {
   Color get bgColor {
     switch (this) {
       case $Created:
+      case $Pending:
+      case $Available:
         return const Color(0xFF006064);
       case $Accepted:
         return const Color(0xFFDADBE0);
@@ -169,6 +180,7 @@ enum RegularOrderStatus {
         return const Color(0xFF1565C0);
       case $Rejected:
       case $Cancelled:
+      case $Lost:
         return const Color(0xFFB71C1C);
     }
     // switch (this) {

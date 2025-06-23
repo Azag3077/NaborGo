@@ -2,8 +2,8 @@ import '../enums.dart';
 import 'customer_orders.dart';
 import 'feed.dart';
 
-class Offer {
-  const Offer({
+class InterestedHelper {
+  const InterestedHelper({
     required this.id,
     required this.name,
     required this.photoFileUri,
@@ -25,8 +25,8 @@ class Offer {
   final String name;
   final String photoFileUri;
 
-  factory Offer.fromJson(Map<String, dynamic> json) {
-    return Offer(
+  factory InterestedHelper.fromJson(Map<String, dynamic> json) {
+    return InterestedHelper(
       id: json['id'],
       response: json['response'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
@@ -139,13 +139,13 @@ class CustomerOffers {
   const CustomerOffers({
     this.customerAddress,
     required this.hasReviewed,
-    this.offers,
+    this.interestedHelpers,
     this.vendor,
     this.minimal,
   });
 
   final String? customerAddress;
-  final List<Offer>? offers;
+  final List<InterestedHelper>? interestedHelpers;
   final AcceptedVendorProfile? vendor;
   final bool hasReviewed;
   final Minimal? minimal;
@@ -158,7 +158,9 @@ class CustomerOffers {
     return CustomerOffers(
       customerAddress: json['customerAddress'],
       hasReviewed: json['hasReviewed'] ?? false,
-      offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
+      interestedHelpers: (json['offers'] as List?)
+          ?.map((x) => InterestedHelper.fromJson(x))
+          .toList(),
       vendor: useMinimal || useAddressEndpoint
           ? null
           : AcceptedVendorProfile.fromJson(json),
@@ -168,20 +170,20 @@ class CustomerOffers {
 
   CustomerOffers copyWith({
     String? customerAddress,
-    List<Offer>? offers,
+    List<InterestedHelper>? interestedHelpers,
     bool? hasReviewed,
   }) {
     return CustomerOffers(
       customerAddress: customerAddress ?? this.customerAddress,
       hasReviewed: hasReviewed ?? this.hasReviewed,
-      offers: offers ?? this.offers,
+      interestedHelpers: interestedHelpers ?? this.interestedHelpers,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'customerAddress': customerAddress,
-      'offers': offers?.map((x) => x.toJson()).toList(),
+      'interestedHelpers': interestedHelpers?.map((x) => x.toJson()).toList(),
     };
   }
 }
@@ -195,7 +197,7 @@ class PostOrderDetails {
     required this.fileUris,
     required this.status,
     this.customerAddress,
-    this.offers,
+    this.interestedHelpers,
     this.extraDetails,
   });
 
@@ -206,7 +208,7 @@ class PostOrderDetails {
   final List<String> fileUris;
   final FeedResponseStatus status;
   final String? customerAddress;
-  final List<Offer>? offers;
+  final List<InterestedHelper>? interestedHelpers;
   final PostOrderExtraDetails? extraDetails;
 
   PostOrderDetails copyWith({
@@ -217,7 +219,7 @@ class PostOrderDetails {
     List<String>? fileUris,
     FeedResponseStatus? status,
     String? customerAddress,
-    List<Offer>? offers,
+    List<InterestedHelper>? interestedHelpers,
     PostOrderExtraDetails? extraDetails,
   }) {
     return PostOrderDetails(
@@ -228,7 +230,7 @@ class PostOrderDetails {
       fileUris: fileUris ?? this.fileUris,
       status: status ?? this.status,
       customerAddress: customerAddress ?? this.customerAddress,
-      offers: offers ?? this.offers,
+      interestedHelpers: interestedHelpers ?? this.interestedHelpers,
       extraDetails: extraDetails ?? this.extraDetails,
     );
   }
@@ -281,33 +283,35 @@ class VendorPostOrderDetails {
 class PostOrderOffers {
   const PostOrderOffers({
     this.customerAddress,
-    this.offers,
+    this.interestedHelpers,
   });
 
   final String? customerAddress;
-  final List<Offer>? offers;
+  final List<InterestedHelper>? interestedHelpers;
 
   factory PostOrderOffers.fromJson(Map<String, dynamic> json) {
     return PostOrderOffers(
       customerAddress: json['customerAddress'],
-      offers: (json['offers'] as List?)?.map((x) => Offer.fromJson(x)).toList(),
+      interestedHelpers: (json['offers'] as List?)
+          ?.map((x) => InterestedHelper.fromJson(x))
+          .toList(),
     );
   }
 
   PostOrderOffers copyWith({
     String? customerAddress,
-    List<Offer>? offers,
+    List<InterestedHelper>? interestedHelpers,
   }) {
     return PostOrderOffers(
       customerAddress: customerAddress ?? this.customerAddress,
-      offers: offers ?? this.offers,
+      interestedHelpers: interestedHelpers ?? this.interestedHelpers,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'customerAddress': customerAddress,
-      'offers': offers?.map((x) => x.toJson()).toList(),
+      'interestedHelpers': interestedHelpers?.map((x) => x.toJson()).toList(),
     };
   }
 }
@@ -574,6 +578,7 @@ class AcceptedTaskDetails {
     );
   }
 }
+
 class AcceptedPostDetails {
   const AcceptedPostDetails({
     required this.id,

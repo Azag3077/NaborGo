@@ -121,6 +121,19 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
   void onPressed(BuildContext context, PostDetails details) {
     final userProfile = ref.read(userProfileProvider);
 
+    pushNamed(
+      context,
+      VendorPostOrderDetailsPage.routeName,
+      arguments: AzagDart(
+        postId: details.id,
+        isRegularOrder: false,
+        isOwnedByCustomer: details.userId == userProfile!.id,
+        routedFrom: OrderDetailsRoutedFrom.community,
+      ),
+    );
+
+    return;
+
     if (details.userId == userProfile!.id) {
       pushNamed(
         context,
@@ -134,10 +147,16 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
       pushNamed(
         context,
         VendorPostOrderDetailsPage.routeName,
-        arguments: VendorPostOrderDetailsPageArgs(
+        arguments: AzagDart(
           postId: details.id,
-          routeFrom: VendorPostOrderDetailsRouteFrom.community,
+          isRegularOrder: false,
+          isOwnedByCustomer: details.userId == userProfile!.id,
+          routedFrom: OrderDetailsRoutedFrom.community,
         ),
+        // arguments: VendorPostOrderDetailsPageArgs(
+        //   postId: details.id,
+        //   routeFrom: VendorPostOrderDetailsRouteFrom.community,
+        // ),
       );
     }
   }

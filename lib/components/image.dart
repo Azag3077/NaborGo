@@ -82,10 +82,7 @@ class ThrottledExtendedImage extends StatefulWidget {
   State<ThrottledExtendedImage> createState() => _ThrottledExtendedImageState();
 }
 
-class _ThrottledExtendedImageState extends State<ThrottledExtendedImage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true; // 👈 This keeps the widget alive
+class _ThrottledExtendedImageState extends State<ThrottledExtendedImage> {
   bool _canLoad = false;
 
   @override
@@ -101,7 +98,6 @@ class _ThrottledExtendedImageState extends State<ThrottledExtendedImage>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // 👈 Required when using keepAlive
     if (!_canLoad) {
       return SizedBox(
         width: widget.width,
