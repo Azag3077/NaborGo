@@ -181,7 +181,8 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                   SizedBox(width: 4.w),
                   Text(
                     'Offer Help',
-                    style: Work4MeTextStyle.postFooterAction,
+                    style: Work4MeTextStyle.postFooterAction
+                        .copyWith(color: epicBlue),
                   ),
                 ],
               ),
@@ -209,7 +210,8 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Text('Share', style: _getPostFooterActionStyle()),
+                      child: Text('Share',
+                          style: Work4MeTextStyle.postFooterAction),
                     ),
                   ],
                 ),
