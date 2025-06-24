@@ -16,10 +16,10 @@ class CustomInterceptor extends Interceptor {
     super.onRequest(options, handler);
   }
 
-  @override
+  /* @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     super.onResponse(response, handler);
-  }
+  } */
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
