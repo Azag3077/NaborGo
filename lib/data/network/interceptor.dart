@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
-
-import '../../core/extensions/string.dart';
 import 'api_response.dart';
 import 'dio_client.dart';
+import 'package:uuid/uuid.dart';
 
 class CustomInterceptor extends Interceptor {
   /// Retry request that Timed-out [_retry] more time.
@@ -13,8 +12,17 @@ class CustomInterceptor extends Interceptor {
     if (DioClient.tokens != null) {
       options.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
     }
+
+    if (options.method.toUpperCase() == 'POST') {
+      options.extra['idempotencyKey'] ??= const Uuid().v4();
+      options.headers['Idempotency-Key'] = options.extra['idempotencyKey'];
+    }
+
+    options.extra['requestAttempt'] = options.extra['requestAttempt'] ?? 0;
+
     super.onRequest(options, handler);
   }
+
 
   /* @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
@@ -147,7 +155,7 @@ class CustomInterceptor extends Interceptor {
       type: err.type,
       errors: errors,
     );
-
+    
     return error;
   }
 }
