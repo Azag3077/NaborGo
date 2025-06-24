@@ -20,44 +20,93 @@ class CustomInterceptor extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     super.onResponse(response, handler);
   } */
-
   @override
-  Future onError(DioException err, ErrorInterceptorHandler handler) async {
-    // if (err.response?.statusCode == 401) {
-    //   try {
-    //     await DioClient.refreshToken();
-    //     final retryRequest = await DioClient.retry(err.requestOptions);
-    //     return handler.resolve(retryRequest);
-    //   } on DioException catch (e) {
-    //     err = e;
-    //   }
-    // }
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final requestOptions = err.requestOptions;
+    final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
+    final bool isRetryable = _shouldRetry(err) && attempt < _retry;
 
-    String title = err.type.name.camelCaseToWords;
-    String message = '';
+    if (isRetryable) {
+      try {
+        dynamic retryData = requestOptions.data;
+
+        // ✅ Rebuild FormData using rawMap and file paths from requestOptions.extra
+        if (requestOptions.data is FormData &&
+            requestOptions.extra.containsKey('rawMap') &&
+            requestOptions.extra.containsKey('files')) {
+          final rawMap = Map<String, dynamic>.from(requestOptions.extra['rawMap']);
+          final filesMap = Map<String, dynamic>.from(requestOptions.extra['files']);
+
+          final rebuiltFormData = FormData.fromMap(rawMap);
+
+          for (final entry in filesMap.entries) {
+            final key = entry.key;
+            final paths = List<String>.from(entry.value);
+
+            for (final path in paths) {
+              final file = await MultipartFile.fromFile(
+                path,
+                filename: path.split('/').last,
+              );
+              rebuiltFormData.files.add(MapEntry(key, file));
+            }
+          }
+
+          retryData = rebuiltFormData;
+        }
+
+        final retryResponse = await DioClient.dio.request(
+          requestOptions.path,
+          data: retryData,
+          queryParameters: requestOptions.queryParameters,
+          cancelToken: requestOptions.cancelToken,
+          options: Options(
+            method: requestOptions.method,
+            headers: requestOptions.headers,
+            responseType: requestOptions.responseType,
+            contentType: requestOptions.contentType,
+            extra: {
+              ...requestOptions.extra,
+              'requestAttempt': attempt + 1,
+            },
+            followRedirects: requestOptions.followRedirects,
+            validateStatus: requestOptions.validateStatus,
+            receiveDataWhenStatusError: requestOptions.receiveDataWhenStatusError,
+            sendTimeout: requestOptions.sendTimeout,
+            receiveTimeout: requestOptions.receiveTimeout,
+          ),
+        );
+
+        return handler.resolve(retryResponse);
+      } on DioException catch (e) {
+        err = e;
+      }
+    }
+
+    final error = _buildApiError(err);
+    return handler.next(err.copyWith(error: error));
+  }
+
+  bool _shouldRetry(DioException err) {
+    return err.type == DioExceptionType.connectionTimeout ||
+           err.type == DioExceptionType.sendTimeout ||
+           err.type == DioExceptionType.receiveTimeout ||
+           err.type == DioExceptionType.unknown ||
+           err.type == DioExceptionType.connectionError;
+  }
+
+  ApiError _buildApiError(DioException err) {
+    String message;
+    String title = '';
     Map<String, dynamic>? errors;
 
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        // final extra = err.requestOptions.extra;
-        // final requestAttempt = extra['requestAttempt'] ?? 0;
-        //
-        // if (requestAttempt < _retry) {
-        //   extra['requestAttempt'] = requestAttempt + 1;
-        //   err.requestOptions.copyWith(extra: extra);
-        //
-        //   try {
-        //     final retryRequest = await DioClient.retry(err.requestOptions);
-        //     return handler.resolve(retryRequest);
-        //   } on DioException catch (e) {
-        //     err = e;
-        //   }
-        // }
-
         message = 'The request timed-out because it took so long. '
             'Please check your network connection and try again.';
+            break;
 
       case DioExceptionType.badCertificate:
         message = 'An unexpected error occurred, please try again.';
@@ -98,6 +147,7 @@ class CustomInterceptor extends Interceptor {
       type: err.type,
       errors: errors,
     );
-    return handler.next(err.copyWith(error: error));
+
+    return error;
   }
 }
