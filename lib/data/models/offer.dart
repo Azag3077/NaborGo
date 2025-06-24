@@ -8,9 +8,12 @@ class InterestedHelper {
     required this.name,
     required this.photoFileUri,
     required this.distanceAwayInMetres,
-    this.address,
+    required this.address,
     required this.response,
     required this.price,
+    required this.averageRating,
+    required this.review,
+    required this.completedJobCount,
     required this.userId,
     required this.createdOn,
   });
@@ -18,8 +21,11 @@ class InterestedHelper {
   final int id;
   final String? response;
   final double price;
+  final double? averageRating;
+  final int? review;
+  final int completedJobCount;
   final num distanceAwayInMetres;
-  final String? address;
+  final String address;
   final String userId;
   final DateTime createdOn;
   final String name;
@@ -33,6 +39,9 @@ class InterestedHelper {
       address: json['address'],
       price: (json['price'] as num).toDouble(),
       userId: json['userId'],
+      averageRating: json['averageRating'],
+      review: json['review'],
+      completedJobCount: json['completedJobCount'],
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       name: json['name'],
       photoFileUri: json['photoFileUri'],
@@ -209,7 +218,7 @@ class PostOrderDetails {
   final FeedResponseStatus status;
   final String? customerAddress;
   final List<InterestedHelper>? interestedHelpers;
-  final PostOrderExtraDetails? extraDetails;
+  final VendorPostDetails? extraDetails;
 
   PostOrderDetails copyWith({
     int? id,
@@ -220,7 +229,7 @@ class PostOrderDetails {
     FeedResponseStatus? status,
     String? customerAddress,
     List<InterestedHelper>? interestedHelpers,
-    PostOrderExtraDetails? extraDetails,
+    VendorPostDetails? extraDetails,
   }) {
     return PostOrderDetails(
       id: id ?? this.id,
@@ -282,16 +291,16 @@ class VendorPostOrderDetails {
 
 class PostOrderOffers {
   const PostOrderOffers({
-    this.customerAddress,
+    this.address,
     this.interestedHelpers,
   });
 
-  final String? customerAddress;
+  final String? address;
   final List<InterestedHelper>? interestedHelpers;
 
   factory PostOrderOffers.fromJson(Map<String, dynamic> json) {
     return PostOrderOffers(
-      customerAddress: json['customerAddress'],
+      address: json['address'],
       interestedHelpers: (json['offers'] as List?)
           ?.map((x) => InterestedHelper.fromJson(x))
           .toList(),
@@ -299,25 +308,25 @@ class PostOrderOffers {
   }
 
   PostOrderOffers copyWith({
-    String? customerAddress,
+    String? address,
     List<InterestedHelper>? interestedHelpers,
   }) {
     return PostOrderOffers(
-      customerAddress: customerAddress ?? this.customerAddress,
+      address: address ?? this.address,
       interestedHelpers: interestedHelpers ?? this.interestedHelpers,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'customerAddress': customerAddress,
+      'address': address,
       'interestedHelpers': interestedHelpers?.map((x) => x.toJson()).toList(),
     };
   }
 }
 
-class PostOrderExtraDetails {
-  const PostOrderExtraDetails({
+class VendorPostDetails {
+  const VendorPostDetails({
     required this.id,
     required this.vendorName,
     this.vendorPhotoFileUri,
@@ -349,8 +358,8 @@ class PostOrderExtraDetails {
   final String reference;
   final Dispute? dispute;
 
-  factory PostOrderExtraDetails.fromJson(Map<String, dynamic> json) {
-    return PostOrderExtraDetails(
+  factory VendorPostDetails.fromJson(Map<String, dynamic> json) {
+    return VendorPostDetails(
       id: json['id'],
       vendorName: json['vendorName'],
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
@@ -579,8 +588,8 @@ class AcceptedTaskDetails {
   }
 }
 
-class AcceptedPostDetails {
-  const AcceptedPostDetails({
+class CustomerPostDetails {
+  const CustomerPostDetails({
     required this.id,
     required this.customerName,
     this.customerPhotoFileUri,
@@ -612,8 +621,8 @@ class AcceptedPostDetails {
   final Dispute? dispute;
   final List<String> fileUris;
 
-  factory AcceptedPostDetails.fromJson(Map<String, dynamic> json) {
-    return AcceptedPostDetails(
+  factory CustomerPostDetails.fromJson(Map<String, dynamic> json) {
+    return CustomerPostDetails(
       id: json['id'],
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],

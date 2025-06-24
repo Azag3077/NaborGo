@@ -30,9 +30,9 @@ class PostDetails {
   final bool hasSubmittedOffer;
   final FeedResponseStatus status;
 
-  factory PostDetails.fromJson(Map<String, dynamic> json) {
+  factory PostDetails.fromJson(Map<String, dynamic> json, [String? userId]) {
     final hasSubmittedOffer = json['hasSubmittedOffer'];
-    final status = hasSubmittedOffer
+    final status = hasSubmittedOffer || userId == json['userId']
         ? FeedResponseStatus.$Pending
         : FeedResponseStatus.$Available;
     return PostDetails(

@@ -58,8 +58,8 @@ extension DatetimeUtils on DateTime {
     if (difference.inSeconds < 60) {
       return 'just now';
     } else if (difference.inMinutes < 60) {
-      final mins = difference.inMinutes;
-      return '$mins min${mins == 1 ? '' : 's'} ago';
+      final min_ = difference.inMinutes;
+      return '$min_ min${min_ == 1 ? '' : 's'} ago';
     } else if (difference.inHours < 24) {
       final hours = difference.inHours;
       return '$hours hr${hours == 1 ? '' : 's'} ago';
