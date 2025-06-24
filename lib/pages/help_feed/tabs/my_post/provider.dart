@@ -16,6 +16,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/customer/page.dart';
+import '../../../task_order_details/post/vendor/page.dart';
 import '../../../task_order_details/state.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
@@ -53,7 +54,20 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     state = AsyncData(value);
   }
 
-  void onPressed(BuildContext context, UserFeed details) => pushNamed(
+  void onPressed(BuildContext context, UserFeed details) {
+    pushNamed(
+      context,
+      VendorPostOrderDetailsPage.routeName,
+      arguments: AzagDart(
+        postId: details.id,
+        isRegularOrder: false,
+        isOwnedByCustomer: true,
+        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+      ),
+    );
+    return;
+
+    pushNamed(
         context,
         CustomerPostOrderDetailsPage.routeName,
         arguments: PostOrderDetailsPageArgs(
@@ -61,6 +75,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
           routeFrom: PostOrderDetailsRouteFrom.myPost,
         ),
       );
+  }
 
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
     final result = await showModalBottomSheet<int?>(

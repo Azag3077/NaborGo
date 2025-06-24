@@ -11,6 +11,10 @@ final postOffersFutureProvider =
     FutureProvider.family<PostOrderOffers, int>((_, postId) async =>
         await CustomerOfferController.getPostOffers(postId));
 
-final acceptedPostDetailsFutureProvider =
-    FutureProvider.family<AcceptedPostDetails, int>((_, postId) async =>
-        await CustomerOfferController.getAcceptedPostDetails(postId));
+final customerPostDetailsFutureProvider =
+    FutureProvider.family<CustomerPostDetails, int>((_, postId) async =>
+        await CustomerOfferController.getVendorPostDetails(postId));
+
+final vendorPostDetailsFutureProvider =
+    FutureProvider.family<VendorPostDetails, int>((_, postId) async =>
+        await CustomerOfferController.getCustomerPostDetails(postId));

@@ -4,6 +4,7 @@ import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../screens/image_viewer/provider.dart';
+import '../../../../utils/providers.dart';
 import '../../providers.dart';
 import '../../state.dart';
 import 'main_page.dart';
@@ -48,20 +49,31 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         content = item.content;
         username = item.customerName;
         profileImage = item.customerPhotoFileUri;
-        distance = item.distanceAwayInMetres;
+        if (!pageArgs.isOwnedByCustomer) distance = item.distanceAwayInMetres;
         createdOn = item.createdOn;
         imageUrls = item.fileUris;
         status = item.status;
 
       case OrderDetailsRoutedFrom.myOrMyPostResponse:
-        final item = notifier.getPostDetailsFromMyResponse;
-        username = item.posterName;
-        profileImage = item.posterPhotoFileUri;
-        title = item.postTitle;
-        content = item.postContent;
-        createdOn = item.postCreatedOn;
-        price = item.price;
-        status = item.status;
+        if (pageArgs.isOwnedByCustomer) {
+          final userprofile = ref.watch(userProfileProvider)!;
+          final item = notifier.getPostDetailsFromMyPost;
+          username = userprofile.fullName;
+          title = item.title;
+          content = item.content;
+          status = item.status;
+          createdOn = item.createdOn;
+          imageUrls = item.fileUris;
+        } else {
+          final item = notifier.getPostDetailsFromMyResponse;
+          username = item.posterName;
+          profileImage = item.posterPhotoFileUri;
+          title = item.postTitle;
+          content = item.postContent;
+          createdOn = item.postCreatedOn;
+          price = item.price;
+          status = item.status;
+        }
 
       case OrderDetailsRoutedFrom.myOrders:
         final item = notifier.getPostDetailsFromOrderTabView(pageArgs.orderTab);
@@ -83,13 +95,13 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       case FeedResponseStatus.$Available:
       case FeedResponseStatus.$Pending:
       case FeedResponseStatus.$Lost:
-        if (pageArgs.isOwnedByCustomer && status.isAvailable) {
+        if (pageArgs.isOwnedByCustomer && status.isPending) {
           final provider = postOffersFutureProvider;
           final asyncValue = ref.watch(provider(pageArgs.postId));
           onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
 
           isLoading = asyncValue.isLoading;
-          address = asyncValue.valueOrNull?.customerAddress ?? address;
+          address = asyncValue.valueOrNull?.address ?? address;
           interestedHelpers = asyncValue.valueOrNull?.interestedHelpers;
           expandBottomSheet = state.expandBottomSheet;
           showInterestedHelpers = true;
@@ -107,7 +119,30 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       case FeedResponseStatus.$Accepted:
       case FeedResponseStatus.$AwaitingPayment:
       case FeedResponseStatus.$Completed:
-        final provider = acceptedPostDetailsFutureProvider;
+        if (pageArgs.isOwnedByCustomer) {
+          final provider = vendorPostDetailsFutureProvider;
+          final asyncValue = ref.watch(provider(pageArgs.postId));
+          onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
+
+          final details = asyncValue.valueOrNull;
+          isLoading = asyncValue.isLoading;
+
+          username = details?.vendorName ?? username;
+          profileImage = details?.vendorPhotoFileUri ?? profileImage;
+          averageRating = details?.vendorAverageRating ?? averageRating;
+          address = details?.customerAddress ?? address;
+          createdOn = details?.createdOn ?? createdOn;
+          acceptedDate = details?.acceptedDate;
+          // completedDate = details?.completedDate;
+          status =
+              FeedResponseStatus.parse(details?.status.label ?? status.label);
+          price = details?.price;
+          // hasReviewed = details?.hasReviewed;
+          // statusDateChanged = details?.statusDateChanged;
+          reference = details?.reference;
+          dispute = details?.dispute;
+        }
+        final provider = customerPostDetailsFutureProvider;
         final asyncValue = ref.watch(provider(pageArgs.postId));
         onRefresh = () => ref.refresh(provider(pageArgs.postId).future);
 
@@ -141,12 +176,21 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
       dispute: dispute,
       imageUrls: imageUrls,
       interestedHelpers: interestedHelpers,
+
+      /// For customers with pending status
       showInterestedHelpers: showInterestedHelpers,
+      selectedOfferId: state.selectedOfferId,
+      isAcceptingOffer: state.isAcceptingOffer,
+      onAcceptOffer: (offerId) => notifier.onAcceptOffer(context, offerId),
+      onIgnoreOffer: (offerId) => notifier.onIgnoreOffer(context, offerId),
+      onOfferProfile: (offer) => notifier.onOfferProfile(context, offer),
+
       price: price,
       acceptedDate: acceptedDate,
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,
       isLoading: isLoading,
+      isCustomer: pageArgs.isOwnedByCustomer,
       isLoadingSilently: state.isLoadingSilently,
       toggleExpandButton: notifier.toggleExpandButton,
       onPostOffer: () => notifier.onPostOffer(context),

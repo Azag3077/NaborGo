@@ -11,11 +11,11 @@ abstract class CustomerOfferController {
     return PostOrderOffers.fromJson(response.data);
   }
 
-  static Future<PostOrderExtraDetails> getPostExtraDetails(int id) async {
+  static Future<VendorPostDetails> getCustomerPostDetails(int id) async {
     final path = '/customers/me/posts/$id/order';
     final response = await DioClient.dio.get(path);
 
-    return PostOrderExtraDetails.fromJson(response.data);
+    return VendorPostDetails.fromJson(response.data);
   }
 
   static Future<VendorPostOrderExtraDetails> getVendorPostExtraDetails(
@@ -54,10 +54,10 @@ abstract class CustomerOfferController {
     return PostAddressAndFiles.fromJson(response.data);
   }
 
-  static Future<AcceptedPostDetails> getAcceptedPostDetails(int id) async {
+  static Future<CustomerPostDetails> getVendorPostDetails(int id) async {
     final response = await DioClient.dio.get('/vendors/me/posts/$id/order');
 
-    return AcceptedPostDetails.fromJson(response.data);
+    return CustomerPostDetails.fromJson(response.data);
   }
 
   static Future<ApiResponse<bool>> acceptCustomerOffer(int id) async {

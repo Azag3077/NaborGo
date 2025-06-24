@@ -55,6 +55,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     position ??= await Geolocator.getCurrentPosition();
 
     final filterKeys = ref.read(filterKeysStateProvider);
+    final userId = ref.read(userProfileProvider)?.id;
     return await FeedController.getAllFeeds(
       pageSize: _pageSize,
       pageNumber: page,
@@ -63,6 +64,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
           : filterKeys.map((e) => e.label).toList(),
       longitude: position.longitude,
       latitude: position.latitude,
+      userId: userId,
     );
   }
 

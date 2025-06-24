@@ -10,7 +10,6 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/models/feed.dart';
-import '../../components/card.dart';
 import '../../components/details_layout.dart';
 import '../../components/popup_menu_item.dart';
 import '../../regular/components/profile_and_contact_row.dart';

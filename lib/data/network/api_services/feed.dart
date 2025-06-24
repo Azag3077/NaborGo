@@ -14,6 +14,7 @@ abstract class FeedController {
     required List<String> filterKeys,
     double? longitude,
     double? latitude,
+    String? userId,
   }) async {
     final response = await DioClient.dio.get(
       '/posts',
@@ -27,7 +28,10 @@ abstract class FeedController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, PostDetails.fromJson);
+    return PaginatedResponse.fromJson(
+      response.data,
+      (json) => PostDetails.fromJson(json, userId),
+    );
   }
 
   static Future<PaginatedResponse<UserFeed>> getAllUserFeeds({

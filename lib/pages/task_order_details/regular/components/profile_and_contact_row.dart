@@ -124,7 +124,7 @@ class ProfileAndContactRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${statusDateChanged.timeAgo1()} ${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
+                        '${statusDateChanged.timeAgo1()}${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
                         style: TextStyle(
                           fontSize: 12.0.sp,
                           fontWeight: FontWeight.w400,

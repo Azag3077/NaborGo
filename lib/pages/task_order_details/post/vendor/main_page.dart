@@ -31,12 +31,21 @@ class MainDetailsPage extends ConsumerWidget {
     this.averageRating,
     this.dispute,
     required this.imageUrls,
+
+    /// For customers with pending status
     required this.interestedHelpers,
+    required this.selectedOfferId,
+    required this.isAcceptingOffer,
+    required this.onAcceptOffer,
+    required this.onIgnoreOffer,
+    required this.onOfferProfile,
+
     this.showInterestedHelpers = false,
     required this.price,
     this.acceptedDate,
     this.expandBottomSheet,
     required this.isLoading,
+    required this.isCustomer,
     required this.isLoadingSilently,
     required this.toggleExpandButton,
     required this.onRefresh,
@@ -58,12 +67,21 @@ class MainDetailsPage extends ConsumerWidget {
   final double? averageRating; // Not in community, response and order
   final Dispute? dispute; // Not in community, response and order
   final List<String>? imageUrls; // Not in response and order
+  
+  /// For customers with pending status
   final List<InterestedHelper>? interestedHelpers;
   final bool showInterestedHelpers;
+  final int? selectedOfferId;
+  final bool? isAcceptingOffer;
+  final ValueChanged<int> onAcceptOffer;
+  final ValueChanged<int> onIgnoreOffer;
+  final ValueChanged<InterestedHelper> onOfferProfile;
+  
   final num? price; // Not in community, response and order
   final DateTime? acceptedDate; // Not in community and response and order
   final bool? expandBottomSheet;
   final bool isLoading;
+  final bool isCustomer;
   final bool isLoadingSilently;
   final VoidCallback? toggleExpandButton;
   final VoidCallback? onPostOffer;
@@ -74,6 +92,7 @@ class MainDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    print(isCustomer);
     return Scaffold(
       appBar: AppBar(title: const Text('Task Details')),
       body: Column(
@@ -130,7 +149,7 @@ class MainDetailsPage extends ConsumerWidget {
                     createdOn: createdOn,
                     fileUris: imageUrls ?? [],
                     isLoading: isLoading,
-                    isCustomer: false,
+                    isCustomer: isCustomer,
                     status: status,
                   ),
 
@@ -148,14 +167,14 @@ class MainDetailsPage extends ConsumerWidget {
                             color: const Color(0xFF222222),
                           ),
                         ),
-                        Text(
-                          price!.toPrice(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16.0.sp,
-                            color: const Color(0xFF222222),
-                          ),
-                        ),
+                        // Text(
+                        //   price!.toPrice(),
+                        //   style: TextStyle(
+                        //     fontWeight: FontWeight.w500,
+                        //     fontSize: 16.0.sp,
+                        //     color: const Color(0xFF222222),
+                        //   ),
+                        // ),
                       ],
                     ),
                     8.0.verticalSpace,
@@ -200,9 +219,11 @@ class MainDetailsPage extends ConsumerWidget {
                       isLoading: isLoading,
                       onRefresh: onRefresh,
                       interestedUsers: interestedHelpers,
-                      onAccept: (_) {},
-                      onIgnore: (_) {},
-                      onViewProfile: (_) {},
+                      selectedOfferId: selectedOfferId,
+                      isAcceptingOffer: isAcceptingOffer,
+                      onAcceptOffer: onAcceptOffer,
+                      onIgnoreOffer: onIgnoreOffer,
+                      onOfferProfile: onOfferProfile,
                     ),
                 ],
               ),
@@ -212,10 +233,13 @@ class MainDetailsPage extends ConsumerWidget {
       ),
       bottomNavigationBar: expandBottomSheet == null
           ? ActionButton(
-              isCustomer: false,
+              isCustomer: isCustomer,
               status: status,
               onPostOffer: onPostOffer,
               onMarkAsComplete: onMarkAsComplete,
+        // onMakePayment: () => notifier.onMakePayment(context),
+        // onReviewOrder: () => notifier.onReviewOrder(
+        //     context, orderDetails.extraDetails!.id),
             )
           : null,
       // bottomSheet: expandBottomSheet == null

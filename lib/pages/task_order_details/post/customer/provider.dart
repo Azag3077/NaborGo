@@ -94,7 +94,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
       case FeedResponseStatus.$Lost: // Will never be reached.
         final result = await CustomerOfferController.getPostOffers(id);
         return orderDetails.copyWith(
-          customerAddress: result.customerAddress,
+          customerAddress: result.address,
           interestedHelpers: result.interestedHelpers,
         );
 
@@ -108,7 +108,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
           return orderDetails.copyWith(
             fileUris: result.fileUris,
             customerAddress: result.customerAddress,
-            extraDetails: PostOrderExtraDetails(
+            extraDetails: VendorPostDetails(
               id: result.id,
               vendorName: item.otherPartyName,
               vendorPhotoFileUri: item.otherPartyPhotoFileUri,
@@ -126,7 +126,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
             ),
           );
         } else {
-          final result = await CustomerOfferController.getPostExtraDetails(id);
+          final result = await CustomerOfferController.getCustomerPostDetails(id);
           return orderDetails.copyWith(
             customerAddress: result.customerAddress,
             extraDetails: result,

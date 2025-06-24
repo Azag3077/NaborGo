@@ -2,10 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/app_buttons.dart';
+import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
+import '../../../core/extensions/datetime.dart';
+import '../../../core/extensions/int.dart';
+import '../../../core/extensions/num.dart';
 import '../../../data/models/offer.dart';
-import 'card.dart';
+import '../../../screens/chat/components/profile_image.dart';
 
 class InterestedHelpersView extends StatelessWidget {
   const InterestedHelpersView({
@@ -13,24 +19,28 @@ class InterestedHelpersView extends StatelessWidget {
     required this.isLoading,
     required this.onRefresh,
     required this.interestedUsers,
-    required this.onAccept,
-    required this.onIgnore,
-    required this.onViewProfile,
+    required this.selectedOfferId,
+    required this.isAcceptingOffer,
+    required this.onAcceptOffer,
+    required this.onIgnoreOffer,
+    required this.onOfferProfile,
   });
 
   final bool isLoading;
   final List<InterestedHelper>? interestedUsers;
   final RefreshCallback onRefresh;
-  final ValueChanged<InterestedHelper> onAccept;
-  final ValueChanged<InterestedHelper> onIgnore;
-  final ValueChanged<InterestedHelper> onViewProfile;
+  final int? selectedOfferId;
+  final bool? isAcceptingOffer;
+  final ValueChanged<int> onAcceptOffer;
+  final ValueChanged<int> onIgnoreOffer;
+  final ValueChanged<InterestedHelper> onOfferProfile;
 
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: 250.0.h),
       child: Column(
-        spacing: 16.0.h,
+        spacing: 8.0.h,
         children: <Widget>[
           /// The "Interested Helper" label and refresh button.
           Row(
@@ -82,11 +92,19 @@ class InterestedHelpersView extends StatelessWidget {
           /// There's at least one interested helper...
           if (interestedUsers != null && interestedUsers!.isNotEmpty)
             ...interestedUsers!.map((interestedHelper) {
-              return InterestedHelperCard(
+              final id = interestedHelper.id;
+              final isLoading = selectedOfferId == id;
+              final isIgnoring = isLoading && isAcceptingOffer == false;
+              final isAccepting = isLoading && isAcceptingOffer == true;
+
+              return _InterestedHelperCard(
+                key: ValueKey(id),
                 interestedHelper: interestedHelper,
-                onIgnore: () => onIgnore(interestedHelper),
-                onAccept: () => onAccept(interestedHelper),
-                onViewProfile: () => onViewProfile(interestedHelper),
+                isIgnoring: isIgnoring,
+                isAccepting: isAccepting,
+                onIgnore: () => onIgnoreOffer(id),
+                onAccept: () => onAcceptOffer(id),
+                onOfferProfile: () {},
               );
             })
 
@@ -215,6 +233,168 @@ class InterestedHelpersView extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _InterestedHelperCard extends StatelessWidget {
+  const _InterestedHelperCard({
+    super.key,
+    required this.interestedHelper,
+    required this.isIgnoring,
+    required this.isAccepting,
+    required this.onIgnore,
+    required this.onAccept,
+    required this.onOfferProfile,
+  });
+
+  final InterestedHelper interestedHelper;
+  final bool isIgnoring;
+  final bool isAccepting;
+  final VoidCallback onIgnore;
+  final VoidCallback onAccept;
+  final VoidCallback onOfferProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = interestedHelper.averageRating;
+    final review = interestedHelper.review;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        /// Header: User image + name + duration
+        Row(
+          spacing: 8.0.w,
+          children: <Widget>[
+            ProfileImage(imageUrl: interestedHelper.photoFileUri),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    interestedHelper.name,
+                    style: Work4MeTextStyle.userName,
+                  ),
+                  Row(
+                    spacing: 3.0.w,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        interestedHelper.createdOn.timeAgo1(),
+                        style: Work4MeTextStyle.distanceTimeAgo,
+                      ),
+                      SizedBox.square(
+                        dimension: 3.0.w,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: const CircleBorder(),
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        interestedHelper.distanceAwayInMetres.formatDistance(),
+                        style: Work4MeTextStyle.distanceTimeAgo,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        12.0.verticalSpace,
+
+        /// Description
+        if (interestedHelper.response != null) ...[
+          ReadMoreText(
+            interestedHelper.response!,
+            maxLines: 2,
+            triggerMode: ReadMoreTriggerMode.wholeText,
+            style: Work4MeTextStyle.postTitle,
+          ),
+          12.0.verticalSpace,
+        ],
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: EdgeInsets.only(left: 2.0.w),
+                  child: Text(
+                    'Jobs completed: '
+                        '${interestedHelper.completedJobCount}',
+                    style: Work4MeTextStyle.postContent,
+                  ),
+                ),
+                if (rating != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.star,
+                        color: const Color(0xFFFED360),
+                        size: 20.0.sp,
+                      ),
+                      Text(
+                        '$rating (${review!.toAbbrStr()} '
+                            'review${review > 1 ? 's' : ''})',
+                        style: const TextStyle(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(
+                  interestedHelper.address.split(' ').first,
+                  style: Work4MeTextStyle.distanceTimeAgo
+                      .copyWith(fontSize: 14.0.sp),
+                ), // Fixme;;
+                Text(
+                  interestedHelper.price.toPrice(),
+                  style: Work4MeTextStyle.postTitle,
+                )
+              ],
+            ),
+          ],
+        ),
+
+        8.0.verticalSpace,
+
+        /// Accept Button
+        Row(
+          spacing: 14.0.w,
+          children: <Widget>[
+            Expanded(
+              child: AppButton.outlinedPrimary(
+                onPressed: isAccepting ? null : onIgnore,
+                isLoading: isIgnoring,
+                text: 'Ignore',
+              ),
+            ),
+            Expanded(
+              child: AppButton.filled(
+                onPressed: isIgnoring ? null : onAccept,
+                isLoading: isAccepting,
+                text: 'Accept',
+              ),
+            ),
+          ],
+        ),
+
+        SizedBox(height: 8.0.h),
+        Divider(height: 1.0.h),
+      ],
     );
   }
 }
