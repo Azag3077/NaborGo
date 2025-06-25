@@ -14,19 +14,13 @@ abstract class OrdersController {
     required String comment,
     required List<String> filePaths,
   }) async {
-    final formData = FormData.fromMap({
+    final rawMap = {
       'VendorServiceId': id,
-      'StartDate': scheduledDate,
-    });
+      if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
+      if (comment.isNotEmpty) 'RequestMessage': comment,
+    };
 
-    if (comment.isNotEmpty) {
-      formData.fields.add(MapEntry('RequestMessage', comment));
-    }
-
-    if (scheduledDate != null) {
-      final startDate = scheduledDate.toIso8601String();
-      formData.fields.add(MapEntry('StartDate', startDate));
-    }
+    final formData = FormData.fromMap(rawMap);
 
     for (String path in filePaths) {
       final filename = path
@@ -37,8 +31,16 @@ abstract class OrdersController {
     }
 
     try {
-      final result = await DioClient.dio.post(orderEndpoint, data: formData);
-
+      final result = await DioClient.dio.post(
+        orderEndpoint,
+        data: formData,
+        options: Options(extra: {
+          'rawMap': rawMap,
+          'files': {
+            'Files': filePaths,
+          },
+        }),
+      );
       return ApiResponse(
           data: OrderDetails.fromJson(result.data, hasExtra: true));
     } on DioException catch (e) {

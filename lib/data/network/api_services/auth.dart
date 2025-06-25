@@ -39,6 +39,7 @@ class AuthApiService {
       }
 
       final response = await DioClient.dio.post(endpoint, data: data);
+      _handleUserAndTokens(response);
 
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
@@ -107,6 +108,7 @@ class AuthApiService {
 
     try {
       final response = await DioClient.dio.post(endpoint, data: data);
+      _handleUserAndTokens(response);
 
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
@@ -128,6 +130,7 @@ class AuthApiService {
       final data = {'username': username, 'password': password};
       final response =
           await DioClient.dio.post(authenticateRegular, data: data);
+      _handleUserAndTokens(response);
 
       DioClient.updateStorageKeys({isOnBoardedKey: true});
       final user = UserProfile.fromJson(response.data['user']);
@@ -151,7 +154,9 @@ class AuthApiService {
         data: {'accessToken': token},
       );
 
+      _handleUserAndTokens(response);
       DioClient.updateStorageKeys({isOnBoardedKey: true});
+
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
@@ -173,7 +178,8 @@ class AuthApiService {
           'refreshToken': DioClient.tokens?.refresh,
         },
       );
-
+      _handleUserAndTokens(response);
+      
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
@@ -186,6 +192,21 @@ class AuthApiService {
       }
 
       return ApiResponse(error: error);
+    }
+  }
+
+  /// Handles storing user and tokens if present in response
+  static void _handleUserAndTokens(Response response) {
+    if (response.data is Map) {
+      final user = response.data['user'];
+      if (user != null) {
+        DioClient.updateUser(response.data['user']);
+      }
+
+      final accessToken = response.data['accessToken'];
+      if (accessToken != null) {
+        DioClient.updateTokens(response.data);
+      }
     }
   }
 
