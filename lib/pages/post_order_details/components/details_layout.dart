@@ -1,0 +1,261 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../components/animated_widgets.dart';
+import '../../../constants/color_constants.dart';
+import '../../../core/extensions/datetime.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/feed.dart';
+import '../../../screens/image_viewer/provider.dart';
+import '../components/gallery.dart';
+
+class PostDetailLayout extends ConsumerWidget {
+  const PostDetailLayout({
+    super.key,
+    required this.username,
+    required this.title,
+    this.content,
+    required this.address,
+    required this.createdOn,
+    required this.fileUris,
+    required this.isLoading,
+    required this.isCustomer,
+    required this.status,
+    this.onEdit,
+  });
+
+  final String username;
+  final String title;
+  final String? content;
+  final String? address;
+  final DateTime createdOn;
+  final List<String> fileUris;
+  final bool isLoading;
+  final bool isCustomer;
+  final RegularOrderStatus status;
+  final VoidCallback? onEdit;
+
+  Widget _buildTitleText(String text) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.0.h),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 16.0.sp,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildColumn({
+    required String label,
+    String? text,
+  }) {
+    return Column(
+      spacing: 4.0.h,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          spacing: 8.0.w,
+          children: <Widget>[
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 16.0.sp,
+                color: const Color(0xFF222222),
+              ),
+            ),
+            if (text == null)
+              Center(
+                child: SizedBox.square(
+                  dimension: 10.0.w,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.6.w,
+                    color: epicBlue,
+                    backgroundColor: epicBlueSecondary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        CustomAnimatedSwitcher(
+          value: text != null,
+          child: Text(
+            text ?? '',
+            style: TextStyle(
+              fontWeight: FontWeight.normal,
+              fontSize: 14.0.sp,
+            ),
+          ),
+        ),
+        2.verticalSpace,
+      ],
+    );
+  }
+
+  Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
+    if (isCustomer) return const SizedBox.shrink();
+
+    late final Color bgColor;
+    late final Color fgColor;
+    Color? borderColor;
+    late final String text;
+
+    switch (status) {
+      case RegularOrderStatus.$Available:
+        return const SizedBox.shrink();
+      case RegularOrderStatus.$Pending:
+        bgColor = Colors.grey.shade200;
+        fgColor = Colors.black54;
+        text = '$username '
+            'is yet to accepted your offer!';
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$Active:
+        bgColor = const Color(0xFFA9D5B2);
+        fgColor = Colors.white;
+        text = '$username '
+            'accepted your offer! '
+            'Go ahead and fulfill the request.';
+      case RegularOrderStatus.$AwaitingPayment:
+        bgColor = const Color(0xFFFFE082);
+        fgColor = Colors.black87;
+        text = 'You’ve successfully completed the task. '
+            'Payment is pending from $username '
+            '— you’ll be notified once it’s received.';
+      case RegularOrderStatus.$Completed:
+        return const SizedBox.shrink();
+      case RegularOrderStatus.$Lost:
+        bgColor = Colors.red.withValues(alpha: .05);
+        fgColor = Colors.black;
+        borderColor = Colors.red;
+        text = 'This offer has been lost. '
+            'The customer has already gone with another person';
+
+      default:
+        print('UN IMPLEMENTED 1');
+        throw Exception();
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 16.0.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 12.0.w,
+        vertical: 12.0.h,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0.r),
+        color: bgColor,
+        border: borderColor == null ? null : Border.all(color: borderColor),
+      ),
+      child: Row(
+        spacing: 6.0.w,
+        children: <Widget>[
+          Icon(
+            Icons.info_outline,
+            color: borderColor ?? fgColor,
+            size: 20.0.sp,
+          ),
+          Expanded(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 13.0.sp,
+                color: fgColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        /// Poster details
+        _buildStatusHelperTextContainer(status),
+
+        /// 📋 Request Details
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            _buildTitleText('Description'),
+            if (onEdit != null)
+              IconButton(
+                onPressed: onEdit,
+                style: IconButton.styleFrom(
+                  backgroundColor: tileColor,
+                  foregroundColor: epicBlue,
+                  minimumSize: Size.zero,
+                  iconSize: 16.0.sp,
+                ),
+                icon: const Icon(Icons.edit_outlined),
+              )
+            else
+              35.0.verticalSpace,
+          ],
+        ),
+        if (content != null)
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14.0.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        4.0.verticalSpace,
+        Text(
+          content ?? title,
+          style: TextStyle(
+            fontSize: 14.0.sp,
+            fontWeight: FontWeight.normal,
+          ),
+        ),
+
+        8.0.verticalSpace,
+
+        const Divider(),
+        8.0.verticalSpace,
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            _buildColumn(
+              label: 'Date',
+              text: createdOn.fmtOnlyMonthDayYear,
+            ),
+            _buildColumn(
+              label: 'Time',
+              text: createdOn.fmtOnlyTime,
+            ),
+          ],
+        ),
+
+        const Divider(),
+        8.0.verticalSpace,
+        if (address != null || isLoading) ...[
+          _buildColumn(
+            label: 'My Location',
+            text: address,
+          ),
+          const Divider(),
+        ],
+        if (fileUris.isNotEmpty) ...[
+          _buildTitleText('Attached Images'),
+          SizedBox(height: 2.0.h),
+          ImageGallery(fileUris),
+          SizedBox(height: 12.0.h),
+          const Divider(),
+          SizedBox(height: 8.0.h),
+        ],
+      ],
+    );
+  }
+}

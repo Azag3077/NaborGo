@@ -7,7 +7,7 @@ import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/feed.dart';
 import '../../utils/validators.dart';
-import '../post_order_details/components/scrollable_clipped_text.dart';
+import '../experiment/components/scrollable_clipped_text.dart';
 import 'provider.dart';
 
 class OfferHelpPage extends ConsumerWidget {

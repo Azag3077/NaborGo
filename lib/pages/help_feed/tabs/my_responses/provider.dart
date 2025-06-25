@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/post/vendor/page.dart';
-import '../../../task_order_details/state.dart';
+import '../../../post_order_details/page.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
@@ -32,7 +32,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
     );
   }
 
-  void updateStatus(int postId, FeedResponseStatus status) {
+  void updateStatus(int postId, RegularOrderStatus status) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -49,14 +49,26 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   void onPressed(BuildContext context, FeedResponse feed) {
     pushNamed(
       context,
-      VendorPostOrderDetailsPage.routeName,
-      arguments: AzagDart(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: feed.postId,
         isRegularOrder: false,
         isOwnedByCustomer: false,
-        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+        routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
+
+    // return;
+    // pushNamed(
+    //   context,
+    //   VendorPostOrderDetailsPage.routeName,
+    //   arguments: PostOrderDetailsPageBuilderArgs(
+    //     postId: feed.postId,
+    //     isRegularOrder: false,
+    //     isOwnedByCustomer: false,
+    //     routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+    //   ),
+    // );
   }
 
   void onPostFeed(BuildContext context) =>

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../components/text.dart';
 import '../../../../../constants/text_style_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
+import '../../../../../data/enums.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 import '../../community/components/card.dart';
@@ -29,7 +30,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
   final String username;
   final String title;
   final String? content;
-  final FeedResponseStatus? status;
+  final RegularOrderStatus? status;
   final DateTime createdOn;
   final int? offersCount;
   final List<String> fileUris;

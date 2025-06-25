@@ -71,6 +71,7 @@ class PendingActionBanner extends StatelessWidget {
   String get _titleText {
     switch (order.status) {
       case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
@@ -109,6 +110,7 @@ class PendingActionBanner extends StatelessWidget {
   String get _descriptionText {
     switch (order.status) {
       case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Created:
@@ -148,6 +150,7 @@ class PendingActionBanner extends StatelessWidget {
   Widget _buildStatusIcon() {
     switch (order.status) {
       case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:

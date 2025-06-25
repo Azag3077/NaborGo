@@ -108,6 +108,8 @@ class OrderCard extends StatelessWidget {
                         ),
                       ),
                     ),
+
+                    if (!status.isCancelled)
                     Text(
                       price == null ? 'Price not set' : price!.toPrice(),
                       style: TextStyle(

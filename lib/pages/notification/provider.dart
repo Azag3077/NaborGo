@@ -10,7 +10,7 @@ import '../../data/network/api_response.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../routers/router.dart';
 import '../../utils/paginated_provider.dart';
-import '../task_order_details/regular/customer/page.dart';
+import '../post_order_details/page.dart';
 
 final notificationPageProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<Notification>, Null>(
@@ -23,11 +23,8 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
   void onResume() => onRefresh();
 
   @override
-  Future<PaginatedResponse<Notification>> fetchData({
-    required int pageNumber,
-    required int pageSize,
-    DateTime? after
-  }) async {
+  Future<PaginatedResponse<Notification>> fetchData(
+      {required int pageNumber, required int pageSize, DateTime? after}) async {
     return await NotificationsController.getByUser(
       after: after,
       pageSize: _sizePerPage,
@@ -45,8 +42,9 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     if (!context.mounted) return;
 
-    if (notification.screenIdentifier != null){
-      if (notification.screenIdentifier == 'OrderDetails' && notification.entityId != null){
+    if (notification.screenIdentifier != null) {
+      if (notification.screenIdentifier == 'OrderDetails' &&
+          notification.entityId != null) {
         final orderDetails = OrderDetails(
           id: notification.entityId!,
           otherPartyName: '',
@@ -62,7 +60,17 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           extraDetails: null,
           allFieldsEmpty: true,
         );
-        pushNamed(context, CustomerRegularOrderDetailsPage.routeName, arguments: orderDetails);
+        pushNamed(
+          context,
+          PostOrderDetailsPageBuilder.routeName,
+          arguments: PostOrderDetailsPageBuilderArgs(
+            object: orderDetails,
+            postId: orderDetails.id,
+            isRegularOrder: true,
+            isOwnedByCustomer: orderDetails.isCustomer,
+            routedFrom: PostOrderDetailsRoutedFrom.notification,
+          ),
+        );
       }
     }
   }

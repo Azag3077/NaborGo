@@ -6,7 +6,8 @@ import '../../components/error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../data/models/feed.dart';
 import '../../screens/home_screen/components/loading_shimmer.dart';
-import '../post_order_details/components/scrollable_clipped_text.dart';
+// import '../post_order_details/components/scrollable_clipped_text.dart';
+import '../experiment/components/scrollable_clipped_text.dart';
 import 'components/card.dart';
 import 'provider.dart';
 

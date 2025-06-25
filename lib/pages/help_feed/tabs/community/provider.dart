@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/spinner.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../data/network/constants.dart';
@@ -18,9 +19,7 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../account/provider.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/post/customer/page.dart';
-import '../../../task_order_details/post/vendor/page.dart';
-import '../../../task_order_details/state.dart';
+import '../../../post_order_details/page.dart';
 import '../my_post/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -105,7 +104,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     }
   }
 
-  void updateStatus(int postId, FeedResponseStatus status) {
+  void updateStatus(int postId, RegularOrderStatus status) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -125,42 +124,42 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
 
     pushNamed(
       context,
-      VendorPostOrderDetailsPage.routeName,
-      arguments: AzagDart(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: details.userId == userProfile!.id,
-        routedFrom: OrderDetailsRoutedFrom.community,
+        routedFrom: PostOrderDetailsRoutedFrom.community,
       ),
     );
 
     return;
 
-    if (details.userId == userProfile!.id) {
-      pushNamed(
-        context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
-          postId: details.id,
-          routeFrom: PostOrderDetailsRouteFrom.community,
-        ),
-      );
-    } else {
-      pushNamed(
-        context,
-        VendorPostOrderDetailsPage.routeName,
-        arguments: AzagDart(
-          postId: details.id,
-          isRegularOrder: false,
-          isOwnedByCustomer: details.userId == userProfile!.id,
-          routedFrom: OrderDetailsRoutedFrom.community,
-        ),
-        // arguments: VendorPostOrderDetailsPageArgs(
-        //   postId: details.id,
-        //   routeFrom: VendorPostOrderDetailsRouteFrom.community,
-        // ),
-      );
-    }
+    // if (details.userId == userProfile!.id) {
+    //   pushNamed(
+    //     context,
+    //     CustomerPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageArgsOld(
+    //       postId: details.id,
+    //       routeFrom: PostOrderDetailsRouteFrom.community,
+    //     ),
+    //   );
+    // } else {
+    //   pushNamed(
+    //     context,
+    //     VendorPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageArgs(
+    //       postId: details.id,
+    //       isRegularOrder: false,
+    //       isOwnedByCustomer: details.userId == userProfile!.id,
+    //       routedFrom: OrderDetailsRoutedFrom.community,
+    //     ),
+    //     // arguments: VendorPostOrderDetailsPageArgs(
+    //     //   postId: details.id,
+    //     //   routeFrom: VendorPostOrderDetailsRouteFrom.community,
+    //     // ),
+    //   );
+    // }
   }
 
   Future<void> onThreeDot(BuildContext context, PostDetails feed) async {

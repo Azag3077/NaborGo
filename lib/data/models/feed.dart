@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../enums.dart';
+
 class PostDetails {
   const PostDetails({
     required this.id,
@@ -28,13 +30,13 @@ class PostDetails {
   final DateTime createdOn;
   final List<String> fileUris;
   final bool hasSubmittedOffer;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
 
   factory PostDetails.fromJson(Map<String, dynamic> json, [String? userId]) {
     final hasSubmittedOffer = json['hasSubmittedOffer'];
     final status = hasSubmittedOffer || userId == json['userId']
-        ? FeedResponseStatus.$Pending
-        : FeedResponseStatus.$Available;
+        ? RegularOrderStatus.$Pending
+        : RegularOrderStatus.$Available;
     return PostDetails(
       id: json['id'],
       userId: json['userId'],
@@ -62,7 +64,7 @@ class PostDetails {
     DateTime? createdOn,
     List<String>? fileUris,
     bool? hasSubmittedOffer,
-    FeedResponseStatus? status,
+    RegularOrderStatus? status,
   }) {
     return PostDetails(
       id: id ?? this.id,
@@ -92,7 +94,7 @@ class PostDetails {
       distanceAwayInMetres:
           num.tryParse(json['DistanceAwayInMetres']?.toString() ?? ''),
       hasSubmittedOffer: true,
-      status: FeedResponseStatus.$Accepted,
+      status: RegularOrderStatus.$Accepted,
       createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
       fileUris: (json['fileUris'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -106,7 +108,7 @@ class PostDetails {
       id: id,
       title: title,
       content: content,
-      status: FeedResponseStatus.parse('Pending'),
+      status: RegularOrderStatus.parse('Pending'),
       createdOn: createdOn,
       offersCount: 0,
       fileUris: fileUris,
@@ -128,7 +130,7 @@ class UserFeed {
   final int id;
   final String title;
   final String? content;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final DateTime createdOn;
   final int offersCount;
   final List<String> fileUris;
@@ -138,7 +140,7 @@ class UserFeed {
       id: json['id'],
       title: json['title'],
       content: json['content'],
-      status: FeedResponseStatus.parse(json['state']),
+      status: RegularOrderStatus.parse(json['state']),
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       offersCount: json['offersCount'],
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
@@ -149,7 +151,7 @@ class UserFeed {
     int? id,
     String? title,
     String? content,
-    FeedResponseStatus? status,
+    RegularOrderStatus? status,
     DateTime? createdOn,
     int? offersCount,
     List<String>? fileUris,
@@ -265,7 +267,7 @@ class FeedResponse {
   final DateTime createdOn;
   final DateTime postCreatedOn;
   final num price;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
 
   factory FeedResponse.fromJson(Map<String, dynamic> json) {
     return FeedResponse(
@@ -281,7 +283,7 @@ class FeedResponse {
       price: json['price'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       postCreatedOn: DateTime.parse('${json['postCreatedOn']}Z').toUtc(),
-      status: FeedResponseStatus.parse(json['state']),
+      status: RegularOrderStatus.parse(json['state']),
     );
   }
 
@@ -298,7 +300,7 @@ class FeedResponse {
     DateTime? createdOn,
     DateTime? postCreatedOn,
     num? price,
-    FeedResponseStatus? status,
+    RegularOrderStatus? status,
   }) {
     return FeedResponse(
       id: id ?? this.id,
@@ -334,81 +336,81 @@ class FeedResponse {
   }
 }
 
-enum FeedResponseStatus {
-  $Available,
-  $Pending,
-  $Accepted,
-  $Active,
-  $AwaitingPayment,
-  $Completed,
-  $Lost;
-  // $Pending('Pending'),
-  // $Active('Active'),
-  // $AwaitingPayment('Awaiting Payment'),
-  // $Completed('Closed');
-
-  bool get isAvailable => this == $Available;
-
-  bool get isPending => this == $Pending;
-
-  bool get isAccepted => this == $Accepted;
-
-  bool get isActive => this == $Accepted;
-
-  bool get isAwaitingPayment => this == $AwaitingPayment;
-
-  bool get isCompleted => this == $Completed;
-
-  bool get isLost => this == $Lost;
-
-  String get label => name.replaceAll(r'$', '');
-
-  static FeedResponseStatus parse(String str) =>
-      FeedResponseStatus.values.singleWhere((e) => e.label == str);
-
-  Color get fgColor {
-    switch (this) {
-      case FeedResponseStatus.$Available:
-        return const Color(0xFFE0F7FA);
-      case FeedResponseStatus.$Pending:
-        return Colors.grey.shade700;
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$Active:
-        return Colors.white;
-      case FeedResponseStatus.$AwaitingPayment:
-        return const Color(0xFFFFF3E0);
-      case FeedResponseStatus.$Completed:
-        return const Color(0xFFE3F2FD);
-      case FeedResponseStatus.$Lost:
-        return const Color(0xFFFFEBEE);
-    }
-  }
-
-  Color get bgColor {
-    switch (this) {
-      case FeedResponseStatus.$Available:
-        // Teal for availability
-        return const Color(0xFF00838F); // Material teal[600]
-
-      case FeedResponseStatus.$Pending:
-        // Light grey for pending/inactive
-        return const Color(0xFFE0E0E0); // Material grey[300]
-
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$Active:
-        // Green for active or accepted
-        return const Color(0xFF43A047); // Material green[600]
-
-      case FeedResponseStatus.$AwaitingPayment:
-        // Amber/orange for requiring attention
-        return const Color(0xFFFFA000); // Material amber[700]
-
-      case FeedResponseStatus.$Completed:
-        // Blue for completion
-        return const Color(0xFF1976D2); // Material blue[700]
-
-      case FeedResponseStatus.$Lost:
-        return const Color(0xFFD32F2F); // Material red[700]
-    }
-  }
-}
+// enum FeedResponseStatus {
+//   $Available,
+//   $Pending,
+//   $Accepted,
+//   $Active,
+//   $AwaitingPayment,
+//   $Completed,
+//   $Lost;
+//   // $Pending('Pending'),
+//   // $Active('Active'),
+//   // $AwaitingPayment('Awaiting Payment'),
+//   // $Completed('Closed');
+//
+//   bool get isAvailable => this == $Available;
+//
+//   bool get isPending => this == $Pending;
+//
+//   bool get isAccepted => this == $Accepted;
+//
+//   bool get isActive => this == $Accepted;
+//
+//   bool get isAwaitingPayment => this == $AwaitingPayment;
+//
+//   bool get isCompleted => this == $Completed;
+//
+//   bool get isLost => this == $Lost;
+//
+//   String get label => name.replaceAll(r'$', '');
+//
+//   static FeedResponseStatus parse(String str) =>
+//       FeedResponseStatus.values.singleWhere((e) => e.label == str);
+//
+//   Color get fgColor {
+//     switch (this) {
+//       case FeedResponseStatus.$Available:
+//         return const Color(0xFFE0F7FA);
+//       case FeedResponseStatus.$Pending:
+//         return Colors.grey.shade700;
+//       case FeedResponseStatus.$Accepted:
+//       case FeedResponseStatus.$Active:
+//         return Colors.white;
+//       case FeedResponseStatus.$AwaitingPayment:
+//         return const Color(0xFFFFF3E0);
+//       case FeedResponseStatus.$Completed:
+//         return const Color(0xFFE3F2FD);
+//       case FeedResponseStatus.$Lost:
+//         return const Color(0xFFFFEBEE);
+//     }
+//   }
+//
+//   Color get bgColor {
+//     switch (this) {
+//       case FeedResponseStatus.$Available:
+//         // Teal for availability
+//         return const Color(0xFF00838F); // Material teal[600]
+//
+//       case FeedResponseStatus.$Pending:
+//         // Light grey for pending/inactive
+//         return const Color(0xFFE0E0E0); // Material grey[300]
+//
+//       case FeedResponseStatus.$Accepted:
+//       case FeedResponseStatus.$Active:
+//         // Green for active or accepted
+//         return const Color(0xFF43A047); // Material green[600]
+//
+//       case FeedResponseStatus.$AwaitingPayment:
+//         // Amber/orange for requiring attention
+//         return const Color(0xFFFFA000); // Material amber[700]
+//
+//       case FeedResponseStatus.$Completed:
+//         // Blue for completion
+//         return const Color(0xFF1976D2); // Material blue[700]
+//
+//       case FeedResponseStatus.$Lost:
+//         return const Color(0xFFD32F2F); // Material red[700]
+//     }
+//   }
+// }

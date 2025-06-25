@@ -7,6 +7,7 @@ import '../../../../../constants/color_constants.dart';
 import '../../../../../constants/text_style_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../core/extensions/num.dart';
+import '../../../../../data/enums.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 import '../../../../../utils/providers.dart';
@@ -96,11 +97,11 @@ class UserResponseFeedCard extends ConsumerWidget {
 
   final FeedResponse feed;
 
-  String _getMyResponseStatusLabel(FeedResponseStatus status) {
+  String _getMyResponseStatusLabel(RegularOrderStatus status) {
     switch (status) {
-      case FeedResponseStatus.$Pending:
+      case RegularOrderStatus.$Pending:
         return 'Waiting for neighbor’s response';
-      case FeedResponseStatus.$AwaitingPayment:
+      case RegularOrderStatus.$AwaitingPayment:
         return 'Waiting for neighbor’s payment';
       default:
         return status.label;

@@ -8,6 +8,7 @@ import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/dialog.dart';
 import '../../../../components/spinner.dart';
 import '../../../../constants/asset_path.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../pages/offer_help/page.dart';
@@ -15,9 +16,7 @@ import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/post/customer/page.dart';
-import '../../../task_order_details/post/vendor/page.dart';
-import '../../../task_order_details/state.dart';
+import '../../../post_order_details/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -40,7 +39,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     );
   }
 
-  void updateStatus(int id, FeedResponseStatus status) {
+  void updateStatus(int id, RegularOrderStatus status) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -57,24 +56,36 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   void onPressed(BuildContext context, UserFeed details) {
     pushNamed(
       context,
-      VendorPostOrderDetailsPage.routeName,
-      arguments: AzagDart(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: true,
-        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+        routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
-    return;
 
-    pushNamed(
-        context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
-          postId: details.id,
-          routeFrom: PostOrderDetailsRouteFrom.myPost,
-        ),
-      );
+    return;
+    // pushNamed(
+    //   context,
+    //   VendorPostOrderDetailsPage.routeName,
+    //   arguments: PostOrderDetailsPageBuilderArgs(
+    //     postId: details.id,
+    //     isRegularOrder: false,
+    //     isOwnedByCustomer: true,
+    //     routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+    //   ),
+    // );
+    // return;
+
+    // pushNamed(
+    //     context,
+    //     CustomerPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageArgsOld(
+    //       postId: details.id,
+    //       routeFrom: PostOrderDetailsRouteFrom.myPost,
+    //     ),
+    //   );
   }
 
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {
