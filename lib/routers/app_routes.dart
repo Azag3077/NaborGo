@@ -16,7 +16,6 @@ import '../pages/notification/page.dart';
 import '../pages/offer_help/page.dart';
 import '../pages/onboarding/page.dart';
 import '../pages/password_manager/page.dart';
-import '../pages/post_order_details/page.dart';
 import '../pages/post_request/page.dart';
 import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
@@ -26,10 +25,7 @@ import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
-import '../pages/task_order_details/post/customer/page.dart' as old;
-import '../pages/task_order_details/post/customer_new/page.dart';
-import '../pages/task_order_details/post/vendor/page.dart';
-import '../pages/task_order_details/regular/customer/page.dart';
+import '../pages/post_order_details/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
@@ -77,18 +73,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
   RateVendorPage.routeName: (context) => RateVendorPage(),
   OfferHelpPage.routeName: (context) => const OfferHelpPage(),
-  PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
+  // PostOrderDetailPage.routeName: (context) => const PostOrderDetailPage(),
   PostRequestPage.routeName: (context) => PostRequestPage(_getArgs(context)),
   MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
   PostOrderDetailsPageBuilder.routeName: (context) =>
       PostOrderDetailsPageBuilder(_getArgs(context)),
-  // VendorPostOrderDetailsPage.routeName: (context) =>
-  //     VendorPostOrderDetailsPage(_getArgs(context)),
-  old.CustomerPostOrderDetailsPage.routeName: (context) =>
-      old.CustomerPostOrderDetailsPage(_getArgs(context)),
-  CustomerRegularOrderDetailsPage.routeName: (context) =>
-      CustomerRegularOrderDetailsPage(_getArgs(context)),
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
   CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
   IssueReportPage.routeName: (context) => const IssueReportPage(),

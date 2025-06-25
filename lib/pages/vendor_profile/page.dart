@@ -10,7 +10,7 @@ import '../../components/image.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/vendor_service.dart';
-import '../task_order_details/components/gallery.dart';
+import '../post_order_details/components/gallery.dart';
 import 'components/animated_banner.dart';
 import 'components/review_view.dart';
 import 'providers/vendor_profile_provider.dart';

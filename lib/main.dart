@@ -9,8 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'data/network/dio_client.dart';
-import 'pages/task_order_details/post/vendor/page.dart';
-import 'pages/task_order_details/state.dart';
+import 'pages/post_order_details/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 
@@ -90,11 +89,12 @@ class Work4Me extends ConsumerWidget {
       /// FIXME: to send the object instead of the id, or retain the
       /// FIXME: id and provide an endpoint for getting the object.
       navigatorKey.currentState?.pushNamed(
-        VendorPostOrderDetailsPage.routeName,
-        arguments: VendorPostOrderDetailsPageArgs(
+        PostOrderDetailsPageBuilder.routeName,
+        arguments: PostOrderDetailsPageBuilderArgs(
           postId: id,
-          routeFrom: VendorPostOrderDetailsRouteFrom.notification,
-          // orderDetails: details,
+          isRegularOrder: false,
+          isOwnedByCustomer: false, // TODO:: Get real value
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
     }

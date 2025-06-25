@@ -16,10 +16,7 @@ import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/post/customer/page.dart';
-import '../../../task_order_details/post/customer_new/page.dart';
-import '../../../task_order_details/post/vendor/page.dart';
-import '../../../task_order_details/state.dart';
+import '../../../post_order_details/page.dart';
 import '../community/provider.dart';
 import 'components/bottom_sheet.dart';
 
@@ -64,7 +61,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: true,
-        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+        routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
 

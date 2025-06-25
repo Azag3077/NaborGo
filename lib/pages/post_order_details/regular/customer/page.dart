@@ -1,0 +1,249 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../components/animated_widgets.dart';
+import '../../../../components/app_buttons.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../data/enums.dart';
+import '../../../../data/models/customer_orders.dart';
+import '../../../../screens/orders_screen/customer/provider.dart';
+import '../../components/details_layout.dart';
+import '../../components/service_and_ref_row.dart';
+import '../../page.dart';
+import '../components/banner.dart';
+import '../components/base_button.dart';
+import '../components/profile_and_contact_row.dart';
+import 'provider.dart';
+
+final _isInitializedStateProvider =
+    StateProvider.family<bool, String>((_, __) => false);
+
+class CustomerOrderDetailsPage extends ConsumerStatefulWidget {
+  const CustomerOrderDetailsPage({
+    super.key,
+    required this.orderId,
+    required this.routedFrom,
+    this.orderTab,
+    this.orderDetails,
+  });
+
+  final String orderId;
+  final OrderTab? orderTab;
+  final PostOrderDetailsRoutedFrom routedFrom;
+  final Object? orderDetails;
+
+  @override
+  ConsumerState<CustomerOrderDetailsPage> createState() =>
+      _CustomerRegularOrderDetailsPageState();
+}
+
+class _CustomerRegularOrderDetailsPageState
+    extends ConsumerState<CustomerOrderDetailsPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final id = widget.orderId;
+      final details = widget.orderDetails;
+      final initProvider = _isInitializedStateProvider(id);
+
+      if (details is OrderDetails && details.allFieldsEmpty) {
+        ref.read(initProvider.notifier).state = false;
+
+        final pageProvider = customerRegularOrderDetailsPageProvider;
+        ref.refresh(pageProvider(id).future).then((fetchedOrderDetails) {
+          final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
+          ref.read(orderDetailsStateProvider.notifier).state = updated;
+          ref.read(initProvider.notifier).state = true;
+        });
+      } else {
+        final provider = customerOrdersPageProvider(widget.orderTab);
+        final d = ref.read(provider).value!.data;
+        final orderDetails = d.singleWhere((e) => e.id == id);
+        ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
+        ref.read(initProvider.notifier).state = true;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isInitialized =
+        ref.watch(_isInitializedStateProvider(widget.orderId));
+
+    if (!isInitialized) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Order Details')),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: epicBlue,
+            strokeCap: StrokeCap.round,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          ),
+        ),
+      );
+    }
+    return const _Page();
+  }
+}
+
+class _Page extends ConsumerWidget {
+  const _Page();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final details_ = ref.read(orderDetailsStateProvider);
+    final orderId = details_!.id;
+    final orderDetailsAsyncValue =
+        ref.watch(customerRegularOrderDetailsPageProvider(orderId));
+    final notifier =
+        ref.read(customerRegularOrderDetailsPageProvider(orderId).notifier);
+
+    final loadingButtons = ref.watch(loadingStateProvider(orderId));
+    final isAccepting = loadingButtons.contains(LoadableButton.accept);
+    final isCanceling = loadingButtons.contains(LoadableButton.cancel);
+    final isConfirmingProgress =
+        loadingButtons.contains(LoadableButton.confirmInProgress);
+    final isReportingNotStarted =
+        loadingButtons.contains(LoadableButton.serviceNotStarted);
+
+    final isSilentlyReloading =
+        ref.watch(isSilentlyReloadingStateProvider(orderId));
+
+    final orderDetails = orderDetailsAsyncValue.valueOrNull ?? details_;
+    final extraDetails = orderDetails.extraDetails ?? details_.extraDetails;
+    final username = orderDetails.otherPartyName.split(' ').first;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Order Details')),
+      body: Column(
+        children: <Widget>[
+          CustomAnimatedSwitcher(
+            value: isSilentlyReloading,
+            child: LinearProgressIndicator(
+              color: epicBlue,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              minHeight: 2.0.h,
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => ref.refresh(
+                  customerRegularOrderDetailsPageProvider(orderId).future),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 64.0.h),
+                children: <Widget>[
+                  ServiceAndRefRow(
+                    service: 'Service',
+                    reference: extraDetails?.reference.split('-').first,
+                  ),
+
+                  if (!isSilentlyReloading)
+                    StatusBanner(
+                      orderDetails: orderDetails,
+                      username: username,
+                      isAccepting: isAccepting,
+                      isCanceling: isCanceling,
+                      isConfirmingProgress: isConfirmingProgress,
+                      isReportingNotStarted: isReportingNotStarted,
+                      onAcceptPrice: () => notifier.onAcceptPrice(context),
+                      onCancelOrder: () => notifier.onCancelOrder(context),
+                      onProposePrice: () => notifier.onProposePrice(context),
+                      onChatUser: () => notifier.onChatUser(context),
+                      onViewDisputeThread: () =>
+                          notifier.onViewDisputeThread(context),
+                      onConfirmInProgress: () =>
+                          notifier.onConfirmInProgress(context),
+                      onServiceHasStarted: () =>
+                          notifier.onServiceHasStarted(context),
+                    ),
+
+                  /// 📋 Profile & Contact Row
+                  ProfileAndContactRow(
+                    userType: 'Vendor',
+                    imageUrl: orderDetails.otherPartyPhotoFileUri,
+                    username: username,
+                    averageRating: extraDetails?.vendorAverageRating,
+                    showStatus: !orderDetailsAsyncValue.isLoading,
+                    status: orderDetails.status,
+                    statusDateChanged: orderDetails.statusDateChanged,
+                    showContactIcons: extraDetails?.dispute == null,
+                    onChatUser: () => notifier.onChatUser(context),
+                    onCallUser: () => notifier.onCallUser(context),
+                  ),
+                  8.0.verticalSpace,
+                  Divider(height: 18.0.h),
+
+                  /// 📋 Request Details
+                  PostDetailLayout(
+                    username: 'customerName',
+                    title: extraDetails?.requestMessage ?? 'No description',
+                    address: extraDetails?.customerAddress,
+                    createdOn: orderDetails.createdOn,
+                    fileUris: extraDetails?.fileUris ?? [],
+                    isLoading: orderDetailsAsyncValue.isLoading,
+                    isCustomer: true,
+                    status: RegularOrderStatus.$Completed // NOT IN USE,
+                  ),
+
+                  if (extraDetails != null && (extraDetails.status.isCreated ||
+                          extraDetails.status.isAccepted)) ...[
+                    4.0.verticalSpace,
+                    Row(
+                      spacing: 12.0.w,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: AppButton.outlinedError(
+                            onPressed: () =>
+                                notifier.onCancelOrder(context, orderId),
+                            isLoading: isCanceling,
+                            text: 'Cancel',
+                          ),
+                        ),
+                        Expanded(
+                          child: AppButton.filled(
+                            onPressed: isCanceling
+                                ? null
+                                : () => notifier.onEditOrderDetails(context),
+                            text: 'Edit',
+                          ),
+                        ),
+                      ],
+                    ),
+                    Divider(height: 24.0.h),
+                  ] else if (extraDetails != null && extraDetails.status.isStarted &&
+                      extraDetails.isVendorPossiblyAwol &&
+                      extraDetails.dispute == null) ...[
+                    32.0.verticalSpace,
+                    Center(
+                      child: Text(
+                        'Having issue with this order?',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                    8.0.verticalSpace,
+                    Center(
+                      child: AppButton.outlinedPrimary(
+                        text: 'Report a Problem',
+                        onPressed: () => notifier.onReportIssue(context),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: ActionButton(
+        orderDetails: orderDetailsAsyncValue.value,
+        onMakePayment: () => notifier.onMakePayment(context),
+        onWhereIsMyVendor: () => notifier.onWhereIsMyVendor(context),
+        onReviewOrder: () => notifier.onReviewOrder(context),
+      ),
+    );
+  }
+}

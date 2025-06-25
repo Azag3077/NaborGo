@@ -3,9 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../main.dart';
-import '../../pages/task_order_details/post/customer/page.dart';
-import '../../pages/task_order_details/regular/customer/page.dart';
-import '../../pages/task_order_details/state.dart';
+import '../../pages/post_order_details/page.dart';
 import '../../routers/router.dart';
 
 typedef ScreenHandler = Future<void> Function(
@@ -20,17 +18,25 @@ final Map<String, ScreenHandler> screenHandlers = {
     final details = PostDetails.mapForAcceptedPostScreen(data);
     await pushNamed(
       ctx,
-      CustomerPostOrderDetailsPage.routeName,
-      arguments: PostOrderDetailsPageArgsOld(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: details.id,
-        routeFrom: PostOrderDetailsRouteFrom.notification,
-        // orderDetails: details,
+        isRegularOrder: false,
+        isOwnedByCustomer: false, //TODO: Get actual value
+        routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
   },
   'OrderDetails': (ctx, data) async {
-    const routeName = CustomerRegularOrderDetailsPage.routeName;
-    final arg = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
+    const routeName = PostOrderDetailsPageBuilder.routeName;
+    final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
+    final arg = PostOrderDetailsPageBuilderArgs(
+      object: obj,
+      postId: obj.id,
+      isRegularOrder: true,
+      isOwnedByCustomer: obj.isCustomer,
+      routedFrom: PostOrderDetailsRoutedFrom.notification,
+    );
 
     if (routeName == ModalRoute.of(ctx)?.settings.name) {
       await pushReplacementNamed(ctx, routeName, arguments: arg);

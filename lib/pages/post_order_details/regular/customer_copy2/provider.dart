@@ -1,0 +1,447 @@
+// import 'package:flutter/material.dart';
+// import 'package:flutter_riverpod/flutter_riverpod.dart';
+//
+// import '../../../../components/spinner.dart';
+// import '../../../../data/enums.dart';
+// import '../../../../data/network/api_services/orders.dart';
+// import '../../../../routers/app_routes.dart';
+// import '../../../../utils/toast.dart';
+// import '../../../help_feed/tabs/my_responses/provider.dart';
+// import '../../../offer_help/page.dart';
+// import '../../providers.dart';
+//
+// enum LoadableButton {
+//   accept,
+//   cancel,
+//   confirmInProgress,
+//   serviceNotStarted,
+// }
+//
+// final loadingStateProvider =
+// StateProvider.family<Set<LoadableButton>, String>((_, __) => {});
+//
+// final isSilentlyReloadingStateProvider =
+// StateProvider.family<bool, String>((_, __) => false);
+//
+// final customerOrderDetailsStateProvider =
+// NotifierProviderFamily<_Notifier, bool, String>(_Notifier.new);
+//
+// class _Notifier extends PostOrderDetailsBaseFamilyNotifier<bool, String> {
+//   @override
+//   bool build(String arg) {
+//     ref.onResume(_onResume);
+//     return false;
+//   }
+//
+//   void _onResume() {
+//     WidgetsBinding.instance.addPostFrameCallback((_) async {
+//       state = true;
+//       await Future.delayed(const Duration(seconds: 1)); // FIXME::
+//       state = false;
+//     });
+//   }
+//
+//   Future<void> onAcceptPrice(BuildContext context) async {
+//     _updateLoadingButton(LoadableButton.accept, true);
+//     final response = await OrdersController.acceptOrderPrice(arg);
+//     _updateLoadingButton(LoadableButton.accept, false);
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     if (!context.mounted) return;
+//
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(content: Text('Price accepted!')),
+//     );
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       extraDetails: extraDetails.copyWith(priceAgreed: true),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and update orderDetails (if exists)
+//     /// from the 'ALL' and 'Active' tab.
+//     for (var tab in [null, OrderTab.$Active]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//       notifier.updateSingle(value);
+//     }
+//   }
+//
+//   Future<void> onCancelOrder(BuildContext context, [String? message]) async {
+//     final notifier = ValueNotifier<bool>(false);
+//
+//     await showModalBottomSheet<bool?>(
+//       context: context,
+//       enableDrag: false,
+//       showDragHandle: true,
+//       builder: (_) => CancelAlertModal(
+//         message: message,
+//         notifier: notifier,
+//         callback: _cancelOrder,
+//       ),
+//     );
+//
+//     notifier.dispose();
+//   }
+//
+//   Future<void> _cancelOrder(BuildContext context) async {
+//     _updateLoadingButton(LoadableButton.cancel, true);
+//     final response = await OrdersController.cancelOrderPrice(arg);
+//     _updateLoadingButton(LoadableButton.cancel, false);
+//
+//     if (!context.mounted) return;
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(content: Text('Order canceled successfully!')),
+//     );
+//
+//     pop(context);
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       status: RegularOrderStatus.$Cancelled,
+//       statusDateChanged: response.data,
+//       extraDetails: extraDetails.copyWith(
+//         status: RegularOrderStatus.$Cancelled,
+//         cancelledByCurrentUser: true,
+//       ),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+//     /// In 'Cancelled' tab, replace with the update orderDetails instead.
+//     for (var tab in [null, ...OrderTab.values]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//
+//       if (tab == null) {
+//         /// Update order from the 'All' tab if exits.
+//         notifier.updateSingle(value);
+//       } else if (tab.isCancelled) {
+//         /// Remove order from the 'Cancelled' tab if exits.
+//         notifier.removeSingle(arg);
+//
+//         /// Then append order to the top of the list in this tab
+//         notifier.addSingle(value);
+//       } else {
+//         /// Remove order from every other possible tabs if exits.
+//         notifier.removeSingle(arg);
+//       }
+//     }
+//   }
+//
+//   Future<void> onProposePrice(BuildContext context) async {
+//     final notifier = ValueNotifier<bool>(false);
+//
+//     await showDialog<bool?>(
+//       context: context,
+//       builder: (_) => RenegotiateDialog(
+//         price: state.value!.extraDetails!.price!,
+//         onProposePrice: _onProposeNewPrice,
+//         onCancelOrder: onCancelOrder,
+//         notifier: notifier,
+//       ),
+//     );
+//   }
+//
+//   Future<void> _onProposeNewPrice(BuildContext context, num price) async {
+//     final response = await OrdersController.setOrderPrice(arg, price);
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     if (!context.mounted) return;
+//
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(content: Text('Price proposed successfully!')),
+//     );
+//
+//     pop(context);
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       price: price,
+//       extraDetails: extraDetails.copyWith(
+//         price: price,
+//         priceLastProposedByCurrentUser: true,
+//       ),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and update orderDetails (if exists)
+//     /// from the 'ALL' and 'Active' tab.
+//     for (var tab in [null, OrderTab.$Active]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//       notifier.updateSingle(value);
+//     }
+//   }
+//
+//   void onChatUser(BuildContext context) {
+//     pushNamed(
+//       context,
+//       ChatScreen.routeName,
+//       arguments: ChatScreenArgs(
+//         isVendorOrder: true,
+//         orderId: arg,
+//         photoFileUri: null,
+//         username: state.value!.otherPartyName,
+//       ),
+//     );
+//   }
+//
+//   void onCallUser(BuildContext context) {
+//     showModalBottomSheet(
+//       context: context,
+//       builder: (_) {
+//         return BottomSheetLayout(
+//           title: 'Call ${state.value!.otherPartyName}',
+//           pryButtonText: Work4MeText.inAppCall,
+//           secButtonText: Work4MeText.dialNumber,
+//           onPryButton: () {
+//             pop(context);
+//             showToast('Feature coming soon');
+//           },
+//           onSecButton: () {
+//             pop(context);
+//             dialContact('08143780745');
+//           },
+//         );
+//       },
+//     );
+//   }
+//
+//   Future<void> onConfirmInProgress(BuildContext context) async {
+//     _updateLoadingButton(LoadableButton.confirmInProgress, true);
+//     final response = await OrdersController.confirmOrderInProgress(arg, true);
+//     _updateLoadingButton(LoadableButton.confirmInProgress, false);
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     if (!context.mounted) return;
+//
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(content: Text('Confirmation was success')),
+//     );
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       status: RegularOrderStatus.$Started,
+//       statusDateChanged: response.data,
+//       extraDetails: extraDetails.copyWith(
+//         startAgreed: true,
+//         status: RegularOrderStatus.$Started,
+//       ),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and update orderDetails (if exists)
+//     /// from the 'ALL' and 'Active' tab.
+//     for (var tab in [null, OrderTab.$Active]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//       notifier.updateSingle(value);
+//     }
+//   }
+//
+//   Future<void> onServiceHasStarted(BuildContext context) async {
+//     _updateLoadingButton(LoadableButton.serviceNotStarted, true);
+//     final response = await OrdersController.confirmOrderInProgress(arg, false);
+//     _updateLoadingButton(LoadableButton.serviceNotStarted, false);
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       statusDateChanged: response.data,
+//       extraDetails: extraDetails.copyWith(
+//         startAgreed: false,
+//       ),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and update orderDetails (if exists)
+//     /// from the 'ALL' and 'Active' tab.
+//     for (var tab in [null, OrderTab.$Active]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//       notifier.updateSingle(value);
+//     }
+//
+//     if (!context.mounted) return;
+//
+//     final canCancel = await showModalBottomSheet<bool?>(
+//       context: context,
+//       showDragHandle: true,
+//       builder: (_) => const OrderNotStartedModal(),
+//     );
+//
+//     if (!context.mounted || canCancel != true) return;
+//
+//     onCancelOrder(context, 'Are you sure you want to continue?');
+//   }
+//
+//   void _updateLoadingButton(LoadableButton btn, bool append) =>
+//       ref.read(loadingStateProvider(arg).notifier).update((loadingButtons) {
+//         if (append) return {...loadingButtons, btn};
+//
+//         loadingButtons.remove(btn);
+//         return {...loadingButtons};
+//       });
+//
+//   void onEditOrderDetails(BuildContext context) {
+//     pushNamed(context, IssueReportPage.routeName);
+//   }
+//
+//   Future<void> onReportIssue(BuildContext context) async {
+//     final didReport =
+//     await pushNamed(context, IssueReportPage.routeName, arguments: arg);
+//
+//     if (didReport == true) {
+//       /// Update the state of the orderDetails tied to this page.
+//       final orderDetails = state.value!;
+//       final extraDetails = orderDetails.extraDetails!;
+//       final value = orderDetails.copyWith(
+//         extraDetails: extraDetails.copyWith(
+//           dispute: const Dispute(
+//             status: DisputeStatus.$Pending,
+//           ),
+//         ),
+//       );
+//       state = AsyncData(value);
+//
+//       /// Find and update orderDetails (if exists)
+//       /// from the 'ALL' and 'Active' tab.
+//       for (var tab in [null, OrderTab.$Active]) {
+//         if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//         notifier.updateSingle(value);
+//       }
+//     }
+//   }
+//
+//   void onViewDisputeThread(BuildContext context) =>
+//       pushNamed(context, DisputePage.routeName, arguments: (arg, true));
+//
+//   Future<void> onMakePayment(BuildContext context) async {
+//     showSpinnerDialog(context);
+//     final result = await OrdersController.generateRegularOrderPaymentLink(arg);
+//
+//     if (!context.mounted) return;
+//     pop(context);
+//
+//     if (result.hasError) return showToast(result.error!.message);
+//
+//     final queryParams = await pushNamed(
+//       context,
+//       WebViewPage.routeName,
+//       arguments: result.data!,
+//     );
+//
+//     if (queryParams is! Map) return;
+//
+//     if (!context.mounted) return;
+//     showSpinnerDialog(context);
+//     final response = await OrdersController.verifyTransactions(
+//       transactionId: queryParams['transaction_id'],
+//       uniqueReference: queryParams['tx_ref'],
+//     );
+//
+//     if (!context.mounted) return;
+//     pop(context);
+//
+//     if (response.hasError) return showToast(response.error!.message);
+//
+//     final data = response.data!;
+//
+//     if (!data.status.isSuccessful) {
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(content: Text('Your transaction is ${data.status.label}')),
+//       );
+//       return;
+//     }
+//
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(content: Text('Price proposed successfully!')),
+//     );
+//
+//     /// Update the state of the orderDetails tied to this page.
+//     final orderDetails = state.value!;
+//     final extraDetails = orderDetails.extraDetails!;
+//     final value = orderDetails.copyWith(
+//       status: RegularOrderStatus.$Completed,
+//       statusDateChanged: data.statusDateChanged,
+//       extraDetails: extraDetails.copyWith(
+//         status: RegularOrderStatus.$Completed,
+//       ),
+//     );
+//     state = AsyncData(value);
+//
+//     /// Find and update orderDetails (if exists)
+//     /// from the 'ALL' and 'Active' tab.
+//     for (var tab in [null, OrderTab.$Active]) {
+//       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//       notifier.updateSingle(value);
+//     }
+//   }
+//
+//   Future<void> onReviewOrder(BuildContext context) async {
+//     final result = await pushNamed(
+//       context,
+//       RateVendorPage.routeName,
+//       arguments: (arg, true),
+//     );
+//
+//     if (result == true && context.mounted) {
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         const SnackBar(content: Text('Review sent successfully')),
+//       );
+//
+//       /// Update the state of the orderDetails tied to this page.
+//       final orderDetails = state.value!;
+//       final extraDetails = orderDetails.extraDetails!;
+//       final value = orderDetails.copyWith(
+//         extraDetails: extraDetails.copyWith(hasReviewed: true),
+//       );
+//       state = AsyncData(value);
+//
+//       /// Find and update orderDetails (if exists)
+//       /// from the 'ALL' and 'Active' tab.
+//       for (var tab in [null, OrderTab.$Completed]) {
+//         if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+//         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+//         notifier.updateSingle(value);
+//       }
+//     }
+//   }
+//
+//   Future<void> onWhereIsMyVendor(BuildContext context) async {
+//     await showModalBottomSheet(
+//       context: context,
+//       showDragHandle: true,
+//       sheetAnimationStyle: AnimationStyle(
+//         duration: const Duration(milliseconds: 500),
+//       ),
+//       builder: (_) {
+//         return WhereIsMyVendorModal(
+//           id: arg,
+//           vendorName: state.value!.otherPartyName,
+//         );
+//       },
+//     );
+//   }
+// }

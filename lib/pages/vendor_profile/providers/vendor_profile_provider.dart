@@ -12,7 +12,7 @@ import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/toast.dart';
-import '../../task_order_details/regular/customer/page.dart';
+import '../../post_order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
 
@@ -62,10 +62,16 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     final orderDetails = state.value!.existingOrder;
 
     if (orderDetails != null) {
-      return pushNamed(
+      return         pushNamed(
         context,
-        CustomerRegularOrderDetailsPage.routeName,
-        arguments: orderDetails,
+        PostOrderDetailsPageBuilder.routeName,
+        arguments: PostOrderDetailsPageBuilderArgs(
+          object: orderDetails,
+          postId: orderDetails.id,
+          isRegularOrder: true,
+          isOwnedByCustomer: orderDetails.isCustomer,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
       ).ignore();
     }
 
@@ -131,9 +137,14 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (result == 0) {
       return pushNamedAndRemoveUntil(
         context,
-        CustomerRegularOrderDetailsPage.routeName,
-        until: AppRoutes.navigation.routeName,
-        arguments: orderDetails,
+        PostOrderDetailsPageBuilder.routeName,
+        arguments: PostOrderDetailsPageBuilderArgs(
+          object: orderDetails,
+          postId: orderDetails.id,
+          isRegularOrder: true,
+          isOwnedByCustomer: orderDetails.isCustomer,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
       );
     }
 

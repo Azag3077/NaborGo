@@ -11,9 +11,7 @@ import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../post_request/page.dart';
-import '../../../task_order_details/post/customer_new/page.dart';
-import '../../../task_order_details/post/vendor/page.dart';
-import '../../../task_order_details/state.dart';
+import '../../../post_order_details/page.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
@@ -56,7 +54,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
         postId: feed.postId,
         isRegularOrder: false,
         isOwnedByCustomer: false,
-        routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+        routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
 

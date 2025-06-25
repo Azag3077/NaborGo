@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
-import '../../task_order_details/regular/components/banner.dart';
+import '../../post_order_details/regular/components/banner.dart';
 
 class AnimatedAlertBanner1 extends ConsumerWidget {
   const AnimatedAlertBanner1({
