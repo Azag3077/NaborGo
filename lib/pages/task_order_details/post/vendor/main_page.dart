@@ -58,7 +58,7 @@ class MainDetailsPage extends ConsumerWidget {
   final String username;
   final DateTime createdOn;
   final num? distance; // Not in response
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String title;
   final String? content; // Not in order
   final String? address; // Not in community, response and order

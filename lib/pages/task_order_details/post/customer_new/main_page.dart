@@ -63,7 +63,7 @@ class MainDetailsPage extends ConsumerWidget {
   final String username;
   final DateTime createdOn;
   final num? distance; // Not in response
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String title;
   final bool? hasReviewed;
   final String? content; // Not in order
@@ -252,7 +252,7 @@ class MainDetailsPage extends ConsumerWidget {
                     ),
 
                   if (
-                      // status.isCreated ||
+                      status.isCreated ||
                       status.isAccepted) ...[
                     4.0.verticalSpace,
                     Row(
@@ -281,7 +281,7 @@ class MainDetailsPage extends ConsumerWidget {
                     ),
                     Divider(height: 24.0.h),
                   ] else if (
-                      // status.isStarted &&
+                      status.isStarted &&
                       //     extraDetails.isVendorPossiblyAwol &&
                       dispute == null) ...[
                     32.0.verticalSpace,

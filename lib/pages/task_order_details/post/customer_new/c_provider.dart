@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
@@ -52,7 +53,7 @@ class _State {
   }
 }
 
-class _Notifier extends MyFamilyBaseNotifier<_State, dynamic> {
+class _Notifier extends BaseFamilyNotifier<_State, dynamic> {
   @override
   _State build(dynamic arg) {
     ref.onResume(_onResume);
@@ -129,7 +130,7 @@ class _Notifier extends MyFamilyBaseNotifier<_State, dynamic> {
       const SnackBar(content: Text('Request accepted!')),
     );
 
-    const status = FeedResponseStatus.$Accepted;
+    const status = RegularOrderStatus.$Accepted;
     if (ref.exists(myPostTabProvider)) {
       ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     }
@@ -164,7 +165,7 @@ class _Notifier extends MyFamilyBaseNotifier<_State, dynamic> {
 
     ref.read(myPostTabProvider.notifier).onRefresh();
     showToast(result1.data!.status.label);
-    const status = FeedResponseStatus.$Completed;
+    const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
   }
 

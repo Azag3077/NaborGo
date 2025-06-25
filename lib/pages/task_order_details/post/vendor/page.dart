@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
@@ -22,7 +23,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
     String username;
     DateTime createdOn;
     num? distance;
-    FeedResponseStatus status;
+    RegularOrderStatus status;
     String title;
     String? content;
     String? address;
@@ -82,7 +83,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         price = item.price;
         title = item.serviceAction;
         createdOn = item.createdOn;
-        status = FeedResponseStatus.parse(item.status.label);
+        status = item.status;
         item.extraDetails;
 
       case OrderDetailsRoutedFrom.notification:
@@ -91,10 +92,10 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
     }
 
     switch (status) {
-      case FeedResponseStatus.$Active:
-      case FeedResponseStatus.$Available:
-      case FeedResponseStatus.$Pending:
-      case FeedResponseStatus.$Lost:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Lost:
         if (pageArgs.isOwnedByCustomer && status.isPending) {
           final provider = postOffersFutureProvider;
           final asyncValue = ref.watch(provider(pageArgs.postId));
@@ -116,9 +117,9 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         address = asyncValue.valueOrNull?.customerAddress ?? address;
         imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
 
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$AwaitingPayment:
-      case FeedResponseStatus.$Completed:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$AwaitingPayment:
+      case RegularOrderStatus.$Completed:
         if (pageArgs.isOwnedByCustomer) {
           final provider = vendorPostDetailsFutureProvider;
           final asyncValue = ref.watch(provider(pageArgs.postId));
@@ -135,7 +136,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
           acceptedDate = details?.acceptedDate;
           // completedDate = details?.completedDate;
           status =
-              FeedResponseStatus.parse(details?.status.label ?? status.label);
+              details?.status ?? status;
           price = details?.price;
           // hasReviewed = details?.hasReviewed;
           // statusDateChanged = details?.statusDateChanged;
@@ -162,6 +163,10 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         price = details?.price ?? price;
         distance = details?.distanceAwayInMetres ?? distance;
         dispute = details?.dispute;
+
+      default:
+        print('UNIMPLEMENTED 7');
+        throw Exception();
     }
 
     return MainDetailsPage(

@@ -131,7 +131,7 @@ class _Notifier extends FamilyNotifier<_State, int> {
       const SnackBar(content: Text('Request accepted!')),
     );
 
-    const status = FeedResponseStatus.$Accepted;
+    const status = RegularOrderStatus.$Accepted;
     if (ref.exists(myPostTabProvider)) {
       ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     }
@@ -217,7 +217,7 @@ class _Notifier extends FamilyNotifier<_State, int> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    const status = FeedResponseStatus.$AwaitingPayment;
+    const status = RegularOrderStatus.$AwaitingPayment;
     final notifier = ref.read(myResponseTabProvider.notifier);
     notifier.updateStatus(arg, status);
   }

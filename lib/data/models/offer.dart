@@ -215,7 +215,7 @@ class PostOrderDetails {
   final String? content;
   final DateTime createdOn;
   final List<String> fileUris;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String? customerAddress;
   final List<InterestedHelper>? interestedHelpers;
   final VendorPostDetails? extraDetails;
@@ -226,7 +226,7 @@ class PostOrderDetails {
     String? content,
     DateTime? createdOn,
     List<String>? fileUris,
-    FeedResponseStatus? status,
+    RegularOrderStatus? status,
     String? customerAddress,
     List<InterestedHelper>? interestedHelpers,
     VendorPostDetails? extraDetails,
@@ -262,7 +262,7 @@ class VendorPostOrderDetails {
   final String? content;
   final DateTime createdOn;
   final List<String> fileUris;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String? customerAddress;
   final VendorPostOrderExtraDetails? extraDetails;
 
@@ -272,7 +272,7 @@ class VendorPostOrderDetails {
     String? content,
     DateTime? createdOn,
     List<String>? fileUris,
-    FeedResponseStatus? status,
+    RegularOrderStatus? status,
     String? customerAddress,
     VendorPostOrderExtraDetails? extraDetails,
   }) {
@@ -560,7 +560,7 @@ class AcceptedTaskDetails {
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String reference;
   final num price;
   final num? distanceAwayInMetres;
@@ -577,7 +577,7 @@ class AcceptedTaskDetails {
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      status: FeedResponseStatus.parse(json['status']),
+      status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       price: json['price'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
@@ -614,7 +614,7 @@ class CustomerPostDetails {
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final String reference;
   final num price;
   final num? distanceAwayInMetres;
@@ -631,7 +631,7 @@ class CustomerPostDetails {
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      status: FeedResponseStatus.parse(json['status']),
+      status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       price: json['price'],
       distanceAwayInMetres: json['distanceAwayInMetres'],

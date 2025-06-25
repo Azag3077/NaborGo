@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/animated_widgets.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/feed.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
@@ -31,7 +32,7 @@ class PostDetailLayout extends ConsumerWidget {
   final List<String> fileUris;
   final bool isLoading;
   final bool isCustomer;
-  final FeedResponseStatus status;
+  final RegularOrderStatus status;
   final VoidCallback? onEdit;
 
   Widget _buildTitleText(String text) {
@@ -94,7 +95,7 @@ class PostDetailLayout extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusHelperTextContainer(FeedResponseStatus status) {
+  Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
     if (isCustomer) return const SizedBox.shrink();
 
     late final Color bgColor;
@@ -103,34 +104,38 @@ class PostDetailLayout extends ConsumerWidget {
     late final String text;
 
     switch (status) {
-      case FeedResponseStatus.$Available:
+      case RegularOrderStatus.$Available:
         return const SizedBox.shrink();
-      case FeedResponseStatus.$Pending:
+      case RegularOrderStatus.$Pending:
         bgColor = Colors.grey.shade200;
         fgColor = Colors.black54;
         text = '$username '
             'is yet to accepted your offer!';
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$Active:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$Active:
         bgColor = const Color(0xFFA9D5B2);
         fgColor = Colors.white;
         text = '$username '
             'accepted your offer! '
             'Go ahead and fulfill the request.';
-      case FeedResponseStatus.$AwaitingPayment:
+      case RegularOrderStatus.$AwaitingPayment:
         bgColor = const Color(0xFFFFE082);
         fgColor = Colors.black87;
         text = 'You’ve successfully completed the task. '
             'Payment is pending from $username '
             '— you’ll be notified once it’s received.';
-      case FeedResponseStatus.$Completed:
+      case RegularOrderStatus.$Completed:
         return const SizedBox.shrink();
-      case FeedResponseStatus.$Lost:
+      case RegularOrderStatus.$Lost:
         bgColor = Colors.red.withValues(alpha: .05);
         fgColor = Colors.black;
         borderColor = Colors.red;
         text = 'This offer has been lost. '
             'The customer has already gone with another person';
+
+      default:
+        print('UN IMPLEMENTED 1');
+        throw Exception();
     }
 
     return Container(

@@ -9,6 +9,7 @@ import '../../../../components/error_widget.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../components/details_layout.dart';
 import '../../components/popup_menu_item.dart';
@@ -91,7 +92,7 @@ class _Page extends ConsumerWidget {
     );
   }
 
-  Widget _buildLoadingWidget(FeedResponseStatus status) {
+  Widget _buildLoadingWidget(RegularOrderStatus status) {
     return SliverToBoxAdapter(
       child: SizedBox(
         height: _height,

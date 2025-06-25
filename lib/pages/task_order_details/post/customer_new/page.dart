@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
-import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../../../utils/providers.dart';
@@ -62,7 +61,7 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
     String username;
     String? profileImage;
     DateTime createdOn;
-    FeedResponseStatus status;
+    RegularOrderStatus status;
     String title;
     String? content;
     String? address;
@@ -111,7 +110,7 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
         price = item.price;
         title = item.serviceAction;
         createdOn = item.createdOn;
-        status = FeedResponseStatus.parse(item.status.label);
+        status = RegularOrderStatus.parse(item.status.label);
         item.extraDetails;
 
       case OrderDetailsRoutedFrom.notification:
@@ -120,9 +119,9 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
     }
 
     switch (status) {
-      case FeedResponseStatus.$Available:
-      case FeedResponseStatus.$Pending:
-      case FeedResponseStatus.$Lost:
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Lost:
         if (status.isPending) {
           final provider = postOffersFutureProvider;
           final asyncValue = ref.watch(provider(postId));
@@ -143,10 +142,11 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
           imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
         }
 
-      case FeedResponseStatus.$Active:
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$AwaitingPayment:
-      case FeedResponseStatus.$Completed:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$AwaitingPayment:
+      case RegularOrderStatus.$Completed:
+      case RegularOrderStatus.$Created:
         if (isRegularOrder) {
           final provider = customerRegularOrderDetailsFutureProvider;
           final asyncValue = ref.watch(provider(postId));
@@ -174,7 +174,7 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
           // cancelledByCurrentUser = details?.cancelledByCurrentUser ?? cancelledByCurrentUser;
           // startAgreed = details?.startAgreed ?? startAgreed;
           // startAgreementReinitiated = details?.startAgreementReinitiated ?? startAgreementReinitiated;
-          status = FeedResponseStatus.parse(details?.status.label ?? status.label);
+          status = RegularOrderStatus.parse(details?.status.label ?? status.label);
           break;
         }
         final provider = vendorPostDetailsFutureProvider;
@@ -193,12 +193,16 @@ class CustomerPostOrderDetailsPage extends ConsumerWidget {
         acceptedDate = details?.acceptedDate;
         // completedDate = details?.completedDate;
         status =
-            FeedResponseStatus.parse(details?.status.label ?? status.label);
+            RegularOrderStatus.parse(details?.status.label ?? status.label);
         price = details?.price;
         hasReviewed = details?.hasReviewed;
         // statusDateChanged = details?.statusDateChanged;
         reference = details?.reference;
         dispute = details?.dispute;
+
+      default:
+        print('UNIMPLEMENTED 5 $status');
+        throw Exception();
     }
 
     return MainDetailsPage(
@@ -263,7 +267,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
     String username;
     DateTime createdOn;
     num? distance;
-    FeedResponseStatus status;
+    RegularOrderStatus status;
     String title;
     String? content;
     String? address;
@@ -310,7 +314,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         price = item.price;
         title = item.serviceAction;
         createdOn = item.createdOn;
-        status = FeedResponseStatus.parse(item.status.label);
+        status = RegularOrderStatus.parse(item.status.label);
         item.extraDetails;
 
       case OrderDetailsRoutedFrom.notification:
@@ -319,10 +323,10 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
     }
 
     switch (status) {
-      case FeedResponseStatus.$Active:
-      case FeedResponseStatus.$Available:
-      case FeedResponseStatus.$Pending:
-      case FeedResponseStatus.$Lost:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Lost:
         final provider = postAddressAndFilesFutureProvider;
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
@@ -331,9 +335,9 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         address = asyncValue.valueOrNull?.customerAddress ?? address;
         imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
 
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$AwaitingPayment:
-      case FeedResponseStatus.$Completed:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$AwaitingPayment:
+      case RegularOrderStatus.$Completed:
         final provider = customerPostDetailsFutureProvider;
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
@@ -354,6 +358,10 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
         price = details?.price ?? price;
         distance = details?.distanceAwayInMetres ?? distance;
         dispute = details?.dispute;
+
+      default:
+        print('UNIMPLEMENTED 6');
+        throw Exception();
     }
 
     return MainDetailsPage(

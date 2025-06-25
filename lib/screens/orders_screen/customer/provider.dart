@@ -67,7 +67,14 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
   }
 
   void onPressed(BuildContext context, OrderDetails details) async {
-    pushNamed(
+    if (details.postId == null) {
+      pushNamed(
+        context,
+        CustomerRegularOrderDetailsPage.routeName,
+        arguments: details,
+      );
+    } else {
+      pushNamed(
       context,
       PostOrderDetailsPageBuilder.routeName,
       arguments: PostOrderDetailsPageBuilderArgs(
@@ -78,15 +85,12 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
         orderTab: arg,
       ),
     );
+    }
 
-    // // retu
-    // if (details.postId == null) {
-    //   pushNamed(
-    //     context,
-    //     CustomerRegularOrderDetailsPage.routeName,
-    //     arguments: details,
-    //   );
-    // } else if (details.isCustomer) {
+    return;
+
+    ///
+    // else if (details.isCustomer) {
     //   pushNamed(
     //     context,
     //     CustomerPostOrderDetailsPage.routeName,

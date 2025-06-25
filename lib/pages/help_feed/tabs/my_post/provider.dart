@@ -8,6 +8,7 @@ import '../../../../../data/network/api_services/feed.dart';
 import '../../../../components/dialog.dart';
 import '../../../../components/spinner.dart';
 import '../../../../constants/asset_path.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../pages/offer_help/page.dart';
@@ -41,7 +42,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
     );
   }
 
-  void updateStatus(int id, FeedResponseStatus status) {
+  void updateStatus(int id, RegularOrderStatus status) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;

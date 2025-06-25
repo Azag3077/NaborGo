@@ -98,7 +98,7 @@ class VendorPostOrderDetailsFromRegularPage extends ConsumerWidget {
     final (postId, a) = pageArgs;
     final data = ref.watch(customerOrdersPageProvider(a)).value!;
     final details = data.data.singleWhere((e) => e.postId == postId);
-    final status = FeedResponseStatus.parse(details.status.label);
+    final status = details.status;
     final args = (postId, status);
     details.status;
 

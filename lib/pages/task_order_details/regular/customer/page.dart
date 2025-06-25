@@ -6,6 +6,7 @@ import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../constants/color_constants.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../components/details_layout.dart';
@@ -231,7 +232,7 @@ class _Page extends ConsumerWidget {
                         fileUris: extraDetails.fileUris,
                         isLoading: false,
                         isCustomer: true,
-                        status: FeedResponseStatus.$Completed,
+                        status: RegularOrderStatus.$Completed,
                       ),
 
                       if (extraDetails.status.isCreated ||

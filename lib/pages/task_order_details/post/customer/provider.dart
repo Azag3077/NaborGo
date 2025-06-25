@@ -7,6 +7,7 @@ import '../../../../components/bottom_sheet_layout.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
 import '../../../../constants/text_constants.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
@@ -79,7 +80,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
           content: '',
           createdOn: item.createdOn,
           fileUris: [],
-          status: FeedResponseStatus.parse(item.status.label),
+          status: RegularOrderStatus.parse(item.status.label),
         );
 
       case PostOrderDetailsRouteFrom.notification:
@@ -89,19 +90,19 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
     }
 
     switch (orderDetails.status) {
-      case FeedResponseStatus.$Available:
-      case FeedResponseStatus.$Pending:
-      case FeedResponseStatus.$Lost: // Will never be reached.
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Lost: // Will never be reached.
         final result = await CustomerOfferController.getPostOffers(id);
         return orderDetails.copyWith(
           customerAddress: result.address,
           interestedHelpers: result.interestedHelpers,
         );
 
-      case FeedResponseStatus.$Accepted:
-      case FeedResponseStatus.$Active:
-      case FeedResponseStatus.$AwaitingPayment:
-      case FeedResponseStatus.$Completed:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$AwaitingPayment:
+      case RegularOrderStatus.$Completed:
         if (pageArgs.routeFrom == PostOrderDetailsRouteFrom.order) {
           final result =
               await CustomerOfferController.getPostMinimalDetails(id);
@@ -132,6 +133,10 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
             extraDetails: result,
           );
         }
+
+      default:
+        print('UNIMPLEMENTED 4');
+        throw Exception();
     }
   }
 
@@ -235,7 +240,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
       const SnackBar(content: Text('Request accepted!')),
     );
 
-    const status = FeedResponseStatus.$Accepted;
+    const status = RegularOrderStatus.$Accepted;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     ref.read(communityTabProvider.notifier).updateStatus(arg, status);
   }
@@ -266,7 +271,7 @@ class _Notifier extends FamilyAsyncNotifier<PostOrderDetails, int> {
 
     ref.read(myPostTabProvider.notifier).onRefresh();
     showToast(result1.data!.status.label);
-    const status = FeedResponseStatus.$Completed;
+    const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
   }
 

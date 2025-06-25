@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/models/offer.dart';
 import '../../../../data/network/api_services/customer_offer.dart';
@@ -12,22 +13,26 @@ import '../../../help_feed/tabs/my_responses/provider.dart';
 import '../../../offer_help/page.dart';
 
 final vendorPostDetailsPageFutureProvider = FutureProvider.autoDispose
-    .family<PostExtraDetailsOld, (int, FeedResponseStatus)>((ref, args) async {
+    .family<PostExtraDetailsOld, (int, RegularOrderStatus)>((ref, args) async {
   final id = args.$1;
   final status = args.$2;
 
   late final bool useAddressEndpoint;
 
   switch (status) {
-    case FeedResponseStatus.$Available:
-    case FeedResponseStatus.$Pending:
-    case FeedResponseStatus.$Lost:
+    case RegularOrderStatus.$Available:
+    case RegularOrderStatus.$Pending:
+    case RegularOrderStatus.$Lost:
       useAddressEndpoint = true;
-    case FeedResponseStatus.$Accepted:
-    case FeedResponseStatus.$Active: // Will never be reached.
-    case FeedResponseStatus.$AwaitingPayment:
-    case FeedResponseStatus.$Completed:
+    case RegularOrderStatus.$Accepted:
+    case RegularOrderStatus.$Active: // Will never be reached.
+    case RegularOrderStatus.$AwaitingPayment:
+    case RegularOrderStatus.$Completed:
       useAddressEndpoint = false;
+
+    default:
+      print('UNIMPLEMENTED 9');
+      throw Exception();
   }
 
   return await CustomerOfferController.getPostExtraDetailsOld(
@@ -55,7 +60,7 @@ class _Provider {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    const status = FeedResponseStatus.$AwaitingPayment;
+    const status = RegularOrderStatus.$AwaitingPayment;
     final notifier = _ref.read(myResponseTabProvider.notifier);
     notifier.updateStatus(postId, status);
   }

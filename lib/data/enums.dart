@@ -100,6 +100,10 @@ enum RegularOrderStatus {
   bool get isCreated => this == $Created;
 
   bool get isAccepted => this == $Accepted;
+  bool get isPending => this == $Pending;
+  bool get isAvailable => this == $Available;
+  bool get isActive => this == $Active;
+  bool get isLost => this == $Lost;
 
   bool get isPendingStartConfirmation => this == $PendingStartConfirmation;
 

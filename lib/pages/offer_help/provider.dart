@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../routers/router.dart';
@@ -153,7 +154,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     pop(context);
     showToast('Your offer was sent successfully');
 
-    const status = FeedResponseStatus.$Pending;
+    const status = RegularOrderStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);
     notifier.updateStatus(feed.id, status);
   }

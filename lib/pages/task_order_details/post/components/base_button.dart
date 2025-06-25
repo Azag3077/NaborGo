@@ -7,6 +7,7 @@ import '../../../../components/animated_widgets.dart';
 import '../../../../components/buttons.dart';
 import '../../../../core/extensions/animation.dart';
 import '../../../../core/extensions/num.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 
 class ActionButton extends StatelessWidget {
@@ -23,7 +24,7 @@ class ActionButton extends StatelessWidget {
 
   final bool isCustomer;
   final num? price;
-  final FeedResponseStatus? status;
+  final RegularOrderStatus? status;
   final VoidCallback? onMakePayment;
   final VoidCallback? onMarkAsComplete;
   final VoidCallback? onReviewOrder;
@@ -42,13 +43,13 @@ class ActionButton extends StatelessWidget {
         case null:
           return const SizedBox.shrink();
 
-        case FeedResponseStatus.$Available:
-        case FeedResponseStatus.$Pending:
-        case FeedResponseStatus.$Accepted:
-        case FeedResponseStatus.$Active:
+        case RegularOrderStatus.$Available:
+        case RegularOrderStatus.$Pending:
+        case RegularOrderStatus.$Accepted:
+        case RegularOrderStatus.$Active:
           break;
 
-        case FeedResponseStatus.$AwaitingPayment:
+        case RegularOrderStatus.$AwaitingPayment:
           isLoading = price == null;
           text = price == null ? 'Pay' : 'Pay ${price!.toPrice()} Now';
           callback = onMakePayment;
@@ -80,30 +81,39 @@ class ActionButton extends StatelessWidget {
               .fadeIn(delay: 500.ms, duration: 500.ms, curve: Curves.easeOut)
               .scaleXY(delay: 500.ms, curve: Curves.easeOut);
 
-        case FeedResponseStatus.$Completed:
+        case RegularOrderStatus.$Completed:
           text = 'Review order';
           callback = onReviewOrder;
 
-        case FeedResponseStatus.$Lost:
+        case RegularOrderStatus.$Lost:
+
+        default:
+        print('UNIMPLEMENTED 2 $status');
+        return const SizedBox.shrink();
+          throw Exception();
       }
     } else {
       switch (status!) {
-        case FeedResponseStatus.$Available:
+        case RegularOrderStatus.$Available:
           text = 'Offer help';
           callback = onPostOffer;
 
-        case FeedResponseStatus.$Pending:
+        case RegularOrderStatus.$Pending:
           break;
 
-        case FeedResponseStatus.$Accepted:
+        case RegularOrderStatus.$Accepted:
           text = 'Mark as completed';
           icon = const Icon(CupertinoIcons.checkmark_circle);
           callback = onMarkAsComplete;
 
-        case FeedResponseStatus.$Active:
-        case FeedResponseStatus.$AwaitingPayment:
-        case FeedResponseStatus.$Completed:
-        case FeedResponseStatus.$Lost:
+        case RegularOrderStatus.$Active:
+        case RegularOrderStatus.$AwaitingPayment:
+        case RegularOrderStatus.$Completed:
+        case RegularOrderStatus.$Lost:
+
+        default:
+          print('UNIMPLEMENTED 3');
+          throw Exception();
       }
     }
 
