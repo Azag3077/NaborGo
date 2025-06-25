@@ -21,7 +21,7 @@ final Map<String, ScreenHandler> screenHandlers = {
     await pushNamed(
       ctx,
       CustomerPostOrderDetailsPage.routeName,
-      arguments: PostOrderDetailsPageArgs(
+      arguments: PostOrderDetailsPageArgsOld(
         postId: details.id,
         routeFrom: PostOrderDetailsRouteFrom.notification,
         // orderDetails: details,

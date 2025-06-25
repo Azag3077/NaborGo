@@ -14,7 +14,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
   const VendorPostOrderDetailsPage(this.pageArgs, {super.key});
 
   static const routeName = 'vendor-post-order-details';
-  final AzagDart pageArgs;
+  final PostOrderDetailsPageBuilderArgs pageArgs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,6 +141,7 @@ class VendorPostOrderDetailsPage extends ConsumerWidget {
           // statusDateChanged = details?.statusDateChanged;
           reference = details?.reference;
           dispute = details?.dispute;
+          break;
         }
         final provider = customerPostDetailsFutureProvider;
         final asyncValue = ref.watch(provider(pageArgs.postId));

@@ -8,13 +8,12 @@ import '../../../../components/buttons.dart';
 import '../../../../core/extensions/animation.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/models/feed.dart';
-import '../../../../data/models/offer.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
-    this.orderDetails,
     this.status,
+    this.price,
     required this.isCustomer,
     this.onMakePayment,
     this.onMarkAsComplete,
@@ -23,7 +22,7 @@ class ActionButton extends StatelessWidget {
   });
 
   final bool isCustomer;
-  final PostOrderDetails? orderDetails;
+  final num? price;
   final FeedResponseStatus? status;
   final VoidCallback? onMakePayment;
   final VoidCallback? onMarkAsComplete;
@@ -39,11 +38,10 @@ class ActionButton extends StatelessWidget {
     VoidCallback? callback;
 
     if (isCustomer) {
-      if (orderDetails == null) return const SizedBox.shrink();
+      switch (status) {
+        case null:
+          return const SizedBox.shrink();
 
-      final price = orderDetails!.extraDetails?.price;
-
-      switch (orderDetails!.status) {
         case FeedResponseStatus.$Available:
         case FeedResponseStatus.$Pending:
         case FeedResponseStatus.$Accepted:
@@ -52,7 +50,7 @@ class ActionButton extends StatelessWidget {
 
         case FeedResponseStatus.$AwaitingPayment:
           isLoading = price == null;
-          text = price == null ? 'Pay' : 'Pay ${price.toPrice()} Now';
+          text = price == null ? 'Pay' : 'Pay ${price!.toPrice()} Now';
           callback = onMakePayment;
           extra = CustomAnimatedSwitcher(
             value: price != null,
@@ -68,7 +66,7 @@ class ActionButton extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12.0.r),
                     ),
                     child: Text(
-                      'You are about to pay ${price.toPrice()} '
+                      'You are about to pay ${price!.toPrice()} '
                       'to complete this request. '
                       'Please confirm payment to proceed',
                       style: TextStyle(

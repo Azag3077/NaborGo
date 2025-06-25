@@ -16,6 +16,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
 import '../../../post_request/page.dart';
 import '../../../task_order_details/post/customer/page.dart';
+import '../../../task_order_details/post/customer_new/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
 import '../../../task_order_details/state.dart';
 import '../community/provider.dart';
@@ -57,24 +58,36 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<UserFeed> {
   void onPressed(BuildContext context, UserFeed details) {
     pushNamed(
       context,
-      VendorPostOrderDetailsPage.routeName,
-      arguments: AzagDart(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: true,
         routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
-    return;
 
-    pushNamed(
-        context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
-          postId: details.id,
-          routeFrom: PostOrderDetailsRouteFrom.myPost,
-        ),
-      );
+    return;
+    // pushNamed(
+    //   context,
+    //   VendorPostOrderDetailsPage.routeName,
+    //   arguments: PostOrderDetailsPageBuilderArgs(
+    //     postId: details.id,
+    //     isRegularOrder: false,
+    //     isOwnedByCustomer: true,
+    //     routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+    //   ),
+    // );
+    // return;
+
+    // pushNamed(
+    //     context,
+    //     CustomerPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageArgsOld(
+    //       postId: details.id,
+    //       routeFrom: PostOrderDetailsRouteFrom.myPost,
+    //     ),
+    //   );
   }
 
   Future<void> onThreeDot(BuildContext context, UserFeed feed) async {

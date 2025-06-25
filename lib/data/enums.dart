@@ -92,6 +92,7 @@ enum RegularOrderStatus {
   $Available,
   $Pending,
   // $Accepted,
+  $Active,
   // $AwaitingPayment,
   // $Completed,
   $Lost;
@@ -129,6 +130,7 @@ enum RegularOrderStatus {
   Color get fgColor {
     switch (this) {
       case $Available:
+      case $Active:
       case $Pending:
       case $Created:
         return const Color(0xFFE0F7FA);
@@ -166,6 +168,7 @@ enum RegularOrderStatus {
   Color get bgColor {
     switch (this) {
       case $Created:
+      case $Active:
       case $Pending:
       case $Available:
         return const Color(0xFF006064);

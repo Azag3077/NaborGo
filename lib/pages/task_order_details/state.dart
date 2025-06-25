@@ -11,8 +11,8 @@ enum PostOrderDetailsRouteFrom {
   id,
 }
 
-class PostOrderDetailsPageArgs {
-  const PostOrderDetailsPageArgs({
+class PostOrderDetailsPageArgsOld {
+  const PostOrderDetailsPageArgsOld({
     required this.postId,
     required this.routeFrom,
     this.tab,
@@ -26,7 +26,7 @@ class PostOrderDetailsPageArgs {
 }
 
 final postOrderDetailsPageArgsStateProvider =
-    StateProvider<PostOrderDetailsPageArgs?>((_) => null);
+    StateProvider<PostOrderDetailsPageArgsOld?>((_) => null);
 
 enum VendorPostOrderDetailsRouteFrom {
   community,
@@ -50,8 +50,8 @@ class VendorPostOrderDetailsPageArgs {
   final VendorPostOrderDetails? orderDetails;
 }
 
-class AzagDart<T> {
-  const AzagDart({
+class PostOrderDetailsPageBuilderArgs<T> {
+  const PostOrderDetailsPageBuilderArgs({
     required this.postId,
     required this.isRegularOrder,
     required this.isOwnedByCustomer,
@@ -60,7 +60,7 @@ class AzagDart<T> {
     this.object,
   });
 
-  final int postId;
+  final dynamic postId;
   final bool isRegularOrder;
   final bool isOwnedByCustomer;
   final OrderTab? orderTab;

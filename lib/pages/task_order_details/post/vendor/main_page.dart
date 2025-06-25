@@ -39,7 +39,6 @@ class MainDetailsPage extends ConsumerWidget {
     required this.onAcceptOffer,
     required this.onIgnoreOffer,
     required this.onOfferProfile,
-
     this.showInterestedHelpers = false,
     required this.price,
     this.acceptedDate,
@@ -67,7 +66,7 @@ class MainDetailsPage extends ConsumerWidget {
   final double? averageRating; // Not in community, response and order
   final Dispute? dispute; // Not in community, response and order
   final List<String>? imageUrls; // Not in response and order
-  
+
   /// For customers with pending status
   final List<InterestedHelper>? interestedHelpers;
   final bool showInterestedHelpers;
@@ -76,7 +75,7 @@ class MainDetailsPage extends ConsumerWidget {
   final ValueChanged<int> onAcceptOffer;
   final ValueChanged<int> onIgnoreOffer;
   final ValueChanged<InterestedHelper> onOfferProfile;
-  
+
   final num? price; // Not in community, response and order
   final DateTime? acceptedDate; // Not in community and response and order
   final bool? expandBottomSheet;
@@ -167,14 +166,33 @@ class MainDetailsPage extends ConsumerWidget {
                             color: const Color(0xFF222222),
                           ),
                         ),
-                        // Text(
-                        //   price!.toPrice(),
-                        //   style: TextStyle(
-                        //     fontWeight: FontWeight.w500,
-                        //     fontSize: 16.0.sp,
-                        //     color: const Color(0xFF222222),
-                        //   ),
-                        // ),
+                        CustomAnimatedSwitcher(
+                          value: price != null,
+                          axis: Axis.horizontal,
+                          placeholder: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.0.w,
+                              vertical: 2.0.h,
+                            ),
+                            child: SizedBox.square(
+                              dimension: 14.0.w,
+                              child: CircularProgressIndicator(
+                                color: epicBlue,
+                                strokeWidth: 2.0.w,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: epicBlueSecondary,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            price?.toPrice() ?? '',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16.0.sp,
+                              color: const Color(0xFF222222),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     8.0.verticalSpace,
@@ -235,11 +253,12 @@ class MainDetailsPage extends ConsumerWidget {
           ? ActionButton(
               isCustomer: isCustomer,
               status: status,
+              price: price,
               onPostOffer: onPostOffer,
               onMarkAsComplete: onMarkAsComplete,
-        // onMakePayment: () => notifier.onMakePayment(context),
-        // onReviewOrder: () => notifier.onReviewOrder(
-        //     context, orderDetails.extraDetails!.id),
+              // onMakePayment: () => notifier.onMakePayment(context),
+              // onReviewOrder: () => notifier.onReviewOrder(
+              //     context, orderDetails.extraDetails!.id),
             )
           : null,
       // bottomSheet: expandBottomSheet == null

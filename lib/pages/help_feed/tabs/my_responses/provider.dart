@@ -10,6 +10,7 @@ import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../post_request/page.dart';
+import '../../../task_order_details/post/customer_new/page.dart';
 import '../../../task_order_details/post/vendor/page.dart';
 import '../../../task_order_details/state.dart';
 
@@ -49,14 +50,26 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   void onPressed(BuildContext context, FeedResponse feed) {
     pushNamed(
       context,
-      VendorPostOrderDetailsPage.routeName,
-      arguments: AzagDart(
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
         postId: feed.postId,
         isRegularOrder: false,
         isOwnedByCustomer: false,
         routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );
+
+    // return;
+    // pushNamed(
+    //   context,
+    //   VendorPostOrderDetailsPage.routeName,
+    //   arguments: PostOrderDetailsPageBuilderArgs(
+    //     postId: feed.postId,
+    //     isRegularOrder: false,
+    //     isOwnedByCustomer: false,
+    //     routedFrom: OrderDetailsRoutedFrom.myOrMyPostResponse,
+    //   ),
+    // );
   }
 
   void onPostFeed(BuildContext context) =>

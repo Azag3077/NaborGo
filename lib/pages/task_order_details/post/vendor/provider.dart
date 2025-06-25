@@ -163,6 +163,45 @@ class _Notifier extends FamilyNotifier<_State, int> {
   void toggleExpandButton() =>
       state = state.copyWith(expandBottomSheet: !state.expandBottomSheet);
 
+  void onBaseActionButton(
+    BuildContext context,
+    RegularOrderStatus status,
+    bool isCustomer,
+  ) {
+    if (isCustomer) {
+      switch (status) {
+        case RegularOrderStatus.$Created:
+        case RegularOrderStatus.$Accepted:
+        case RegularOrderStatus.$PendingStartConfirmation:
+        case RegularOrderStatus.$Started:
+        case RegularOrderStatus.$AwaitingPayment:
+          // _onMakePayment(context);
+        case RegularOrderStatus.$Completed:
+        case RegularOrderStatus.$Rejected:
+        case RegularOrderStatus.$Cancelled:
+        case RegularOrderStatus.$Available:
+        case RegularOrderStatus.$Pending:
+        case RegularOrderStatus.$Active:
+        case RegularOrderStatus.$Lost:
+      }
+    } else {
+      switch (status) {
+        case RegularOrderStatus.$Created:
+        case RegularOrderStatus.$Accepted:
+        case RegularOrderStatus.$PendingStartConfirmation:
+        case RegularOrderStatus.$Started:
+        case RegularOrderStatus.$AwaitingPayment:
+        case RegularOrderStatus.$Completed:
+        case RegularOrderStatus.$Rejected:
+        case RegularOrderStatus.$Cancelled:
+        case RegularOrderStatus.$Available:
+        case RegularOrderStatus.$Pending:
+        case RegularOrderStatus.$Active:
+        case RegularOrderStatus.$Lost:
+      }
+    }
+  }
+
   void onPostOffer(BuildContext context) =>
       pushNamed(context, OfferHelpPage.routeName,
           arguments: getPostDetailsFromCommunity);

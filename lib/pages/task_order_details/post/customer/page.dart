@@ -24,7 +24,7 @@ class CustomerPostOrderDetailsPage extends ConsumerStatefulWidget {
   const CustomerPostOrderDetailsPage(this.pageArgs, {super.key});
 
   static const routeName = 'customer-post-order-details';
-  final PostOrderDetailsPageArgs pageArgs;
+  final PostOrderDetailsPageArgsOld pageArgs;
 
   @override
   ConsumerState<CustomerPostOrderDetailsPage> createState() =>
@@ -510,7 +510,7 @@ class _Page extends ConsumerWidget {
             ),
             bottomNavigationBar: ActionButton(
               isCustomer: true,
-              orderDetails: orderDetails,
+              // orderDetails: orderDetails,
               onMakePayment: () => notifier.onMakePayment(context),
               onReviewOrder: () => notifier.onReviewOrder(
                   context, orderDetails.extraDetails!.id),

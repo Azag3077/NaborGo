@@ -7,6 +7,7 @@ import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../pages/task_order_details/post/customer/page.dart';
+import '../../../pages/task_order_details/post/customer_new/page.dart';
 import '../../../pages/task_order_details/post/vendor/page.dart';
 import '../../../pages/task_order_details/regular/customer/page.dart';
 import '../../../pages/task_order_details/state.dart';
@@ -66,40 +67,53 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
   }
 
   void onPressed(BuildContext context, OrderDetails details) async {
-    if (details.postId == null) {
-      pushNamed(
-        context,
-        CustomerRegularOrderDetailsPage.routeName,
-        arguments: details,
-      );
-    } else if (details.isCustomer) {
-      pushNamed(
-        context,
-        CustomerPostOrderDetailsPage.routeName,
-        arguments: PostOrderDetailsPageArgs(
-          postId: details.postId!,
-          routeFrom: PostOrderDetailsRouteFrom.order,
-          tab: arg,
-        ),
-      );
-    } else {
-      pushNamed(
-        context,
-        VendorPostOrderDetailsPage.routeName,
-        arguments: AzagDart(
-          postId: details.postId!,
-          isRegularOrder: true,
-          isOwnedByCustomer: details.isCustomer,
-          routedFrom: OrderDetailsRoutedFrom.myOrders,
-          orderTab: arg,
-        ),
-        // arguments: VendorPostOrderDetailsPageArgs(
-        //   postId: details.postId!,
-        //   routeFrom: VendorPostOrderDetailsRouteFrom.order,
-        //   tab: arg,
-        // ),
-      );
-    }
+    pushNamed(
+      context,
+      PostOrderDetailsPageBuilder.routeName,
+      arguments: PostOrderDetailsPageBuilderArgs(
+        postId: details.postId ?? details.id,
+        isRegularOrder: details.postId == null,
+        isOwnedByCustomer: details.isCustomer,
+        routedFrom: OrderDetailsRoutedFrom.myOrders,
+        orderTab: arg,
+      ),
+    );
+
+    // // retu
+    // if (details.postId == null) {
+    //   pushNamed(
+    //     context,
+    //     CustomerRegularOrderDetailsPage.routeName,
+    //     arguments: details,
+    //   );
+    // } else if (details.isCustomer) {
+    //   pushNamed(
+    //     context,
+    //     CustomerPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageArgsOld(
+    //       postId: details.postId!,
+    //       routeFrom: PostOrderDetailsRouteFrom.order,
+    //       tab: arg,
+    //     ),
+    //   );
+    // } else {
+    //   pushNamed(
+    //     context,
+    //     VendorPostOrderDetailsPage.routeName,
+    //     arguments: PostOrderDetailsPageBuilderArgs(
+    //       postId: details.postId!,
+    //       isRegularOrder: true,
+    //       isOwnedByCustomer: details.isCustomer,
+    //       routedFrom: OrderDetailsRoutedFrom.myOrders,
+    //       orderTab: arg,
+    //     ),
+    //     // arguments: VendorPostOrderDetailsPageArgs(
+    //     //   postId: details.postId!,
+    //     //   routeFrom: VendorPostOrderDetailsRouteFrom.order,
+    //     //   tab: arg,
+    //     // ),
+    //   );
+    // }
   }
 
   void onRequestVendor(BuildContext context) =>

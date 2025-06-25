@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/models/customer_orders.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/customer_offer.dart';
+import '../../data/network/api_services/orders.dart';
 
 final postAddressAndFilesFutureProvider =
     FutureProvider.family<PostAddressAndFiles, int>((_, postId) async =>
@@ -18,3 +20,7 @@ final customerPostDetailsFutureProvider =
 final vendorPostDetailsFutureProvider =
     FutureProvider.family<VendorPostDetails, int>((_, postId) async =>
         await CustomerOfferController.getCustomerPostDetails(postId));
+
+final customerRegularOrderDetailsFutureProvider =
+    FutureProvider.family<OrderExtraDetails, String>((_, orderId) async =>
+        await OrdersController.getCustomerOrderDetails(orderId, false));
