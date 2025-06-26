@@ -62,7 +62,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     final orderDetails = state.value!.existingOrder;
 
     if (orderDetails != null) {
-      return         pushNamed(
+      final wasCanceled = await pushNamed(
         context,
         PostOrderDetailsPageBuilder.routeName,
         arguments: PostOrderDetailsPageBuilderArgs(
@@ -72,7 +72,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           isOwnedByCustomer: orderDetails.isCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
-      ).ignore();
+      );
+
+      if (context.mounted && wasCanceled == true) return pop(context);
+      return;
     }
 
     await showModalBottomSheet(
@@ -116,6 +119,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     BuildContext context,
     OrderDetails orderDetails,
   ) async {
+    updateOrderDetails(orderDetails);
     pop(context);
     await Future.delayed(const Duration(milliseconds: 300));
 
@@ -145,10 +149,21 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           isOwnedByCustomer: orderDetails.isCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
+        until: AppRoutes.navigation.routeName,
       );
     }
 
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
+  }
+
+  void updateOrderDetails([OrderDetails? details]) {
+    if (!state.hasValue) return;
+
+    final value = state.value!.copyWith(
+      existingOrder: details,
+      clearOrderDetails: details == null,
+    );
+    state = AsyncData(value);
   }
 }
 
