@@ -1,6 +1,5 @@
 import '../enums.dart';
 import 'customer_orders.dart';
-import 'feed.dart';
 
 class InterestedHelper {
   const InterestedHelper({
@@ -12,7 +11,7 @@ class InterestedHelper {
     required this.response,
     required this.price,
     required this.averageRating,
-    required this.review,
+    required this.reviewCount,
     required this.completedJobCount,
     required this.userId,
     required this.createdOn,
@@ -22,7 +21,7 @@ class InterestedHelper {
   final String? response;
   final double price;
   final double? averageRating;
-  final int? review;
+  final int? reviewCount;
   final int completedJobCount;
   final num distanceAwayInMetres;
   final String address;
@@ -39,8 +38,8 @@ class InterestedHelper {
       address: json['address'],
       price: (json['price'] as num).toDouble(),
       userId: json['userId'],
-      averageRating: json['averageRating'],
-      review: json['review'],
+      averageRating: (json['averageRating'] as num).toDouble(),
+      reviewCount: json['reviewCount'],
       completedJobCount: json['completedJobCount'],
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
       name: json['name'],

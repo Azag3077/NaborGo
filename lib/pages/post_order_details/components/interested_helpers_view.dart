@@ -258,7 +258,7 @@ class _InterestedHelperCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rating = interestedHelper.averageRating;
-    final review = interestedHelper.review;
+    final review = interestedHelper.reviewCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,7 +356,7 @@ class _InterestedHelperCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Text(
-                  interestedHelper.address.split(' ').first,
+                  interestedHelper.address,
                   style: Work4MeTextStyle.distanceTimeAgo
                       .copyWith(fontSize: 14.0.sp),
                 ), // Fixme;;
