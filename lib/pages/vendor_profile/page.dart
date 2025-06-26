@@ -29,14 +29,14 @@ class VendorProfilePage extends ConsumerWidget {
     final service = ModalRoute.of(context)!.settings.arguments as VendorService;
     final id = service.id;
 
-    final profileAsyncValue =
-        ref.watch(vendorProfileFutureNotifierProvider(id));
-    final profileNotifier =
-        ref.read(vendorProfileFutureNotifierProvider(id).notifier);
+    final profileProvider = vendorProfileFutureNotifierProvider(id);
+    final reviewProvider = vendorReviewsFutureNotifierProvider(id);
 
-    final reviewAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
-    final reviewNotifier =
-        ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
+    final profileAsyncValue = ref.watch(profileProvider);
+    final reviewAsyncValue = ref.watch(reviewProvider);
+
+    final profileNotifier = ref.read(profileProvider.notifier);
+    final reviewNotifier = ref.read(reviewProvider.notifier);
 
     final isLoading = profileAsyncValue.isLoading || reviewAsyncValue.isLoading;
     final hasValue = profileAsyncValue.hasValue && reviewAsyncValue.hasValue;
@@ -64,8 +64,8 @@ class VendorProfilePage extends ConsumerWidget {
             stackTrace:
                 profileAsyncValue.stackTrace ?? reviewAsyncValue.stackTrace!,
             actionCallback: () {
-              ref.invalidate(vendorProfileFutureNotifierProvider);
-              ref.invalidate(vendorReviewsFutureNotifierProvider);
+              ref.invalidate(profileProvider);
+              ref.invalidate(reviewProvider);
             },
           ),
         ),
@@ -93,7 +93,7 @@ class VendorProfilePage extends ConsumerWidget {
               totalCount: reviewData.totalCount,
               onFetch: reviewNotifier.onFetch,
               onRefresh: () async {
-                ref.invalidate(vendorProfileFutureNotifierProvider);
+                ref.invalidate(profileProvider);
                 return reviewNotifier.onRefresh();
               },
               padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
@@ -107,7 +107,8 @@ class VendorProfilePage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        if (profileAsyncValue.value!.existingOrder != null)
+                        if (!isSilentlyReloading &&
+                            profileAsyncValue.value!.existingOrder != null)
                           AnimatedAlertBanner1(
                             serviceName: profile.serviceAction,
                             onComplete: profileNotifier.onComplete,
@@ -176,7 +177,9 @@ class VendorProfilePage extends ConsumerWidget {
                               ),
                             ),
                             TextButton(
-                              onPressed: () => profileNotifier.onViewOnMap(context, r'GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos'),
+                              onPressed: () => profileNotifier.onViewOnMap(
+                                  context,
+                                  r'GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos'),
                               style: TextButton.styleFrom(
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 padding: EdgeInsets.symmetric(

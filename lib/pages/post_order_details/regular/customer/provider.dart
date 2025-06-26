@@ -29,18 +29,20 @@ enum LoadableButton {
 }
 
 final loadingStateProvider =
-StateProvider.family<Set<LoadableButton>, String>((_, __) => {});
+    StateProvider.family<Set<LoadableButton>, String>((_, __) => {});
 
 final isSilentlyReloadingStateProvider =
-StateProvider.family<bool, String>((_, __) => false);
+    StateProvider.family<bool, String>((_, __) => false);
 
 final customerRegularOrderDetailsPageProvider =
-AsyncNotifierProviderFamily<_Notifier, OrderDetails, String>(_Notifier.new);
+    AsyncNotifierProviderFamily<_Notifier, OrderDetails, String>(_Notifier.new);
 
 /// This provider is needed just for retrieval ad
 final orderDetailsStateProvider = StateProvider<OrderDetails?>((_) => null);
 
 class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
+  bool? _wasCanceled;
+
   @override
   Future<OrderDetails> build(String args) async {
     ref.onResume(_onResume);
@@ -52,7 +54,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
     final hasValue = state.hasValue;
     final extraDetails =
-    await OrdersController.getCustomerOrderDetails(args, hasValue);
+        await OrdersController.getCustomerOrderDetails(args, hasValue);
 
     if (!hasValue) {
       return orderDetails.copyWith(extraDetails: extraDetails);
@@ -72,6 +74,10 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
       ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = false;
     });
+  }
+
+  void onPopInvokedWithResult(BuildContext context, bool didPop) {
+    if (!didPop) pop(context, _wasCanceled);
   }
 
   Future<void> onAcceptPrice(BuildContext context) async {
@@ -130,6 +136,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
     if (response.hasError) return showToast(response.error!.message);
 
+    _wasCanceled = true;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Order canceled successfully!')),
     );
@@ -152,8 +160,9 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
     /// In 'Cancelled' tab, replace with the update orderDetails instead.
     for (var tab in [null, ...OrderTab.values]) {
-      if (!ref.exists(customerOrdersPageProvider(tab))) continue;
-      final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+      final provider = customerOrdersPageProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
 
       if (tab == null) {
         /// Update order from the 'All' tab if exits.
@@ -341,7 +350,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   Future<void> onReportIssue(BuildContext context) async {
     final didReport =
-    await pushNamed(context, IssueReportPage.routeName, arguments: arg);
+        await pushNamed(context, IssueReportPage.routeName, arguments: arg);
 
     if (didReport == true) {
       /// Update the state of the orderDetails tied to this page.

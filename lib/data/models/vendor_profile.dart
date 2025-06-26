@@ -24,13 +24,37 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      existingOrder: json['existingOrder'] != null ? OrderDetails.fromJson(json['existingOrder'], hasExtra: true) : null,
+      existingOrder: json['existingOrder'] != null
+          ? OrderDetails.fromJson(json['existingOrder'], hasExtra: true)
+          : null,
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias: (json['fileUris'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           [],
+    );
+  }
+
+  VendorProfile copyWith({
+    String? id,
+    String? name,
+    String? description,
+    OrderDetails? existingOrder,
+    String? serviceAction,
+    Vendor? vendor,
+    List<String>? medias,
+    bool clearOrderDetails = false,
+  }) {
+    existingOrder ??= this.existingOrder;
+    return VendorProfile(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      existingOrder: clearOrderDetails ? null : existingOrder,
+      serviceAction: serviceAction ?? this.serviceAction,
+      vendor: vendor ?? this.vendor,
+      medias: medias ?? this.medias,
     );
   }
 }
