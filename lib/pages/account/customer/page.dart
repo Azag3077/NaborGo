@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/custom_switch.dart';
-import '../../../components/list_tile.dart';
 import '../../../components/inappwebview.dart';
+import '../../../components/list_tile.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../data/network/constants.dart';
 import '../../../utils/providers.dart';
+import '../../unauthenticated/page.dart';
 import '../components/profile_image.dart';
 import '../provider.dart';
 
@@ -37,6 +38,8 @@ class CustomerAccountScreen extends ConsumerWidget {
     final state = ref.watch(profileNotifierProvider);
     final notifier = ref.read(profileNotifierProvider.notifier);
 
+    final isSignedIn = !userProfile.isGuest;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -45,55 +48,66 @@ class CustomerAccountScreen extends ConsumerWidget {
       body: ListView(
         padding: EdgeInsets.all(16.0.sp),
         children: <Widget>[
-          Center(
-            child: UserProfileImage(
-              dimension: 124.0.w,
-              imageUrl: userProfile.photoFileUri,
-              isLoading: state.updatingImage,
-              onUpdate: (value) =>
-                  notifier.onUpdateProfileImage(context, value),
-              onRemove: () => notifier.onRemoveProfileImage(context),
+          if (isSignedIn) ...[
+            Center(
+              child: UserProfileImage(
+                dimension: 124.0.w,
+                imageUrl: userProfile.photoFileUri,
+                isLoading: state.updatingImage,
+                onUpdate: (value) =>
+                    notifier.onUpdateProfileImage(context, value),
+                onRemove: () => notifier.onRemoveProfileImage(context),
+              ),
             ),
-          ),
-          SizedBox(height: 24.0.h),
-          //////////////////////////////////////////////////////////
-          /// PROFILE PAGE
-          /////////////////////////////////////////////////////////
-          _buildTitle('Notification'),
-          CustomListTile(
-            onTap: () => notifier.togglePushNotificationSwitch(context),
-            leadingIconData: Icons.notifications_none_outlined,
-            titleText: Work4MeText.pushNotification,
-            trailing: CustomSwitch(
-              value: state.pushNotification,
+            SizedBox(height: 24.0.h),
+            //////////////////////////////////////////////////////////
+            /// PROFILE PAGE
+            /////////////////////////////////////////////////////////
+            _buildTitle('Notification'),
+            CustomListTile(
+              onTap: () => notifier.togglePushNotificationSwitch(context),
+              leadingIconData: Icons.notifications_none_outlined,
+              titleText: Work4MeText.pushNotification,
+              trailing: CustomSwitch(
+                value: state.pushNotification,
+              ),
+              contentPadding: EdgeInsets.fromLTRB(
+                16.0.w,
+                4.0.h,
+                8.0.w,
+                4.0.h,
+              ),
             ),
-            contentPadding: EdgeInsets.fromLTRB(
-              16.0.w,
-              4.0.h,
-              8.0.w,
-              4.0.h,
+            _buildTitle('Security'),
+            CustomListTile(
+              onTap: () => notifier.toggleBioSignInSwitch(context),
+              leadingIconData: Icons.fingerprint_outlined,
+              titleText: Work4MeText.biometric,
+              trailing: CustomSwitch(
+                value: state.bioSignIn,
+              ),
+              contentPadding: EdgeInsets.fromLTRB(
+                16.0.w,
+                4.0.h,
+                8.0.w,
+                4.0.h,
+              ),
             ),
-          ),
-          _buildTitle('Security'),
-          CustomListTile(
-            onTap: () => notifier.toggleBioSignInSwitch(context),
-            leadingIconData: Icons.fingerprint_outlined,
-            titleText: Work4MeText.biometric,
-            trailing: CustomSwitch(
-              value: state.bioSignIn,
+            CustomListTile(
+              onTap: () => notifier.onChangePassword(context),
+              leadingIconData: Icons.verified_user,
+              titleText: 'Change password',
             ),
-            contentPadding: EdgeInsets.fromLTRB(
-              16.0.w,
-              4.0.h,
-              8.0.w,
-              4.0.h,
+          ] else
+            UnAuthenticatedPage(
+              'manage your account.',
+              padding: EdgeInsets.symmetric(
+                horizontal: 24.0.w,
+                vertical: 16.0.h,
+              ),
             ),
-          ),
-          CustomListTile(
-            onTap: () => notifier.onChangePassword(context),
-            leadingIconData: Icons.verified_user,
-            titleText: 'Change password',
-          ),
+
+          ///
           _buildTitle('Support'),
           CustomListTile(
             onTap: () => notifier.onContactSupport(context),
@@ -101,18 +115,21 @@ class CustomerAccountScreen extends ConsumerWidget {
             titleText: 'Contact support',
           ),
 
-          _buildTitle('Edit Profile'),
-          CustomListTile(
-            onTap: () => notifier.onEditPhone(context),
-            leadingIconData: CupertinoIcons.phone_fill,
-            titleText: 'Change phone number',
-          ),
-          CustomListTile(
-            onTap: () => notifier.onEditEmail(context),
-            leadingIconData: CupertinoIcons.mail_solid,
-            titleText: 'Change email address',
-          ),
+          if (isSignedIn) ...[
+            _buildTitle('Edit Profile'),
+            CustomListTile(
+              onTap: () => notifier.onEditPhone(context),
+              leadingIconData: CupertinoIcons.phone_fill,
+              titleText: 'Change phone number',
+            ),
+            CustomListTile(
+              onTap: () => notifier.onEditEmail(context),
+              leadingIconData: CupertinoIcons.mail_solid,
+              titleText: 'Change email address',
+            ),
+          ],
 
+          ///
           _buildTitle('Legal & About'),
           CustomListTile(
             onTap: () => Navigator.push(
@@ -152,21 +169,22 @@ class CustomerAccountScreen extends ConsumerWidget {
             titleText: 'Terms of Use',
           ),
 
-          _buildTitle('Account Options'),
-          if (userProfile.roleNames.length > 1)
+          if (isSignedIn) ...[
+            _buildTitle('Account Options'),
+            if (userProfile.roleNames.length > 1)
+              CustomListTile(
+                onTap: () => notifier.onLogout(context),
+                leadingIconData: Icons.logout,
+                titleText: Work4MeText.switchToVendor,
+              ),
             CustomListTile(
               onTap: () => notifier.onLogout(context),
               leadingIconData: Icons.logout,
-              titleText: Work4MeText.switchToVendor,
+              titleText: 'Logout',
+              textColor: pryRed,
             ),
-          CustomListTile(
-            onTap: () => notifier.onLogout(context),
-            leadingIconData: Icons.logout,
-            titleText: 'Logout',
-            textColor: pryRed,
-          ),
-
-          SizedBox(height: 64.0.h),
+            SizedBox(height: 64.0.h),
+          ],
         ],
       ),
     );

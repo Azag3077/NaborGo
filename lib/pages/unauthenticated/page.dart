@@ -9,23 +9,26 @@ import 'provider.dart';
 
 class UnAuthenticatedPage extends ConsumerWidget {
   const UnAuthenticatedPage(
-    this.action, {
-    super.key,
-    this.shouldPop = false,
-  });
+      this.action, {
+        super.key,
+        this.shouldPop = false,
+        this.padding,
+      });
 
   final String action;
   final bool shouldPop;
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(unAuthenticatedPageProvider);
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 48.0.w,
-        vertical: 32.0.h,
-      ),
+      padding: padding ??
+          EdgeInsets.symmetric(
+            horizontal: 48.0.w,
+            vertical: 32.0.h,
+          ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +88,7 @@ class UnAuthenticatedPage extends ConsumerWidget {
                 .fadeIn(duration: 400.ms)
                 .slideY(begin: 0.5, duration: 500.ms),
           ),
-          104.0.verticalSpace,
+          if (padding == null) 104.0.verticalSpace,
         ],
       ),
     );
