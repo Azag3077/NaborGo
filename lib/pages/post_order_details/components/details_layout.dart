@@ -5,7 +5,6 @@ import '../../../components/animated_widgets.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/feed.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
 
@@ -22,6 +21,8 @@ class PostDetailLayout extends ConsumerWidget {
     required this.isCustomer,
     required this.status,
     this.onEdit,
+    this.imageGridIsExpanded = true,
+    this.toggleImageGridExpansion,
   });
 
   final String username;
@@ -34,6 +35,8 @@ class PostDetailLayout extends ConsumerWidget {
   final bool isCustomer;
   final RegularOrderStatus status;
   final VoidCallback? onEdit;
+  final bool imageGridIsExpanded;
+  final VoidCallback? toggleImageGridExpansion;
 
   Widget _buildTitleText(String text) {
     return Padding(
@@ -248,14 +251,115 @@ class PostDetailLayout extends ConsumerWidget {
           const Divider(),
         ],
         if (fileUris.isNotEmpty) ...[
-          _buildTitleText('Attached Images'),
-          SizedBox(height: 2.0.h),
-          ImageGallery(fileUris),
-          SizedBox(height: 12.0.h),
-          const Divider(),
+          InkWell(
+            onTap: toggleImageGridExpansion,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                _buildTitleText('Attached Images'),
+                IconButton(
+                  onPressed: toggleImageGridExpansion,
+                  style: IconButton.styleFrom(
+                    backgroundColor: tileColor,
+                    foregroundColor: epicBlue,
+                    minimumSize: Size.zero,
+                    iconSize: 20.0.sp,
+                    padding: EdgeInsets.all(6.0.w),
+                  ),
+                  icon: AnimatedRotation(
+                    turns: imageGridIsExpanded ? 0.0 : -.25,
+                    duration: const Duration(milliseconds: 300),
+                    child: const Icon(Icons.expand_more),
+                  ),
+                )
+              ],
+            ),
+          ),
+          CustomAnimatedSwitcher(
+            value: imageGridIsExpanded,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 12.0.h),
+              child: ImageGallery(fileUris),
+            ),
+          ),
+          Divider(height: 14.0.h),
           SizedBox(height: 8.0.h),
         ],
+        // if (fileUris.isNotEmpty)
+        //   Azag(
+        //     fileUris: fileUris,
+        //     status: status,
+        //   ),
       ],
     );
   }
 }
+
+// final _imageGridIsExpandedStateProvider = StateProvider<bool>((_) => true);
+//
+// class Azag extends ConsumerStatefulWidget {
+//   const Azag({
+//     super.key,
+//     required this.status,
+//     required this.fileUris,
+//   });
+//
+//   final RegularOrderStatus status;
+//   final List<String> fileUris;
+//
+//   @override
+//   ConsumerState<Azag> createState() => _AzagState();
+// }
+//
+// class _AzagState extends ConsumerState<Azag> {
+//   @override
+//   void initState() {
+//     super.initState();
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       ref.read
+//     });
+//   }
+//   void _toggleImageGridExpansion() =>
+//       ref.read(_imageGridIsExpandedStateProvider.notifier).update((value) => !value);
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: <Widget>[
+//         InkWell(
+//           onTap: _toggleImageGridExpansion,
+//           child: Row(
+//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//             children: <Widget>[
+//               _buildTitleText('Attached Images'),
+//               IconButton(
+//                 onPressed: _toggleImageGridExpansion,
+//                 style: IconButton.styleFrom(
+//                   backgroundColor: tileColor,
+//                   foregroundColor: epicBlue,
+//                   minimumSize: Size.zero,
+//                   iconSize: 20.0.sp,
+//                   padding: EdgeInsets.all(6.0.w),
+//                 ),
+//                 icon: AnimatedRotation(
+//                   turns: _imageGridIsExpanded ? 0.0 : -.25,
+//                   duration: const Duration(milliseconds: 300),
+//                   child: const Icon(Icons.expand_more),
+//                 ),
+//               )
+//             ],
+//           ),
+//         ),
+//         CustomAnimatedSwitcher(
+//           value: _imageGridIsExpanded,
+//           child: Padding(
+//             padding: EdgeInsets.only(bottom: 12.0.h),
+//             child: ImageGallery(widget.fileUris),
+//           ),
+//         ),
+//         Divider(height: 14.0.h),
+//         SizedBox(height: 8.0.h),
+//       ],
+//     );
+//   }
+// }

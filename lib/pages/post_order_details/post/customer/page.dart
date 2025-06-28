@@ -43,6 +43,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     DateTime? acceptedDate;
     RefreshCallback onRefresh;
     bool isLoading;
+    bool imageGridIsExpanded;
     bool? expandBottomSheet;
     bool showInterestedHelpers = false;
     bool? hasReviewed;
@@ -50,6 +51,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     final provider = customerPostOrderDetailsStateProvider(postId);
     final state = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
+    imageGridIsExpanded = state.imageGridIsExpanded;
 
     switch (routedFrom) {
       case PostOrderDetailsRoutedFrom.community:
@@ -71,6 +73,9 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         status = item.status;
         createdOn = item.createdOn;
         imageUrls = item.fileUris;
+        imageGridIsExpanded = item.offersCount > 0 && item.status.isPending
+            ? !state.imageGridIsExpanded
+            : state.imageGridIsExpanded;
 
       case PostOrderDetailsRoutedFrom.myOrders:
         final item = notifier.getPostDetailsFromOrderTabView(orderTab);
@@ -100,6 +105,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           interestedHelpers = asyncValue.valueOrNull?.interestedHelpers;
           expandBottomSheet = state.expandBottomSheet;
           showInterestedHelpers = true;
+          imageGridIsExpanded = interestedHelpers == null
+              ? imageGridIsExpanded
+              : interestedHelpers.isEmpty
+                  ? state.imageGridIsExpanded
+                  : !state.imageGridIsExpanded;
         } else {
           final provider = postAddressAndFilesFutureProvider;
           final asyncValue = ref.watch(provider(postId));
@@ -171,6 +181,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       isLoading: isLoading,
       isCustomer: true,
       isLoadingSilently: state.isLoadingSilently,
+      imageGridIsExpanded: imageGridIsExpanded,
+      toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage),
       onCallUser: () => notifier.onCallUser(context, username),

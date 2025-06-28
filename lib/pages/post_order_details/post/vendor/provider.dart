@@ -11,22 +11,45 @@ import '../../../help_feed/my_responses/provider.dart';
 import '../../providers.dart';
 
 final vendorPostOrderDetailsStateProvider =
-    NotifierProviderFamily<_Notifier, bool, int>(_Notifier.new);
+    NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);
 
-class _Notifier extends PostOrderDetailsBaseFamilyNotifier<bool, int> {
+class _State {
+  const _State({
+    this.isLoadingSilently = false,
+    this.imageGridIsExpanded = true,
+  });
+
+  final bool isLoadingSilently;
+  final bool imageGridIsExpanded;
+
+  _State copyWith({
+    bool? isLoadingSilently,
+    bool? imageGridIsExpanded,
+  }) {
+    return _State(
+      isLoadingSilently: isLoadingSilently ?? this.isLoadingSilently,
+      imageGridIsExpanded: imageGridIsExpanded ?? this.imageGridIsExpanded,
+    );
+  }
+}
+
+class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   @override
-  bool build(int arg) {
+  _State build(int arg) {
     ref.onResume(_onResume);
-    return false;
+    return const _State();
   }
 
   void _onResume() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      state = true;
+      state = state.copyWith(isLoadingSilently: true);
       await Future.delayed(const Duration(seconds: 1)); // FIXME::
-      state = false;
+      state = state.copyWith(isLoadingSilently: false);
     });
   }
+
+  void toggleImageGridExpansion() =>
+      state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
 
   void onPostOffer(BuildContext context) => ref
       .read(navigationScreenProvider.notifier)

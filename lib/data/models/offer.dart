@@ -38,7 +38,7 @@ class InterestedHelper {
       address: json['address'],
       price: (json['price'] as num).toDouble(),
       userId: json['userId'],
-      averageRating: (json['averageRating'] as num).toDouble(),
+      averageRating: (json['averageRating'] as num?)?.toDouble(),
       reviewCount: json['reviewCount'],
       completedJobCount: json['completedJobCount'],
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),

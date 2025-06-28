@@ -415,12 +415,14 @@ class AnimatedAlertBanner extends ConsumerWidget {
     required this.child,
     this.onComplete,
     this.target,
+    this.duration,
     this.borderRadius = BorderRadius.zero,
   });
 
   final Widget child;
   final VoidCallback? onComplete;
   final double? target;
+  final Duration? duration;
   final BorderRadius borderRadius;
 
   @override
@@ -429,7 +431,7 @@ class AnimatedAlertBanner extends ConsumerWidget {
 
     return CustomAnimatedSwitcher(
       borderRadius: borderRadius,
-      duration: 200.ms,
+      duration: duration ?? 200.ms,
       value: target != null || (shouldShowBanner ?? false),
       child: child
           .animate(
