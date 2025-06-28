@@ -518,17 +518,46 @@ class PostExtraDetailsOlds {
 
 class PostAddressAndFiles {
   const PostAddressAndFiles({
+    this.offer,
     this.customerAddress,
     required this.fileUris,
   });
 
-  final String? customerAddress;
+  final Offer? offer;
   final List<String> fileUris;
+  final String? customerAddress;
 
   factory PostAddressAndFiles.fromJson(Map<String, dynamic> json) {
     return PostAddressAndFiles(
       customerAddress: json['customerAddress'],
+      offer: json['offer'] == null ? null : Offer.fromJson(json['offer']),
       fileUris: (json['fileUris'] as List).cast<String>(),
+    );
+  }
+}
+
+class Offer {
+  const Offer({
+    required this.id,
+    required this.response,
+    required this.price,
+    required this.attachmentCount,
+    required this.createdOn,
+  });
+
+  final int id;
+  final String? response;
+  final num price;
+  final int attachmentCount;
+  final DateTime createdOn;
+
+  factory Offer.fromJson(Map<String, dynamic> json) {
+    return Offer(
+      id: json['id'],
+      response: json['response'],
+      price: json['price'],
+      attachmentCount: json['attachmentCount'],
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
     );
   }
 }

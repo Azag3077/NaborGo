@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'tabs/community/page.dart';
-import 'tabs/my_post/page.dart';
-import 'tabs/my_responses/page.dart';
+import 'community/page.dart';
+import 'my_post/page.dart';
+import 'my_responses/page.dart';
 
 class HelpFeedPage extends ConsumerWidget {
   const HelpFeedPage({super.key});

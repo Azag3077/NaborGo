@@ -13,8 +13,8 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../components/scrollview.dart';
 import '../../../data/models/order_pending_action.dart';
-import '../../../pages/help_feed/tabs/community/components/card.dart';
-import '../../../pages/help_feed/tabs/community/provider.dart';
+import '../../../pages/help_feed/components/card.dart';
+import '../../../pages/help_feed/community/provider.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
@@ -37,12 +37,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
     return SliverToBoxAdapter(child: SizedBox(height: height ?? 16.0.h));
   }
 
-  SliverPersistentHeader _getEarnByHelpingDivider({double? paddingTop, double? paddingBottom}){
+  SliverPersistentHeader _getEarnByHelpingDivider(
+      {double? paddingTop, double? paddingBottom}) {
     return SliverPersistentHeader(
       pinned: true,
       delegate: StickyHeaderDelegate(
         child: Padding(
-          padding: EdgeInsets.only(top: paddingTop ?? 0, bottom: paddingBottom ?? 0),
+          padding:
+              EdgeInsets.only(top: paddingTop ?? 0, bottom: paddingBottom ?? 0),
           child: Divider(
             thickness: 1.2.h,
             height: 1.0,
@@ -55,19 +57,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
     );
   }
 
-  SliverToBoxAdapter _buildClickableTitle({
-    String? icon,
-    required String titleText,
-    required String buttonText,
-    required VoidCallback onTap,
-    double? paddingTop,
-    double? paddingBottom,
-    double? paddingLeft,
-    double? paddingRight
-  }) {
+  SliverToBoxAdapter _buildClickableTitle(
+      {String? icon,
+      required String titleText,
+      required String buttonText,
+      required VoidCallback onTap,
+      double? paddingTop,
+      double? paddingBottom,
+      double? paddingLeft,
+      double? paddingRight}) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(paddingLeft ?? 16.0.w, paddingTop ?? 16.0.h, paddingRight ?? 16.0.w, paddingBottom ?? 8.0.h),
+        padding: EdgeInsets.fromLTRB(
+            paddingLeft ?? 16.0.w,
+            paddingTop ?? 16.0.h,
+            paddingRight ?? 16.0.w,
+            paddingBottom ?? 8.0.h),
         child: InkWell(
           onTap: onTap,
           child: Row(
@@ -109,13 +114,15 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
     final postAsyncValue = ref.watch(communityTabProvider);
     final postNotifier = ref.read(communityTabProvider.notifier);
-    
-    bool isAuthenticated(){
+
+    bool isAuthenticated() {
       return userProfile != null && !userProfile.isGuest;
     }
-    AsyncValue<OrderPendingAction?> pendingActionAsyncValue = const AsyncValue.data(null);
 
-    if (isAuthenticated()){
+    AsyncValue<OrderPendingAction?> pendingActionAsyncValue =
+        const AsyncValue.data(null);
+
+    if (isAuthenticated()) {
       pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
     }
 
@@ -169,18 +176,20 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               // Pending action
               if (isAuthenticated())
                 pendingActionAsyncValue.when(
-                data: (order) {
-                  if (order == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  data: (order) {
+                    if (order == null) {
+                      return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    }
 
-                  return PendingActionBanner(
-                    order: order,
-                    onViewOrder: () => notifier.onViewOrder(context, order),
-                  );
-                },
-                loading: () => const SliverToBoxAdapter(),
-                error: (e, st) => const SliverToBoxAdapter(),
-              ),
-              
+                    return PendingActionBanner(
+                      order: order,
+                      onViewOrder: () => notifier.onViewOrder(context, order),
+                    );
+                  },
+                  loading: () => const SliverToBoxAdapter(),
+                  error: (e, st) => const SliverToBoxAdapter(),
+                ),
+
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
@@ -236,7 +245,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   );
                 }),
               ),
-              
+
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
@@ -248,7 +257,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 ),
               ),
               _sliverHSpacer(8.0.h),
-              
+
               // First 4 categories
               SliverToBoxAdapter(
                 child: GridView(
@@ -438,17 +447,20 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   createdOn: details.createdOn,
                   fileUris: details.fileUris,
                   onPressed: () => postNotifier.onPressed(context, details),
-                  onThreeDot: () => postNotifier.onThreeDot(context, details),
-                  onShare: () => postNotifier.onShare(context, details),
+                  onThreeDot: () => postNotifier.onMoreOption(context, details, true),
+                  onShare: () =>
+                      postNotifier.onShare(context, details.id, details.title),
                 );
               }
 
               return ViewerTaskDetailsCard(
                 taskDetails: details,
                 onPressed: () => postNotifier.onPressed(context, details),
-                onThreeDot: () => postNotifier.onThreeDot(context, details),
-                onShare: () => postNotifier.onShare(context, details),
-                onOfferHelp: () => postNotifier.onOfferHelp(context, details),
+                onThreeDot: () => postNotifier.onMoreOption(context, details, false),
+                onShare: () =>
+                    postNotifier.onShare(context, details.id, details.title),
+                onOfferHelp: () =>
+                    postNotifier.onOfferHelp(context, details.id),
               );
             },
           );

@@ -37,9 +37,10 @@ class SelectionOutlinedButton<T> extends StatelessWidget {
         return PopupMenuButton<T>(
           onOpened: _onOpened,
           onCanceled: _onCanceled,
-          offset: Offset(0, 4.0.h),
+          offset: Offset(0, -172.0.h),
           position: PopupMenuPosition.under,
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          // constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          color: Colors.white,
           itemBuilder: (BuildContext context) {
             return items.map(
               (item) {
@@ -57,7 +58,7 @@ class SelectionOutlinedButton<T> extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.all(12.0),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(6.0.r),
                   border: Border.all(
                     color: isExpanded ? epicBlue : Colors.grey.shade300,
                     width: 1.5,

@@ -121,7 +121,7 @@ abstract class FeedController {
     }
   }
 
-  static Future<ApiResponse<String>> postFeed({
+  static Future<ApiResponse<(int, String)?>> postFeed({
     int? id,
     required String title,
     required String content,
@@ -162,7 +162,12 @@ abstract class FeedController {
           method: id == null ? 'post' : 'put',
         ),
       );
-      return ApiResponse<String>(data: response.data);
+
+      if (id != null) return ApiResponse();
+
+      final postId = response.data['id'];
+      final address = response.data['address'];
+      return ApiResponse(data: (postId, address));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

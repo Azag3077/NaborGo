@@ -118,6 +118,7 @@ class UserProfileImage extends StatelessWidget {
             offset: Offset(10.0.w, 10.0.h),
             position: PopupMenuPosition.under,
             enabled: !isLoading,
+            color: Colors.white,
             itemBuilder: (BuildContext context) {
               return <PopupMenuItem>[
                 _buildPopupMenuItem(
@@ -128,6 +129,8 @@ class UserProfileImage extends StatelessWidget {
                 ),
                 PopupMenuItem(
                   height: 24.0.h,
+                  onTap: () {},
+                  padding: EdgeInsets.zero,
                   child: ExpansionTile(
                     title: Row(
                       spacing: 8.0.w,
@@ -146,6 +149,12 @@ class UserProfileImage extends StatelessWidget {
                         ),
                       ],
                     ),
+                    shape: Border.symmetric(
+                      horizontal: BorderSide(
+                        color: Colors.grey.shade300,
+                      ),
+                    ),
+                    tilePadding: EdgeInsets.only(left: 12.0.w),
                     minTileHeight: 24.0.h,
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     expandedAlignment: Alignment.centerLeft,

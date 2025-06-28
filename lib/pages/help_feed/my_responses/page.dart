@@ -8,7 +8,7 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
-import '../../../unauthenticated/page.dart';
+import '../../unauthenticated/page.dart';
 import 'components/card.dart';
 import 'provider.dart';
 

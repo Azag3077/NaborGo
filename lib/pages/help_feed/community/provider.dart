@@ -4,24 +4,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import r'package:geolocator/geolocator.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../../data/network/api_services/feed.dart';
-import '../../../../components/spinner.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
-import '../../../../data/network/constants.dart';
-import '../../../../pages/offer_help/page.dart';
-import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
+import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
-import '../../../../utils/toast.dart';
-import '../../../account/provider.dart';
-import '../../../post_request/page.dart';
-import '../../../post_order_details/page.dart';
-import '../my_post/provider.dart';
-import 'components/bottom_sheet.dart';
+import '../../account/provider.dart';
+import '../../post_order_details/page.dart';
+import '../providers.dart';
 
 enum FilterKey {
   $Default,
@@ -40,7 +33,7 @@ final communityTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<PostDetails>>(
         _AsyncNotifier.new);
 
-class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
+class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
   final _pageSize = 20;
 
   @override
@@ -119,6 +112,38 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
     state = AsyncData(value);
   }
 
+  void removeSingle(int postId) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    data.removeWhere((e) => e.id == postId);
+    final value = state.value!.copyWith(data: [...data]);
+    state = AsyncData(value);
+  }
+
+  void updateEditedValue({
+    required int postId,
+    String? title,
+    String? description,
+    List<String>? fileUris,
+  }) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == postId).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] = item.copyWith(
+      title: title,
+      content: description,
+      fileUris: fileUris,
+    );
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
   void onPressed(BuildContext context, PostDetails details) {
     final userProfile = ref.read(userProfileProvider);
 
@@ -132,93 +157,18 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<PostDetails> {
         routedFrom: PostOrderDetailsRoutedFrom.community,
       ),
     );
-
-    return;
-
-    // if (details.userId == userProfile!.id) {
-    //   pushNamed(
-    //     context,
-    //     CustomerPostOrderDetailsPage.routeName,
-    //     arguments: PostOrderDetailsPageArgsOld(
-    //       postId: details.id,
-    //       routeFrom: PostOrderDetailsRouteFrom.community,
-    //     ),
-    //   );
-    // } else {
-    //   pushNamed(
-    //     context,
-    //     VendorPostOrderDetailsPage.routeName,
-    //     arguments: PostOrderDetailsPageArgs(
-    //       postId: details.id,
-    //       isRegularOrder: false,
-    //       isOwnedByCustomer: details.userId == userProfile!.id,
-    //       routedFrom: OrderDetailsRoutedFrom.community,
-    //     ),
-    //     // arguments: VendorPostOrderDetailsPageArgs(
-    //     //   postId: details.id,
-    //     //   routeFrom: VendorPostOrderDetailsRouteFrom.community,
-    //     // ),
-    //   );
-    // }
   }
 
-  Future<void> onThreeDot(BuildContext context, PostDetails feed) async {
-    final userProfile = ref.read(userProfileProvider);
-
-    if (feed.userId == userProfile!.id) {
-      return ref
-          .read(myPostTabProvider.notifier)
-          .onThreeDot(context, feed.toUserFeed())
-          .ignore();
-    }
-
-    final reportAsSpam = await showModalBottomSheet<bool?>(
-      context: context,
-      builder: (_) => const FeedMoreOptionsBottomSheetContent(),
-    );
-
-    if (!context.mounted || reportAsSpam != true) return;
-
-    final spamType = await showModalBottomSheet<int?>(
-      context: context,
-      builder: (_) => const ReportAsSpamBottomSheetContent(),
-    );
-
-    if (!context.mounted || spamType is! int || spamType.isNegative) return;
-
-    _onReport(context, feed.id, spamType);
+  void onOfferHelp(BuildContext context, int postId) {
+    ref
+        .read(navigationScreenProvider.notifier)
+        .showOfferBottomSheet(context, postId);
   }
-
-  Future<void> _onReport(BuildContext context, int id, int type) async {
-    showSpinnerDialog(context, canPop: true);
-    final result = await FeedController.spamFeed(id, type);
-
-    if (!context.mounted) return;
-
-    pop(context);
-
-    if (result.hasError) return showToast(result.error!.message);
-
-    onRefresh();
-  }
-
-  void onShare(BuildContext context, PostDetails feed) async {
-    final link = '${baseUrl}deeplinks/posts/${feed.id}';
-    await SharePlus.instance.share(
-      ShareParams(
-        text: 'Check out this post: $link',
-        subject: feed.title,
-      ),
-    );
-  }
-
-  void onOfferHelp(BuildContext context, PostDetails feed) =>
-      pushNamed(context, OfferHelpPage.routeName, arguments: feed);
 
   void onPostFeed(BuildContext context) {
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'post your request')) return;
 
-    pushNamed(context, PostRequestPage.routeName);
+    ref.read(navigationScreenProvider.notifier).showPostBottomSheet(context);
   }
 }

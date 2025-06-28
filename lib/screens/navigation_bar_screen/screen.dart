@@ -7,7 +7,6 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../pages/help_feed/page.dart';
-import '../../pages/post_request/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
@@ -29,7 +28,7 @@ class NavigationScreen extends ConsumerWidget {
         ? <Widget>[
             const CustomerHomeScreen(),
             const SearchScreen(),
-            const PostRequestPage(null),
+            const Scaffold(),
             const HelpFeedPage(),
             const CustomerOrdersScreen(),
           ]
@@ -61,7 +60,7 @@ class NavigationScreen extends ConsumerWidget {
         floatingActionButton: currentPageIndex == 13
             ? null
             : FloatingActionButton(
-                onPressed: () => notifier.navigateToPostScreen(context),
+                onPressed: () => notifier.showPostBottomSheet(context),
                 elevation: 0,
                 backgroundColor: Colors.white,
                 heroTag: 'bottom-nav-button-tag',
@@ -125,7 +124,7 @@ class NavigationScreen extends ConsumerWidget {
               label: 'Post',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.groups_outlined),
+              icon: const Icon(Icons.groups_outlined),
               activeIcon: Icon(
                 Icons.groups,
                 color: epicBlue,
