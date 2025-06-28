@@ -74,144 +74,146 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
     final state = ref.watch(postRequestPageProvider);
     final notifier = ref.read(postRequestPageProvider.notifier);
 
-    return PopScope<bool>(
-      canPop: !state.hasChanged,
-      onPopInvokedWithResult: (didPop, result) =>
-          notifier.onPopInvokedWithResult(context, didPop, result),
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              widget.id == null ? 'Post a request' : 'Update request',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 20.0.sp,
+    return SafeArea(
+      child: PopScope<bool>(
+        canPop: !state.hasChanged,
+        onPopInvokedWithResult: (didPop, result) =>
+            notifier.onPopInvokedWithResult(context, didPop, result),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                widget.id == null ? 'Post a request' : 'Update request',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20.0.sp,
+                ),
               ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.max,
-                    children: <Widget>[
-                      16.0.verticalSpace,
-                      CustomTextFormField(
-                        label: 'Request Title',
-                        hintText: 'What do you need?',
-                        validator: Validator.validateName,
-                        controller: _titleController,
-                        onChanged: notifier.updateTitle,
-                        textCapitalization: TextCapitalization.sentences,
-                        margin: EdgeInsets.zero,
-                        maxLength: 250,
-                        maxLines: 4,
-                        minLines: 1,
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            '${state.title.length}/250',
-                            style: TextStyle(
-                              fontSize: 12.0.sp,
-                              fontWeight: FontWeight.normal,
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: <Widget>[
+                        16.0.verticalSpace,
+                        CustomTextFormField(
+                          label: 'Request Title',
+                          hintText: 'What do you need?',
+                          validator: Validator.validateName,
+                          controller: _titleController,
+                          onChanged: notifier.updateTitle,
+                          textCapitalization: TextCapitalization.sentences,
+                          margin: EdgeInsets.zero,
+                          maxLength: 250,
+                          maxLines: 4,
+                          minLines: 1,
+                        ),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              '${state.title.length}/250',
+                              style: TextStyle(
+                                fontSize: 12.0.sp,
+                                fontWeight: FontWeight.normal,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      DescriptionTextField(
-                        labelText: 'Additional note (optional)',
-                        hintText: 'Describe what you need',
-                        controller: _descriptionController,
-                        textCapitalization: TextCapitalization.sentences,
-                        maxLength: 400,
-                        length: state.description.length,
-                        onChanged: notifier.updateDescription,
-                      ),
-                      SelectionOutlinedButton<AttachMode>(
-                        prefixIcon: const Icon(
-                          Icons.attach_file,
-                          color: Color(0XFF717171),
+                        DescriptionTextField(
+                          labelText: 'Additional note (optional)',
+                          hintText: 'Describe what you need',
+                          controller: _descriptionController,
+                          textCapitalization: TextCapitalization.sentences,
+                          maxLength: 400,
+                          length: state.description.length,
+                          onChanged: notifier.updateDescription,
                         ),
-                        hintText: 'Attach images (Optional)',
-                        itemBuilder: (item) {
-                          return Row(
-                            spacing: 8.0.w,
-                            children: <Widget>[
-                              Icon(
-                                item.isCamera
-                                    ? Icons.camera_alt_outlined
-                                    : Icons.image_outlined,
-                                color: Colors.blueGrey.shade600,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  item.text,
-                                  style: TextStyle(
-                                    color: Colors.blueGrey.shade600,
+                        SelectionOutlinedButton<AttachMode>(
+                          prefixIcon: const Icon(
+                            Icons.attach_file,
+                            color: Color(0XFF717171),
+                          ),
+                          hintText: 'Attach images (Optional)',
+                          itemBuilder: (item) {
+                            return Row(
+                              spacing: 8.0.w,
+                              children: <Widget>[
+                                Icon(
+                                  item.isCamera
+                                      ? Icons.camera_alt_outlined
+                                      : Icons.image_outlined,
+                                  color: Colors.blueGrey.shade600,
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    item.text,
+                                    style: TextStyle(
+                                      color: Colors.blueGrey.shade600,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            );
+                          },
+                          items: AttachMode.values,
+                          onSelected: (mode) {
+                            if (mode.isCamera) {
+                              return notifier.takePicture().ignore();
+                            }
+                            notifier.openFilePicker();
+                          },
+                        ),
+                        ...state.filePaths.map((path) {
+                          return FileDetailsContainer(
+                            image: path,
+                            onRemoveImage: (img) => notifier.removeImage(img),
                           );
-                        },
-                        items: AttachMode.values,
-                        onSelected: (mode) {
-                          if (mode.isCamera) {
-                            return notifier.takePicture().ignore();
-                          }
-                          notifier.openFilePicker();
-                        },
-                      ),
-                      ...state.filePaths.map((path) {
-                        return FileDetailsContainer(
-                          image: path,
-                          onRemoveImage: (img) => notifier.removeImage(img),
-                        );
-                      }),
-                    ],
+                        }),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            24.0.verticalSpace,
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: borderColor,
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
-              child: AppButton.filled(
-                onPressed: !state.hasChanged || state.isEmpty
-                    ? null
-                    : () => notifier.onPostRequest(
-                          context: context,
-                          formKey: _formKey,
-                          postId: widget.id,
-                          title: _titleController.text.trim(),
-                          description: _descriptionController.text.trim(),
-                        ),
-                padding: EdgeInsets.symmetric(vertical: 14.0.h),
-                text: '${widget.id == null ? 'Post' : 'Update'} request',
-              ),
-            ).animateBaseButton(),
-          ],
+              24.0.verticalSpace,
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: borderColor,
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
+                child: AppButton.filled(
+                  onPressed: !state.hasChanged || state.isEmpty
+                      ? null
+                      : () => notifier.onPostRequest(
+                            context: context,
+                            formKey: _formKey,
+                            postId: widget.id,
+                            title: _titleController.text.trim(),
+                            description: _descriptionController.text.trim(),
+                          ),
+                  padding: EdgeInsets.symmetric(vertical: 14.0.h),
+                  text: '${widget.id == null ? 'Post' : 'Update'} request',
+                ),
+              ).animateBaseButton(),
+            ],
+          ),
         ),
       ),
     );

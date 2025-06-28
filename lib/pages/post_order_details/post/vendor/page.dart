@@ -195,9 +195,11 @@ class VendorPostDetailsPage extends ConsumerWidget {
       expandBottomSheet: expandBottomSheet,
       isLoading: isLoading,
       isCustomer: false,
-      isLoadingSilently: state,
+      isLoadingSilently: state.isLoadingSilently,
       onPostOffer: () => notifier.onPostOffer(context),
       onMarkAsComplete: () => notifier.onMarkAsComplete(context),
+      imageGridIsExpanded: state.imageGridIsExpanded,
+      toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage),
       onCallUser: () => notifier.onCallUser(context, username),

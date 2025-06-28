@@ -27,23 +27,27 @@ class _State {
     this.expandBottomSheet = true,
     this.selectedOfferId,
     this.isAcceptingOffer,
+    this.imageGridIsExpanded = true,
   });
 
   final bool isLoadingSilently;
   final bool expandBottomSheet;
   final int? selectedOfferId;
   final bool? isAcceptingOffer;
+  final bool imageGridIsExpanded;
 
   _State copyWith({
     bool? isLoadingSilently,
     bool? expandBottomSheet,
     int? selectedOfferId,
     bool? isAcceptingOffer,
+    bool? imageGridIsExpanded,
     bool clearOffer = false,
   }) {
     return _State(
       isLoadingSilently: isLoadingSilently ?? this.isLoadingSilently,
       expandBottomSheet: expandBottomSheet ?? this.expandBottomSheet,
+      imageGridIsExpanded: imageGridIsExpanded ?? this.imageGridIsExpanded,
       selectedOfferId:
           clearOffer ? null : selectedOfferId ?? this.selectedOfferId,
       isAcceptingOffer:
@@ -56,7 +60,14 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   @override
   _State build(int arg) {
     ref.onResume(_onResume);
+
+    _makeFakeCall();
     return const _State();
+  }
+
+  Future<void> _makeFakeCall() async {
+    await Future.delayed(const Duration(seconds: 2));
+    // toggleImageGridExpansion();
   }
 
   void _onResume() {
@@ -69,6 +80,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   void toggleExpandButton() =>
       state = state.copyWith(expandBottomSheet: !state.expandBottomSheet);
+
+  void toggleImageGridExpansion() =>
+      state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
 
   void onMoreOption(BuildContext context) => ref
       .read(communityTabProvider.notifier)

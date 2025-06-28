@@ -195,6 +195,8 @@ class _Page extends ConsumerWidget {
                       isLoading: orderDetailsAsyncValue.isLoading,
                       isCustomer: true,
                       status: RegularOrderStatus.$Completed, // NOT IN USE,
+                      // imageGridIsExpanded: state.imageGridIsExpanded,
+                      // toggleImageGridExpansion: notifier.toggleImageGridExpansion,
                     ),
 
                     if (extraDetails != null &&
