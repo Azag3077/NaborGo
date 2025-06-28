@@ -5,25 +5,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
+import 'chat_screen_args.dart';
 import 'components/emoji_picker_layout.dart';
 import 'components/media_layout.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
-
-class ChatScreenArgs {
-  const ChatScreenArgs({
-    required this.orderId,
-    required this.photoFileUri,
-    required this.username,
-    required this.isRegularOrder
-  });
-
-  final String orderId;
-  final String? photoFileUri;
-  final String username;
-  final bool isRegularOrder;
-}
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen(this.args, {super.key});

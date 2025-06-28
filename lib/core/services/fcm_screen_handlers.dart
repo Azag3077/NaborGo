@@ -5,6 +5,8 @@ import '../../data/models/feed.dart';
 import '../../main.dart';
 import '../../pages/post_order_details/page.dart';
 import '../../routers/router.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
 
 typedef ScreenHandler = Future<void> Function(
   BuildContext context,
@@ -14,20 +16,35 @@ typedef ScreenHandler = Future<void> Function(
 /// Maps FCM `data['screen']` values to navigation handlers.
 /// Add new entries here when you need to support more screens.
 final Map<String, ScreenHandler> screenHandlers = {
-  'PostDetails': (ctx, data) async {
+  'OrderChat': (ctx, data, {bool showSnackBar = false}) async {
+    final details = ChatScreenArgs.mapForChatScreen(data);
+
+    await pushNamed(
+      ctx,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        username: details.username,
+        isRegularOrder: details.isRegularOrder,
+        orderId: details.orderId,
+        photoFileUri: details.photoFileUri,
+      ),
+    );
+  },
+  'PostDetails': (ctx, data, {bool showSnackBar = true}) async {
     final details = PostDetails.mapForAcceptedPostScreen(data);
     await pushNamed(
       ctx,
       PostOrderDetailsPageBuilder.routeName,
       arguments: PostOrderDetailsPageBuilderArgs(
         postId: details.id,
+        object: details,
         isRegularOrder: false,
-        isOwnedByCustomer: false, //TODO: Get actual value
+        isOwnedByCustomer: false,
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
   },
-  'OrderDetails': (ctx, data) async {
+  'OrderDetails': (ctx, data, {bool showSnackBar = true}) async {
     const routeName = PostOrderDetailsPageBuilder.routeName;
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = PostOrderDetailsPageBuilderArgs(
@@ -45,7 +62,6 @@ final Map<String, ScreenHandler> screenHandlers = {
         await pushNamed(ctx, routeName, arguments: arg);
       }
       if (!ctx.mounted) return;
-
       await pushNamed(ctx, routeName, arguments: arg);
     }
   },
