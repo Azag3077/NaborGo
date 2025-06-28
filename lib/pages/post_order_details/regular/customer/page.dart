@@ -58,11 +58,10 @@ class _CustomerRegularOrderDetailsPageState
           ref.read(orderDetailsStateProvider.notifier).state = updated;
           ref.read(initProvider.notifier).state = true;
         });
-      } else if (widget.orderDetails != null &&
-          widget.orderDetails is OrderDetails) {
-        ref.read(orderDetailsStateProvider.notifier).state =
-            widget.orderDetails as OrderDetails;
-        ref.read(initProvider.notifier).state = true;
+      } else if (widget.orderDetails != null && widget.orderDetails is OrderDetails) {
+          ref.read(orderDetailsStateProvider.notifier).state =
+              widget.orderDetails as OrderDetails;
+          ref.read(initProvider.notifier).state = true;
       } else {
         final provider = customerOrdersPageProvider(widget.orderTab);
         final d = ref.read(provider).value!.data;

@@ -289,7 +289,6 @@ class ChatNotifier extends StateNotifier<_State> {
       _position ??= await _getUserCurrentPosition();
       final newMessageDto = MessageDto(
         orderId: _orderId,
-        senderUserId: senderUserId,
         message: state.message,
         files: files,
         latitude: _position!.latitude,

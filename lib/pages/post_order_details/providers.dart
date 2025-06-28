@@ -12,6 +12,7 @@ import '../../data/network/api_services/feed.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
 import '../../screens/orders_screen/customer/provider.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/toast.dart';
@@ -89,7 +90,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
       context,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        isVendorOrder: false,
+        isRegularOrder: false,
         orderId: orderId,
         username: username,
         photoFileUri: profileImage,

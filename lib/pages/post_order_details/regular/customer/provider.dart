@@ -13,6 +13,7 @@ import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
+import '../../../../screens/chat/chat_screen_args.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/dail_contact.dart';
 import '../../../../utils/toast.dart';
@@ -233,7 +234,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       context,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        isVendorOrder: true,
+        isRegularOrder: true,
         orderId: arg,
         photoFileUri: null,
         username: state.value!.otherPartyName,

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mime/mime.dart';
-import 'package:work4me/screens/chat/chat_hub.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
@@ -20,7 +19,8 @@ import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import '../media_display/models/media.dart';
 import '../media_display/page.dart';
-import 'chat_screen.dart';
+import 'chat_hub.dart';
+import 'chat_screen_args.dart';
 import 'components/message_box.dart';
 import 'model.dart';
 
@@ -141,7 +141,7 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = args.isVendorOrder
+    final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(
@@ -258,7 +258,7 @@ class ChatNotifier extends StateNotifier<_State> {
       final position = await Geolocator.getCurrentPosition();
       final newMessageDto = MessageDto(
         orderId: args.orderId,
-        senderUserId: senderUserId,
+        isRegularOrder: args.isRegularOrder,
         message: state.message,
         files: files,
         latitude: position.latitude,
