@@ -61,6 +61,11 @@ abstract class PaginatedAsyncNotifier<T>
     await _fetchData(rebuild: true);
   }
 
+  Future<bool?> resetState() async {
+    state = const AsyncLoading();
+    return await _fetchData(rebuild: true);
+  }
+
   Future<bool?> onRefresh() async => await _fetchData(rebuild: true);
 
   Future<bool?> onFetch() async => await _fetchData(rebuild: false);

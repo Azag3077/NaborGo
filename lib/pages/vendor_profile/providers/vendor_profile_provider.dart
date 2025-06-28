@@ -125,6 +125,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
     if (!context.mounted) return;
 
+    final orderRef = orderDetails.extraDetails!.reference.split('-').first;
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
@@ -133,7 +134,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         duration: const Duration(milliseconds: 600),
       ),
       builder: (_) => SuccessfulBottomSheet(
-          orderDetails.extraDetails!.reference.split('-').last),
+        title: 'Order Confirmed',
+        subtitle: 'Order ID: $orderRef',
+        actionButtonText: 'View order',
+      ),
     );
 
     if (!context.mounted || result is! int) return;

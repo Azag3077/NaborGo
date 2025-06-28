@@ -176,9 +176,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onCallUser: () => notifier.onCallUser(context, username),
       onMakePayment: () => notifier.onMakePayment(context),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!),
-      onShare: () => notifier.onShare(context),
       onEdit: () => notifier.onEdit(context),
-      onDelete: () => notifier.onDelete(context),
+      onMoreOption: () => notifier.onMoreOption(context),
       reference: reference?.split('-').first,
     );
   }

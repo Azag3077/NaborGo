@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../components/error_widget.dart';
+import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/offer.dart';
 import '../../../../screens/image_viewer/provider.dart';
 import '../../page.dart';
 import '../../providers.dart';
@@ -37,6 +41,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
     double? averageRating;
     Dispute? dispute;
     List<String>? imageUrls;
+    Offer? offer;
     num? price;
     DateTime? acceptedDate;
     RefreshCallback onRefresh;
@@ -80,7 +85,51 @@ class VendorPostDetailsPage extends ConsumerWidget {
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
-        return const Center(child: Text('Un Implemented'));
+        final provider = vendorPostDetailsByIdFutureProvider;
+        final asyncValue = ref.watch(provider(postId));
+        onRefresh = () => ref.refresh(provider(postId).future);
+
+        if (asyncValue.isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Task Details')),
+            body: Center(
+              child: CircularProgressIndicator(
+                color: epicBlue,
+                strokeCap: StrokeCap.round,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              ),
+            ),
+          );
+        }
+
+        if (asyncValue.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Task Details')),
+            body: Padding(
+              padding: EdgeInsets.only(top: 100.0.h),
+              child: FutureErrorWidget(
+                error: asyncValue.error!,
+                stackTrace: asyncValue.stackTrace!,
+                actionCallback: onRefresh,
+              ),
+            ),
+          );
+        }
+
+        final details = asyncValue.value!;
+        isLoading = asyncValue.isLoading;
+        // id = details.id;
+        // userId = details.userId;
+        // postId = details.postId;
+        title = details.title;
+        content = details.content;
+        username = details.customerName;
+        profileImage = details.customerPhotoFileUri;
+        // distanceAwayInMetres = details.distanceAwayInMetres;
+        createdOn = details.createdOn;
+        imageUrls = details.fileUris;
+        // hasSubmittedOffer = details.hasSubmittedOffer;
+        status = details.status;
     }
 
     switch (status) {
@@ -95,6 +144,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         isLoading = asyncValue.isLoading;
         address = asyncValue.valueOrNull?.customerAddress ?? address;
         imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
+        offer = asyncValue.valueOrNull?.offer;
 
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$PendingStartConfirmation:
@@ -139,6 +189,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       dispute: dispute,
       imageUrls: imageUrls,
       price: price,
+      offer: offer,
       acceptedDate: acceptedDate,
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,
@@ -150,6 +201,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage),
       onCallUser: () => notifier.onCallUser(context, username),
+      // onEdit: () => notifier.onEdit(context, username),
       reference: reference?.split('-').first,
     );
   }

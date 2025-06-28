@@ -8,8 +8,8 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
-import '../../../unauthenticated/page.dart';
-import 'components/card.dart';
+import '../../unauthenticated/page.dart';
+import '../components/card.dart';
 import 'provider.dart';
 
 class MyPostTab extends ConsumerWidget {
@@ -106,8 +106,8 @@ class MyPostTab extends ConsumerWidget {
               status: details.status,
               offersCount: details.offersCount,
               onPressed: () => notifier.onPressed(context, details),
-              onThreeDot: () => notifier.onThreeDot(context, details),
-              onShare: () => notifier.onShare(context, details),
+              onThreeDot: () => notifier.onMoreOption(context, details, true),
+              onShare: () => notifier.onShare(context, details.id, details.title),
             );
           },
         );

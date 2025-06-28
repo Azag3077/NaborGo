@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../components/bottom_sheet_layout.dart';
 import '../../data/enums.dart';
@@ -7,15 +8,16 @@ import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/customer_offer.dart';
+import '../../data/network/api_services/feed.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/orders_screen/customer/provider.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/toast.dart';
-import '../help_feed/tabs/community/provider.dart';
-import '../help_feed/tabs/my_post/provider.dart';
-import '../help_feed/tabs/my_responses/provider.dart';
+import '../help_feed/community/provider.dart';
+import '../help_feed/my_post/provider.dart';
+import '../help_feed/my_responses/provider.dart';
 
 final postAddressAndFilesFutureProvider =
     FutureProvider.family<PostAddressAndFiles, int>((_, postId) async =>
@@ -35,6 +37,22 @@ final vendorPostDetailsFutureProvider =
 final customerOrderDetailsFutureProvider =
     FutureProvider.family<OrderExtraDetails, String>((_, orderId) async =>
         await OrdersController.getCustomerOrderDetails(orderId, false));
+
+final vendorPostDetailsByIdFutureProvider =
+    FutureProvider.family<PostDetails, int>((_, postId) async {
+  Position? pos = await Geolocator.getLastKnownPosition();
+  pos ??= await Geolocator.getCurrentPosition();
+
+  final result = await FeedController.getById(
+    id: postId,
+    latitude: pos.latitude,
+    longitude: pos.longitude,
+  );
+
+  if (result.hasError) throw result.error!;
+
+  return result.data!;
+});
 
 abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     extends FamilyNotifier<State, Arg> {

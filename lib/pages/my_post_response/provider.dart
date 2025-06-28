@@ -10,13 +10,12 @@ import '../../../../components/spinner.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
-import '../../../../pages/offer_help/page.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
-import '../help_feed/tabs/community/provider.dart';
-import '../help_feed/tabs/my_post/provider.dart';
-import '../post_request/page.dart';
+import '../../screens/navigation_bar_screen/provider.dart';
+import '../help_feed/community/provider.dart';
+import '../help_feed/my_post/provider.dart';
 import 'page.dart';
 
 final myPostResponsePageProvider = AsyncNotifierProviderFamily<_AsyncNotifier,
@@ -55,14 +54,16 @@ class _AsyncNotifier
     // );
   }
 
-  void _onEdit(BuildContext context, UserFeed details) =>
-      pushReplacementNamed(context, PostRequestPage.routeName,
-          arguments: PostRequestPageArgs(
-            id: details.id,
-            title: details.title,
-            content: details.content,
-            fileUris: details.fileUris,
-          ));
+  void _onEdit(BuildContext context, UserFeed details) {
+    pop(context);
+    ref.read(navigationScreenProvider.notifier).showPostBottomSheet(
+          context,
+          id: details.id,
+          title: details.title,
+          content: details.content,
+          fileUris: details.fileUris,
+        );
+  }
 
   Future<void> _onDelete(BuildContext context, UserFeed feed) async {
     pop(context);
@@ -95,6 +96,7 @@ class _AsyncNotifier
 
   void onShare(BuildContext context, UserFeed feed) {}
 
-  void onOfferHelp(BuildContext context, UserFeed feed) =>
-      pushNamed(context, OfferHelpPage.routeName, arguments: feed);
+  void onOfferHelp(BuildContext context, int postId) => ref
+      .read(navigationScreenProvider.notifier)
+      .showOfferBottomSheet(context, postId);
 }

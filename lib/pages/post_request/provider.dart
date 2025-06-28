@@ -11,10 +11,12 @@ import '../../constants/asset_path.dart';
 import '../../data/models/vendor_service.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../pages/vendor_profile/page.dart';
-import '../../routers/router.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
-import '../help_feed/tabs/community/provider.dart';
-import '../help_feed/tabs/my_post/provider.dart';
+import '../help_feed/community/provider.dart';
+import '../help_feed/my_post/provider.dart';
+import '../post_order_details/page.dart';
+import '../vendor_profile/components/bottom_sheet.dart';
 import 'components/bottom_sheet.dart';
 
 final postRequestPageProvider =
@@ -25,24 +27,32 @@ class _State {
     this.isEmpty = true,
     this.hasChanged = false,
     this.isUrgent = false,
+    this.title = '',
+    this.description = '',
     this.filePaths = const {},
   });
 
   final bool isEmpty;
   final bool hasChanged;
   final bool isUrgent;
+  final String title;
+  final String description;
   final Set<String> filePaths;
 
   _State copyWith({
     bool? isEmpty,
     bool? hasChanged,
     bool? isUrgent,
+    String? title,
+    String? description,
     Set<String>? filePaths,
   }) {
     return _State(
       isEmpty: isEmpty ?? this.isEmpty,
       hasChanged: hasChanged ?? this.hasChanged,
       isUrgent: isUrgent ?? this.isUrgent,
+      title: title ?? this.title,
+      description: description ?? this.description,
       filePaths: filePaths ?? this.filePaths,
     );
   }
@@ -59,6 +69,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     _getUserCurrentPosition();
     return const _State();
   }
+
+  void updateTitle(String value) => state = state.copyWith(title: value);
+
+  void updateDescription(String value) =>
+      state = state.copyWith(description: value);
 
   Future<Position> _getUserCurrentPosition() async =>
       _position = await Geolocator.getCurrentPosition();
@@ -211,15 +226,62 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
 
     pop(context);
-
     if (result.hasError) return showToast(result.error!.message);
 
-    pop(context);
+    if (ref.exists(communityTabProvider)) {
+      ref.read(communityTabProvider.notifier).onRefresh();
+    }
 
-    final value = postId == null ? 'added' : 'updated';
-    showToast('Your post was $value successfully');
-    ref.read(communityTabProvider.notifier).onRefresh();
-    ref.read(myPostTabProvider.notifier).onRefresh();
+    if (ref.exists(myPostTabProvider)) {
+      ref.read(myPostTabProvider.notifier).onRefresh();
+    }
+
+    if (postId == null) return _handleSuccess(context, result.data!);
+
+    pop(context);
+    showToast('Your post was updated successfully');
+    if (ref.exists(communityTabProvider)) {
+      final notifier = ref.read(communityTabProvider.notifier);
+      notifier.updateEditedValue(
+        postId: postId,
+        title: title,
+        description: description,
+        fileUris: state.filePaths.toList(),
+      );
+    }
+  }
+
+  Future<void> _handleSuccess(BuildContext context, (int, String) data) async {
+    final result = await showModalBottomSheet<int?>(
+      context: context,
+      enableDrag: false,
+      isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 600),
+      ),
+      builder: (_) => const SuccessfulBottomSheet(
+        title: 'Post Confirmed',
+        actionButtonText: 'View post',
+      ),
+    );
+
+    if (!context.mounted || result is! int) return;
+
+    if (result == 0) {
+      return pushReplacementNamed(
+        context,
+        PostOrderDetailsPageBuilder.routeName,
+        arguments: PostOrderDetailsPageBuilderArgs(
+          // object: postDetails,
+          postId: data.$1,
+          isRegularOrder: false,
+          isOwnedByCustomer: true,
+          routedFrom: PostOrderDetailsRoutedFrom.community,
+        ),
+      );
+    }
+
+    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 
   Future _showSuggestedVendorsBottomSheet(

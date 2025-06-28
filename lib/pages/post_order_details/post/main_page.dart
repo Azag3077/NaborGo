@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/animated_widgets.dart';
 import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
@@ -12,7 +13,6 @@ import '../../../data/models/offer.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/details_layout.dart';
 import '../components/interested_helpers_view.dart';
-import '../components/popup_menu_item.dart';
 import '../components/service_and_ref_row.dart';
 import '../regular/components/profile_and_contact_row.dart';
 import 'components/base_button.dart';
@@ -47,6 +47,7 @@ class MainDetailsPage extends ConsumerWidget {
     required this.price,
     this.acceptedDate,
     this.expandBottomSheet,
+    this.offer,
     required this.isLoading,
     required this.isCustomer,
     required this.isLoadingSilently,
@@ -55,9 +56,8 @@ class MainDetailsPage extends ConsumerWidget {
     this.onMarkAsComplete,
     this.onMakePayment,
     this.onReviewOrder,
-    this.onShare,
     this.onEdit,
-    this.onDelete,
+    this.onMoreOption,
     required this.onChatUser,
     required this.onCallUser,
   });
@@ -69,6 +69,7 @@ class MainDetailsPage extends ConsumerWidget {
   final RegularOrderStatus status;
   final String title;
   final bool? hasReviewed;
+  final Offer? offer;
   final String? content; // Not in order
   final String? address; // Not in community, response and order
   final String? reference; // Not in community, response and order
@@ -97,9 +98,8 @@ class MainDetailsPage extends ConsumerWidget {
   final VoidCallback? onReviewOrder;
   final VoidCallback? onChatUser;
   final VoidCallback? onCallUser;
-  final VoidCallback? onShare;
   final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
+  final VoidCallback? onMoreOption;
   final RefreshCallback onRefresh;
 
   @override
@@ -109,34 +109,10 @@ class MainDetailsPage extends ConsumerWidget {
         title: const Text('Task Details'),
         actions: <Widget>[
           if (status.isPending || status.isAvailable)
-            PopupMenuButton(
-              position: PopupMenuPosition.under,
-              offset: const Offset(0.0, 8.0),
-              itemBuilder: (BuildContext context) {
-                return <CustomPopupMenuItem>[
-                  CustomPopupMenuItem(
-                    text: 'Share post',
-                    iconData: Icons.share_outlined,
-                    onTap: onShare,
-                  ),
-                  if (status.isPending)
-                    CustomPopupMenuItem(
-                      text: 'Edit post',
-                      iconData: Icons.drive_file_rename_outline,
-                      onTap: onEdit,
-                    ),
-                  if (status.isPending)
-                    CustomPopupMenuItem(
-                      text: 'Delete post',
-                      iconData: CupertinoIcons.delete,
-                      iconColor: Theme.of(context).colorScheme.error,
-                      textColor: Theme.of(context).colorScheme.error,
-                      onTap: onDelete,
-                    ),
-                ];
-              },
+            IconButton(
+              onPressed: onMoreOption,
+              icon: const Icon(Icons.more_vert),
             ),
-          12.0.horizontalSpace,
         ],
       ),
       body: Column(
@@ -184,6 +160,56 @@ class MainDetailsPage extends ConsumerWidget {
                   ),
                   8.0.verticalSpace,
                   Divider(height: 18.0.h),
+
+                  if (offer != null)
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                      margin: EdgeInsets.only(bottom: 12.0.w),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          12.0.verticalSpace,
+                          Text('Your Offer', style: Work4MeTextStyle.postTitle),
+                          if (offer!.response != null)
+                            Text(
+                              offer!.response!,
+                              style: Work4MeTextStyle.postContent,
+                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Text(
+                                offer!.price.toPrice(),
+                                style: Work4MeTextStyle.userName,
+                              ),
+                              if (offer!.attachmentCount > 1)
+                                Text(
+                                  '${offer!.attachmentCount} '
+                                  'attachment${offer!.attachmentCount > 1 ? 's' : ''}',
+                                  style: Work4MeTextStyle.postFooterAction,
+                                ),
+                              IconButton(
+                                onPressed: () {},
+                                icon: const Icon(Icons.more_horiz),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: const Color(0xFF2B2B2B),
+                                  padding: EdgeInsets.all(6.0.sp),
+                                  minimumSize: Size.zero,
+                                  iconSize: 20.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                          6.0.verticalSpace,
+                        ],
+                      ),
+                    ),
 
                   /// 📋 Request Details
                   PostDetailLayout(

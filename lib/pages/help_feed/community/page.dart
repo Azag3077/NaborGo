@@ -3,14 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
-import '../../../../components/app_buttons.dart';
 import '../../../../components/error_widget.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
-import 'components/card.dart';
+import '../components/card.dart';
 import 'provider.dart';
 
 class CommunityTab extends ConsumerStatefulWidget {
@@ -75,13 +74,15 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
 
                     return Expanded(
                       child: GestureDetector(
-                        onTap: () => notifier.onFilterTabSwitch(filterKey, _controller),
+                        onTap: () =>
+                            notifier.onFilterTabSwitch(filterKey, _controller),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeInOut,
                           padding: EdgeInsets.symmetric(vertical: 2.h),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.white : Colors.transparent,
+                            color:
+                                isSelected ? Colors.white : Colors.transparent,
                             borderRadius: BorderRadius.circular(24.r),
                           ),
                           child: Center(
@@ -90,7 +91,9 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
-                                color: isSelected ? Colors.black : Colors.grey.shade700,
+                                color: isSelected
+                                    ? Colors.black
+                                    : Colors.grey.shade700,
                               ),
                             ),
                           ),
@@ -165,7 +168,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                   onRefresh: notifier.onRefresh,
                   onFetch: notifier.onFetch,
                   padding: EdgeInsets.all(6.0.sp),
-                  separatorGap: 1,
+                  separatorGap: 0,
                   itemBuilder: (context, int index) {
                     final details = data.data.elementAt(index);
                     final isUserFeed = details.userId == userProfile!.id;
@@ -179,17 +182,22 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                         createdOn: details.createdOn,
                         fileUris: details.fileUris,
                         onPressed: () => notifier.onPressed(context, details),
-                        onThreeDot: () => notifier.onThreeDot(context, details),
-                        onShare: () => notifier.onShare(context, details),
+                        onThreeDot: () =>
+                            notifier.onMoreOption(context, details, true),
+                        onShare: () => notifier.onShare(
+                            context, details.id, details.title),
                       );
                     }
 
                     return ViewerTaskDetailsCard(
                       taskDetails: details,
                       onPressed: () => notifier.onPressed(context, details),
-                      onThreeDot: () => notifier.onThreeDot(context, details),
-                      onShare: () => notifier.onShare(context, details),
-                      onOfferHelp: () => notifier.onOfferHelp(context, details),
+                      onThreeDot: () =>
+                          notifier.onMoreOption(context, details, false),
+                      onShare: () =>
+                          notifier.onShare(context, details.id, details.title),
+                      onOfferHelp: () =>
+                          notifier.onOfferHelp(context, details.id),
                     );
                   },
                 ),

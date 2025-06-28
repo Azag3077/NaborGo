@@ -10,8 +10,8 @@ import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../post_request/page.dart';
-import '../../../post_order_details/page.dart';
+import '../../../../screens/navigation_bar_screen/provider.dart';
+import '../../post_order_details/page.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(
@@ -72,5 +72,5 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   }
 
   void onPostFeed(BuildContext context) =>
-      pushNamed(context, PostRequestPage.routeName);
+      ref.read(navigationScreenProvider.notifier).showPostBottomSheet(context);
 }

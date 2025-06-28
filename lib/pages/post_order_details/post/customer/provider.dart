@@ -9,17 +9,17 @@ import '../../../../data/network/api_services/customer_offer.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../data/network/storage/storage.dart';
 import '../../../../routers/router.dart';
+import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
-import '../../../help_feed/tabs/community/provider.dart';
-import '../../../help_feed/tabs/my_post/provider.dart';
-import '../../../post_request/page.dart';
+import '../../../help_feed/community/provider.dart';
+import '../../../help_feed/my_post/provider.dart';
 import '../../../rate_vendor/page.dart';
 import '../../components/modals.dart';
 import '../../providers.dart';
 
 final customerPostOrderDetailsStateProvider =
-NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);
+    NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);
 
 class _State {
   const _State({
@@ -45,9 +45,9 @@ class _State {
       isLoadingSilently: isLoadingSilently ?? this.isLoadingSilently,
       expandBottomSheet: expandBottomSheet ?? this.expandBottomSheet,
       selectedOfferId:
-      clearOffer ? null : selectedOfferId ?? this.selectedOfferId,
+          clearOffer ? null : selectedOfferId ?? this.selectedOfferId,
       isAcceptingOffer:
-      clearOffer ? null : isAcceptingOffer ?? this.isAcceptingOffer,
+          clearOffer ? null : isAcceptingOffer ?? this.isAcceptingOffer,
     );
   }
 }
@@ -70,23 +70,20 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   void toggleExpandButton() =>
       state = state.copyWith(expandBottomSheet: !state.expandBottomSheet);
 
-  void onDelete(BuildContext context) =>
-      ref.read(myPostTabProvider.notifier).onDelete(context, arg);
-
-  void onShare(BuildContext context) {}
+  void onMoreOption(BuildContext context) => ref
+      .read(communityTabProvider.notifier)
+      .onMoreOption(context, getPostDetailsFromCommunity, true);
 
   void onEdit(BuildContext context) {
     final details = getPostDetailsFromCommunity;
-    pushNamed(
-      context,
-      PostRequestPage.routeName,
-      arguments: PostRequestPageArgs(
-        id: arg,
-        title: details.title,
-        content: details.content,
-        fileUris: details.fileUris,
-      ),
-    );
+
+    ref.read(navigationScreenProvider.notifier).showPostBottomSheet(
+          context,
+          id: details.id,
+          title: details.title,
+          content: details.content,
+          fileUris: details.fileUris,
+        );
   }
 
   void onOfferProfile(BuildContext context, InterestedHelper offer) {}

@@ -8,10 +8,9 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../data/network/constants.dart';
 import '../../../pages/account/customer/page.dart';
-import '../../../pages/help_feed/tabs/community/provider.dart';
+import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_order_details/page.dart';
-import '../../../pages/post_request/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_hub.dart';
@@ -46,8 +45,8 @@ class _Provider {
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     pushNamed(context, VendorsPage.routeName, arguments: service);
     Future.delayed(const Duration(seconds: 1), () {
-    ref.invalidate(customerHomeFutureProvider);
-    ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
+      ref.invalidate(customerHomeFutureProvider);
+      ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
     });
   }
 
@@ -64,11 +63,10 @@ class _Provider {
       ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
-    if (order.isPost){
+    if (order.isPost) {
       // TODO: Handle post order details
       //pushNamed(context, CustomerPostOrderDetailsPage.routeName, arguments: order.id);
-    }
-    else{
+    } else {
       final orderDetails = order.toOrderDetails();
       pushNamed(
         context,
@@ -103,7 +101,7 @@ class _Provider {
       pushNamed(context, CustomerAccountScreen.routeName);
 
   void onPostFeed(BuildContext context) =>
-      pushNamed(context, PostRequestPage.routeName);
+      ref.read(navigationScreenProvider.notifier).showPostBottomSheet(context);
 }
 
 final customerHomeFutureProvider1 = Provider((ref) => _Provider(ref));
@@ -111,25 +109,25 @@ final customerHomeFutureProvider1 = Provider((ref) => _Provider(ref));
 final customerHomeFutureProvider = FutureProvider<ServicesData>(
     (ref) async => await ServicesController.getServices(pageSize: 20));
 
-final customerPendingActionsProvider = FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
+final customerPendingActionsProvider =
+    FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
   final response = await OrdersController.getPendingAction();
-    if (response.hasError) {
-      return null;
-    }
-
-    final action = response.data;
-    if (action == null) {
-      return null;
-    }
-
-    final seen = await PendingActionSeenStorage.hasSeen(action.id, action.status);
-    if (seen) {
-      return null;
-    }
-
-    return action;
+  if (response.hasError) {
+    return null;
   }
-);
+
+  final action = response.data;
+  if (action == null) {
+    return null;
+  }
+
+  final seen = await PendingActionSeenStorage.hasSeen(action.id, action.status);
+  if (seen) {
+    return null;
+  }
+
+  return action;
+});
 
 final chatHubProvider = Provider<ChatHub>((ref) {
   return ChatHub('$baseUrl$orderStatusNotifierHub');

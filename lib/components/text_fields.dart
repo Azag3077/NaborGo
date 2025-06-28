@@ -491,8 +491,6 @@ class DescriptionTextField extends StatelessWidget {
     this.onChanged,
     this.length,
     this.textCapitalization = TextCapitalization.none,
-    required this.onAttachment,
-    required this.onCamera,
     this.validator,
   });
 
@@ -503,26 +501,7 @@ class DescriptionTextField extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final TextCapitalization textCapitalization;
-  final VoidCallback onAttachment;
-  final VoidCallback onCamera;
   final FormFieldValidator<String>? validator;
-
-  Widget _buildIcon({
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: EdgeInsets.all(4.0.sp),
-        foregroundColor: epicBlue,
-        minimumSize: Size.zero,
-        iconSize: 24.0.sp,
-      ),
-      icon: Icon(icon),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -531,53 +510,15 @@ class DescriptionTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(labelText),
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.0.r),
-            border: Border.all(color: textFormFieldBorderColor),
-          ),
-          child: Column(
-            children: <Widget>[
-              TextFormField(
-                maxLines: 3,
-                validator: validator,
-                maxLength: maxLength,
-                controller: controller,
-                textCapitalization: textCapitalization,
-                buildCounter: (
-                  _, {
-                  required int currentLength,
-                  required int? maxLength,
-                  required bool isFocused,
-                }) =>
-                    null,
-                onChanged: onChanged,
-                onTapOutside: (_) =>
-                    FocusManager.instance.primaryFocus?.unfocus(),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: hintText,
-                  contentPadding: EdgeInsets.fromLTRB(12.0.w, 8.0.h, 12.0.w, 0),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(8.0.w, 0, 8.0.w, 4.0.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    _buildIcon(
-                      icon: Icons.attach_file,
-                      onPressed: onAttachment,
-                    ),
-                    _buildIcon(
-                      icon: Icons.videocam_outlined,
-                      onPressed: onCamera,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        CustomTextFormField(
+          validator: validator,
+          maxLength: maxLength,
+          controller: controller,
+          textCapitalization: textCapitalization,
+          onChanged: onChanged,
+          hintText: hintText,
+          maxLines: 4,
+          margin: EdgeInsets.zero,
         ),
         Align(
           alignment: Alignment.centerRight,
@@ -595,6 +536,7 @@ class DescriptionTextField extends StatelessWidget {
             ),
           ),
         ),
+        8.0.verticalSpace,
       ],
     );
   }

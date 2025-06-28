@@ -2,15 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/image.dart';
-import '../../../../../components/text.dart';
-import '../../../../../constants/color_constants.dart';
-import '../../../../../constants/text_style_constants.dart';
-import '../../../../../core/extensions/datetime.dart';
-import '../../../../../core/extensions/num.dart';
-import '../../../../../data/enums.dart';
-import '../../../../../data/models/feed.dart';
-import '../../../../../screens/chat/components/profile_image.dart';
+import '../../../../components/image.dart';
+import '../../../../components/text.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../constants/text_style_constants.dart';
+import '../../../../core/extensions/datetime.dart';
+import '../../../../core/extensions/num.dart';
+import '../../../../data/enums.dart';
+import '../../../../data/models/feed.dart';
+import '../../../../screens/chat/components/profile_image.dart';
 
 class _TaskDetailsBaseCard extends StatelessWidget {
   const _TaskDetailsBaseCard({
@@ -22,6 +22,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
     required this.username,
     required this.content,
     required this.createdOn,
+    this.status,
     required this.fileUris,
     this.extra,
     this.distance,
@@ -35,80 +36,147 @@ class _TaskDetailsBaseCard extends StatelessWidget {
   final String username;
   final String? content;
   final DateTime createdOn;
+  final RegularOrderStatus? status;
   final Widget? extra;
   final String? distance;
   final List<String> fileUris;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return MaterialButton(
       onLongPress: onThreeDot,
-      child: MaterialButton(
-        onPressed: onPressed,
-        padding: EdgeInsets.symmetric(
-          horizontal: 8.0.w,
-          vertical: 2.0.h,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
+      onPressed: onPressed,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          8.0.verticalSpace,
+          Row(
+            children: <Widget>[
+              ProfileImage(
+                dimension: 40.0.w,
+                imageUrl: imageUrl,
+              ),
+              8.0.horizontalSpace,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      username,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Work4MeTextStyle.userName,
+                    ),
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          '${createdOn.toTimeAgoWithShortSuffix()} '
+                          '${distance == null ? '' : '· $distance'}',
+                          style: Work4MeTextStyle.distanceTimeAgo,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (status != null)
+                Container(
+                  margin: EdgeInsets.only(left: 8.0.w),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 2.0.h,
+                    horizontal: 8.0.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: status!.bgColor,
+                    borderRadius: BorderRadius.circular(5.0.r),
+                  ),
+                  child: Text(
+                    status!.label,
+                    style: TextStyle(
+                      color: status!.fgColor,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 11.0.sp,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          4.0.verticalSpace,
+          Text(
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: Work4MeTextStyle.postTitle,
+          ),
+          if (content != null)
+            ReadMoreText(
+              content!,
+              triggerMode: ReadMoreTriggerMode.none,
+              style: Work4MeTextStyle.postContent,
+            ),
+
+          /// The Images
+          if (fileUris.isNotEmpty) ...[
+            12.0.verticalSpace,
+            ScatteredImageGrid(images: fileUris),
+            4.0.verticalSpace
+          ],
+
+          if (extra != null)
             Row(
               children: <Widget>[
-                ProfileImage(
-                  dimension: 40.0.w,
-                  imageUrl: imageUrl,
-                ),
+                extra!,
                 8.0.horizontalSpace,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                IconButton(
+                  onPressed: onShare,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFF2B2B2B),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0.sp,
+                  ),
+                  icon: Row(
+                    spacing: 6.0.w,
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(username,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 2,
-                          style: Work4MeTextStyle.userName),
-                      Row(
-                        children: <Widget>[
-                          Text(
-                              '${createdOn.toTimeAgoWithShortSuffix()} '
-                              '${distance == null ? '' : '· $distance'}',
-                              style: Work4MeTextStyle.distanceTimeAgo),
-                        ],
+                      Transform.flip(
+                        flipX: true,
+                        child: Icon(CupertinoIcons.reply, size: 20.0.sp),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: 1.0.h),
+                        child: Text(
+                          'Share',
+                          style: Work4MeTextStyle.postFooterAction,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                const Spacer(),
+                IconButton(
+                  onPressed: onThreeDot,
+                  icon: const Icon(Icons.more_horiz),
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFF2B2B2B),
+                    padding: EdgeInsets.all(6.0.sp),
+                    minimumSize: Size.zero,
+                    iconSize: 20.0,
+                  ),
+                ),
               ],
             ),
-            4.0.verticalSpace,
-            Text(
-              title,
-              overflow: TextOverflow.ellipsis,
-              style: Work4MeTextStyle.postTitle,
-            ),
-            if (content != null)
-              ReadMoreText(
-                content!,
-                triggerMode: ReadMoreTriggerMode.none,
-                style: Work4MeTextStyle.postContent,
-              ),
 
-            /// The Images
-            if (fileUris.isNotEmpty) ...[
-              12.0.verticalSpace,
-              ScatteredImageGrid(images: fileUris),
-              4.0.verticalSpace
-            ],
+          8.0.verticalSpace,
 
-            if (extra != null) extra!,
-
-            Divider(
-              thickness: 1.1.h,
-              color: const Color(0xFFE0E0E0),
-              height: 10,
-            ),
-          ],
-        ),
+          Divider(
+            height: 0,
+            thickness: 1.1.h,
+            color: const Color(0xFFE0E0E0),
+          ),
+        ],
       ),
     );
   }
@@ -142,14 +210,16 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       createdOn: taskDetails.createdOn,
       fileUris: taskDetails.fileUris,
       distance: taskDetails.distanceAwayInMetres?.formatDistance(),
-      extra: Row(
-        children: <Widget>[
-          if (taskDetails.hasSubmittedOffer)
-            Row(
+      extra: taskDetails.hasSubmittedOffer
+          ? Row(
+              spacing: 4.0.w,
               mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.check_circle, size: 16.sp, color: Colors.blue),
-                SizedBox(width: 4.w),
+              children: <Widget>[
+                Icon(
+                  size: 16.0.sp,
+                  color: Colors.blue,
+                  Icons.check_circle,
+                ),
                 Text(
                   'Offer sent',
                   style: Work4MeTextStyle.postFooterAction
@@ -157,8 +227,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 ),
               ],
             )
-          else
-            IconButton(
+          : IconButton(
               onPressed: onOfferHelp,
               style: IconButton.styleFrom(
                 padding: EdgeInsets.zero,
@@ -167,10 +236,13 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 foregroundColor: epicBlue,
               ),
               icon: Row(
+                spacing: 4.0.w,
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.front_hand_outlined, size: 18.sp),
-                  SizedBox(width: 4.w),
+                children: <Widget>[
+                  Icon(
+                    Icons.front_hand_outlined,
+                    size: 18.0.sp,
+                  ),
                   Text(
                     'Offer Help',
                     style: Work4MeTextStyle.postFooterAction
@@ -179,51 +251,6 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 ],
               ),
             ),
-          SizedBox(width: 6.0.w),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: onShare,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: const Color(0xFF2B2B2B),
-                  minimumSize: Size.zero,
-                  iconSize: 20.0.sp,
-                ),
-                icon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Transform.flip(
-                      flipX: true,
-                      child: const Icon(CupertinoIcons.reply, size: 20),
-                    ),
-                    const SizedBox(width: 6),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text('Share',
-                          style: Work4MeTextStyle.postFooterAction),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: onThreeDot,
-            icon: const Icon(Icons.more_horiz),
-            style: IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              foregroundColor: const Color(0xFF2B2B2B),
-              padding: EdgeInsets.all(6.0.sp),
-              minimumSize: Size.zero,
-              iconSize: 20.0,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -248,7 +275,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
   final String? imageUrl;
   final String title;
   final String? content;
-  final FeedStatus? status;
+  final RegularOrderStatus? status;
   final DateTime createdOn;
   final int? offersCount;
   final List<String> fileUris;
@@ -264,72 +291,39 @@ class OwnerTaskDetailsCard extends StatelessWidget {
       imageUrl: imageUrl,
       content: content,
       createdOn: createdOn,
+      status: status,
       fileUris: fileUris,
       onPressed: onPressed,
       onThreeDot: onThreeDot,
       onShare: onShare,
-      extra: Row(
-        children: <Widget>[
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              'Your post',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
+      extra: status == null
+          ? Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(20),
               ),
-            ),
-          ),
-          SizedBox(width: 6.0.w),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: onShare,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: const Color(0xFF2B2B2B),
-                  minimumSize: Size.zero,
-                  iconSize: 20.0.sp,
-                ),
-                icon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Transform.flip(
-                      flipX: true,
-                      child: const Icon(CupertinoIcons.reply, size: 20),
-                    ),
-                    const SizedBox(width: 6),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text('Share',
-                          style: Work4MeTextStyle.postFooterAction),
-                    ),
-                  ],
+              child: Text(
+                'Your post',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-            ],
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: onThreeDot,
-            icon: const Icon(Icons.more_horiz),
-            style: IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              foregroundColor: const Color(0xFF2B2B2B),
-              padding: EdgeInsets.all(6.0.sp),
-              minimumSize: Size.zero,
-              iconSize: 20.0,
-            ),
-          ),
-        ],
-      ),
+            )
+          : status?.isPending ?? false
+              ? Padding(
+                  padding: EdgeInsets.only(top: 4.0.h),
+                  child: Text(
+                    offersCount == 0
+                        ? 'No responses yet'
+                        : '$offersCount Response${offersCount! > 1 ? 's' : ''}',
+                    style: Work4MeTextStyle.postFooterAction
+                        .copyWith(letterSpacing: 0),
+                  ),
+                )
+              : null,
     );
   }
 }

@@ -373,9 +373,16 @@ class BookADateBottomSheet extends ConsumerWidget {
 }
 
 class SuccessfulBottomSheet extends ConsumerWidget {
-  const SuccessfulBottomSheet(this.orderId, {super.key});
+  const SuccessfulBottomSheet({
+    super.key,
+    this.subtitle,
+    required this.title,
+    required this.actionButtonText,
+  });
 
-  final String orderId;
+  final String title;
+  final String? subtitle;
+  final String actionButtonText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -390,7 +397,7 @@ class SuccessfulBottomSheet extends ConsumerWidget {
                 .fadeIn(duration: 600.ms)
                 .scale(duration: 600.ms, curve: Curves.easeOutBack),
             Text(
-              'Order Confirmed',
+              title,
               style: TextStyle(
                 color: const Color(0XFF1F1F1F),
                 fontSize: 24.sp,
@@ -401,20 +408,21 @@ class SuccessfulBottomSheet extends ConsumerWidget {
                 .animate(delay: 300.ms)
                 .slideY(begin: 0.3, duration: 500.ms)
                 .fadeIn(duration: 500.ms),
-            Text(
-              'Order ID: $orderId',
-              style: TextStyle(
-                fontSize: 16.0.sp,
-                fontWeight: FontWeight.w400,
-                color: const Color(0xFF504D52),
-              ),
-            )
-                .animate(delay: 300.ms)
-                .slideY(begin: 0.3, duration: 500.ms)
-                .fadeIn(duration: 500.ms),
+            if (subtitle != null)
+              Text(
+                subtitle!,
+                style: TextStyle(
+                  fontSize: 16.0.sp,
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xFF504D52),
+                ),
+              )
+                  .animate(delay: 300.ms)
+                  .slideY(begin: 0.3, duration: 500.ms)
+                  .fadeIn(duration: 500.ms),
             24.0.verticalSpace,
             CustomFilledButton(
-              text: 'View order',
+              text: actionButtonText,
               onPressed: () => pop(context, 0),
             ),
             16.0.verticalSpace,

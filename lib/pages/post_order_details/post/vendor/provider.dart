@@ -5,13 +5,13 @@ import '../../../../components/spinner.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
+import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/toast.dart';
-import '../../../help_feed/tabs/my_responses/provider.dart';
-import '../../../offer_help/page.dart';
+import '../../../help_feed/my_responses/provider.dart';
 import '../../providers.dart';
 
 final vendorPostOrderDetailsStateProvider =
-NotifierProviderFamily<_Notifier, bool, int>(_Notifier.new);
+    NotifierProviderFamily<_Notifier, bool, int>(_Notifier.new);
 
 class _Notifier extends PostOrderDetailsBaseFamilyNotifier<bool, int> {
   @override
@@ -28,9 +28,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<bool, int> {
     });
   }
 
-  void onPostOffer(BuildContext context) =>
-      pushNamed(context, OfferHelpPage.routeName,
-          arguments: getPostDetailsFromCommunity);
+  void onPostOffer(BuildContext context) => ref
+      .read(navigationScreenProvider.notifier)
+      .showOfferBottomSheet(context, arg);
 
   Future<void> onMarkAsComplete(BuildContext context) async {
     showSpinnerDialog(context);
