@@ -16,8 +16,10 @@ typedef ScreenHandler = Future<void> Function(
 /// Maps FCM `data['screen']` values to navigation handlers.
 /// Add new entries here when you need to support more screens.
 final Map<String, ScreenHandler> screenHandlers = {
-  'OrderChat': (ctx, data, {bool showSnackBar = false}) async {
+  'OrderChat': (ctx, data) async {
     final details = ChatScreenArgs.mapForChatScreen(data);
+    //const routeName = ChatScreen.routeName;
+    //data['showSnackbar'] = routeName == ModalRoute.of(ctx)?.settings.name;
 
     await pushNamed(
       ctx,
@@ -26,12 +28,13 @@ final Map<String, ScreenHandler> screenHandlers = {
         username: details.username,
         isRegularOrder: details.isRegularOrder,
         orderId: details.orderId,
-        photoFileUri: details.photoFileUri,
+        photoFileUri: details.photoFileUri
       ),
     );
   },
-  'PostDetails': (ctx, data, {bool showSnackBar = true}) async {
+  'PostDetails': (ctx, data) async {
     final details = PostDetails.mapForAcceptedPostScreen(data);
+
     await pushNamed(
       ctx,
       PostOrderDetailsPageBuilder.routeName,
@@ -39,12 +42,12 @@ final Map<String, ScreenHandler> screenHandlers = {
         postId: details.id,
         object: details,
         isRegularOrder: false,
-        isOwnedByCustomer: false,
+        isOwnedByCustomer: false, //TODO: Get actual value
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
   },
-  'OrderDetails': (ctx, data, {bool showSnackBar = true}) async {
+  'OrderDetails': (ctx, data) async {
     const routeName = PostOrderDetailsPageBuilder.routeName;
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = PostOrderDetailsPageBuilderArgs(
@@ -62,6 +65,7 @@ final Map<String, ScreenHandler> screenHandlers = {
         await pushNamed(ctx, routeName, arguments: arg);
       }
       if (!ctx.mounted) return;
+
       await pushNamed(ctx, routeName, arguments: arg);
     }
   },
