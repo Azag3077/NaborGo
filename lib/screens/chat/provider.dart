@@ -141,7 +141,7 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = args.isVendorOrder
+    final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(
@@ -258,7 +258,7 @@ class ChatNotifier extends StateNotifier<_State> {
       final position = await Geolocator.getCurrentPosition();
       final newMessageDto = MessageDto(
         orderId: args.orderId,
-        senderUserId: senderUserId,
+        isRegularOrder: args.isRegularOrder,
         message: state.message,
         files: files,
         latitude: position.latitude,

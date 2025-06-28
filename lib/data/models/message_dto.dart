@@ -3,7 +3,7 @@ import 'file_string.dart';
 class MessageDto {
   MessageDto({
     required this.orderId,
-    required this.senderUserId,
+    this.isRegularOrder,
     this.message,
     this.files = const [],
     this.latitude,
@@ -11,7 +11,7 @@ class MessageDto {
   });
 
   final String orderId;
-  final String senderUserId;
+  bool? isRegularOrder;
   final String? message;
   final List<FileString> files;
   final double? latitude;
@@ -20,7 +20,7 @@ class MessageDto {
   factory MessageDto.fromJson(Map<String, dynamic> json) {
     return MessageDto(
       orderId: json['orderId'],
-      senderUserId: json['senderUserId'],
+      isRegularOrder: json['isRegularOrder'],
       message: json['message'],
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
@@ -34,7 +34,7 @@ class MessageDto {
   Map<String, dynamic> toJson() {
     return {
       'orderId': orderId,
-      'senderUserId': senderUserId,
+      'isRegularOrder': isRegularOrder,
       'message': message,
       'latitude': latitude,
       'longitude': longitude,

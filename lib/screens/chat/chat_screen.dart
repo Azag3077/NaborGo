@@ -16,15 +16,13 @@ class ChatScreenArgs {
     required this.orderId,
     required this.photoFileUri,
     required this.username,
-    required this.isVendorOrder,
-    this.isDispute = false,
+    required this.isRegularOrder
   });
 
   final String orderId;
   final String? photoFileUri;
   final String username;
-  final bool isVendorOrder;
-  final bool isDispute;
+  final bool isRegularOrder;
 }
 
 class ChatScreen extends ConsumerWidget {

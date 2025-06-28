@@ -233,7 +233,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       context,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        isVendorOrder: true,
+        isRegularOrder: true,
         orderId: arg,
         photoFileUri: null,
         username: state.value!.otherPartyName,

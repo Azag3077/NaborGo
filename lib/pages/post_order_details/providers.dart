@@ -89,7 +89,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
       context,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        isVendorOrder: false,
+        isRegularOrder: false,
         orderId: orderId,
         username: username,
         photoFileUri: profileImage,
