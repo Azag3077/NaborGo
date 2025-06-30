@@ -2,7 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
+import '../data/network/constants.dart';
+import '../routers/app_routes.dart';
+import 'in_app_web_view.dart';
 
 enum ReadMoreTriggerMode { none, readMore, wholeText }
 
@@ -125,6 +129,14 @@ class _ReadMoreTextState extends State<ReadMoreText> {
 class PrivacyPolicyText extends StatelessWidget {
   const PrivacyPolicyText({super.key});
 
+  void _onPressed(
+    BuildContext context, [
+    String url = termsOfUseUrl,
+    String title = 'Terms of Use',
+  ]) =>
+      pushNamed(context, InAppWebViewPage.routeName,
+          arguments: InAppWebViewPageArgs(url: url, title: title));
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -133,10 +145,92 @@ class PrivacyPolicyText extends StatelessWidget {
           horizontal: 32.0.w,
           vertical: 24.0.h,
         ),
-        child: Text(
-          'By using NaborGo, you agree to the Terms and Privacy Policy.',
-          style: Work4MeTextStyle.caption1Regular,
-          textAlign: TextAlign.center,
+        child: TextButton(
+          onPressed: () => _onPressed(context),
+          child: Text.rich(
+            TextSpan(
+              text: r'By using NaborGo, you agree to the',
+              children: <InlineSpan>[
+                ClickableTextSpan(
+                  text: 'Terms',
+                  onTap: () => _onPressed(context),
+                ),
+                const TextSpan(text: 'and'),
+                ClickableTextSpan(
+                  text: 'Privacy Policy.',
+                  onTap: () => _onPressed(
+                    context,
+                    privacyPolicyUrl,
+                    'Privacy Policy',
+                  ),
+                ),
+              ],
+            ),
+            style: Work4MeTextStyle.caption1Regular,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ClickableTextSpan extends WidgetSpan {
+  ClickableTextSpan({
+    required String text,
+    VoidCallback? onTap,
+    TextStyle? style,
+    Alignment alignment = Alignment.center,
+  }) : super(
+          alignment: PlaceholderAlignment.middle,
+          child: _ClickableTextSpan(
+            text: text,
+            onTap: onTap,
+            style: style,
+            alignment: alignment,
+          ),
+        );
+}
+
+class _ClickableTextSpan extends StatelessWidget {
+  const _ClickableTextSpan({
+    required this.text,
+    this.onTap,
+    this.style,
+    this.alignment,
+  });
+
+  final String text;
+  final VoidCallback? onTap;
+  final TextStyle? style;
+  final Alignment? alignment;
+
+  TextStyle get _style =>
+      style ??
+      TextStyle(
+        height: 1.2,
+        color: epicBlue,
+        fontSize: 13.0.sp,
+        fontWeight: FontWeight.w500,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 4.0.w,
+            vertical: 2.0.h,
+          ),
+          child: Column(
+            children: <Widget>[
+              Text(text, style: _style),
+              Divider(height: 0, color: _style.color),
+            ],
+          ),
         ),
       ),
     );

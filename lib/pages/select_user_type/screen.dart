@@ -2,41 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/text.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../constants/text_style_constants.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
-class SelectUserTypeScreen extends ConsumerStatefulWidget {
-  const SelectUserTypeScreen({super.key});
+class SelectUserTypeScreen extends ConsumerWidget {
+  const SelectUserTypeScreen(this.signingInAsGuest, {super.key});
+
+  final bool signingInAsGuest;
 
   static const routeName = 'select-user-type';
 
   @override
-  ConsumerState<SelectUserTypeScreen> createState() =>
-      _SelectUserTypeScreenState();
-}
-
-class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
-  final _pageController = PageController();
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(selectUserTypePageProvider.notifier);
 
+    final text = signingInAsGuest ? 'Guest Mode' : 'User Type';
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text(Work4MeText.selectCustomerType),
-      ),
+      appBar: AppBar(title: Text('Select $text')),
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -48,7 +34,7 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
                 ),
                 child: Center(
                   child: Column(
-                    spacing: 24.0,
+                    spacing: 24.0.h,
                     children: <Widget>[
                       UserTypeCard(
                         title: Work4MeText.customer,
@@ -56,7 +42,8 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
                         centerImage: ImageAssetNames.customer,
                         leftImage: ImageAssetNames.customerLeft,
                         rightImage: ImageAssetNames.customerRight,
-                        onPressed: () => notifier.onSelect(context, true),
+                        onPressed: () =>
+                            notifier.onSelect(context, true, signingInAsGuest),
                       ),
                       UserTypeCard(
                         title: Work4MeText.vendor,
@@ -64,7 +51,8 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
                         centerImage: ImageAssetNames.vendor,
                         leftImage: ImageAssetNames.vendorLeft,
                         rightImage: ImageAssetNames.vendorRight,
-                        onPressed: () => notifier.onSelect(context, false),
+                        onPressed: () =>
+                            notifier.onSelect(context, false, signingInAsGuest),
                       ),
                     ],
                   ),
@@ -78,10 +66,7 @@ class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
                   text: Work4MeText.alreadyHaveAccount,
                   style: Work4MeTextStyle.caption1Medium,
                   children: <InlineSpan>[
-                    TextSpan(
-                      text: Work4MeText.signIn,
-                      style: TextStyle(color: epicBlue),
-                    ),
+                    ClickableTextSpan(text: Work4MeText.signIn),
                   ],
                 ),
               ),

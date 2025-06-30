@@ -41,6 +41,20 @@ class FormFieldsPage extends ConsumerWidget {
           validator: Validator.validateName,
           onPressed: () => notifier.onTapServiceType(context),
         ),
+        ChevronButton(
+          label: Work4MeText.state,
+          hintText: Work4MeText.stateHintText,
+          text: state.state,
+          validator: Validator.validateName,
+          onPressed: () => notifier.onTapState(context),
+        ),
+        ChevronButton(
+          label: Work4MeText.city,
+          hintText: Work4MeText.cityHintText,
+          text: state.city,
+          validator: Validator.validateName,
+          onPressed: () => notifier.onTapLocalGovernment(context),
+        ),
         CustomTextFormField(
           label: Work4MeText.businessAddress,
           hintText: Work4MeText.businessAddressHintText,
@@ -50,20 +64,6 @@ class FormFieldsPage extends ConsumerWidget {
           textInputAction: TextInputAction.done,
           textCapitalization: TextCapitalization.sentences,
           autofillHints: const [AutofillHints.addressCityAndState],
-        ),
-        ChevronButton(
-          label: Work4MeText.city,
-          hintText: Work4MeText.cityHintText,
-          text: state.city,
-          validator: Validator.validateName,
-          onPressed: () => notifier.onTapLocalGovernment(context),
-        ),
-        ChevronButton(
-          label: Work4MeText.state,
-          hintText: Work4MeText.stateHintText,
-          text: state.state,
-          validator: Validator.validateName,
-          onPressed: () => notifier.onTapState(context),
         ),
       ],
     );

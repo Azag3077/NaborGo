@@ -267,17 +267,19 @@ class SocialButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.isLoading = false,
+    this.margin,
   });
 
   final String text;
   final String icon;
   final VoidCallback onPressed;
   final bool isLoading;
+  final EdgeInsets? margin;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 16.0.h),
+      padding: margin ?? EdgeInsets.only(bottom: 16.0.h),
       child: MaterialButton(
         onPressed: isLoading ? null : onPressed,
         disabledColor: Colors.black12,

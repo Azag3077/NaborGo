@@ -4,11 +4,22 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../constants/color_constants.dart';
 
-class InAppWebViewPage extends StatefulWidget {
+class InAppWebViewPageArgs {
+  const InAppWebViewPageArgs({
+    this.title,
+    required this.url,
+  });
+
   final String? title;
   final String url;
+}
 
-  const InAppWebViewPage({super.key, this.title, required this.url});
+class InAppWebViewPage extends StatefulWidget {
+  const InAppWebViewPage(this.args, {super.key});
+
+  final InAppWebViewPageArgs args;
+
+  static const routeName = 'in-app-web-view';
 
   @override
   State<InAppWebViewPage> createState() => _InAppWebViewPageState();
@@ -62,9 +73,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
           },
         ),
       )
-      ..loadRequest(Uri.parse(widget.url));
+      ..loadRequest(Uri.parse(widget.args.url));
 
-    await _controller.loadRequest(Uri.parse(widget.url));
+    await _controller.loadRequest(Uri.parse(widget.args.url));
     _isInitializedNotifier.value = true;
   }
 
@@ -91,8 +102,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             _controller.goBack();
           },
           child: Scaffold(
-            appBar: (widget.title != null && widget.title!.isNotEmpty)
-                ? AppBar(title: Text(widget.title!))
+            appBar: (widget.args.title != null && widget.args.title!.isNotEmpty)
+                ? AppBar(title: Text(widget.args.title!))
                 : null,
             body: SafeArea(
               child: ValueListenableBuilder<bool>(

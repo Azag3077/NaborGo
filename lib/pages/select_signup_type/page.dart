@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
+import '../../components/text.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
 import 'provider.dart';
@@ -16,6 +16,17 @@ class SelectSignupType extends ConsumerWidget {
 
   static const routeName = 'select-auth-method';
 
+  Widget _buildDivider() {
+    return Container(
+      width: 58.0.w,
+      height: 4.0.h,
+      decoration: BoxDecoration(
+        color: const Color(0xFF898989),
+        borderRadius: BorderRadius.circular(2.0.h),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(selectSignupTypeProvider);
@@ -24,88 +35,82 @@ class SelectSignupType extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('Create new account'),
         elevation: 1,
         surfaceTintColor: Colors.transparent,
+        title: const Text('Create new account'),
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
-          child: Column(
-            children: <Widget>[
-              Text(
-                'Fill your information below or register with your social account',
-                textAlign: TextAlign.center,
-                style: Work4MeTextStyle.body2Medium.copyWith(
-                  color: const Color(0xFF66636A),
-                ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 32.0.h),
+        child: Column(
+          children: <Widget>[
+            Text(
+              'Fill your information below or '
+              'register with your social account',
+              textAlign: TextAlign.center,
+              style: Work4MeTextStyle.body2Medium.copyWith(
+                color: const Color(0xFF66636A),
               ),
-              SizedBox(height: 20.h),
-              if (Platform.isIOS)
-                SocialButton(
-                  text: 'Continue with Apple',
-                  isLoading: state.appleIsLoading,
-                  icon: ImageAssetNames.apple,
-                  onPressed: () => notifier.handleSignIn(
-                    context,
-                    AuthType.apple,
-                    role,
-                  ),
-                ),
+            ),
+            SizedBox(height: 20.h),
+            if (Platform.isIOS)
               SocialButton(
-                text: 'Continue with Facebook',
-                icon: ImageAssetNames.facebook,
-                isLoading: state.facebookIsLoading,
+                text: 'Continue with Apple',
+                isLoading: state.appleIsLoading,
+                icon: ImageAssetNames.apple,
                 onPressed: () => notifier.handleSignIn(
                   context,
-                  AuthType.facebook,
+                  AuthType.apple,
                   role,
                 ),
               ),
-              SocialButton(
-                text: 'Continue with Google',
-                icon: ImageAssetNames.google,
-                isLoading: state.googleIsLoading,
-                onPressed: () => notifier.handleSignIn(
-                  context,
-                  AuthType.google,
-                  role,
-                ),
+            SocialButton(
+              text: 'Continue with Facebook',
+              icon: ImageAssetNames.facebook,
+              isLoading: state.facebookIsLoading,
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.facebook,
+                role,
               ),
-              8.0.verticalSpace,
-              const Text('Or'),
-              20.0.verticalSpace,
-              CustomFilledButton(
-                text: 'Continue with email',
-                onPressed: () => notifier.handleSignIn(
-                  context,
-                  AuthType.email,
-                  role,
-                ),
+            ),
+            SocialButton(
+              text: 'Continue with Google',
+              icon: ImageAssetNames.google,
+              isLoading: state.googleIsLoading,
+              margin: EdgeInsets.zero,
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.google,
+                role,
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => notifier.onSkip(context, role),
-                child: Text(
-                  'Go to Home Screen',
-                  style: TextStyle(color: epicBlue),
-                ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 24.0.h),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  _buildDivider(),
+                  8.0.horizontalSpace,
+                  const Text('Or'),
+                  8.0.horizontalSpace,
+                  _buildDivider(),
+                ],
               ),
-              const Spacer(),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32.0.w),
-                child: Text(
-                  'By using NaborGo, you agree to the Terms and Privacy Policy.',
-                  style: Work4MeTextStyle.caption1Regular,
-                  textAlign: TextAlign.center,
-                ),
+            ),
+            CustomFilledButton(
+              text: 'Continue with email',
+              onPressed: () => notifier.handleSignIn(
+                context,
+                AuthType.email,
+                role,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+      bottomNavigationBar: const PrivacyPolicyText(),
     );
   }
 }

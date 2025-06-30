@@ -17,7 +17,7 @@ import '../../../routers/router.dart';
 import '../../../utils/enums.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
-import '../../select_login_type/page.dart';
+import '../../login/page.dart';
 import '../../select_signup_type/page.dart';
 import 'components/bottom_sheets/azag.dart';
 
@@ -318,7 +318,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       buttonText: 'Log In',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
-        SelectLoginTypeScreen.routeName,
+        LoginScreen.routeName,
         until: SelectSignupType.routeName,
       ),
     );

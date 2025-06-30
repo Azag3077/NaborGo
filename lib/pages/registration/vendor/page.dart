@@ -7,7 +7,6 @@ import '../../../components/buttons.dart';
 import '../../../components/page_indicator.dart';
 import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../utils/enums.dart';
@@ -122,7 +121,6 @@ class _VendorRegistrationScreenState
                 notifier.onVerifyCode(context, VerificationType.email),
             onSend: () =>
                 notifier.onSendVerification(context, VerificationType.email),
-            onSkip: () => notifier.onSkip(context),
           ),
         ),
       ],

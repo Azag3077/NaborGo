@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../utils/providers.dart';
+import '../../components/in_app_web_view.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../data/network/api_services/user.dart';
-import '../../pages/select_login_type/page.dart';
+import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../contact_support/page.dart';
 import '../edit_profile/page.dart';
+import '../login/page.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
 import 'components/dialog.dart';
@@ -146,9 +148,10 @@ class _ProfileNotifier extends Notifier<_State> {
 
     if (!context.mounted || result != true) return;
 
-    pushNamedAndRemoveUntil(context, SelectLoginTypeScreen.routeName);
+    pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();
   }
+
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(
       context: context,
@@ -157,11 +160,26 @@ class _ProfileNotifier extends Notifier<_State> {
 
     if (!context.mounted || result != true) return;
 
-    pushNamedAndRemoveUntil(context, SelectLoginTypeScreen.routeName);
+    pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();
   }
 
   void onViewLicense(BuildContext context) {}
+
+  void onAbout(BuildContext context) => pushNamed(
+      context, InAppWebViewPage.routeName,
+      arguments:
+          const InAppWebViewPageArgs(url: aboutUrl, title: r'About NaborGo'));
+
+  void onPrivacyPolicy(BuildContext context) =>
+      pushNamed(context, InAppWebViewPage.routeName,
+          arguments: const InAppWebViewPageArgs(
+              url: privacyPolicyUrl, title: 'Privacy Policy'));
+
+  void onTermsOfUse(BuildContext context) =>
+      pushNamed(context, InAppWebViewPage.routeName,
+          arguments: const InAppWebViewPageArgs(
+              url: termsOfUseUrl, title: 'Terms of Use'));
 }
 
 final profileNotifierProvider =

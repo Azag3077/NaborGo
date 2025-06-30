@@ -230,7 +230,7 @@ class _Notifier extends StateNotifier<_State> {
       elevation: 0,
       isScrollControlled: true,
       builder: (_) {
-        return AzagBottomSheet(
+        return ServicesBottomSheet(
           initialValues: state.services,
           onNext: (services) => state = state.copyWith(services: services),
         );
