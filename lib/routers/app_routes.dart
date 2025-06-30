@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../components/in_app_web_view.dart';
 import '../components/webview.dart';
 import '../core/extensions/string.dart';
 import '../pages/account/customer/page.dart';
@@ -20,7 +21,6 @@ import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
 import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
-import '../pages/select_login_type/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
 import '../pages/splash_screen/page.dart';
@@ -53,8 +53,8 @@ T _getArgs<T>(BuildContext context) =>
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
-  SelectUserTypeScreen.routeName: (context) => const SelectUserTypeScreen(),
-  SelectLoginTypeScreen.routeName: (context) => const SelectLoginTypeScreen(),
+  SelectUserTypeScreen.routeName: (context) =>
+      SelectUserTypeScreen(_getArgs(context)),
   LoginScreen.routeName: (context) => const LoginScreen(),
   SelectSignupType.routeName: (context) => const SelectSignupType(),
   RegistrationScreen.routeName: (context) => const RegistrationScreen(),
@@ -79,6 +79,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   IssueReportPage.routeName: (context) => const IssueReportPage(),
   DisputePage.routeName: (context) => DisputePage(_getArgs(context)),
   ContactSupportPage.routeName: (context) => const ContactSupportPage(),
+  InAppWebViewPage.routeName: (context) => InAppWebViewPage(_getArgs(context)),
 
   ///
   AppRoutes.verification.routeName: (context) => const VerificationScreen(),

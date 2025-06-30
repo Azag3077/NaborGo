@@ -17,7 +17,7 @@ import '../../../routers/router.dart';
 import '../../../utils/enums.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
-import '../../select_login_type/page.dart';
+import '../../login/page.dart';
 import '../../select_signup_type/page.dart';
 import 'components/bottom_sheets/azag.dart';
 
@@ -318,7 +318,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       buttonText: 'Log In',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
-        SelectLoginTypeScreen.routeName,
+        LoginScreen.routeName,
         until: SelectSignupType.routeName,
       ),
     );
@@ -328,14 +328,32 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     showModalBottomSheet(
       context: context,
       elevation: 0,
+      useSafeArea: true,
+      enableDrag: false,
+      showDragHandle: true,
       isScrollControlled: true,
       builder: (_) {
-        return AzagBottomSheet(
+        return ServicesBottomSheet(
           initialValues: state.services,
           onNext: (services) => state = state.copyWith(services: services),
         );
       },
     );
+  }
+
+  Future<void> onBankName(BuildContext context) async {
+    final bankName = await showModalBottomSheet<String?>(
+      context: context,
+      elevation: 0,
+      useSafeArea: true,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => BanksBottomSheetContent(state.bankName),
+    );
+
+    if (!context.mounted || bankName is! String) return;
+
+    state = state.copyWith(bankName: bankName);
   }
 
   Future<void> onTapState(BuildContext context) async {

@@ -2,9 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
-import '../../pages/select_login_type/page.dart';
+import '../../data/models/user.dart';
 import '../../routers/app_routes.dart';
-import '../../routers/router.dart';
+import '../../utils/providers.dart';
 import '../select_signup_type/page.dart';
 
 final selectUserTypePageProvider =
@@ -16,11 +16,18 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   void onPageChanged(int index) => state = index;
 
-  void onSelect(BuildContext context, bool isCustomer) {
+  void onSelect(BuildContext context, bool isCustomer, bool signingInAsGuest) {
     final role = isCustomer ? Role.customer : Role.vendor;
+
+    if (signingInAsGuest) return _signInAsGuest(context, role);
+
     pushNamed(context, SelectSignupType.routeName, arguments: role);
   }
 
-  void onSignIn(BuildContext context) =>
-      pushNamed(context, SelectLoginTypeScreen.routeName);
+  void _signInAsGuest(BuildContext context, Role role) {
+    ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
+  }
+
+  void onSignIn(BuildContext context) => pop(context);
 }

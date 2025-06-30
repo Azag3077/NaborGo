@@ -63,7 +63,7 @@ class BankAccountDetailsProviderNotifier extends StateNotifier<_State> {
 
   Future<void> onSave(BuildContext context) async {
     if (!formKey.currentState!.validate()) {
-      HapticFeedback.mediumImpact();
+      HapticFeedback.vibrate();
       return;
     }
 

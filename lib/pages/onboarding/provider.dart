@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/app_routes.dart';
-import '../select_user_type/screen.dart';
+import '../login/page.dart';
 
 final onboardingPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -57,5 +57,5 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       _controller.previousPage(duration: _duration, curve: _curve);
 
   void onSkip(BuildContext context) =>
-      pushNamed(context, SelectUserTypeScreen.routeName);
+      pushNamed(context, LoginScreen.routeName);
 }

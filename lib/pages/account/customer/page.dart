@@ -4,11 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/custom_switch.dart';
-import '../../../components/inappwebview.dart';
 import '../../../components/list_tile.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
-import '../../../data/network/constants.dart';
 import '../../../utils/providers.dart';
 import '../../unauthenticated/page.dart';
 import '../components/profile_image.dart';
@@ -132,39 +130,17 @@ class CustomerAccountScreen extends ConsumerWidget {
           ///
           _buildTitle('Legal & About'),
           CustomListTile(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const InAppWebViewPage(
-                  title: 'About NaborGo',
-                  url: aboutUrl,
-                ),
-              ),
-            ),
+            onTap: () => notifier.onAbout(context),
             leadingIconData: Icons.privacy_tip,
-            titleText: 'About NaborGo',
+            titleText: r'About NaborGo',
           ),
           CustomListTile(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const InAppWebViewPage(
-                  title: 'Privacy Policy',
-                  url: privacyPolicyUrl,
-                ),
-              ),
-            ),
+            onTap: () => notifier.onPrivacyPolicy(context),
             leadingIconData: Icons.privacy_tip,
             titleText: 'Privacy Policy',
           ),
           CustomListTile(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const InAppWebViewPage(
-                    url: termsOfUseUrl, title: 'Terms of Use'),
-              ),
-            ),
+            onTap: () => notifier.onTermsOfUse(context),
             leadingIconData: Icons.description,
             titleText: 'Terms of Use',
           ),

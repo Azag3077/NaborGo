@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,8 +9,9 @@ import '../../components/buttons.dart';
 import '../../components/text.dart';
 import '../../components/text_fields.dart';
 import '../../constants/asset_path.dart';
+import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
+import '../../data/enums.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
 
@@ -25,6 +28,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+
     final notifier = ref.read(loginNotifierProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) notifier.initState(context);
@@ -48,22 +52,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final notifier = ref.read(loginNotifierProvider.notifier);
 
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: const Text(Work4MeText.loginTitle),
         elevation: 1,
         surfaceTintColor: Colors.transparent,
+        title: const Text(Work4MeText.loginTitle),
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-          child: Form(
+      body: ListView(
+        padding: EdgeInsets.symmetric(
+          horizontal: 16.0.w,
+          vertical: 24.0.h,
+        ),
+        children: <Widget>[
+          Form(
             key: notifier.formKey,
             child: AutofillGroup(
               child: Column(
                 children: <Widget>[
-                  32.0.verticalSpace,
                   CustomTextFormField(
                     label: Work4MeText.emailOrPhoneNumber,
                     hintText: Work4MeText.emailOrPhoneNumber,
@@ -84,61 +89,103 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     autofillHints: const [AutofillHints.password],
                     suffixIcon: IconButton(
                       onPressed: notifier.toggleObscureText,
-                      icon: SvgPicture.asset(state.passwordObscureText
-                          ? Work4MeSvgAssets.eyeSlash
-                          : Work4MeSvgAssets.eye),
-                    ),
-                  ),
-                  8.0.verticalSpace,
-                  CustomFilledButton(
-                    text: Work4MeText.login,
-                    isDisabled: state.disableActionButton,
-                    isLoading: state.isLoading,
-                    disabledToastMessage: 'Please fill all required filled',
-                    onPressed: () => notifier.onLogin(context),
-                  ),
-                  8.0.verticalSpace,
-                  TextButton(
-                    onPressed: () => notifier.onForgotPassword(context),
-                    child: Text(
-                      'Forgot Password?',
-                      style: TextStyle(
-                        fontSize: 14.0.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF121A2C),
+                      icon: SvgPicture.asset(
+                        state.passwordObscureText
+                            ? Work4MeSvgAssets.eyeSlash
+                            : Work4MeSvgAssets.eye,
                       ),
                     ),
+                    margin: EdgeInsets.zero,
                   ),
-                  const Spacer(),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      _buildDivider(),
-                      8.0.horizontalSpace,
-                      const Text('Or'),
-                      8.0.horizontalSpace,
-                      _buildDivider(),
-                    ],
-                  ),
-                  const Spacer(),
-                  Image.asset(ImageAssetNames.fingerprint),
-                  SizedBox(height: 12.0.h),
-                  SizedBox(height: 16.0.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      const Text(Work4MeText.noAccountYet),
-                      CustomTextButton(
-                        text: Work4MeText.signUp,
-                        onPressed: () => notifier.onSignIn(context),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => notifier.onForgotPassword(context),
+                      style: TextButton.styleFrom(
+                        minimumSize: Size.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0.r),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.0.w,
+                          vertical: 4.0.h,
+                        ),
                       ),
-                    ],
+                      child: Text(
+                        'Forgot Password?',
+                        style: TextStyle(
+                          fontSize: 14.0.sp,
+                          fontWeight: FontWeight.w600,
+                          color: epicBlue,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-        ),
+          14.0.verticalSpace,
+          CustomFilledButton(
+            text: Work4MeText.login,
+            isDisabled: state.disableActionButton,
+            isLoading: state.isLoading,
+            disabledToastMessage: 'Please fill all required filled',
+            onPressed: () => notifier.onLogin(context),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 24.0.h),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                _buildDivider(),
+                8.0.horizontalSpace,
+                const Text('Or'),
+                8.0.horizontalSpace,
+                _buildDivider(),
+              ],
+            ),
+          ),
+          if (Platform.isIOS)
+            SocialButton(
+              text: 'Continue with Apple',
+              icon: ImageAssetNames.apple,
+              isLoading: state.appleIsLoading,
+              onPressed: () => notifier.handleSignIn(context, AuthType.apple),
+            ),
+          SocialButton(
+            text: 'Continue with Facebook',
+            icon: ImageAssetNames.facebook,
+            isLoading: state.facebookIsLoading,
+            onPressed: () =>
+                notifier.handleSignIn(context, AuthType.facebook),
+          ),
+          SocialButton(
+            text: 'Continue with Google',
+            icon: ImageAssetNames.google,
+            isLoading: state.googleIsLoading,
+            onPressed: () => notifier.handleSignIn(context, AuthType.google),
+          ),
+          16.0.verticalSpace,
+          Text.rich(
+            textAlign: TextAlign.center,
+            TextSpan(
+              text: 'Don’t have an account?',
+              children: <InlineSpan>[
+                ClickableTextSpan(
+                  onTap: () => notifier.onSignUp(context, false),
+                  text: 'Sign Up',
+                ),
+                const TextSpan(text: 'or'),
+                ClickableTextSpan(
+                  onTap: () => notifier.onSignUp(context, true),
+                  text: 'Continue as a guest',
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: const PrivacyPolicyText(),
     );

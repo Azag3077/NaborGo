@@ -86,7 +86,7 @@ class WalletTransactionHistoryFilterNotifier extends StateNotifier<_State> {
       }
 
       if (errorText.isNotEmpty) {
-        HapticFeedback.heavyImpact();
+        HapticFeedback.vibrate();
       }
       state = state.copyWith(endDateErrorText: errorText);
     }

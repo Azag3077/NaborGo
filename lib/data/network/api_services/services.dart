@@ -25,6 +25,22 @@ abstract class ServicesController {
     return ServicesData.fromJson(response.data);
   }
 
+  static Future<PaginatedResponse<Service>> getAllServices({
+    String? searchTerm,
+    int? pageNumber,
+    required int pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      servicesEndpoint,
+      queryParameters: {
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+    return PaginatedResponse.fromJson(response.data, Service.fromJson);
+  }
+
   static Future<PaginatedResponse<VendorService>> getVendorServices({
     required int serviceId,
     double? latitude,

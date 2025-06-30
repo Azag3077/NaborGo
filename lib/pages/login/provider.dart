@@ -6,8 +6,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/buttons.dart';
 import '../../core/extensions/string.dart';
 import '../../core/services/authenticator.dart';
+import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
+import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
@@ -20,32 +22,48 @@ class _State {
     this.isValidated = false,
     this.passwordObscureText = true,
     this.disableActionButton = true,
-    this.showBioSigninButton = false,
+    this.showBioSignInButton = false,
     this.isLoading = false,
+    this.appleIsLoading = false,
+    this.facebookIsLoading = false,
+    this.googleIsLoading = false,
   });
 
   final bool isValidated;
   final bool passwordObscureText;
   final bool disableActionButton;
-  final bool showBioSigninButton;
+  final bool showBioSignInButton;
   final bool isLoading;
+
+  final bool appleIsLoading;
+  final bool facebookIsLoading;
+  final bool googleIsLoading;
 
   _State copyWith({
     bool? isValidated,
     bool? passwordObscureText,
     bool? disableActionButton,
-    bool? showBioSigninButton,
+    bool? showBioSignInButton,
     bool? isLoading,
+    bool? appleIsLoading,
+    bool? facebookIsLoading,
+    bool? googleIsLoading,
   }) {
     return _State(
       isValidated: isValidated ?? this.isValidated,
       passwordObscureText: passwordObscureText ?? this.passwordObscureText,
       disableActionButton: disableActionButton ?? this.disableActionButton,
-      showBioSigninButton: showBioSigninButton ?? this.showBioSigninButton,
+      showBioSignInButton: showBioSignInButton ?? this.showBioSignInButton,
       isLoading: isLoading ?? this.isLoading,
+      appleIsLoading: appleIsLoading ?? this.appleIsLoading,
+      facebookIsLoading: facebookIsLoading ?? this.facebookIsLoading,
+      googleIsLoading: googleIsLoading ?? this.googleIsLoading,
     );
   }
 }
+
+final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
+    (ref) => LoginStateNotifier(ref));
 
 class LoginStateNotifier extends StateNotifier<_State> {
   LoginStateNotifier(this._ref) : super(_State());
@@ -73,8 +91,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
       _isInitialized = true;
     }
 
-    final showBioSigninButton = _auth.hasTokens && await _auth.biometricEnabled;
-    state = state.copyWith(showBioSigninButton: showBioSigninButton);
+    final showBioSignInButton = _auth.hasTokens && await _auth.biometricEnabled;
+    state = state.copyWith(showBioSignInButton: showBioSignInButton);
 
     await Future.delayed(const Duration(milliseconds: 600));
     if (!context.mounted) return;
@@ -83,7 +101,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> shouldShowLocalAuthBottomSheet(BuildContext context) async {
-    if (!context.mounted || !state.showBioSigninButton) return;
+    if (!context.mounted || !state.showBioSignInButton) return;
     showLocalAuthBottomSheet(context);
   }
 
@@ -210,7 +228,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     state = state.copyWith(isValidated: true);
 
     if (!formKey.currentState!.validate()) {
-      HapticFeedback.mediumImpact();
+      HapticFeedback.vibrate();
       return;
     }
 
@@ -250,19 +268,53 @@ class LoginStateNotifier extends StateNotifier<_State> {
   void _handleSuccess(BuildContext context, UserProfile user) {
     _ref.read(userProfileProvider.notifier).state = user;
 
-    if (state.showBioSigninButton) {
+    if (state.showBioSignInButton) {
       _gotoHomePage(context);
     } else {
       _showBiometricsBottomSheet(context);
     }
   }
 
-  void onSignIn(BuildContext context) =>
-      popUntil(context, SelectUserTypeScreen.routeName);
+  void onSignUp(BuildContext context, bool signingInAsGuest) =>
+      pushNamed(context, SelectUserTypeScreen.routeName,
+          arguments: signingInAsGuest);
+
+  void handleSignIn(BuildContext context, AuthType provider) async {
+    final authService = FirebaseAuthService();
+    User? user;
+
+    switch (provider) {
+      case AuthType.apple:
+        state = state.copyWith(appleIsLoading: true);
+        user = await authService.signInWithApple();
+        state = state.copyWith(appleIsLoading: false);
+
+      case AuthType.facebook:
+        state = state.copyWith(facebookIsLoading: true);
+        user = await authService.signInWithFacebook();
+        state = state.copyWith(facebookIsLoading: false);
+
+      case AuthType.google:
+        state = state.copyWith(googleIsLoading: true);
+        await authService.signOut();
+        user = await authService.signInWithGoogle();
+        state = state.copyWith(googleIsLoading: false);
+
+      case AuthType.email:
+      //   return _onContinueWithEmail(context);
+    }
+
+    if (user == null) {
+      return showToast('Unable to sign up with ${provider.name}');
+    }
+
+    final token = await user.getIdToken();
+    if (!context.mounted) return;
+
+    final notifier = _ref.read(loginNotifierProvider.notifier);
+    notifier.loginWithFirebase(context, token!);
+  }
 
   void onForgotPassword(BuildContext context) =>
       pushNamed(context, ResetPasswordScreen.routeName);
 }
-
-final loginNotifierProvider = StateNotifierProvider<LoginStateNotifier, _State>(
-    (ref) => LoginStateNotifier(ref));

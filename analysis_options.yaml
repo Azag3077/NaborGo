@@ -11,3 +11,6 @@ linter:
 analyzer:
   plugins:
     - custom_lint
+
+custom_lint:
+  enable_all_riverpod_lints: true

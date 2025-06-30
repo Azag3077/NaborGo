@@ -33,10 +33,10 @@ dependencies:
   cached_network_image: ^3.4.1
   photo_view: ^0.15.0
   shimmer: ^3.0.0
-  video_thumbnail:
-    git:
-      url: https://github.com/EduardoM-GO/video_thumbnail
-      ref: master
+  video_thumbnail: ^0.5.6
+#    git:
+#      url: https://github.com/EduardoM-GO/video_thumbnail
+#      ref: master
   emoji_picker_flutter: ^4.2.0
   #  inapp_flutter_kyc: ^1.1.9
   cached_video_player_plus: ^3.0.3
