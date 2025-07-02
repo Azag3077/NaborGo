@@ -21,11 +21,16 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final photoFileUri = args.photoFileUri;
-    final username = args.username;
-
     final state = ref.watch(chatNotifierProvider(args));
     final notifier = ref.read(chatNotifierProvider(args).notifier);
+
+    if (state.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final photoFileUri = state.photoFileUri;
+    final username = state.username;
 
     return Scaffold(
       appBar: AppBar(
@@ -42,7 +47,7 @@ class ChatScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(username),
+                Text(username!),
                 SizedBox(height: 4.0.h),
                 Text(
                   'Active now',

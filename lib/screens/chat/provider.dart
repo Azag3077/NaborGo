@@ -13,6 +13,7 @@ import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
 import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order-messages.dart';
+import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
@@ -33,6 +34,10 @@ class _State {
     this.attachments = const [],
     this.recorderState,
     this.elapsedDuration,
+    this.username,
+    this.photoFileUri,
+    this.isRegularOrder,
+    this.isLoading = false
   });
 
   final String? id;
@@ -42,6 +47,10 @@ class _State {
   final List<String> attachments;
   final RecorderState? recorderState;
   final Duration? elapsedDuration;
+  final String? username;
+  final String? photoFileUri;
+  final bool? isRegularOrder;
+  final bool isLoading;
 
   _State copyWith({
     String? id,
@@ -51,6 +60,10 @@ class _State {
     List<String>? attachments,
     RecorderState? recorderState,
     Duration? elapsedDuration,
+    String? username,
+    String? photoFileUri,
+    bool? isRegularOrder,
+    bool? isLoading
   }) {
     return _State(
       id: id ?? this.id,
@@ -60,6 +73,10 @@ class _State {
       attachments: attachments ?? this.attachments,
       recorderState: recorderState ?? this.recorderState,
       elapsedDuration: elapsedDuration ?? this.elapsedDuration,
+      username: username ?? this.username,
+      photoFileUri: photoFileUri ?? this.photoFileUri,
+      isRegularOrder: isRegularOrder ?? this.isRegularOrder,
+      isLoading: isLoading ?? this.isLoading
     );
   }
 }
@@ -85,8 +102,10 @@ class ChatNotifier extends StateNotifier<_State> {
   final audioController = RecorderController()..bitRate = 16000;
 
   Future<void> _initState() async {
+    state = state.copyWith(isLoading: true);
     messageController.addListener(_messageControllerListener);
     audioController.addListener(_audioControllerListener);
+
     list = ListModel<MessageData>(
       listKey: listKey,
       initialItems: <MessageData>[],
@@ -94,6 +113,22 @@ class ChatNotifier extends StateNotifier<_State> {
         return ChatBox(animation: animation, item: item);
       },
     );
+
+    if (args.username.isEmpty) {
+      final fetchedArgs = await OrdersController.getParticipantNameByOrderId(args.orderId);
+      state = state.copyWith(
+        username: fetchedArgs.username,
+        photoFileUri: fetchedArgs.photoFileUri,
+        isRegularOrder: fetchedArgs.isRegularOrder
+      );
+    }
+    else{
+      state = state.copyWith(
+      username: args.username,
+      photoFileUri: args.photoFileUri,
+      isRegularOrder: args.isRegularOrder
+      );
+    }
 
     final latestMessage = list.length > 0 ? list[0] : null;
     final latestTimestamp = latestMessage?.sentTime;
@@ -116,6 +151,8 @@ class ChatNotifier extends StateNotifier<_State> {
       await newMessage.processFileUri();
       list.insert(0, newMessage);
     });
+
+    state = state.copyWith(isLoading: false);
   }
 
   @override
@@ -141,7 +178,7 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = args.isRegularOrder
+    final paginatedData = args.isRegularOrder!
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(

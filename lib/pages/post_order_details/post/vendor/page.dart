@@ -82,6 +82,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         title = item.serviceAction;
         createdOn = item.createdOn;
         status = item.status;
+        orderId = item.id;
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
@@ -159,7 +160,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         onRefresh = () => ref.refresh(provider(postId).future);
 
         final details = asyncValue.valueOrNull;
-        orderId = details?.id;
+        orderId = details?.id ?? orderId;
         isLoading = asyncValue.isLoading;
         address = details?.customerAddress ?? address;
         imageUrls = details?.fileUris ?? imageUrls;
