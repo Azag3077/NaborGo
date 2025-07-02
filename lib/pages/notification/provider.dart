@@ -37,10 +37,12 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
   void onTapNotification(BuildContext context, int index) async {
     final notification = state.value![index];
 
-    state.value![index] = notification.markAsRead();
+    if(!notification.isRead){
+      state.value![index] = notification.markAsRead();
+      await NotificationsController.markAsRead(notification.id);
+    }
+    
     state = AsyncData([...state.value!]);
-
-    await NotificationsController.markAsRead(notification.id);
 
     if (!context.mounted) return;
 
