@@ -9,6 +9,8 @@ import '../../data/models/notification.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../routers/router.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/paginated_provider.dart';
 import '../post_order_details/page.dart';
 
@@ -42,9 +44,8 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     if (!context.mounted) return;
 
-    if (notification.screenIdentifier != null) {
-      if (notification.screenIdentifier == 'OrderDetails' &&
-          notification.entityId != null) {
+    if (notification.screenIdentifier != null && notification.entityId != null) {
+      if (notification.screenIdentifier == 'OrderDetails') {
         final orderDetails = OrderDetails(
           id: notification.entityId!,
           otherPartyName: '',
@@ -69,6 +70,19 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
             isRegularOrder: true,
             isOwnedByCustomer: orderDetails.isCustomer,
             routedFrom: PostOrderDetailsRoutedFrom.notification,
+          ),
+        );
+      }
+
+      if (notification.screenIdentifier == 'OrderChat'){
+        await pushNamed(
+          context,
+          ChatScreen.routeName,
+          arguments: ChatScreenArgs(
+            username: '',
+            isRegularOrder: false,
+            orderId: notification.entityId!,
+            photoFileUri: ''
           ),
         );
       }

@@ -82,6 +82,41 @@ class FCMHelper {
     );
   }
 
+  static void _showTopNotificationBanner(BuildContext context, RemoteMessage message, RemoteNotification notif) {
+    late final OverlayEntry overlayEntry;
+    final navigator = Navigator.of(context);
+    final overlayState = navigator.overlay;
+
+    if (overlayState == null) {
+      return;
+    }
+
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).viewPadding.top + 16,
+        left: 16,
+        right: 16,
+        child: _NotificationBanner(
+          title: notif.title ?? 'Notification',
+          body: notif.body ?? '',
+          onTap: () {
+            _handleNotificationTap(message);
+            overlayEntry.remove();
+          },
+          onClose: () => overlayEntry.remove(),
+        ),
+      ),
+    );
+
+    overlayState.insert(overlayEntry);
+
+    Future.delayed(const Duration(seconds: 40), () {
+      if (overlayEntry.mounted) {
+        overlayEntry.remove();
+      }
+    });
+  }
+
   static void _onMessage(RemoteMessage message) {
     log('Message received in foreground: ${message.messageId}');
     final notif = message.notification;
@@ -91,22 +126,12 @@ class FCMHelper {
     if (ctx == null || !ctx.mounted) return;
     
     // TODO: Move away
-    var value = ModalRoute.of(ctx)?.settings.name;
-    final notShowSnackBar = message.data['screen'] == 'OrderChat';// && ChatScreen.routeName == ModalRoute.of(ctx)?.settings.name;
+    //var value = ModalRoute.of(ctx)?.settings.name;
+    //final notShowSnackBar = message.data['screen'] == 'OrderChat' && ChatScreen.routeName == ModalRoute.of(ctx)?.settings.name;
 
+    const notShowSnackBar = false;
     if (!notShowSnackBar) {
-      ScaffoldMessenger.of(ctx).showSnackBar(
-        SnackBar(
-          content: Text('${notif.title ?? ''}\n${notif.body ?? ''}'),
-          duration: const Duration(seconds: 4),
-          action: SnackBarAction(
-            label: 'Open',
-            onPressed: () {
-              _handleNotificationTap(message);
-            },
-          ),
-        ),
-      );
+      _showTopNotificationBanner(ctx, message, notif);
     }
   }
   
@@ -139,5 +164,63 @@ class FCMHelper {
     final notifier = container.read(notificationPageProvider(null).notifier);
 
     notifier.markAsReadById(notificationId);
+  }
+}
+
+class _NotificationBanner extends StatelessWidget {
+  final String title;
+  final String body;
+  final VoidCallback onTap;
+  final VoidCallback onClose;
+
+  const _NotificationBanner({
+    required this.title,
+    required this.body,
+    required this.onTap,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(16),
+      color: Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.notifications, color: Colors.blue, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(body,
+                      style: const TextStyle(fontSize: 14, color: Colors.black54),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: onTap,
+                child: const Text('View'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

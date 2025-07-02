@@ -1,16 +1,16 @@
 class Notification {
   const Notification({
     required this.title,
-    required this.message,
     required this.isRead,
+    required this.id,
+    this.message,
     this.screenIdentifier,
     this.entityId,
-    required this.id,
   });
 
   final String id;
   final String title;
-  final String message;
+  final String? message;
   final bool isRead;
   final String? screenIdentifier;
   final String? entityId;
@@ -28,7 +28,7 @@ class Notification {
     return Notification(
       id: json['id'] as String,
       title: json['title'] as String,
-      message: json['message'] as String,
+      message: json['message'],
       isRead: json['isRead'] as bool,
       screenIdentifier: json['screenIdentifier'] as String?,
       entityId: json['entityId'] as String?,
