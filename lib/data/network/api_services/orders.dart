@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../screens/chat/chat_screen_args.dart';
 import '../../models/customer_orders.dart';
 import '../../models/order_pending_action.dart';
 import '../../models/vendor_orders.dart';
@@ -157,26 +158,6 @@ abstract class OrdersController {
       return OrderDetails.fromJson(response.data, hasExtra: true);
   }
 
-  static Future<ApiResponse<OrderDetails?>> getFullOrderDetails1(String id) async {
-    try {
-      final response = await DioClient.dio.get('$customerOrderEndpoint/$id');
-      final json = response.data;
-      if (json == null || (json is String && json.trim().isEmpty)) {
-        return ApiResponse(data: null);
-      }
-
-      try {
-        final orderDetails = CustomerFullOrderDetails.fromJson(json).toOrderDetails();
-        return ApiResponse(data: orderDetails);
-      } catch (e) {
-        return ApiResponse();
-      }
-    } on DioException catch (e) {
-      return ApiResponse(error: e.error as ApiError);
-    }
-  }
-
-
   static Future<ApiResponse<OrderPendingAction?>> getPendingAction() async {
     try {
       final response = await DioClient.dio.get('$customerOrderEndpoint/pending-action');
@@ -195,6 +176,11 @@ abstract class OrdersController {
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
+  }
+
+  static Future<ChatScreenArgs> getParticipantNameByOrderId(String id) async {
+      final response = await DioClient.dio.get('$orderEndpoint/$id/$orderMessagePath/participant');
+      return ChatScreenArgs.fromJson(response.data);
   }
 
   static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
