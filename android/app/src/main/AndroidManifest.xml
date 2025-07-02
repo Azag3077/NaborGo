@@ -38,7 +38,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-             <!-- 1) HTTPS Deep Link: your ngrok/API endpoint -->
+             <!-- 1) HTTPS Deep Link: ngrok/API endpoint -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
