@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../components/error_widget.dart';
+import '../../../components/network_error_widget.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
@@ -148,7 +148,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
       body: postAsyncValue.when(
         loading: () => const CustomerHomeLoadingShimmer(),
         error: (error, stackTrace) {
-          return FutureErrorWidget(
+          return NetworkErrorWidget(
             error: error,
             stackTrace: stackTrace,
             actionCallback: notifier.onRetry,

@@ -8,8 +8,8 @@ import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 import '../data/network/api_response.dart';
 
-class FutureErrorWidget extends StatelessWidget {
-  const FutureErrorWidget({
+class NetworkErrorWidget extends StatelessWidget {
+  const NetworkErrorWidget({
     super.key,
     required this.error,
     required this.stackTrace,

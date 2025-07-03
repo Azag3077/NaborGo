@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/error_widget.dart';
+import '../../../../components/application_error_widget.dart';
+import '../../../../components/network_error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
@@ -115,7 +116,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
             appBar: AppBar(title: const Text('Order Details')),
             body: Padding(
               padding: const EdgeInsets.only(top: 100.0),
-              child: FutureErrorWidget(
+              child: NetworkErrorWidget(
                 error: asyncValue.error!,
                 stackTrace: asyncValue.stackTrace!,
                 actionCallback: onRefresh,
@@ -134,13 +135,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         dispute = fetched.extraDetails?.dispute;
         acceptedDate = fetched.extraDetails?.acceptedDate;
         hasReviewed = fetched.extraDetails?.hasReviewed;
-        showInterestedHelpers = true;
     }
 
     switch (status) {
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Pending:
-      case RegularOrderStatus.$Lost:
         if (status.isPending) {
           final provider = postOffersFutureProvider;
           final asyncValue = ref.watch(provider(postId));
@@ -196,6 +195,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         // statusDateChanged = details?.statusDateChanged;
         reference = details?.reference;
         dispute = details?.dispute;
+      default:
+        return const ApplicationErrorWidget();
     }
 
     return MainDetailsPage(

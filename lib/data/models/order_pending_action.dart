@@ -6,6 +6,7 @@ class OrderPendingAction {
   final RegularOrderStatus status;
   final bool priceAgreed;
   final bool startAgreementReinitiated;
+  final bool isCustomer;
   bool? startAgreed;
   String? lastNegotiatedUserId;
   int? postId;
@@ -15,6 +16,7 @@ class OrderPendingAction {
     required this.status,
     required this.priceAgreed,
     required this.startAgreementReinitiated,
+    required this.isCustomer,
     this.lastNegotiatedUserId,
     this.startAgreed,
     this.postId
@@ -24,6 +26,7 @@ class OrderPendingAction {
     return OrderPendingAction(
       id: json['id'],
       postId: json['postId'],
+      isCustomer: json['isCustomer'],
       status: RegularOrderStatus.parse(json['status']),
       lastNegotiatedUserId: json['lastNegotiatedUserId'] ?? '',
       priceAgreed: json['priceAgreed'],
@@ -43,7 +46,7 @@ class OrderPendingAction {
       createdOn: DateTime.now(), // Provide appropriate value
       statusDateChanged: DateTime.now(), // Provide appropriate value
       postId: postId, // Provide appropriate value
-      isCustomer: false, // Provide appropriate value
+      isCustomer: isCustomer,
       onHold: false, // Provide appropriate value
       extraDetails: null, // Provide appropriate value
       hasExtra: false // Provide appropriate value

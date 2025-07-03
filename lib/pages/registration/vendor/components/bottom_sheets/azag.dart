@@ -9,7 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/animated_widgets.dart';
 import '../../../../../components/buttons.dart';
-import '../../../../../components/error_widget.dart';
+import '../../../../../components/network_error_widget.dart';
 import '../../../../../components/scrollview.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../data/models/service.dart';
@@ -229,7 +229,7 @@ class _ServicesBottomSheetState extends ConsumerState<ServicesBottomSheet> {
                 return servicesAsyncValue.when(
                   loading: _buildSpinner,
                   error: (error, stackTrace) {
-                    return FutureErrorWidget(
+                    return NetworkErrorWidget(
                       error: error,
                       stackTrace: stackTrace,
                       actionCallback: () => ref.refresh(servicesFutureProvider),
@@ -413,7 +413,7 @@ class BanksBottomSheetContent extends ConsumerWidget {
                 return banksAsyncValue.when(
                   loading: _buildSpinner,
                   error: (error, stackTrace) {
-                    return FutureErrorWidget(
+                    return NetworkErrorWidget(
                       error: error,
                       stackTrace: stackTrace,
                       actionCallback: () => ref.refresh(servicesFutureProvider),
