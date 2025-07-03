@@ -89,8 +89,8 @@ class Work4Me extends ConsumerWidget {
       /// FIXME: to send the object instead of the id, or retain the
       /// FIXME: id and provide an endpoint for getting the object.
       navigatorKey.currentState?.pushNamed(
-        PostOrderDetailsPageBuilder.routeName,
-        arguments: PostOrderDetailsPageBuilderArgs(
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
           postId: id,
           isRegularOrder: false,
           isOwnedByCustomer: false, // TODO:: Get real value

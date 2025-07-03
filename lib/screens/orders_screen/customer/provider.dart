@@ -65,8 +65,8 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
   void onPressed(BuildContext context, OrderDetails details) async {
     pushNamed(
       context,
-      PostOrderDetailsPageBuilder.routeName,
-      arguments: PostOrderDetailsPageBuilderArgs(
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
         postId: details.postId ?? details.id,
         isRegularOrder: details.postId == null,
         isOwnedByCustomer: details.isCustomer,

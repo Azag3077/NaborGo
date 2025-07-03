@@ -58,8 +58,8 @@ class _AsyncNotifier extends FeedBaseNotifier<UserFeed> {
   void onPressed(BuildContext context, UserFeed details) {
     pushNamed(
       context,
-      PostOrderDetailsPageBuilder.routeName,
-      arguments: PostOrderDetailsPageBuilderArgs(
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: true,

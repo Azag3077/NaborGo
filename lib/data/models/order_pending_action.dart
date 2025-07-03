@@ -3,27 +3,27 @@ import 'customer_orders.dart';
 
 class OrderPendingAction {
   final String id;
-  final bool isPost;
   final RegularOrderStatus status;
   final bool priceAgreed;
   final bool startAgreementReinitiated;
   bool? startAgreed;
   String? lastNegotiatedUserId;
+  int? postId;
 
   OrderPendingAction({
     required this.id,
-    required this.isPost,
     required this.status,
     required this.priceAgreed,
     required this.startAgreementReinitiated,
     this.lastNegotiatedUserId,
-    this.startAgreed
+    this.startAgreed,
+    this.postId
   });
 
   factory OrderPendingAction.fromJson(Map<String, dynamic> json) {
     return OrderPendingAction(
       id: json['id'],
-      isPost: json['isPost'],
+      postId: json['postId'],
       status: RegularOrderStatus.parse(json['status']),
       lastNegotiatedUserId: json['lastNegotiatedUserId'] ?? '',
       priceAgreed: json['priceAgreed'],
@@ -42,7 +42,7 @@ class OrderPendingAction {
       serviceAction: '', // Provide appropriate value
       createdOn: DateTime.now(), // Provide appropriate value
       statusDateChanged: DateTime.now(), // Provide appropriate value
-      postId: null, // Provide appropriate value
+      postId: postId, // Provide appropriate value
       isCustomer: false, // Provide appropriate value
       onHold: false, // Provide appropriate value
       extraDetails: null, // Provide appropriate value

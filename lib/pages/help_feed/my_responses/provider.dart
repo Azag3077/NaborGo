@@ -49,8 +49,8 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
   void onPressed(BuildContext context, FeedResponse feed) {
     pushNamed(
       context,
-      PostOrderDetailsPageBuilder.routeName,
-      arguments: PostOrderDetailsPageBuilderArgs(
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
         postId: feed.postId,
         isRegularOrder: false,
         isOwnedByCustomer: false,

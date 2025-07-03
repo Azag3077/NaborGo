@@ -72,8 +72,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   RateVendorPage.routeName: (context) => RateVendorPage(),
   MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
-  PostOrderDetailsPageBuilder.routeName: (context) =>
-      PostOrderDetailsPageBuilder(_getArgs(context)),
+  OrderDetailsPageBuilder.routeName: (context) =>
+      OrderDetailsPageBuilder(_getArgs(context)),
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
   CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
   IssueReportPage.routeName: (context) => const IssueReportPage(),
