@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/error_widget.dart';
+import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../data/models/feed.dart';
 import '../../screens/home_screen/components/loading_shimmer.dart';
@@ -33,7 +33,7 @@ class MyPostResponsePage extends ConsumerWidget {
         child: postAsyncValue.when(
           loading: () => const CustomerHomeLoadingShimmer(),
           error: (error, stackTrace) {
-            return FutureErrorWidget(
+            return NetworkErrorWidget(
               error: error,
               stackTrace: stackTrace,
               actionCallback: notifier.onRetry,

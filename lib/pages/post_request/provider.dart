@@ -270,8 +270,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result == 0) {
       return pushReplacementNamed(
         context,
-        PostOrderDetailsPageBuilder.routeName,
-        arguments: PostOrderDetailsPageBuilderArgs(
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
           // object: postDetails,
           postId: data.$1,
           isRegularOrder: false,

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/bottom_sheet_layout.dart';
 import '../../../../../components/buttons.dart';
-import '../../../../../components/error_widget.dart';
+import '../../../../../components/network_error_widget.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../data/models/service.dart';
 import '../../../../../data/network/api_services/services.dart';
@@ -86,7 +86,7 @@ class _AzagBottomSheetState extends ConsumerState<AzagBottomSheet> {
       content: servicesAsyncValue.when(
         loading: _buildSpinner,
         error: (error, stackTrace) {
-          return FutureErrorWidget(
+          return NetworkErrorWidget(
             error: error,
             stackTrace: stackTrace,
             actionCallback: () => ref.refresh(servicesFutureProvider),

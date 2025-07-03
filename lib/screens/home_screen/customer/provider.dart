@@ -63,15 +63,24 @@ class _Provider {
       ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
-    if (order.isPost) {
-      // TODO: Handle post order details
-      //pushNamed(context, CustomerPostOrderDetailsPage.routeName, arguments: order.id);
-    } else {
-      final orderDetails = order.toOrderDetails();
+    final orderDetails = order.toOrderDetails();
+    if (order.postId != null) {
       pushNamed(
         context,
-        PostOrderDetailsPageBuilder.routeName,
-        arguments: PostOrderDetailsPageBuilderArgs(
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          object: orderDetails,
+          postId: orderDetails.postId,
+          isRegularOrder: false,
+          isOwnedByCustomer: orderDetails.isCustomer,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+    } else {
+      pushNamed(
+        context,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,

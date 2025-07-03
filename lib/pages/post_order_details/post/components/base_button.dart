@@ -114,7 +114,6 @@ class ActionButton extends StatelessWidget {
         default:
           print('UNIMPLEMENTED 3 $status');
           return const SizedBox.shrink();
-          throw Exception();
       }
     }
 

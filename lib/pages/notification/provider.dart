@@ -41,7 +41,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
       state.value![index] = notification.markAsRead();
       await NotificationsController.markAsRead(notification.id);
     }
-    
+
     state = AsyncData([...state.value!]);
 
     if (!context.mounted) return;
@@ -65,8 +65,8 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
         );
         pushNamed(
           context,
-          PostOrderDetailsPageBuilder.routeName,
-          arguments: PostOrderDetailsPageBuilderArgs(
+          OrderDetailsPageBuilder.routeName,
+          arguments: OrderDetailsPageBuilderArgs(
             object: orderDetails,
             postId: orderDetails.id,
             isRegularOrder: true,
