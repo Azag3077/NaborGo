@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../pages/post_order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
 import '../../models/customer_orders.dart';
 import '../../models/order_pending_action.dart';
@@ -153,8 +154,11 @@ abstract class OrdersController {
     return OrderExtraDetails.fromJson(response.data);
   }
 
-  static Future<OrderDetails> getFullOrderDetails(String id) async {
-    final response = await DioClient.dio.get('$customerOrderEndpoint/$id/full');
+  static Future<OrderDetails> getFullOrderDetails(OrderDetailsRequest request) async {
+    final id = request.id;
+    final isPost = request.isPost;
+
+    final response = await DioClient.dio.get('$customerOrderEndpoint/$id/full?isPost=$isPost');
       return OrderDetails.fromJson(response.data, hasExtra: true);
   }
 

@@ -29,6 +29,24 @@ enum LoadableButton {
   serviceNotStarted,
 }
 
+class OrderDetailsRequest {
+  final String id;
+  final bool isPost;
+
+  const OrderDetailsRequest({required this.id, required this.isPost});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OrderDetailsRequest &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          isPost == other.isPost;
+
+  @override
+  int get hashCode => id.hashCode ^ isPost.hashCode;
+}
+
 final loadingStateProvider =
     StateProvider.family<Set<LoadableButton>, String>((_, __) => {});
 
@@ -36,16 +54,16 @@ final isSilentlyReloadingStateProvider =
     StateProvider.family<bool, String>((_, __) => false);
 
 final customerRegularOrderDetailsPageProvider =
-    AsyncNotifierProviderFamily<_Notifier, OrderDetails, String>(_Notifier.new);
+    AsyncNotifierProviderFamily<_Notifier, OrderDetails, OrderDetailsRequest>(_Notifier.new);
 
 /// This provider is needed just for retrieval ad
 final orderDetailsStateProvider = StateProvider<OrderDetails?>((_) => null);
 
-class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
+class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   bool? _wasCanceled;
 
   @override
-  Future<OrderDetails> build(String args) async {
+  Future<OrderDetails> build(OrderDetailsRequest args) async {
     ref.onResume(_onResume);
     var orderDetails = ref.read(orderDetailsStateProvider);
 
@@ -55,7 +73,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
     final hasValue = state.hasValue;
     final extraDetails =
-        await OrdersController.getCustomerOrderDetails(args, hasValue);
+        await OrdersController.getCustomerOrderDetails(args.id, hasValue);
 
     if (!hasValue) {
       return orderDetails.copyWith(extraDetails: extraDetails);
@@ -68,12 +86,12 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   void _onResume() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = true;
+      ref.read(isSilentlyReloadingStateProvider(arg.id).notifier).state = true;
       await ref
           .refresh(customerRegularOrderDetailsPageProvider(arg).future)
           .whenComplete(() {});
 
-      ref.read(isSilentlyReloadingStateProvider(arg).notifier).state = false;
+      ref.read(isSilentlyReloadingStateProvider(arg.id).notifier).state = false;
     });
   }
 
@@ -83,7 +101,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   Future<void> onAcceptPrice(BuildContext context) async {
     _updateLoadingButton(LoadableButton.accept, true);
-    final response = await OrdersController.acceptOrderPrice(arg);
+    final response = await OrdersController.acceptOrderPrice(arg.id);
     _updateLoadingButton(LoadableButton.accept, false);
 
     if (response.hasError) return showToast(response.error!.message);
@@ -130,7 +148,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   Future<void> _cancelOrder(BuildContext context) async {
     _updateLoadingButton(LoadableButton.cancel, true);
-    final response = await OrdersController.cancelOrderPrice(arg);
+    final response = await OrdersController.cancelOrderPrice(arg.id);
     _updateLoadingButton(LoadableButton.cancel, false);
 
     if (!context.mounted) return;
@@ -170,13 +188,13 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
         notifier.updateSingle(value);
       } else if (tab.isCancelled) {
         /// Remove order from the 'Cancelled' tab if exits.
-        notifier.removeSingle(arg);
+        notifier.removeSingle(arg.id);
 
         /// Then append order to the top of the list in this tab
         notifier.addSingle(value);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg);
+        notifier.removeSingle(arg.id);
       }
     }
   }
@@ -196,7 +214,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   Future<void> _onProposeNewPrice(BuildContext context, num price) async {
-    final response = await OrdersController.setOrderPrice(arg, price);
+    final response = await OrdersController.setOrderPrice(arg.id, price);
 
     if (response.hasError) return showToast(response.error!.message);
 
@@ -235,7 +253,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
         isRegularOrder: true,
-        orderId: arg,
+        orderId: arg.id,
         photoFileUri: null,
         username: state.value!.otherPartyName,
       ),
@@ -265,7 +283,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   Future<void> onConfirmInProgress(BuildContext context) async {
     _updateLoadingButton(LoadableButton.confirmInProgress, true);
-    final response = await OrdersController.confirmOrderInProgress(arg, true);
+    final response = await OrdersController.confirmOrderInProgress(arg.id, true);
     _updateLoadingButton(LoadableButton.confirmInProgress, false);
 
     if (response.hasError) return showToast(response.error!.message);
@@ -300,7 +318,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
 
   Future<void> onServiceHasStarted(BuildContext context) async {
     _updateLoadingButton(LoadableButton.serviceNotStarted, true);
-    final response = await OrdersController.confirmOrderInProgress(arg, false);
+    final response = await OrdersController.confirmOrderInProgress(arg.id, false);
     _updateLoadingButton(LoadableButton.serviceNotStarted, false);
 
     if (response.hasError) return showToast(response.error!.message);
@@ -338,7 +356,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
   }
 
   void _updateLoadingButton(LoadableButton btn, bool append) =>
-      ref.read(loadingStateProvider(arg).notifier).update((loadingButtons) {
+      ref.read(loadingStateProvider(arg.id).notifier).update((loadingButtons) {
         if (append) return {...loadingButtons, btn};
 
         loadingButtons.remove(btn);
@@ -481,7 +499,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, String> {
       ),
       builder: (_) {
         return WhereIsMyVendorModal(
-          id: arg,
+          id: arg.id,
           vendorName: state.value!.otherPartyName,
         );
       },
