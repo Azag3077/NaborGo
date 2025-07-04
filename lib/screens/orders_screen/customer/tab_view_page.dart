@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/error_widget.dart';
+import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
@@ -31,7 +31,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 5),
       error: (Object error, StackTrace stackTrace) {
-        return FutureErrorWidget(
+        return NetworkErrorWidget(
           error: error,
           stackTrace: stackTrace,
           actionCallback: notifier.onRetry,

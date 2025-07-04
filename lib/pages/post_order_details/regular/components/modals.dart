@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/app_buttons.dart';
-import '../../../../components/error_widget.dart';
+import '../../../../components/network_error_widget.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/color_constants.dart';
@@ -409,7 +409,7 @@ class WhereIsMyVendorModal extends ConsumerWidget {
 
           return Padding(
             padding: EdgeInsets.only(top: 70.0.h),
-            child: FutureErrorWidget(
+            child: NetworkErrorWidget(
               error: error,
               stackTrace: stackTrace,
               actionCallback: () => ref.refresh(_vendorLocationProvider(id)),

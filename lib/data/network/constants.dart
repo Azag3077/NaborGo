@@ -23,6 +23,9 @@ const vendorOrderMessagesEndpoint = '/vendor/order-messages';
 const postOrderMessagesEndpoint = '/post/order-messages';
 const generatePaymentLinkEndpoint = '/invoices/generate-link';
 
+// ENDPOINT PATHS
+const orderMessagePath = 'order-message';
+
 // NOTIFICATION ENDPOINTS
 const notificationEndpoint = '/notifications';
 

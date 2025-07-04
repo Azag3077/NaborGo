@@ -47,13 +47,14 @@ class _CustomerRegularOrderDetailsPageState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final id = widget.orderId;
       final details = widget.orderDetails;
+      final dto = OrderDetailsRequest(id: id, isPost: true);
       final initProvider = _isInitializedStateProvider(id);
 
       if (details is OrderDetails && details.allFieldsEmpty) {
         ref.read(initProvider.notifier).state = false;
 
         final pageProvider = customerRegularOrderDetailsPageProvider;
-        ref.refresh(pageProvider(id).future).then((fetchedOrderDetails) {
+        ref.refresh(pageProvider(dto).future).then((fetchedOrderDetails) {
           final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
           ref.read(orderDetailsStateProvider.notifier).state = updated;
           ref.read(initProvider.notifier).state = true;
@@ -100,10 +101,11 @@ class _Page extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final details_ = ref.read(orderDetailsStateProvider);
     final orderId = details_!.id;
+    final dto = OrderDetailsRequest(id: orderId, isPost: true);
     final orderDetailsAsyncValue =
-        ref.watch(customerRegularOrderDetailsPageProvider(orderId));
+        ref.watch(customerRegularOrderDetailsPageProvider(dto));
     final notifier =
-        ref.read(customerRegularOrderDetailsPageProvider(orderId).notifier);
+        ref.read(customerRegularOrderDetailsPageProvider(dto).notifier);
 
     final loadingButtons = ref.watch(loadingStateProvider(orderId));
     final isAccepting = loadingButtons.contains(LoadableButton.accept);
@@ -139,7 +141,7 @@ class _Page extends ConsumerWidget {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => ref.refresh(
-                    customerRegularOrderDetailsPageProvider(orderId).future),
+                    customerRegularOrderDetailsPageProvider(dto).future),
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 64.0.h),
                   children: <Widget>[

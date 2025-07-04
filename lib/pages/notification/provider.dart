@@ -9,6 +9,8 @@ import '../../data/models/notification.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../routers/router.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/paginated_provider.dart';
 import '../post_order_details/page.dart';
 
@@ -35,16 +37,17 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
   void onTapNotification(BuildContext context, int index) async {
     final notification = state.value![index];
 
-    state.value![index] = notification.markAsRead();
-    state = AsyncData([...state.value!]);
+    if(!notification.isRead){
+      state.value![index] = notification.markAsRead();
+      await NotificationsController.markAsRead(notification.id);
+    }
 
-    await NotificationsController.markAsRead(notification.id);
+    state = AsyncData([...state.value!]);
 
     if (!context.mounted) return;
 
-    if (notification.screenIdentifier != null) {
-      if (notification.screenIdentifier == 'OrderDetails' &&
-          notification.entityId != null) {
+    if (notification.screenIdentifier != null && notification.entityId != null) {
+      if (notification.screenIdentifier == 'OrderDetails') {
         final orderDetails = OrderDetails(
           id: notification.entityId!,
           otherPartyName: '',
@@ -62,13 +65,26 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
         );
         pushNamed(
           context,
-          PostOrderDetailsPageBuilder.routeName,
-          arguments: PostOrderDetailsPageBuilderArgs(
+          OrderDetailsPageBuilder.routeName,
+          arguments: OrderDetailsPageBuilderArgs(
             object: orderDetails,
             postId: orderDetails.id,
             isRegularOrder: true,
             isOwnedByCustomer: orderDetails.isCustomer,
             routedFrom: PostOrderDetailsRoutedFrom.notification,
+          ),
+        );
+      }
+
+      if (notification.screenIdentifier == 'OrderChat'){
+        await pushNamed(
+          context,
+          ChatScreen.routeName,
+          arguments: ChatScreenArgs(
+            username: '',
+            isRegularOrder: false,
+            orderId: notification.entityId!,
+            photoFileUri: ''
           ),
         );
       }

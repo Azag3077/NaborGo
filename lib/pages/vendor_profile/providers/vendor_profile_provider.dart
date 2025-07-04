@@ -64,8 +64,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (orderDetails != null) {
       final wasCanceled = await pushNamed(
         context,
-        PostOrderDetailsPageBuilder.routeName,
-        arguments: PostOrderDetailsPageBuilderArgs(
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
@@ -145,8 +145,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (result == 0) {
       return pushNamedAndRemoveUntil(
         context,
-        PostOrderDetailsPageBuilder.routeName,
-        arguments: PostOrderDetailsPageBuilderArgs(
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,

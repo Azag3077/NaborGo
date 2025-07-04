@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/animated_widgets.dart';
 import '../../components/buttons.dart';
-import '../../components/error_widget.dart';
+import '../../components/network_error_widget.dart';
 import '../../components/image.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
@@ -59,7 +59,7 @@ class VendorProfilePage extends ConsumerWidget {
         appBar: AppBar(title: const Text('Vendor Profile')),
         body: Padding(
           padding: EdgeInsets.only(top: 100.0.h),
-          child: FutureErrorWidget(
+          child: NetworkErrorWidget(
             error: profileAsyncValue.error ?? reviewAsyncValue.error!,
             stackTrace:
                 profileAsyncValue.stackTrace ?? reviewAsyncValue.stackTrace!,

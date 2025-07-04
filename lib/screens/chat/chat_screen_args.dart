@@ -19,4 +19,13 @@ class ChatScreenArgs {
       username: json['Name']
     );
   }
+
+  factory ChatScreenArgs.fromJson(Map<String, dynamic> json) {
+    return ChatScreenArgs(
+      orderId: json['orderId'] ?? '',
+      photoFileUri: json['photoFileUri'] as String?,
+      username: json['name'],
+      isRegularOrder: json['isRegularOrder'] as bool
+    );
+  }
 }

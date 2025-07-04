@@ -37,8 +37,8 @@ final Map<String, ScreenHandler> screenHandlers = {
 
     await pushNamed(
       ctx,
-      PostOrderDetailsPageBuilder.routeName,
-      arguments: PostOrderDetailsPageBuilderArgs(
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         object: details,
         isRegularOrder: false,
@@ -48,9 +48,9 @@ final Map<String, ScreenHandler> screenHandlers = {
     );
   },
   'OrderDetails': (ctx, data) async {
-    const routeName = PostOrderDetailsPageBuilder.routeName;
+    const routeName = OrderDetailsPageBuilder.routeName;
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
-    final arg = PostOrderDetailsPageBuilderArgs(
+    final arg = OrderDetailsPageBuilderArgs(
       object: obj,
       postId: obj.id,
       isRegularOrder: true,

@@ -149,8 +149,8 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
 
     pushNamed(
       context,
-      PostOrderDetailsPageBuilder.routeName,
-      arguments: PostOrderDetailsPageBuilderArgs(
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
         isOwnedByCustomer: details.userId == userProfile!.id,

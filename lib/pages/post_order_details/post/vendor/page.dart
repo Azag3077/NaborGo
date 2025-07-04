@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/error_widget.dart';
+import '../../../../components/network_error_widget.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
@@ -82,6 +82,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         title = item.serviceAction;
         createdOn = item.createdOn;
         status = item.status;
+        orderId = item.id;
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
@@ -107,7 +108,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
             appBar: AppBar(title: const Text('Task Details')),
             body: Padding(
               padding: EdgeInsets.only(top: 100.0.h),
-              child: FutureErrorWidget(
+              child: NetworkErrorWidget(
                 error: asyncValue.error!,
                 stackTrace: asyncValue.stackTrace!,
                 actionCallback: onRefresh,
@@ -159,7 +160,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         onRefresh = () => ref.refresh(provider(postId).future);
 
         final details = asyncValue.valueOrNull;
-        orderId = details?.id;
+        orderId = details?.id ?? orderId;
         isLoading = asyncValue.isLoading;
         address = details?.customerAddress ?? address;
         imageUrls = details?.fileUris ?? imageUrls;

@@ -8,8 +8,8 @@ import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
-import '../../screens/chat/chat_screen.dart';
 import 'fcm_screen_handlers.dart';
+import 'notification_banner.dart';
 
 class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
@@ -82,6 +82,41 @@ class FCMHelper {
     );
   }
 
+  static void _showTopNotificationBanner(BuildContext context, RemoteMessage message, RemoteNotification notif) {
+    late final OverlayEntry overlayEntry;
+    final navigator = Navigator.of(context);
+    final overlayState = navigator.overlay;
+
+    if (overlayState == null) {
+      return;
+    }
+
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).viewPadding.top + 16,
+        left: 16,
+        right: 16,
+        child: NotificationBanner(
+          title: notif.title ?? 'Notification',
+          body: notif.body ?? '',
+          onTap: () {
+            _handleNotificationTap(message);
+            overlayEntry.remove();
+          },
+          onClose: () => overlayEntry.remove(),
+        ),
+      ),
+    );
+
+    overlayState.insert(overlayEntry);
+
+    Future.delayed(const Duration(seconds: 10), () {
+      if (overlayEntry.mounted) {
+        overlayEntry.remove();
+      }
+    });
+  }
+
   static void _onMessage(RemoteMessage message) {
     log('Message received in foreground: ${message.messageId}');
     final notif = message.notification;
@@ -91,22 +126,12 @@ class FCMHelper {
     if (ctx == null || !ctx.mounted) return;
     
     // TODO: Move away
-    var value = ModalRoute.of(ctx)?.settings.name;
-    final notShowSnackBar = message.data['screen'] == 'OrderChat';// && ChatScreen.routeName == ModalRoute.of(ctx)?.settings.name;
+    //var value = ModalRoute.of(ctx)?.settings.name;
+    //final notShowSnackBar = message.data['screen'] == 'OrderChat' && ChatScreen.routeName == ModalRoute.of(ctx)?.settings.name;
 
+    const notShowSnackBar = false;
     if (!notShowSnackBar) {
-      ScaffoldMessenger.of(ctx).showSnackBar(
-        SnackBar(
-          content: Text('${notif.title ?? ''}\n${notif.body ?? ''}'),
-          duration: const Duration(seconds: 4),
-          action: SnackBarAction(
-            label: 'Open',
-            onPressed: () {
-              _handleNotificationTap(message);
-            },
-          ),
-        ),
-      );
+      _showTopNotificationBanner(ctx, message, notif);
     }
   }
   

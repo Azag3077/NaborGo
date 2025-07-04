@@ -13,8 +13,8 @@ enum PostOrderDetailsRoutedFrom {
   id,
 }
 
-class PostOrderDetailsPageBuilderArgs {
-  const PostOrderDetailsPageBuilderArgs({
+class OrderDetailsPageBuilderArgs {
+  const OrderDetailsPageBuilderArgs({
     required this.postId,
     required this.isRegularOrder,
     required this.isOwnedByCustomer,
@@ -31,11 +31,11 @@ class PostOrderDetailsPageBuilderArgs {
   final Object? object;
 }
 
-class PostOrderDetailsPageBuilder extends StatelessWidget {
-  const PostOrderDetailsPageBuilder(this.pageArgs, {super.key});
+class OrderDetailsPageBuilder extends StatelessWidget {
+  const OrderDetailsPageBuilder(this.pageArgs, {super.key});
 
   static const routeName = 'post-order-details';
-  final PostOrderDetailsPageBuilderArgs pageArgs;
+  final OrderDetailsPageBuilderArgs pageArgs;
 
   @override
   Widget build(BuildContext context) {
