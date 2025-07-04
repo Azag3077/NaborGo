@@ -52,8 +52,8 @@ final Map<String, ScreenHandler> screenHandlers = {
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
       object: obj,
-      postId: obj.id,
-      isRegularOrder: true,
+      postId: obj.isCustomer || obj.postId == null ? obj.id : obj.postId, // TODO: Cleanup
+      isRegularOrder: obj.postId == null,
       isOwnedByCustomer: obj.isCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
