@@ -367,7 +367,9 @@ class OrderDetails {
       createdOn: DateTime.parse(json['createdOn']),
       statusDateChanged: DateTime.parse(json['statusDateChanged']),
       status: RegularOrderStatus.parse(json['status']),
-      postId: json['postId'],
+      postId: json['postId'] != null
+          ? int.tryParse(json['postId'].toString())
+          : null,
       isCustomer: json['isCustomer'],
       onHold: json['onHold'],
       hasExtra: hasExtra,
@@ -413,7 +415,6 @@ class OrderDetails {
 
 class OrderExtraDetails {
   OrderExtraDetails({
-    required this.serviceName,
     required this.requestMessage,
     required this.vendorAverageRating,
     required this.vendorReviewCount,
@@ -424,17 +425,18 @@ class OrderExtraDetails {
     required this.fileUris,
     required this.price,
     required this.priceAgreed,
-    this.dispute,
     required this.hasReviewed,
     required this.isVendorPossiblyAwol,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCurrentUser,
-    this.startAgreed,
     required this.startAgreementReinitiated,
     required this.status,
+    this.startAgreed,
+    this.dispute,
+    this.serviceName
   });
 
-  final String serviceName;
+  final String? serviceName;
   final String? requestMessage;
   final double? vendorAverageRating;
   final int? vendorReviewCount;
