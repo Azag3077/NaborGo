@@ -26,13 +26,6 @@ abstract class CustomerOfferController {
     return VendorPostOrderExtraDetails.fromJson(response.data);
   }
 
-  static Future<PostOrderMinimalDetails> getPostMinimalDetails(int id) async {
-    final path = '/customers/me/posts/$id/order/minimal';
-    final response = await DioClient.dio.get(path);
-
-    return PostOrderMinimalDetails.fromJson(response.data);
-  }
-
   static Future<PostExtraDetailsOld> getPostExtraDetailsOld(
     int id,
     bool useAddressEndpoint,
