@@ -340,6 +340,7 @@ class VendorPostDetails {
     required this.statusDateChanged,
     required this.reference,
     this.dispute,
+    this.content
   });
 
   final String id;
@@ -356,6 +357,7 @@ class VendorPostDetails {
   final DateTime? statusDateChanged;
   final String reference;
   final Dispute? dispute;
+  final String? content;
 
   factory VendorPostDetails.fromJson(Map<String, dynamic> json) {
     return VendorPostDetails(
@@ -364,6 +366,7 @@ class VendorPostDetails {
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
       vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       customerAddress: json['customerAddress'],
+      content: json['content'],
       createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),

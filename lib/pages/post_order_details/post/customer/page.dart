@@ -184,6 +184,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         orderId = details?.id;
         username = details?.vendorName ?? username;
         profileImage = details?.vendorPhotoFileUri ?? profileImage;
+        content = details?.content != null ? details?.content! : content;
         averageRating = details?.vendorAverageRating ?? averageRating;
         address = details?.customerAddress ?? address;
         createdOn = details?.createdOn ?? createdOn;
