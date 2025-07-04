@@ -7,9 +7,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/extensions/string.dart';
 
 class PasswordStrengthProgressBar extends StatelessWidget {
-  const PasswordStrengthProgressBar(this.text, {super.key});
+  const PasswordStrengthProgressBar(this.text, this.isMatch, {super.key});
 
   final String text;
+  final bool isMatch;
 
   Widget _buildRow({required bool checked, required String text}) {
     return Padding(
@@ -29,7 +30,14 @@ class PasswordStrengthProgressBar extends StatelessWidget {
               color: const Color(0xFF498200),
             ),
           ),
-          Text(text),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 14.0.sp,
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF676767),
+            ),
+          ),
         ],
       ),
     );
@@ -50,14 +58,16 @@ class PasswordStrengthProgressBar extends StatelessWidget {
               text.hasSpecialCharacters,
               text.hasUppercase,
               text.hasLowercase,
+              isMatch,
             ].where((e) => e);
 
             const colors = <Color>[
               Color(0xFF605D67),
-              Color(0xFF605D67),
-              Color(0xFFD62C01),
-              Color(0xFFFAAE16),
-              Color(0xFF498200),
+              Color(0xFFFF6B6B),
+              Color(0xFFFFA500),
+              Color(0xFFFFC107),
+              Color(0xFFCDDC39),
+              Color(0xFF4CAF50),
               Color(0xFF498200),
             ];
 
@@ -99,6 +109,10 @@ class PasswordStrengthProgressBar extends StatelessWidget {
         _buildRow(
           checked: text.hasLowercase,
           text: 'a lower',
+        ),
+        _buildRow(
+          checked: isMatch,
+          text: 'is confirmed',
         ),
       ],
     );

@@ -21,7 +21,6 @@ class BankDetailsFormField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(vendorRegScreenProvider);
     final notifier = ref.read(vendorRegScreenProvider.notifier);
 
     return AutofillGroup(

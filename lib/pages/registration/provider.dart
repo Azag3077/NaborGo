@@ -3,24 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/spinner.dart';
-import '../../../constants/asset_path.dart';
-import '../../../data/enums.dart';
-import '../../../data/models/user.dart';
-import '../../../data/network/api_services/auth.dart';
-import '../../../data/network/api_services/verification_codes.dart';
-import '../../../routers/router.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
-import '../../login/page.dart';
-import '../../select_signup_type/page.dart';
+import '../../components/spinner.dart';
+import '../../constants/asset_path.dart';
+import '../../data/enums.dart';
+import '../../data/models/user.dart';
+import '../../data/network/api_services/auth.dart';
+import '../../data/network/api_services/verification_codes.dart';
+import '../../routers/router.dart';
+import '../../utils/enums.dart';
+import '../../utils/providers.dart';
+import '../../utils/toast.dart';
+import '../login/page.dart';
+import '../select_signup_type/page.dart';
 
-final customerRegScreenProvider =
-    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
-
-class _State {
-  const _State({
+class BaseRegState {
+  const BaseRegState({
     this.index = 0,
     this.popIndex = 0,
     this.countdown = 0,
@@ -30,7 +27,8 @@ class _State {
     this.phoneCode = '',
     this.emailCode = '',
     this.phone = '',
-    this.password = '',
+    this.password1 = '',
+    this.password2 = '',
     this.obscurePassword = true,
     this.isLoading = false,
   });
@@ -44,11 +42,12 @@ class _State {
   final String phoneCode;
   final String emailCode;
   final String phone;
-  final String password;
+  final String password1;
+  final String password2;
   final bool obscurePassword;
   final bool isLoading;
 
-  _State copyWith({
+  BaseRegState copyWith({
     int? index,
     int? popIndex,
     int? countdown,
@@ -58,11 +57,12 @@ class _State {
     String? phoneCode,
     String? emailCode,
     String? phone,
-    String? password,
+    String? password1,
+    String? password2,
     bool? obscurePassword,
     bool? isLoading,
   }) {
-    return _State(
+    return BaseRegState(
       index: index ?? this.index,
       popIndex: popIndex ?? this.popIndex,
       firstname: firstname ?? this.firstname,
@@ -72,92 +72,65 @@ class _State {
       phoneCode: phoneCode ?? this.phoneCode,
       emailCode: emailCode ?? this.emailCode,
       phone: phone ?? this.phone,
-      password: password ?? this.password,
+      password1: password1 ?? this.password1,
+      password2: password2 ?? this.password2,
       obscurePassword: obscurePassword ?? this.obscurePassword,
       isLoading: isLoading ?? this.isLoading,
     );
   }
 }
 
-class _Notifier extends AutoDisposeNotifier<_State> {
+abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
 
   @override
-  _State build() => const _State();
+  BaseRegState build();
 
-  void onFirstnameChanged(String value) =>
-      state = state.copyWith(firstname: value.trim());
+  void onEmailChanged(String text) =>
+      state = state.copyWith(email: text.trim());
 
-  void onLastnameChanged(String value) =>
-      state = state.copyWith(lastname: value.trim());
+  void onPassword1Changed(String text) =>
+      state = state.copyWith(password1: text.trim());
 
-  void onEmailChanged(String value) =>
-      state = state.copyWith(email: value.trim());
+  void onPassword2Changed(String text) =>
+      state = state.copyWith(password2: text.trim());
 
-  void onEmailCodeChanged(String value) =>
-      state = state.copyWith(emailCode: value.trim());
+  void togglePasswordVisibility() =>
+      state = state.copyWith(obscurePassword: !state.obscurePassword);
+
+  void onEmailCodeChanged(String text) =>
+      state = state.copyWith(emailCode: text);
 
   void onPhoneCodeChanged(String value) =>
       state = state.copyWith(phoneCode: value.trim());
 
-  void onPhoneChanged(String value) =>
-      state = state.copyWith(phone: value.trim());
-
-  void onPassChanged(String value) =>
-      state = state.copyWith(password: value.trim());
-
-  void toggleObscurePassword() =>
-      state = state.copyWith(obscurePassword: !state.obscurePassword);
-
-  void onPopInvokedWithResult(_, __) {
-    if (state.index > state.popIndex) _updateIndex(-1);
-  }
-
   void _updateIndex(int value) =>
       state = state.copyWith(index: state.index + value);
 
-  Future<void> onSendVerification(
-    BuildContext context,
-    VerificationType verificationType, [
-    bool navigate = false,
-  ]) async {
-    state = state.copyWith(isLoading: true);
-
-    final response = await _verificationController.create(
-      userName: verificationType.isEmail ? state.email : state.phone,
-      verificationType: verificationType,
-    );
-
-    state = state.copyWith(isLoading: false);
-    if (!context.mounted) return;
-
-    // TODO: Implement shared error message info.
-    if (response.data != true) return showToast(response.error!.message);
-
-    if (navigate) _updateIndex(1);
-    _startTimer();
-  }
-
   Future<void> onVerifyCode(
     BuildContext context,
-    VerificationType verificationType,
+    VerificationType verType,
   ) async {
     state = state.copyWith(isLoading: true);
+
+    late final String provider;
     late final String username;
     late final String code;
 
-    if (verificationType.isEmail) {
+    if (verType.isEmail) {
       code = state.emailCode;
+      provider = 'Email';
       username = state.email;
     } else {
+      provider = 'Phone number';
       username = state.phone;
       code = state.phoneCode;
     }
 
     final response = await _verificationController.validate(
-      code: code,
       userName: username,
+      code: code,
     );
 
     state = state.copyWith(isLoading: false);
@@ -166,19 +139,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (response.data != true) return showToast('Invalid code');
 
     _timer?.cancel();
-    if (verificationType.isEmail) {
-      onEmailCodeChanged('');
-    } else {
-      onPhoneCodeChanged('');
-    }
+    onPhoneCodeChanged('');
     state = state.copyWith(popIndex: state.index + 1);
 
     showSuccessDialog(
       context: context,
       image: ImageAssetNames.successfulVerification,
       title: 'Congratulations',
-      subtitle:
-          '${verificationType.name[0].toUpperCase()}${verificationType.name.substring(1)} successfully verified',
+      subtitle: '$provider successfully verified',
       buttonText: 'Next',
       buttonCallback: () {
         pop(context);
@@ -187,9 +155,25 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     );
   }
 
-  void onSkip(BuildContext context) {
-    onPhoneCodeChanged('');
-    _updateIndex(1);
+  Future<void> onSendVerification(
+    BuildContext context,
+    VerificationType verType, [
+    bool navigate = false,
+  ]) async {
+    state = state.copyWith(isLoading: true);
+
+    final response = await _verificationController.create(
+      userName: verType.isEmail ? state.email : state.phone,
+      verificationType: verType,
+    );
+
+    state = state.copyWith(isLoading: false);
+    if (!context.mounted) return;
+
+    if (response.data != true) return showToast(response.error!.message);
+
+    if (navigate) _updateIndex(1);
+    _startTimer();
   }
 
   void _startTimer() {
@@ -204,6 +188,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     state = state.copyWith(countdown: state.countdown - 1);
   }
+}
+
+final customerRegPageProvider =
+    AutoDisposeNotifierProvider<_Notifier, BaseRegState>(_Notifier.new);
+
+class _Notifier extends BaseRegNotifier {
+  @override
+  BaseRegState build() => const BaseRegState();
 
   void onActionButton(
     BuildContext context,
@@ -248,7 +240,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       lastName: state.lastname,
       email: state.email,
       phoneNumber: state.phone,
-      password: state.password,
+      password: state.password1,
       emailVerificationCode: state.emailCode,
       phoneVerificationCode: state.phoneCode,
       provider: authType.name,
@@ -274,7 +266,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       image: ImageAssetNames.circleCheckmark,
       title: 'Your account was successfully created!',
       subtitle: 'Only one click to explore '
-          'getting your needed service provider.',
+          'getting yor needed service provider.',
       buttonText: 'Log In',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,

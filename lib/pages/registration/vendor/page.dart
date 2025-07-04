@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
+import '../../../components/app_buttons.dart';
 import '../../../components/buttons.dart';
 import '../../../components/page_indicator.dart';
 import '../../../components/text.dart';
-import '../../../constants/asset_path.dart';
+import '../../../constants/color_constants.dart';
+import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../utils/enums.dart';
 import '../../verify_otp/components/otp.dart';
 import '../components/form_field.dart';
+import '../steps/email.dart';
 import 'components/bank_details_form_field.dart';
 import 'components/form_fields_page.dart';
 import 'provider.dart';
@@ -43,6 +45,7 @@ class _VendorRegistrationScreenState
   final _codeController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _password2Controller = TextEditingController();
   final _businessNameController = TextEditingController();
   final _addressController = TextEditingController();
   final _accountNumberController = TextEditingController();
@@ -66,6 +69,7 @@ class _VendorRegistrationScreenState
     _codeController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _password2Controller.dispose();
     _businessNameController.dispose();
     _addressController.dispose();
     _accountNumberController.dispose();
@@ -105,11 +109,7 @@ class _VendorRegistrationScreenState
       if (widget.authType.isEmail) ...[
         MapEntry(
           VendorRegistrationScreenStep.emailInput,
-          RegFormField(
-            type: FieldType.email,
-            controller: _emailController,
-            onChanged: notifier.onEmailChanged,
-          ),
+          EmailView(widget.email),
         ),
         MapEntry(
           VendorRegistrationScreenStep.emailVerification,
@@ -121,6 +121,7 @@ class _VendorRegistrationScreenState
                 notifier.onVerifyCode(context, VerificationType.email),
             onSend: () =>
                 notifier.onSendVerification(context, VerificationType.email),
+            onSkip: () => notifier.onSkip(context),
           ),
         ),
       ],
@@ -167,14 +168,14 @@ class _VendorRegistrationScreenState
           controller: _passwordController,
           onChanged: notifier.onPassChanged,
           obscureText: state.obscurePassword,
-          suffixIcon: IconButton(
-            onPressed: notifier.toggleObscurePassword,
-            icon: SvgPicture.asset(
-              state.obscurePassword
-                  ? Work4MeSvgAssets.eyeSlash
-                  : Work4MeSvgAssets.eye,
-            ),
-          ),
+          // suffixIcon: IconButton(
+          //   onPressed: notifier.toggleObscurePassword,
+          //   icon: SvgPicture.asset(
+          //     state.obscurePassword
+          //         ? Work4MeSvgAssets.eyeSlash
+          //         : Work4MeSvgAssets.eye,
+          //   ),
+          // ),
         ),
       ),
     ];
@@ -196,13 +197,13 @@ class _VendorRegistrationScreenState
           return state.phoneCode.length != 4;
         case VendorRegistrationScreenStep.businessDetails:
           return state.businessName.isEmpty ||
-              state.services.isEmpty ||
+              state.services.toList().any((s) => s.name == null) ||
               state.address.isEmpty ||
               state.city == null ||
               state.state == null;
         case VendorRegistrationScreenStep.bankDetails:
           return
-              // state.bankName == null || // TODO:: Temporarily disabled until list of banks are available.
+              state.bankName == null ||
               state.accountNumber.length != 10;
         case VendorRegistrationScreenStep.passwordInput:
           return !state.password.isAppValidPassword;
@@ -227,7 +228,7 @@ class _VendorRegistrationScreenState
                 height: 4.0.h,
                 activeWidth: 20.0.w,
                 spacing: 9.0.w,
-                activeColor: const Color(0xFF8BB7F9),
+                activeColor: epicBlue,
                 inactiveColor: const Color(0xFFD3D2D4),
                 inactiveBorderColor: const Color(0xFFD3D2D4),
               ),
@@ -237,24 +238,67 @@ class _VendorRegistrationScreenState
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.black.withValues(alpha: .4),
         ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(24.0.sp),
+        body: SafeArea(
           child: Column(
-            spacing: 24.0.h,
-            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              children[state.index].value,
-              CustomFilledButton(
-                text: buttonText,
-                isLoading: state.isLoading,
-                isDisabled: canDisable(),
-                onPressed: () => notifier.onActionButton(
-                  context,
-                  children[state.index].key,
-                  widget.authType,
-                  widget.token,
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.0.w,
+                    vertical: 24.0.h,
+                  ),
+                  child: Column(
+                    spacing: 24.0.h,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      children[state.index].value,
+                      if (children[state.index].key !=
+                          VendorRegistrationScreenStep.businessDetails)
+                        CustomFilledButton(
+                          text: buttonText,
+                          isLoading: state.isLoading,
+                          isDisabled: canDisable(),
+                          onPressed: () => notifier.onActionButton(
+                            context,
+                            children[state.index].key,
+                            widget.authType,
+                            widget.token,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
+              if (children[state.index].key ==
+                  VendorRegistrationScreenStep.businessDetails)
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 0),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: borderColor,
+                        spreadRadius: 2,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
+                  child: AppButton.filled(
+                    onPressed: canDisable()
+                        ? null
+                        : () => notifier.onActionButton(
+                              context,
+                              children[state.index].key,
+                              widget.authType,
+                              widget.token,
+                            ),
+                    padding: EdgeInsets.symmetric(vertical: 14.0.h),
+                    text: buttonText,
+                  ),
+                ).animateBaseButton(),
             ],
           ),
         ),

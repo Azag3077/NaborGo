@@ -141,7 +141,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: <Widget>[
                 _buildDivider(),
                 8.0.horizontalSpace,
-                const Text('Or'),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 3.5.h),
+                  child: const Text('or'),
+                ),
                 8.0.horizontalSpace,
                 _buildDivider(),
               ],
