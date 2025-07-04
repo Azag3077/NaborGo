@@ -26,17 +26,17 @@ class CustomerFullOrderDetails {
     required this.price,
     required this.priceAgreed,
     required this.hasReviewed,
-    this.dispute,
     required this.isVendorPossiblyAwol,
-    this.startAgreed,
     required this.startAgreementReinitiated,
     required this.priceLastProposedByCurrentUser,
     required this.cancelledByCurrentUser,
+    this.dispute,
+    this.startAgreed,
+    this.postId
   });
 
   final String id;
   final String vendorName;
-  final String? vendorPhotoFileUri;
   final String serviceAction;
   final DateTime createdOn;
   final DateTime statusDateChanged;
@@ -45,28 +45,31 @@ class CustomerFullOrderDetails {
   final bool isCustomer;
   final bool onHold;
   final String serviceName;
-  final String? requestMessage;
-  final double? vendorAverageRating;
-  final int? vendorReviewCount;
   final String customerAddress;
-  final DateTime? acceptedDate;
-  final DateTime? completedDate;
   final List<String> fileUris;
-  final num? price;
   final bool priceAgreed;
   final bool hasReviewed;
-  final Dispute? dispute;
   final bool isVendorPossiblyAwol;
-  final bool? startAgreed;
   final bool startAgreementReinitiated;
   final bool priceLastProposedByCurrentUser;
   final bool cancelledByCurrentUser;
 
+  final String? vendorPhotoFileUri;
+  final Dispute? dispute;
+  final num? price;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final String? requestMessage;
+  final double? vendorAverageRating;
+  final int? vendorReviewCount;
+  final bool? startAgreed;
+  final int? postId;
+
   factory CustomerFullOrderDetails.fromJsonString(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
       id: json['Id'],
-      vendorName: json['VendorName'],
-      vendorPhotoFileUri: json['VendorPhotoFileUri'],
+      vendorName: json['OtherPartyName'],
+      vendorPhotoFileUri: json['OtherPartyPhotoFileUri'],
       serviceAction: json['ServiceAction'],
       createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
       statusDateChanged:
@@ -77,6 +80,9 @@ class CustomerFullOrderDetails {
       onHold: bool.parse(json['OnHold'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
+      postId: json['PostId'] != null
+          ? int.tryParse(json['PostId'].toString())
+          : null,
       vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
       vendorReviewCount: json['VendorReviewCount'] != null
           ? int.tryParse(json['VendorReviewCount'].toString())
@@ -89,7 +95,7 @@ class CustomerFullOrderDetails {
       hasReviewed:
           bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
       dispute:
-          json['Dispute'] == null ? null : Dispute.fromJson(json['Dispute']),
+          json['Dispute'] == null || json['Dispute'].toString().isEmpty ? null : Dispute.fromJson(json['Dispute']),
       isVendorPossiblyAwol:
           bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ??
               false,
@@ -171,7 +177,7 @@ class CustomerFullOrderDetails {
       createdOn: createdOn,
       statusDateChanged: statusDateChanged,
       status: status,
-      postId: null,
+      postId: postId,
       isCustomer: isCustomer,
       onHold: onHold,
       hasExtra: true,
@@ -330,7 +336,7 @@ class OrderDetails {
     required this.onHold,
     required this.extraDetails,
     required this.hasExtra,
-    this.allFieldsEmpty = false,
+    this.allFieldsEmpty = false
   });
 
   final String id;
@@ -350,7 +356,7 @@ class OrderDetails {
 
   factory OrderDetails.fromJson(
     Map<String, dynamic> json, {
-    required bool hasExtra,
+    required bool hasExtra
   }) {
     return OrderDetails(
       id: json['id'],
