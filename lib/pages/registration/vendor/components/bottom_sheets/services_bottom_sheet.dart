@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/error_widget.dart';
+import '../../../../../components/network_error_widget.dart';
 import '../../../../../components/scrollview.dart';
 import '../../../../../constants/color_constants.dart';
 import '../../../../../data/models/service.dart';
@@ -148,7 +148,7 @@ class ServicesBottomSheet extends ConsumerWidget {
                   return servicesAsyncValue.when(
                     loading: _buildSpinner,
                     error: (error, stackTrace) {
-                      return FutureErrorWidget(
+                      return NetworkErrorWidget(
                         error: error,
                         stackTrace: stackTrace,
                         actionCallback: () =>

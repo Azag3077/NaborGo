@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../routers/router.dart';
 import 'bottom_sheet_layout.dart';
-import 'error_widget.dart';
+import 'network_error_widget.dart';
 
 class AsyncListViewBottomSheet<T> extends ConsumerWidget {
   const AsyncListViewBottomSheet({
@@ -129,7 +129,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                 return ref.watch(provider).when(
                   loading: _buildSpinner,
                   error: (error, stackTrace) {
-                    return FutureErrorWidget(
+                    return NetworkErrorWidget(
                       error: error,
                       stackTrace: stackTrace,
                       actionCallback: () => ref.refresh(provider),
