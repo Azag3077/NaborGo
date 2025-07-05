@@ -278,7 +278,7 @@ class MainDetailsPage extends ConsumerWidget {
                     8.0.verticalSpace,
                     const Divider(),
                     32.0.verticalSpace,
-                    if (status.isActive)
+                    if (status.isAccepted)
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 12.0.w,
@@ -324,35 +324,7 @@ class MainDetailsPage extends ConsumerWidget {
                       onOfferProfile: onOfferProfile!,
                     ),
 
-                  if (status.isCreated || status.isAccepted) ...[
-                    4.0.verticalSpace,
-                    Row(
-                      spacing: 12.0.w,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Expanded(
-                          child: AppButton.outlinedError(
-                            onPressed: () {},
-                            // onPressed: () =>
-                            //     notifier.onCancelOrder(context, orderId),
-                            // isLoading: isCanceling,
-                            text: 'Cancel',
-                          ),
-                        ),
-                        Expanded(
-                          child: AppButton.filled(
-                            onPressed: () {},
-                            // onPressed: isCanceling
-                            //     ? null
-                            //     : () => notifier.onEditOrderDetails(context),
-                            text: 'Edit',
-                          ),
-                        ),
-                      ],
-                    ),
-                    Divider(height: 24.0.h),
-                  ] else if (status.isStarted &&
-                      //     extraDetails.isVendorPossiblyAwol &&
+                  if (status.isAccepted &&
                       dispute == null) ...[
                     32.0.verticalSpace,
                     Center(
