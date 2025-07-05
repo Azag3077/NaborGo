@@ -102,6 +102,9 @@ class NavigationScreen extends ConsumerWidget {
           backgroundColor: Colors.white,
           selectedItemColor: epicBlue,
           type: BottomNavigationBarType.fixed,
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w500,
+          ),
           selectedLabelStyle: TextStyle(
             height: 1.4,
             fontSize: 13.0.sp,

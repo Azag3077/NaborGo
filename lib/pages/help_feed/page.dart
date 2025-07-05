@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../constants/text_style_constants.dart';
 import 'community/page.dart';
 import 'my_post/page.dart';
 import 'my_responses/page.dart';
-
 class HelpFeedPage extends ConsumerWidget {
   const HelpFeedPage({super.key});
 
@@ -30,28 +30,62 @@ class HelpFeedPage extends ConsumerWidget {
                     color: Colors.grey.shade200,
                     spreadRadius: 2.32,
                     blurRadius: 3,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: TabBar(
-                dividerHeight: 0,
-                unselectedLabelStyle: TextStyle(
-                  fontSize: 16.0.sp,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFFA5A9B5),
+                indicator: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16.r),
+                  color: Colors.blue.shade50,
                 ),
-                indicatorPadding: EdgeInsets.only(bottom: 8.0.h),
-                tabs: const <String>[
-                  'Community',
-                  'My Post',
-                  'My Response',
-                ].map((text) {
-                  return Tab(
+                indicatorPadding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelColor: Colors.blue,
+                unselectedLabelColor: Colors.black54,
+                labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(color: Colors.blue),
+                unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
+                tabs: <Tab>[
+                  Tab(
                     child: FittedBox(
-                      child: Text(text),
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.group, size: 18),
+                          SizedBox(width: 6.w),
+                          const Text('Community'),
+                        ],
+                      ),
                     ),
-                  );
-                }).toList(),
+                  ),
+                  Tab(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.edit_note, size: 20),
+                          SizedBox(width: 6.w),
+                          const Text('My Post'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.message_outlined, size: 18),
+                        SizedBox(width: 6.w),
+                        const Text('Response'),
+                      ],
+                    ),
+                  ),
+                ),
+                ],
               ),
             ),
             const Expanded(
