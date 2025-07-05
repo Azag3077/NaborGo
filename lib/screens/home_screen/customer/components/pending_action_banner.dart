@@ -23,7 +23,8 @@ class PendingActionBanner extends StatelessWidget {
         duration: const Duration(milliseconds: 400),
         borderRadius: BorderRadius.circular(16.0.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 12.0.h),
+          //padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 12.0.h),
+          padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 12.0.h),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -37,7 +38,7 @@ class PendingActionBanner extends StatelessWidget {
                 )
               ],
             ),
-            padding: EdgeInsets.all(12.0.w),
+            padding: EdgeInsets.all(10.0.w),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

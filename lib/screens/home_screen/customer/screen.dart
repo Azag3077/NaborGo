@@ -172,8 +172,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             onRefresh: postNotifier.onRefresh,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              _sliverHSpacer(4.0.h),
-
+              _sliverHSpacer(12.0.h),
+        
               // Pending action
               if (isAuthenticated())
                 pendingActionAsyncValue.when(
