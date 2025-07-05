@@ -50,8 +50,8 @@ class PendingActionBanner extends StatelessWidget {
                     children: <Widget>[
                       Text(_titleText, style: Work4MeTextStyle.body2SemiBold),
                       SizedBox(height: 8.h),
-                      Text(_descriptionText, style: Work4MeTextStyle.body3Regular),
-                      SizedBox(height: 10.h),
+                      Text(_descriptionText, style: Work4MeTextStyle.body3Regular.copyWith(fontSize: 13.sp, color: Colors.grey.shade700)),
+                      SizedBox(height: 8.h),
                       Align(
                         alignment: Alignment.centerRight,
                         child: ConstrainedBox(
@@ -84,12 +84,17 @@ class PendingActionBanner extends StatelessWidget {
         return 'Waiting for Vendor';
 
       case RegularOrderStatus.$Accepted:
-        if (order.priceAgreed == true) {
-          return 'Price Accepted';
-        } else if (order.lastNegotiatedUserId == 'currentUserId') {
-          return 'Waiting for Vendor Price';
-        } else {
-          return 'Vendor Proposed Price';
+        if (order.postId == null){
+          if (order.priceAgreed == true) {
+            return 'Price Accepted';
+          } else if (order.lastNegotiatedUserId == 'currentUserId') {
+            return 'Waiting for Vendor Price';
+          } else {
+            return 'Vendor Proposed Price';
+          }
+        }
+        else{
+          return '';
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
