@@ -14,7 +14,8 @@ abstract class PaginatedAsyncNotifier<T>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
-
+  bool _isDisposed = false;
+  
   Future<PaginatedResponse<T>> fetchData({
     required int page,
     required String search,
@@ -36,8 +37,18 @@ abstract class PaginatedAsyncNotifier<T>
 
   @override
   Future<PaginatedResponse<T>> build() async {
+    final link = ref.keepAlive();
+
+    ref.onDispose(() {
+      _isDisposed = true;
+      _cancelToken.cancel();
+      _debounce?.cancel();
+      link.close();
+    });
+
     ref.onResume(onResume);
     ref.onCancel(onCancel);
+
     return _build();
   }
 
@@ -57,11 +68,13 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   Future<void> onRetry() async {
+    if (_isDisposed) return;
     state = const AsyncLoading();
     await _fetchData(rebuild: true);
   }
 
   Future<bool?> resetState() async {
+    if (_isDisposed) return null;
     state = const AsyncLoading();
     return await _fetchData(rebuild: true);
   }
