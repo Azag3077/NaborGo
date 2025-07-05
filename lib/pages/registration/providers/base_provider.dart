@@ -3,32 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
-import '../../data/enums.dart';
-import '../../data/models/user.dart';
-import '../../data/network/api_services/auth.dart';
-import '../../data/network/api_services/verification_codes.dart';
-import '../../routers/router.dart';
-import '../../utils/enums.dart';
-import '../../utils/providers.dart';
-import '../../utils/toast.dart';
-import '../login/page.dart';
-import '../select_signup_type/page.dart';
+import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/api_services/verification_codes.dart';
+import '../../../routers/router.dart';
+import '../../../utils/toast.dart';
 
-class BaseRegState {
-  const BaseRegState({
+class _State {
+  const _State({
     this.index = 0,
     this.popIndex = 0,
     this.countdown = 0,
-    this.firstname = '',
-    this.lastname = '',
-    this.email = '',
+    this.firstname,
+    this.lastname,
+    this.email,
+    this.phone,
     this.phoneCode = '',
     this.emailCode = '',
-    this.phone = '',
     this.password1 = '',
     this.password2 = '',
+    this.profilePhoto,
     this.obscurePassword = true,
     this.isLoading = false,
   });
@@ -36,18 +31,19 @@ class BaseRegState {
   final int index;
   final int popIndex;
   final int countdown;
-  final String firstname;
-  final String lastname;
-  final String email;
+  final String? firstname;
+  final String? lastname;
+  final String? email;
+  final String? phone;
   final String phoneCode;
   final String emailCode;
-  final String phone;
   final String password1;
   final String password2;
+  final String? profilePhoto;
   final bool obscurePassword;
   final bool isLoading;
 
-  BaseRegState copyWith({
+  _State copyWith({
     int? index,
     int? popIndex,
     int? countdown,
@@ -59,10 +55,11 @@ class BaseRegState {
     String? phone,
     String? password1,
     String? password2,
+    String? profilePhoto,
     bool? obscurePassword,
     bool? isLoading,
   }) {
-    return BaseRegState(
+    return _State(
       index: index ?? this.index,
       popIndex: popIndex ?? this.popIndex,
       firstname: firstname ?? this.firstname,
@@ -74,21 +71,31 @@ class BaseRegState {
       phone: phone ?? this.phone,
       password1: password1 ?? this.password1,
       password2: password2 ?? this.password2,
+      profilePhoto: profilePhoto ?? this.profilePhoto,
       obscurePassword: obscurePassword ?? this.obscurePassword,
       isLoading: isLoading ?? this.isLoading,
     );
   }
 }
 
-abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
+final registrationPageProvider =
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+
+class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
 
   @override
-  BaseRegState build();
+  _State build() => const _State();
 
-  void onEmailChanged(String text) =>
-      state = state.copyWith(email: text.trim());
+  void onPopInvokedWithResult(_, __) {
+    if (state.index > state.popIndex) _updateIndex(-1);
+  }
+
+  void updateIsLoading(bool value) => state = state.copyWith(isLoading: value);
+
+  void onEmailChanged(String? text) =>
+      state = state.copyWith(email: text?.trim());
 
   void onPassword1Changed(String text) =>
       state = state.copyWith(password1: text.trim());
@@ -102,8 +109,22 @@ abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
   void onEmailCodeChanged(String text) =>
       state = state.copyWith(emailCode: text);
 
-  void onPhoneCodeChanged(String value) =>
-      state = state.copyWith(phoneCode: value.trim());
+  void onPhoneCodeChanged(String? value) =>
+      state = state.copyWith(phoneCode: value?.trim());
+
+  void onFirstnameChanged(String? value) =>
+      state = state.copyWith(firstname: value?.trim());
+
+  void onLastnameChanged(String? value) =>
+      state = state.copyWith(lastname: value?.trim());
+
+  void onPhoneChanged(String? value) =>
+      state = state.copyWith(phone: value?.trim());
+
+  void updateProfilePhoto(String? value) =>
+      state = state.copyWith(profilePhoto: value);
+
+  void moveToNext() => _updateIndex(1);
 
   void _updateIndex(int value) =>
       state = state.copyWith(index: state.index + value);
@@ -121,10 +142,10 @@ abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
     if (verType.isEmail) {
       code = state.emailCode;
       provider = 'Email';
-      username = state.email;
+      username = state.email!;
     } else {
       provider = 'Phone number';
-      username = state.phone;
+      username = state.phone!;
       code = state.phoneCode;
     }
 
@@ -163,7 +184,7 @@ abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
     state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
-      userName: verType.isEmail ? state.email : state.phone,
+      userName: verType.isEmail ? state.email! : state.phone!,
       verificationType: verType,
     );
 
@@ -188,91 +209,9 @@ abstract class BaseRegNotifier extends AutoDisposeNotifier<BaseRegState> {
 
     state = state.copyWith(countdown: state.countdown - 1);
   }
-}
 
-final customerRegPageProvider =
-    AutoDisposeNotifierProvider<_Notifier, BaseRegState>(_Notifier.new);
-
-class _Notifier extends BaseRegNotifier {
-  @override
-  BaseRegState build() => const BaseRegState();
-
-  void onActionButton(
-    BuildContext context,
-    CustomerRegistrationScreenStep screen,
-    AuthType authType,
-    String? token,
-  ) async {
-    switch (screen) {
-      case CustomerRegistrationScreenStep.emailInput:
-      case CustomerRegistrationScreenStep.phoneInput:
-        final verificationType = _getVerificationType(screen);
-        return onSendVerification(context, verificationType, true);
-
-      case CustomerRegistrationScreenStep.emailVerification:
-      case CustomerRegistrationScreenStep.phoneVerification:
-        final verificationType = _getVerificationType(screen);
-        return onVerifyCode(context, verificationType);
-
-      case CustomerRegistrationScreenStep.basicDetails:
-        return _updateIndex(1);
-      default:
-        return _createCustomerRegister(context, authType, token);
-    }
-  }
-
-  VerificationType _getVerificationType(
-      CustomerRegistrationScreenStep screenStep) {
-    return screenStep == CustomerRegistrationScreenStep.emailInput
-        ? VerificationType.email
-        : VerificationType.phone;
-  }
-
-  Future<void> _createCustomerRegister(
-    BuildContext context,
-    AuthType authType,
-    String? token,
-  ) async {
-    state = state.copyWith(isLoading: true);
-
-    final response = await AuthApiService.customerRegistration(
-      firstName: state.firstname,
-      lastName: state.lastname,
-      email: state.email,
-      phoneNumber: state.phone,
-      password: state.password1,
-      emailVerificationCode: state.emailCode,
-      phoneVerificationCode: state.phoneCode,
-      provider: authType.name,
-      token: token,
-    );
-
-    state = state.copyWith(isLoading: false);
-    if (!context.mounted) return;
-
-    if (response.hasError) {
-      return showToast(response.error!.message);
-    }
-
-    if (response.hasData) {
-      return _handleSuccess(context, response.data!);
-    }
-  }
-
-  void _handleSuccess(BuildContext context, UserProfile data) {
-    ref.read(userProfileProvider.notifier).state = data;
-    showSuccessDialog(
-      context: context,
-      image: ImageAssetNames.circleCheckmark,
-      title: 'Your account was successfully created!',
-      subtitle: 'Only one click to explore '
-          'getting yor needed service provider.',
-      buttonText: 'Log In',
-      buttonCallback: () => pushNamedAndRemoveUntil(
-        context,
-        LoginScreen.routeName,
-        until: SelectSignupType.routeName,
-      ),
-    );
+  void onSkip() {
+    onPhoneCodeChanged('');
+    _updateIndex(1);
   }
 }

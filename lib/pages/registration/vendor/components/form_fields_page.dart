@@ -10,23 +10,16 @@ import '../../../../constants/color_constants.dart';
 import '../../../../data/models/service.dart';
 import '../../../../utils/toast.dart';
 import '../../../vendor_profile/components/media_picker.dart';
-import '../provider.dart';
+import '../../providers/vendor_provider.dart';
 import 'bottom_sheets/services_bottom_sheet.dart';
 
 class FormFieldsPage extends ConsumerWidget {
-  const FormFieldsPage({
-    super.key,
-    required this.businessNameController,
-    required this.addressController,
-  });
-
-  final TextEditingController businessNameController;
-  final TextEditingController addressController;
+  const FormFieldsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(vendorRegScreenProvider);
-    final notifier = ref.read(vendorRegScreenProvider.notifier);
+    final state = ref.watch(vendorRegistrationProvider);
+    final notifier = ref.read(vendorRegistrationProvider.notifier);
 
     return Column(
       children: <Widget>[
@@ -34,7 +27,7 @@ class FormFieldsPage extends ConsumerWidget {
           labelIcon: Icons.business,
           label: Work4MeText.businessName,
           hintText: Work4MeText.businessNameHintText,
-          controller: businessNameController,
+          initialValue: state.businessName,
           onChanged: notifier.onBusinessNameChanged,
           keyboardType: TextInputType.name,
           textInputAction: TextInputAction.next,
@@ -60,7 +53,7 @@ class FormFieldsPage extends ConsumerWidget {
           labelIcon: Icons.place,
           label: Work4MeText.businessAddress,
           hintText: Work4MeText.businessAddressHintText,
-          controller: addressController,
+          initialValue: state.businessAddress,
           onChanged: notifier.onAddressChanged,
           keyboardType: TextInputType.name,
           textInputAction: TextInputAction.done,

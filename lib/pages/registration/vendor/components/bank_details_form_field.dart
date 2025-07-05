@@ -9,18 +9,12 @@ import '../provider.dart';
 
 class BankDetailsFormField extends ConsumerWidget {
   const BankDetailsFormField({
-    super.key,
-    this.bankName,
-    required this.controller,
-    required this.onChanged,
+    super.key
   });
-
-  final String? bankName;
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(vendorRegScreenProvider);
     final notifier = ref.read(vendorRegScreenProvider.notifier);
 
     return AutofillGroup(
@@ -29,18 +23,17 @@ class BankDetailsFormField extends ConsumerWidget {
           ChevronButton(
             label: 'Bank Name',
             hintText: 'Select your bank',
-            text: bankName,
-            // text: state.services.isEmpty
+            text: state.bankName,
             validator: Validator.validateName,
             onPressed: () => notifier.onBankName(context),
           ),
           CustomTextFormField(
             label: 'Account Number',
             hintText: 'Enter account number',
-            controller: controller,
+            initialValue: state.phone,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             keyboardType: TextInputType.number,
-            onChanged: onChanged,
+            onChanged: notifier.onPhoneChanged,
             maxLength: 10,
           ),
         ],

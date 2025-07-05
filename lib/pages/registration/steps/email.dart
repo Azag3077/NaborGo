@@ -1,47 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
+import '../../../core/extensions/animation.dart';
+import '../../../core/extensions/string.dart';
 import '../components/progress_bar.dart';
-import '../provider.dart';
 
-class EmailView extends ConsumerStatefulWidget {
-  const EmailView(this.email, {super.key});
+class EmailView extends StatelessWidget {
+  const EmailView({
+    super.key,
+    required this.email,
+    required this.password1,
+    required this.password2,
+    required this.onEmailChanged,
+    required this.onPassword1Changed,
+    required this.onPassword2Changed,
+    required this.obscurePassword,
+    required this.togglePasswordVisibility,
+    required this.isLoading,
+    required this.onActionButton,
+  });
 
   final String? email;
-
-  @override
-  ConsumerState<EmailView> createState() => _EmailViewState();
-}
-
-class _EmailViewState extends ConsumerState<EmailView> {
-  final _emailController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _emailController.text = widget.email ?? '';
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(customerRegPageProvider.notifier);
-      notifier.onEmailChanged(_emailController.text);
-    });
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    super.dispose();
-  }
+  final String password1;
+  final String password2;
+  final bool obscurePassword;
+  final ValueChanged<String> onEmailChanged;
+  final ValueChanged<String> onPassword1Changed;
+  final ValueChanged<String> onPassword2Changed;
+  final VoidCallback togglePasswordVisibility;
+  final bool isLoading;
+  final VoidCallback onActionButton;
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(customerRegPageProvider);
-    final (p1, p2) = (state.password1, state.password2);
-    final notifier = ref.read(customerRegPageProvider.notifier);
+    final (p1, p2) = (password1, password2);
 
     return AutofillGroup(
       child: Column(
@@ -52,8 +48,8 @@ class _EmailViewState extends ConsumerState<EmailView> {
             labelIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            controller: _emailController,
-            onChanged: notifier.onEmailChanged,
+            initialValue: email,
+            onChanged: onEmailChanged,
             textInputAction: TextInputAction.next,
           ),
           CustomTextFormField(
@@ -61,13 +57,14 @@ class _EmailViewState extends ConsumerState<EmailView> {
             labelIcon: Icons.lock,
             hintText: 'Enter password',
             keyboardType: TextInputType.visiblePassword,
-            onChanged: notifier.onPassword1Changed,
-            obscureText: state.obscurePassword,
+            onChanged: onPassword1Changed,
+            initialValue: password1,
+            obscureText: obscurePassword,
             textInputAction: TextInputAction.next,
             suffixIcon: IconButton(
-              onPressed: notifier.togglePasswordVisibility,
+              onPressed: togglePasswordVisibility,
               icon: SvgPicture.asset(
-                state.obscurePassword
+                obscurePassword
                     ? Work4MeSvgAssets.eyeSlash
                     : Work4MeSvgAssets.eye,
               ),
@@ -78,13 +75,14 @@ class _EmailViewState extends ConsumerState<EmailView> {
             labelIcon: Icons.lock,
             hintText: 'Re-enter password',
             keyboardType: TextInputType.visiblePassword,
-            onChanged: notifier.onPassword2Changed,
-            obscureText: state.obscurePassword,
+            initialValue: password2,
+            onChanged: onPassword2Changed,
+            obscureText: obscurePassword,
             textInputAction: TextInputAction.next,
             suffixIcon: IconButton(
-              onPressed: notifier.togglePasswordVisibility,
+              onPressed: togglePasswordVisibility,
               icon: SvgPicture.asset(
-                state.obscurePassword
+                obscurePassword
                     ? Work4MeSvgAssets.eyeSlash
                     : Work4MeSvgAssets.eye,
               ),
@@ -94,7 +92,17 @@ class _EmailViewState extends ConsumerState<EmailView> {
             p1,
             p1.isNotEmpty && p2.isNotEmpty && p1 == p2,
           ),
-          24.0.verticalSpace,
+          48.0.verticalSpace,
+          AppButton.filled(
+            onPressed:
+                email == null || email!.isNotEmail || p1.length < 7 || p1 != p2
+                    ? null
+                    : onActionButton,
+            isLoading: isLoading,
+            mainAxisSize: MainAxisSize.max,
+            padding: EdgeInsets.symmetric(vertical: 14.0.h),
+            text: 'Create an account',
+          ).animateBaseButton(),
         ],
       ),
     );

@@ -12,11 +12,19 @@ class MediaPickerButton extends ConsumerStatefulWidget {
   const MediaPickerButton({
     super.key,
     this.child,
+    this.offset,
+    this.onChanged,
+    this.maxLength = 6,
+    this.displayImage = true,
     this.initialImages = const {},
   });
 
   final Widget? child;
+  final Offset? offset;
+  final int maxLength;
+  final bool displayImage;
   final Set<String> initialImages;
+  final ValueChanged<Set<String>>? onChanged;
 
   @override
   ConsumerState<MediaPickerButton> createState() => _MediaPickerButtonState();
@@ -26,10 +34,10 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) =>
-        ref
-            .read(mediaPickerStateProvider.notifier)
-            .initialize(widget.initialImages));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notifier = ref.read(mediaPickerStateProvider.notifier);
+      notifier.initialize(widget.initialImages, widget.maxLength);
+    });
   }
 
   @override
@@ -40,15 +48,16 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
     return PopupMenuButton<int>(
       onOpened: notifier.onOpened,
       onCanceled: notifier.onCanceled,
-      offset: Offset(
-          0,
-          -170.0.h -
-              (state.filePaths.isEmpty ? 0 : 12.0.h) - // The divider height
-              (state.filePaths.length *
-                  (42.0.w + // The image height
-                      12.0.h + // The top and bottom padding
-                      12.0.h // The gap between each button
-                  ))),
+      offset: widget.offset ??
+          Offset(
+              0,
+              -170.0.h -
+                  (state.filePaths.isEmpty ? 0 : 12.0.h) - // The divider height
+                  (state.filePaths.length *
+                      (42.0.w + // The image height
+                          12.0.h + // The top and bottom padding
+                          12.0.h // The gap between each button
+                      ))),
       position: PopupMenuPosition.under,
       color: Colors.white,
       itemBuilder: (BuildContext context) {
@@ -56,11 +65,11 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
           (0, Icons.camera_alt_outlined, 'Take a picture'),
           (1, Icons.image_outlined, 'Upload form gallery'),
         ].map(
-              (item) {
+          (item) {
             final (key, icon, text) = item;
             return PopupMenuItem<int>(
               key: ValueKey<int>(key),
-              onTap: () => notifier.onSelected(key),
+              onTap: () => notifier.onSelected(key, widget.onChanged),
               child: Row(
                 spacing: 8.0.w,
                 children: <Widget>[
@@ -123,23 +132,25 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
                     ),
                   ],
                 ),
-            if (state.filePaths.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(top: 0.0.h),
-                child: Divider(
-                  height: 0,
-                  thickness: 1.2.h,
-                  color: state.isOpened ? epicBlue : Colors.grey.shade300,
+            if (widget.displayImage) ...[
+              if (state.filePaths.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: 0.0.h),
+                  child: Divider(
+                    height: 0,
+                    thickness: 1.2.h,
+                    color: state.isOpened ? epicBlue : Colors.grey.shade300,
+                  ),
                 ),
-              ),
-            ...state.filePaths.map((path) {
-              return _MediaDetailsContainer(
-                key: ValueKey(path),
-                image: path,
-                onTapImage: () => notifier.previewImage(context, path),
-                onRemoveImage: () => notifier.removeImage(path),
-              );
-            }),
+              ...state.filePaths.map((path) {
+                return _MediaDetailsContainer(
+                  key: ValueKey(path),
+                  image: path,
+                  onTapImage: () => notifier.previewImage(context, path),
+                  onRemoveImage: () => notifier.removeImage(path),
+                );
+              }),
+            ],
           ],
         ),
       ),
@@ -190,9 +201,7 @@ class _MediaDetailsContainer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  image
-                      .split('/')
-                      .last,
+                  image.split('/').last,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12.0.sp,
@@ -203,7 +212,7 @@ class _MediaDetailsContainer extends StatelessWidget {
                 Consumer(
                   builder: (_, ref, ___) {
                     final sizeAsyncValue =
-                    ref.watch(mediaHeaderFutureProvider(image));
+                        ref.watch(mediaHeaderFutureProvider(image));
 
                     final style = TextStyle(
                       fontSize: 12.0.sp,
@@ -212,21 +221,19 @@ class _MediaDetailsContainer extends StatelessWidget {
                     );
 
                     return sizeAsyncValue.when(
-                      error: (_, __) =>
-                          Text(
-                            'Can\'t retrieve file size',
-                            style: style,
+                      error: (_, __) => Text(
+                        'Can\'t retrieve file size',
+                        style: style,
+                      ),
+                      loading: () => Padding(
+                        padding: EdgeInsets.only(top: 4.0.h),
+                        child: const SizedBox.square(
+                          dimension: 8.0,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.2,
                           ),
-                      loading: () =>
-                          Padding(
-                            padding: EdgeInsets.only(top: 4.0.h),
-                            child: const SizedBox.square(
-                              dimension: 8.0,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.2,
-                              ),
-                            ),
-                          ),
+                        ),
+                      ),
                       data: (size) {
                         return Text(
                           size.toReadableSize(),

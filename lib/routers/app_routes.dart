@@ -57,7 +57,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       SelectUserTypeScreen(_getArgs(context) ?? false),
   LoginScreen.routeName: (context) => const LoginScreen(),
   SelectSignupType.routeName: (context) => const SelectSignupType(),
-  RegistrationScreen.routeName: (context) => const RegistrationScreen(),
+  RegistrationPage.routeName: (context) => const RegistrationPage(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycPage.routeName: (context) => const KycPage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),

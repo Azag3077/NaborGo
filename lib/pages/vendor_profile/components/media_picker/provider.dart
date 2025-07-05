@@ -63,25 +63,35 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   bool _isPicking = false;
-  final _maxMediaLength = 6;
+  int _maxMediaLength = 6;
 
   @override
   _State build() => const _State();
 
-  void initialize(Set<String>? images) =>
-      state = state.copyWith(filePaths: images);
+  void initialize(Set<String>? images, int maxLength) {
+    state = state.copyWith(filePaths: images);
+    _maxMediaLength = maxLength;
+  }
 
   void onOpened() => state = state.copyWith(isOpened: true);
 
   void onCanceled() => state = state.copyWith(isOpened: false);
 
-  void onSelected(int key) => key == 0 ? _takePicture() : _openFilePicker();
+  void onSelected(int key, ValueChanged<Set<String>>? onChanged) =>
+      key == 0 ? _takePicture(onChanged) : _openFilePicker(onChanged);
 
-  Future<void> _openFilePicker() async {
+  Future<void> _openFilePicker(ValueChanged<Set<String>>? onChanged) async {
     if (_isPicking || !_canPickMoreMedia()) return;
 
+    late final List<XFile> result;
+
     _isPicking = true;
-    final result = await ImagePicker().pickMultiImage();
+    if (_maxMediaLength > 1) {
+      result = await ImagePicker().pickMultiImage();
+    } else {
+      final r = await ImagePicker().pickImage(source: ImageSource.gallery);
+      result = [if (r != null) r];
+    }
     _isPicking = false;
 
     final lst = [...state.filePaths, ...result.map((e) => e.path)];
@@ -91,10 +101,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
 
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
+
+    if (onChanged != null) return onChanged.call(filePaths.toSet());
     state = state.copyWith(filePaths: filePaths.toSet());
   }
 
-  Future<void> _takePicture() async {
+  Future<void> _takePicture(ValueChanged<Set<String>>? onChanged) async {
     if (_isPicking || !_canPickMoreMedia()) return;
 
     _isPicking = true;
@@ -105,6 +117,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     final lst = [...state.filePaths, result.path];
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
+
+    if (onChanged != null) return onChanged.call(filePaths.toSet());
     state = state.copyWith(filePaths: filePaths.toSet());
   }
 

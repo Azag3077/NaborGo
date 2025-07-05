@@ -9,13 +9,14 @@ enum DocumentType {
   others
 }
 
+@Deprecated('TBR')
 enum CustomerRegistrationScreenStep {
   emailInput,
   emailVerification,
   basicDetails,
   phoneInput,
   phoneVerification,
-  passwordInput,
+  profileImageInput,
 }
 
 enum VendorRegistrationScreenStep {

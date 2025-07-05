@@ -1,0 +1,75 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/user.dart';
+import '../../../data/network/api_services/auth.dart';
+import '../../../routers/router.dart';
+import '../../../utils/providers.dart';
+import '../../../utils/toast.dart';
+import '../../login/page.dart';
+import '../../select_signup_type/page.dart';
+import 'base_provider.dart';
+
+final customerRegistrationProvider = Provider((ref) => _Provider(ref));
+
+class _Provider {
+  _Provider(this._ref);
+
+  final Ref _ref;
+
+  late final notifier = _ref.read(registrationPageProvider.notifier);
+
+  Future<void> registerCustomer(
+    BuildContext context,
+    AuthType authType,
+    String? token,
+  ) async {
+    notifier.updateIsLoading(true);
+    final state = _ref.read(registrationPageProvider);
+
+    final response = await AuthApiService.customerRegistration(
+      firstName: state.firstname!,
+      lastName: state.lastname!,
+      email: state.email!,
+      phoneNumber: state.phone!,
+      password: state.password1,
+      emailVerificationCode: state.emailCode,
+      phoneVerificationCode: state.phoneCode,
+      provider: authType.name,
+      token: token,
+    );
+    notifier.updateIsLoading(false);
+
+    if (!context.mounted) return;
+
+    if (response.hasError) {
+      return showToast(response.error!.message);
+    }
+
+    if (response.hasData) {
+      return _handleSuccess(context, response.data!);
+    }
+  }
+
+  void _handleSuccess(BuildContext context, UserProfile data) {
+    _ref.read(userProfileProvider.notifier).state = data;
+    showSuccessDialog(
+      context: context,
+      image: ImageAssetNames.circleCheckmark,
+      title: 'Your account was successfully created!',
+      subtitle: 'Only one click to explore '
+          'getting yor needed service provider.',
+      buttonText: 'Log In',
+      buttonCallback: () => pushNamedAndRemoveUntil(
+        context,
+        LoginScreen.routeName,
+        until: SelectSignupType.routeName,
+      ),
+    );
+  }
+}
