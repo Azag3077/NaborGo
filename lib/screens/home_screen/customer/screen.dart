@@ -18,6 +18,7 @@ import '../../../pages/help_feed/community/provider.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
+import '../earn_by_helping_banner.dart';
 import 'components/categories.dart';
 import 'components/home_card.dart';
 import 'components/pending_action_banner.dart';
@@ -335,16 +336,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
-                  child: _buildClickableTitle(
-                    paddingTop: 1.0.h,
-                    paddingBottom: 1.0.h,
-                    icon: ImageAssetNames.dollar,
-                    titleText: 'Earn by helping',
-                    buttonText: 'Community',
-                    onTap: notifier.onCommunity,
-                  ).child!,
+                  child: EarnByHelpingBanner(onExplore: notifier.onCommunity),
                 ),
               ),
+
               _sliverHSpacer(5.0.h),
               _getEarnByHelpingDivider(paddingBottom: 0.h),
               SliverToBoxAdapter(
