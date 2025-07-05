@@ -184,6 +184,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
                     return PendingActionBanner(
                       order: order,
+                      currentUserId: userProfile!.id,
                       onViewOrder: () => notifier.onViewOrder(context, order),
                     );
                   },
