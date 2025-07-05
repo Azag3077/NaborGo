@@ -8,6 +8,8 @@ import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
 import 'notification_banner.dart';
 
@@ -125,11 +127,8 @@ class FCMHelper {
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
     
-    // TODO: Move away
-    //var value = ModalRoute.of(ctx)?.settings.name;
-    //final notShowSnackBar = message.data['screen'] == 'OrderChat' && ChatScreen.routeName == ModalRoute.of(ctx)?.settings.name;
+    final notShowSnackBar = message.data['screen'] == 'OrderChat' && currentRouteName == ChatScreen.routeName;
 
-    const notShowSnackBar = false;
     if (!notShowSnackBar) {
       _showTopNotificationBanner(ctx, message, notif);
     }
