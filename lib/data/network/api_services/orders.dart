@@ -404,8 +404,8 @@ class TxnResponse {
 
   factory TxnResponse.fromJson(Map<String, dynamic> json) {
     return TxnResponse(
-      status: json['status'],
-      statusDateChanged: json['statusDateChanged'],
+      status:  TxnStatus.parse(json['status']),
+      statusDateChanged: DateTime.parse(json['statusDateChanged'])
     );
   }
 }
