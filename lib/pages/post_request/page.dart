@@ -103,8 +103,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                       children: <Widget>[
                         16.0.verticalSpace,
                         CustomTextFormField(
-                          label: 'Request Title',
-                          hintText: 'What do you need?',
+                          label: 'What help do you need today?',
+                          hintText: 'Ex. Need a ladder for an hour. Who has one?',
                           validator: Validator.validateName,
                           controller: _titleController,
                           onChanged: notifier.updateTitle,
@@ -121,15 +121,15 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             child: Text(
                               '${state.title.length}/250',
                               style: TextStyle(
-                                fontSize: 12.0.sp,
+                                fontSize: 16.0.sp,
                                 fontWeight: FontWeight.normal,
                               ),
                             ),
                           ),
                         ),
                         DescriptionTextField(
-                          labelText: 'Additional note (optional)',
-                          hintText: 'Describe what you need',
+                          labelText: 'Add details (optional)',
+                          hintText: 'Describe your request-your neighbors are ready to help',
                           controller: _descriptionController,
                           textCapitalization: TextCapitalization.sentences,
                           maxLength: 400,
@@ -209,7 +209,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             description: _descriptionController.text.trim(),
                           ),
                   padding: EdgeInsets.symmetric(vertical: 14.0.h),
-                  text: '${widget.id == null ? 'Post' : 'Update'} request',
+                  text: widget.id == null ? 'Ask my neigbhors' : 'Update request',
                 ),
               ).animateBaseButton(),
             ],

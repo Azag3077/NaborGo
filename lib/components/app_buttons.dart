@@ -21,8 +21,8 @@ class AppButton {
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         padding: padding,
-        foregroundColor: foregroundColor,
         disabledForegroundColor: Colors.white,
+        foregroundColor: foregroundColor,
         backgroundColor: backgroundColor ?? epicBlue,
         disabledBackgroundColor:
             disabledBackgroundColor ?? disabledButtonBgColor,
