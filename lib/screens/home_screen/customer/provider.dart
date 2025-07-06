@@ -12,6 +12,7 @@ import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_order_details/page.dart';
 import '../../../pages/vendors/page.dart';
+import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/provider.dart';
@@ -63,7 +64,8 @@ class _Provider {
       ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
-    final orderDetails = order.toOrderDetails();
+    final currentUserId = ref.read(userProfileProvider)!.id;
+    final orderDetails = order.toOrderDetails(currentUserId);
     if (order.postId != null) {
       pushNamed(
         context,

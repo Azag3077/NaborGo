@@ -82,15 +82,15 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                           padding: EdgeInsets.symmetric(vertical: 2.h),
                           decoration: BoxDecoration(
                             color:
-                                isSelected ? Colors.white : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24.r),
+                              isSelected ? Colors.white : Colors.transparent,
+                              borderRadius: BorderRadius.circular(24.r),
                           ),
                           child: Center(
                             child: Text(
                               filterKey.label,
                               style: TextStyle(
                                 fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                                 color: isSelected
                                     ? Colors.black
                                     : Colors.grey.shade700,

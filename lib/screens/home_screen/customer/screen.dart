@@ -18,6 +18,7 @@ import '../../../pages/help_feed/community/provider.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
+import '../earn_by_helping_banner.dart';
 import 'components/categories.dart';
 import 'components/home_card.dart';
 import 'components/pending_action_banner.dart';
@@ -83,7 +84,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               ],
               Text(
                 titleText,
-                style: Work4MeTextStyle.body2SemiBold,
+                style: Work4MeTextStyle.body2SemiBold.copyWith(color: epicBlue),
               ),
               const Spacer(),
               Text(
@@ -171,8 +172,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             onRefresh: postNotifier.onRefresh,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              _sliverHSpacer(4.0.h),
-
+              _sliverHSpacer(12.0.h),
+        
               // Pending action
               if (isAuthenticated())
                 pendingActionAsyncValue.when(
@@ -183,6 +184,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
                     return PendingActionBanner(
                       order: order,
+                      currentUserId: userProfile!.id,
                       onViewOrder: () => notifier.onViewOrder(context, order),
                     );
                   },
@@ -335,16 +337,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
-                  child: _buildClickableTitle(
-                    paddingTop: 1.0.h,
-                    paddingBottom: 1.0.h,
-                    icon: ImageAssetNames.dollar,
-                    titleText: 'Earn by helping',
-                    buttonText: 'Community',
-                    onTap: notifier.onCommunity,
-                  ).child!,
+                  child: EarnByHelpingBanner(onExplore: notifier.onCommunity),
                 ),
               ),
+
               _sliverHSpacer(5.0.h),
               _getEarnByHelpingDivider(paddingBottom: 0.h),
               SliverToBoxAdapter(

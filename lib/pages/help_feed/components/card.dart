@@ -209,6 +209,7 @@ class ViewerTaskDetailsCard extends StatelessWidget {
       content: taskDetails.content,
       createdOn: taskDetails.createdOn,
       fileUris: taskDetails.fileUris,
+      onShare: onShare,
       distance: taskDetails.distanceAwayInMetres?.formatDistance(),
       extra: taskDetails.hasSubmittedOffer
           ? Row(

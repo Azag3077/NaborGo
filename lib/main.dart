@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
+import 'core/navigation/route_observer.dart';
 import 'data/network/dio_client.dart';
 import 'pages/post_order_details/page.dart';
 import 'providers/source_provider.dart';
@@ -45,7 +46,7 @@ class KeyboardService with WidgetsBindingObserver {
 }
 
 final navigatorKey = GlobalKey<NavigatorState>();
-final routeObserver = RouteObserver<ModalRoute<void>>();
+final routeObserver = TrackingRouteObserver();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

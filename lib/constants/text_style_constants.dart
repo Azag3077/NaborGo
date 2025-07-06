@@ -12,7 +12,7 @@ abstract class Work4MeTextStyle {
   static TextStyle get caption1Regular => TextStyle(
         color: const Color(0XFF595959),
         fontSize: 14.sp,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w500,
       );
 
   static TextStyle get caption2Regular => TextStyle(
@@ -72,6 +72,12 @@ abstract class Work4MeTextStyle {
         fontWeight: FontWeight.bold,
         fontFamily: Work4MeAssetsPath.work4MeFont,
       );
+
+  static TextStyle get homeHeader => TextStyle(
+    fontSize: 15.0.sp,
+    fontWeight: FontWeight.w500,
+    color: Colors.grey.shade700
+  );
 
   static TextStyle get postFooterAction => TextStyle(
     fontSize: 13.sp,
