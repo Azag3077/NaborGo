@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
 import '../../chat/components/profile_image.dart';
 
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -60,27 +61,17 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                     children: <Widget>[
                       Text(
                         'Hey,',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 16.0.sp,
-                        ),
+                        style: Work4MeTextStyle.homeHeader,
                       ),
                       Text(
                         firstname ?? 'User',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 16.0.sp,
-                          color: epicBlue,
-                        ),
+                        style: Work4MeTextStyle.homeHeader.copyWith(color: epicBlue),
                       ),
                     ],
                   ),
                   Text(
                     'What service do you need?',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 16.0.sp,
-                    ),
+                    style: Work4MeTextStyle.homeHeader,
                   ),
                 ],
               ),

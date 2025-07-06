@@ -84,7 +84,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               ],
               Text(
                 titleText,
-                style: Work4MeTextStyle.body2SemiBold,
+                style: Work4MeTextStyle.body2SemiBold.copyWith(color: epicBlue),
               ),
               const Spacer(),
               Text(
