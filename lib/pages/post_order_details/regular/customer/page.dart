@@ -47,7 +47,7 @@ class _CustomerRegularOrderDetailsPageState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final id = widget.orderId;
       final details = widget.orderDetails ;
-      final dto = OrderDetailsRequest(id: id, isPost: (widget.orderDetails as OrderDetails).postId != null);
+      final dto = OrderDetailsRequest(id: id, isPost: (widget.orderDetails as OrderDetails?)?.postId != null);
       final initProvider = _isInitializedStateProvider(id);
 
       if (details is OrderDetails && details.allFieldsEmpty) {
