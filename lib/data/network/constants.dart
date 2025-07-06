@@ -53,5 +53,3 @@ const orderStatusNotifierHub = 'orderStatusNotifierHub';
 const orderMessageChatHub = 'chathub/order-message';
 const orderDisputeMessageChatHub = 'chathub/order-dispute-message';
 const sendMessageHubMethod = 'SendMessage';
-const vendorOrderSendMessageHubMethod = 'VendorOrderSendMessage';
-const postOrderSendMessageHubMethod = 'PostOrderSendMessage';

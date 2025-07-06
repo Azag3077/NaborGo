@@ -14,9 +14,11 @@ import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../help_feed/community/provider.dart';
 import '../../../help_feed/my_post/provider.dart';
+import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../../components/modals.dart';
 import '../../providers.dart';
+import '../../regular/customer/provider.dart';
 
 final customerPostOrderDetailsStateProvider =
     NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);
@@ -166,6 +168,33 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     if (ref.exists(communityTabProvider)) {
       ref.read(communityTabProvider.notifier).updateStatus(arg, status);
     }
+  }
+
+  Future<void> onReportIssue(BuildContext context, String orderId) async {
+    final didReport =
+        await pushNamed(context, IssueReportPage.routeName, arguments: OrderDetailsRequest(id: orderId, isPost: true));
+
+    /* if (didReport == true) {
+      /// Update the state of the orderDetails tied to this page.
+      final orderDetails = state.value!;
+      final extraDetails = orderDetails.extraDetails!;
+      final value = orderDetails.copyWith(
+        extraDetails: extraDetails.copyWith(
+          dispute: const Dispute(
+            status: DisputeStatus.$Pending,
+          ),
+        ),
+      );
+      state = AsyncData(value);
+
+      /// Find and update orderDetails (if exists)
+      /// from the 'ALL' and 'Active' tab.
+      for (var tab in [null, OrderTab.$Active]) {
+        if (!ref.exists(customerOrdersPageProvider(tab))) continue;
+        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
+        notifier.updateSingle(value);
+      }
+    } */
   }
 
   Future<void> onMakePayment(BuildContext context) async {
