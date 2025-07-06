@@ -139,11 +139,10 @@ class CustomTextFormField extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: hintText,
                     labelStyle: Work4MeTextStyle.body2Regular,
-                    hintStyle: Work4MeTextStyle.hint,
                     floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                  hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                    color: const Color(0xFF676767),
-                    fontWeight: FontWeight.w500,
+                    hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                      color: const Color(0xFF676767),
+                      fontWeight: FontWeight.w500,
                   ),
                   isDense: true,
                   prefixIcon: prefixIcon,
