@@ -56,6 +56,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.onMarkAsComplete,
     this.onMakePayment,
     this.onReviewOrder,
+    this.onReportIssue,
     this.onEdit,
     this.onMoreOption,
     required this.onChatUser,
@@ -100,6 +101,7 @@ class MainDetailsPage extends ConsumerWidget {
   final VoidCallback? onMarkAsComplete;
   final VoidCallback? onMakePayment;
   final VoidCallback? onReviewOrder;
+  final VoidCallback? onReportIssue;
   final VoidCallback? onChatUser;
   final VoidCallback? onCallUser;
   final VoidCallback? onEdit;
@@ -337,8 +339,7 @@ class MainDetailsPage extends ConsumerWidget {
                     Center(
                       child: AppButton.outlinedPrimary(
                         text: 'Report a Problem',
-                        onPressed: () {},
-                        // onPressed: () => notifier.onReportIssue(context),
+                        onPressed: onReportIssue,
                       ),
                     ),
                   ],

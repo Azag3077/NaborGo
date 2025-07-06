@@ -101,7 +101,7 @@ class _Page extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final details_ = ref.read(orderDetailsStateProvider);
     final orderId = details_!.id;
-    final dto = OrderDetailsRequest(id: orderId, isPost: true);
+    final dto = OrderDetailsRequest(id: orderId, isPost: details_.postId != null);
     final orderDetailsAsyncValue =
         ref.watch(customerRegularOrderDetailsPageProvider(dto));
     final notifier =

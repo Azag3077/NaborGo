@@ -395,7 +395,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   }
 
   void onViewDisputeThread(BuildContext context) =>
-      pushNamed(context, DisputePage.routeName, arguments: (arg, true));
+      pushNamed(context, DisputePage.routeName, arguments: (arg.id, false));
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);

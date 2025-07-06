@@ -83,7 +83,7 @@ class ChatNotifier extends StateNotifier<_State> {
   final String senderUserId;
   final (String, bool) args;
   late final _orderId = args.$1;
-  late final _isRegularOrder = args.$2;
+  late final _isPost = args.$2;
   final List<MessageData> _pendingInserts = [];
   bool _hasAnimatedList = false;
   Position? _position;
@@ -171,7 +171,7 @@ class ChatNotifier extends StateNotifier<_State> {
   Future<void> fetchExistingMessages({DateTime? after}) async {
     final disputeData = await DisputeController.getDisputeData(
       id: _orderId,
-      isRegularOrder: _isRegularOrder,
+      isPost: _isPost,
       // after: after,
       pageNumber: 0,
       pageSize: 40,
@@ -296,11 +296,7 @@ class ChatNotifier extends StateNotifier<_State> {
       );
 
       try {
-        final String hubMethod = _isRegularOrder
-            ? vendorOrderSendMessageHubMethod
-            : postOrderSendMessageHubMethod;
-
-        await chatHub.sendMessage(newMessageDto.toJson(), hubMethod);
+        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
       } catch (e) {
         showToast('Failed to send message');
         return;

@@ -5,19 +5,20 @@ import '../dio_client.dart';
 abstract class DisputeController {
   static Future<DisputeResponse> getDisputeData({
     required String id,
-    required bool isRegularOrder,
+    required bool isPost,
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
   }) async {
     final response = await DioClient.dio.get(
-      '/${isRegularOrder ? 'vendor' : 'post'}-service/order-disputes',
+      '/order-disputes',
       queryParameters: {
         'OrderId': id,
         // 'MessageAfter': id,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
+        'isPost': isPost
       },
     );
 
