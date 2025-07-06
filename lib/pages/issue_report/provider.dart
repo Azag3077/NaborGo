@@ -12,6 +12,7 @@ import '../../data/network/api_services/dispute.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
+import '../post_order_details/regular/customer/provider.dart';
 
 final issueReportPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -159,10 +160,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     // Oh praise thy name, of thy Lord our God. Oh praise his name.
 
-    final orderId = ModalRoute.of(context)!.settings.arguments as String;
+    final args = ModalRoute.of(context)!.settings.arguments as OrderDetailsRequest;
     _position ??= await _getUserCurrentPosition();
     final response = await OrdersController.reportIssue(
-      orderId: orderId,
+      orderId: args.id,
+      isPost: args.isPost,
       type: state.type!.label,
       description: state.description,
       filePaths: state.filePaths.toList(),

@@ -239,6 +239,7 @@ abstract class OrdersController {
 
   static Future<ApiResponse<String>> reportIssue({
     required String orderId,
+    required bool isPost,
     required String type,
     required String description,
     required double longitude,
@@ -250,6 +251,7 @@ abstract class OrdersController {
       'OrderId': orderId,
       'Latitude': latitude,
       'Longitude': longitude,
+      'IsPost': isPost
     });
 
     if (description.isNotEmpty) {
@@ -266,7 +268,7 @@ abstract class OrdersController {
 
     try {
       final response =
-      await DioClient.dio.post('/vendor-service/order-disputes', data: data);
+      await DioClient.dio.post('/order-disputes', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
