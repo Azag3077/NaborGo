@@ -203,6 +203,8 @@ class PhotoPreviewPage extends StatefulWidget {
     this.initialIndex = 0,
   });
 
+  static const routeName = 'photo-preview';
+
   @override
   State<PhotoPreviewPage> createState() => _PhotoPreviewPageState();
 }

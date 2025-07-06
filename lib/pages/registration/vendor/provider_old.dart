@@ -16,8 +16,8 @@ import '../../../data/models/service.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/services.dart';
-import 'components/bottom_sheets/azag.dart';
-import 'components/bottom_sheets/bottom_sheet.dart';
+import 'components/bottom_sheets/services_bottom_sheet.dart';
+import 'components/bottom_sheets/kyc_bottom_sheet.dart';
 
 class _State {
   _State({
@@ -224,20 +224,6 @@ class _Notifier extends StateNotifier<_State> {
 
   bool get hasState => state.state != null;
 
-  Future<void> onTapServiceType(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      elevation: 0,
-      isScrollControlled: true,
-      builder: (_) {
-        return ServicesBottomSheet(
-          initialValues: state.services,
-          onNext: (services) => state = state.copyWith(services: services),
-        );
-      },
-    );
-  }
-
   Future<void> onTapGender(BuildContext context) async {
     showModalBottomSheet(
       context: context,
@@ -267,53 +253,6 @@ class _Notifier extends StateNotifier<_State> {
 
   Future<void> onProfilePicture() async => state = state.copyWith(
       profileImage: await ImagePicker().pickImage(source: ImageSource.gallery));
-
-  Future<void> onTapState(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      elevation: 0,
-      isScrollControlled: true,
-      builder: (_) {
-        return ListViewBottomSheet<State>(
-          title: 'Select State',
-          itemsAsyncValue: statesFutureProvider,
-          initialValue: _ref.read(selectedStateProvider),
-          textBuilder: (state) => state.name,
-          onSelected: (state) {
-            if (_ref.read(selectedStateProvider) != state) {
-              _ref.read(selectedStateProvider.notifier).state = state;
-              this.state = this.state.copyWith(state: state.name);
-              this.state = this.state.copyWith(removeCity: true);
-            }
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> onTapLocalGovernment(BuildContext context) async {
-    if (state.state == null) {
-      showToast('Please select a state first');
-    } else {
-      showModalBottomSheet(
-        context: context,
-        elevation: 0,
-        isScrollControlled: true,
-        builder: (_) {
-          return ListViewBottomSheet<City>(
-            title: 'Select Local Government',
-            itemsAsyncValue: citiesFutureProvider,
-            initialValue: _ref.read(selectedCityProvider),
-            textBuilder: (city) => city.name,
-            onSelected: (city) {
-              _ref.read(selectedCityProvider.notifier).state = city;
-              state = state.copyWith(localGov: city.name);
-            },
-          );
-        },
-      );
-    }
-  }
 
   Future<void> onTapDocumentType(BuildContext context) async {
     showModalBottomSheet(
@@ -446,11 +385,6 @@ class _Notifier extends StateNotifier<_State> {
   void _handleSuccess(BuildContext context, UserProfile data) {
     _ref.read(userProfileProvider.notifier).state = data;
     pushReplacementNamed(context, AppRoutes.successful.routeName);
-  }
-
-  void onSkip(BuildContext context, Role role) {
-    _ref.read(userProfileProvider.notifier).state = UserProfile.guestUser(role);
-    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
   }
 }
 

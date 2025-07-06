@@ -9,7 +9,7 @@ import '../../../components/list_view.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/service.dart';
+import '../../../data/models/bank.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../data/network/api_services/verification_codes.dart';
@@ -19,7 +19,7 @@ import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../login/page.dart';
 import '../../select_signup_type/page.dart';
-import 'components/bottom_sheets/azag.dart';
+import 'components/form_fields_page.dart';
 
 final vendorRegScreenProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -34,8 +34,9 @@ class _State {
     this.emailCode = '',
     this.phone = '',
     this.password = '',
+    this.password2 = '',
     this.businessName = '',
-    this.services = const {},
+    this.services = const [SelectedService()],
     this.address = '',
     this.city,
     this.state,
@@ -53,9 +54,10 @@ class _State {
   final String emailCode;
   final String phone;
   final String password;
+  final String password2;
   final bool obscurePassword;
   final String businessName;
-  final Set<Service> services;
+  final List<SelectedService> services;
   final String address;
   final String? city;
   final String? state;
@@ -72,9 +74,10 @@ class _State {
     String? emailCode,
     String? phone,
     String? password,
+    String? password2,
     bool? obscurePassword,
     String? businessName,
-    Set<Service>? services,
+    List<SelectedService>? services,
     String? address,
     String? city,
     bool removeCity = false,
@@ -92,6 +95,7 @@ class _State {
       emailCode: emailCode ?? this.emailCode,
       phone: phone ?? this.phone,
       password: password ?? this.password,
+      password2: password2 ?? this.password2,
       obscurePassword: obscurePassword ?? this.obscurePassword,
       businessName: businessName ?? this.businessName,
       services: services ?? this.services,
@@ -129,6 +133,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onPassChanged(String value) =>
       state = state.copyWith(password: value.trim());
+
+  void onPass2Changed(String value) =>
+      state = state.copyWith(password2: value.trim());
 
   void onBusinessNameChanged(String value) =>
       state = state.copyWith(businessName: value.trim());
@@ -294,7 +301,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       // TODO: Not in new design
       identificationDocumentFile: '',
       // TODO: Not in new design
-      servicesId: state.services.map((s) => s.id).toList(),
+      servicesId: state.services.map((s) => s.id!).toList(),
       provider: authType.name,
       token: token,
     );
@@ -324,62 +331,107 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     );
   }
 
-  Future<void> onTapServiceType(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      elevation: 0,
-      useSafeArea: true,
-      enableDrag: false,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) {
-        return ServicesBottomSheet(
-          initialValues: state.services,
-          onNext: (services) => state = state.copyWith(services: services),
-        );
-      },
+  void updateService({
+    required int index,
+    int? id,
+    String? name,
+    String? description,
+    Set<String>? images,
+  }) {
+    final services = List.from(state.services);
+    final service = state.services.elementAt(index);
+    services[index] = service.copyWith(
+      id: id,
+      name: name,
+      description: description?.trim(),
+      images: images,
     );
+    state = state.copyWith(services: [...services]);
+  }
+
+  void addService() => state =
+      state.copyWith(services: [...state.services, const SelectedService()]);
+
+  void removeService(int index) {
+    final services = state.services;
+    services.removeAt(index);
+    state = state.copyWith(services: [...state.services]);
   }
 
   Future<void> onBankName(BuildContext context) async {
-    final bankName = await showModalBottomSheet<String?>(
+    final bank = await showModalBottomSheet<Bank?>(
       context: context,
       elevation: 0,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => BanksBottomSheetContent(state.bankName),
+      builder: (_) => AsyncListViewBottomSheet<Bank>(
+        title: 'Select your bank',
+        provider: allBanksFutureProvider,
+        textBuilder: (bank) => bank.name,
+        isSelected: (bank) => bank.name == state.bankName,
+        filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
+        sort: (a, b) => a.name.compareTo(b.name),
+      ),
     );
 
-    if (!context.mounted || bankName is! String) return;
-
-    state = state.copyWith(bankName: bankName);
+    if (!context.mounted || bank is! Bank) return;
+    state = state.copyWith(bankName: bank.name);
   }
 
   Future<void> onTapState(BuildContext context) async {
-    showModalBottomSheet(
+    final state = await showModalBottomSheet<State?>(
       context: context,
       elevation: 0,
+      useSafeArea: true,
+      showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) {
-        return ListViewBottomSheet<State>(
-          title: 'Select State',
-          itemsAsyncValue: statesFutureProvider,
-          initialValue: ref.read(selectedStateProvider),
-          textBuilder: (state) => state.name,
-          onSelected: (state) {
-            if (ref.read(selectedStateProvider) != state) {
-              ref.read(selectedStateProvider.notifier).state = state;
-              this.state = this.state.copyWith(state: state.name);
-              this.state = this.state.copyWith(removeCity: true);
-            }
-          },
-        );
-      },
+      builder: (_) => AsyncListViewBottomSheet<State>(
+        title: 'Select State',
+        provider: statesFutureProvider,
+        textBuilder: (state) => state.name,
+        isSelected: (state) => state.name == this.state.state,
+        filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
+        sort: (a, b) => a.name.compareTo(b.name),
+      ),
     );
+
+    if (!context.mounted || state is! State) return;
+
+    if (this.state.state != state.name) {
+      ref.read(selectedStateProvider.notifier).state = state;
+      this.state = this.state.copyWith(state: state.name);
+      this.state = this.state.copyWith(removeCity: true);
+    }
   }
 
   Future<void> onTapLocalGovernment(BuildContext context) async {
+    if (state.state == null) {
+      return showToast('Please select a state first');
+    }
+
+    final city = await showModalBottomSheet<City?>(
+      context: context,
+      elevation: 0,
+      useSafeArea: true,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => AsyncListViewBottomSheet<City>(
+        title: 'Select Local Government',
+        provider: citiesFutureProvider,
+        textBuilder: (city) => city.name,
+        isSelected: (city) => city.name == state.city,
+        filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
+        sort: (a, b) => a.name.compareTo(b.name),
+      ),
+    );
+
+    if (!context.mounted || city is! City) return;
+
+    state = state.copyWith(city: city.name);
+  }
+
+  Future<void> onTapLocalGovernment1(BuildContext context) async {
     if (state.state == null) {
       showToast('Please select a state first');
     } else {

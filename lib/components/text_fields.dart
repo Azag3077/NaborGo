@@ -36,6 +36,7 @@ class CustomTextFormField extends StatelessWidget {
     this.maxLength,
     this.maxLines = 1,
     this.minLines,
+    this.labelIcon,
     this.autofillHints = const <String>[],
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final TextEditingController? controller;
@@ -65,12 +66,11 @@ class CustomTextFormField extends StatelessWidget {
   final int? maxLength;
   final int? maxLines;
   final int? minLines;
+  final IconData? labelIcon;
   final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
-    final shouldHideLabel =
-        hideLabelText && (controller?.text.isNotEmpty ?? false);
     return Padding(
       padding: margin.dg,
       child: FormField<String>(
@@ -84,70 +84,91 @@ class CustomTextFormField extends StatelessWidget {
               if (label != null)
                 Padding(
                   padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                  child: Text(
-                    label!,
-                    style: TextStyle(
-                      fontSize: 16.0.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF545454),
-                    ),
+                  child: Row(
+                    spacing: 4.0.w,
+                    children: <Widget>[
+                      if (labelIcon != null)
+                        Icon(
+                          labelIcon,
+                          size: 16.0.sp,
+                          color: Colors.grey.shade600,
+                        ),
+                      Flexible(
+                        child: Text(
+                          label!,
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF545454),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              Container(
-                padding: shouldHideLabel ? EdgeInsets.only(top: 3.h) : null,
-                decoration: BoxDecoration(
-                  color: readOnly ? tileColor : null,
-                  borderRadius: BorderRadius.circular(radius.r),
-                  border: readOnly
-                      ? null
-                      : Border.all(
-                          color: state.hasError
-                              ? Theme.of(context).colorScheme.error
-                              : textFormFieldBorderColor,
-                        ),
+              TextFormField(
+                initialValue: initialValue,
+                controller: controller,
+                keyboardType: keyboardType,
+                textInputAction: textInputAction,
+                inputFormatters: inputFormatters,
+                style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: black1,
+                  fontWeight: FontWeight.w500,
                 ),
-                child: TextFormField(
-                  initialValue: initialValue,
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  textInputAction: textInputAction,
-                  inputFormatters: inputFormatters,
-                  style: Work4MeTextStyle.body2Medium,
-                  obscureText: obscureText,
-                  obscuringCharacter: obscuringCharacter,
-                  textCapitalization: textCapitalization,
-                  canRequestFocus: canRequestFocus,
-                  autofillHints: autofillHints,
-                  onChanged: (value) => _onChanged(value, state),
-                  onFieldSubmitted: (_) => _onSubmitted(state),
-                  onTapOutside: (_) => _onTapOutside(),
-                  onTap: () => _onTap(context, state),
-                  maxLength: maxLength,
-                  maxLines: maxLines,
-                  minLines: minLines,
-                  readOnly: readOnly,
-                  buildCounter: (
-                    _, {
-                    required int currentLength,
-                    required int? maxLength,
-                    required bool isFocused,
-                  }) =>
-                      null,
-                  decoration: InputDecoration(
-                    labelText: shouldHideLabel ? null : labelText,
-                    hintText: hintText,
+                obscureText: obscureText,
+                obscuringCharacter: obscuringCharacter,
+                textCapitalization: textCapitalization,
+                canRequestFocus: canRequestFocus,
+                autofillHints: autofillHints,
+                onChanged: (value) => _onChanged(value, state),
+                onFieldSubmitted: (_) => _onSubmitted(state),
+                onTapOutside: (_) => _onTapOutside(),
+                onTap: () => _onTap(context, state),
+                maxLength: maxLength,
+                maxLines: maxLines,
+                minLines: minLines,
+                readOnly: readOnly,
+                buildCounter: (
+                  _, {
+                  required int currentLength,
+                  required int? maxLength,
+                  required bool isFocused,
+                }) =>
+                    null,
+                decoration: InputDecoration(
+                  hintText: hintText,
                     labelStyle: Work4MeTextStyle.body2Regular,
                     hintStyle: Work4MeTextStyle.hint,
                     floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                    border: InputBorder.none,
-                    isDense: true,
-                    suffixIcon: suffixIcon,
-                    prefixIcon: prefixIcon,
-                    prefixIconConstraints: prefixIconConstraints,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: labelText == null ? 12.0.h : 6.0.h,
+                  hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: const Color(0xFF676767),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  isDense: true,
+                  prefixIcon: prefixIcon,
+                  suffixIcon: suffixIcon,
+                  prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+                  suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+                  contentPadding:
+                      EdgeInsets.symmetric(
+                        horizontal: 16.sp,
+                        vertical: 12.0.sp,
+                      ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radius.r),
+                    borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radius.r),
+                    borderSide: BorderSide(
+                      color: textFormFieldBorderColor,
+                      width: 1.4.w,
                     ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radius.r),
+                    borderSide: BorderSide(color: epicBlue, width: 1.4.w),
                   ),
                 ),
               ),
@@ -321,6 +342,7 @@ class ChevronButton extends StatelessWidget {
     required this.hintText,
     this.text,
     this.validator,
+    this.labelIcon,
     this.margin = const EdgeInsets.only(bottom: 16),
   });
 
@@ -328,6 +350,7 @@ class ChevronButton extends StatelessWidget {
   final String? label;
   final String hintText;
   final String? text;
+  final IconData? labelIcon;
   final FormFieldValidator<String>? validator;
   final EdgeInsets margin;
 
@@ -345,12 +368,25 @@ class ChevronButton extends StatelessWidget {
                 if (label != null)
                   Padding(
                     padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                    child: Text(
-                      label!,
-                      style: TextStyle(
-                        fontSize: 16.0.sp,
-                        color: const Color(0xFF121A2C),
-                      ),
+                    child: Row(
+                      spacing: 4.0.w,
+                      children: <Widget>[
+                        if (labelIcon != null)
+                          Icon(
+                            labelIcon,
+                            size: 16.0.sp,
+                            color: Colors.grey.shade600,
+                          ),
+                        Flexible(
+                          child: Text(
+                            label!,
+                            style: TextStyle(
+                              fontSize: 16.0.sp,
+                              color: const Color(0xFF121A2C),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 Container(
@@ -381,7 +417,8 @@ class ChevronButton extends StatelessWidget {
                                   hintText,
                                   style: text == null
                                       ? Work4MeTextStyle.body2Regular.copyWith(
-                                          fontWeight: FontWeight.normal,
+                                          fontSize: 15.0.sp,
+                                          fontWeight: FontWeight.w500,
                                         )
                                       : Work4MeTextStyle.caption1Regular
                                           .copyWith(fontSize: 12.0.sp),

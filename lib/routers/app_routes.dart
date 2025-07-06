@@ -54,10 +54,10 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
-      SelectUserTypeScreen(_getArgs(context)),
+      SelectUserTypeScreen(_getArgs(context) ?? false),
   LoginScreen.routeName: (context) => const LoginScreen(),
   SelectSignupType.routeName: (context) => const SelectSignupType(),
-  RegistrationScreen.routeName: (context) => const RegistrationScreen(),
+  RegistrationPage.routeName: (context) => const RegistrationPage(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycPage.routeName: (context) => const KycPage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
