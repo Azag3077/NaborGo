@@ -22,6 +22,7 @@ class AppButton {
       style: FilledButton.styleFrom(
         backgroundColor: backgroundColor ?? epicBlue,
         foregroundColor: foregroundColor,
+        disabledForegroundColor: Colors.white,
         padding: padding,
         disabledBackgroundColor:
             disabledBackgroundColor ?? disabledButtonBgColor,

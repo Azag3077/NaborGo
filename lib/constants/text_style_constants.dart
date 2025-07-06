@@ -112,4 +112,10 @@ abstract class Work4MeTextStyle {
     height: 1.4.h,
     fontWeight: FontWeight.w400
   );
+
+  static TextStyle get hint => TextStyle(
+    fontSize: 14.0.sp,
+    fontWeight: FontWeight.w500,
+    color: const Color(0xFF676767)
+  );
 }

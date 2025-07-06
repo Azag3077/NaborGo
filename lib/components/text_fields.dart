@@ -88,7 +88,8 @@ class CustomTextFormField extends StatelessWidget {
                     label!,
                     style: TextStyle(
                       fontSize: 16.0.sp,
-                      color: const Color(0xFF121A2C),
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF545454),
                     ),
                   ),
                 ),
@@ -136,6 +137,7 @@ class CustomTextFormField extends StatelessWidget {
                     labelText: shouldHideLabel ? null : labelText,
                     hintText: hintText,
                     labelStyle: Work4MeTextStyle.body2Regular,
+                    hintStyle: Work4MeTextStyle.hint,
                     floatingLabelStyle: Work4MeTextStyle.caption1Regular,
                     border: InputBorder.none,
                     isDense: true,
