@@ -6,7 +6,6 @@ import '../../components/buttons.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/string.dart';
-import '../../data/enums.dart';
 import 'components/otp.dart';
 import 'provider.dart';
 
@@ -34,9 +33,6 @@ class VerifyOtpPage extends ConsumerWidget {
 
     final pageArgs =
         ModalRoute.settingsOf(context)!.arguments as VerifyOtpPageArgs;
-    final verificationType = pageArgs.provider.isEmail
-        ? VerificationType.email
-        : VerificationType.phone;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,7 +62,7 @@ class VerifyOtpPage extends ConsumerWidget {
                     ),
                     onSend: () => notifier.onSendVerification(
                       pageArgs.provider,
-                      verificationType,
+                      pageArgs.provider.isEmail,
                       pageArgs.password,
                     ),
                   ),

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
-import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
 import '../../../utils/toast.dart';
@@ -131,7 +130,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onVerifyCode(
     BuildContext context,
-    VerificationType verType,
+    bool isEmail,
   ) async {
     state = state.copyWith(isLoading: true);
 
@@ -139,7 +138,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     late final String username;
     late final String code;
 
-    if (verType.isEmail) {
+    if (isEmail) {
       code = state.emailCode;
       provider = 'Email';
       username = state.email!;
@@ -178,14 +177,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onSendVerification(
     BuildContext context,
-    VerificationType verType, [
+    bool isEmail, [
     bool navigate = false,
   ]) async {
     state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
-      userName: verType.isEmail ? state.email! : state.phone!,
-      verificationType: verType,
+      userName: isEmail ? state.email! : state.phone!,
+      isEmail: isEmail,
     );
 
     state = state.copyWith(isLoading: false);

@@ -155,14 +155,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onSendVerification(
     BuildContext context,
-    VerificationType verType, [
+    bool isEmail, [
     bool navigate = false,
   ]) async {
     state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
-      userName: verType.isEmail ? state.email : state.phone,
-      verificationType: verType,
+      userName: isEmail ? state.email : state.phone,
+      isEmail: isEmail,
     );
 
     state = state.copyWith(isLoading: false);
@@ -177,7 +177,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onVerifyCode(
     BuildContext context,
-    VerificationType verType,
+    bool isEmail,
   ) async {
     state = state.copyWith(isLoading: true);
 
@@ -185,7 +185,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     late final String username;
     late final String code;
 
-    if (verType.isEmail) {
+    if (isEmail) {
       code = state.emailCode;
       provider = 'Email';
       username = state.email;
@@ -248,14 +248,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   ) async {
     switch (screen) {
       case VendorRegistrationScreenStep.emailInput:
+        return onSendVerification(context, true, true);
       case VendorRegistrationScreenStep.phoneInput:
-        final verificationType = _getVerificationType(screen);
-        return onSendVerification(context, verificationType, true);
+        return onSendVerification(context, false, true);
 
       case VendorRegistrationScreenStep.phoneVerification:
+        return onVerifyCode(context, false);
       case VendorRegistrationScreenStep.emailVerification:
-        final verificationType = _getVerificationType(screen);
-        return onVerifyCode(context, verificationType);
+        return onVerifyCode(context, true);
 
       case VendorRegistrationScreenStep.bankDetails:
       case VendorRegistrationScreenStep.businessDetails:
@@ -263,13 +263,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       default:
         return _createVendorRegister(context, authType, token);
     }
-  }
-
-  VerificationType _getVerificationType(
-      VendorRegistrationScreenStep screenStep) {
-    return screenStep == VendorRegistrationScreenStep.emailInput
-        ? VerificationType.email
-        : VerificationType.phone;
   }
 
   Future<void> _createVendorRegister(
@@ -429,29 +422,5 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted || city is! City) return;
 
     state = state.copyWith(city: city.name);
-  }
-
-  Future<void> onTapLocalGovernment1(BuildContext context) async {
-    if (state.state == null) {
-      showToast('Please select a state first');
-    } else {
-      showModalBottomSheet(
-        context: context,
-        elevation: 0,
-        isScrollControlled: true,
-        builder: (_) {
-          return ListViewBottomSheet<City>(
-            title: 'Select Local Government',
-            itemsAsyncValue: citiesFutureProvider,
-            initialValue: ref.read(selectedCityProvider),
-            textBuilder: (city) => city.name,
-            onSelected: (city) {
-              ref.read(selectedCityProvider.notifier).state = city;
-              state = state.copyWith(city: city.name);
-            },
-          );
-        },
-      );
-    }
   }
 }

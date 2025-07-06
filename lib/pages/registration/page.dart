@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/page_indicator.dart';
-import '../../components/text.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../verify_otp/components/otp.dart';
@@ -78,43 +76,29 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     final phone = state.phone ?? args.phone;
     final profilePhoto = state.profilePhoto ?? args.profilePhoto;
 
-    final children = <MapEntry<String, Widget>>[
+    final children = <_PageComponent>[
       if (args.authType.isEmail) ...[
-        MapEntry(
-          'Add your email',
-          EmailView(
-            email: email,
-            password1: state.password1,
-            password2: state.password2,
-            onEmailChanged: notifier.onEmailChanged,
-            onPassword1Changed: notifier.onPassword1Changed,
-            onPassword2Changed: notifier.onPassword2Changed,
-            obscurePassword: state.obscurePassword,
-            togglePasswordVisibility: notifier.togglePasswordVisibility,
-            isLoading: state.isLoading,
-            onActionButton: () => notifier.onSendVerification(
-                context, VerificationType.email, true),
-          ),
+        _PageComponent(
+          title: 'Add your email',
+          widget: EmailView(email),
         ),
-        MapEntry(
-          'Verify your email',
-          VerifyOtpView(
+        _PageComponent(
+          title: 'Verify your email',
+          widget: VerifyOtpView(
             code: state.emailCode,
             provider: state.email ?? '',
             countdown: state.countdown,
             isLoading: state.isLoading,
             buttonText: 'Verify OTP',
             onChanged: notifier.onEmailCodeChanged,
-            onCompleted: (_) =>
-                notifier.onVerifyCode(context, VerificationType.email),
-            onSend: () =>
-                notifier.onSendVerification(context, VerificationType.email),
+            onCompleted: (_) => notifier.onVerifyCode(context, true),
+            onSend: () => notifier.onSendVerification(context, true),
             onSkip: notifier.onSkip,
           ),
         ),
-        MapEntry(
-          'Add your basic details',
-          BasicDetailsView(
+        _PageComponent(
+          title: 'Add your basic details',
+          widget: BasicDetailsView(
             firstname: firstname,
             lastname: lastname,
             isLoading: state.isLoading,
@@ -124,35 +108,33 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
           ),
         ),
       ],
-      MapEntry(
-        'Add your phone number',
-        PhoneDetailsView(
+      _PageComponent(
+        title: 'Add your phone number',
+        widget: PhoneDetailsView(
           phone: phone,
           isLoading: state.isLoading,
           onPhoneChanged: notifier.onPhoneChanged,
-          onActionButton: () => notifier.onSendVerification(
-              context, VerificationType.phone, true),
+          onActionButton: () =>
+              notifier.onSendVerification(context, false, true),
         ),
       ),
-      MapEntry(
-        'Verify your phone number',
-        VerifyOtpView(
+      _PageComponent(
+        title: 'Verify your phone number',
+        widget: VerifyOtpView(
           code: state.phoneCode,
           provider: state.phone ?? '',
           countdown: state.countdown,
           isLoading: state.isLoading,
           buttonText: 'Verify Phone Number',
           onChanged: notifier.onPhoneCodeChanged,
-          onCompleted: (_) =>
-              notifier.onVerifyCode(context, VerificationType.phone),
-          onSend: () =>
-              notifier.onSendVerification(context, VerificationType.phone),
+          onCompleted: (_) => notifier.onVerifyCode(context, false),
+          onSend: () => notifier.onSendVerification(context, false),
           onSkip: notifier.onSkip,
         ),
       ),
-      MapEntry(
-        'Add your profile photo',
-        ProfileImageView(
+      _PageComponent(
+        title: 'Add your profile photo',
+        widget: ProfileImageView(
           profilePhoto: profilePhoto,
           onChanged: notifier.updateProfilePhoto,
           isLoading: state.isLoading,
@@ -166,72 +148,92 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         ),
       ),
       if (args.role == Role.vendor) ...const [
-        MapEntry(
-          'Add your business details',
-          FormFieldsPage(),
+        _PageComponent(
+          title: 'Add your business details',
+          widget: FormFieldsPage(),
+          isCustomer: false,
         ),
-        MapEntry(
-          'Add your bank details',
-          BankDetailsFormField(),
+        _PageComponent(
+          title: 'Add your bank details',
+          widget: BankDetailsFormField(),
+          isCustomer: false,
         ),
       ]
     ];
 
-    final title = children[state.index].key;
+    final title = children[state.index].title;
 
     return PopScope(
       canPop: state.index == 0,
       onPopInvokedWithResult: notifier.onPopInvokedWithResult,
       child: Scaffold(
-        appBar: AppBar(
-          title: Column(
-            spacing: 4.0.w,
-            children: <Widget>[
-              FittedBox(
-                child: Text('$title ${state.index + 1}/${children.length}'),
-              ),
-              PageIndicator(
-                length: children.length,
-                currentIndex: state.index,
-                fill: true,
-                height: 4.0.h,
-                activeWidth: 20.0.w,
-                spacing: 9.0.w,
-                activeColor: epicBlue,
-                inactiveColor: const Color(0xFFD3D2D4),
-                inactiveBorderColor: const Color(0xFFD3D2D4),
-              ),
-            ],
-          ),
-          elevation: 1,
-          surfaceTintColor: Colors.transparent,
-          shadowColor: Colors.black.withValues(alpha: .4),
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16.0.w,
-              vertical: 24.0.h,
+          appBar: AppBar(
+            title: Column(
+              spacing: 4.0.w,
+              children: <Widget>[
+                FittedBox(
+                  child: Text('$title ${state.index + 1}/${children.length}'),
+                ),
+                PageIndicator(
+                  length: children.length,
+                  currentIndex: state.index,
+                  fill: true,
+                  height: 4.0.h,
+                  activeWidth: 20.0.w,
+                  spacing: 9.0.w,
+                  activeColor: epicBlue,
+                  inactiveColor: const Color(0xFFD3D2D4),
+                  inactiveBorderColor: const Color(0xFFD3D2D4),
+                ),
+              ],
             ),
-            child: children[state.index].value,
+            elevation: 1,
+            surfaceTintColor: Colors.transparent,
+            shadowColor: Colors.black.withValues(alpha: .4),
           ),
-        ),
-        // bottomNavigationBar: false ? const PrivacyPolicyText() : SafeArea(
-        //   child:  AppButton.filled(
-        //             onPressed: canDisable()
-        //                 ? null
-        //                 : () => notifier.onActionButton(
-        //                       context,
-        //                       children[state.index].key,
-        //                       widget.authType,
-        //                       widget.token,
-        //                     ),
-        //             padding: EdgeInsets.symmetric(vertical: 14.0.h),
-        //             text: buttonText,
-        //           ),
-        //         ).animateBaseButton(),
-        ),
+          body: SafeArea(
+            child: Container(
+              // child: SingleChildScrollView(
+              // padding: EdgeInsets.symmetric(
+              //   horizontal: 16.0.w,
+              //   vertical: 24.0.h,
+              // ),
+
+              child: children[state.index].widget,
+            ),
+          ),
+          bottomNavigationBar: children[state.index].isCustomer
+              // ? const PrivacyPolicyText()
+              ? null
+              : null
+          // : SafeArea(
+          //     child: AppButton.filled(
+          //       onPressed: canDisable()
+          //           ? null
+          //           : () => notifier.onActionButton(
+          //                 context,
+          //                 children[state.index].key,
+          //                 widget.authType,
+          //                 widget.token,
+          //               ),
+          //       padding: EdgeInsets.symmetric(vertical: 14.0.h),
+          //       text: 'Continue',
+          //     ),
+          //   ).animateBaseButton(),
+          ),
       // ),
     );
   }
+}
+
+class _PageComponent {
+  const _PageComponent({
+    required this.title,
+    required this.widget,
+    this.isCustomer = true,
+  });
+
+  final String title;
+  final Widget widget;
+  final bool isCustomer;
 }
