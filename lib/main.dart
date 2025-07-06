@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:device_preview_plus/device_preview_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
@@ -63,19 +63,11 @@ void main() async {
     ),
   );
 
-  runApp(
-    ProviderScope(
-      child: DevicePreview(
-        // enabled: kDebugMode,
-        enabled: false,
-        builder: (context) => const Work4Me(),
-      ),
-    ),
-  );
+  runApp(const ProviderScope(child: NaborGo()));
 }
 
-class Work4Me extends ConsumerWidget {
-  const Work4Me({super.key});
+class NaborGo extends ConsumerWidget {
+  const NaborGo({super.key});
 
   void _handleDeepLink(Uri uri, BuildContext context) {
     // Example: myapp:posts/123
@@ -125,12 +117,12 @@ class Work4Me extends ConsumerWidget {
         return MaterialApp(
           title: 'NaborGo',
           debugShowCheckedModeBanner: false,
-          locale: DevicePreview.locale(context),
-          builder: DevicePreview.appBuilder,
           theme: ThemeData(
             primaryColor: epicBlue,
             useMaterial3: true,
             fontFamily: 'Inter',
+            // fontFamily: GoogleFonts.aBeeZee().fontFamily,
+            // fontFamily: GoogleFonts.().fontFamily,
             colorScheme: ColorScheme.fromSeed(seedColor: epicBlue),
             scaffoldBackgroundColor: const Color(0xFFFAFAFA),
             appBarTheme: AppBarTheme(
@@ -159,7 +151,7 @@ class Work4Me extends ConsumerWidget {
                 fontSize: 16.sp,
               ),
             ),
-            tabBarTheme: TabBarTheme(
+            tabBarTheme: TabBarThemeData(
               labelColor: epicBlue,
               indicatorColor: epicBlue,
               unselectedLabelColor: unselectedLabelColor,

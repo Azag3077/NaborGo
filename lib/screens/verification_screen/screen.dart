@@ -53,7 +53,7 @@ class VerificationScreen extends ConsumerWidget {
                 AppRoutes.otpVerification.routeName,
                 arguments: OtpVerificationArgs(
                   phoneNumber: phoneNumber,
-                  routeName: RegistrationScreen.routeName,
+                  routeName: RegistrationPage.routeName,
                 ),
               ),
             ),

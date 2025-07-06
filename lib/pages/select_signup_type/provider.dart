@@ -92,15 +92,16 @@ class _Notifier extends Notifier<_State> {
 
     pushNamed(
       context,
-      RegistrationScreen.routeName,
+      RegistrationPage.routeName,
       arguments: RegPageArgs(
         role: role,
         authType: provider,
         email: user?.email,
-        phoneNumber: user?.phoneNumber,
+        phone: user?.phoneNumber,
         token: token,
         firstname: firstname,
         lastname: lastname,
+        profilePhoto: user?.photoURL,
       ),
     );
   }

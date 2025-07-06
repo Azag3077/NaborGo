@@ -1,0 +1,217 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/api_services/verification_codes.dart';
+import '../../../routers/router.dart';
+import '../../../utils/toast.dart';
+
+class _State {
+  const _State({
+    this.index = 0,
+    this.popIndex = 0,
+    this.countdown = 0,
+    this.firstname,
+    this.lastname,
+    this.email,
+    this.phone,
+    this.phoneCode = '',
+    this.emailCode = '',
+    this.password1 = '',
+    this.password2 = '',
+    this.profilePhoto,
+    this.obscurePassword = true,
+    this.isLoading = false,
+  });
+
+  final int index;
+  final int popIndex;
+  final int countdown;
+  final String? firstname;
+  final String? lastname;
+  final String? email;
+  final String? phone;
+  final String phoneCode;
+  final String emailCode;
+  final String password1;
+  final String password2;
+  final String? profilePhoto;
+  final bool obscurePassword;
+  final bool isLoading;
+
+  _State copyWith({
+    int? index,
+    int? popIndex,
+    int? countdown,
+    String? firstname,
+    String? lastname,
+    String? email,
+    String? phoneCode,
+    String? emailCode,
+    String? phone,
+    String? password1,
+    String? password2,
+    String? profilePhoto,
+    bool? obscurePassword,
+    bool? isLoading,
+  }) {
+    return _State(
+      index: index ?? this.index,
+      popIndex: popIndex ?? this.popIndex,
+      firstname: firstname ?? this.firstname,
+      lastname: lastname ?? this.lastname,
+      countdown: countdown ?? this.countdown,
+      email: email ?? this.email,
+      phoneCode: phoneCode ?? this.phoneCode,
+      emailCode: emailCode ?? this.emailCode,
+      phone: phone ?? this.phone,
+      password1: password1 ?? this.password1,
+      password2: password2 ?? this.password2,
+      profilePhoto: profilePhoto ?? this.profilePhoto,
+      obscurePassword: obscurePassword ?? this.obscurePassword,
+      isLoading: isLoading ?? this.isLoading,
+    );
+  }
+}
+
+final registrationPageProvider =
+    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+
+class _Notifier extends AutoDisposeNotifier<_State> {
+  Timer? _timer;
+  final _verificationController = VerificationCodesController();
+
+  @override
+  _State build() => const _State();
+
+  void onPopInvokedWithResult(_, __) {
+    if (state.index > state.popIndex) _updateIndex(-1);
+  }
+
+  void updateIsLoading(bool value) => state = state.copyWith(isLoading: value);
+
+  void onEmailChanged(String? text) =>
+      state = state.copyWith(email: text?.trim());
+
+  void onPassword1Changed(String text) =>
+      state = state.copyWith(password1: text.trim());
+
+  void onPassword2Changed(String text) =>
+      state = state.copyWith(password2: text.trim());
+
+  void togglePasswordVisibility() =>
+      state = state.copyWith(obscurePassword: !state.obscurePassword);
+
+  void onEmailCodeChanged(String text) =>
+      state = state.copyWith(emailCode: text);
+
+  void onPhoneCodeChanged(String? value) =>
+      state = state.copyWith(phoneCode: value?.trim());
+
+  void onFirstnameChanged(String? value) =>
+      state = state.copyWith(firstname: value?.trim());
+
+  void onLastnameChanged(String? value) =>
+      state = state.copyWith(lastname: value?.trim());
+
+  void onPhoneChanged(String? value) =>
+      state = state.copyWith(phone: value?.trim());
+
+  void updateProfilePhoto(String? value) =>
+      state = state.copyWith(profilePhoto: value);
+
+  void moveToNext() => _updateIndex(1);
+
+  void _updateIndex(int value) =>
+      state = state.copyWith(index: state.index + value);
+
+  Future<void> onVerifyCode(
+    BuildContext context,
+    VerificationType verType,
+  ) async {
+    state = state.copyWith(isLoading: true);
+
+    late final String provider;
+    late final String username;
+    late final String code;
+
+    if (verType.isEmail) {
+      code = state.emailCode;
+      provider = 'Email';
+      username = state.email!;
+    } else {
+      provider = 'Phone number';
+      username = state.phone!;
+      code = state.phoneCode;
+    }
+
+    final response = await _verificationController.validate(
+      userName: username,
+      code: code,
+    );
+
+    state = state.copyWith(isLoading: false);
+    if (!context.mounted) return;
+
+    if (response.data != true) return showToast('Invalid code');
+
+    _timer?.cancel();
+    onPhoneCodeChanged('');
+    state = state.copyWith(popIndex: state.index + 1);
+
+    showSuccessDialog(
+      context: context,
+      image: ImageAssetNames.successfulVerification,
+      title: 'Congratulations',
+      subtitle: '$provider successfully verified',
+      buttonText: 'Next',
+      buttonCallback: () {
+        pop(context);
+        _updateIndex(1);
+      },
+    );
+  }
+
+  Future<void> onSendVerification(
+    BuildContext context,
+    VerificationType verType, [
+    bool navigate = false,
+  ]) async {
+    state = state.copyWith(isLoading: true);
+
+    final response = await _verificationController.create(
+      userName: verType.isEmail ? state.email! : state.phone!,
+      verificationType: verType,
+    );
+
+    state = state.copyWith(isLoading: false);
+    if (!context.mounted) return;
+
+    if (response.data != true) return showToast(response.error!.message);
+
+    if (navigate) _updateIndex(1);
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    state = state.copyWith(countdown: 30);
+    const duration = Duration(seconds: 1);
+    _timer = Timer.periodic(duration, _timerCallback);
+  }
+
+  void _timerCallback(Timer timer) {
+    if (state.countdown == 0) return timer.cancel();
+
+    state = state.copyWith(countdown: state.countdown - 1);
+  }
+
+  void onSkip() {
+    onPhoneCodeChanged('');
+    _updateIndex(1);
+  }
+}

@@ -20,9 +20,10 @@ class AppButton {
     return FilledButton(
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: backgroundColor ?? epicBlue,
-        foregroundColor: foregroundColor,
         padding: padding,
+        foregroundColor: foregroundColor,
+        disabledForegroundColor: Colors.white,
+        backgroundColor: backgroundColor ?? epicBlue,
         disabledBackgroundColor:
             disabledBackgroundColor ?? disabledButtonBgColor,
         shape: RoundedRectangleBorder(

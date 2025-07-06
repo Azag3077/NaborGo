@@ -4,26 +4,34 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
+import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
+import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/duration.dart';
 
 class VerifyOtpView extends StatelessWidget {
   const VerifyOtpView({
     super.key,
+    this.code = '',
     required this.provider,
     required this.countdown,
     required this.onChanged,
     required this.onCompleted,
     required this.onSend,
     this.isResending = false,
+    this.isLoading = false,
     this.onSkip,
+    this.buttonText,
   });
 
+  final String code;
   final String provider;
   final int countdown;
   final bool isResending;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
+  final bool isLoading;
+  final String? buttonText;
   final VoidCallback onSend;
   final VoidCallback? onSkip;
 
@@ -193,7 +201,15 @@ class VerifyOtpView extends StatelessWidget {
               spacing: 10.0.w,
               onPressed: onSkip,
             ),
-          SizedBox(height: 14.h),
+          48.0.verticalSpace,
+          if (buttonText != null)
+            AppButton.filled(
+              onPressed: code.length < 4 ? null : () => onCompleted(''),
+              isLoading: isLoading,
+              mainAxisSize: MainAxisSize.max,
+              padding: EdgeInsets.symmetric(vertical: 14.0.h),
+              text: buttonText!,
+            ).animateBaseButton(),
         ],
       ),
     );
