@@ -41,6 +41,7 @@ class _Provider {
       emailVerificationCode: state.emailCode,
       phoneVerificationCode: state.phoneCode,
       provider: authType.name,
+      photoFile: state.profilePhoto,
       token: token,
     );
     notifier.updateIsLoading(false);

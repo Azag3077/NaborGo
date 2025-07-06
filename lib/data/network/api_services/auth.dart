@@ -18,9 +18,10 @@ class AuthApiService {
     required String emailVerificationCode,
     String? token,
     String? provider,
+    String? photoFile,
   }) async {
     try {
-      final data = {
+      final data = FormData.fromMap({
         'firstName': firstName,
         'lastName': lastName,
         'email': email,
@@ -28,13 +29,21 @@ class AuthApiService {
         'password': password,
         'emailVerificationCode': emailVerificationCode,
         'phoneVerificationCode': phoneVerificationCode,
-      };
+      });
+
+      if (photoFile != null) {
+        final file = await MultipartFile.fromFile(
+          photoFile,
+          filename: photoFile.split('/').last,
+        );
+        data.files.add(MapEntry('PhotoFile', file));
+      }
 
       String endpoint = customersRegular;
 
       if (token != null && provider != null) {
-        data['accessToken'] = token;
-        data['signInProvider'] = provider;
+        data.fields.add(MapEntry('accessToken', token));
+        data.fields.add(MapEntry('signInProvider', provider));
         endpoint = customersFirebase;
       }
 
@@ -179,7 +188,7 @@ class AuthApiService {
         },
       );
       _handleUserAndTokens(response);
-      
+
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
