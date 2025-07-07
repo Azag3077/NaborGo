@@ -22,8 +22,10 @@ class QuickRequestCard extends StatelessWidget {
   final VoidCallback onPressed;
 
   Color sharpenColor({
-    double saturationBoost = 0.5,
-    double lightnessDrop = 0.3,
+    double saturationBoost = 0.7,
+    double lightnessDrop = 0.5,
+    //double saturationBoost = 0.5,
+    //double lightnessDrop = 0.3,
   }) {
     // Convert to HSL
     final hsl = HSLColor.fromColor(color);

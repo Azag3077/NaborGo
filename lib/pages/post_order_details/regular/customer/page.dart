@@ -227,7 +227,7 @@ class _Page extends ConsumerWidget {
                       ),
                       Divider(height: 24.0.h),
                     ] else if (extraDetails != null &&
-                        extraDetails.status.isStarted &&
+                        (extraDetails.status.isStarted || extraDetails.status.isAwaitingPayment) &&
                         extraDetails.isVendorPossiblyAwol &&
                         extraDetails.dispute == null) ...[
                       32.0.verticalSpace,
