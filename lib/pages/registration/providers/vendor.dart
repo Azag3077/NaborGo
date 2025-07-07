@@ -4,11 +4,18 @@ import 'package:flutter/material.dart' hide State;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/list_view.dart';
+import '../../../components/spinner.dart';
+import '../../../constants/asset_path.dart';
 import '../../../data/models/bank.dart';
+import '../../../data/models/user.dart';
+import '../../../data/network/api_services/auth.dart';
+import '../../../routers/router.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
-import '../vendor/components/form_fields_page.dart';
-import 'base_provider.dart';
+import '../../kyc/page.dart';
+import '../../login/page.dart';
+import '../form_fields/business_details.dart';
+import 'base.dart';
 
 final vendorRegistrationProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -20,7 +27,7 @@ class _State {
     this.city,
     this.businessAddress = '',
     this.services = const [SelectedService()],
-    this.bankName,
+    this.bank,
     this.accountNumber = '',
   });
 
@@ -29,7 +36,7 @@ class _State {
   final String? city;
   final String businessAddress;
   final List<SelectedService> services;
-  final String? bankName;
+  final Bank? bank;
   final String accountNumber;
 
   _State copyWith({
@@ -39,7 +46,7 @@ class _State {
     String? city,
     bool removeCity = false,
     String? state,
-    String? bankName,
+    Bank? bank,
     String? accountNumber,
   }) {
     return _State(
@@ -48,15 +55,13 @@ class _State {
       businessAddress: businessAddress ?? this.businessAddress,
       city: removeCity ? null : city ?? this.city,
       state: state ?? this.state,
-      bankName: bankName ?? this.bankName,
+      bank: bank ?? this.bank,
       accountNumber: accountNumber ?? this.accountNumber,
     );
   }
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
-  late final notifier = ref.read(registrationPageProvider.notifier);
-
   @override
   _State build() => const _State();
 
@@ -65,6 +70,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onAddressChanged(String value) =>
       state = state.copyWith(businessAddress: value.trim());
+
+  void onAccountNumber(String value) =>
+      state = state.copyWith(accountNumber: value.trim());
 
   void updateService({
     required int index,
@@ -93,7 +101,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(services: [...state.services]);
   }
 
-  Future<void> onBankName(BuildContext context) async {
+  Future<void> onBank(BuildContext context) async {
     final bank = await showModalBottomSheet<Bank?>(
       context: context,
       elevation: 0,
@@ -104,14 +112,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         title: 'Select your bank',
         provider: allBanksFutureProvider,
         textBuilder: (bank) => bank.name,
-        isSelected: (bank) => bank.name == state.bankName,
+        isSelected: (bank) => bank.code == state.bank?.code,
         filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
         sort: (a, b) => a.name.compareTo(b.name),
       ),
     );
 
     if (!context.mounted || bank is! Bank) return;
-    state = state.copyWith(bankName: bank.name);
+    state = state.copyWith(bank: bank);
   }
 
   Future<void> onTapState(BuildContext context) async {
@@ -164,5 +172,56 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted || city is! City) return;
 
     state = state.copyWith(city: city.name);
+  }
+
+  Future<void> createVendorRegister(BuildContext context) async {
+    final regState = ref.read(registrationPageProvider);
+    final notifier = ref.read(registrationPageProvider.notifier);
+
+    showSpinnerDialog(context, canPop: false);
+    FocusManager.instance.primaryFocus?.unfocus();
+    final response = await AuthApiService.vendorRegistration(
+      address: state.businessAddress,
+      city: state.city!,
+      email: regState.email!,
+      emailCode: regState.emailCode,
+      lastname: regState.lastname!,
+      firstname: regState.firstname!,
+      password: regState.password1,
+      phoneNumber: regState.phone!,
+      phoneCode: regState.phoneCode,
+      state: state.state!,
+      bankAccountNumber: state.accountNumber,
+      bankCode: state.bank!.code,
+      vendorName: state.businessName,
+      photoFile: regState.profilePhoto,
+      services: state.services,
+      provider: notifier.authType.name,
+      token: notifier.token,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    if (response.hasData) return _handleSuccess(context, response.data!);
+  }
+
+  void _handleSuccess(BuildContext context, UserProfile data) {
+    ref.read(userProfileProvider.notifier).state = data;
+    showSuccessDialog(
+      context: context,
+      image: ImageAssetNames.circleCheckmark,
+      title: 'Your account was successfully created!',
+      subtitle: 'Only one click to explore '
+          'getting yor needed service provider.',
+      buttonText: 'Log In',
+      buttonCallback: () => pushNamedAndRemoveUntil(
+        context,
+        KycPage.routeName,
+        until: LoginScreen.routeName,
+      ),
+    );
   }
 }

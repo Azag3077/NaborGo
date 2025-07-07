@@ -13,7 +13,7 @@ import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../login/page.dart';
 import '../../select_signup_type/page.dart';
-import 'base_provider.dart';
+import 'base.dart';
 
 final customerRegistrationProvider = Provider((ref) => _Provider(ref));
 
@@ -30,6 +30,8 @@ class _Provider {
     String? token,
   ) async {
     notifier.updateIsLoading(true);
+    showSpinnerDialog(context, canPop: false);
+    FocusManager.instance.primaryFocus?.unfocus();
     final state = _ref.read(registrationPageProvider);
 
     final response = await AuthApiService.customerRegistration(
@@ -38,15 +40,15 @@ class _Provider {
       email: state.email!,
       phoneNumber: state.phone!,
       password: state.password1,
-      emailVerificationCode: state.emailCode,
-      phoneVerificationCode: state.phoneCode,
+      emailCode: state.emailCode,
+      phoneCode: state.phoneCode,
       provider: authType.name,
-      photoFile: state.profilePhoto,
       token: token,
     );
     notifier.updateIsLoading(false);
 
     if (!context.mounted) return;
+    pop(context);
 
     if (response.hasError) {
       return showToast(response.error!.message);

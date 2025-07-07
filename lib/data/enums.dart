@@ -2,7 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
 
-enum Role { customer, vendor }
+enum Role {
+  customer,
+  vendor;
+
+  bool get isCustomer => this == customer;
+
+  bool get isVendor => this == vendor;
+}
 
 enum OrderStatus {
   pending('Pending', 'Created'),

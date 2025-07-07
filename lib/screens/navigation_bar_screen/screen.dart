@@ -24,7 +24,7 @@ class NavigationScreen extends ConsumerWidget {
     final notifier = ref.read(navigationScreenProvider.notifier);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
 
-    final screens = role == Role.customer
+    final screens = role.isCustomer
         ? <Widget>[
             const CustomerHomeScreen(),
             const SearchScreen(),

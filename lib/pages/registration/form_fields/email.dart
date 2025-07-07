@@ -10,7 +10,7 @@ import '../../../constants/asset_path.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/string.dart';
 import '../components/progress_bar.dart';
-import '../providers/base_provider.dart';
+import '../providers/base.dart';
 
 class EmailView extends ConsumerWidget {
   const EmailView(this.email, {super.key});

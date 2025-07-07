@@ -17,7 +17,7 @@ class EditProfileScreen extends StatelessWidget {
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
         final role = ref.read(userProfileProvider)!.roleNames.first;
 
-        if (role == Role.customer) {
+        if (role.isCustomer) {
           return const CustomerEditProfileScreen();
         }
         return const VendorEditProfileScreen();

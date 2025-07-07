@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
 import '../../../utils/toast.dart';
+import 'customer.dart';
 
 class _State {
   const _State({
@@ -84,8 +86,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
 
+  late final AuthType authType;
+  late final String? token;
+
   @override
   _State build() => const _State();
+
+  void initializeAuthType(AuthType authType) => this.authType = authType;
+
+  void initializeToken(String? token) => this.token = token;
 
   void onPopInvokedWithResult(_, __) {
     if (state.index > state.popIndex) _updateIndex(-1);
@@ -130,8 +139,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onVerifyCode(
     BuildContext context,
-    bool isEmail,
-  ) async {
+    bool isEmail, [
+    bool shouldRegister = false,
+  ]) async {
     state = state.copyWith(isLoading: true);
 
     late final String provider;
@@ -170,10 +180,19 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       buttonText: 'Next',
       buttonCallback: () {
         pop(context);
-        _updateIndex(1);
+
+        if (shouldRegister) {
+          _registerCustomerUser(context);
+        } else {
+          _updateIndex(1);
+        }
       },
     );
   }
+
+  void _registerCustomerUser(BuildContext context) => ref
+      .read(customerRegistrationProvider)
+      .registerCustomer(context, authType, token);
 
   Future<void> onSendVerification(
     BuildContext context,
@@ -209,8 +228,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  void onSkip() {
+  void onSkip(BuildContext context, bool shouldRegister) {
     onPhoneCodeChanged('');
-    _updateIndex(1);
+
+    if (shouldRegister) {
+      _registerCustomerUser(context);
+    } else {
+      _updateIndex(1);
+    }
   }
 }

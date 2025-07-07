@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/text_fields.dart';
-import '../../../../../constants/text_constants.dart';
-import '../../../../../utils/validators.dart';
-import '../../../../constants/color_constants.dart';
-import '../../../../data/models/service.dart';
-import '../../../../utils/toast.dart';
-import '../../../vendor_profile/components/media_picker.dart';
-import '../../providers/vendor_provider.dart';
-import 'bottom_sheets/services_bottom_sheet.dart';
+import '../../../../components/text_fields.dart';
+import '../../../../constants/text_constants.dart';
+import '../../../../utils/validators.dart';
+import '../../../components/app_buttons.dart';
+import '../../../constants/color_constants.dart';
+import '../../../core/extensions/animation.dart';
+import '../../../data/models/service.dart';
+import '../../../utils/toast.dart';
+import '../../vendor_profile/components/media_picker.dart';
+import '../providers/base.dart';
+import '../providers/vendor.dart';
+import '../components/services_bottom_sheet.dart';
 
 class FormFieldsPage extends ConsumerWidget {
   const FormFieldsPage({super.key});
@@ -19,71 +22,107 @@ class FormFieldsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(vendorRegistrationProvider);
-    final notifier = ref.read(vendorRegistrationProvider.notifier);
+    final vendorNotifier = ref.read(vendorRegistrationProvider.notifier);
+    final notifier = ref.read(registrationPageProvider.notifier);
 
-    return Column(
-      children: <Widget>[
-        CustomTextFormField(
-          labelIcon: Icons.business,
-          label: Work4MeText.businessName,
-          hintText: Work4MeText.businessNameHintText,
-          initialValue: state.businessName,
-          onChanged: notifier.onBusinessNameChanged,
-          keyboardType: TextInputType.name,
-          textInputAction: TextInputAction.next,
-          textCapitalization: TextCapitalization.words,
+    final disableActionButton = state.businessName.isEmpty ||
+        state.services.toList().any((s) => s.name == null) ||
+        state.businessAddress.isEmpty ||
+        state.city == null ||
+        state.state == null;
+
+    return Scaffold(
+      body: ListView(
+        padding: EdgeInsets.symmetric(
+          horizontal: 16.0.w,
+          vertical: 24.0.h,
         ),
-        ChevronButton(
-          labelIcon: Icons.map,
-          label: Work4MeText.state,
-          hintText: Work4MeText.stateHintText,
-          text: state.state,
-          validator: Validator.validateName,
-          onPressed: () => notifier.onTapState(context),
-        ),
-        ChevronButton(
-          labelIcon: Icons.location_city,
-          label: Work4MeText.city,
-          hintText: Work4MeText.cityHintText,
-          text: state.city,
-          validator: Validator.validateName,
-          onPressed: () => notifier.onTapLocalGovernment(context),
-        ),
-        CustomTextFormField(
-          labelIcon: Icons.place,
-          label: Work4MeText.businessAddress,
-          hintText: Work4MeText.businessAddressHintText,
-          initialValue: state.businessAddress,
-          onChanged: notifier.onAddressChanged,
-          keyboardType: TextInputType.name,
-          textInputAction: TextInputAction.done,
-          textCapitalization: TextCapitalization.sentences,
-          autofillHints: const [AutofillHints.addressCityAndState],
-        ),
-        const Divider(),
-        ...state.services.asMap().entries.map((entry) {
-          return ServicePicker(
-            count: entry.key + 1,
-            service: entry.value,
-            onServiceSelected: (id, name) =>
-                notifier.updateService(index: entry.key, id: id, name: name),
-            onDescriptionChanged: (value) =>
-                notifier.updateService(index: entry.key, description: value),
-            onRemoveField: state.services.length == 1
-                ? null
-                : () => notifier.removeService(entry.key),
-          );
-        }),
-        if (state.services.length < 2)
-          TextButton.icon(
-            onPressed: notifier.addService,
-            style: TextButton.styleFrom(
-              foregroundColor: epicBlue,
-            ),
-            icon: Icon(Icons.add, color: epicBlue),
-            label: const Text('Add another service'),
+        children: <Widget>[
+          CustomTextFormField(
+            labelIcon: Icons.business,
+            label: Work4MeText.businessName,
+            hintText: Work4MeText.businessNameHintText,
+            initialValue: state.businessName,
+            onChanged: vendorNotifier.onBusinessNameChanged,
+            keyboardType: TextInputType.name,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
           ),
-      ],
+          ChevronButton(
+            labelIcon: Icons.map,
+            label: Work4MeText.state,
+            hintText: Work4MeText.stateHintText,
+            text: state.state,
+            validator: Validator.validateName,
+            onPressed: () => vendorNotifier.onTapState(context),
+          ),
+          ChevronButton(
+            labelIcon: Icons.location_city,
+            label: Work4MeText.city,
+            hintText: Work4MeText.cityHintText,
+            text: state.city,
+            validator: Validator.validateName,
+            onPressed: () => vendorNotifier.onTapLocalGovernment(context),
+          ),
+          CustomTextFormField(
+            labelIcon: Icons.place,
+            label: Work4MeText.businessAddress,
+            hintText: Work4MeText.businessAddressHintText,
+            initialValue: state.businessAddress,
+            onChanged: vendorNotifier.onAddressChanged,
+            keyboardType: TextInputType.name,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.sentences,
+            autofillHints: const [AutofillHints.addressCityAndState],
+          ),
+          const Divider(),
+          ...state.services.asMap().entries.map((entry) {
+            return ServicePicker(
+              count: entry.key + 1,
+              service: entry.value,
+              onServiceSelected: (id, name) => vendorNotifier.updateService(
+                  index: entry.key, id: id, name: name),
+              onDescriptionChanged: (value) => vendorNotifier.updateService(
+                  index: entry.key, description: value),
+              onRemoveField: state.services.length == 1
+                  ? null
+                  : () => vendorNotifier.removeService(entry.key),
+            );
+          }),
+          if (state.services.length < 2)
+            TextButton.icon(
+              onPressed: vendorNotifier.addService,
+              style: TextButton.styleFrom(
+                foregroundColor: epicBlue,
+              ),
+              icon: Icon(Icons.add, color: epicBlue),
+              label: const Text('Add another service'),
+            ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: borderColor,
+                spreadRadius: 2,
+                blurRadius: 5,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
+          child: AppButton.filled(
+            onPressed: disableActionButton ? null : notifier.moveToNext,
+            padding: EdgeInsets.symmetric(vertical: 14.0.h),
+            text: 'Continue',
+          ),
+        ),
+      ).animateBaseButton(),
     );
   }
 }
