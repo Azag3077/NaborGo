@@ -27,7 +27,7 @@ final citiesFutureProvider = FutureProvider<List<City>>((ref) async {
 
 final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
   final str = await rootBundle.loadString('assets/jsons/banks.json');
-  return (jsonDecode(str) as List).map((json) => Bank.fromJson(json)).toList();
+  return (jsonDecode(str) as Map).entries.map(Bank.fromEntry).toList();
 });
 
 final selectedStateProvider = StateProvider<State?>((_) => null);

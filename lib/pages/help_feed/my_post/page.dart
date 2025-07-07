@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/network_error_widget.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
+import '../../../components/network_error_widget.dart';
 import '../../unauthenticated/page.dart';
 import '../components/card.dart';
 import 'provider.dart';
@@ -107,7 +107,8 @@ class MyPostTab extends ConsumerWidget {
               offersCount: details.offersCount,
               onPressed: () => notifier.onPressed(context, details),
               onThreeDot: () => notifier.onMoreOption(context, details, true),
-              onShare: () => notifier.onShare(context, details.id, details.title),
+              onShare: () =>
+                  notifier.onShare(context, details.id, details.title),
             );
           },
         );

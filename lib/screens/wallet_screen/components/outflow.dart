@@ -20,7 +20,9 @@ class OutflowWidget extends StatelessWidget {
         Container(
           height: 44.h,
           width: 44.h,
-          decoration: BoxDecoration(color: Colors.pink[50], borderRadius: BorderRadius.circular(100.r),
+          decoration: BoxDecoration(
+            color: Colors.pink[50],
+            borderRadius: BorderRadius.circular(100.r),
           ),
           child: Image.asset(Work4MeAssetsPath.arrowUp),
         ),
@@ -28,13 +30,27 @@ class OutflowWidget extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(Work4MeText.glitzMakeupStudio, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 14.sp),),
+            Text(
+              Work4MeText.glitzMakeupStudio,
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: blackText,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14.sp),
+            ),
             SizedBox(height: 5.h),
-            Text(Work4MeText.jobDone, style: Work4MeTextStyle.caption1Regular.copyWith(color: caption1Regular),),
+            Text(
+              Work4MeText.jobDone,
+              style: Work4MeTextStyle.caption1Regular
+                  .copyWith(color: caption1Regular),
+            ),
           ],
         ),
         const Spacer(),
-        Text(Work4MeText.outflow, style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w500, fontSize: 14.sp),),
+        Text(
+          Work4MeText.outflow,
+          style: Work4MeTextStyle.caption1Regular.copyWith(
+              color: blackText, fontWeight: FontWeight.w500, fontSize: 14.sp),
+        ),
       ],
     );
   }

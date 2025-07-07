@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/page_indicator.dart';
-import '../../components/text.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
-import '../verify_otp/components/otp.dart';
-import 'providers/base_provider.dart';
-import 'providers/customer_provider.dart';
-import 'steps/basic_details.dart';
-import 'steps/email.dart';
-import 'steps/phone_details.dart';
-import 'steps/profile_image_view.dart';
-import 'vendor/components/bank_details_form_field.dart';
-import 'vendor/components/form_fields_page.dart';
+import 'form_fields/bank_details.dart';
+import 'form_fields/basic_details.dart';
+import 'form_fields/business_details.dart';
+import 'form_fields/email.dart';
+import 'form_fields/phone_details.dart';
+import 'form_fields/profile_image_view.dart';
+import 'form_fields/verify_code_view.dart';
+import 'providers/base.dart';
+import 'providers/vendor.dart';
 
 class RegPageArgs {
   const RegPageArgs({
@@ -61,6 +59,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       notifier.onFirstnameChanged(args.firstname);
       notifier.onLastnameChanged(args.lastname);
       notifier.updateProfilePhoto(args.profilePhoto);
+      notifier.initializeAuthType(args.authType);
+      notifier.initializeToken(args.token);
     });
   }
 
@@ -70,125 +70,73 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
 
     final state = ref.watch(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
-    final customerNotifier = ref.read(customerRegistrationProvider);
 
-    final email = state.email ?? args.email;
-    final firstname = state.firstname ?? args.firstname;
-    final lastname = state.lastname ?? args.lastname;
-    final phone = state.phone ?? args.phone;
-    final profilePhoto = state.profilePhoto ?? args.profilePhoto;
+    /// Keep it from disposing until this very page is popped off.
+    ref.watch(vendorRegistrationProvider);
 
-    final children = <MapEntry<String, Widget>>[
+    final children = <_PageModel>[
       if (args.authType.isEmail) ...[
-        MapEntry(
-          'Add your email',
-          EmailView(
-            email: email,
-            password1: state.password1,
-            password2: state.password2,
-            onEmailChanged: notifier.onEmailChanged,
-            onPassword1Changed: notifier.onPassword1Changed,
-            onPassword2Changed: notifier.onPassword2Changed,
-            obscurePassword: state.obscurePassword,
-            togglePasswordVisibility: notifier.togglePasswordVisibility,
-            isLoading: state.isLoading,
-            onActionButton: () => notifier.onSendVerification(
-                context, VerificationType.email, true),
-          ),
+        _PageModel(
+          title: 'Add your email',
+          widget: EmailView(args.email),
         ),
-        MapEntry(
-          'Verify your email',
-          VerifyOtpView(
-            code: state.emailCode,
-            provider: state.email ?? '',
-            countdown: state.countdown,
-            isLoading: state.isLoading,
-            buttonText: 'Verify OTP',
-            onChanged: notifier.onEmailCodeChanged,
-            onCompleted: (_) =>
-                notifier.onVerifyCode(context, VerificationType.email),
-            onSend: () =>
-                notifier.onSendVerification(context, VerificationType.email),
-            onSkip: notifier.onSkip,
-          ),
+        const _PageModel(
+          title: 'Verify your email',
+          widget: VerifyCodeView(isEmail: true, canSkip: false),
         ),
-        MapEntry(
-          'Add your basic details',
-          BasicDetailsView(
-            firstname: firstname,
-            lastname: lastname,
-            isLoading: state.isLoading,
-            onActionButton: notifier.moveToNext,
-            onFirstnameChanged: notifier.onFirstnameChanged,
-            onLastnameChanged: notifier.onLastnameChanged,
+        _PageModel(
+          title: 'Add your basic details',
+          widget: BasicDetailsView(
+            firstname: args.firstname,
+            lastname: args.lastname,
           ),
         ),
       ],
-      MapEntry(
-        'Add your phone number',
-        PhoneDetailsView(
-          phone: phone,
-          isLoading: state.isLoading,
-          onPhoneChanged: notifier.onPhoneChanged,
-          onActionButton: () => notifier.onSendVerification(
-              context, VerificationType.phone, true),
+      _PageModel(
+        title: 'Add your phone number',
+        widget: PhoneDetailsView(args.phone),
+      ),
+      _PageModel(
+        title: 'Verify your phone number',
+        widget: VerifyCodeView(
+          isEmail: false,
+          canSkip: true,
+          shouldRegister: args.role.isCustomer,
         ),
       ),
-      MapEntry(
-        'Verify your phone number',
-        VerifyOtpView(
-          code: state.phoneCode,
-          provider: state.phone ?? '',
-          countdown: state.countdown,
-          isLoading: state.isLoading,
-          buttonText: 'Verify Phone Number',
-          onChanged: notifier.onPhoneCodeChanged,
-          onCompleted: (_) =>
-              notifier.onVerifyCode(context, VerificationType.phone),
-          onSend: () =>
-              notifier.onSendVerification(context, VerificationType.phone),
-          onSkip: notifier.onSkip,
+
+      /// Show only for vendor
+      if (args.role.isVendor)
+        _PageModel(
+          title: 'Add your profile photo',
+          widget: ProfileImageView(args.profilePhoto),
         ),
-      ),
-      MapEntry(
-        'Add your profile photo',
-        ProfileImageView(
-          profilePhoto: profilePhoto,
-          onChanged: notifier.updateProfilePhoto,
-          isLoading: state.isLoading,
-          onActionButton: args.role == Role.vendor
-              ? notifier.moveToNext
-              : () => customerNotifier.registerCustomer(
-                    context,
-                    args.authType,
-                    args.token,
-                  ),
+      if (args.role.isVendor) ...[
+        const _PageModel(
+          title: 'Add your business details',
+          widget: FormFieldsPage(),
         ),
-      ),
-      if (args.role == Role.vendor) ...const [
-        MapEntry(
-          'Add your business details',
-          FormFieldsPage(),
-        ),
-        MapEntry(
-          'Add your bank details',
-          BankDetailsFormField(),
+        const _PageModel(
+          title: 'Add your bank details',
+          widget: BankDetailsFormField(),
         ),
       ]
     ];
-
-    final title = children[state.index].key;
 
     return PopScope(
       canPop: state.index == 0,
       onPopInvokedWithResult: notifier.onPopInvokedWithResult,
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Column(
             spacing: 4.0.w,
             children: <Widget>[
               FittedBox(
-                child: Text('$title ${state.index + 1}/${children.length}'),
+                child: Text(
+                  '${children[state.index].title} '
+                  '${state.index + 1}/${children.length}',
+                ),
               ),
               PageIndicator(
                 length: children.length,
@@ -207,31 +155,18 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.black.withValues(alpha: .4),
         ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16.0.w,
-              vertical: 24.0.h,
-            ),
-            child: children[state.index].value,
-          ),
-        ),
-        // bottomNavigationBar: false ? const PrivacyPolicyText() : SafeArea(
-        //   child:  AppButton.filled(
-        //             onPressed: canDisable()
-        //                 ? null
-        //                 : () => notifier.onActionButton(
-        //                       context,
-        //                       children[state.index].key,
-        //                       widget.authType,
-        //                       widget.token,
-        //                     ),
-        //             padding: EdgeInsets.symmetric(vertical: 14.0.h),
-        //             text: buttonText,
-        //           ),
-        //         ).animateBaseButton(),
-        ),
-      // ),
+        body: children[state.index].widget,
+      ),
     );
   }
+}
+
+class _PageModel {
+  const _PageModel({
+    required this.title,
+    required this.widget,
+  });
+
+  final String title;
+  final Widget widget;
 }

@@ -16,9 +16,11 @@ class _Notifier extends AutoDisposeNotifier<int> {
   int build() => 0;
 
   void updateState(int value) => state = value;
+
   void onReviewChanged(String text) => _text = text;
 
-  Future<void> onDone(BuildContext context, GlobalKey<FormState> formKey) async {
+  Future<void> onDone(
+      BuildContext context, GlobalKey<FormState> formKey) async {
     if (!formKey.currentState!.validate()) return;
 
     final arg = ModalRoute.of(context)!.settings.arguments;
@@ -38,6 +40,5 @@ class _Notifier extends AutoDisposeNotifier<int> {
     if (result.hasError) return showToast(result.error!.message);
 
     pop(context, true);
-
   }
 }

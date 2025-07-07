@@ -19,7 +19,7 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(walletTransactionHistoryFilterNotifierProvider);
     final notifier =
-    ref.read(walletTransactionHistoryFilterNotifierProvider.notifier);
+        ref.read(walletTransactionHistoryFilterNotifierProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text(Work4MeText.transactionHistory)),
@@ -99,31 +99,29 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
                     child: Container(
                       child: state.selectedTimePeriod == Work4MeText.custom
                           ? Column(
-                        children: <Widget>[
-                          CustomButton(
-                            labelText: Work4MeText.startDate,
-                            prefixIconData: Icons.calendar_month,
-                            hintText: Work4MeText.chooseStartDate,
-                            text: state.startDate?.toStr(),
-                            errorText: state.startDateErrorText,
-                            onPressed: () =>
-                                notifier
-                                    .openDatePickerDialog(context, true),
-                          ),
-                          SizedBox(height: 16.0.h),
-                          CustomButton(
-                            labelText: Work4MeText.endDate,
-                            prefixIconData: Icons.calendar_month,
-                            hintText: Work4MeText.chooseEndDate,
-                            text: state.endDate?.toStr(),
-                            errorText: state.endDateErrorText,
-                            onPressed: () =>
-                                notifier
-                                    .openDatePickerDialog(context, false),
-                          ),
-                          SizedBox(height: 16.0.h),
-                        ],
-                      )
+                              children: <Widget>[
+                                CustomButton(
+                                  labelText: Work4MeText.startDate,
+                                  prefixIconData: Icons.calendar_month,
+                                  hintText: Work4MeText.chooseStartDate,
+                                  text: state.startDate?.toStr(),
+                                  errorText: state.startDateErrorText,
+                                  onPressed: () => notifier
+                                      .openDatePickerDialog(context, true),
+                                ),
+                                SizedBox(height: 16.0.h),
+                                CustomButton(
+                                  labelText: Work4MeText.endDate,
+                                  prefixIconData: Icons.calendar_month,
+                                  hintText: Work4MeText.chooseEndDate,
+                                  text: state.endDate?.toStr(),
+                                  errorText: state.endDateErrorText,
+                                  onPressed: () => notifier
+                                      .openDatePickerDialog(context, false),
+                                ),
+                                SizedBox(height: 16.0.h),
+                              ],
+                            )
                           : null,
                     ),
                   ),

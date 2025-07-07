@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../enums.dart';
 import '../../network/dio_client.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -8,14 +7,14 @@ import '../constants.dart';
 class VerificationCodesController {
   Future<ApiResponse<bool>> create({
     required String userName,
-    required VerificationType verificationType,
+    required bool isEmail,
   }) async {
     try {
       await DioClient.dio.post(
         verificationCodes,
         data: {
           'userName': userName,
-          'verificationType': verificationType.value
+          'verificationType': isEmail ? 2 : 1,
         },
       );
       return ApiResponse(data: true);

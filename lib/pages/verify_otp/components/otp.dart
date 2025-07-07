@@ -9,7 +9,7 @@ import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/duration.dart';
 
-class VerifyOtpView extends StatelessWidget {
+class VerifyOtpView extends StatefulWidget {
   const VerifyOtpView({
     super.key,
     this.code = '',
@@ -34,6 +34,19 @@ class VerifyOtpView extends StatelessWidget {
   final String? buttonText;
   final VoidCallback onSend;
   final VoidCallback? onSkip;
+
+  @override
+  State<VerifyOtpView> createState() => _VerifyOtpViewState();
+}
+
+class _VerifyOtpViewState extends State<VerifyOtpView> {
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.text = widget.code;
+  }
 
   Row _buildRow({
     required BuildContext context,
@@ -99,7 +112,7 @@ class VerifyOtpView extends StatelessWidget {
     final dimension = 48.0.w;
     final spacing = 16.0.w;
 
-    final duration = Duration(seconds: countdown);
+    final duration = Duration(seconds: widget.countdown);
 
     final textStyle =
         textTheme.bodyMedium!.copyWith(color: const Color(0xFF2B2B2B));
@@ -113,7 +126,7 @@ class VerifyOtpView extends StatelessWidget {
               text: 'OTP code has been sent to ',
               children: <InlineSpan>[
                 TextSpan(
-                  text: provider,
+                  text: widget.provider,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -152,10 +165,11 @@ class VerifyOtpView extends StatelessWidget {
                   cursorColor: epicBlue,
                   keyboardType: TextInputType.number,
                   errorTextSpace: 0,
+                  controller: _controller,
                   mainAxisAlignment: MainAxisAlignment.center,
                   separatorBuilder: (_, __) => spacing.horizontalSpace,
-                  onChanged: onChanged,
-                  onCompleted: onCompleted,
+                  onChanged: widget.onChanged,
+                  onCompleted: widget.onCompleted,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   pinTheme: PinTheme(
                     activeColor: Colors.transparent,
@@ -190,25 +204,26 @@ class VerifyOtpView extends StatelessWidget {
             context: context,
             text: r'Didn’t get the code?',
             buttonText: 'Resend OTP',
-            isResending: isResending,
-            onPressed: countdown > 0 ? null : onSend,
+            isResending: widget.isResending,
+            onPressed: widget.countdown > 0 ? null : widget.onSend,
           ),
-          if (onSkip != null)
+          if (widget.onSkip != null)
             _buildRow(
               context: context,
               text: 'Or',
               buttonText: 'Skip and verify later',
               spacing: 10.0.w,
-              onPressed: onSkip,
+              onPressed: widget.onSkip,
             ),
           48.0.verticalSpace,
-          if (buttonText != null)
+          if (widget.buttonText != null)
             AppButton.filled(
-              onPressed: code.length < 4 ? null : () => onCompleted(''),
-              isLoading: isLoading,
+              onPressed:
+                  widget.code.length < 4 ? null : () => widget.onCompleted(''),
+              isLoading: widget.isLoading,
               mainAxisSize: MainAxisSize.max,
               padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              text: buttonText!,
+              text: widget.buttonText!,
             ).animateBaseButton(),
         ],
       ),

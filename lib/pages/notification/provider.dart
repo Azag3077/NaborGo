@@ -37,7 +37,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
   void onTapNotification(BuildContext context, int index) async {
     final notification = state.value![index];
 
-    if(!notification.isRead){
+    if (!notification.isRead) {
       state.value![index] = notification.markAsRead();
       await NotificationsController.markAsRead(notification.id);
     }
@@ -46,7 +46,8 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     if (!context.mounted) return;
 
-    if (notification.screenIdentifier != null && notification.entityId != null) {
+    if (notification.screenIdentifier != null &&
+        notification.entityId != null) {
       if (notification.screenIdentifier == 'OrderDetails') {
         final orderDetails = OrderDetails(
           id: notification.entityId!,
@@ -76,16 +77,15 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
         );
       }
 
-      if (notification.screenIdentifier == 'OrderChat'){
+      if (notification.screenIdentifier == 'OrderChat') {
         await pushNamed(
           context,
           ChatScreen.routeName,
           arguments: ChatScreenArgs(
-            username: '',
-            isRegularOrder: false,
-            orderId: notification.entityId!,
-            photoFileUri: ''
-          ),
+              username: '',
+              isRegularOrder: false,
+              orderId: notification.entityId!,
+              photoFileUri: ''),
         );
       }
     }

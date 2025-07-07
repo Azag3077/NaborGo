@@ -252,36 +252,38 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
           final url = widget.imageUrls[index];
           return Hero(
             tag: url,
-            child: url.isUrl ? ExtendedImage.network(
-              url,
-              fit: BoxFit.contain,
-              mode: ExtendedImageMode.gesture,
-              enableSlideOutPage: true,
-              cacheWidth: 1000,
-              cacheKey: Uri.parse(url).pathSegments.last,
-              initGestureConfigHandler: (_) {
-                return GestureConfig(
-                  minScale: 1.0,
-                  maxScale: 4.0,
-                  initialScale: 1.0,
-                  inPageView: true,
-                );
-              },
-            ) : ExtendedImage.file(
-              File(url),
-              fit: BoxFit.contain,
-              mode: ExtendedImageMode.gesture,
-              enableSlideOutPage: true,
-              cacheWidth: 1000,
-              initGestureConfigHandler: (_) {
-                return GestureConfig(
-                  minScale: 1.0,
-                  maxScale: 4.0,
-                  initialScale: 1.0,
-                  inPageView: true,
-                );
-              },
-            ),
+            child: url.isUrl
+                ? ExtendedImage.network(
+                    url,
+                    fit: BoxFit.contain,
+                    mode: ExtendedImageMode.gesture,
+                    enableSlideOutPage: true,
+                    cacheWidth: 1000,
+                    cacheKey: Uri.parse(url).pathSegments.last,
+                    initGestureConfigHandler: (_) {
+                      return GestureConfig(
+                        minScale: 1.0,
+                        maxScale: 4.0,
+                        initialScale: 1.0,
+                        inPageView: true,
+                      );
+                    },
+                  )
+                : ExtendedImage.file(
+                    File(url),
+                    fit: BoxFit.contain,
+                    mode: ExtendedImageMode.gesture,
+                    enableSlideOutPage: true,
+                    cacheWidth: 1000,
+                    initGestureConfigHandler: (_) {
+                      return GestureConfig(
+                        minScale: 1.0,
+                        maxScale: 4.0,
+                        initialScale: 1.0,
+                        inPageView: true,
+                      );
+                    },
+                  ),
           );
         },
       ),

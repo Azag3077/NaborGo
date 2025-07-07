@@ -30,9 +30,6 @@ class _WebViewPageState extends State<WebViewPage> {
         NavigationDelegate(
           onNavigationRequest: (NavigationRequest request) {
             final queryParams = Uri.parse(request.url).queryParameters;
-            print(Uri.parse(request.url));
-            print(Uri.parse(request.url).queryParameters);
-            print('Azag Done 23');
 
             if (queryParams.containsKey('status')) {
               _exit(queryParams);

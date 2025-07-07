@@ -16,13 +16,13 @@ class Notification {
   final String? entityId;
 
   Notification markAsRead() => Notification(
-    id: id,
-    title: title,
-    message: message,
-    isRead: true,
-    screenIdentifier: screenIdentifier,
-    entityId: entityId,
-  );
+        id: id,
+        title: title,
+        message: message,
+        isRead: true,
+        screenIdentifier: screenIdentifier,
+        entityId: entityId,
+      );
 
   factory Notification.fromJson(Map<String, dynamic> json) {
     return Notification(

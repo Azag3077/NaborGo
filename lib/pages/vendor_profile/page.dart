@@ -5,8 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/animated_widgets.dart';
 import '../../components/buttons.dart';
-import '../../components/network_error_widget.dart';
 import '../../components/image.dart';
+import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/vendor_service.dart';

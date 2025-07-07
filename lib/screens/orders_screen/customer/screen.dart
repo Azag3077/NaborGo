@@ -5,19 +5,13 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
-import 'provider.dart';
 import 'tab_view_page.dart';
-
-final _customerOrdersScreenNotifierProvider = Provider(
-    (ref) => ref.onCancel(() => ref.invalidate(customerOrdersPageProvider)));
 
 class CustomerOrdersScreen extends ConsumerWidget {
   const CustomerOrdersScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ref.watch(_customerOrdersScreenNotifierProvider);
-
     final tabs = [
       OrderTab.$Active,
       OrderTab.$Completed,

@@ -137,7 +137,6 @@ class PostDetailLayout extends ConsumerWidget {
             'The customer has already gone with another person';
 
       default:
-        print('UN IMPLEMENTED 1');
         throw Exception();
     }
 

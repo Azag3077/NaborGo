@@ -8,7 +8,6 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
-import '../../../utils/providers.dart';
 import '../../orders_screen/vendor/tab_view_page.dart';
 import '../components/app_bar.dart';
 import 'provider.dart';

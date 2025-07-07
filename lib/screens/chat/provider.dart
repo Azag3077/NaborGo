@@ -12,7 +12,7 @@ import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
 import '../../data/models/message_dto.dart';
-import '../../data/network/api_services/order-messages.dart';
+import '../../data/network/api_services/order_messages.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
@@ -26,19 +26,18 @@ import 'components/message_box.dart';
 import 'model.dart';
 
 class _State {
-  _State({
-    this.id,
-    this.message = '',
-    this.emojiShowing = false,
-    this.medias = const [],
-    this.attachments = const [],
-    this.recorderState,
-    this.elapsedDuration,
-    this.username,
-    this.photoFileUri,
-    this.isRegularOrder,
-    this.isLoading = false
-  });
+  _State(
+      {this.id,
+      this.message = '',
+      this.emojiShowing = false,
+      this.medias = const [],
+      this.attachments = const [],
+      this.recorderState,
+      this.elapsedDuration,
+      this.username,
+      this.photoFileUri,
+      this.isRegularOrder,
+      this.isLoading = false});
 
   final String? id;
   final String message;
@@ -52,32 +51,30 @@ class _State {
   final bool? isRegularOrder;
   final bool isLoading;
 
-  _State copyWith({
-    String? id,
-    String? message,
-    bool? emojiShowing,
-    List<String>? medias,
-    List<String>? attachments,
-    RecorderState? recorderState,
-    Duration? elapsedDuration,
-    String? username,
-    String? photoFileUri,
-    bool? isRegularOrder,
-    bool? isLoading
-  }) {
+  _State copyWith(
+      {String? id,
+      String? message,
+      bool? emojiShowing,
+      List<String>? medias,
+      List<String>? attachments,
+      RecorderState? recorderState,
+      Duration? elapsedDuration,
+      String? username,
+      String? photoFileUri,
+      bool? isRegularOrder,
+      bool? isLoading}) {
     return _State(
-      id: id ?? this.id,
-      message: message ?? this.message,
-      emojiShowing: emojiShowing ?? this.emojiShowing,
-      medias: medias ?? this.medias,
-      attachments: attachments ?? this.attachments,
-      recorderState: recorderState ?? this.recorderState,
-      elapsedDuration: elapsedDuration ?? this.elapsedDuration,
-      username: username ?? this.username,
-      photoFileUri: photoFileUri ?? this.photoFileUri,
-      isRegularOrder: isRegularOrder ?? this.isRegularOrder,
-      isLoading: isLoading ?? this.isLoading
-    );
+        id: id ?? this.id,
+        message: message ?? this.message,
+        emojiShowing: emojiShowing ?? this.emojiShowing,
+        medias: medias ?? this.medias,
+        attachments: attachments ?? this.attachments,
+        recorderState: recorderState ?? this.recorderState,
+        elapsedDuration: elapsedDuration ?? this.elapsedDuration,
+        username: username ?? this.username,
+        photoFileUri: photoFileUri ?? this.photoFileUri,
+        isRegularOrder: isRegularOrder ?? this.isRegularOrder,
+        isLoading: isLoading ?? this.isLoading);
   }
 }
 
@@ -115,19 +112,17 @@ class ChatNotifier extends StateNotifier<_State> {
     );
 
     if (args.username.isEmpty) {
-      final fetchedArgs = await OrdersController.getParticipantNameByOrderId(args.orderId);
+      final fetchedArgs =
+          await OrdersController.getParticipantNameByOrderId(args.orderId);
       state = state.copyWith(
-        username: fetchedArgs.username,
-        photoFileUri: fetchedArgs.photoFileUri,
-        isRegularOrder: fetchedArgs.isRegularOrder
-      );
-    }
-    else{
+          username: fetchedArgs.username,
+          photoFileUri: fetchedArgs.photoFileUri,
+          isRegularOrder: fetchedArgs.isRegularOrder);
+    } else {
       state = state.copyWith(
-      username: args.username,
-      photoFileUri: args.photoFileUri,
-      isRegularOrder: args.isRegularOrder
-      );
+          username: args.username,
+          photoFileUri: args.photoFileUri,
+          isRegularOrder: args.isRegularOrder);
     }
 
     final latestMessage = list.length > 0 ? list[0] : null;
@@ -178,7 +173,7 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = args.isRegularOrder!
+    final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(
@@ -294,13 +289,12 @@ class ChatNotifier extends StateNotifier<_State> {
     if (canSend || files.isNotEmpty) {
       final position = await Geolocator.getCurrentPosition();
       final newMessageDto = MessageDto(
-        orderId: args.orderId,
-        isRegularOrder: args.isRegularOrder,
-        message: state.message,
-        files: files,
-        latitude: position.latitude,
-        longitude: position.longitude
-      );
+          orderId: args.orderId,
+          isRegularOrder: args.isRegularOrder,
+          message: state.message,
+          files: files,
+          latitude: position.latitude,
+          longitude: position.longitude);
       try {
         await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
       } catch (e) {
@@ -309,19 +303,18 @@ class ChatNotifier extends StateNotifier<_State> {
       }
 
       final newMessage = MessageData(
-        orderId: args.orderId,
-        senderUserId: senderUserId,
-        id: null,
-        message: state.message,
-        sentTime: DateTime.now()
-      );
+          orderId: args.orderId,
+          senderUserId: senderUserId,
+          id: null,
+          message: state.message,
+          sentTime: DateTime.now());
 
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
-      
+
       for (final filePath in allFilePaths) {
         newMessage.processLocalPath(filePath);
       }

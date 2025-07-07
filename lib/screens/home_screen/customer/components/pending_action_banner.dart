@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../components/buttons.dart';
+import '../../../../constants/text_style_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
-import '../../../../constants/text_style_constants.dart';
 import '../../../../pages/post_order_details/regular/components/banner.dart';
 
 class PendingActionBanner extends StatelessWidget {
@@ -11,12 +12,11 @@ class PendingActionBanner extends StatelessWidget {
   final String currentUserId;
   final VoidCallback onViewOrder;
 
-  const PendingActionBanner({
-    super.key,
-    required this.order,
-    required this.currentUserId,
-    required this.onViewOrder
-  });
+  const PendingActionBanner(
+      {super.key,
+      required this.order,
+      required this.currentUserId,
+      required this.onViewOrder});
 
   bool get isCustomer => order.customerUserId == currentUserId;
 
@@ -53,7 +53,9 @@ class PendingActionBanner extends StatelessWidget {
                     children: <Widget>[
                       Text(_titleText, style: Work4MeTextStyle.body2SemiBold),
                       SizedBox(height: 8.h),
-                      Text(_descriptionText, style: Work4MeTextStyle.body3Regular.copyWith(fontSize: 13.sp, color: Colors.grey.shade700)),
+                      Text(_descriptionText,
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                              fontSize: 13.sp, color: Colors.grey.shade700)),
                       SizedBox(height: 8.h),
                       Align(
                         alignment: Alignment.centerRight,
@@ -90,13 +92,18 @@ class PendingActionBanner extends StatelessWidget {
           if (order.priceAgreed == true) {
             return 'Price Agreed';
           } else if (order.lastNegotiatedUserId == currentUserId) {
-            return isCustomer ? 'Waiting for Vendor Price' : 'Waiting for Customer Response';
+            return isCustomer
+                ? 'Waiting for Vendor Price'
+                : 'Waiting for Customer Response';
           } else {
-            return isCustomer ? 'Vendor Proposed Price' : 'Customer Proposed Price';
+            return isCustomer
+                ? 'Vendor Proposed Price'
+                : 'Customer Proposed Price';
           }
         } else {
-          return isCustomer ? 'Neighbor is helping you' 
-            : 'You have an active help request';
+          return isCustomer
+              ? 'Neighbor is helping you'
+              : 'You have an active help request';
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
@@ -131,8 +138,8 @@ class PendingActionBanner extends StatelessWidget {
             : 'You have a new request. Review and accept if suitable.';
 
       case RegularOrderStatus.$Accepted:
-        if (order.postId == null){
-            if (order.priceAgreed == true) {
+        if (order.postId == null) {
+          if (order.priceAgreed == true) {
             return 'Price has been agreed by both parties.';
           } else if (order.lastNegotiatedUserId == currentUserId) {
             return isCustomer
@@ -144,19 +151,22 @@ class PendingActionBanner extends StatelessWidget {
                 : 'Customer proposed a new price. Please respond.';
           }
         } else {
-          return isCustomer ? 'Your neighbor is now helping you with your request.' 
-            : 'You have an active request from a neighbor. Please complete it.';
+          return isCustomer
+              ? 'Your neighbor is now helping you with your request.'
+              : 'You have an active request from a neighbor. Please complete it.';
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
-      //regular
+        //regular
         return isCustomer
             ? 'Vendor requested to start. Please confirm to begin.'
             : 'Waiting for customer to confirm start.';
 
       case RegularOrderStatus.$Started:
         //regular
-        return isCustomer ? 'Your neighbor has started working on your request.' : 'You have started the work. Stay on it!';
+        return isCustomer
+            ? 'Your neighbor has started working on your request.'
+            : 'You have started the work. Stay on it!';
 
       case RegularOrderStatus.$AwaitingPayment:
         return isCustomer

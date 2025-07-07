@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/buttons.dart';
 import '../../../components/place_holders.dart';
@@ -135,7 +135,7 @@ class _SuggestedVendorsBottomSheetContentState
             ),
           ),
           24.0.verticalSpace,
-      
+
           ///
           if (widget.vendors.length == 1) ...[
             VendorCard(

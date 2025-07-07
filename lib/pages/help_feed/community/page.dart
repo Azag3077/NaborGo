@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
-import '../../../components/network_error_widget.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
+import '../../../components/network_error_widget.dart';
 import '../components/card.dart';
 import 'provider.dart';
 
@@ -82,8 +82,8 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                           padding: EdgeInsets.symmetric(vertical: 2.h),
                           decoration: BoxDecoration(
                             color:
-                              isSelected ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(24.r),
+                                isSelected ? Colors.white : Colors.transparent,
+                            borderRadius: BorderRadius.circular(24.r),
                           ),
                           child: Center(
                             child: Text(

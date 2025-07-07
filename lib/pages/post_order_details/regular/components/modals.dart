@@ -382,13 +382,15 @@ class WhereIsMyVendorModal extends ConsumerWidget {
             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
           ),
           12.0.verticalSpace,
-          Text('Locating for your vendor...',
+          Text(
+            'Locating for your vendor...',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.w500,
               color: Colors.blueGrey.shade600,
               fontSize: 15.0.sp,
-            ),),
+            ),
+          ),
           48.0.verticalSpace,
         ],
       ),

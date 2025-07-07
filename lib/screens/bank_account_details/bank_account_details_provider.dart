@@ -2,17 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/list_view.dart';
 import '../../components/spinner.dart';
 import '../../routers/router.dart';
-
-Future<List<String>> fetchNigeriaBanks() async {
-  await Future.delayed(const Duration(seconds: 2));
-  return List.generate(30, (index) => 'Bank ${index + 1}');
-}
-
-final _banksFutureProvider =
-    FutureProvider<List<String>>((_) => fetchNigeriaBanks());
 
 class _State {
   _State({this.bankName});
@@ -46,19 +37,19 @@ class BankAccountDetailsProviderNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onBankName(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      elevation: 0,
-      isScrollControlled: true,
-      builder: (_) {
-        return ListViewBottomSheet<String>(
-          title: 'Select Bank',
-          itemsAsyncValue: _banksFutureProvider,
-          initialValue: state.bankName,
-          onSelected: (bankName) => state = state.copyWith(bankName: bankName),
-        );
-      },
-    );
+    //   showModalBottomSheet(
+    //     context: context,
+    //     elevation: 0,
+    //     isScrollControlled: true,
+    //     builder: (_) {
+    //       return ListViewBottomSheet<String>(
+    //         title: 'Select Bank',
+    //         itemsAsyncValue: _banksFutureProvider,
+    //         initialValue: state.bankName,
+    //         onSelected: (bankName) => state = state.copyWith(bankName: bankName),
+    //       );
+    //     },
+    //   );
   }
 
   Future<void> onSave(BuildContext context) async {

@@ -2,7 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../core/extensions/string.dart';
 
-enum Role { customer, vendor }
+enum Role {
+  customer,
+  vendor;
+
+  bool get isCustomer => this == customer;
+
+  bool get isVendor => this == vendor;
+}
 
 enum OrderStatus {
   pending('Pending', 'Created'),
@@ -100,9 +107,13 @@ enum RegularOrderStatus {
   bool get isCreated => this == $Created;
 
   bool get isAccepted => this == $Accepted;
+
   bool get isPending => this == $Pending;
+
   bool get isAvailable => this == $Available;
+
   bool get isActive => this == $Active;
+
   bool get isLost => this == $Lost;
 
   bool get isPendingStartConfirmation => this == $PendingStartConfirmation;
@@ -232,15 +243,4 @@ enum AuthType {
   email;
 
   bool get isEmail => this == AuthType.email;
-}
-
-enum VerificationType {
-  phone(1),
-  email(2);
-
-  final int value;
-
-  const VerificationType(this.value);
-
-  bool get isEmail => this == VerificationType.email;
 }

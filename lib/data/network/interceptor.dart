@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:uuid/uuid.dart';
+
 import 'api_response.dart';
 import 'dio_client.dart';
-import 'package:uuid/uuid.dart';
 
 class CustomInterceptor extends Interceptor {
   /// Retry request that Timed-out [_retry] more time.
@@ -23,13 +24,13 @@ class CustomInterceptor extends Interceptor {
     super.onRequest(options, handler);
   }
 
-
   /* @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     super.onResponse(response, handler);
   } */
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
     final requestOptions = err.requestOptions;
     final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
     final bool isRetryable = _shouldRetry(err) && attempt < _retry;
@@ -42,8 +43,10 @@ class CustomInterceptor extends Interceptor {
         if (requestOptions.data is FormData &&
             requestOptions.extra.containsKey('rawMap') &&
             requestOptions.extra.containsKey('files')) {
-          final rawMap = Map<String, dynamic>.from(requestOptions.extra['rawMap']);
-          final filesMap = Map<String, dynamic>.from(requestOptions.extra['files']);
+          final rawMap =
+              Map<String, dynamic>.from(requestOptions.extra['rawMap']);
+          final filesMap =
+              Map<String, dynamic>.from(requestOptions.extra['files']);
 
           final rebuiltFormData = FormData.fromMap(rawMap);
 
@@ -79,7 +82,8 @@ class CustomInterceptor extends Interceptor {
             },
             followRedirects: requestOptions.followRedirects,
             validateStatus: requestOptions.validateStatus,
-            receiveDataWhenStatusError: requestOptions.receiveDataWhenStatusError,
+            receiveDataWhenStatusError:
+                requestOptions.receiveDataWhenStatusError,
             sendTimeout: requestOptions.sendTimeout,
             receiveTimeout: requestOptions.receiveTimeout,
           ),
@@ -97,10 +101,10 @@ class CustomInterceptor extends Interceptor {
 
   bool _shouldRetry(DioException err) {
     return err.type == DioExceptionType.connectionTimeout ||
-           err.type == DioExceptionType.sendTimeout ||
-           err.type == DioExceptionType.receiveTimeout ||
-           err.type == DioExceptionType.unknown ||
-           err.type == DioExceptionType.connectionError;
+        err.type == DioExceptionType.sendTimeout ||
+        err.type == DioExceptionType.receiveTimeout ||
+        err.type == DioExceptionType.unknown ||
+        err.type == DioExceptionType.connectionError;
   }
 
   ApiError _buildApiError(DioException err) {
@@ -114,7 +118,7 @@ class CustomInterceptor extends Interceptor {
       case DioExceptionType.receiveTimeout:
         message = 'The request timed-out because it took so long. '
             'Please check your network connection and try again.';
-            break;
+        break;
 
       case DioExceptionType.badCertificate:
         message = 'An unexpected error occurred, please try again.';
@@ -155,7 +159,7 @@ class CustomInterceptor extends Interceptor {
       type: err.type,
       errors: errors,
     );
-    
+
     return error;
   }
 }

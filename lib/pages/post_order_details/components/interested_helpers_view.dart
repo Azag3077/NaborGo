@@ -327,7 +327,7 @@ class _InterestedHelperCard extends StatelessWidget {
                   padding: EdgeInsets.only(left: 2.0.w),
                   child: Text(
                     'Jobs completed: '
-                        '${interestedHelper.completedJobCount}',
+                    '${interestedHelper.completedJobCount}',
                     style: Work4MeTextStyle.postContent,
                   ),
                 ),
@@ -342,7 +342,7 @@ class _InterestedHelperCard extends StatelessWidget {
                       ),
                       Text(
                         '$rating (${review!.toAbbrStr()} '
-                            'review${review > 1 ? 's' : ''})',
+                        'review${review > 1 ? 's' : ''})',
                         style: const TextStyle(
                           fontSize: 14.0,
                           fontWeight: FontWeight.w500,

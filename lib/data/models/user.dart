@@ -85,17 +85,17 @@ class UserProfile {
     String? photoFileUri,
     DateTime? createdOn,
     List<Role>? roleNames,
-}) {
+  }) {
     return UserProfile(
       id: id,
-      firstName: firstName?? this.firstName,
-      lastName: lastName?? this.lastName,
-      email: email?? this.email,
-      isGuest: isGuest?? this.isGuest,
-      phoneNumber: phoneNumber?? this.phoneNumber,
-      photoFileUri: photoFileUri?? this.photoFileUri,
-      createdOn: createdOn?? this.createdOn,
-      roleNames: roleNames?? this.roleNames,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      email: email ?? this.email,
+      isGuest: isGuest ?? this.isGuest,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      photoFileUri: photoFileUri ?? this.photoFileUri,
+      createdOn: createdOn ?? this.createdOn,
+      roleNames: roleNames ?? this.roleNames,
     )..save();
   }
 

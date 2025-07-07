@@ -9,6 +9,7 @@ import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
 import '../../../utils/toast.dart';
+import 'customer.dart';
 
 class _State {
   const _State({
@@ -85,8 +86,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
 
+  late final AuthType authType;
+  late final String? token;
+
   @override
   _State build() => const _State();
+
+  void initializeAuthType(AuthType authType) => this.authType = authType;
+
+  void initializeToken(String? token) => this.token = token;
 
   void onPopInvokedWithResult(_, __) {
     if (state.index > state.popIndex) _updateIndex(-1);
@@ -131,15 +139,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onVerifyCode(
     BuildContext context,
-    VerificationType verType,
-  ) async {
+    bool isEmail, [
+    bool shouldRegister = false,
+  ]) async {
     state = state.copyWith(isLoading: true);
 
     late final String provider;
     late final String username;
     late final String code;
 
-    if (verType.isEmail) {
+    if (isEmail) {
       code = state.emailCode;
       provider = 'Email';
       username = state.email!;
@@ -171,21 +180,30 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       buttonText: 'Next',
       buttonCallback: () {
         pop(context);
-        _updateIndex(1);
+
+        if (shouldRegister) {
+          _registerCustomerUser(context);
+        } else {
+          _updateIndex(1);
+        }
       },
     );
   }
 
+  void _registerCustomerUser(BuildContext context) => ref
+      .read(customerRegistrationProvider)
+      .registerCustomer(context, authType, token);
+
   Future<void> onSendVerification(
     BuildContext context,
-    VerificationType verType, [
+    bool isEmail, [
     bool navigate = false,
   ]) async {
     state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
-      userName: verType.isEmail ? state.email! : state.phone!,
-      verificationType: verType,
+      userName: isEmail ? state.email! : state.phone!,
+      isEmail: isEmail,
     );
 
     state = state.copyWith(isLoading: false);
@@ -210,8 +228,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  void onSkip() {
+  void onSkip(BuildContext context, bool shouldRegister) {
     onPhoneCodeChanged('');
-    _updateIndex(1);
+
+    if (shouldRegister) {
+      _registerCustomerUser(context);
+    } else {
+      _updateIndex(1);
+    }
   }
 }

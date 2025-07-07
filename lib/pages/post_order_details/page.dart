@@ -14,14 +14,13 @@ enum PostOrderDetailsRoutedFrom {
 }
 
 class OrderDetailsPageBuilderArgs {
-  OrderDetailsPageBuilderArgs({
-    required this.postId,
-    required this.isRegularOrder,
-    required this.isOwnedByCustomer,
-    required this.routedFrom,
-    this.orderTab, // Required only if routeFrom is myOrders
-    this.object
-  });
+  OrderDetailsPageBuilderArgs(
+      {required this.postId,
+      required this.isRegularOrder,
+      required this.isOwnedByCustomer,
+      required this.routedFrom,
+      this.orderTab, // Required only if routeFrom is myOrders
+      this.object});
 
   final dynamic postId;
   final bool isRegularOrder;

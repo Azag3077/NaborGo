@@ -54,7 +54,8 @@ final isSilentlyReloadingStateProvider =
     StateProvider.family<bool, String>((_, __) => false);
 
 final customerRegularOrderDetailsPageProvider =
-    AsyncNotifierProviderFamily<_Notifier, OrderDetails, OrderDetailsRequest>(_Notifier.new);
+    AsyncNotifierProviderFamily<_Notifier, OrderDetails, OrderDetailsRequest>(
+        _Notifier.new);
 
 /// This provider is needed just for retrieval ad
 final orderDetailsStateProvider = StateProvider<OrderDetails?>((_) => null);
@@ -283,7 +284,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
   Future<void> onConfirmInProgress(BuildContext context) async {
     _updateLoadingButton(LoadableButton.confirmInProgress, true);
-    final response = await OrdersController.confirmOrderInProgress(arg.id, true);
+    final response =
+        await OrdersController.confirmOrderInProgress(arg.id, true);
     _updateLoadingButton(LoadableButton.confirmInProgress, false);
 
     if (response.hasError) return showToast(response.error!.message);
@@ -318,7 +320,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
   Future<void> onServiceHasStarted(BuildContext context) async {
     _updateLoadingButton(LoadableButton.serviceNotStarted, true);
-    final response = await OrdersController.confirmOrderInProgress(arg.id, false);
+    final response =
+        await OrdersController.confirmOrderInProgress(arg.id, false);
     _updateLoadingButton(LoadableButton.serviceNotStarted, false);
 
     if (response.hasError) return showToast(response.error!.message);

@@ -13,6 +13,7 @@ class LocationRichTextWidget extends StatelessWidget {
 
   final String firstText;
   final String secondText;
+
   @override
   Widget build(BuildContext context) {
     return RichText(
@@ -20,11 +21,15 @@ class LocationRichTextWidget extends StatelessWidget {
         children: [
           TextSpan(
             text: firstText,
-            style: Work4MeTextStyle.caption1Regular.copyWith(color: caption1Regular, fontWeight: FontWeight.w500, fontSize: 13.sp),
+            style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: caption1Regular,
+                fontWeight: FontWeight.w500,
+                fontSize: 13.sp),
           ),
           TextSpan(
             text: secondText,
-            style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
+            style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
           ),
         ],
       ),
@@ -41,6 +46,7 @@ class DateAndTimeRichTextWidget extends StatelessWidget {
 
   final String firstText;
   final String secondText;
+
   @override
   Widget build(BuildContext context) {
     return RichText(
@@ -48,11 +54,15 @@ class DateAndTimeRichTextWidget extends StatelessWidget {
         children: [
           TextSpan(
             text: firstText,
-            style: Work4MeTextStyle.caption1Regular.copyWith(color: caption1Regular, fontWeight: FontWeight.w500, fontSize: 13.sp),
+            style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: caption1Regular,
+                fontWeight: FontWeight.w500,
+                fontSize: 13.sp),
           ),
           TextSpan(
             text: secondText,
-            style: Work4MeTextStyle.caption1Regular.copyWith(color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
+            style: Work4MeTextStyle.caption1Regular.copyWith(
+                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
           ),
         ],
       ),

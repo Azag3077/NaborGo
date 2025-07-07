@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/network_error_widget.dart';
-import '../../../../../components/scrollview.dart';
-import '../../../../../constants/color_constants.dart';
-import '../../../../../data/models/service.dart';
-import '../../../../../data/network/api_response.dart';
-import '../../../../../data/network/api_services/services.dart';
-import '../../../../../providers/pagination.dart';
-import '../../../../../routers/router.dart';
+import '../../../components/network_error_widget.dart';
+import '../../../components/scrollview.dart';
+import '../../../constants/color_constants.dart';
+import '../../../data/models/service.dart';
+import '../../../data/network/api_response.dart';
+import '../../../data/network/api_services/services.dart';
+import '../../../providers/pagination.dart';
+import '../../../routers/router.dart';
 
 final _servicesFutureProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<Service>>(

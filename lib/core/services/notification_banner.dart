@@ -6,7 +6,8 @@ class NotificationBanner extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onClose;
 
-  const NotificationBanner({super.key, 
+  const NotificationBanner({
+    super.key,
     required this.title,
     required this.body,
     required this.onTap,
@@ -36,12 +37,16 @@ class NotificationBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
-                    Text(body,
-                      style: const TextStyle(fontSize: 14, color: Colors.black54),
+                    Text(
+                      body,
+                      style:
+                          const TextStyle(fontSize: 14, color: Colors.black54),
                     ),
                   ],
                 ),

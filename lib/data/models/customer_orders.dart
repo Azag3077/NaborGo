@@ -4,36 +4,35 @@ import '../enums.dart';
 import '../network/api_services/dispute.dart';
 
 class CustomerFullOrderDetails {
-  CustomerFullOrderDetails({
-    required this.id,
-    required this.vendorName,
-    required this.vendorPhotoFileUri,
-    required this.serviceAction,
-    required this.createdOn,
-    required this.statusDateChanged,
-    required this.status,
-    required this.reference,
-    required this.isCustomer,
-    required this.onHold,
-    required this.serviceName,
-    required this.requestMessage,
-    required this.vendorAverageRating,
-    required this.vendorReviewCount,
-    required this.customerAddress,
-    required this.acceptedDate,
-    required this.completedDate,
-    required this.fileUris,
-    required this.price,
-    required this.priceAgreed,
-    required this.hasReviewed,
-    required this.isVendorPossiblyAwol,
-    required this.startAgreementReinitiated,
-    required this.priceLastProposedByCurrentUser,
-    required this.cancelledByCurrentUser,
-    this.dispute,
-    this.startAgreed,
-    this.postId
-  });
+  CustomerFullOrderDetails(
+      {required this.id,
+      required this.vendorName,
+      required this.vendorPhotoFileUri,
+      required this.serviceAction,
+      required this.createdOn,
+      required this.statusDateChanged,
+      required this.status,
+      required this.reference,
+      required this.isCustomer,
+      required this.onHold,
+      required this.serviceName,
+      required this.requestMessage,
+      required this.vendorAverageRating,
+      required this.vendorReviewCount,
+      required this.customerAddress,
+      required this.acceptedDate,
+      required this.completedDate,
+      required this.fileUris,
+      required this.price,
+      required this.priceAgreed,
+      required this.hasReviewed,
+      required this.isVendorPossiblyAwol,
+      required this.startAgreementReinitiated,
+      required this.priceLastProposedByCurrentUser,
+      required this.cancelledByCurrentUser,
+      this.dispute,
+      this.startAgreed,
+      this.postId});
 
   final String id;
   final String vendorName;
@@ -94,8 +93,9 @@ class CustomerFullOrderDetails {
       priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
       hasReviewed:
           bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
-      dispute:
-          json['Dispute'] == null || json['Dispute'].toString().isEmpty ? null : Dispute.fromJson(json['Dispute']),
+      dispute: json['Dispute'] == null || json['Dispute'].toString().isEmpty
+          ? null
+          : Dispute.fromJson(json['Dispute']),
       isVendorPossiblyAwol:
           bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ??
               false,
@@ -322,22 +322,21 @@ class CustomerOrderDetails {
 }
 
 class OrderDetails {
-  OrderDetails({
-    required this.id,
-    required this.otherPartyName,
-    required this.otherPartyPhotoFileUri,
-    this.price,
-    required this.serviceAction,
-    required this.createdOn,
-    required this.statusDateChanged,
-    required this.status,
-    required this.postId,
-    required this.isCustomer,
-    required this.onHold,
-    required this.extraDetails,
-    required this.hasExtra,
-    this.allFieldsEmpty = false
-  });
+  OrderDetails(
+      {required this.id,
+      required this.otherPartyName,
+      required this.otherPartyPhotoFileUri,
+      this.price,
+      required this.serviceAction,
+      required this.createdOn,
+      required this.statusDateChanged,
+      required this.status,
+      required this.postId,
+      required this.isCustomer,
+      required this.onHold,
+      required this.extraDetails,
+      required this.hasExtra,
+      this.allFieldsEmpty = false});
 
   final String id;
   final String otherPartyName;
@@ -354,10 +353,8 @@ class OrderDetails {
   final bool hasExtra;
   final bool allFieldsEmpty;
 
-  factory OrderDetails.fromJson(
-    Map<String, dynamic> json, {
-    required bool hasExtra
-  }) {
+  factory OrderDetails.fromJson(Map<String, dynamic> json,
+      {required bool hasExtra}) {
     return OrderDetails(
       id: json['id'],
       otherPartyName: json['otherPartyName'],
@@ -396,9 +393,9 @@ class OrderDetails {
   }) {
     return OrderDetails(
       id: id ?? this.id,
-      otherPartyName: vendorName ?? this.otherPartyName,
+      otherPartyName: vendorName ?? otherPartyName,
       price: price ?? this.price,
-      otherPartyPhotoFileUri: vendorPhotoFileUri ?? this.otherPartyPhotoFileUri,
+      otherPartyPhotoFileUri: vendorPhotoFileUri ?? otherPartyPhotoFileUri,
       serviceAction: serviceAction ?? this.serviceAction,
       createdOn: createdOn ?? this.createdOn,
       statusDateChanged: statusDateChanged ?? this.statusDateChanged,
@@ -414,27 +411,26 @@ class OrderDetails {
 }
 
 class OrderExtraDetails {
-  OrderExtraDetails({
-    required this.requestMessage,
-    required this.vendorAverageRating,
-    required this.vendorReviewCount,
-    required this.customerAddress,
-    required this.reference,
-    required this.acceptedDate,
-    required this.completedDate,
-    required this.fileUris,
-    required this.price,
-    required this.priceAgreed,
-    required this.hasReviewed,
-    required this.isVendorPossiblyAwol,
-    required this.priceLastProposedByCurrentUser,
-    required this.cancelledByCurrentUser,
-    required this.startAgreementReinitiated,
-    required this.status,
-    this.startAgreed,
-    this.dispute,
-    this.serviceName
-  });
+  OrderExtraDetails(
+      {required this.requestMessage,
+      required this.vendorAverageRating,
+      required this.vendorReviewCount,
+      required this.customerAddress,
+      required this.reference,
+      required this.acceptedDate,
+      required this.completedDate,
+      required this.fileUris,
+      required this.price,
+      required this.priceAgreed,
+      required this.hasReviewed,
+      required this.isVendorPossiblyAwol,
+      required this.priceLastProposedByCurrentUser,
+      required this.cancelledByCurrentUser,
+      required this.startAgreementReinitiated,
+      required this.status,
+      this.startAgreed,
+      this.dispute,
+      this.serviceName});
 
   final String? serviceName;
   final String? requestMessage;

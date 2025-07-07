@@ -325,23 +325,22 @@ class PostOrderOffers {
 }
 
 class VendorPostDetails {
-  const VendorPostDetails({
-    required this.id,
-    required this.vendorName,
-    this.vendorPhotoFileUri,
-    required this.vendorAverageRating,
-    required this.customerAddress,
-    required this.createdOn,
-    required this.acceptedDate,
-    this.completedDate,
-    required this.status,
-    this.price,
-    required this.hasReviewed,
-    required this.statusDateChanged,
-    required this.reference,
-    this.dispute,
-    this.content
-  });
+  const VendorPostDetails(
+      {required this.id,
+      required this.vendorName,
+      this.vendorPhotoFileUri,
+      required this.vendorAverageRating,
+      required this.customerAddress,
+      required this.createdOn,
+      required this.acceptedDate,
+      this.completedDate,
+      required this.status,
+      this.price,
+      required this.hasReviewed,
+      required this.statusDateChanged,
+      required this.reference,
+      this.dispute,
+      this.content});
 
   final String id;
   final String vendorName;

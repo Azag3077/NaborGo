@@ -5,7 +5,6 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
-import '../../data/enums.dart';
 import '../../pages/help_feed/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
@@ -24,7 +23,7 @@ class NavigationScreen extends ConsumerWidget {
     final notifier = ref.read(navigationScreenProvider.notifier);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
 
-    final screens = role == Role.customer
+    final screens = role.isCustomer
         ? <Widget>[
             const CustomerHomeScreen(),
             const SearchScreen(),

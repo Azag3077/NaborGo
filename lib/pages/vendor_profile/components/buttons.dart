@@ -69,24 +69,24 @@ class SelectionOutlinedButton<T> extends StatelessWidget {
                   children: <Widget>[
                     if (prefixIcon != null) prefixIcon!,
                     if (selected != null)
-              Expanded(child: itemBuilder(selected as T))
-                      // Expanded(
-                      //   child: Text(
-                      //     textBuilder(selected as T),
-                      //     style: Theme.of(context).textTheme.bodyMedium,
-                      //   ),
-                      // )
+                      Expanded(child: itemBuilder(selected as T))
+                    // Expanded(
+                    //   child: Text(
+                    //     textBuilder(selected as T),
+                    //     style: Theme.of(context).textTheme.bodyMedium,
+                    //   ),
+                    // )
                     else
-                    Expanded(
-                      child: Text(
-                        hintText,
-                        style: TextStyle(
-                          color: Colors.grey.shade800,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14.0.sp,
+                      Expanded(
+                        child: Text(
+                          hintText,
+                          style: TextStyle(
+                            color: Colors.grey.shade800,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14.0.sp,
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(width: 8.0),
                     AnimatedRotation(
                       turns: isExpanded ? 0.0 : -.25,

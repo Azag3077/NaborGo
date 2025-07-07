@@ -9,6 +9,7 @@ abstract class Work4MeTextStyle {
         fontSize: 14.0.sp,
         fontWeight: FontWeight.w500,
       );
+
   static TextStyle get caption1Regular => TextStyle(
         color: const Color(0XFF595959),
         fontSize: 14.sp,
@@ -74,48 +75,42 @@ abstract class Work4MeTextStyle {
       );
 
   static TextStyle get homeHeader => TextStyle(
-    fontSize: 15.0.sp,
-    fontWeight: FontWeight.w500,
-    color: Colors.grey.shade700
-  );
+      fontSize: 15.0.sp,
+      fontWeight: FontWeight.w500,
+      color: Colors.grey.shade700);
 
   static TextStyle get postFooterAction => TextStyle(
-    fontSize: 13.sp,
-    letterSpacing: 0.2,
-    fontWeight: FontWeight.w500,
-  );
+        fontSize: 13.sp,
+        letterSpacing: 0.2,
+        fontWeight: FontWeight.w500,
+      );
 
   static TextStyle get distanceTimeAgo => TextStyle(
-    fontSize: 12.0.sp,
-    fontWeight: FontWeight.w500,
-    color: Colors.grey.shade600
-  );
+      fontSize: 12.0.sp,
+      fontWeight: FontWeight.w500,
+      color: Colors.grey.shade600);
 
   static TextStyle get userName => TextStyle(
-    fontSize: 15.0.sp,
-    color: Colors.black,
-    letterSpacing: 0,
-    fontWeight: FontWeight.w600
-  );
+      fontSize: 15.0.sp,
+      color: Colors.black,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w600);
 
   static TextStyle get postTitle => TextStyle(
-    letterSpacing: 0,
-    fontSize: 14.0.sp,
-    fontWeight: FontWeight.w600,
-    color: const Color(0xFF272727)
-  );
+      letterSpacing: 0,
+      fontSize: 14.0.sp,
+      fontWeight: FontWeight.w600,
+      color: const Color(0xFF272727));
 
   static TextStyle get postContent => TextStyle(
-    letterSpacing: 0,
-    fontSize: 13.0.sp,
-    color: const Color(0xFF272727),
-    height: 1.4.h,
-    fontWeight: FontWeight.w400
-  );
+      letterSpacing: 0,
+      fontSize: 13.0.sp,
+      color: const Color(0xFF272727),
+      height: 1.4.h,
+      fontWeight: FontWeight.w400);
 
   static TextStyle get hint => TextStyle(
-    fontSize: 14.0.sp,
-    fontWeight: FontWeight.w500,
-    color: const Color(0xFF676767)
-  );
+      fontSize: 14.0.sp,
+      fontWeight: FontWeight.w500,
+      color: const Color(0xFF676767));
 }

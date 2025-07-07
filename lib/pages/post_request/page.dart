@@ -104,7 +104,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                         16.0.verticalSpace,
                         CustomTextFormField(
                           label: 'What help do you need today?',
-                          hintText: 'Ex. Need a ladder for an hour. Who has one?',
+                          hintText:
+                              'Ex. Need a ladder for an hour. Who has one?',
                           validator: Validator.validateName,
                           controller: _titleController,
                           onChanged: notifier.updateTitle,
@@ -129,7 +130,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                         ),
                         DescriptionTextField(
                           labelText: 'Add details (optional)',
-                          hintText: 'Describe your request-your neighbors are ready to help',
+                          hintText:
+                              'Describe your request-your neighbors are ready to help',
                           controller: _descriptionController,
                           textCapitalization: TextCapitalization.sentences,
                           maxLength: 400,
@@ -209,7 +211,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             description: _descriptionController.text.trim(),
                           ),
                   padding: EdgeInsets.symmetric(vertical: 14.0.h),
-                  text: widget.id == null ? 'Ask my neigbhors' : 'Update request',
+                  text:
+                      widget.id == null ? 'Ask my neigbhors' : 'Update request',
                 ),
               ).animateBaseButton(),
             ],

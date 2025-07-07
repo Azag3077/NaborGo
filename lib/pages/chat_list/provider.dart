@@ -6,9 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/chat_details.dart';
-import '../../data/models/customer_orders.dart';
 import '../../data/network/api_response.dart';
-import '../../routers/app_routes.dart';
 import '../../utils/paginated_provider.dart';
 
 final chatListPageProvider =

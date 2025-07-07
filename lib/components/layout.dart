@@ -50,7 +50,7 @@ class TermsAndConditionLayout extends StatelessWidget {
               highlightElevation: 0,
               padding: EdgeInsets.symmetric(vertical: 4.sp),
               color: state.hasError
-                  ? Colors.red.withOpacity(.08)
+                  ? Colors.red.withValues(alpha: .08)
                   : disabledBorderColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.0.r),

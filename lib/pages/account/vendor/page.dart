@@ -98,7 +98,7 @@ class VendorProfileScreen extends ConsumerWidget {
                       titleText: Work4MeText.contactSupport1,
                     ),
                     CustomListTile(
-                      onTap: () => notifier.onContactSupport(context),//TODO
+                      onTap: () => notifier.onContactSupport(context), //TODO
                       leadingPngIconPath: Work4MeAssetsPath.about,
                       titleText: Work4MeText.about,
                     ),

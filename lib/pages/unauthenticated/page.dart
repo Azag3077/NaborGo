@@ -9,11 +9,11 @@ import 'provider.dart';
 
 class UnAuthenticatedPage extends ConsumerWidget {
   const UnAuthenticatedPage(
-      this.action, {
-        super.key,
-        this.shouldPop = false,
-        this.padding,
-      });
+    this.action, {
+    super.key,
+    this.shouldPop = false,
+    this.padding,
+  });
 
   final String action;
   final bool shouldPop;

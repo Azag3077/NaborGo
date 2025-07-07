@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
+import '../../components/text.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/text_style_constants.dart';
 import 'provider.dart';
 
 class KycPage extends ConsumerWidget {
@@ -34,36 +34,18 @@ class KycPage extends ConsumerWidget {
         title: Text(titles.elementAt(state.index)),
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
-      body: Padding(
+      body: ListView(
         padding: EdgeInsets.all(20.sp),
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (state.index == 0) const GetStarted(),
-                    32.0.verticalSpace,
-                    CustomFilledButton(
-                      text: 'Continue',
-                      onPressed: () => notifier.onContinue(context),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 32.0.w),
-              child: Text(
-                'By using NaborGo, you agree to the Terms and Privacy Policy.',
-                style: Work4MeTextStyle.caption1Regular,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
+        children: <Widget>[
+          if (state.index == 0) const GetStarted(),
+          32.0.verticalSpace,
+          CustomFilledButton(
+            text: 'Continue',
+            onPressed: () => notifier.onContinue(context),
+          ),
+        ],
       ),
+      bottomNavigationBar: const PrivacyPolicyText(),
     );
   }
 }

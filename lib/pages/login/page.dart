@@ -161,8 +161,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             text: 'Continue with Facebook',
             icon: ImageAssetNames.facebook,
             isLoading: state.facebookIsLoading,
-            onPressed: () =>
-                notifier.handleSignIn(context, AuthType.facebook),
+            onPressed: () => notifier.handleSignIn(context, AuthType.facebook),
           ),
           SocialButton(
             text: 'Continue with Google',

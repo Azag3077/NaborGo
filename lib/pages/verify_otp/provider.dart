@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/enums.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/api_services/verification_codes.dart';
@@ -68,16 +67,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onSendVerification(
     String provider,
-    VerificationType verificationType,
-    [String? password,]
-  ) async {
+    bool isEmail, [
+    String? password,
+  ]) async {
     state = state.copyWith(isResending: true);
 
     late final ApiResponse response;
     if (password == null) {
       response = await _verificationController.create(
         userName: provider,
-        verificationType: verificationType,
+        isEmail: isEmail,
       );
     } else {
       response = await UserApiService.changeEmailOrPhoneNumber(

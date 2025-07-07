@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../pages/registration/form_fields/business_details.dart';
 import '../../models/user.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -14,10 +15,10 @@ class AuthApiService {
     required String email,
     required String phoneNumber,
     required String password,
-    required String phoneVerificationCode,
-    required String emailVerificationCode,
-    String? token,
-    String? provider,
+    required String phoneCode,
+    required String emailCode,
+    required String? token,
+    required String? provider,
   }) async {
     try {
       final data = {
@@ -26,17 +27,20 @@ class AuthApiService {
         'email': email,
         'phoneNumber': phoneNumber,
         'password': password,
-        'emailVerificationCode': emailVerificationCode,
-        'phoneVerificationCode': phoneVerificationCode,
+        'emailVerificationCode': emailCode,
+        'PhoneVerificationCode': phoneCode,
+
+        /// Send this fields only if their values are available
+        // if (phoneCode.isNotEmpty) 'PhoneVerificationCode': phoneCode,
       };
 
       String endpoint = customersRegular;
 
-      if (token != null && provider != null) {
-        data['accessToken'] = token;
-        data['signInProvider'] = provider;
-        endpoint = customersFirebase;
-      }
+      // if (token != null && provider != null) {
+      //   data.fields.add(MapEntry('accessToken', token));
+      //   data.fields.add(MapEntry('signInProvider', provider));
+      //   endpoint = customersFirebase;
+      // }
 
       final response = await DioClient.dio.post(endpoint, data: data);
       _handleUserAndTokens(response);
@@ -55,59 +59,77 @@ class AuthApiService {
 
   static Future<ApiResponse<UserProfile>> vendorRegistration({
     required String address,
-    required DateTime birthDate,
     required String city,
     required String email,
+    required String emailCode,
     required String lastname,
     required String firstname,
-    required String gender,
-    required String identificationType,
     required String password,
     required String phoneNumber,
+    required String phoneCode,
     required String state,
+    required String bankAccountNumber,
+    required String bankCode,
     required String vendorName,
-    required String photoFile,
-    required String identificationDocumentFile,
-    required List<int> servicesId,
-    String? token,
-    String? provider,
+    required String? photoFile,
+    required List<SelectedService> services,
+    required String? token,
+    required String? provider,
   }) async {
-    final data = FormData.fromMap({
-      'IdentificationDocumentFile': await MultipartFile.fromFile(
-        identificationDocumentFile,
-        filename: identificationDocumentFile.split('/').last,
-      ),
-      'PhotoFile': await MultipartFile.fromFile(
-        photoFile,
-        filename: photoFile.split('/').last,
-      ),
-      'Address': address,
-      'BirthDate': birthDate,
-      'City': city,
+    final formData = FormData.fromMap({
       'Email': email,
-      'LastName': lastname,
-      'FirstName': firstname,
-      'Gender': gender,
-      'IdentificationType': identificationType,
       'Password': password,
-      'PhoneNumber': phoneNumber,
-      'State': state,
+      'EmailVerificationCode': emailCode,
       'VendorName': vendorName,
-      // 'BankAccountNumber': '<string>',
-      // 'BankCode': '<string>',
-      'ServiceId': servicesId,
+      'Address': address,
+      'City': city,
+      'State': state,
+      'BankAccountNumber': bankAccountNumber,
+      'BankCode': bankCode,
+      'FirstName': firstname,
+      'LastName': lastname,
+      'PhoneNumber': phoneNumber,
+
+      /// Send this fields only if their values are available
+      if (phoneCode.isNotEmpty) 'PhoneVerificationCode': phoneCode,
+      if (photoFile != null)
+        'PhotoFile': await MultipartFile.fromFile(
+          photoFile,
+          filename: photoFile.split('/').last,
+        ),
     });
+
+    for (var serviceEntry in services.asMap().entries) {
+      final key = serviceEntry.key + 1;
+      final id = serviceEntry.value.id.toString();
+      final description = serviceEntry.value.description;
+      final images = serviceEntry.value.images;
+
+      formData.fields.add(MapEntry('ServiceId$key', id));
+
+      if (description != null) {
+        formData.fields.add(MapEntry('ServiceDescription$key', description));
+      }
+
+      for (var image in images) {
+        final value = await MultipartFile.fromFile(
+          image,
+          filename: image.split('/').last,
+        );
+        formData.files.add(MapEntry('ServiceMediaFiles$key', value));
+      }
+    }
 
     String endpoint = vendorsRegular;
 
     if (token != null && provider != null) {
-      data.fields.add(MapEntry('accessToken', token));
-      data.fields.add(MapEntry('signInProvider', provider));
+      formData.fields.add(MapEntry('accessToken', token));
+      formData.fields.add(MapEntry('signInProvider', provider));
       endpoint = vendorsFirebase;
     }
 
     try {
-      final response = await DioClient.dio.post(endpoint, data: data);
+      final response = await DioClient.dio.post(endpoint, data: formData);
       _handleUserAndTokens(response);
 
       final user = UserProfile.fromJson(response.data['user']);
@@ -179,7 +201,7 @@ class AuthApiService {
         },
       );
       _handleUserAndTokens(response);
-      
+
       final user = UserProfile.fromJson(response.data['user']);
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {

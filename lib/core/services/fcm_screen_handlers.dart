@@ -25,11 +25,10 @@ final Map<String, ScreenHandler> screenHandlers = {
       ctx,
       ChatScreen.routeName,
       arguments: ChatScreenArgs(
-        username: details.username,
-        isRegularOrder: details.isRegularOrder,
-        orderId: details.orderId,
-        photoFileUri: details.photoFileUri
-      ),
+          username: details.username,
+          isRegularOrder: details.isRegularOrder,
+          orderId: details.orderId,
+          photoFileUri: details.photoFileUri),
     );
   },
   'PostDetails': (ctx, data) async {
@@ -42,7 +41,8 @@ final Map<String, ScreenHandler> screenHandlers = {
         postId: details.id,
         object: details,
         isRegularOrder: false,
-        isOwnedByCustomer: false, //TODO: Get actual value
+        isOwnedByCustomer: false,
+        //TODO: Get actual value
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
@@ -52,7 +52,8 @@ final Map<String, ScreenHandler> screenHandlers = {
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
       object: obj,
-      postId: obj.isCustomer || obj.postId == null ? obj.id : obj.postId, // TODO: Cleanup
+      postId: obj.isCustomer || obj.postId == null ? obj.id : obj.postId,
+      // TODO: Cleanup
       isRegularOrder: obj.postId == null,
       isOwnedByCustomer: obj.isCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,

@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
@@ -84,7 +85,8 @@ class FCMHelper {
     );
   }
 
-  static void _showTopNotificationBanner(BuildContext context, RemoteMessage message, RemoteNotification notif) {
+  static void _showTopNotificationBanner(
+      BuildContext context, RemoteMessage message, RemoteNotification notif) {
     late final OverlayEntry overlayEntry;
     final navigator = Navigator.of(context);
     final overlayState = navigator.overlay;
@@ -126,21 +128,22 @@ class FCMHelper {
 
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
-    
-    final notShowSnackBar = message.data['screen'] == 'OrderChat' && currentRouteName == ChatScreen.routeName;
+
+    final notShowSnackBar = message.data['screen'] == 'OrderChat' &&
+        currentRouteName == ChatScreen.routeName;
 
     if (!notShowSnackBar) {
       _showTopNotificationBanner(ctx, message, notif);
     }
   }
-  
+
   static Future<void> _handleNotificationTap(RemoteMessage message) async {
     log('[FCM] tapped: ${message.messageId}');
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
     await _handleNotificationData(ctx, message);
   }
-  
+
   static _handleNotificationData(BuildContext ctx, RemoteMessage message) {
     final data = message.data;
     final screen = data['screen'] as String?;
@@ -148,7 +151,7 @@ class FCMHelper {
     if (handler != null) {
       handler(ctx, data);
       final notificationId = data['notificationId'] as String?;
-      if (notificationId != null){
+      if (notificationId != null) {
         markNotificationAsReadAndUpdateState(notificationId);
       }
     } else {
@@ -156,7 +159,8 @@ class FCMHelper {
     }
   }
 
-  static Future<void> markNotificationAsReadAndUpdateState(String notificationId) async {
+  static Future<void> markNotificationAsReadAndUpdateState(
+      String notificationId) async {
     await NotificationsController.markAsRead(notificationId);
 
     final container = ProviderContainer();

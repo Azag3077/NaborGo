@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../constants/asset_path.dart';
 import '../../data/models/vendor_service.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/services.dart';
@@ -26,7 +24,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
     final position = ref.read(positionStateProvider);
     final latitude = position?.latitude;
     final longitude = position?.longitude;
-    
+
     return await ServicesController.getVendorServices(
       serviceId: arg,
       latitude: latitude,

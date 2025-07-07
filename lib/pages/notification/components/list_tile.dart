@@ -43,15 +43,18 @@ class NotificationListTile extends StatelessWidget {
           color: const Color(0xFF0E0E0E),
         ),
       ),
-      subtitle: (notification.message != null && notification.message!.isNotEmpty) ? Text(
-        notification.message!,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 12.0.sp,
-          fontWeight: FontWeight.w400,
-          color: const Color(0xFF848484),
-        ),
-      ) : null,
+      subtitle:
+          (notification.message != null && notification.message!.isNotEmpty)
+              ? Text(
+                  notification.message!,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.0.sp,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFF848484),
+                  ),
+                )
+              : null,
       contentPadding: EdgeInsets.only(left: 16.0.w, right: 4.0.w),
       trailing: IconButton(
         onPressed: () {},

@@ -46,8 +46,10 @@ class _CustomerRegularOrderDetailsPageState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final id = widget.orderId;
-      final details = widget.orderDetails ;
-      final dto = OrderDetailsRequest(id: id, isPost: (widget.orderDetails as OrderDetails?)?.postId != null);
+      final details = widget.orderDetails;
+      final dto = OrderDetailsRequest(
+          id: id,
+          isPost: (widget.orderDetails as OrderDetails?)?.postId != null);
       final initProvider = _isInitializedStateProvider(id);
 
       if (details is OrderDetails && details.allFieldsEmpty) {
@@ -59,10 +61,11 @@ class _CustomerRegularOrderDetailsPageState
           ref.read(orderDetailsStateProvider.notifier).state = updated;
           ref.read(initProvider.notifier).state = true;
         });
-      } else if (widget.orderDetails != null && widget.orderDetails is OrderDetails) {
-          ref.read(orderDetailsStateProvider.notifier).state =
-              widget.orderDetails as OrderDetails;
-          ref.read(initProvider.notifier).state = true;
+      } else if (widget.orderDetails != null &&
+          widget.orderDetails is OrderDetails) {
+        ref.read(orderDetailsStateProvider.notifier).state =
+            widget.orderDetails as OrderDetails;
+        ref.read(initProvider.notifier).state = true;
       } else {
         final provider = customerOrdersPageProvider(widget.orderTab);
         final d = ref.read(provider).value!.data;
@@ -101,7 +104,8 @@ class _Page extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final details_ = ref.read(orderDetailsStateProvider);
     final orderId = details_!.id;
-    final dto = OrderDetailsRequest(id: orderId, isPost: details_.postId != null);
+    final dto =
+        OrderDetailsRequest(id: orderId, isPost: details_.postId != null);
     final orderDetailsAsyncValue =
         ref.watch(customerRegularOrderDetailsPageProvider(dto));
     final notifier =
@@ -227,7 +231,8 @@ class _Page extends ConsumerWidget {
                       ),
                       Divider(height: 24.0.h),
                     ] else if (extraDetails != null &&
-                        (extraDetails.status.isStarted || extraDetails.status.isAwaitingPayment) &&
+                        (extraDetails.status.isStarted ||
+                            extraDetails.status.isAwaitingPayment) &&
                         extraDetails.isVendorPossiblyAwol &&
                         extraDetails.dispute == null) ...[
                       32.0.verticalSpace,
