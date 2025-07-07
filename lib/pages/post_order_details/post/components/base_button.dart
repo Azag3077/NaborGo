@@ -85,9 +85,8 @@ class ActionButton extends StatelessWidget {
           callback = onReviewOrder;
 
         case RegularOrderStatus.$Lost:
-
         default:
-        return const SizedBox.shrink();
+          return const SizedBox.shrink();
       }
     } else {
       switch (status!) {
@@ -107,7 +106,6 @@ class ActionButton extends StatelessWidget {
         case RegularOrderStatus.$AwaitingPayment:
         case RegularOrderStatus.$Completed:
         case RegularOrderStatus.$Lost:
-
         default:
           return const SizedBox.shrink();
       }

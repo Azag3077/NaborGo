@@ -1,4 +1,3 @@
-
 class MessageData {
   MessageData({
     required this.orderId,
@@ -16,7 +15,9 @@ class MessageData {
     this.audio,
     this.isRead = false,
     this.sentTime,
-  }): medias = medias ?? [], attachments = attachments ?? [], fileUris = fileUris ?? [];
+  })  : medias = medias ?? [],
+        attachments = attachments ?? [],
+        fileUris = fileUris ?? [];
 
   final String? id;
   final String? orderId;
@@ -24,7 +25,8 @@ class MessageData {
   final String? receiverUserId;
   final String? message;
   final String? file;
-  final String? fileUri; // TODO: Refactor. This field is only used in response not create.
+  final String?
+      fileUri; // TODO: Refactor. This field is only used in response not create.
   final List<String> fileUris; // For response only, not used in create
   final String? fileName;
   final String? contentType;
@@ -42,15 +44,17 @@ class MessageData {
         try {
           String extension = uri.split('.').last.toLowerCase();
 
-          if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
+          if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']
+              .contains(extension)) {
             medias.add(uri);
-          } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
+          } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a']
+              .contains(extension)) {
             audio = uri;
           } else {
             attachments.add(uri);
           }
         } catch (e) {
-          throw('Failed to download file: $e');
+          throw ('Failed to download file: $e');
         }
       }
     }
@@ -59,9 +63,11 @@ class MessageData {
   void processLocalPath(String filePath) {
     String extension = filePath.split('.').last.toLowerCase();
 
-    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].contains(extension)) {
+    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']
+        .contains(extension)) {
       medias.add(filePath);
-    } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].contains(extension)) {
+    } else if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a']
+        .contains(extension)) {
       audio = filePath;
     } else {
       attachments.add(filePath);
@@ -69,7 +75,6 @@ class MessageData {
   }
 
   factory MessageData.fromJson(Map<String, dynamic> json) {
-
     return MessageData(
       id: json['id'] as String,
       orderId: json['orderId'] as String?,
@@ -78,8 +83,8 @@ class MessageData {
       message: json['message'] as String? ?? '',
       fileUri: json['fileUri'],
       fileUris: (json['fileUris'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList() ??
+              ?.map((e) => e as String)
+              .toList() ??
           [],
       isRead: json['isRead'] as bool? ?? false,
       sentTime: json['sentTime'] != null

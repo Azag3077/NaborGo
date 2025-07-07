@@ -37,19 +37,19 @@ class BankAccountDetailsProviderNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onBankName(BuildContext context) async {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     elevation: 0,
-  //     isScrollControlled: true,
-  //     builder: (_) {
-  //       return ListViewBottomSheet<String>(
-  //         title: 'Select Bank',
-  //         itemsAsyncValue: _banksFutureProvider,
-  //         initialValue: state.bankName,
-  //         onSelected: (bankName) => state = state.copyWith(bankName: bankName),
-  //       );
-  //     },
-  //   );
+    //   showModalBottomSheet(
+    //     context: context,
+    //     elevation: 0,
+    //     isScrollControlled: true,
+    //     builder: (_) {
+    //       return ListViewBottomSheet<String>(
+    //         title: 'Select Bank',
+    //         itemsAsyncValue: _banksFutureProvider,
+    //         initialValue: state.bankName,
+    //         onSelected: (bankName) => state = state.copyWith(bankName: bankName),
+    //       );
+    //     },
+    //   );
   }
 
   Future<void> onSave(BuildContext context) async {

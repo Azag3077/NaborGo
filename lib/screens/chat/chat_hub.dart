@@ -1,5 +1,5 @@
-import 'package:signalr_netcore/signalr_client.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../data/network/constants.dart';
 
@@ -18,8 +18,7 @@ class ChatHub {
     void Function(Object?)? onDisconnected,
   })  : _onReconnected = onReconnected,
         _onDisconnected = onDisconnected,
-        _secureStorage = const FlutterSecureStorage()
-  {
+        _secureStorage = const FlutterSecureStorage() {
     _buildConnection();
   }
 
@@ -46,7 +45,7 @@ class ChatHub {
     });
   }
 
-  /// Starts (or retries) the connection. SignalR will automatically 
+  /// Starts (or retries) the connection. SignalR will automatically
   /// pick up the latest token from accessTokenFactory each time it reconnects.
   Future<void> connect() async {
     if (_connection.state == HubConnectionState.Connected || _isConnecting) {
@@ -65,7 +64,8 @@ class ChatHub {
   }
 
   /// Sends your message DTO (as JSON) to the Hub method "SendMessage"
-  Future<void> sendMessage(Map<String, dynamic> message, String hubMethod) async {
+  Future<void> sendMessage(
+      Map<String, dynamic> message, String hubMethod) async {
     if (_connection.state != HubConnectionState.Connected) {
       await connect();
     }
@@ -95,7 +95,9 @@ class ChatHub {
   }
 
   void setOnReconnected(void Function() callback) => _onReconnected = callback;
-  void setOnDisconnected(void Function(Object?) callback) => _onDisconnected = callback;
+
+  void setOnDisconnected(void Function(Object?) callback) =>
+      _onDisconnected = callback;
 
   Future<void> disconnect() async {
     await _connection.stop();

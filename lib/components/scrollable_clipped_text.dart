@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'text.dart';
 import '../constants/asset_path.dart';
 import '../constants/color_constants.dart';
 import '../screens/chat/components/profile_image.dart';
+import 'text.dart';
 
 class ScrollableClippedText extends StatelessWidget {
   const ScrollableClippedText({

@@ -68,17 +68,13 @@ class ScrollableClippedText extends StatelessWidget {
             ),
           ],
         ),
-        Text(
-          datetime.toTimeAgoWithShortSuffix(),
-          style: Work4MeTextStyle.distanceTimeAgo
-        ),
+        Text(datetime.toTimeAgoWithShortSuffix(),
+            style: Work4MeTextStyle.distanceTimeAgo),
         if (content != null) ...[
           4.0.verticalSpace,
-          ReadMoreText(
-            content!,
-            triggerMode: ReadMoreTriggerMode.wholeText,
-            style: Work4MeTextStyle.postContent.copyWith(height: 1.0)
-          ),
+          ReadMoreText(content!,
+              triggerMode: ReadMoreTriggerMode.wholeText,
+              style: Work4MeTextStyle.postContent.copyWith(height: 1.0)),
         ],
       ],
     );
@@ -148,13 +144,10 @@ class UserResponseFeedCard extends ConsumerWidget {
                                   style: Work4MeTextStyle.userName,
                                 ),
                               ),
-                              
                             ],
                           ),
-                          Text(
-                            feed.postCreatedOn.toTimeAgoWithShortSuffix(),
-                            style: Work4MeTextStyle.distanceTimeAgo
-                          ),
+                          Text(feed.postCreatedOn.toTimeAgoWithShortSuffix(),
+                              style: Work4MeTextStyle.distanceTimeAgo),
                         ],
                       ),
                     ),
@@ -165,8 +158,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: feed.status.bgColor,
-                        borderRadius:
-                            BorderRadiusDirectional.circular(5.0.r),
+                        borderRadius: BorderRadiusDirectional.circular(5.0.r),
                       ),
                       child: SizedBox(
                         width: 90.w,
@@ -186,26 +178,24 @@ class UserResponseFeedCard extends ConsumerWidget {
                     ),
                   ],
                 ),
-                Text(
-                  feed.postTitle,
-                  overflow: TextOverflow.ellipsis,
-                  style: Work4MeTextStyle.postTitle
-                ),
+                Text(feed.postTitle,
+                    overflow: TextOverflow.ellipsis,
+                    style: Work4MeTextStyle.postTitle),
 
                 /// Description
                 if (feed.postContent != null) ...[
-                  ReadMoreText(
-                    feed.postContent!,
-                    maxLines: 3,
-                    triggerMode: ReadMoreTriggerMode.wholeText,
-                    style: Work4MeTextStyle.postContent
-                  ),
+                  ReadMoreText(feed.postContent!,
+                      maxLines: 3,
+                      triggerMode: ReadMoreTriggerMode.wholeText,
+                      style: Work4MeTextStyle.postContent),
                   2.0.verticalSpace,
                 ],
               ],
             ),
           ),
-          Divider(color: Colors.grey.shade200,),
+          Divider(
+            color: Colors.grey.shade200,
+          ),
           ScrollableClippedText(
             price: feed.price,
             datetime: feed.createdOn,

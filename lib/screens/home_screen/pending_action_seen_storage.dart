@@ -1,4 +1,3 @@
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../data/enums.dart';
@@ -15,7 +14,8 @@ class PendingActionSeenStorage {
     return false;
   }
 
-  static Future<void> markSeen(String orderId, RegularOrderStatus status) async {
+  static Future<void> markSeen(
+      String orderId, RegularOrderStatus status) async {
     final key = '$keyPrefix${orderId}_$status';
     await _storage.write(key: key, value: 'true');
   }

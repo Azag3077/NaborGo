@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
 class PageIndicator extends StatelessWidget {
   const PageIndicator({
     super.key,
@@ -10,6 +9,7 @@ class PageIndicator extends StatelessWidget {
     this.dimension = 10.0,
     this.spacing = 8.0,
   });
+
   final int length;
   final double currentPosition;
   final double dimension;

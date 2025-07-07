@@ -86,8 +86,7 @@ class PasswordManager extends ConsumerWidget {
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               suffixIcon: IconButton(
-                onPressed:
-                    notifier.toggleConfirmPasswordTextVisibility,
+                onPressed: notifier.toggleConfirmPasswordTextVisibility,
                 icon: state.isSecureConfirmNewPassword
                     ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                     : SvgPicture.asset(Work4MeSvgAssets.eye),

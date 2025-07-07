@@ -160,7 +160,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     // Oh praise thy name, of thy Lord our God. Oh praise his name.
 
-    final args = ModalRoute.of(context)!.settings.arguments as OrderDetailsRequest;
+    final args =
+        ModalRoute.of(context)!.settings.arguments as OrderDetailsRequest;
     _position ??= await _getUserCurrentPosition();
     final response = await OrdersController.reportIssue(
       orderId: args.id,

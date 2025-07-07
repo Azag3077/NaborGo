@@ -25,9 +25,7 @@ abstract class OrdersController {
     final formData = FormData.fromMap(rawMap);
 
     for (String path in filePaths) {
-      final filename = path
-          .split('/')
-          .last;
+      final filename = path.split('/').last;
       final file = await MultipartFile.fromFile(path, filename: filename);
       formData.files.add(MapEntry('Files', file));
     }
@@ -143,28 +141,29 @@ abstract class OrdersController {
         response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
   }
 
-  static Future<OrderExtraDetails> getCustomerOrderDetails(String id,
-      bool hasValue) async {
+  static Future<OrderExtraDetails> getCustomerOrderDetails(
+      String id, bool hasValue) async {
     final data = {'hasValue': hasValue};
-    final response = await DioClient.dio.get(
-      '$customerOrderEndpoint/$id',
-      data: data
-    );
+    final response =
+        await DioClient.dio.get('$customerOrderEndpoint/$id', data: data);
 
     return OrderExtraDetails.fromJson(response.data);
   }
 
-  static Future<OrderDetails> getFullOrderDetails(OrderDetailsRequest request) async {
+  static Future<OrderDetails> getFullOrderDetails(
+      OrderDetailsRequest request) async {
     final id = request.id;
     final isPost = request.isPost;
 
-    final response = await DioClient.dio.get('$customerOrderEndpoint/$id/full?isPost=$isPost');
-      return OrderDetails.fromJson(response.data, hasExtra: true);
+    final response = await DioClient.dio
+        .get('$customerOrderEndpoint/$id/full?isPost=$isPost');
+    return OrderDetails.fromJson(response.data, hasExtra: true);
   }
 
   static Future<ApiResponse<OrderPendingAction?>> getPendingAction() async {
     try {
-      final response = await DioClient.dio.get('$customerOrderEndpoint/pending-action');
+      final response =
+          await DioClient.dio.get('$customerOrderEndpoint/pending-action');
 
       if (response.data == null || response.data.toString().isEmpty) {
         return ApiResponse(data: null);
@@ -183,8 +182,9 @@ abstract class OrdersController {
   }
 
   static Future<ChatScreenArgs> getParticipantNameByOrderId(String id) async {
-      final response = await DioClient.dio.get('$orderEndpoint/$id/$orderMessagePath/participant');
-      return ChatScreenArgs.fromJson(response.data);
+    final response = await DioClient.dio
+        .get('$orderEndpoint/$id/$orderMessagePath/participant');
+    return ChatScreenArgs.fromJson(response.data);
   }
 
   static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
@@ -197,13 +197,15 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<DateTime>> confirmOrderInProgress(String id,
-      bool isStarted,) async {
+  static Future<ApiResponse<DateTime>> confirmOrderInProgress(
+    String id,
+    bool isStarted,
+  ) async {
     final data = {'isStarted': isStarted};
 
     try {
       final response =
-      await DioClient.dio.put('/orders/$id/confirm-start', data: data);
+          await DioClient.dio.put('/orders/$id/confirm-start', data: data);
 
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
@@ -213,8 +215,10 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> setOrderPrice(String id,
-      num amount,) async {
+  static Future<ApiResponse<bool>> setOrderPrice(
+    String id,
+    num amount,
+  ) async {
     final data = {'amount': amount};
     try {
       await DioClient.dio.put('/invoices/$id/order/price', data: data);
@@ -259,16 +263,13 @@ abstract class OrdersController {
     }
 
     for (String path in filePaths) {
-      final filename = path
-          .split('/')
-          .last;
+      final filename = path.split('/').last;
       final file = await MultipartFile.fromFile(path, filename: filename);
       data.files.add(MapEntry('Files', file));
     }
 
     try {
-      final response =
-      await DioClient.dio.post('/order-disputes', data: data);
+      final response = await DioClient.dio.post('/order-disputes', data: data);
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -406,8 +407,7 @@ class TxnResponse {
 
   factory TxnResponse.fromJson(Map<String, dynamic> json) {
     return TxnResponse(
-      status:  TxnStatus.parse(json['status']),
-      statusDateChanged: DateTime.parse(json['statusDateChanged'])
-    );
+        status: TxnStatus.parse(json['status']),
+        statusDateChanged: DateTime.parse(json['statusDateChanged']));
   }
 }

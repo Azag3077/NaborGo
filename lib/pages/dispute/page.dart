@@ -37,7 +37,8 @@ class DisputePage extends ConsumerWidget {
             )
           : SafeArea(
               child: RefreshIndicator(
-                onRefresh: () async => ref.invalidate(disputePageFutureProvider(args)),
+                onRefresh: () async =>
+                    ref.invalidate(disputePageFutureProvider(args)),
                 child: Column(
                   children: <Widget>[
                     Container(

@@ -9,11 +9,10 @@ import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../page.dart';
 
-final vendorReviewsFutureNotifierProvider = AsyncNotifierProviderFamily<_AsyncNotifier,
-    PaginatedResponse<Review>, String>(_AsyncNotifier.new);
+final vendorReviewsFutureNotifierProvider = AsyncNotifierProviderFamily<
+    _AsyncNotifier, PaginatedResponse<Review>, String>(_AsyncNotifier.new);
 
-class _AsyncNotifier
-    extends PaginatedFamilyAsyncNotifier<Review, String> {
+class _AsyncNotifier extends PaginatedFamilyAsyncNotifier<Review, String> {
   final _pageSize = 20;
 
   @override

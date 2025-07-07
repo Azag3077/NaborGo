@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -18,8 +19,9 @@ class ApplicationErrorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     log(error.toString(), name: '[FUTURE ERROR]');
     String title = 'Unknown application error';
-    String message = error ?? 'Oops!!! An un expected '
-        'error occurred. Please try again or contact support.';
+    String message = error ??
+        'Oops!!! An un expected '
+            'error occurred. Please try again or contact support.';
 
     return Center(
       child: Padding(

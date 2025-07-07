@@ -34,10 +34,9 @@ class DioClient {
     final cacheStore = HiveCacheStore(hiveDir.path);
 
     _dio.options = BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 20)
-    );
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 20));
 
     _dio.interceptors
       ..add(

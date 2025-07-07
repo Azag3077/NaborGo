@@ -15,7 +15,7 @@ abstract class PaginatedAsyncNotifier<T>
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
   bool _isDisposed = false;
-  
+
   Future<PaginatedResponse<T>> fetchData({
     required int page,
     required String search,

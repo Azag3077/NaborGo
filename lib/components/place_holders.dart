@@ -137,16 +137,17 @@ class ImageLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ImageLoader1(
-        image,
-        fit: fit,
-        width: width,
-        height: height,
+      image,
+      fit: fit,
+      width: width,
+      height: height,
     );
   }
 }
 
 class MyImageItem extends StatefulWidget {
   final String imageUrl;
+
   const MyImageItem({super.key, required this.imageUrl});
 
   @override

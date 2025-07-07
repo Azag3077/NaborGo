@@ -32,7 +32,10 @@ class VendorService {
 }
 
 class SuggestedVendors {
-  const SuggestedVendors({required this.serviceId, required this.vendors,});
+  const SuggestedVendors({
+    required this.serviceId,
+    required this.vendors,
+  });
 
   final int? serviceId;
   final List<VendorService> vendors;

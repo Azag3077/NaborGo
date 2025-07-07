@@ -44,8 +44,7 @@ class BankDetailsFormField extends ConsumerWidget {
             AppButton.filled(
               onPressed: state.bank == null || state.accountNumber.length != 10
                   ? null
-                  : () =>
-                      notifier.createVendorRegister(context),
+                  : () => notifier.createVendorRegister(context),
               padding: EdgeInsets.symmetric(vertical: 14.0.h),
               text: 'Continue',
             ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'spinner.dart';
 import '../constants/color_constants.dart';
 import '../routers/app_routes.dart';
+import 'spinner.dart';
 
 class ConfirmActionBottomSheetContent extends StatelessWidget {
   const ConfirmActionBottomSheetContent({

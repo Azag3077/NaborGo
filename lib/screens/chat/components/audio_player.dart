@@ -65,9 +65,9 @@ class AudioPlayerNotifier extends StateNotifier<_State> {
     controller.playerState.isPlaying
         ? await controller.pausePlayer()
         : await controller.startPlayer(
-        // finishMode: FinishMode.pause,
-        // TODO: uncomment and fix.
-    );
+            // finishMode: FinishMode.pause,
+            // TODO: uncomment and fix.
+            );
   }
 }
 

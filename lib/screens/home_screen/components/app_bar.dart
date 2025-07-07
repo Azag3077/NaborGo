@@ -65,7 +65,8 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                       Text(
                         firstname ?? 'User',
-                        style: Work4MeTextStyle.homeHeader.copyWith(color: epicBlue),
+                        style: Work4MeTextStyle.homeHeader
+                            .copyWith(color: epicBlue),
                       ),
                     ],
                   ),

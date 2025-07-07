@@ -40,7 +40,8 @@ class GeolocatorHandler with WidgetsBindingObserver {
   }
 
   /// Stream user position if permission is granted
-  Future<void> getPositionStream(ValueChanged<Position?> callback, [
+  Future<void> getPositionStream(
+    ValueChanged<Position?> callback, [
     bool canRecall = true,
   ]) async {
     /// Check the location permission status.
@@ -114,7 +115,7 @@ class GeolocatorHandler with WidgetsBindingObserver {
             title: const Text('Permission Required'),
             content: const Text(
               'This app needs location access to provide certain features, such as real-time navigation. '
-                  'Please grant location access in the app settings.',
+              'Please grant location access in the app settings.',
             ),
             actions: <Widget>[
               CustomFilledButton(

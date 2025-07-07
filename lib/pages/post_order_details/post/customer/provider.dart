@@ -171,8 +171,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   }
 
   Future<void> onReportIssue(BuildContext context, String orderId) async {
-    final didReport =
-        await pushNamed(context, IssueReportPage.routeName, arguments: OrderDetailsRequest(id: orderId, isPost: true));
+    final didReport = await pushNamed(context, IssueReportPage.routeName,
+        arguments: OrderDetailsRequest(id: orderId, isPost: true));
 
     /* if (didReport == true) {
       /// Update the state of the orderDetails tied to this page.

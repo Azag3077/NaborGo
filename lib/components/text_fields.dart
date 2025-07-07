@@ -138,25 +138,25 @@ class CustomTextFormField extends StatelessWidget {
                     null,
                 decoration: InputDecoration(
                   hintText: hintText,
-                    labelStyle: Work4MeTextStyle.body2Regular,
-                    floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                    hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                      color: const Color(0xFF676767),
-                      fontWeight: FontWeight.w500,
+                  labelStyle: Work4MeTextStyle.body2Regular,
+                  floatingLabelStyle: Work4MeTextStyle.caption1Regular,
+                  hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: const Color(0xFF676767),
+                    fontWeight: FontWeight.w500,
                   ),
                   isDense: true,
                   prefixIcon: prefixIcon,
                   suffixIcon: suffixIcon,
                   prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
                   suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-                  contentPadding:
-                      EdgeInsets.symmetric(
-                        horizontal: 16.sp,
-                        vertical: 12.0.sp,
-                      ),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16.sp,
+                    vertical: 12.0.sp,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(radius.r),
-                    borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
+                    borderSide:
+                        BorderSide(color: textFieldBorderColor, width: 1.4.w),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(radius.r),

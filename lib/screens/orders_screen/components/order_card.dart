@@ -108,16 +108,15 @@ class OrderCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     if (!status.isCancelled)
-                    Text(
-                      price == null ? 'Price not set' : price!.toPrice(),
-                      style: TextStyle(
-                        color: epicBlue,
-                        fontSize: 14.0.sp,
-                        fontWeight: FontWeight.w500,
+                      Text(
+                        price == null ? 'Price not set' : price!.toPrice(),
+                        style: TextStyle(
+                          color: epicBlue,
+                          fontSize: 14.0.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
                   ],
                 ),
                 Row(

@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/network_error_widget.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
+import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../data/models/order_pending_action.dart';
-import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/help_feed/community/provider.dart';
+import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/loading_shimmer.dart';
@@ -173,7 +173,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
               _sliverHSpacer(12.0.h),
-        
+
               // Pending action
               if (isAuthenticated())
                 pendingActionAsyncValue.when(
@@ -443,7 +443,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   createdOn: details.createdOn,
                   fileUris: details.fileUris,
                   onPressed: () => postNotifier.onPressed(context, details),
-                  onThreeDot: () => postNotifier.onMoreOption(context, details, true),
+                  onThreeDot: () =>
+                      postNotifier.onMoreOption(context, details, true),
                   onShare: () =>
                       postNotifier.onShare(context, details.id, details.title),
                 );
@@ -452,7 +453,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               return ViewerTaskDetailsCard(
                 taskDetails: details,
                 onPressed: () => postNotifier.onPressed(context, details),
-                onThreeDot: () => postNotifier.onMoreOption(context, details, false),
+                onThreeDot: () =>
+                    postNotifier.onMoreOption(context, details, false),
                 onShare: () =>
                     postNotifier.onShare(context, details.id, details.title),
                 onOfferHelp: () =>

@@ -6,6 +6,7 @@ import '../../constants/text_style_constants.dart';
 import 'community/page.dart';
 import 'my_post/page.dart';
 import 'my_responses/page.dart';
+
 class HelpFeedPage extends ConsumerWidget {
   const HelpFeedPage({super.key});
 
@@ -39,11 +40,13 @@ class HelpFeedPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16.r),
                   color: Colors.blue.shade50,
                 ),
-                indicatorPadding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
+                indicatorPadding:
+                    EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
                 indicatorSize: TabBarIndicatorSize.tab,
                 labelColor: Colors.blue,
                 unselectedLabelColor: Colors.black54,
-                labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(color: Colors.blue),
+                labelStyle:
+                    Work4MeTextStyle.body2SemiBold.copyWith(color: Colors.blue),
                 unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
                 tabs: <Tab>[
                   Tab(
@@ -73,18 +76,18 @@ class HelpFeedPage extends ConsumerWidget {
                     ),
                   ),
                   Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(Icons.message_outlined, size: 18),
-                        SizedBox(width: 6.w),
-                        const Text('Response'),
-                      ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.message_outlined, size: 18),
+                          SizedBox(width: 6.w),
+                          const Text('Response'),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ],
               ),
             ),

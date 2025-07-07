@@ -24,7 +24,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
     final position = ref.read(positionStateProvider);
     final latitude = position?.latitude;
     final longitude = position?.longitude;
-    
+
     return await ServicesController.getVendorServices(
       serviceId: arg,
       latitude: latitude,

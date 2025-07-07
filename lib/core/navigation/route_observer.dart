@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Global route observer.
-final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
 /// Stores the name of the current active route.
 String? currentRouteName;

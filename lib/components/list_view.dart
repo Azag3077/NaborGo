@@ -84,7 +84,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                 16.0.verticalSpace,
                 TextField(
                   onChanged: (value) =>
-                  ref.read(_searchStateProvider.notifier).state = value,
+                      ref.read(_searchStateProvider.notifier).state = value,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   decoration: InputDecoration(
@@ -126,61 +126,61 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
               shouldCloseOnMinExtent: false,
               builder: (_, ScrollController scrollController) {
                 return ref.watch(provider).when(
-                  loading: _buildSpinner,
-                  error: (error, stackTrace) {
-                    return NetworkErrorWidget(
-                      error: error,
-                      stackTrace: stackTrace,
-                      actionCallback: () => ref.refresh(provider),
-                    );
-                  },
-                  data: (data) {
-                    final search = ref.watch(_searchStateProvider).trim();
-                    final items =
-                    data.where((e) => filterItems(e, search)).toList();
+                      loading: _buildSpinner,
+                      error: (error, stackTrace) {
+                        return NetworkErrorWidget(
+                          error: error,
+                          stackTrace: stackTrace,
+                          actionCallback: () => ref.refresh(provider),
+                        );
+                      },
+                      data: (data) {
+                        final search = ref.watch(_searchStateProvider).trim();
+                        final items =
+                            data.where((e) => filterItems(e, search)).toList();
 
-                    if (sort != null) items.sort(sort);
+                        if (sort != null) items.sort(sort);
 
-                    if (items.isEmpty) return _buildNoItemLayout();
+                        if (items.isEmpty) return _buildNoItemLayout();
 
-                    return ListView.builder(
-                      itemCount: items.length,
-                      controller: scrollController,
-                      padding: EdgeInsets.symmetric(vertical: 8.0.h),
-                      itemBuilder: (BuildContext context, int index) {
-                        final item = items.elementAt(index);
+                        return ListView.builder(
+                          itemCount: items.length,
+                          controller: scrollController,
+                          padding: EdgeInsets.symmetric(vertical: 8.0.h),
+                          itemBuilder: (BuildContext context, int index) {
+                            final item = items.elementAt(index);
 
-                        return ListTile(
-                          key: ValueKey(item),
-                          onTap: () => pop(context, item),
-                          title: Text(textBuilder(item)),
-                          visualDensity: VisualDensity.compact,
-                          contentPadding:
-                          EdgeInsets.symmetric(horizontal: 16.0.w),
-                          trailing: IgnorePointer(
-                            child: Checkbox(
-                              value: isSelected(item),
-                              onChanged: (_) {},
-                              materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4.0.r),
+                            return ListTile(
+                              key: ValueKey(item),
+                              onTap: () => pop(context, item),
+                              title: Text(textBuilder(item)),
+                              visualDensity: VisualDensity.compact,
+                              contentPadding:
+                                  EdgeInsets.symmetric(horizontal: 16.0.w),
+                              trailing: IgnorePointer(
+                                child: Checkbox(
+                                  value: isSelected(item),
+                                  onChanged: (_) {},
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(4.0.r),
+                                  ),
+                                  activeColor: epicBlue,
+                                  fillColor: isSelected(item)
+                                      ? null
+                                      : WidgetStateProperty.all(whiteText),
+                                  side: BorderSide(
+                                    width: 2.0.w,
+                                    color: textFormFieldBorderColor,
+                                  ),
+                                ),
                               ),
-                              activeColor: epicBlue,
-                              fillColor: isSelected(item)
-                                  ? null
-                                  : WidgetStateProperty.all(whiteText),
-                              side: BorderSide(
-                                width: 2.0.w,
-                                color: textFormFieldBorderColor,
-                              ),
-                            ),
-                          ),
+                            );
+                          },
                         );
                       },
                     );
-                  },
-                );
               },
             ),
           ),

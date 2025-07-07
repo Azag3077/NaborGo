@@ -12,9 +12,9 @@ import '../../../core/extensions/animation.dart';
 import '../../../data/models/service.dart';
 import '../../../utils/toast.dart';
 import '../../vendor_profile/components/media_picker.dart';
+import '../components/services_bottom_sheet.dart';
 import '../providers/base.dart';
 import '../providers/vendor.dart';
-import '../components/services_bottom_sheet.dart';
 
 class FormFieldsPage extends ConsumerWidget {
   const FormFieldsPage({super.key});

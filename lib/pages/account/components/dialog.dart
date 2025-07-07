@@ -9,6 +9,7 @@ import '../../unauthenticated/page.dart';
 
 class GuestSignInDialog extends StatelessWidget {
   const GuestSignInDialog(this.action, {super.key});
+
   final String action;
 
   @override

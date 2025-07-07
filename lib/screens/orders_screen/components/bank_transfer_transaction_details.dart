@@ -13,13 +13,22 @@ class BankTransferTransactionDetails extends StatelessWidget {
 
   final String leftText;
   final String rightText;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(leftText, style: Work4MeTextStyle.caption1Regular.copyWith(fontSize: 14.sp, color: mithrilColor),),
-        Text(rightText, style: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 13.sp, color: blackText),),
+        Text(
+          leftText,
+          style: Work4MeTextStyle.caption1Regular
+              .copyWith(fontSize: 14.sp, color: mithrilColor),
+        ),
+        Text(
+          rightText,
+          style: Work4MeTextStyle.h6SemiBold
+              .copyWith(fontSize: 13.sp, color: blackText),
+        ),
       ],
     );
   }

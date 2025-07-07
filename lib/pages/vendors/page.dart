@@ -92,9 +92,10 @@ class VendorsPage extends ConsumerWidget {
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         childCount:
-                        data.length + (showBottomLoadingSpinner ? 1 : 0),
-                            (context, index) {
-                          if (index == data.length && showBottomLoadingSpinner) {
+                            data.length + (showBottomLoadingSpinner ? 1 : 0),
+                        (context, index) {
+                          if (index == data.length &&
+                              showBottomLoadingSpinner) {
                             return Padding(
                               padding: EdgeInsets.symmetric(vertical: 16.0.h),
                               child: Center(

@@ -28,11 +28,23 @@ class ReviewTab extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: Text(Work4MeText.a, style: Work4MeTextStyle.h6SemiBold.copyWith(color: whiteText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
+                  child: Text(
+                    Work4MeText.a,
+                    style: Work4MeTextStyle.h6SemiBold.copyWith(
+                        color: whiteText,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
               SizedBox(width: 5.w),
-              Text(Work4MeText.armenSargsyan, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontSize: 16.sp, fontWeight: FontWeight.bold),),
+              Text(
+                Work4MeText.armenSargsyan,
+                style: Work4MeTextStyle.h6SemiBold.copyWith(
+                    color: blackText,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.bold),
+              ),
               const Spacer(),
               ...List.generate(
                 5,
@@ -45,7 +57,13 @@ class ReviewTab extends StatelessWidget {
             ],
           ),
           SizedBox(height: 10.h),
-          Text(Work4MeText.reviewComment, style: Work4MeTextStyle.h6SemiBold.copyWith(color: mithrilColor, fontSize: 11.sp, fontWeight: FontWeight.w400),),
+          Text(
+            Work4MeText.reviewComment,
+            style: Work4MeTextStyle.h6SemiBold.copyWith(
+                color: mithrilColor,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w400),
+          ),
         ],
       ),
     );

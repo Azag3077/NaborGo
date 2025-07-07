@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/network_error_widget.dart';
+// import '../post_order_details/components/scrollable_clipped_text.dart';
+import '../../components/scrollable_clipped_text.dart';
 import '../../components/scrollview.dart';
 import '../../data/models/feed.dart';
 import '../../screens/home_screen/components/loading_shimmer.dart';
-// import '../post_order_details/components/scrollable_clipped_text.dart';
-import '../../components/scrollable_clipped_text.dart';
 import 'components/card.dart';
 import 'provider.dart';
 

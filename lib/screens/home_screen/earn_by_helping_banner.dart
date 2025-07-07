@@ -34,7 +34,8 @@ class EarnByHelpingBanner extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8.0.r),
               ),
-              child: Icon(Icons.volunteer_activism, color: epicBlue, size: 24.0.h),
+              child:
+                  Icon(Icons.volunteer_activism, color: epicBlue, size: 24.0.h),
             ),
             12.horizontalSpace,
 
@@ -62,7 +63,8 @@ class EarnByHelpingBanner extends StatelessWidget {
               onTap: onExplore,
               borderRadius: BorderRadius.circular(8.0.r),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
+                padding:
+                    EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
                 decoration: BoxDecoration(
                   color: epicBlue,
                   borderRadius: BorderRadius.circular(8.0.r),
@@ -70,10 +72,9 @@ class EarnByHelpingBanner extends StatelessWidget {
                 child: Text(
                   'Explore>',
                   style: Work4MeTextStyle.caption2Regular.copyWith(
-                    fontWeight: FontWeight.w600,
-                    //color: Colors.blue.shade700,
-                    color: Colors.white
-                  ),
+                      fontWeight: FontWeight.w600,
+                      //color: Colors.blue.shade700,
+                      color: Colors.white),
                 ),
               ),
             ),
