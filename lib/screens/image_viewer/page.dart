@@ -1,9 +1,5 @@
-import 'dart:io';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:photo_view/photo_view.dart';
 
 import '../../components/place_holders.dart';
 import '../../components/video_player/ui.dart';
@@ -38,16 +34,6 @@ class ImageViewerPage extends ConsumerWidget {
     final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
 
     return Scaffold(
-      // appBar: AppBar(
-      //   backgroundColor: Colors.black,
-      //   foregroundColor: Colors.white,
-      //   title: args.title == null
-      //       ? null
-      //       : Text(
-      //           args.title!,
-      //           maxLines: 2,
-      //         ),
-      // ),
       backgroundColor: Colors.black,
       body: Stack(
         alignment: Alignment.bottomCenter,
@@ -58,20 +44,7 @@ class ImageViewerPage extends ConsumerWidget {
             onPageChanged: notifier.onPageChange,
             itemBuilder: (BuildContext context, int index) {
               final image = args.images.elementAt(index);
-              // return Hero(
-              return Container(
-                // tag: args.heroTag,
-                child: false
-                    ? PhotoView(
-                        minScale: PhotoViewComputedScale.contained,
-                        maxScale: PhotoViewComputedScale.contained * 5,
-                        imageProvider: image.isUrl
-                            ? CachedNetworkImageProvider(image)
-                            : Image.file(File(image)).image,
-                        // : Image.asset(image).image,
-                      )
-                    : VideoPlayer(image),
-              );
+              return VideoPlayer(image);
             },
           ),
 

@@ -12,7 +12,7 @@ class CancelOrderModalSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 209.h,
       width: double.infinity,
       // decoration: BoxDecoration(

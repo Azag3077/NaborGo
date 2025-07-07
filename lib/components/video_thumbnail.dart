@@ -31,7 +31,7 @@ class VideoThumbnailWidget extends StatelessWidget {
             alignment: Alignment.center,
             child: CircularProgressIndicator(
               color: epicBlue,
-              backgroundColor: epicBlue.withOpacity(.3),
+              backgroundColor: epicBlue.withValues(alpha: .3),
             ),
           );
         }

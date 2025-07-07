@@ -25,7 +25,6 @@ class NotificationHandler with WidgetsBindingObserver {
   /// Lifecycle event handler to detect when the app is resumed
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    print('Azag is in didChangeAppLifecycleState $state');
     if (state == AppLifecycleState.resumed && _resumeCompleter != null) {
       _resumeCompleter?.complete();
       _resumeCompleter = null;

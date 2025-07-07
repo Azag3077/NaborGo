@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/buttons.dart';
 import '../../components/text.dart';
 import '../../constants/asset_path.dart';
-import '../../constants/text_style_constants.dart';
 import 'provider.dart';
 
 class KycPage extends ConsumerWidget {

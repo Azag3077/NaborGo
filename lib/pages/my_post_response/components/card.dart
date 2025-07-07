@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../components/text.dart';
-import '../../../../../constants/asset_path.dart';
-import '../../../../../constants/color_constants.dart';
 import '../../../../../core/extensions/datetime.dart';
-import '../../../../../core/extensions/num.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
 
@@ -111,12 +107,12 @@ class MyResponseCard extends StatelessWidget {
           //   ),
           Row(
             children: <Widget>[
-              Text('data'),
-              Text('Price'),
-              Spacer(),
+              const Text('data'),
+              const Text('Price'),
+              const Spacer(),
               FilledButton(
                 onPressed: () {},
-                child: Text('Accept help'),
+                child: const Text('Accept help'),
               ),
             ],
           ),

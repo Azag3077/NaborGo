@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
-import '../../data/network/api_services/verification_codes.dart';
 import '../../pages/login/page.dart';
 import '../../routers/app_routes.dart';
 import '../verify_otp/page.dart';
@@ -30,8 +29,6 @@ class _State {
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
-  final _verificationController = VerificationCodesController();
-
   @override
   _State build() => const _State();
 
@@ -41,65 +38,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       email: email ?? state.email,
     );
   }
-
-  // Future<void> _sendVerification(BuildContext context) async {
-  //   final response = await _verificationController.create(
-  //     userName: state.email,
-  //     verificationType: VerificationType.email,
-  //   );
-  //
-  //   if (!context.mounted) return;
-  //
-  //   // TODO: Implement shared error message info.
-  //   if (response.data != true) return showToast(response.error!.message);
-  // }
-
-  // Future<void> onVerifyCode(
-  //   BuildContext context,
-  //   VerificationType verType,
-  // ) async {
-  //   showSpinnerDialog(context);
-  //
-  //   late final String provider;
-  //   late final String username;
-  //   late final String code;
-  //
-  //   if (verType.isEmail) {
-  //     code = state.emailCode;
-  //     provider = 'Email';
-  //     username = state.email;
-  //   } else {
-  //     provider = 'Phone number';
-  //     username = state.phone;
-  //     code = state.phoneCode;
-  //   }
-  //
-  //   final response = await _verificationController.validate(
-  //     userName: username,
-  //     code: code,
-  //   );
-  //
-  //   if (!context.mounted) return;
-  //   pop(context);
-  //
-  //   if (response.data != true) return showToast('Invalid code');
-  //
-  //   _timer?.cancel();
-  //   onPhoneCodeChanged('');
-  //   state = state.copyWith(popIndex: state.index + 1);
-  //
-  //   showSuccessDialog(
-  //     context: context,
-  //     image: ImageAssetNames.successfulVerification,
-  //     title: 'Congratulations',
-  //     subtitle: '$provider successfully verified',
-  //     buttonText: 'Next',
-  //     buttonCallback: () {
-  //       pop(context);
-  //       _updateIndex(1);
-  //     },
-  //   );
-  // }
 
   Future<void> onContinue(BuildContext context) async {
     updateState(isLoading: true);

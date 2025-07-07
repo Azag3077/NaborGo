@@ -37,7 +37,7 @@ class _Provider {
 
     if (context == null || !context.mounted) return;
 
-    pushReplacementNamed(context, OnboardingScreen.routeName);
+    pushReplacementNamed(context, routeName);
   }
 
   // TODO:: Not in use for now

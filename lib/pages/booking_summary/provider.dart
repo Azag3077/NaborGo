@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../constants/asset_path.dart';
 import '../../data/models/chat_details.dart';
-import '../../data/models/customer_orders.dart';
 import '../../data/network/api_response.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/paginated_provider.dart';
@@ -43,15 +42,6 @@ class _AsyncNotifier extends PaginatedNotifier<ChatDetails, Null> {
     final notification = state.value!.elementAt(index);
     state.value![index] = notification.markAsRead();
     state = AsyncData(state.value!);
-
-    final details = state.value!.elementAt(index);
-    // final order = CustomerOrder(
-    //   id: details.id,
-    //   vendorName: details.username,
-    //   photoFileUri: details.imageUrl!,
-    //   createdOn: details.datetime,
-    // );
-    // pushNamed(context, AppRoutes.chat.routeName, arguments: order);
   }
 
   void rateVendor(BuildContext context) =>

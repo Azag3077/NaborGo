@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../components/list_view.dart';
-import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 
 class _State {
@@ -30,19 +28,7 @@ class DocumentUploadScreenNotifier extends StateNotifier<_State> {
   DocumentUploadScreenNotifier() : super(_State());
 
   Future<void> onTapDocumentType(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      elevation: 0,
-      isScrollControlled: true,
-      builder: (_) {
-        return ListViewBottomSheet<String>(
-          title: 'Choose Identity Type',
-          itemsAsyncValue: documentTypeFutureProvider,
-          initialValue: state.documentType,
-          onSelected: (value) => state = state.copyWith(documentType: value),
-        );
-      },
-    );
+    /// Use [AsyncListViewBottomSheet] to avoid precision loss.
   }
 
   void onPickFile(BuildContext context) {

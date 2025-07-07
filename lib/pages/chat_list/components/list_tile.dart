@@ -137,14 +137,14 @@ class CallListTile extends StatelessWidget {
           spacing: 4.0.w,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(Icons.call),
+            const Icon(Icons.call),
             Column(
               spacing: 8.0,
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(details.datetime.toStr('hh:mm').toLowerCase()),
-                Text('Today'),
+                const Text('Today'),
               ],
             ),
           ],

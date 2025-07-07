@@ -59,14 +59,14 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
   }
 
   void _controllerListener() {
-    final notifier = ref.read(offerHelpPageProvider.notifier);
-
-    final price = _priceController.text.trim();
-    final description = _responseController.text.trim();
-    final hasChanged = price != widget.price || description != widget.response;
-
-    // notifier.updateIsEmpty(price.isEmpty);
-    // notifier.updateHasChanged(hasChanged);
+    // final notifier = ref.read(offerHelpPageProvider.notifier);
+    //
+    // final price = _priceController.text.trim();
+    // final description = _responseController.text.trim();
+    // final hasChanged = price != widget.price || description != widget.response;
+    //
+    // // notifier.updateIsEmpty(price.isEmpty);
+    // // notifier.updateHasChanged(hasChanged);
   }
 
   @override

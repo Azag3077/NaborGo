@@ -103,19 +103,6 @@ class GeolocatorHandler with WidgetsBindingObserver {
     });
   }
 
-  Stream<Position> get _positionStream1 async* {
-    await for (var _ in Stream.periodic(const Duration(seconds: 1))) {
-      final position = await Geolocator.getCurrentPosition();
-      final distance = _calculateDistance(position);
-      debugPrint('Yielding [$distance]');
-
-      if (distance == null || distance > 70) {
-        _position = position;
-        yield position;
-      }
-    }
-  }
-
   /// Show dialog to inform the user and navigate to app settings
   Future<bool?> _showPermissionDialog(BuildContext context) {
     return showDialog(

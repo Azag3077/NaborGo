@@ -1,8 +1,6 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:extended_image/extended_image.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +8,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../constants/asset_path.dart';
-import '../core/extensions/string.dart';
 import 'image.dart';
 
 class CustomCacheManager extends CacheManager {
@@ -138,24 +134,6 @@ class ImageLoader extends StatelessWidget {
   final Decoration? decoration;
   final Clip clipBehavior;
 
-  String get _image {
-    // return ImageAssetNames.emptyFeed;
-    // if (image.isNotEmpty) return image;
-
-    final random = Random();
-    final id = random.nextInt(71);
-
-    return 'https://i.pravatar.cc/150?img=$id';
-  }
-
-  String get _cacheKey {
-    final uri = Uri.parse(_image);
-    final path = uri.path;
-    final query = uri.query;
-
-    return path + query;
-  }
-
   @override
   Widget build(BuildContext context) {
     return ImageLoader1(
@@ -163,54 +141,6 @@ class ImageLoader extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
-        // dimension: dimension,
-        // radius: radius,
-        // rounded: rounded,
-    );
-    return Container(
-      decoration: decoration,
-      clipBehavior: clipBehavior,
-      height: height,
-      width: width,
-      child: _image.isUrl
-          // ? CachedNetworkImage(
-          //     key: ValueKey(Uri.parse(_image).path),
-          //     imageUrl: _image,
-          //     fit: fit,
-          //     // cacheKey: Uri.parse(_image).path,
-          //     cacheKey: _cacheKey,
-          //     cacheManager: CustomCacheManager(),
-          //     placeholder: (context, url) => _ImagePlaceHolder(),
-          //     errorWidget: (_, __, ___) => Icon(
-          //       Icons.error,
-          //       color: Colors.red.shade300,
-          //     ),
-          //   )
-          ? ImageAzag(
-              _image,
-              fit: fit,
-              width: width,
-              height: height,
-            )
-// ? Image.network(
-          //     _image,
-          //     height: widget.height, // height,
-          //     width: widget.width, // width,
-          //     fit: widget.fit,
-          //   )
-          : _image.pathIsAsset
-              ? Image.asset(
-                  _image,
-                  height: 100, // height,
-                  width: 100, // width,
-                  fit: fit,
-                )
-              : Image.file(
-                  File(_image),
-                  height: height,
-                  width: width,
-                  fit: fit,
-                ),
     );
   }
 }

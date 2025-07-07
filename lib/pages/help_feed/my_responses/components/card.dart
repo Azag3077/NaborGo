@@ -27,67 +27,60 @@ class ScrollableClippedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // padding: EdgeInsets.fromLTRB(10.0.w, 8.0.h, 10.0.w, 6.0.h),
-      // decoration: BoxDecoration(
-      //   borderRadius: BorderRadius.circular(8.0),
-      //   border: Border.all(color: Colors.grey.shade300),
-      // ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            spacing: 4.0.w,
-            children: <Widget>[
-              Icon(
-                Icons.arrow_forward,
-                size: 18.0.sp,
-                color: Colors.grey.shade600,
-              ),
-              Expanded(
-                child: Text(
-                  'Your response',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14.0.sp,
-                    height: 1.0,
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          spacing: 4.0.w,
+          children: <Widget>[
+            Icon(
+              Icons.arrow_forward,
+              size: 18.0.sp,
+              color: Colors.grey.shade600,
+            ),
+            Expanded(
+              child: Text(
+                'Your response',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.0.sp,
+                  height: 1.0,
                 ),
               ),
-              Chip(
-                label: Text(price.toPrice()),
-                backgroundColor: tileColor,
-                padding: EdgeInsets.symmetric(
-                  horizontal: 6.0.w,
-                  vertical: 2.0.h,
-                ),
-                labelPadding: EdgeInsets.zero,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: const VisualDensity(
-                  horizontal: -4,
-                  vertical: -4,
-                ),
-                labelStyle: TextStyle(
-                  color: epicBlue,
-                  fontSize: 12.0.sp,
-                ),
+            ),
+            Chip(
+              label: Text(price.toPrice()),
+              backgroundColor: tileColor,
+              padding: EdgeInsets.symmetric(
+                horizontal: 6.0.w,
+                vertical: 2.0.h,
               ),
-            ],
-          ),
-          Text(
-            datetime.toTimeAgoWithShortSuffix(),
-            style: Work4MeTextStyle.distanceTimeAgo
-          ),
-          if (content != null) ...[
-            4.0.verticalSpace,
-            ReadMoreText(
-              content!,
-              triggerMode: ReadMoreTriggerMode.wholeText,
-              style: Work4MeTextStyle.postContent.copyWith(height: 1.0)
+              labelPadding: EdgeInsets.zero,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: const VisualDensity(
+                horizontal: -4,
+                vertical: -4,
+              ),
+              labelStyle: TextStyle(
+                color: epicBlue,
+                fontSize: 12.0.sp,
+              ),
             ),
           ],
+        ),
+        Text(
+          datetime.toTimeAgoWithShortSuffix(),
+          style: Work4MeTextStyle.distanceTimeAgo
+        ),
+        if (content != null) ...[
+          4.0.verticalSpace,
+          ReadMoreText(
+            content!,
+            triggerMode: ReadMoreTriggerMode.wholeText,
+            style: Work4MeTextStyle.postContent.copyWith(height: 1.0)
+          ),
         ],
-      ),
+      ],
     );
   }
 }

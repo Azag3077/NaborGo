@@ -90,8 +90,6 @@ class _SwiperViewState extends ConsumerState<SwiperView> {
             onPageChanged: _onPageChanged,
             itemBuilder: (_, int index) {
               _getHeight(context, index);
-              final vendor = widget.contents.elementAt(index);
-
               return Column(
                 // It is very important to wrap child with column.
                 // Otherwise the height will not be retrieved.

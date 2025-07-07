@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/enums.dart';
 import '../../utils/providers.dart';
 import 'customer/page.dart';
 import 'vendor/page.dart';

@@ -32,7 +32,6 @@ import '../screens/chat/chat_screen.dart';
 import '../screens/complete_order/screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/media_display/page.dart';
-import '../screens/my_services/my_services_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/orders_screen/bank_transfer.dart';
 import '../screens/orders_screen/make_payment.dart';
@@ -98,7 +97,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.mediaDisplay.routeName: (context) => const MediaDisplayPage(),
   AppRoutes.bankAccountDetails.routeName: (context) =>
       const BankAccountDetailsScreen(),
-  AppRoutes.myServices.routeName: (context) => const MyServicesScreen(),
   AppRoutes.documentUpload.routeName: (context) => const DocumentUploadScreen(),
   AppRoutes.orderDetailsPage.routeName: (context) =>
       const OrderDetailsPageScreen(),

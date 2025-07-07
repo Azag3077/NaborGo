@@ -12,7 +12,7 @@ import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
 import '../../data/models/message_dto.dart';
-import '../../data/network/api_services/order-messages.dart';
+import '../../data/network/api_services/order_messages.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
@@ -178,7 +178,7 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
-    final paginatedData = args.isRegularOrder!
+    final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
         : await OrderMessagesController.getByPostOrderId(

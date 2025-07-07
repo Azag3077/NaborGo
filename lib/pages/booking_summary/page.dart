@@ -66,7 +66,6 @@ class BookingSummaryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stateAsyncValue = ref.watch(bookingSummaryPage(null));
     final notifier = ref.read(bookingSummaryPage(null).notifier);
 
     return Scaffold(

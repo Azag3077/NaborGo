@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
-import '../../../data/enums.dart';
 import '../../../utils/validators.dart';
 import '../providers/vendor.dart';
 

@@ -396,9 +396,9 @@ class OrderDetails {
   }) {
     return OrderDetails(
       id: id ?? this.id,
-      otherPartyName: vendorName ?? this.otherPartyName,
+      otherPartyName: vendorName ?? otherPartyName,
       price: price ?? this.price,
-      otherPartyPhotoFileUri: vendorPhotoFileUri ?? this.otherPartyPhotoFileUri,
+      otherPartyPhotoFileUri: vendorPhotoFileUri ?? otherPartyPhotoFileUri,
       serviceAction: serviceAction ?? this.serviceAction,
       createdOn: createdOn ?? this.createdOn,
       statusDateChanged: statusDateChanged ?? this.statusDateChanged,

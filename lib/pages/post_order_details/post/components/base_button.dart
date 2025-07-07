@@ -8,7 +8,6 @@ import '../../../../components/buttons.dart';
 import '../../../../core/extensions/animation.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/feed.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton({
@@ -88,9 +87,7 @@ class ActionButton extends StatelessWidget {
         case RegularOrderStatus.$Lost:
 
         default:
-        print('UNIMPLEMENTED 2 $status');
         return const SizedBox.shrink();
-          throw Exception();
       }
     } else {
       switch (status!) {
@@ -112,7 +109,6 @@ class ActionButton extends StatelessWidget {
         case RegularOrderStatus.$Lost:
 
         default:
-          print('UNIMPLEMENTED 3 $status');
           return const SizedBox.shrink();
       }
     }

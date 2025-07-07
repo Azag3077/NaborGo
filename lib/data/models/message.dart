@@ -1,4 +1,3 @@
-import '../network/file_download_service.dart';
 
 class MessageData {
   MessageData({
