@@ -326,7 +326,7 @@ class MainDetailsPage extends ConsumerWidget {
                       onOfferProfile: onOfferProfile!,
                     ),
 
-                  if (status.isAccepted &&
+                  if ((status.isAccepted || status.isAwaitingPayment) &&
                       dispute == null) ...[
                     32.0.verticalSpace,
                     Center(

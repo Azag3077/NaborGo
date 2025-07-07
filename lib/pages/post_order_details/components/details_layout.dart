@@ -113,7 +113,7 @@ class PostDetailLayout extends ConsumerWidget {
         bgColor = Colors.grey.shade200;
         fgColor = Colors.black54;
         text = '$username '
-            'is yet to accepted your offer!';
+            'is yet to accept your offer.';
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$Active:
         bgColor = const Color(0xFFA9D5B2);
