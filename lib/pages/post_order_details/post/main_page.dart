@@ -11,6 +11,7 @@ import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/models/offer.dart';
 import '../../../screens/image_viewer/provider.dart';
+import '../../../utils/providers.dart';
 import '../components/details_layout.dart';
 import '../components/interested_helpers_view.dart';
 import '../components/service_and_ref_row.dart';
@@ -112,6 +113,7 @@ class MainDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final currentUserId = ref.watch(userProfileProvider)!.id;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Task Details'),
@@ -222,6 +224,7 @@ class MainDetailsPage extends ConsumerWidget {
                   /// 📋 Request Details
                   PostDetailLayout(
                     username: username,
+                    currentUserId: currentUserId,
                     title: title,
                     content: content,
                     address: address,

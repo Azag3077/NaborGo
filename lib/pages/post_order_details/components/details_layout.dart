@@ -10,13 +10,13 @@ import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
-import '../regular/components/banner.dart';
 import 'animated_status_banner_wrapper.dart';
 
 class PostDetailLayout extends ConsumerWidget {
   const PostDetailLayout({
     super.key,
     required this.username,
+    required this.currentUserId,
     required this.title,
     this.content,
     required this.address,
@@ -33,6 +33,7 @@ class PostDetailLayout extends ConsumerWidget {
   });
 
   final String username;
+  final String currentUserId;
   final String title;
   final String? content;
   final String? address;
@@ -110,10 +111,17 @@ class PostDetailLayout extends ConsumerWidget {
   Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
     if (isCustomer) return const SizedBox.shrink();
 
+    if (status == RegularOrderStatus.$Accepted || status == RegularOrderStatus.$AwaitingPayment){
+      if (dispute != null){
+          return _buildDisputeBanner();
+        }
+    }
+    
     late final Color bgColor;
     late final Color fgColor;
     Color? borderColor;
     late final String text;
+
 
     switch (status) {
       case RegularOrderStatus.$Available:
@@ -125,18 +133,12 @@ class PostDetailLayout extends ConsumerWidget {
             'is yet to accept your offer.';
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$Active:
-        if (dispute != null){
-          return _buildDisputeBanner();
-        }
         bgColor = const Color(0xFFA9D5B2);
         fgColor = Colors.white;
         text = '$username '
             'accepted your offer! '
             'Go ahead and fulfill the request.';
       case RegularOrderStatus.$AwaitingPayment:
-      if (dispute != null){
-          return _buildDisputeBanner();
-        }
         bgColor = const Color(0xFFFFE082);
         fgColor = Colors.black87;
         text = 'You’ve successfully completed the task. '
@@ -312,14 +314,15 @@ class PostDetailLayout extends ConsumerWidget {
     const Color color = Colors.amber;
     const IconData icon = Icons.warning;
 
-    const Widget body = Text.rich(
+    Widget body = Text.rich(
       TextSpan(
         children: <InlineSpan>[
-          TextSpan(text: 'The job is on hold.', style: TextStyle(fontWeight: FontWeight.bold)),
-          TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+          const TextSpan(text: 'The job is on hold.', style: TextStyle(fontWeight: FontWeight.bold)),
+          const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
           TextSpan(
-            text: 'A problem was reported on this order '
-                'and is awaiting resolution by an admin.',
+             text: currentUserId == dispute!.createdById ? 
+                    'You reported an issue with this order. An admin will join the chat shortly to help resolve it.' 
+                    : 'This order has a reported issue. An admin is being notified to assist in resolution.',
           ),
         ],
       ),

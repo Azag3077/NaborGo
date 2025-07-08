@@ -21,6 +21,7 @@ class StatusBanner extends StatelessWidget {
     required this.isCanceling,
     required this.isConfirmingProgress,
     required this.isReportingNotStarted,
+    required this.currentUserId,
     required this.onAcceptPrice,
     required this.onCancelOrder,
     required this.onProposePrice,
@@ -36,6 +37,7 @@ class StatusBanner extends StatelessWidget {
   final bool isCanceling;
   final bool isConfirmingProgress;
   final bool isReportingNotStarted;
+  final String currentUserId;
   final VoidCallback onAcceptPrice;
   final VoidCallback onCancelOrder;
   final VoidCallback onProposePrice;
@@ -293,9 +295,10 @@ class StatusBanner extends StatelessWidget {
               children: <InlineSpan>[
                 _buildBoldTextSpan('The job is on hold.'),
                 const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-                const TextSpan(
-                  text: 'A problem was reported on this order '
-                      'and is awaiting resolution by an admin.',
+                TextSpan(
+                  text: currentUserId == details.dispute!.createdById ? 
+                    'You reported an issue with this order. An admin will join the chat shortly to help resolve it.' 
+                    : 'This order has a reported issue. An admin is being notified to assist in resolution.',
                 ),
               ],
             ),

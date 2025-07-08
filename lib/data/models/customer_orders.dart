@@ -552,17 +552,20 @@ class OrderExtraDetails {
 class Dispute {
   const Dispute({
     required this.status,
+    required this.createdById,
     this.outcome,
-    this.adminNotes,
+    this.adminNotes
   });
 
   final DisputeStatus status;
+  final String createdById;
   final DisputeOutcome? outcome;
   final String? adminNotes;
 
   factory Dispute.fromJson(Map<String, dynamic> json) {
     return Dispute(
       status: DisputeStatus.parse(json['status']),
+      createdById: json['createdById'],
       outcome: json['outcome'] == null
           ? null
           : DisputeOutcome.parse(json['outcome']),

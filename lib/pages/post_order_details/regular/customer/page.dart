@@ -8,6 +8,7 @@ import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
+import '../../../../utils/providers.dart';
 import '../../components/details_layout.dart';
 import '../../components/service_and_ref_row.dart';
 import '../../page.dart';
@@ -126,6 +127,8 @@ class _Page extends ConsumerWidget {
     final extraDetails = orderDetails.extraDetails ?? details_.extraDetails;
     final username = orderDetails.otherPartyName.split(' ').first;
 
+    final currentUserId = ref.watch(userProfileProvider)!.id;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) =>
@@ -158,6 +161,7 @@ class _Page extends ConsumerWidget {
                       StatusBanner(
                         orderDetails: orderDetails,
                         username: username,
+                        currentUserId: currentUserId,
                         isAccepting: isAccepting,
                         isCanceling: isCanceling,
                         isConfirmingProgress: isConfirmingProgress,
@@ -193,8 +197,10 @@ class _Page extends ConsumerWidget {
                     /// 📋 Request Details
                     PostDetailLayout(
                       username: 'customerName',
+                      currentUserId: currentUserId,
                       title: extraDetails?.requestMessage ?? 'No description',
                       address: extraDetails?.customerAddress,
+                      dispute: extraDetails?.dispute,
                       createdOn: orderDetails.createdOn,
                       fileUris: extraDetails?.fileUris ?? [],
                       isLoading: orderDetailsAsyncValue.isLoading,
