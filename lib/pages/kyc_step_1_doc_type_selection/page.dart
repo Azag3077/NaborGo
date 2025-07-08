@@ -9,15 +9,15 @@ import '../../constants/color_constants.dart';
 import '../../utils/enums.dart';
 import 'provider.dart';
 
-class KycStep1 extends ConsumerWidget {
-  const KycStep1({super.key});
+class KycStep1DocTypeSelectionPage extends ConsumerWidget {
+  const KycStep1DocTypeSelectionPage({super.key});
 
-  static const routeName = 'kyc-step-1';
+  static const routeName = 'kyc-step-1-doc-type-selection';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(kycStep1PageProvider);
-    final notifier = ref.read(kycStep1PageProvider.notifier);
+    final state = ref.watch(kycStep1DocTypeSelectionPageProvider);
+    final notifier = ref.read(kycStep1DocTypeSelectionPageProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(

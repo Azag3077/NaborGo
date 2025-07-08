@@ -9,14 +9,14 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import 'provider.dart';
 
-class KycStep2 extends ConsumerWidget {
-  const KycStep2({super.key});
+class KycStep2TakePhotoIntroPage extends ConsumerWidget {
+  const KycStep2TakePhotoIntroPage({super.key});
 
-  static const routeName = 'kyc-step-2';
+  static const routeName = 'kyc-step-2-take-photo-intro';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(kycStep2PageProvider);
+    final notifier = ref.read(kycStep2TakePhotoIntroPageProvider);
 
     return Scaffold(
       appBar: AppBar(

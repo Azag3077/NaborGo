@@ -7,14 +7,14 @@ import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import 'provider.dart';
 
-class KycPage extends ConsumerWidget {
-  const KycPage({super.key});
+class KycGetStartedPage extends ConsumerWidget {
+  const KycGetStartedPage({super.key});
 
-  static const routeName = 'kyc';
+  static const routeName = 'kyc-get-started';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(kycPageProvider);
+    final notifier = ref.read(kycGetStartedPageProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -24,7 +24,7 @@ class KycPage extends ConsumerWidget {
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
       body: ListView(
-        padding: EdgeInsets.all(20.sp),
+        padding: EdgeInsets.all(20.spMin),
         children: <Widget>[
           12.0.verticalSpace,
           Align(
@@ -33,7 +33,7 @@ class KycPage extends ConsumerWidget {
               "Let's get started",
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 24.0.sp,
+                fontSize: 24.0.spMin,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -45,7 +45,7 @@ class KycPage extends ConsumerWidget {
             'complete our identity verification process',
             style: TextStyle(
               color: const Color(0xFF8D8A90),
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
               height: 1.6,
             ),
           ),
@@ -95,7 +95,7 @@ class _ListTile extends StatelessWidget {
           title: Text(
             title,
             style: TextStyle(
-              fontSize: 16.0.sp,
+              fontSize: 16.0.spMin,
               fontFamily: 'Roboto',
               fontWeight: FontWeight.w500,
             ),
@@ -103,7 +103,8 @@ class _ListTile extends StatelessWidget {
           subtitle: Text(
             subtitle,
             style: TextStyle(
-              fontSize: 12.0.sp,
+              // fontSize: 12.0.spMin,
+              fontSize: 12.0.spMin,
               fontFamily: 'Roboto',
             ),
           ),

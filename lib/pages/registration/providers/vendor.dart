@@ -12,7 +12,7 @@ import '../../../data/network/api_services/auth.dart';
 import '../../../routers/router.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
-import '../../kyc/page.dart';
+import '../../kyc_get_started/page.dart';
 import '../../login/page.dart';
 import '../form_fields/business_details.dart';
 import 'base.dart';
@@ -219,7 +219,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       buttonText: 'Log In',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
-        KycPage.routeName,
+        KycGetStartedPage.routeName,
         until: LoginScreen.routeName,
       ),
     );

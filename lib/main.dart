@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,9 +48,12 @@ class KeyboardService with WidgetsBindingObserver {
 final navigatorKey = GlobalKey<NavigatorState>();
 final routeObserver = TrackingRouteObserver();
 
+late final List<CameraDescription> cameras;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  KeyboardService.instance; // Initialize it
+  KeyboardService.instance;
+  cameras = await availableCameras();
 
   await DioClient().initializeClient();
   await Firebase.initializeApp(

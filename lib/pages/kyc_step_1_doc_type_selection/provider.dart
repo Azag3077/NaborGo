@@ -7,10 +7,9 @@ import '../../components/list_view.dart';
 import '../../routers/router.dart';
 import '../../utils/enums.dart';
 import '../../utils/providers.dart';
-import '../kyc_step_2/page.dart';
-import 'page.dart';
+import '../kyc_step_2_take_photo_intro/page.dart';
 
-final kycStep1PageProvider =
+final kycStep1DocTypeSelectionPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
 
 class _State {
@@ -65,6 +64,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onSelectedDocType(DocumentType choice) =>
       state = state.copyWith(docType: choice);
+
   void onContinue(BuildContext context) =>
-      pushNamed(context, KycStep2.routeName);
+      pushNamed(context, KycStep2TakePhotoIntroPage.routeName);
 }

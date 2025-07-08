@@ -10,9 +10,10 @@ import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
 import '../pages/issue_report/page.dart';
-import '../pages/kyc/page.dart';
-import '../pages/kyc_step_1/page.dart';
-import '../pages/kyc_step_2/page.dart';
+import '../pages/kyc_get_started/page.dart';
+import '../pages/kyc_step_1_doc_type_selection/page.dart';
+import '../pages/kyc_step_2_take_photo_intro/page.dart';
+import '../pages/kyc_step_3/page.dart';
 import '../pages/login/page.dart';
 import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
@@ -53,7 +54,7 @@ T _getArgs<T>(BuildContext context) =>
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  '/': (context) => const KycPage(),
+  '/': (context) => const KycGetStartedPage(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
       SelectUserTypeScreen(_getArgs(context) ?? false),
@@ -61,9 +62,10 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   SelectSignupType.routeName: (context) => const SelectSignupType(),
   RegistrationPage.routeName: (context) => const RegistrationPage(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
-  KycPage.routeName: (context) => const KycPage(),
-  KycStep1.routeName: (context) => const KycStep1(),
-  KycStep2.routeName: (context) => const KycStep2(),
+  KycGetStartedPage.routeName: (context) => const KycGetStartedPage(),
+  KycStep1DocTypeSelectionPage.routeName: (context) => const KycStep1DocTypeSelectionPage(),
+  KycStep2TakePhotoIntroPage.routeName: (context) => const KycStep2TakePhotoIntroPage(),
+  KycStep3TakePhotoPage.routeName: (context) => const KycStep3TakePhotoPage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
