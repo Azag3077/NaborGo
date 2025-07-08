@@ -16,6 +16,7 @@ import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/chat/chat_screen_args.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/dail_contact.dart';
+import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../dispute/page.dart';
 import '../../../issue_report/page.dart';
@@ -371,6 +372,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   }
 
   Future<void> onReportIssue(BuildContext context) async {
+
+    final currentUserId = ref.watch(userProfileProvider)!.id;
     final didReport =
         await pushNamed(context, IssueReportPage.routeName, arguments: arg);
 
@@ -380,7 +383,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
       final extraDetails = orderDetails.extraDetails!;
       final value = orderDetails.copyWith(
         extraDetails: extraDetails.copyWith(
-          dispute: const Dispute(
+          dispute: Dispute(
+            createdById: currentUserId,
             status: DisputeStatus.$Pending,
           ),
         ),
