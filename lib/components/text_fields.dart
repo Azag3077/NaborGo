@@ -342,6 +342,7 @@ class ChevronButton extends StatelessWidget {
     this.text,
     this.validator,
     this.labelIcon,
+    this.leading,
     this.margin = const EdgeInsets.only(bottom: 16),
   });
 
@@ -350,6 +351,7 @@ class ChevronButton extends StatelessWidget {
   final String hintText;
   final String? text;
   final IconData? labelIcon;
+  final Widget? leading;
   final FormFieldValidator<String>? validator;
   final EdgeInsets margin;
 
@@ -380,8 +382,9 @@ class ChevronButton extends StatelessWidget {
                           child: Text(
                             label!,
                             style: TextStyle(
+                              color: const Color(0xFF1D1D1D),
+                              fontWeight: FontWeight.w500,
                               fontSize: 16.0.sp,
-                              color: const Color(0xFF121A2C),
                             ),
                           ),
                         ),
@@ -398,10 +401,15 @@ class ChevronButton extends StatelessWidget {
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.0.r),
-                      side: BorderSide(color: textFormFieldBorderColor),
+                      side: BorderSide(
+                        color: textFormFieldBorderColor,
+                        width: 1.4.w,
+                      ),
                     ),
                     child: Row(
+                      spacing: 8.0.w,
                       children: <Widget>[
+                        if (leading != null) leading!,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,24 +417,28 @@ class ChevronButton extends StatelessWidget {
                               if (text != null)
                                 Text(
                                   text!,
-                                  style: Work4MeTextStyle.body2Medium,
+                                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                                    color: black1,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 )
                               else
                                 Text(
                                   hintText,
-                                  style: text == null
-                                      ? Work4MeTextStyle.body2Regular.copyWith(
-                                          fontSize: 15.0.sp,
-                                          fontWeight: FontWeight.w500,
-                                        )
-                                      : Work4MeTextStyle.caption1Regular
-                                          .copyWith(fontSize: 12.0.sp),
+                                  style: Work4MeTextStyle.body2Regular.copyWith(
+                                    fontSize: 15.0.sp,
+                                    fontWeight: FontWeight.w500,
+                                  )
+                                  ,
                                 ),
                             ],
                           ),
                         ),
-                        SizedBox(width: 8.0.w),
-                        const Icon(Icons.expand_more),
+                        Icon(
+                          Icons.expand_more,
+                          color: Colors.blueGrey,
+                          size: 20.0.sp,
+                        ),
                       ],
                     ),
                   ),

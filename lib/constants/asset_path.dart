@@ -41,6 +41,13 @@ class ImageAssetNames {
   static const idCard = '$_root/id-card.png';
   static const faceId = '$_root/face-id.png';
   static const dollar = '$_root/dollar.png';
+
+  static const _docType = 'assets/images/doc_type';
+  static const nin = '$_docType/nin.png';
+  static const driversLicense = '$_docType/drivers-license.png';
+  static const intlPassport = '$_docType/international-passport.png';
+
+  static const bigCard = '$_root/big-card.png';
 }
 
 class Work4MeAssetsPath {

@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../components/app_buttons.dart';
+import '../../components/text.dart';
+import '../../components/text_fields.dart';
+import '../../constants/color_constants.dart';
+import '../../utils/enums.dart';
+import 'provider.dart';
+
+class KycStep1 extends ConsumerWidget {
+  const KycStep1({super.key});
+
+  static const routeName = 'kyc-step-1';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(kycStep1PageProvider);
+    final notifier = ref.read(kycStep1PageProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 1,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Select your ID type'),
+        shadowColor: Colors.black.withValues(alpha: .4),
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 18.0.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            24.0.verticalSpace,
+            Text(
+              'Select ID type',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 24.0.sp,
+                color: const Color(0xFF2B2B2B),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
+            ),
+            12.0.verticalSpace,
+            ChevronButton(
+              label: 'Document Issuing Country/Region',
+              hintText: 'Select document country/region',
+              text: state.country?.name,
+              leading: state.country == null
+                  ? null
+                  : Text(
+                      state.country!.flag,
+                      style: TextStyle(fontSize: 20.0.sp),
+                    ),
+              onPressed: () => notifier.onTapState(context),
+            ),
+
+            12.0.verticalSpace,
+            Text(
+              'What method would you prefer to use?',
+              style: TextStyle(
+                color: const Color(0xFF1D1D1D),
+                fontWeight: FontWeight.w500,
+                fontSize: 16.0.sp,
+              ),
+            ),
+            4.0.verticalSpace,
+
+            ///
+            ...DocumentType.values.map((docType) {
+              return _ListTile(
+                leadingImage: docType.icon,
+                title: docType.text,
+                isSelected: docType == state.docType,
+                onTap: () => notifier.onSelectedDocType(docType),
+              );
+            }),
+
+            ///
+            32.0.verticalSpace,
+            AppButton.filled(
+              text: 'Continue',
+              padding: EdgeInsets.symmetric(vertical: 14.0.h),
+              mainAxisSize: MainAxisSize.max,
+              onPressed: state.docType == null || state.country == null
+                  ? null
+                  : () => notifier.onContinue(context),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: const PrivacyPolicyText(),
+    );
+  }
+}
+
+class _ListTile extends StatelessWidget {
+  const _ListTile({
+    required this.leadingImage,
+    required this.isSelected,
+    required this.title,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool isSelected;
+  final String leadingImage;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.0.h),
+      child: ListTile(
+        onTap: onTap,
+        leading: Image.asset(leadingImage),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 16.0.sp,
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0.r),
+          side: BorderSide(
+            color: Colors.grey.shade300,
+            width: 1.4.w,
+          ),
+        ),
+        trailing: IgnorePointer(
+          child: Radio(
+            value: isSelected,
+            groupValue: true,
+            onChanged: (_) {},
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            activeColor: epicBlue,
+            fillColor: WidgetStateColor.resolveWith((callback) {
+              if (callback.contains(WidgetState.selected)) {
+                return epicBlue;
+              }
+              return Colors.blueGrey.shade300;
+            }),
+          ),
+        ),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 8.0.w,
+          vertical: 8.0.h,
+        ),
+      ),
+    );
+  }
+}

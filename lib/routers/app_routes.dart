@@ -11,6 +11,8 @@ import '../pages/edit_profile/page.dart';
 import '../pages/help_feed/page.dart';
 import '../pages/issue_report/page.dart';
 import '../pages/kyc/page.dart';
+import '../pages/kyc_step_1/page.dart';
+import '../pages/kyc_step_2/page.dart';
 import '../pages/login/page.dart';
 import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
@@ -51,7 +53,7 @@ T _getArgs<T>(BuildContext context) =>
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  // '/': (context) => const KycPage(),
+  '/': (context) => const KycPage(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
       SelectUserTypeScreen(_getArgs(context) ?? false),
@@ -60,6 +62,8 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   RegistrationPage.routeName: (context) => const RegistrationPage(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycPage.routeName: (context) => const KycPage(),
+  KycStep1.routeName: (context) => const KycStep1(),
+  KycStep2.routeName: (context) => const KycStep2(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
@@ -94,7 +98,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
   AppRoutes.walletTransactionHistoryFilter.routeName: (context) =>
       const WalletTransactionHistoryFilterScreen(),
-  AppRoutes.mediaDisplay.routeName: (context) => const MediaDisplayPage(),
   AppRoutes.bankAccountDetails.routeName: (context) =>
       const BankAccountDetailsScreen(),
   AppRoutes.documentUpload.routeName: (context) => const DocumentUploadScreen(),
