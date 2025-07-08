@@ -11,6 +11,7 @@ import '../../../data/models/customer_orders.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
 import '../regular/components/banner.dart';
+import 'animated_status_banner_wrapper.dart';
 
 class PostDetailLayout extends ConsumerWidget {
   const PostDetailLayout({
@@ -329,53 +330,11 @@ class PostDetailLayout extends ConsumerWidget {
       text: 'View Dispute Thread',
     );
 
-    return Column(
-      children: <Widget>[
-        AnimatedAlertBanner(
-          borderRadius: BorderRadius.circular(8.0.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              vertical: 8.0.h,
-              horizontal: 12.0.w,
-            ),
-            margin: EdgeInsets.symmetric(vertical: 6.0.h),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(8.0.r),
-            ),
-            child: Column(
-              spacing: 8.0.h,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                2.0.verticalSpace,
-                Row(
-                  spacing: 8.0.w,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(
-                      icon,
-                      size: 30.0.sp,
-                      color: color,
-                    ),
-                    Expanded(
-                      child: DefaultTextStyle(
-                        style: TextStyle(
-                          fontSize: 14.0.sp,
-                          color: Colors.black.withValues(alpha: .7),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ],
-                ),
-                base,
-              ],
-            ),
-          ),
-        ),
-        Divider(height: 14.0.h).animate(delay: 200.ms).fade(duration: 600.ms),
-      ],
+    return AnimatedStatusBannerWrapper(
+      icon: icon,
+      color: color,
+      body: body,
+      action: base,
     );
   }
 }

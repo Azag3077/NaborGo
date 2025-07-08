@@ -10,6 +10,7 @@ import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
+import '../../components/animated_status_banner_wrapper.dart';
 
 class StatusBanner extends StatelessWidget {
   const StatusBanner({
@@ -354,54 +355,12 @@ class StatusBanner extends StatelessWidget {
           ),
         );
     }
-
-    return Column(
-      children: <Widget>[
-        AnimatedAlertBanner(
-          borderRadius: BorderRadius.circular(8.0.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              vertical: 8.0.h,
-              horizontal: 12.0.w,
-            ),
-            margin: EdgeInsets.symmetric(vertical: 6.0.h),
-            decoration: BoxDecoration(
-              color: bgColor ?? color.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(8.0.r),
-            ),
-            child: Column(
-              spacing: 8.0.h,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                2.0.verticalSpace,
-                Row(
-                  spacing: 8.0.w,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(
-                      icon ?? Icons.info,
-                      size: 30.0.sp,
-                      color: color,
-                    ),
-                    Expanded(
-                      child: DefaultTextStyle(
-                        style: TextStyle(
-                          fontSize: 14.0.sp,
-                          color: Colors.black.withValues(alpha: .7),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ],
-                ),
-                base,
-              ],
-            ),
-          ),
-        ),
-        Divider(height: 14.0.h).animate(delay: 200.ms).fade(duration: 600.ms),
-      ],
+    return AnimatedStatusBannerWrapper(
+      icon: icon ?? Icons.info,
+      color: color,
+      bgColor: bgColor,
+      body: body,
+      action: base,
     );
   }
 }
