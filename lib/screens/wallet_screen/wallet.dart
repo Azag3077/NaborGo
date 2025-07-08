@@ -39,7 +39,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 child: Text(
                   Work4MeText.walletBalance,
                   style: Work4MeTextStyle.h6SemiBold
-                      .copyWith(fontSize: 12.sp, color: caption1Regular),
+                      .copyWith(fontSize: 12.spMin, color: caption1Regular),
                 ),
               ),
               SizedBox(height: 10.h),
@@ -95,7 +95,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     Work4MeText.transactionHistory,
                     style: Work4MeTextStyle.caption1Regular.copyWith(
                         color: blackText,
-                        fontSize: 16.sp,
+                        fontSize: 16.spMin,
                         fontWeight: FontWeight.w500),
                   ),
                   GestureDetector(

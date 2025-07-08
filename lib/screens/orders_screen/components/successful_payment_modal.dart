@@ -68,7 +68,7 @@ class _SuccessfulPaymentModalSheetState
                 Work4MeText.paymentSuccessful,
                 style: Work4MeTextStyle.h6SemiBold.copyWith(
                     color: blackText,
-                    fontSize: 24.sp,
+                    fontSize: 24.spMin,
                     fontWeight: FontWeight.bold),
               ),
             ),
@@ -78,7 +78,7 @@ class _SuccessfulPaymentModalSheetState
                 Work4MeText.order,
                 style: Work4MeTextStyle.caption1Regular.copyWith(
                     color: mithrilColor,
-                    fontSize: 16.sp,
+                    fontSize: 16.spMin,
                     fontWeight: FontWeight.w400),
               ),
             ),
@@ -99,7 +99,7 @@ class _SuccessfulPaymentModalSheetState
                       Work4MeText.a,
                       style: Work4MeTextStyle.h6SemiBold.copyWith(
                           color: whiteText,
-                          fontSize: 16.sp,
+                          fontSize: 16.spMin,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -109,7 +109,7 @@ class _SuccessfulPaymentModalSheetState
                   Work4MeText.armenSargsyan,
                   style: Work4MeTextStyle.h6SemiBold.copyWith(
                       color: blackText,
-                      fontSize: 16.sp,
+                      fontSize: 16.spMin,
                       fontWeight: FontWeight.bold),
                 ),
               ],
@@ -119,7 +119,7 @@ class _SuccessfulPaymentModalSheetState
               Work4MeText.score,
               style: Work4MeTextStyle.caption1Regular.copyWith(
                   color: mithrilColor,
-                  fontSize: 18.sp,
+                  fontSize: 18.spMin,
                   fontWeight: FontWeight.w400),
             ),
             SizedBox(height: 5.sp),
@@ -168,7 +168,7 @@ class _SuccessfulPaymentModalSheetState
               backgroundColor: epicBlue,
               side: BorderSide(color: epicBlue),
               color: whiteText,
-              fontSize: 18.sp,
+              fontSize: 18.spMin,
               onPressed: () {
                 pushNamed(
                   context,
@@ -183,7 +183,7 @@ class _SuccessfulPaymentModalSheetState
                 child: Text(
                   Work4MeText.onboardingSkip,
                   style: Work4MeTextStyle.caption1Regular
-                      .copyWith(fontSize: 18.sp, color: epicBlue),
+                      .copyWith(fontSize: 18.spMin, color: epicBlue),
                 ),
               ),
             ),

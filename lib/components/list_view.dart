@@ -13,6 +13,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
     required this.title,
     required this.provider,
     required this.textBuilder,
+    this.leadingBuilder,
     required this.isSelected,
     required this.filterItems,
     this.sort,
@@ -21,6 +22,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
   final String title;
   final FutureProvider<List<T>> provider;
   final String Function(T) textBuilder;
+  final Widget Function(T)? leadingBuilder;
   final bool Function(T) isSelected;
   final bool Function(T, String) filterItems;
   final int Function(T a, T b)? sort;
@@ -68,7 +70,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                       title,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 20.0.sp,
+                        fontSize: 20.0.spMin,
                       ),
                     ),
                     CloseButton(
@@ -95,7 +97,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                     prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
                     hintText: 'Search by name...',
                     hintStyle: TextStyle(
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       fontWeight: FontWeight.normal,
                     ),
                     contentPadding: EdgeInsets.zero,
@@ -153,27 +155,34 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                             return ListTile(
                               key: ValueKey(item),
                               onTap: () => pop(context, item),
-                              title: Text(textBuilder(item)),
+                              leading: leadingBuilder?.call(item),
+                              title: Text(
+                                textBuilder(item),
+                                style: TextStyle(
+                                  fontSize: 15.0.spMin,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black.withValues(alpha: .7),
+                                ),
+                              ),
                               visualDensity: VisualDensity.compact,
                               contentPadding:
                                   EdgeInsets.symmetric(horizontal: 16.0.w),
                               trailing: IgnorePointer(
-                                child: Checkbox(
+                                child: Radio(
                                   value: isSelected(item),
+                                  groupValue: true,
                                   onChanged: (_) {},
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4.0.r),
-                                  ),
                                   activeColor: epicBlue,
-                                  fillColor: isSelected(item)
-                                      ? null
-                                      : WidgetStateProperty.all(whiteText),
-                                  side: BorderSide(
-                                    width: 2.0.w,
-                                    color: textFormFieldBorderColor,
-                                  ),
+                                  fillColor:
+                                      WidgetStateColor.resolveWith((callback) {
+                                    if (callback
+                                        .contains(WidgetState.selected)) {
+                                      return epicBlue;
+                                    }
+                                    return Colors.blueGrey.shade300;
+                                  }),
                                 ),
                               ),
                             );

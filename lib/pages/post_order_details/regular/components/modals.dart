@@ -63,7 +63,7 @@ class RenegotiateDialog extends StatelessWidget {
                 'Renegotiate Price?',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 20.0.sp,
+                  fontSize: 20.0.spMin,
                 ),
               ),
             ),
@@ -80,7 +80,7 @@ class RenegotiateDialog extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14.0.sp,
+                fontSize: 14.0.spMin,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -143,7 +143,7 @@ class _ProposeNewPriceDialog extends StatelessWidget {
                 'Propose new price',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 20.0.sp,
+                  fontSize: 20.0.spMin,
                 ),
               ),
               shape: RoundedRectangleBorder(
@@ -157,7 +157,7 @@ class _ProposeNewPriceDialog extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       text: 'Current proposed price: ',
-                      style: TextStyle(fontSize: 13.0.sp),
+                      style: TextStyle(fontSize: 13.0.spMin),
                       children: <InlineSpan>[
                         TextSpan(
                           text: price.toPrice(),
@@ -243,14 +243,14 @@ class CancelAlertModal extends StatelessWidget {
                     'Cancel this order?',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 20.0.sp,
+                      fontSize: 20.0.spMin,
                     ),
                   ),
                   18.0.verticalSpace,
                   Text(
                     message ?? 'Are you sure you want to continue?',
                     style: TextStyle(
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -305,7 +305,7 @@ class OrderNotStartedModal extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 20.0.sp,
+                      fontSize: 20.0.spMin,
                     ),
                   ),
                   18.0.verticalSpace,
@@ -317,7 +317,7 @@ class OrderNotStartedModal extends StatelessWidget {
                     'or wait for the vendor to begin',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -388,7 +388,7 @@ class WhereIsMyVendorModal extends ConsumerWidget {
             style: TextStyle(
               fontWeight: FontWeight.w500,
               color: Colors.blueGrey.shade600,
-              fontSize: 15.0.sp,
+              fontSize: 15.0.spMin,
             ),
           ),
           48.0.verticalSpace,
@@ -432,7 +432,7 @@ class WhereIsMyVendorModal extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 20.0.sp,
+                    fontSize: 20.0.spMin,
                   ),
                 ),
               ),
@@ -445,7 +445,7 @@ class WhereIsMyVendorModal extends ConsumerWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     color: Colors.blueGrey.shade600,
-                    fontSize: 15.0.sp,
+                    fontSize: 15.0.spMin,
                   ),
                 ),
               ),

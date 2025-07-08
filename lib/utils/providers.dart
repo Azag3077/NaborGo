@@ -1,8 +1,6 @@
 import 'dart:convert';
 
-import 'package:country_state_city/models/models.dart';
-import 'package:country_state_city/utils/city_utils.dart';
-import 'package:country_state_city/utils/state_utils.dart';
+import 'package:country_state_city/country_state_city.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -18,6 +16,9 @@ final positionStateProvider = StateProvider<Position?>((_) => null);
 
 final statesFutureProvider =
     FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
+
+final countriesFutureProvider =
+    FutureProvider<List<Country>>((_) async => await getAllCountries());
 
 final citiesFutureProvider = FutureProvider<List<City>>((ref) async {
   final state = ref.watch(selectedStateProvider);

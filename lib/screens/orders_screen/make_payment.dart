@@ -42,7 +42,7 @@
 //                 child: Center(
 //                   child: SizedBox(
 //                     width: 300.w,
-//                     child: Text( Work4MeText.ensure, style: Work4MeTextStyle.caption1Regular.copyWith(color: crowsHeadColor, fontSize: 12.sp, fontWeight: FontWeight.w300),textAlign: TextAlign.center,),
+//                     child: Text( Work4MeText.ensure, style: Work4MeTextStyle.caption1Regular.copyWith(color: crowsHeadColor, fontSize: 12.spMin, fontWeight: FontWeight.w300),textAlign: TextAlign.center,),
 //                   ),
 //                 ),
 //               ),
@@ -57,7 +57,7 @@
 //                 child: Column(
 //                   crossAxisAlignment: CrossAxisAlignment.center,
 //                   children: [
-//                     Text(Work4MeText.totalNegotiatedAmount, style: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 14.sp, color: mithrilColor),),
+//                     Text(Work4MeText.totalNegotiatedAmount, style: Work4MeTextStyle.h6SemiBold.copyWith(fontSize: 14.spMin, color: mithrilColor),),
 //                     Text(Work4MeText.negotiatedAmount, style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText, fontWeight: FontWeight.w500),),
 //                   ],
 //                 ),

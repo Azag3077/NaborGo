@@ -116,7 +116,7 @@ class CustomFilledButton extends StatelessWidget {
                 child: Text(
                   text,
                   style: TextStyle(
-                    fontSize: 16.0.sp,
+                    fontSize: 16.0.spMin,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

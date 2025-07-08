@@ -52,7 +52,7 @@ class PendingOrdersWidget extends StatelessWidget {
                                     .copyWith(
                                         color: blackText,
                                         fontWeight: FontWeight.w500,
-                                        fontSize: 18.sp),
+                                        fontSize: 18.spMin),
                               ),
                               SizedBox(
                                 width: 10.w,
@@ -96,7 +96,7 @@ class PendingOrdersWidget extends StatelessWidget {
                       backgroundColor: selfidWhiteColor,
                       side: BorderSide(color: selfidWhiteColor),
                       color: salmonRedColor,
-                      fontSize: 20.sp,
+                      fontSize: 20.spMin,
                       onPressed: () {
                         showModalBottomSheet(
                             context: context,
@@ -151,7 +151,7 @@ class PendingOrdersWidget extends StatelessWidget {
                                     .copyWith(
                                         color: blackText,
                                         fontWeight: FontWeight.w500,
-                                        fontSize: 18.sp),
+                                        fontSize: 18.spMin),
                               ),
                               SizedBox(
                                 width: 10.w,

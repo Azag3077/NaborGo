@@ -42,7 +42,7 @@ class LogoutBottomSheetContent extends StatelessWidget {
               Text(
                 'Log Out',
                 style: TextStyle(
-                  fontSize: 32.0.sp,
+                  fontSize: 32.0.spMin,
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFF0E0E0E),
                 ),
@@ -51,7 +51,7 @@ class LogoutBottomSheetContent extends StatelessWidget {
                 'Are you sure you want to log out?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16.0.sp,
+                  fontSize: 16.0.spMin,
                   fontWeight: FontWeight.normal,
                   color: Colors.black.withValues(alpha: .65),
                 ),

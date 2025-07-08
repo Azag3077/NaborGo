@@ -59,7 +59,7 @@ class UserTypeCard extends StatelessWidget {
                   style: TextStyle(
                     color: const Color(0xFF2B2B2B),
                     fontWeight: FontWeight.w600,
-                    fontSize: 16.0.sp,
+                    fontSize: 16.0.spMin,
                   ),
                 ),
                 4.0.verticalSpace,

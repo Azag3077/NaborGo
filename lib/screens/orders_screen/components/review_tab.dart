@@ -32,7 +32,7 @@ class ReviewTab extends StatelessWidget {
                     Work4MeText.a,
                     style: Work4MeTextStyle.h6SemiBold.copyWith(
                         color: whiteText,
-                        fontSize: 16.sp,
+                        fontSize: 16.spMin,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -42,7 +42,7 @@ class ReviewTab extends StatelessWidget {
                 Work4MeText.armenSargsyan,
                 style: Work4MeTextStyle.h6SemiBold.copyWith(
                     color: blackText,
-                    fontSize: 16.sp,
+                    fontSize: 16.spMin,
                     fontWeight: FontWeight.bold),
               ),
               const Spacer(),
@@ -61,7 +61,7 @@ class ReviewTab extends StatelessWidget {
             Work4MeText.reviewComment,
             style: Work4MeTextStyle.h6SemiBold.copyWith(
                 color: mithrilColor,
-                fontSize: 11.sp,
+                fontSize: 11.spMin,
                 fontWeight: FontWeight.w400),
           ),
         ],

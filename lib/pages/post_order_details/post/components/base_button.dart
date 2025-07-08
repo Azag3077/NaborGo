@@ -70,7 +70,7 @@ class ActionButton extends StatelessWidget {
                       'to complete this request. '
                       'Please confirm payment to proceed',
                       style: TextStyle(
-                        fontSize: 14.0.sp,
+                        fontSize: 14.0.spMin,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

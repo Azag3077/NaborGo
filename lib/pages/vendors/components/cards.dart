@@ -83,7 +83,7 @@ class VendorServiceCard extends StatelessWidget {
                     Text(
                       vendorService.rating.toString(),
                       style: Work4MeTextStyle.body2SemiBold.copyWith(
-                        fontSize: 13.sp,
+                        fontSize: 13.spMin,
                       ),
                     ),
                   ],

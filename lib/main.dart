@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,9 +48,12 @@ class KeyboardService with WidgetsBindingObserver {
 final navigatorKey = GlobalKey<NavigatorState>();
 final routeObserver = TrackingRouteObserver();
 
+late final List<CameraDescription> cameras;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  KeyboardService.instance; // Initialize it
+  KeyboardService.instance;
+  cameras = await availableCameras();
 
   await DioClient().initializeClient();
   await Firebase.initializeApp(
@@ -129,7 +133,7 @@ class NaborGo extends ConsumerWidget {
               backgroundColor: Colors.white,
               titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
                 color: black1,
-                fontSize: 24.0.sp,
+                fontSize: 24.0.spMin,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -147,7 +151,7 @@ class NaborGo extends ConsumerWidget {
             textTheme: TextTheme(
               bodyMedium: TextStyle(
                 color: body2Regular,
-                fontSize: 16.sp,
+                fontSize: 16.spMin,
               ),
             ),
             tabBarTheme: TabBarThemeData(
@@ -155,7 +159,7 @@ class NaborGo extends ConsumerWidget {
               indicatorColor: epicBlue,
               unselectedLabelColor: unselectedLabelColor,
               labelStyle:
-                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.spMin),
             ),
             bottomSheetTheme: const BottomSheetThemeData(
               backgroundColor: Colors.white,

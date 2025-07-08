@@ -210,7 +210,7 @@ class _ClickableTextSpan extends StatelessWidget {
       TextStyle(
         height: 1.2,
         color: epicBlue,
-        fontSize: 13.0.sp,
+        fontSize: 13.0.spMin,
         fontWeight: FontWeight.w500,
       );
 

@@ -24,12 +24,12 @@ class LocationRichTextWidget extends StatelessWidget {
             style: Work4MeTextStyle.caption1Regular.copyWith(
                 color: caption1Regular,
                 fontWeight: FontWeight.w500,
-                fontSize: 13.sp),
+                fontSize: 13.spMin),
           ),
           TextSpan(
             text: secondText,
             style: Work4MeTextStyle.caption1Regular.copyWith(
-                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
+                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.spMin),
           ),
         ],
       ),
@@ -57,12 +57,12 @@ class DateAndTimeRichTextWidget extends StatelessWidget {
             style: Work4MeTextStyle.caption1Regular.copyWith(
                 color: caption1Regular,
                 fontWeight: FontWeight.w500,
-                fontSize: 13.sp),
+                fontSize: 13.spMin),
           ),
           TextSpan(
             text: secondText,
             style: Work4MeTextStyle.caption1Regular.copyWith(
-                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.sp),
+                color: blackText, fontWeight: FontWeight.w600, fontSize: 13.spMin),
           ),
         ],
       ),

@@ -54,7 +54,7 @@ class IssueReportPage extends ConsumerWidget {
                 padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
                 child: Text.rich(
                   style: TextStyle(
-                    fontSize: 16.0.sp,
+                    fontSize: 16.0.spMin,
                     fontWeight: FontWeight.w500,
                     color: const Color(0xFF121A2C),
                   ),
@@ -62,7 +62,7 @@ class IssueReportPage extends ConsumerWidget {
                     TextSpan(
                       text: '(Required)',
                       style: TextStyle(
-                        fontSize: 12.0.sp,
+                        fontSize: 12.0.spMin,
                         color: Colors.grey.shade700,
                       ),
                     ),
@@ -83,7 +83,7 @@ class IssueReportPage extends ConsumerWidget {
                 child: Text(
                   'Description',
                   style: TextStyle(
-                    fontSize: 16.0.sp,
+                    fontSize: 16.0.spMin,
                     fontWeight: FontWeight.w500,
                     color: const Color(0xFF121A2C),
                   ),

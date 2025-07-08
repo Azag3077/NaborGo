@@ -130,7 +130,7 @@ class _SuggestedVendorsBottomSheetContentState
               style: TextStyle(
                 fontWeight: FontWeight.w500,
                 color: Colors.blueGrey.shade600,
-                fontSize: 15.0.sp,
+                fontSize: 15.0.spMin,
               ),
             ),
           ),
@@ -258,7 +258,7 @@ class VendorCard extends StatelessWidget {
                         style: TextStyle(
                           height: 1.2,
                           fontWeight: FontWeight.w500,
-                          fontSize: 16.0.sp,
+                          fontSize: 16.0.spMin,
                         ),
                       ),
                       Row(
@@ -274,7 +274,7 @@ class VendorCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w400,
-                                fontSize: 12.0.sp,
+                                fontSize: 12.0.spMin,
                               ),
                             ),
                           ),
@@ -303,7 +303,7 @@ class VendorCard extends StatelessWidget {
                   Text(
                     '$rating | ',
                     style: TextStyle(
-                      fontSize: 13.0.sp,
+                      fontSize: 13.0.spMin,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -311,14 +311,14 @@ class VendorCard extends StatelessWidget {
                   Text(
                     'New | ',
                     style: TextStyle(
-                      fontSize: 13.0.sp,
+                      fontSize: 13.0.spMin,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 Text(
                   mta!.toFormattedString(),
                   style: TextStyle(
-                    fontSize: 13.0.sp,
+                    fontSize: 13.0.spMin,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -331,7 +331,7 @@ class VendorCard extends StatelessWidget {
               'completed',
               style: TextStyle(
                 fontWeight: FontWeight.w500,
-                fontSize: 11.0.sp,
+                fontSize: 11.0.spMin,
               ),
             ),
           ],

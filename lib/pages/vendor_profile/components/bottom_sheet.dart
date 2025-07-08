@@ -210,7 +210,7 @@ class BookADateBottomSheet extends ConsumerWidget {
         text,
         style: TextStyle(
           color: isActive ? epicBlue : Colors.grey,
-          fontSize: 14.0.sp,
+          fontSize: 14.0.spMin,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -260,7 +260,7 @@ class BookADateBottomSheet extends ConsumerWidget {
             child: Text(
               Work4MeText.additionalComments,
               style: TextStyle(
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
                 color: const Color(0xFF121A2C),
               ),
             ),
@@ -400,7 +400,7 @@ class SuccessfulBottomSheet extends ConsumerWidget {
               title,
               style: TextStyle(
                 color: const Color(0XFF1F1F1F),
-                fontSize: 24.sp,
+                fontSize: 24.spMin,
                 fontWeight: FontWeight.bold,
                 fontFamily: Work4MeAssetsPath.work4MeFont,
               ),
@@ -412,7 +412,7 @@ class SuccessfulBottomSheet extends ConsumerWidget {
               Text(
                 subtitle!,
                 style: TextStyle(
-                  fontSize: 16.0.sp,
+                  fontSize: 16.0.spMin,
                   fontWeight: FontWeight.w400,
                   color: const Color(0xFF504D52),
                 ),

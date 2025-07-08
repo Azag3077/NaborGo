@@ -38,7 +38,7 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 18.0.sp,
+                  fontSize: 18.0.spMin,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF0E0E0E),
                 ),
@@ -47,7 +47,7 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
                 subtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16.0.sp,
+                  fontSize: 16.0.spMin,
                   fontWeight: FontWeight.normal,
                   color: Colors.black.withValues(alpha: .65),
                 ),

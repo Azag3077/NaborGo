@@ -38,7 +38,7 @@ class _ListTile extends StatelessWidget {
         style: TextStyle(
           fontWeight: FontWeight.w500,
           color: Colors.black.withValues(alpha: .7),
-          fontSize: 15.0.sp,
+          fontSize: 15.0.spMin,
         ),
       ),
       iconColor: fgColor,
@@ -100,7 +100,7 @@ class ReportAsSpamBottomSheetContent extends StatelessWidget {
   TextStyle get _style => TextStyle(
         color: const Color(0xFF0E0E0E),
         fontWeight: FontWeight.w400,
-        fontSize: 16.0.sp,
+        fontSize: 16.0.spMin,
       );
 
   Widget _buildListTile({
@@ -127,19 +127,19 @@ class ReportAsSpamBottomSheetContent extends StatelessWidget {
           'Report Post',
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 20.0.sp,
+            fontSize: 20.0.spMin,
           ),
         ),
         14.0.verticalSpace,
         Text(
           'Why are you reporting this post?',
-          style: _style.copyWith(fontSize: 12.0.sp),
+          style: _style.copyWith(fontSize: 12.0.spMin),
         ),
         4.0.verticalSpace,
         Text(
           'Your report is anonymous.',
           style: _style.copyWith(
-            fontSize: 10.0.sp,
+            fontSize: 10.0.spMin,
             color: const Color(0xFF66636A),
           ),
         ),

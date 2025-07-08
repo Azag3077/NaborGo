@@ -47,14 +47,14 @@ class MyPostTab extends ConsumerWidget {
                   'Your feed is empty',
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
-                    fontSize: 17.0.sp,
+                    fontSize: 17.0.spMin,
                   ),
                 ),
                 Text(
                   'Find people’s post or create your own',
                   style: TextStyle(
                     fontWeight: FontWeight.normal,
-                    fontSize: 14.0.sp,
+                    fontSize: 14.0.spMin,
                   ),
                 ),
                 FilledButton(
