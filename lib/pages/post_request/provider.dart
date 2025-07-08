@@ -275,7 +275,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           // object: postDetails,
           postId: data.$1,
           isRegularOrder: false,
-          isOwnedByCustomer: true,
+          isOwnedByCurrentUser: true,
           routedFrom: PostOrderDetailsRoutedFrom.community,
         ),
       );

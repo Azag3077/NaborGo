@@ -85,7 +85,7 @@ class NaborGo extends ConsumerWidget {
         arguments: OrderDetailsPageBuilderArgs(
           postId: id,
           isRegularOrder: false,
-          isOwnedByCustomer: false, // TODO:: Get real value
+          isOwnedByCurrentUser: false, // TODO:: Get real value
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );

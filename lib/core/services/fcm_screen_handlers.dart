@@ -41,7 +41,7 @@ final Map<String, ScreenHandler> screenHandlers = {
         postId: details.id,
         object: details,
         isRegularOrder: false,
-        isOwnedByCustomer: false,
+        isOwnedByCurrentUser: false,
         //TODO: Get actual value
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
@@ -55,7 +55,7 @@ final Map<String, ScreenHandler> screenHandlers = {
       postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,
       // TODO: Cleanup
       isRegularOrder: obj.postId == null,
-      isOwnedByCustomer: obj.isCurrentUserCustomer,
+      isOwnedByCurrentUser: obj.isCurrentUserCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
 

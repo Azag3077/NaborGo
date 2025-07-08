@@ -74,7 +74,7 @@ class _Provider {
           object: orderDetails,
           postId: orderDetails.postId,
           isRegularOrder: false,
-          isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -86,7 +86,7 @@ class _Provider {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );

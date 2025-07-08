@@ -71,7 +71,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
             object: orderDetails,
             postId: orderDetails.id,
             isRegularOrder: true,
-            isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
+            isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
             routedFrom: PostOrderDetailsRoutedFrom.notification,
           ),
         );

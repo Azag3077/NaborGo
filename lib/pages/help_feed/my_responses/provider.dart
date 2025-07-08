@@ -53,7 +53,7 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: feed.postId,
         isRegularOrder: false,
-        isOwnedByCustomer: false,
+        isOwnedByCurrentUser: false,
         routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );

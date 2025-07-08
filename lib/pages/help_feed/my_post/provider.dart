@@ -62,7 +62,7 @@ class _AsyncNotifier extends FeedBaseNotifier<UserFeed> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
-        isOwnedByCustomer: true,
+        isOwnedByCurrentUser: true,
         routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );

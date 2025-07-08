@@ -69,7 +69,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.postId ?? details.id,
         isRegularOrder: details.postId == null,
-        isOwnedByCustomer: details.isCurrentUserCustomer,
+        isOwnedByCurrentUser: details.isCurrentUserCustomer,
         routedFrom: PostOrderDetailsRoutedFrom.myOrders,
         orderTab: arg,
       ),

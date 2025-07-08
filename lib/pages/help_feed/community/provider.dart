@@ -153,7 +153,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
-        isOwnedByCustomer: details.userId == userProfile!.id,
+        isOwnedByCurrentUser: details.userId == userProfile!.id,
         routedFrom: PostOrderDetailsRoutedFrom.community,
       ),
     );

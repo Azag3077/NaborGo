@@ -69,7 +69,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -150,7 +150,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
         until: AppRoutes.navigation.routeName,
