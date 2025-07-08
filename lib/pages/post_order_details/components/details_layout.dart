@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/animated_widgets.dart';
+import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
+import '../../../data/models/customer_orders.dart';
 import '../../../screens/image_viewer/provider.dart';
 import '../components/gallery.dart';
+import '../regular/components/banner.dart';
 
 class PostDetailLayout extends ConsumerWidget {
   const PostDetailLayout({
@@ -20,9 +24,11 @@ class PostDetailLayout extends ConsumerWidget {
     required this.isLoading,
     required this.isCustomer,
     required this.status,
+    required this.onViewDisputeThread,
+    this.dispute,
     this.onEdit,
     this.imageGridIsExpanded = true,
-    this.toggleImageGridExpansion,
+    this.toggleImageGridExpansion
   });
 
   final String username;
@@ -31,12 +37,14 @@ class PostDetailLayout extends ConsumerWidget {
   final String? address;
   final DateTime createdOn;
   final List<String> fileUris;
+  final Dispute? dispute;
   final bool isLoading;
   final bool isCustomer;
   final RegularOrderStatus status;
   final VoidCallback? onEdit;
   final bool imageGridIsExpanded;
   final VoidCallback? toggleImageGridExpansion;
+  final VoidCallback onViewDisputeThread;
 
   Widget _buildTitleText(String text) {
     return Padding(
@@ -116,6 +124,9 @@ class PostDetailLayout extends ConsumerWidget {
             'is yet to accept your offer.';
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$Active:
+        if (dispute != null){
+          _buildDisputeBanner();
+        }
         bgColor = const Color(0xFFA9D5B2);
         fgColor = Colors.white;
         text = '$username '
@@ -174,7 +185,7 @@ class PostDetailLayout extends ConsumerWidget {
       ),
     );
   }
-
+  
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
@@ -292,8 +303,79 @@ class PostDetailLayout extends ConsumerWidget {
       ],
     );
   }
-}
 
+  Widget? _buildDisputeBanner() {
+    const Color color = Colors.amber;
+    const IconData icon = Icons.warning;
+
+    const Widget body = Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(text: 'The job is on hold.', style: TextStyle(fontWeight: FontWeight.bold)),
+          TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+          TextSpan(
+            text: 'A problem was reported on this order '
+                'and is awaiting resolution by an admin.',
+          ),
+        ],
+      ),
+    );
+
+    final Widget base = AppButton.outlinedPrimary(
+      onPressed: onViewDisputeThread,
+      text: 'View Dispute Thread',
+    );
+
+    return Column(
+      children: <Widget>[
+        AnimatedAlertBanner(
+          borderRadius: BorderRadius.circular(8.0.r),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              vertical: 8.0.h,
+              horizontal: 12.0.w,
+            ),
+            margin: EdgeInsets.symmetric(vertical: 6.0.h),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(8.0.r),
+            ),
+            child: Column(
+              spacing: 8.0.h,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                2.0.verticalSpace,
+                Row(
+                  spacing: 8.0.w,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(
+                      icon,
+                      size: 30.0.sp,
+                      color: color,
+                    ),
+                    Expanded(
+                      child: DefaultTextStyle(
+                        style: TextStyle(
+                          fontSize: 14.0.sp,
+                          color: Colors.black.withValues(alpha: .7),
+                          fontWeight: FontWeight.w500,
+                        ),
+                        child: body,
+                      ),
+                    ),
+                  ],
+                ),
+                base,
+              ],
+            ),
+          ),
+        ),
+        Divider(height: 14.0.h).animate(delay: 200.ms).fade(duration: 600.ms),
+      ],
+    );
+  }
+}
 // final _imageGridIsExpandedStateProvider = StateProvider<bool>((_) => true);
 //
 // class Azag extends ConsumerStatefulWidget {

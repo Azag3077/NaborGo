@@ -239,6 +239,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onReportIssue: () => notifier.onReportIssue(context, orderId!),
       onMakePayment: () => notifier.onMakePayment(context),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!),
+      onViewDisputeThread: () => notifier.onViewDisputeThread(context, orderId!),
       onEdit: () => notifier.onEdit(context),
       onMoreOption: () => notifier.onMoreOption(context),
       reference: reference?.split('-').first,

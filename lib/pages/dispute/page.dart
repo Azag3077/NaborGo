@@ -12,7 +12,8 @@ import 'provider.dart';
 
 class DisputePage extends ConsumerWidget {
   const DisputePage(this.args, {super.key});
-
+  
+  // String is orderId, bool is isPost
   final (String, bool) args;
   static const routeName = 'dispute';
 
