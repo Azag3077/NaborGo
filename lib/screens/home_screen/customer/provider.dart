@@ -10,7 +10,7 @@ import '../../../data/network/constants.dart';
 import '../../../pages/account/customer/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
-import '../../../pages/post_order_details/page.dart';
+import '../../../pages/order_details/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
@@ -74,7 +74,7 @@ class _Provider {
           object: orderDetails,
           postId: orderDetails.postId,
           isRegularOrder: false,
-          isOwnedByCustomer: orderDetails.isCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -86,7 +86,7 @@ class _Provider {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );

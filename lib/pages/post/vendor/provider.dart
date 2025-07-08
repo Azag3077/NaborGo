@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/spinner.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/network/api_services/orders.dart';
-import '../../../../routers/app_routes.dart';
-import '../../../../screens/navigation_bar_screen/provider.dart';
-import '../../../../utils/toast.dart';
-import '../../../dispute/page.dart';
-import '../../../help_feed/my_responses/provider.dart';
-import '../../../issue_report/page.dart';
-import '../../providers.dart';
-import '../../regular/customer/provider.dart';
+import '../../../components/spinner.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/api_services/orders.dart';
+import '../../../routers/app_routes.dart';
+import '../../../screens/navigation_bar_screen/provider.dart';
+import '../../../utils/toast.dart';
+import '../../dispute/page.dart';
+import '../../help_feed/my_responses/provider.dart';
+import '../../issue_report/page.dart';
+import '../../order_details/providers.dart';
+import '../../order_details/regular/customer/provider.dart';
 
 final vendorPostOrderDetailsStateProvider =
     NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);

@@ -2,20 +2,20 @@ import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/animated_widgets.dart';
-import '../../../components/app_buttons.dart';
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
-import '../../../core/extensions/num.dart';
-import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
-import '../../../data/models/offer.dart';
-import '../../../screens/image_viewer/provider.dart';
-import '../../../utils/providers.dart';
-import '../components/details_layout.dart';
-import '../components/interested_helpers_view.dart';
-import '../components/service_and_ref_row.dart';
-import '../regular/components/profile_and_contact_row.dart';
+import '../../components/animated_widgets.dart';
+import '../../components/app_buttons.dart';
+import '../../constants/color_constants.dart';
+import '../../constants/text_style_constants.dart';
+import '../../core/extensions/num.dart';
+import '../../data/enums.dart';
+import '../../data/models/customer_orders.dart';
+import '../../data/models/offer.dart';
+import '../../screens/image_viewer/provider.dart';
+import '../../utils/providers.dart';
+import '../order_details/components/shared_detail_layout.dart';
+import '../order_details/components/interested_helpers_view.dart';
+import '../order_details/components/service_and_ref_row.dart';
+import '../order_details/regular/components/profile_and_contact_row.dart';
 import 'components/base_button.dart';
 
 class MainDetailsPage extends ConsumerWidget {
@@ -50,7 +50,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.expandBottomSheet,
     this.offer,
     required this.isLoading,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
     required this.isLoadingSilently,
     required this.onRefresh,
     this.onPostOffer,
@@ -98,7 +98,7 @@ class MainDetailsPage extends ConsumerWidget {
   final DateTime? acceptedDate; // Not in community and response and order
   final bool? expandBottomSheet;
   final bool isLoading;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final bool isLoadingSilently;
   final VoidCallback? onPostOffer;
   final VoidCallback? onMarkAsComplete;
@@ -153,7 +153,7 @@ class MainDetailsPage extends ConsumerWidget {
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(
                     userType:
-                        isCustomer ? 'Helping Neighbor' : 'Poster Details',
+                        isCurrentUserCustomer ? 'Helping Neighbor' : 'Poster Details',
                     imageUrl: profileImage,
                     username: username,
                     averageRating: averageRating,
@@ -222,7 +222,7 @@ class MainDetailsPage extends ConsumerWidget {
                     ),
 
                   /// 📋 Request Details
-                  PostDetailLayout(
+                  SharedDetailLayout(
                     username: username,
                     currentUserId: currentUserId,
                     title: title,
@@ -232,7 +232,7 @@ class MainDetailsPage extends ConsumerWidget {
                     fileUris: imageUrls ?? [],
                     dispute: dispute,
                     isLoading: isLoading,
-                    isCustomer: isCustomer,
+                    isCurrentUserCustomer: isCurrentUserCustomer,
                     status: status,
                     imageGridIsExpanded: imageGridIsExpanded,
                     onViewDisputeThread: onViewDisputeThread,
@@ -358,7 +358,7 @@ class MainDetailsPage extends ConsumerWidget {
       ),
       bottomNavigationBar: expandBottomSheet == null
           ? ActionButton(
-              isCustomer: isCustomer,
+              isCurrentUserCustomer: isCurrentUserCustomer,
               status: status,
               price: price,
               onPostOffer: onPostOffer,

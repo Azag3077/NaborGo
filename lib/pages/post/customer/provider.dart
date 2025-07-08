@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/spinner.dart';
-import '../../../../components/webview.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/models/offer.dart';
-import '../../../../data/network/api_services/customer_offer.dart';
-import '../../../../data/network/api_services/orders.dart';
-import '../../../../data/network/storage/storage.dart';
-import '../../../../routers/router.dart';
-import '../../../../screens/navigation_bar_screen/provider.dart';
-import '../../../../utils/providers.dart';
-import '../../../../utils/toast.dart';
-import '../../../dispute/page.dart';
-import '../../../help_feed/community/provider.dart';
-import '../../../help_feed/my_post/provider.dart';
-import '../../../issue_report/page.dart';
-import '../../../rate_vendor/page.dart';
-import '../../components/modals.dart';
-import '../../providers.dart';
-import '../../regular/customer/provider.dart';
+import '../../../components/spinner.dart';
+import '../../../components/webview.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/offer.dart';
+import '../../../data/network/api_services/customer_offer.dart';
+import '../../../data/network/api_services/orders.dart';
+import '../../../data/network/storage/storage.dart';
+import '../../../routers/router.dart';
+import '../../../screens/navigation_bar_screen/provider.dart';
+import '../../../utils/providers.dart';
+import '../../../utils/toast.dart';
+import '../../dispute/page.dart';
+import '../../help_feed/community/provider.dart';
+import '../../help_feed/my_post/provider.dart';
+import '../../issue_report/page.dart';
+import '../../rate_vendor/page.dart';
+import '../../order_details/components/modals.dart';
+import '../../order_details/providers.dart';
+import '../../order_details/regular/customer/provider.dart';
 
 final customerPostOrderDetailsStateProvider =
     NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);

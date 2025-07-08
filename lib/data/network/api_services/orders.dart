@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../../pages/post_order_details/regular/customer/provider.dart';
+import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
 import '../../models/customer_orders.dart';
 import '../../models/order_pending_action.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/enums.dart';
-import 'post/customer/page.dart';
-import 'post/vendor/page.dart';
+import '../post/customer/page.dart';
+import '../post/vendor/page.dart';
 import 'regular/customer/page.dart';
 
 enum PostOrderDetailsRoutedFrom {
@@ -17,14 +17,14 @@ class OrderDetailsPageBuilderArgs {
   OrderDetailsPageBuilderArgs(
       {required this.postId,
       required this.isRegularOrder,
-      required this.isOwnedByCustomer,
+      required this.isOwnedByCurrentUser,
       required this.routedFrom,
       this.orderTab, // Required only if routeFrom is myOrders
       this.object});
 
   final dynamic postId;
   final bool isRegularOrder;
-  final bool isOwnedByCustomer;
+  final bool isOwnedByCurrentUser;
   final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
   final Object? object;
@@ -47,7 +47,7 @@ class OrderDetailsPageBuilder extends StatelessWidget {
       );
     }
 
-    if (pageArgs.isOwnedByCustomer) {
+    if (pageArgs.isOwnedByCurrentUser) {
       return CustomerPostDetailsPage(
         postId: pageArgs.postId,
         routedFrom: pageArgs.routedFrom,

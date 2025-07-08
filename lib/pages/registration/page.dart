@@ -101,7 +101,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         widget: VerifyCodeView(
           isEmail: false,
           canSkip: true,
-          shouldRegister: args.role.isCustomer,
+          shouldRegister: args.role.isCurrentUserCustomer,
         ),
       ),
 

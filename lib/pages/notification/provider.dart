@@ -12,7 +12,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/paginated_provider.dart';
-import '../post_order_details/page.dart';
+import '../order_details/page.dart';
 
 final notificationPageProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<Notification>, Null>(
@@ -58,7 +58,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           statusDateChanged: DateTime.now(),
           status: RegularOrderStatus.$Created,
           postId: null,
-          isCustomer: true,
+          isCurrentUserCustomer: true,
           onHold: true,
           hasExtra: false,
           extraDetails: null,
@@ -71,7 +71,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
             object: orderDetails,
             postId: orderDetails.id,
             isRegularOrder: true,
-            isOwnedByCustomer: orderDetails.isCustomer,
+            isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
             routedFrom: PostOrderDetailsRoutedFrom.notification,
           ),
         );

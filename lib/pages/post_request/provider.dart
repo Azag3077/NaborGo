@@ -15,7 +15,7 @@ import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
-import '../post_order_details/page.dart';
+import '../order_details/page.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import 'components/bottom_sheet.dart';
 
@@ -275,7 +275,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           // object: postDetails,
           postId: data.$1,
           isRegularOrder: false,
-          isOwnedByCustomer: true,
+          isOwnedByCurrentUser: true,
           routedFrom: PostOrderDetailsRoutedFrom.community,
         ),
       );

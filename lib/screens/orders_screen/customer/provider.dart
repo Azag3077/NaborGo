@@ -6,7 +6,7 @@ import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../pages/post_order_details/page.dart';
+import '../../../pages/order_details/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
@@ -69,7 +69,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.postId ?? details.id,
         isRegularOrder: details.postId == null,
-        isOwnedByCustomer: details.isCustomer,
+        isOwnedByCurrentUser: details.isCurrentUserCustomer,
         routedFrom: PostOrderDetailsRoutedFrom.myOrders,
         orderTab: arg,
       ),

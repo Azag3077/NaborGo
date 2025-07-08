@@ -12,7 +12,7 @@ import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/toast.dart';
-import '../../post_order_details/page.dart';
+import '../../order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
 
@@ -69,7 +69,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -150,7 +150,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
           object: orderDetails,
           postId: orderDetails.id,
           isRegularOrder: true,
-          isOwnedByCustomer: orderDetails.isCustomer,
+          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
         until: AppRoutes.navigation.routeName,

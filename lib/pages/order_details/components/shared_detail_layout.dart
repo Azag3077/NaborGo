@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/animated_widgets.dart';
@@ -9,11 +9,11 @@ import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
 import '../../../screens/image_viewer/provider.dart';
-import '../components/gallery.dart';
+import 'gallery.dart';
 import 'animated_status_banner_wrapper.dart';
 
-class PostDetailLayout extends ConsumerWidget {
-  const PostDetailLayout({
+class SharedDetailLayout extends ConsumerWidget {
+  const SharedDetailLayout({
     super.key,
     required this.username,
     required this.currentUserId,
@@ -23,7 +23,7 @@ class PostDetailLayout extends ConsumerWidget {
     required this.createdOn,
     required this.fileUris,
     required this.isLoading,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
     required this.status,
     required this.onViewDisputeThread,
     this.dispute,
@@ -41,7 +41,7 @@ class PostDetailLayout extends ConsumerWidget {
   final List<String> fileUris;
   final Dispute? dispute;
   final bool isLoading;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final RegularOrderStatus status;
   final VoidCallback? onEdit;
   final bool imageGridIsExpanded;
@@ -109,14 +109,14 @@ class PostDetailLayout extends ConsumerWidget {
   }
 
   Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
-    if (isCustomer) return const SizedBox.shrink();
+    if (isCurrentUserCustomer) return const SizedBox.shrink();
 
     if (status == RegularOrderStatus.$Accepted || status == RegularOrderStatus.$AwaitingPayment){
       if (dispute != null){
           return _buildDisputeBanner();
         }
     }
-    
+
     late final Color bgColor;
     late final Color fgColor;
     Color? borderColor;

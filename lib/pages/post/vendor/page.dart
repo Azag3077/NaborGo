@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/network_error_widget.dart';
-import '../../../../constants/color_constants.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
-import '../../../../data/models/offer.dart';
-import '../../../../screens/image_viewer/provider.dart';
-import '../../page.dart';
-import '../../providers.dart';
+import '../../../components/network_error_widget.dart';
+import '../../../constants/color_constants.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/customer_orders.dart';
+import '../../../data/models/offer.dart';
+import '../../../screens/image_viewer/provider.dart';
+import '../../order_details/page.dart';
+import '../../order_details/providers.dart';
 import '../main_page.dart';
 import 'provider.dart';
 
@@ -195,7 +195,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,
       isLoading: isLoading,
-      isCustomer: false,
+      isCurrentUserCustomer: false,
       isLoadingSilently: state.isLoadingSilently,
       onPostOffer: () => notifier.onPostOffer(context),
       onReportIssue: () => notifier.onReportIssue(context, orderId!),

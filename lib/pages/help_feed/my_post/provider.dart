@@ -10,7 +10,7 @@ import '../../../../data/models/feed.dart';
 import '../../../../data/network/api_response.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
-import '../../post_order_details/page.dart';
+import '../../order_details/page.dart';
 import '../providers.dart';
 
 final myPostTabProvider =
@@ -62,7 +62,7 @@ class _AsyncNotifier extends FeedBaseNotifier<UserFeed> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
-        isOwnedByCustomer: true,
+        isOwnedByCurrentUser: true,
         routedFrom: PostOrderDetailsRoutedFrom.myOrMyPostResponse,
       ),
     );

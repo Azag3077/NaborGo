@@ -13,7 +13,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../account/provider.dart';
-import '../../post_order_details/page.dart';
+import '../../order_details/page.dart';
 import '../providers.dart';
 
 enum FilterKey {
@@ -153,7 +153,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
         isRegularOrder: false,
-        isOwnedByCustomer: details.userId == userProfile!.id,
+        isOwnedByCurrentUser: details.userId == userProfile!.id,
         routedFrom: PostOrderDetailsRoutedFrom.community,
       ),
     );

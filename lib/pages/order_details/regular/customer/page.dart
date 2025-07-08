@@ -9,7 +9,7 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../screens/orders_screen/customer/provider.dart';
 import '../../../../utils/providers.dart';
-import '../../components/details_layout.dart';
+import '../../components/shared_detail_layout.dart';
 import '../../components/service_and_ref_row.dart';
 import '../../page.dart';
 import '../components/banner.dart';
@@ -195,7 +195,7 @@ class _Page extends ConsumerWidget {
                     Divider(height: 18.0.h),
 
                     /// 📋 Request Details
-                    PostDetailLayout(
+                    SharedDetailLayout(
                       username: 'customerName',
                       currentUserId: currentUserId,
                       title: extraDetails?.requestMessage ?? 'No description',
@@ -204,7 +204,7 @@ class _Page extends ConsumerWidget {
                       createdOn: orderDetails.createdOn,
                       fileUris: extraDetails?.fileUris ?? [],
                       isLoading: orderDetailsAsyncValue.isLoading,
-                      isCustomer: true,
+                      isCurrentUserCustomer: true,
                       onViewDisputeThread: () => notifier.onViewDisputeThread(context),
                       status: RegularOrderStatus.$Completed, // NOT IN USE,
                       // imageGridIsExpanded: state.imageGridIsExpanded,

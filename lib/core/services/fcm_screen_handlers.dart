@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../main.dart';
-import '../../pages/post_order_details/page.dart';
+import '../../pages/order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
@@ -41,7 +41,7 @@ final Map<String, ScreenHandler> screenHandlers = {
         postId: details.id,
         object: details,
         isRegularOrder: false,
-        isOwnedByCustomer: false,
+        isOwnedByCurrentUser: false,
         //TODO: Get actual value
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
@@ -52,10 +52,10 @@ final Map<String, ScreenHandler> screenHandlers = {
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
       object: obj,
-      postId: obj.isCustomer || obj.postId == null ? obj.id : obj.postId,
+      postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,
       // TODO: Cleanup
       isRegularOrder: obj.postId == null,
-      isOwnedByCustomer: obj.isCustomer,
+      isOwnedByCurrentUser: obj.isCurrentUserCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
 

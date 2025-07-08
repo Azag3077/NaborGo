@@ -19,7 +19,7 @@ import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
 import '../pages/password_manager/page.dart';
-import '../pages/post_order_details/page.dart';
+import '../pages/order_details/page.dart';
 import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
 import '../pages/registration/page.dart';

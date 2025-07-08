@@ -16,8 +16,8 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   void onPageChanged(int index) => state = index;
 
-  void onSelect(BuildContext context, bool isCustomer, bool signingInAsGuest) {
-    final role = isCustomer ? Role.customer : Role.vendor;
+  void onSelect(BuildContext context, bool isCurrentUserCustomer, bool signingInAsGuest) {
+    final role = isCurrentUserCustomer ? Role.customer : Role.vendor;
 
     if (signingInAsGuest) return _signInAsGuest(context, role);
 

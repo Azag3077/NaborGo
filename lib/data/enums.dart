@@ -6,7 +6,7 @@ enum Role {
   customer,
   vendor;
 
-  bool get isCustomer => this == customer;
+  bool get isCurrentUserCustomer => this == customer;
 
   bool get isVendor => this == vendor;
 }
