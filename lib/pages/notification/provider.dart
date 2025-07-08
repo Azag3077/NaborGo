@@ -12,7 +12,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/paginated_provider.dart';
-import '../post_order_details/page.dart';
+import '../order_details/page.dart';
 
 final notificationPageProvider =
     AsyncNotifierProviderFamily<_AsyncNotifier, List<Notification>, Null>(

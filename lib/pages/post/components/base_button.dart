@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/animated_widgets.dart';
-import '../../../../components/buttons.dart';
-import '../../../../core/extensions/animation.dart';
-import '../../../../core/extensions/num.dart';
-import '../../../../data/enums.dart';
+import '../../../components/animated_widgets.dart';
+import '../../../components/buttons.dart';
+import '../../../core/extensions/animation.dart';
+import '../../../core/extensions/num.dart';
+import '../../../data/enums.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton({

@@ -5,7 +5,7 @@ import '../../../../components/buttons.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
-import '../../../../pages/post_order_details/regular/components/banner.dart';
+import '../../../../pages/order_details/regular/components/banner.dart';
 
 class PendingActionBanner extends StatelessWidget {
   final OrderPendingAction order;

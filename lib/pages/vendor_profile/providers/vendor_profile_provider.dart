@@ -12,7 +12,7 @@ import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/toast.dart';
-import '../../post_order_details/page.dart';
+import '../../order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
 

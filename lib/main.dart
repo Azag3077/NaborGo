@@ -9,7 +9,7 @@ import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'core/navigation/route_observer.dart';
 import 'data/network/dio_client.dart';
-import 'pages/post_order_details/page.dart';
+import 'pages/order_details/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 

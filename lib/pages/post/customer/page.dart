@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/application_error_widget.dart';
-import '../../../../components/network_error_widget.dart';
-import '../../../../constants/color_constants.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
-import '../../../../data/models/offer.dart';
-import '../../../../utils/providers.dart';
-import '../../page.dart';
-import '../../providers.dart';
-import '../../regular/customer/provider.dart';
+import '../../../components/application_error_widget.dart';
+import '../../../components/network_error_widget.dart';
+import '../../../constants/color_constants.dart';
+import '../../../data/enums.dart';
+import '../../../data/models/customer_orders.dart';
+import '../../../data/models/offer.dart';
+import '../../../utils/providers.dart';
+import '../../order_details/page.dart';
+import '../../order_details/providers.dart';
+import '../../order_details/regular/customer/provider.dart';
 import '../main_page.dart';
 import 'provider.dart';
 

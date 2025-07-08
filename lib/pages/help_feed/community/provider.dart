@@ -13,7 +13,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../account/provider.dart';
-import '../../post_order_details/page.dart';
+import '../../order_details/page.dart';
 import '../providers.dart';
 
 enum FilterKey {

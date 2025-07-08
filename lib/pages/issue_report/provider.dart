@@ -12,7 +12,7 @@ import '../../data/network/api_services/dispute.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../utils/toast.dart';
-import '../post_order_details/regular/customer/provider.dart';
+import '../order_details/regular/customer/provider.dart';
 
 final issueReportPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);

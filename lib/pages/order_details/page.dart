@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/enums.dart';
-import 'post/customer/page.dart';
-import 'post/vendor/page.dart';
+import '../post/customer/page.dart';
+import '../post/vendor/page.dart';
 import 'regular/customer/page.dart';
 
 enum PostOrderDetailsRoutedFrom {

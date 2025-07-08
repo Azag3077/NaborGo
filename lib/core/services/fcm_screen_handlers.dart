@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../main.dart';
-import '../../pages/post_order_details/page.dart';
+import '../../pages/order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
