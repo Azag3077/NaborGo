@@ -7,6 +7,7 @@ import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/toast.dart';
+import '../../../dispute/page.dart';
 import '../../../help_feed/my_responses/provider.dart';
 import '../../../issue_report/page.dart';
 import '../../providers.dart';
@@ -56,6 +57,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   void onPostOffer(BuildContext context) => ref
       .read(navigationScreenProvider.notifier)
       .showOfferBottomSheet(context, arg);
+
+  void onViewDisputeThread(BuildContext context, String orderId) =>
+      pushNamed(context, DisputePage.routeName, arguments: (orderId, true));
 
   Future<void> onReportIssue(BuildContext context, String orderId) async {
     final didReport = await pushNamed(context, IssueReportPage.routeName,

@@ -62,6 +62,7 @@ class MainDetailsPage extends ConsumerWidget {
     required this.onChatUser,
     required this.onCallUser,
     this.imageGridIsExpanded = true,
+    required this.onViewDisputeThread,
     required this.toggleImageGridExpansion,
   });
 
@@ -81,6 +82,7 @@ class MainDetailsPage extends ConsumerWidget {
   final List<String>? imageUrls; // Not in response and order
   final bool imageGridIsExpanded;
   final VoidCallback toggleImageGridExpansion;
+  final VoidCallback onViewDisputeThread;
 
   /// For customers with pending status
   final List<InterestedHelper>? interestedHelpers;
@@ -225,10 +227,12 @@ class MainDetailsPage extends ConsumerWidget {
                     address: address,
                     createdOn: createdOn,
                     fileUris: imageUrls ?? [],
+                    dispute: dispute,
                     isLoading: isLoading,
                     isCustomer: isCustomer,
                     status: status,
                     imageGridIsExpanded: imageGridIsExpanded,
+                    onViewDisputeThread: onViewDisputeThread,
                     toggleImageGridExpansion: toggleImageGridExpansion,
                     onEdit:
                         status.isPending || status.isAvailable ? onEdit : null,

@@ -199,6 +199,7 @@ class _Page extends ConsumerWidget {
                       fileUris: extraDetails?.fileUris ?? [],
                       isLoading: orderDetailsAsyncValue.isLoading,
                       isCustomer: true,
+                      onViewDisputeThread: () => notifier.onViewDisputeThread(context),
                       status: RegularOrderStatus.$Completed, // NOT IN USE,
                       // imageGridIsExpanded: state.imageGridIsExpanded,
                       // toggleImageGridExpansion: notifier.toggleImageGridExpansion,

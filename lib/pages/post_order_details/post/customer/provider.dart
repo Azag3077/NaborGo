@@ -12,6 +12,7 @@ import '../../../../routers/router.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
+import '../../../dispute/page.dart';
 import '../../../help_feed/community/provider.dart';
 import '../../../help_feed/my_post/provider.dart';
 import '../../../issue_report/page.dart';
@@ -229,4 +230,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   void onReviewOrder(BuildContext context, String orderId) =>
       pushNamed(context, RateVendorPage.routeName, arguments: (orderId, false));
+
+  void onViewDisputeThread(BuildContext context, String orderId) =>
+      pushNamed(context, DisputePage.routeName, arguments: (orderId, true));
 }
