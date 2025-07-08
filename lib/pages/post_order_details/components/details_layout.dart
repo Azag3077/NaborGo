@@ -125,7 +125,7 @@ class PostDetailLayout extends ConsumerWidget {
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$Active:
         if (dispute != null){
-          _buildDisputeBanner();
+          return _buildDisputeBanner();
         }
         bgColor = const Color(0xFFA9D5B2);
         fgColor = Colors.white;
@@ -133,6 +133,9 @@ class PostDetailLayout extends ConsumerWidget {
             'accepted your offer! '
             'Go ahead and fulfill the request.';
       case RegularOrderStatus.$AwaitingPayment:
+      if (dispute != null){
+          return _buildDisputeBanner();
+        }
         bgColor = const Color(0xFFFFE082);
         fgColor = Colors.black87;
         text = 'You’ve successfully completed the task. '
@@ -304,7 +307,7 @@ class PostDetailLayout extends ConsumerWidget {
     );
   }
 
-  Widget? _buildDisputeBanner() {
+  Widget _buildDisputeBanner() {
     const Color color = Colors.amber;
     const IconData icon = Icons.warning;
 

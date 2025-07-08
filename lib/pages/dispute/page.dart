@@ -12,7 +12,7 @@ import 'provider.dart';
 
 class DisputePage extends ConsumerWidget {
   const DisputePage(this.args, {super.key});
-  
+
   // String is orderId, bool is isPost
   final (String, bool) args;
   static const routeName = 'dispute';
@@ -134,7 +134,7 @@ class DisputePage extends ConsumerWidget {
                               ),
                             ),
                             Text(
-                              'Your review is in pending review by an admin.',
+                              'Your review is being processed and will be visible after admin approval.',
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
                                 fontSize: 13.0.sp,
