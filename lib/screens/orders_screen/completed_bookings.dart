@@ -60,7 +60,7 @@ class CompletedOrdersWidget extends StatelessWidget {
                                           .copyWith(
                                               color: blackText,
                                               fontWeight: FontWeight.w500,
-                                              fontSize: 18.sp),
+                                              fontSize: 18.spMin),
                                     ),
                                     SizedBox(
                                       width: 10.w,

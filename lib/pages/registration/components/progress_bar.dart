@@ -33,7 +33,7 @@ class PasswordStrengthProgressBar extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
               fontWeight: FontWeight.w500,
               color: const Color(0xFF676767),
             ),

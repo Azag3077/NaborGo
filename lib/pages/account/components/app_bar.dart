@@ -60,7 +60,7 @@ class ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
             Text(
               profileName,
               style: Work4MeTextStyle.caption1Regular.copyWith(
-                fontSize: 16.sp,
+                fontSize: 16.spMin,
                 fontWeight: FontWeight.w500,
               ),
             ),

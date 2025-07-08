@@ -51,7 +51,7 @@ class CancelledOrdersWidget extends StatelessWidget {
                                     .copyWith(
                                         color: blackText,
                                         fontWeight: FontWeight.w500,
-                                        fontSize: 18.sp),
+                                        fontSize: 18.spMin),
                               ),
                               SizedBox(
                                 width: 10.w,
@@ -81,7 +81,7 @@ class CancelledOrdersWidget extends StatelessWidget {
                                       .copyWith(
                                           color: caption1Regular,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: 13.sp),
+                                          fontSize: 13.spMin),
                                 ),
                                 TextSpan(
                                   text: Work4MeText.dec24th,
@@ -89,7 +89,7 @@ class CancelledOrdersWidget extends StatelessWidget {
                                       .copyWith(
                                           color: blackText,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 13.sp),
+                                          fontSize: 13.spMin),
                                 ),
                               ],
                             ),
@@ -106,7 +106,7 @@ class CancelledOrdersWidget extends StatelessWidget {
                                       .copyWith(
                                           color: caption1Regular,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: 13.sp),
+                                          fontSize: 13.spMin),
                                 ),
                                 TextSpan(
                                   text: Work4MeText.lekki,
@@ -114,7 +114,7 @@ class CancelledOrdersWidget extends StatelessWidget {
                                       .copyWith(
                                           color: blackText,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 13.sp),
+                                          fontSize: 13.spMin),
                                 ),
                               ],
                             ),

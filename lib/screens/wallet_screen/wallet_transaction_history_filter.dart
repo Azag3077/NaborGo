@@ -62,7 +62,7 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
                     Work4MeText.timePeriod,
                     style: Work4MeTextStyle.caption1Regular.copyWith(
                       color: mithrilColor,
-                      fontSize: 16.sp,
+                      fontSize: 16.spMin,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -72,7 +72,7 @@ class WalletTransactionHistoryFilterScreen extends ConsumerWidget {
                     Work4MeText.selectTimePeriod,
                     style: Work4MeTextStyle.caption1Regular.copyWith(
                       color: blackText,
-                      fontSize: 16.sp,
+                      fontSize: 16.spMin,
                       fontWeight: FontWeight.w400,
                     ),
                   ),

@@ -97,7 +97,7 @@ class CustomTextFormField extends StatelessWidget {
                         child: Text(
                           label!,
                           style: TextStyle(
-                            fontSize: 16.0.sp,
+                            fontSize: 16.0.spMin,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF545454),
                           ),
@@ -384,7 +384,7 @@ class ChevronButton extends StatelessWidget {
                             style: TextStyle(
                               color: const Color(0xFF1D1D1D),
                               fontWeight: FontWeight.w500,
-                              fontSize: 16.0.sp,
+                              fontSize: 16.0.spMin,
                             ),
                           ),
                         ),
@@ -426,7 +426,7 @@ class ChevronButton extends StatelessWidget {
                                 Text(
                                   hintText,
                                   style: Work4MeTextStyle.body2Regular.copyWith(
-                                    fontSize: 15.0.sp,
+                                    fontSize: 15.0.spMin,
                                     fontWeight: FontWeight.w500,
                                   )
                                   ,
@@ -579,7 +579,7 @@ class DescriptionTextField extends StatelessWidget {
               child: Text(
                 '${controller?.text.length ?? length}/$maxLength',
                 style: TextStyle(
-                  fontSize: 12.0.sp,
+                  fontSize: 12.0.spMin,
                   fontWeight: FontWeight.normal,
                 ),
               ),

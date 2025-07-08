@@ -83,7 +83,7 @@ class SelectionOutlinedButton<T> extends StatelessWidget {
                           style: TextStyle(
                             color: Colors.grey.shade800,
                             fontWeight: FontWeight.w400,
-                            fontSize: 14.0.sp,
+                            fontSize: 14.0.spMin,
                           ),
                         ),
                       ),

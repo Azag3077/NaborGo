@@ -89,7 +89,7 @@ class ServicesBottomSheet extends ConsumerWidget {
                         'Select your service',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 20.0.sp,
+                          fontSize: 20.0.spMin,
                         ),
                       ),
                       CloseButton(

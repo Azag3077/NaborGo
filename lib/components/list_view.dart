@@ -70,7 +70,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                       title,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 20.0.sp,
+                        fontSize: 20.0.spMin,
                       ),
                     ),
                     CloseButton(
@@ -97,7 +97,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                     prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
                     hintText: 'Search by name...',
                     hintStyle: TextStyle(
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       fontWeight: FontWeight.normal,
                     ),
                     contentPadding: EdgeInsets.zero,
@@ -159,7 +159,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                               title: Text(
                                 textBuilder(item),
                                 style: TextStyle(
-                                  fontSize: 15.0.sp,
+                                  fontSize: 15.0.spMin,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.black.withValues(alpha: .7),
                                 ),

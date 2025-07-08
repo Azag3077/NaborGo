@@ -91,7 +91,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 buttonText,
                 style: TextStyle(
                   color: epicBlue,
-                  fontSize: 12.0.sp,
+                  fontSize: 12.0.spMin,
                 ),
               ),
             ],
@@ -214,7 +214,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                             color: Colors.white,
-                            fontSize: 12.0.sp,
+                            fontSize: 12.0.spMin,
                             height: 1,
                           ),
                         ),
@@ -224,7 +224,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                             fontWeight: FontWeight.w700,
                             fontFamily: r'Georama',
                             color: Colors.white,
-                            fontSize: 16.0.sp,
+                            fontSize: 16.0.spMin,
                             height: 1,
                           ),
                         ),
@@ -238,7 +238,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             color: Colors.white,
-                            fontSize: 12.0.sp,
+                            fontSize: 12.0.spMin,
                             height: 1,
                           ),
                         ),
@@ -392,14 +392,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                           'Your feed is empty',
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
-                            fontSize: 17.0.sp,
+                            fontSize: 17.0.spMin,
                           ),
                         ),
                         Text(
                           'Find people’s post or create your own',
                           style: TextStyle(
                             fontWeight: FontWeight.normal,
-                            fontSize: 14.0.sp,
+                            fontSize: 14.0.spMin,
                           ),
                         ),
                         FilledButton(

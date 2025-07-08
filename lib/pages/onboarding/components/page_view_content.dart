@@ -27,7 +27,7 @@ class PageViewContent extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 16.0.sp,
+              fontSize: 16.0.spMin,
               color: Colors.white,
             ),
           ),
@@ -68,7 +68,7 @@ class CustomRichText extends StatelessWidget {
     return RichText(
       text: TextSpan(
         style: TextStyle(
-          fontSize: 28.0.sp,
+          fontSize: 28.0.spMin,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),

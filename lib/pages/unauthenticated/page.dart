@@ -47,7 +47,7 @@ class UnAuthenticatedPage extends ConsumerWidget {
             'Please sign-up or login to $action',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 20.0.sp,
+              fontSize: 20.0.spMin,
               color: const Color(0xFF3B3D3A),
               fontWeight: FontWeight.w800,
             ),

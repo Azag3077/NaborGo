@@ -36,7 +36,7 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
               'Select ID type',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 24.0.sp,
+                fontSize: 24.0.spMin,
                 color: const Color(0xFF2B2B2B),
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0,
@@ -51,7 +51,7 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
                   ? null
                   : Text(
                       state.country!.flag,
-                      style: TextStyle(fontSize: 20.0.sp),
+                      style: TextStyle(fontSize: 20.0.spMin),
                     ),
               onPressed: () => notifier.onTapState(context),
             ),
@@ -62,7 +62,7 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
               style: TextStyle(
                 color: const Color(0xFF1D1D1D),
                 fontWeight: FontWeight.w500,
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
               ),
             ),
             4.0.verticalSpace,
@@ -118,7 +118,7 @@ class _ListTile extends StatelessWidget {
         title: Text(
           title,
           style: TextStyle(
-            fontSize: 16.0.sp,
+            fontSize: 16.0.spMin,
             fontFamily: 'Roboto',
             fontWeight: FontWeight.w500,
           ),

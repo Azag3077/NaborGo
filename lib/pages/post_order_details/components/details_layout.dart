@@ -53,7 +53,7 @@ class PostDetailLayout extends ConsumerWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 16.0.sp,
+          fontSize: 16.0.spMin,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -75,7 +75,7 @@ class PostDetailLayout extends ConsumerWidget {
               label,
               style: TextStyle(
                 fontWeight: FontWeight.w500,
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
                 color: const Color(0xFF222222),
               ),
             ),
@@ -98,7 +98,7 @@ class PostDetailLayout extends ConsumerWidget {
             text ?? '',
             style: TextStyle(
               fontWeight: FontWeight.normal,
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
             ),
           ),
         ),
@@ -180,7 +180,7 @@ class PostDetailLayout extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontWeight: FontWeight.w500,
-                fontSize: 13.0.sp,
+                fontSize: 13.0.spMin,
                 color: fgColor,
               ),
             ),
@@ -223,7 +223,7 @@ class PostDetailLayout extends ConsumerWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -231,7 +231,7 @@ class PostDetailLayout extends ConsumerWidget {
         Text(
           content ?? title,
           style: TextStyle(
-            fontSize: 14.0.sp,
+            fontSize: 14.0.spMin,
             fontWeight: FontWeight.normal,
           ),
         ),

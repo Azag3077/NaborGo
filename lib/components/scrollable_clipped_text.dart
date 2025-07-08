@@ -48,7 +48,7 @@ class ScrollableClippedText extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16.0.sp,
+                      fontSize: 16.0.spMin,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -56,7 +56,7 @@ class ScrollableClippedText extends StatelessWidget {
                     ReadMoreText(
                       content!,
                       style: TextStyle(
-                        fontSize: 14.0.sp,
+                        fontSize: 14.0.spMin,
                         fontWeight: FontWeight.w400,
                       ),
                     ),

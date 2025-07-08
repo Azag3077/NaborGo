@@ -114,7 +114,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
       //             children: <Widget>[
       //               Text.rich(
       //                 style: TextStyle(
-      //                   fontSize: 20.0.sp,
+      //                   fontSize: 20.0.spMin,
       //                   fontWeight: FontWeight.w600,
       //                   height: (24 / 20).sp,
       //                   color: Colors.white,
@@ -156,7 +156,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
       //                       'problem with scanning？',
       //                       style: TextStyle(
       //                         height: 1,
-      //                         fontSize: 14.0.sp,
+      //                         fontSize: 14.0.spMin,
       //                         color: Colors.white,
       //                         fontWeight: FontWeight.w600,
       //                       ),
@@ -172,9 +172,10 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
       //   ),
       // ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: CameraPreview(controller),
+            child: controller.buildPreview(),
           ),
           CustomPaint(
             painter: HolePainter(),
@@ -188,7 +189,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
                 children: <Widget>[
                   Text.rich(
                     style: TextStyle(
-                      fontSize: 20.0.sp,
+                      fontSize: 20.0.spMin,
                       fontWeight: FontWeight.w600,
                       height: (24 / 20).sp,
                       color: Colors.white,
@@ -230,7 +231,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
                           'problem with scanning？',
                           style: TextStyle(
                             height: 1,
-                            fontSize: 14.0.sp,
+                            fontSize: 14.0.spMin,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -267,7 +268,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
       //           children: <Widget>[
       //             Text.rich(
       //               style: TextStyle(
-      //                 fontSize: 20.0.sp,
+      //                 fontSize: 20.0.spMin,
       //                 fontWeight: FontWeight.w600,
       //                 height: (24 / 20).sp,
       //                 color: Colors.white,
@@ -309,7 +310,7 @@ class _KycStep3TakePhotoPageState extends ConsumerState<KycStep3TakePhotoPage> {
       //                     'problem with scanning？',
       //                     style: TextStyle(
       //                       height: 1,
-      //                       fontSize: 14.0.sp,
+      //                       fontSize: 14.0.spMin,
       //                       color: Colors.white,
       //                       fontWeight: FontWeight.w600,
       //                     ),

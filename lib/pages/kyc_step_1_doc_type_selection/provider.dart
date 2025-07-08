@@ -49,7 +49,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         textBuilder: (country) => country.name,
         leadingBuilder: (country) => Text(
           country.flag,
-          style: TextStyle(fontSize: 20.0.sp),
+          style: TextStyle(fontSize: 20.0.spMin),
         ),
         isSelected: (country) => country.isoCode == state.country?.isoCode,
         filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),

@@ -48,7 +48,7 @@ class MyResponseCard extends StatelessWidget {
                         feed.name,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17.0.sp,
+                          fontSize: 17.0.spMin,
                           color: Colors.black,
                           letterSpacing: 0,
                           fontWeight: FontWeight.normal,
@@ -60,7 +60,7 @@ class MyResponseCard extends StatelessWidget {
                       child: Text(
                         feed.createdOn.toTimeAgoWithShortSuffix(),
                         style: TextStyle(
-                          fontSize: 16.0.sp,
+                          fontSize: 16.0.spMin,
                           fontWeight: FontWeight.normal,
                           color: const Color(0xFFB4BBC6),
                         ),
@@ -89,7 +89,7 @@ class MyResponseCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               letterSpacing: 0,
-              fontSize: 15.0.sp,
+              fontSize: 15.0.spMin,
               fontWeight: FontWeight.bold,
               color: const Color(0xFF272727),
             ),
@@ -100,7 +100,7 @@ class MyResponseCard extends StatelessWidget {
           //     triggerMode: ReadMoreTriggerMode.none,
           //     style: TextStyle(
           //       letterSpacing: 0,
-          //       fontSize: 15.0.sp,
+          //       fontSize: 15.0.spMin,
           //       color: const Color(0xFF272727),
           //       fontWeight: FontWeight.normal,
           //     ),

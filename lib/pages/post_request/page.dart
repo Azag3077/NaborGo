@@ -90,7 +90,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                 widget.id == null ? 'Post a request' : 'Update request',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 20.0.sp,
+                  fontSize: 20.0.spMin,
                 ),
               ),
               Flexible(
@@ -122,7 +122,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             child: Text(
                               '${state.title.length}/250',
                               style: TextStyle(
-                                fontSize: 16.0.sp,
+                                fontSize: 16.0.spMin,
                                 fontWeight: FontWeight.normal,
                               ),
                             ),

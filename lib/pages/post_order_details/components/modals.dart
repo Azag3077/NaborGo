@@ -26,7 +26,7 @@ class IgnoreAlertModal extends StatelessWidget {
                   'Ignore this user?',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 20.0.sp,
+                    fontSize: 20.0.spMin,
                   ),
                 ),
               ),
@@ -35,13 +35,13 @@ class IgnoreAlertModal extends StatelessWidget {
                 'If you ignore this user, they won’t be '
                 'able to offer help on this request anymore.',
                 style: TextStyle(
-                  fontSize: 14.0.sp,
+                  fontSize: 14.0.spMin,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               Text.rich(
                 style: TextStyle(
-                  fontSize: 14.0.sp,
+                  fontSize: 14.0.spMin,
                   fontWeight: FontWeight.w500,
                 ),
                 const TextSpan(
@@ -61,7 +61,7 @@ class IgnoreAlertModal extends StatelessWidget {
               Text(
                 'Are you sure you want to continue?',
                 style: TextStyle(
-                  fontSize: 14.0.sp,
+                  fontSize: 14.0.spMin,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -97,7 +97,7 @@ class IgnoreAlertModal extends StatelessWidget {
                     Text(
                       'Do not show this again?',
                       style: TextStyle(
-                        fontSize: 13.0.sp,
+                        fontSize: 13.0.spMin,
                         color: Colors.blueGrey.shade600,
                       ),
                     ),
@@ -165,7 +165,7 @@ class AcceptAlertModal extends StatelessWidget {
               'Accept this user?',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 20.0.sp,
+                fontSize: 20.0.spMin,
               ),
             ),
           ),
@@ -174,7 +174,7 @@ class AcceptAlertModal extends StatelessWidget {
             'By accepting this user, you\'re '
             'allowing them to offer help on this request.',
             style: TextStyle(
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -182,7 +182,7 @@ class AcceptAlertModal extends StatelessWidget {
           Text(
             'Are you sure you want to continue?',
             style: TextStyle(
-              fontSize: 14.0.sp,
+              fontSize: 14.0.spMin,
               fontWeight: FontWeight.w500,
             ),
           ),

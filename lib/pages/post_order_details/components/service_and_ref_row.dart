@@ -47,7 +47,7 @@ class _BuildRow extends StatelessWidget {
           style: TextStyle(
             color: Colors.blueGrey.shade600,
             fontWeight: FontWeight.w600,
-            fontSize: 14.0.sp,
+            fontSize: 14.0.spMin,
             height: 1.0,
           ),
         ),
@@ -69,7 +69,7 @@ class _BuildRow extends StatelessWidget {
             text ?? '',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 15.0.sp,
+              fontSize: 15.0.spMin,
               height: 1.0,
             ),
           ),

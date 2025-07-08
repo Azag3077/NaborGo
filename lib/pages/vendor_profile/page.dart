@@ -128,7 +128,7 @@ class VendorProfilePage extends ConsumerWidget {
                           profile.name,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 24.0.sp,
+                            fontSize: 24.0.spMin,
                             height: 1.2,
                           ),
                         ),
@@ -146,7 +146,7 @@ class VendorProfilePage extends ConsumerWidget {
                                 '(${service.totalReviewCount} '
                                 'review${service.totalReviewCount > 1 ? 's' : ''})',
                                 style: TextStyle(
-                                  fontSize: 12.0.sp,
+                                  fontSize: 12.0.spMin,
                                   fontWeight: FontWeight.w500,
                                   color: const Color(0xFF101010),
                                 ),
@@ -168,7 +168,7 @@ class VendorProfilePage extends ConsumerWidget {
                                   Text(
                                     r'Idi-Ishin, Mokola, Ibadan',
                                     style: TextStyle(
-                                      fontSize: 12.0.sp,
+                                      fontSize: 12.0.spMin,
                                       fontWeight: FontWeight.w400,
                                       color: Colors.grey.shade600,
                                     ),
@@ -191,7 +191,7 @@ class VendorProfilePage extends ConsumerWidget {
                               child: Text(
                                 'View on map',
                                 style: TextStyle(
-                                  fontSize: 12.0.sp,
+                                  fontSize: 12.0.spMin,
                                   fontWeight: FontWeight.w500,
                                   color: epicBlue,
                                 ),
@@ -204,7 +204,7 @@ class VendorProfilePage extends ConsumerWidget {
                           'About',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 18.0.sp,
+                            fontSize: 18.0.spMin,
                             height: 1.2,
                           ),
                         ),
@@ -212,7 +212,7 @@ class VendorProfilePage extends ConsumerWidget {
                         Text(
                           profile.description,
                           style: TextStyle(
-                            fontSize: 14.0.sp,
+                            fontSize: 14.0.spMin,
                             height: 1.2,
                           ),
                         ),
@@ -223,7 +223,7 @@ class VendorProfilePage extends ConsumerWidget {
                           'Media',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 18.0.sp,
+                            fontSize: 18.0.spMin,
                             height: 1.2,
                           ),
                         ),
@@ -235,7 +235,7 @@ class VendorProfilePage extends ConsumerWidget {
                           'Reviews',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 18.0.sp,
+                            fontSize: 18.0.spMin,
                             height: 1.2,
                           ),
                         ),

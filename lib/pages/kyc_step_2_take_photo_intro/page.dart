@@ -58,7 +58,7 @@ class KycStep2TakePhotoIntroPage extends ConsumerWidget {
               'Before you take your passport '
               'photo, please make sure that:',
               style: TextStyle(
-                fontSize: 20.sp,
+                fontSize: 20.spMin,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -98,11 +98,11 @@ class _BulletText extends StatelessWidget {
         spacing: 4.0.w,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('•', style: TextStyle(fontSize: 14.sp)),
+          Text('•', style: TextStyle(fontSize: 14.spMin)),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: 14.sp),
+              style: TextStyle(fontSize: 14.spMin),
             ),
           ),
         ],

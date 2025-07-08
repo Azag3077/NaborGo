@@ -75,7 +75,7 @@ class DisputePage extends ConsumerWidget {
                             Text(
                               description,
                               style: TextStyle(
-                                fontSize: 15.0.sp,
+                                fontSize: 15.0.spMin,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -137,7 +137,7 @@ class DisputePage extends ConsumerWidget {
                               'Your review is being processed and will be visible after admin approval.',
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                fontSize: 13.0.sp,
+                                fontSize: 13.0.spMin,
                               ),
                             )
                           ],
@@ -212,7 +212,7 @@ class DisputePage extends ConsumerWidget {
                                       'The dispute was resolved in your favor. '
                                       'You are not required to make payment',
                                       style: TextStyle(
-                                        fontSize: 15.0.sp,
+                                        fontSize: 15.0.spMin,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -260,7 +260,7 @@ class DisputePage extends ConsumerWidget {
                                       'The dispute was resolved in your favor. '
                                       'You are not required to make payment',
                                       style: TextStyle(
-                                        fontSize: 15.0.sp,
+                                        fontSize: 15.0.spMin,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),

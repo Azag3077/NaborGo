@@ -65,7 +65,7 @@ class CustomListTile extends StatelessWidget {
         title: Text(
           titleText,
           style: Work4MeTextStyle.caption1Regular.copyWith(
-            fontSize: 16.0.sp,
+            fontSize: 16.0.spMin,
             color: textColor ?? blackText,
             fontWeight: FontWeight.w500,
           ),

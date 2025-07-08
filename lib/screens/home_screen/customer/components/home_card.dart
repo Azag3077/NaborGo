@@ -77,7 +77,7 @@ class QuickRequestCard extends StatelessWidget {
                     height: 1,
                     color: Colors.grey.shade700,
                     fontWeight: FontWeight.w500,
-                    fontSize: 12.sp,
+                    fontSize: 12.spMin,
                   ),
                 ),
               ],

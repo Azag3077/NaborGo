@@ -49,7 +49,7 @@ class InterestedHelpersView extends StatelessWidget {
               Text.rich(
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
-                  fontSize: 16.0.sp,
+                  fontSize: 16.0.spMin,
                 ),
                 TextSpan(
                   text: 'Interested Helpers (',
@@ -132,7 +132,7 @@ class InterestedHelpersView extends StatelessWidget {
                   '\nhelping neighbor...',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14.0.sp,
+                    fontSize: 14.0.spMin,
                   ),
                 )
                     .animate()
@@ -358,7 +358,7 @@ class _InterestedHelperCard extends StatelessWidget {
                 Text(
                   interestedHelper.address,
                   style: Work4MeTextStyle.distanceTimeAgo
-                      .copyWith(fontSize: 14.0.sp),
+                      .copyWith(fontSize: 14.0.spMin),
                 ), // Fixme;;
                 Text(
                   interestedHelper.price.toPrice(),

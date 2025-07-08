@@ -133,7 +133,7 @@ class NaborGo extends ConsumerWidget {
               backgroundColor: Colors.white,
               titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
                 color: black1,
-                fontSize: 24.0.sp,
+                fontSize: 24.0.spMin,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -151,7 +151,7 @@ class NaborGo extends ConsumerWidget {
             textTheme: TextTheme(
               bodyMedium: TextStyle(
                 color: body2Regular,
-                fontSize: 16.sp,
+                fontSize: 16.spMin,
               ),
             ),
             tabBarTheme: TabBarThemeData(
@@ -159,7 +159,7 @@ class NaborGo extends ConsumerWidget {
               indicatorColor: epicBlue,
               unselectedLabelColor: unselectedLabelColor,
               labelStyle:
-                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.spMin),
             ),
             bottomSheetTheme: const BottomSheetThemeData(
               backgroundColor: Colors.white,

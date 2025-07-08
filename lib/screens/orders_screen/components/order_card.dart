@@ -65,7 +65,7 @@ class OrderCard extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontSize: 10.0.sp,
+              fontSize: 10.0.spMin,
               color: color,
               fontWeight: FontWeight.w600,
             ),
@@ -103,7 +103,7 @@ class OrderCard extends StatelessWidget {
                         serviceAction,
                         overflow: TextOverflow.ellipsis,
                         style: Work4MeTextStyle.body2SemiBold.copyWith(
-                          fontSize: 18.0.sp,
+                          fontSize: 18.0.spMin,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -113,7 +113,7 @@ class OrderCard extends StatelessWidget {
                         price == null ? 'Price not set' : price!.toPrice(),
                         style: TextStyle(
                           color: epicBlue,
-                          fontSize: 14.0.sp,
+                          fontSize: 14.0.spMin,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -139,7 +139,7 @@ class OrderCard extends StatelessWidget {
                                   ': ${name.split(' ').first}',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 14.0.sp,
+                                    fontSize: 14.0.spMin,
                                     fontWeight: FontWeight.normal,
                                     color: const Color(0xFF222222),
                                   ),
@@ -151,7 +151,7 @@ class OrderCard extends StatelessWidget {
                             datetime?.toDateAndTime.replaceAll(' - ', '\n') ??
                                 'UNKNOWN',
                             style: TextStyle(
-                              fontSize: 12.0.sp,
+                              fontSize: 12.0.spMin,
                               fontWeight: FontWeight.normal,
                               color: const Color(0xFF848484),
                             ),
@@ -176,7 +176,7 @@ class OrderCard extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: Colors.white,
-                          fontSize: 12.0.sp,
+                          fontSize: 12.0.spMin,
                         ),
                       ),
                     ),

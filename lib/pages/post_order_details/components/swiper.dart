@@ -251,14 +251,14 @@ class SwiperContainer extends StatelessWidget {
                   TextSpan(
                     text: 'Responded 2h ago: ',
                     style: TextStyle(
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       fontWeight: FontWeight.w500,
                     ),
                     children: <InlineSpan>[
                       TextSpan(
                         text: 'I can do this',
                         style: TextStyle(
-                          fontSize: 13.0.sp,
+                          fontSize: 13.0.spMin,
                         ),
                       ),
                     ],

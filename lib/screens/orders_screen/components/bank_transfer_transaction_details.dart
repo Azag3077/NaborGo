@@ -22,12 +22,12 @@ class BankTransferTransactionDetails extends StatelessWidget {
         Text(
           leftText,
           style: Work4MeTextStyle.caption1Regular
-              .copyWith(fontSize: 14.sp, color: mithrilColor),
+              .copyWith(fontSize: 14.spMin, color: mithrilColor),
         ),
         Text(
           rightText,
           style: Work4MeTextStyle.h6SemiBold
-              .copyWith(fontSize: 13.sp, color: blackText),
+              .copyWith(fontSize: 13.spMin, color: blackText),
         ),
       ],
     );

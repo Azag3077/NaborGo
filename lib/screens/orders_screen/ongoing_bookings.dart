@@ -55,7 +55,7 @@ class OngoingOrdersWidget extends StatelessWidget {
                                       .copyWith(
                                           color: blackText,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: 18.sp),
+                                          fontSize: 18.spMin),
                                 ),
                                 SizedBox(
                                   width: 10.w,
@@ -104,7 +104,7 @@ class OngoingOrdersWidget extends StatelessWidget {
                             backgroundColor: selfidWhiteColor,
                             side: BorderSide(color: selfidWhiteColor),
                             color: salmonRedColor,
-                            fontSize: 18.sp,
+                            fontSize: 18.spMin,
                             onPressed: () {},
                           ),
                         ),
@@ -157,7 +157,7 @@ class OngoingOrdersWidget extends StatelessWidget {
                                     .copyWith(
                                         color: blackText,
                                         fontWeight: FontWeight.w500,
-                                        fontSize: 18.sp),
+                                        fontSize: 18.spMin),
                               ),
                               SizedBox(
                                 width: 10.w,
