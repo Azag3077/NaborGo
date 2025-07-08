@@ -195,7 +195,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,
       isLoading: isLoading,
-      isCustomer: false,
+      isCurrentUserCustomer: false,
       isLoadingSilently: state.isLoadingSilently,
       onPostOffer: () => notifier.onPostOffer(context),
       onReportIssue: () => notifier.onReportIssue(context, orderId!),

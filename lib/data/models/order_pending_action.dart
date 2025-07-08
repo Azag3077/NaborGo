@@ -51,7 +51,7 @@ class OrderPendingAction {
         // Provide appropriate value
         postId: postId,
         // Provide appropriate value
-        isCustomer: customerUserId == currentUserId,
+        isCurrentUserCustomer: customerUserId == currentUserId,
         onHold: false,
         // Provide appropriate value
         extraDetails: null,

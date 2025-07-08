@@ -23,7 +23,7 @@ class SharedDetailLayout extends ConsumerWidget {
     required this.createdOn,
     required this.fileUris,
     required this.isLoading,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
     required this.status,
     required this.onViewDisputeThread,
     this.dispute,
@@ -41,7 +41,7 @@ class SharedDetailLayout extends ConsumerWidget {
   final List<String> fileUris;
   final Dispute? dispute;
   final bool isLoading;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final RegularOrderStatus status;
   final VoidCallback? onEdit;
   final bool imageGridIsExpanded;
@@ -109,7 +109,7 @@ class SharedDetailLayout extends ConsumerWidget {
   }
 
   Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
-    if (isCustomer) return const SizedBox.shrink();
+    if (isCurrentUserCustomer) return const SizedBox.shrink();
 
     if (status == RegularOrderStatus.$Accepted || status == RegularOrderStatus.$AwaitingPayment){
       if (dispute != null){

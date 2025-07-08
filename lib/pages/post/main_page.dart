@@ -50,7 +50,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.expandBottomSheet,
     this.offer,
     required this.isLoading,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
     required this.isLoadingSilently,
     required this.onRefresh,
     this.onPostOffer,
@@ -98,7 +98,7 @@ class MainDetailsPage extends ConsumerWidget {
   final DateTime? acceptedDate; // Not in community and response and order
   final bool? expandBottomSheet;
   final bool isLoading;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final bool isLoadingSilently;
   final VoidCallback? onPostOffer;
   final VoidCallback? onMarkAsComplete;
@@ -153,7 +153,7 @@ class MainDetailsPage extends ConsumerWidget {
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(
                     userType:
-                        isCustomer ? 'Helping Neighbor' : 'Poster Details',
+                        isCurrentUserCustomer ? 'Helping Neighbor' : 'Poster Details',
                     imageUrl: profileImage,
                     username: username,
                     averageRating: averageRating,
@@ -232,7 +232,7 @@ class MainDetailsPage extends ConsumerWidget {
                     fileUris: imageUrls ?? [],
                     dispute: dispute,
                     isLoading: isLoading,
-                    isCustomer: isCustomer,
+                    isCurrentUserCustomer: isCurrentUserCustomer,
                     status: status,
                     imageGridIsExpanded: imageGridIsExpanded,
                     onViewDisputeThread: onViewDisputeThread,
@@ -358,7 +358,7 @@ class MainDetailsPage extends ConsumerWidget {
       ),
       bottomNavigationBar: expandBottomSheet == null
           ? ActionButton(
-              isCustomer: isCustomer,
+              isCurrentUserCustomer: isCurrentUserCustomer,
               status: status,
               price: price,
               onPostOffer: onPostOffer,

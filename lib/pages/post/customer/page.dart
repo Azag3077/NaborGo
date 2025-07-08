@@ -229,7 +229,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,
       isLoading: isLoading,
-      isCustomer: true,
+      isCurrentUserCustomer: true,
       isLoadingSilently: state.isLoadingSilently,
       imageGridIsExpanded: imageGridIsExpanded,
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,

@@ -13,7 +13,7 @@ class CustomerFullOrderDetails {
       required this.statusDateChanged,
       required this.status,
       required this.reference,
-      required this.isCustomer,
+      required this.isCurrentUserCustomer,
       required this.onHold,
       required this.serviceName,
       required this.requestMessage,
@@ -41,7 +41,7 @@ class CustomerFullOrderDetails {
   final DateTime statusDateChanged;
   final RegularOrderStatus status;
   final String reference;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final bool onHold;
   final String serviceName;
   final String customerAddress;
@@ -75,7 +75,7 @@ class CustomerFullOrderDetails {
           DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
       status: RegularOrderStatus.parse(json['Status']),
       reference: json['Reference'],
-      isCustomer: bool.parse(json['IsCustomer'].toLowerCase()),
+      isCurrentUserCustomer: bool.parse(json['isCurrentUserCustomer'].toLowerCase()),
       onHold: bool.parse(json['OnHold'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],
@@ -127,7 +127,7 @@ class CustomerFullOrderDetails {
         statusDateChanged: DateTime.parse(json['statusDateChanged']),
         status: RegularOrderStatus.parse(json['status']),
         reference: json['reference'],
-        isCustomer: json['isCustomer'],
+        isCurrentUserCustomer: json['isCurrentUserCustomer'],
         onHold: json['onHold'],
         serviceName: json['serviceName'],
         requestMessage: json['requestMessage'],
@@ -164,7 +164,7 @@ class CustomerFullOrderDetails {
       status: status,
       reference: reference,
       postId: null,
-      isCustomer: isCustomer,
+      isCurrentUserCustomer: isCurrentUserCustomer,
     );
   }
 
@@ -178,7 +178,7 @@ class CustomerFullOrderDetails {
       statusDateChanged: statusDateChanged,
       status: status,
       postId: postId,
-      isCustomer: isCustomer,
+      isCurrentUserCustomer: isCurrentUserCustomer,
       onHold: onHold,
       hasExtra: true,
       extraDetails: OrderExtraDetails(
@@ -217,7 +217,7 @@ class CustomerOrder {
     required this.status,
     required this.reference,
     required this.postId,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
   });
 
   final String id;
@@ -230,7 +230,7 @@ class CustomerOrder {
   final RegularOrderStatus status;
   final String reference;
   final int? postId;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
 
   factory CustomerOrder.fromJson(Map<String, dynamic> json) {
     return CustomerOrder(
@@ -244,7 +244,7 @@ class CustomerOrder {
       status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       postId: json['postId'],
-      isCustomer: json['isCustomer'],
+      isCurrentUserCustomer: json['isCurrentUserCustomer'],
     );
   }
 }
@@ -332,7 +332,7 @@ class OrderDetails {
       required this.statusDateChanged,
       required this.status,
       required this.postId,
-      required this.isCustomer,
+      required this.isCurrentUserCustomer,
       required this.onHold,
       required this.extraDetails,
       required this.hasExtra,
@@ -347,7 +347,7 @@ class OrderDetails {
   final DateTime statusDateChanged;
   final RegularOrderStatus status;
   final int? postId;
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final bool onHold;
   final OrderExtraDetails? extraDetails;
   final bool hasExtra;
@@ -367,7 +367,7 @@ class OrderDetails {
       postId: json['postId'] != null
           ? int.tryParse(json['postId'].toString())
           : null,
-      isCustomer: json['isCustomer'],
+      isCurrentUserCustomer: json['isCurrentUserCustomer'],
       onHold: json['onHold'],
       hasExtra: hasExtra,
       extraDetails: hasExtra ? OrderExtraDetails.fromJson(json) : null,
@@ -385,7 +385,7 @@ class OrderDetails {
     RegularOrderStatus? status,
     String? reference,
     int? postId,
-    bool? isCustomer,
+    bool? isCurrentUserCustomer,
     bool? onHold,
     bool? hasExtra,
     bool? allFieldsEmpty,
@@ -401,7 +401,7 @@ class OrderDetails {
       statusDateChanged: statusDateChanged ?? this.statusDateChanged,
       status: status ?? this.status,
       postId: postId ?? this.postId,
-      isCustomer: isCustomer ?? this.isCustomer,
+      isCurrentUserCustomer: isCurrentUserCustomer ?? this.isCurrentUserCustomer,
       onHold: onHold ?? this.onHold,
       extraDetails: extraDetails ?? this.extraDetails,
       hasExtra: hasExtra ?? this.hasExtra,

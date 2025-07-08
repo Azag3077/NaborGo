@@ -52,10 +52,10 @@ final Map<String, ScreenHandler> screenHandlers = {
     final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
       object: obj,
-      postId: obj.isCustomer || obj.postId == null ? obj.id : obj.postId,
+      postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,
       // TODO: Cleanup
       isRegularOrder: obj.postId == null,
-      isOwnedByCustomer: obj.isCustomer,
+      isOwnedByCustomer: obj.isCurrentUserCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
 

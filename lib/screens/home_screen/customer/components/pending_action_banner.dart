@@ -18,7 +18,7 @@ class PendingActionBanner extends StatelessWidget {
       required this.currentUserId,
       required this.onViewOrder});
 
-  bool get isCustomer => order.customerUserId == currentUserId;
+  bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
   @override
   Widget build(BuildContext context) {
@@ -92,22 +92,22 @@ class PendingActionBanner extends StatelessWidget {
           if (order.priceAgreed == true) {
             return 'Price Agreed';
           } else if (order.lastNegotiatedUserId == currentUserId) {
-            return isCustomer
+            return isCurrentUserCustomer
                 ? 'Waiting for Vendor Price'
                 : 'Waiting for Customer Response';
           } else {
-            return isCustomer
+            return isCurrentUserCustomer
                 ? 'Vendor Proposed Price'
                 : 'Customer Proposed Price';
           }
         } else {
-          return isCustomer
+          return isCurrentUserCustomer
               ? 'Neighbor is helping you'
               : 'You have an active help request';
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
-        return isCustomer ? 'Confirm Start' : 'Start Confirmation Pending';
+        return isCurrentUserCustomer ? 'Confirm Start' : 'Start Confirmation Pending';
 
       case RegularOrderStatus.$Started:
         return 'Work In Progress';
@@ -133,7 +133,7 @@ class PendingActionBanner extends StatelessWidget {
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Created:
-        return isCustomer
+        return isCurrentUserCustomer
             ? 'Waiting for the vendor to accept your order.'
             : 'You have a new request. Review and accept if suitable.';
 
@@ -142,34 +142,34 @@ class PendingActionBanner extends StatelessWidget {
           if (order.priceAgreed == true) {
             return 'Price has been agreed by both parties.';
           } else if (order.lastNegotiatedUserId == currentUserId) {
-            return isCustomer
+            return isCurrentUserCustomer
                 ? 'You proposed a price. Waiting for vendor response.'
                 : 'You proposed a price. Waiting for customer response.';
           } else {
-            return isCustomer
+            return isCurrentUserCustomer
                 ? 'Vendor proposed a new price. Please respond.'
                 : 'Customer proposed a new price. Please respond.';
           }
         } else {
-          return isCustomer
+          return isCurrentUserCustomer
               ? 'Your neighbor is now helping you with your request.'
               : 'You have an active request from a neighbor. Please complete it.';
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
         //regular
-        return isCustomer
+        return isCurrentUserCustomer
             ? 'Vendor requested to start. Please confirm to begin.'
             : 'Waiting for customer to confirm start.';
 
       case RegularOrderStatus.$Started:
         //regular
-        return isCustomer
+        return isCurrentUserCustomer
             ? 'Your neighbor has started working on your request.'
             : 'You have started the work. Stay on it!';
 
       case RegularOrderStatus.$AwaitingPayment:
-        return isCustomer
+        return isCurrentUserCustomer
             ? 'Work completed. Please make payment.'
             : 'Waiting for customer to make payment.';
 
@@ -177,7 +177,7 @@ class PendingActionBanner extends StatelessWidget {
         return 'Order fully completed. Thank you!';
 
       case RegularOrderStatus.$Rejected:
-        return isCustomer
+        return isCurrentUserCustomer
             ? 'Your request was rejected. Please request a new vendor.'
             : 'You rejected the request.';
 

@@ -14,14 +14,14 @@ class ActionButton extends StatelessWidget {
     super.key,
     this.status,
     this.price,
-    required this.isCustomer,
+    required this.isCurrentUserCustomer,
     this.onMakePayment,
     this.onMarkAsComplete,
     this.onReviewOrder,
     this.onPostOffer,
   });
 
-  final bool isCustomer;
+  final bool isCurrentUserCustomer;
   final num? price;
   final RegularOrderStatus? status;
   final VoidCallback? onMakePayment;
@@ -37,7 +37,7 @@ class ActionButton extends StatelessWidget {
     bool isLoading = false;
     VoidCallback? callback;
 
-    if (isCustomer) {
+    if (isCurrentUserCustomer) {
       switch (status) {
         case null:
           return const SizedBox.shrink();

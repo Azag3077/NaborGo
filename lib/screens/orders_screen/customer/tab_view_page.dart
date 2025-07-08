@@ -96,7 +96,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               datetime: order.statusDateChanged,
               status: order.status,
               isOnHold: order.onHold,
-              isCustomer: order.isCustomer,
+              isCurrentUserCustomer: order.isCurrentUserCustomer,
               isRegularPostOrder: order.postId == null,
               onPressed: () => notifier.onPressed(context, order),
             );

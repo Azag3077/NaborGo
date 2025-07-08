@@ -58,7 +58,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           statusDateChanged: DateTime.now(),
           status: RegularOrderStatus.$Created,
           postId: null,
-          isCustomer: true,
+          isCurrentUserCustomer: true,
           onHold: true,
           hasExtra: false,
           extraDetails: null,
@@ -71,7 +71,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
             object: orderDetails,
             postId: orderDetails.id,
             isRegularOrder: true,
-            isOwnedByCustomer: orderDetails.isCustomer,
+            isOwnedByCustomer: orderDetails.isCurrentUserCustomer,
             routedFrom: PostOrderDetailsRoutedFrom.notification,
           ),
         );
