@@ -55,7 +55,7 @@ class PendingActionBanner extends StatelessWidget {
                       SizedBox(height: 8.h),
                       Text(_descriptionText,
                           style: Work4MeTextStyle.body3Regular.copyWith(
-                              fontSize: 13.sp, color: Colors.grey.shade700)),
+                              fontSize: 13.spMin, color: Colors.grey.shade700)),
                       SizedBox(height: 8.h),
                       Align(
                         alignment: Alignment.centerRight,

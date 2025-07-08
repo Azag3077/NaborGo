@@ -199,7 +199,7 @@ class _ServicePickerState extends State<ServicePicker> {
             Text(
               'Service ${widget.count}',
               style: TextStyle(
-                fontSize: 17.0.sp,
+                fontSize: 17.0.spMin,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF4A4A4A),
               ),
@@ -251,7 +251,7 @@ class _ServicePickerState extends State<ServicePicker> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusDirectional.circular(4.0),
                   ),
-                  textStyle: TextStyle(fontSize: 12.0.sp),
+                  textStyle: TextStyle(fontSize: 12.0.spMin),
                 ),
                 icon: Icon(
                   CupertinoIcons.wand_stars,
@@ -279,7 +279,7 @@ class _ServicePickerState extends State<ServicePicker> {
                 style: TextStyle(
                   color: Colors.grey.shade600,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14.0.sp,
+                  fontSize: 14.0.spMin,
                 ),
               ),
             ],

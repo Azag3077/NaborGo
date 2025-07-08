@@ -41,14 +41,14 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       Text(
                         Work4MeText.walletBalance,
                         style: Work4MeTextStyle.h6SemiBold
-                            .copyWith(fontSize: 14.sp, color: mithrilColor),
+                            .copyWith(fontSize: 14.spMin, color: mithrilColor),
                       ),
                       SizedBox(height: 10.h),
                       Text(
                         Work4MeText.balance,
                         style: Work4MeTextStyle.h6SemiBold.copyWith(
                             color: blackText,
-                            fontSize: 30.sp,
+                            fontSize: 30.spMin,
                             fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -67,7 +67,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                           Work4MeText.addFunds,
                           style: Work4MeTextStyle.caption1Regular.copyWith(
                               color: epicBlue,
-                              fontSize: 16.sp,
+                              fontSize: 16.spMin,
                               fontWeight: FontWeight.w500),
                         ),
                         SizedBox(width: 10.w),
@@ -98,7 +98,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                 backgroundColor: epicBlue,
                 side: BorderSide(color: epicBlue),
                 color: whiteText,
-                fontSize: 18.sp,
+                fontSize: 18.spMin,
                 onPressed: () {
                   showModalBottomSheet(
                       context: context,
@@ -120,7 +120,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                 style: Work4MeTextStyle.h6SemiBold.copyWith(
                     color: blackText,
                     fontWeight: FontWeight.w500,
-                    fontSize: 18.sp),
+                    fontSize: 18.spMin),
               ),
               SizedBox(height: 20.h),
               Container(
@@ -142,7 +142,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       style: Work4MeTextStyle.h6SemiBold.copyWith(
                           color: mithrilColor,
                           fontWeight: FontWeight.w300,
-                          fontSize: 14.sp),
+                          fontSize: 14.spMin),
                     ),
                     const Icon(Icons.arrow_forward_ios),
                   ],
@@ -168,7 +168,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       style: Work4MeTextStyle.h6SemiBold.copyWith(
                           color: mithrilColor,
                           fontWeight: FontWeight.w300,
-                          fontSize: 14.sp),
+                          fontSize: 14.spMin),
                     ),
                     const Icon(Icons.arrow_forward_ios),
                   ],
@@ -212,7 +212,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                     Work4MeText.addNewCard,
                     style: Work4MeTextStyle.caption1Regular.copyWith(
                         color: mithrilColor,
-                        fontSize: 16.sp,
+                        fontSize: 16.spMin,
                         fontWeight: FontWeight.w400),
                   ),
                 ],
@@ -223,7 +223,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                 style: Work4MeTextStyle.h6SemiBold.copyWith(
                     color: blackText,
                     fontWeight: FontWeight.w500,
-                    fontSize: 18.sp),
+                    fontSize: 18.spMin),
               ),
               SizedBox(height: 20.h),
               Container(
@@ -248,7 +248,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                         style: Work4MeTextStyle.h6SemiBold.copyWith(
                             color: mithrilColor,
                             fontWeight: FontWeight.w300,
-                            fontSize: 16.sp),
+                            fontSize: 16.spMin),
                       ),
                       const Spacer(),
                       GestureDetector(

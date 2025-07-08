@@ -40,7 +40,7 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                 style: Work4MeTextStyle.caption1Regular.copyWith(
                     color: mithrilColor,
                     fontWeight: FontWeight.w400,
-                    fontSize: 18.sp),
+                    fontSize: 18.spMin),
               ),
               SizedBox(height: 30.h),
               Container(
@@ -89,7 +89,7 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                       Work4MeText.accountInfo,
                       style: Work4MeTextStyle.caption1Regular.copyWith(
                           color: blackText,
-                          fontSize: 12.sp,
+                          fontSize: 12.spMin,
                           fontWeight: FontWeight.w400),
                       textAlign: TextAlign.center,
                     ),
@@ -107,7 +107,7 @@ class _BankTransferScreenState extends State<BankTransferScreen> {
                 backgroundColor: epicBlue,
                 side: BorderSide(color: epicBlue),
                 color: whiteText,
-                fontSize: 18.sp,
+                fontSize: 18.spMin,
                 onPressed: () {
                   showModalBottomSheet(
                       context: context,

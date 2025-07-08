@@ -38,7 +38,7 @@ class NotificationListTile extends StatelessWidget {
         notification.title,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 16.0.sp,
+          fontSize: 16.0.spMin,
           fontWeight: FontWeight.w500,
           color: const Color(0xFF0E0E0E),
         ),
@@ -49,7 +49,7 @@ class NotificationListTile extends StatelessWidget {
                   notification.message!,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.0.sp,
+                    fontSize: 12.0.spMin,
                     fontWeight: FontWeight.w400,
                     color: const Color(0xFF848484),
                   ),

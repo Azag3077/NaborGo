@@ -97,7 +97,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                     style: TextStyle(
                       color: status!.fgColor,
                       fontWeight: FontWeight.w500,
-                      fontSize: 11.0.sp,
+                      fontSize: 11.0.spMin,
                     ),
                   ),
                 ),
@@ -307,7 +307,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
               child: Text(
                 'Your post',
                 style: TextStyle(
-                  fontSize: 12.sp,
+                  fontSize: 12.spMin,
                   color: Colors.grey.shade600,
                   fontWeight: FontWeight.w500,
                 ),
@@ -374,7 +374,7 @@ class ScatteredImageGrid extends StatelessWidget {
                 child: Text(
                   '+$extra',
                   style: TextStyle(
-                    fontSize: 18.0.sp,
+                    fontSize: 18.0.spMin,
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
                     shadows: const <Shadow>[

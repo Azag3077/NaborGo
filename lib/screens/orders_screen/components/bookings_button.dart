@@ -31,7 +31,7 @@ class OrdersOutlinedButton extends StatelessWidget {
       child: Text(
         text,
         style: Work4MeTextStyle.caption1Regular.copyWith(
-            fontWeight: FontWeight.w400, fontSize: 18.sp, color: epicBlue),
+            fontWeight: FontWeight.w400, fontSize: 18.spMin, color: epicBlue),
       ),
     );
   }

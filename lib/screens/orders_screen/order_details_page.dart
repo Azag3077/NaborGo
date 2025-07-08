@@ -64,14 +64,14 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                             Work4MeText.johnDoe,
                             style: Work4MeTextStyle.h6SemiBold.copyWith(
                                 color: blackText,
-                                fontSize: 16.sp,
+                                fontSize: 16.spMin,
                                 fontWeight: FontWeight.bold),
                           ),
                           Text(
                             Work4MeText.orderDate,
                             style: Work4MeTextStyle.caption1Regular.copyWith(
                                 color: blackText,
-                                fontSize: 12.sp,
+                                fontSize: 12.spMin,
                                 fontWeight: FontWeight.w500),
                           ),
                         ],
@@ -85,14 +85,14 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                               style: Work4MeTextStyle.caption1Regular.copyWith(
                                   color: caption1Regular,
                                   fontWeight: FontWeight.w500,
-                                  fontSize: 13.sp),
+                                  fontSize: 13.spMin),
                             ),
                             TextSpan(
                               text: Work4MeText.twentyFiveThousand,
                               style: Work4MeTextStyle.caption1Regular.copyWith(
                                   color: epicBlue,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 13.sp),
+                                  fontSize: 13.spMin),
                             ),
                           ],
                         ),
@@ -113,7 +113,7 @@ class _OrderDetailsPageScreenState extends State<OrderDetailsPageScreen> {
                 tabAlignment: TabAlignment.start,
                 unselectedLabelColor: unselectedLabelColor,
                 labelStyle:
-                    Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.sp),
+                    Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.spMin),
                 tabs: [
                   Tab(
                     child: Padding(

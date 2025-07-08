@@ -23,7 +23,7 @@ class CustomerAccountScreen extends ConsumerWidget {
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 17.0.sp,
+          fontSize: 17.0.spMin,
           fontWeight: FontWeight.bold,
         ),
       ),

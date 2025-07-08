@@ -251,7 +251,7 @@ class MainDetailsPage extends ConsumerWidget {
                           'Total cost',
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
-                            fontSize: 16.0.sp,
+                            fontSize: 16.0.spMin,
                             color: const Color(0xFF222222),
                           ),
                         ),
@@ -277,7 +277,7 @@ class MainDetailsPage extends ConsumerWidget {
                             price?.toPrice() ?? '',
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
-                              fontSize: 16.0.sp,
+                              fontSize: 16.0.spMin,
                               color: const Color(0xFF222222),
                             ),
                           ),
@@ -313,7 +313,7 @@ class MainDetailsPage extends ConsumerWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: Colors.grey.shade700,
-                                  fontSize: 13.0.sp,
+                                  fontSize: 13.0.spMin,
                                 ),
                               ),
                             ),
@@ -411,7 +411,7 @@ class MainDetailsPage extends ConsumerWidget {
       //                     Text.rich(
       //                       style: TextStyle(
       //                         fontWeight: FontWeight.w500,
-      //                         fontSize: 16.0.sp,
+      //                         fontSize: 16.0.spMin,
       //                       ),
       //                       TextSpan(
       //                         text: 'Interested Helpers (',
@@ -538,7 +538,7 @@ class MainDetailsPage extends ConsumerWidget {
       //                         '\nhelping neighbor...',
       //                         textAlign: TextAlign.center,
       //                         style: TextStyle(
-      //                           fontSize: 14.0.sp,
+      //                           fontSize: 14.0.spMin,
       //                         ),
       //                       ),
       //                     ] else

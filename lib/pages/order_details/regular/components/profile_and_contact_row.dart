@@ -83,7 +83,7 @@ class ProfileAndContactRow extends StatelessWidget {
                               averageRating.toString(),
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                fontSize: 11.0.sp,
+                                fontSize: 11.0.spMin,
                               ),
                             ),
                           ],
@@ -118,7 +118,7 @@ class ProfileAndContactRow extends StatelessWidget {
                             style: TextStyle(
                               color: status.fgColor,
                               fontWeight: FontWeight.normal,
-                              fontSize: 11.0.sp,
+                              fontSize: 11.0.spMin,
                             ),
                           ),
                         ),
@@ -126,7 +126,7 @@ class ProfileAndContactRow extends StatelessWidget {
                       Text(
                         '${statusDateChanged.timeAgo1()}${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
                         style: TextStyle(
-                          fontSize: 12.0.sp,
+                          fontSize: 12.0.spMin,
                           fontWeight: FontWeight.w400,
                           color: const Color(0xFF848484),
                         ),

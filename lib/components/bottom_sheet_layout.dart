@@ -77,7 +77,7 @@ class BottomSheetLayout extends StatelessWidget {
                     TextStyle(
                       color: const Color(0xFF0E0E0E),
                       fontWeight: FontWeight.w600,
-                      fontSize: 32.0.sp,
+                      fontSize: 32.0.spMin,
                     ),
               ),
             ),

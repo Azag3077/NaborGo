@@ -32,7 +32,7 @@ class ChatListTile extends StatelessWidget {
           details.username,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 16.0.sp,
+            fontSize: 16.0.spMin,
             fontWeight: FontWeight.w500,
             color: const Color(0xFF0E0E0E),
           ),
@@ -45,7 +45,7 @@ class ChatListTile extends StatelessWidget {
               details.message,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.0.sp,
+                fontSize: 12.0.spMin,
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF848484),
               ),
@@ -54,7 +54,7 @@ class ChatListTile extends StatelessWidget {
               details.datetime.toStr('hh:mma').toLowerCase(),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.0.sp,
+                fontSize: 12.0.spMin,
                 fontWeight: FontWeight.w400,
                 color: epicBlue,
               ),
@@ -103,7 +103,7 @@ class CallListTile extends StatelessWidget {
           details.username,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 16.0.sp,
+            fontSize: 16.0.spMin,
             fontWeight: FontWeight.w500,
             color: const Color(0xFF0E0E0E),
           ),
@@ -116,7 +116,7 @@ class CallListTile extends StatelessWidget {
               'details.message',
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.0.sp,
+                fontSize: 12.0.spMin,
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF848484),
               ),
@@ -125,7 +125,7 @@ class CallListTile extends StatelessWidget {
               details.datetime.toStr('hh:mma').toLowerCase(),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.0.sp,
+                fontSize: 12.0.spMin,
                 fontWeight: FontWeight.w400,
                 color: epicBlue,
               ),

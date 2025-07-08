@@ -115,7 +115,7 @@ class VendorProfileScreen extends ConsumerWidget {
                         Work4MeText.aboutWork4Me,
                         textAlign: TextAlign.center,
                         style: Work4MeTextStyle.caption1Regular.copyWith(
-                          fontSize: 12.5.sp,
+                          fontSize: 12.5.spMin,
                           color: blackText,
                           fontWeight: FontWeight.w400,
                         ),
@@ -127,7 +127,7 @@ class VendorProfileScreen extends ConsumerWidget {
                       child: Text(
                         Work4MeText.viewLicense,
                         style: Work4MeTextStyle.caption1Regular.copyWith(
-                          fontSize: 16.sp,
+                          fontSize: 16.spMin,
                           color: epicBlue,
                           fontWeight: FontWeight.w400,
                           decoration: TextDecoration.underline,
@@ -140,7 +140,7 @@ class VendorProfileScreen extends ConsumerWidget {
                     Text(
                       Work4MeText.version,
                       style: Work4MeTextStyle.caption1Regular.copyWith(
-                        fontSize: 16.sp,
+                        fontSize: 16.spMin,
                         color: mithrilColor,
                         fontWeight: FontWeight.w400,
                       ),

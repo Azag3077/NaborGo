@@ -82,7 +82,7 @@ class AnimatedStatusBannerWrapper extends StatelessWidget {
               Expanded(
                 child: DefaultTextStyle(
                   style: TextStyle(
-                    fontSize: 14.0.sp,
+                    fontSize: 14.0.spMin,
                     color: Colors.black.withValues(alpha: .7),
                     fontWeight: FontWeight.w500,
                   ),

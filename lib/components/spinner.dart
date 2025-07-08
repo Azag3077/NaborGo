@@ -128,7 +128,7 @@ class SuccessDialog extends StatelessWidget {
                 style: TextStyle(
                   color: const Color(0xFF2B2B2B),
                   fontWeight: FontWeight.w600,
-                  fontSize: 24.0.sp,
+                  fontSize: 24.0.spMin,
                   height: 28.sp / 24.sp,
                 ),
               ),

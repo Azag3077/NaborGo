@@ -49,7 +49,7 @@ class _MakePaymentScreenState extends State<MakePaymentScreen> {
                     Text(
                       Work4MeText.totalNegotiatedAmount,
                       style: Work4MeTextStyle.h6SemiBold
-                          .copyWith(fontSize: 14.sp, color: mithrilColor),
+                          .copyWith(fontSize: 14.spMin, color: mithrilColor),
                     ),
                     Text(
                       Work4MeText.negotiatedAmount,

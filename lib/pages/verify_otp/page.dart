@@ -110,7 +110,7 @@ class GetStarted extends StatelessWidget {
           title: Text(
             title,
             style: TextStyle(
-              fontSize: 16.0.sp,
+              fontSize: 16.0.spMin,
               fontFamily: 'Roboto',
               fontWeight: FontWeight.w500,
             ),
@@ -118,7 +118,7 @@ class GetStarted extends StatelessWidget {
           subtitle: Text(
             subtitle,
             style: TextStyle(
-              fontSize: 12.0.sp,
+              fontSize: 12.0.spMin,
               fontFamily: 'Roboto',
             ),
           ),
@@ -137,7 +137,7 @@ class GetStarted extends StatelessWidget {
           "Let's get started",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24.0.sp,
+            fontSize: 24.0.spMin,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -148,7 +148,7 @@ class GetStarted extends StatelessWidget {
           'complete our identity verification process',
           style: TextStyle(
             color: const Color(0xFF8D8A90),
-            fontSize: 14.0.sp,
+            fontSize: 14.0.spMin,
             height: 1.6,
           ),
         ),

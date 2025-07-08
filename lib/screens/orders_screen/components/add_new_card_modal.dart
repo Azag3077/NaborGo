@@ -68,7 +68,7 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
               Work4MeText.addNewCard,
               style: Work4MeTextStyle.caption1Regular.copyWith(
                   color: blackText,
-                  fontSize: 24.sp,
+                  fontSize: 24.spMin,
                   fontWeight: FontWeight.w500),
             ),
 
@@ -149,7 +149,7 @@ class _AddNewCardModalSheetState extends State<AddNewCardModalSheet> {
               backgroundColor: epicBlue,
               side: BorderSide(color: epicBlue),
               color: whiteText,
-              fontSize: 18.sp,
+              fontSize: 18.spMin,
               onPressed: () {},
             ),
           ],

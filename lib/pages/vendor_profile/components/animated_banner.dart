@@ -34,7 +34,7 @@ class AnimatedAlertBanner1 extends ConsumerWidget {
           children: <Widget>[
             12.0.verticalSpace,
             Text.rich(
-              style: TextStyle(fontSize: 14.0.sp),
+              style: TextStyle(fontSize: 14.0.spMin),
               TextSpan(
                 children: <InlineSpan>[
                   WidgetSpan(
@@ -72,7 +72,7 @@ class AnimatedAlertBanner1 extends ConsumerWidget {
                       6.0.r,
                     ),
                   ),
-                  textStyle: TextStyle(fontSize: 14.0.sp),
+                  textStyle: TextStyle(fontSize: 14.0.spMin),
                 ),
                 child: const Text('View current request'),
               ),

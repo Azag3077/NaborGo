@@ -60,7 +60,7 @@ class ProfileImageView extends ConsumerWidget {
                     'Upload Photo',
                     style: TextStyle(
                       fontWeight: FontWeight.w500,
-                      fontSize: 14.0.sp,
+                      fontSize: 14.0.spMin,
                       color: Colors.grey.shade700,
                     ),
                   ),

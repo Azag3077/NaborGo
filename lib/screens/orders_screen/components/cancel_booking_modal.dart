@@ -47,7 +47,7 @@ class CancelOrderModalSheet extends StatelessWidget {
               Work4MeText.cancelOrder,
               style: Work4MeTextStyle.caption1Regular.copyWith(
                 color: blackText,
-                fontSize: 24.sp,
+                fontSize: 24.spMin,
               ),
             ),
 
@@ -75,7 +75,7 @@ class CancelOrderModalSheet extends StatelessWidget {
                     backgroundColor: salmonRedColor,
                     side: BorderSide(color: salmonRedColor),
                     color: whiteText,
-                    fontSize: 15.sp,
+                    fontSize: 15.spMin,
                     onPressed: () {
                       // pushNamed(context, AppRoutes.cancelledOrders.routeName);
                     },

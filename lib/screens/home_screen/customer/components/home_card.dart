@@ -54,8 +54,8 @@ class QuickRequestCard extends StatelessWidget {
                     height: constraints.maxWidth,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: color,
-                      // color: Color(0xFF8F4DFF),
+                      // color: color,
+                      color: const Color(0xFFE5E5EA),
                       borderRadius: BorderRadius.circular(8.0.r),
                     ),
                     child: id == null
@@ -77,7 +77,7 @@ class QuickRequestCard extends StatelessWidget {
                     height: 1,
                     color: Colors.grey.shade700,
                     fontWeight: FontWeight.w500,
-                    fontSize: 12.sp,
+                    fontSize: 12.spMin,
                   ),
                 ),
               ],

@@ -35,7 +35,7 @@ class InflowWidget extends StatelessWidget {
               style: Work4MeTextStyle.caption1Regular.copyWith(
                   color: blackText,
                   fontWeight: FontWeight.w500,
-                  fontSize: 14.sp),
+                  fontSize: 14.spMin),
             ),
             SizedBox(height: 5.h),
             Text(
@@ -49,7 +49,7 @@ class InflowWidget extends StatelessWidget {
         Text(
           Work4MeText.inflow,
           style: Work4MeTextStyle.caption1Regular.copyWith(
-              color: blackText, fontWeight: FontWeight.w500, fontSize: 14.sp),
+              color: blackText, fontWeight: FontWeight.w500, fontSize: 14.spMin),
         ),
       ],
     );

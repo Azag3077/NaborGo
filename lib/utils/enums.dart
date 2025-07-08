@@ -1,30 +1,22 @@
+import '../constants/asset_path.dart';
+
 enum UserType { customer, vendor }
 
 enum Gender { male, female }
 
 enum DocumentType {
-  internationalPassport,
-  nationalIdentification,
-  drivingLicense,
-  others
-}
+  nationalIdentification('NIN', ImageAssetNames.nin),
+  intlPassport('International passport', ImageAssetNames.intlPassport),
+  drivingLicense('Driving\'s license', ImageAssetNames.driversLicense);
 
-@Deprecated('TBR')
-enum CustomerRegistrationScreenStep {
-  emailInput,
-  emailVerification,
-  basicDetails,
-  phoneInput,
-  phoneVerification,
-  profileImageInput,
-}
+  const DocumentType(this.text, this.icon);
 
-enum VendorRegistrationScreenStep {
-  emailInput,
-  emailVerification,
-  phoneInput,
-  phoneVerification,
-  businessDetails,
-  bankDetails,
-  passwordInput,
+  final String text;
+  final String icon;
+
+  bool get isNin => this == nationalIdentification;
+
+  bool get isIntlPassport => this == intlPassport;
+
+  bool get isDrivingLicense => this == drivingLicense;
 }

@@ -106,7 +106,7 @@ class NavigationScreen extends ConsumerWidget {
           ),
           selectedLabelStyle: TextStyle(
             height: 1.4,
-            fontSize: 13.0.sp,
+            fontSize: 13.0.spMin,
             fontWeight: FontWeight.w500,
           ),
           items: <BottomNavigationBarItem>[

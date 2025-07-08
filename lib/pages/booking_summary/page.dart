@@ -24,7 +24,7 @@ class BookingSummaryPage extends ConsumerWidget {
           label,
           style: TextStyle(
             fontWeight: FontWeight.w500,
-            fontSize: 16.0.sp,
+            fontSize: 16.0.spMin,
             color: const Color(0xFF222222),
           ),
         ),
@@ -32,7 +32,7 @@ class BookingSummaryPage extends ConsumerWidget {
           text,
           style: TextStyle(
             fontWeight: FontWeight.normal,
-            fontSize: 14.0.sp,
+            fontSize: 14.0.spMin,
           ),
         ),
         2.verticalSpace,
@@ -96,7 +96,7 @@ class BookingSummaryPage extends ConsumerWidget {
                         Text(
                           'Request',
                           style: TextStyle(
-                            fontSize: 18.0.sp,
+                            fontSize: 18.0.spMin,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF0E0E0E),
                           ),
@@ -104,7 +104,7 @@ class BookingSummaryPage extends ConsumerWidget {
                         Text(
                           'Monday, 6th January - 11:50pm',
                           style: TextStyle(
-                            fontSize: 12.0.sp,
+                            fontSize: 12.0.spMin,
                             fontWeight: FontWeight.w400,
                             color: const Color(0xFF848484),
                           ),
@@ -126,7 +126,7 @@ class BookingSummaryPage extends ConsumerWidget {
                       style: TextStyle(
                         color: epicBlue,
                         fontWeight: FontWeight.w400,
-                        fontSize: 12.0.sp,
+                        fontSize: 12.0.spMin,
                       ),
                     ),
                   ),
@@ -138,7 +138,7 @@ class BookingSummaryPage extends ConsumerWidget {
               'Description',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
                 color: const Color(0xFF222222),
               ),
             ),
@@ -147,7 +147,7 @@ class BookingSummaryPage extends ConsumerWidget {
               'Who has a ladder?',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
                 color: const Color(0xFF272727),
               ),
             ),
@@ -184,7 +184,7 @@ class BookingSummaryPage extends ConsumerWidget {
               'Vendor',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 16.0.sp,
+                fontSize: 16.0.spMin,
                 color: const Color(0xFF222222),
               ),
             ),
@@ -204,7 +204,7 @@ class BookingSummaryPage extends ConsumerWidget {
                         style: TextStyle(
                           color: const Color(0xFF0E0E0E),
                           fontWeight: FontWeight.w500,
-                          fontSize: 15.0.sp,
+                          fontSize: 15.0.spMin,
                         ),
                       ),
                       Text(
@@ -212,7 +212,7 @@ class BookingSummaryPage extends ConsumerWidget {
                         style: TextStyle(
                           color: const Color(0xFF848484),
                           fontWeight: FontWeight.w400,
-                          fontSize: 12.0.sp,
+                          fontSize: 12.0.spMin,
                         ),
                       ),
                     ],

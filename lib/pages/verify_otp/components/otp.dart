@@ -92,7 +92,7 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
                           buttonText,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 15.0.sp,
+                            fontSize: 15.0.spMin,
                             color: color,
                           ),
                         ),

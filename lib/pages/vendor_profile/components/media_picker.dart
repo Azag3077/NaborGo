@@ -117,7 +117,7 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
                         style: TextStyle(
                           color: Colors.grey.shade800,
                           fontWeight: FontWeight.w400,
-                          fontSize: 14.0.sp,
+                          fontSize: 14.0.spMin,
                         ),
                       ),
                     ),
@@ -204,7 +204,7 @@ class _MediaDetailsContainer extends StatelessWidget {
                   image.split('/').last,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.0.sp,
+                    fontSize: 12.0.spMin,
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF1C1C1C),
                   ),
@@ -215,7 +215,7 @@ class _MediaDetailsContainer extends StatelessWidget {
                         ref.watch(mediaHeaderFutureProvider(image));
 
                     final style = TextStyle(
-                      fontSize: 12.0.sp,
+                      fontSize: 12.0.spMin,
                       fontWeight: FontWeight.w400,
                       color: const Color(0xFF8D8A90),
                     );

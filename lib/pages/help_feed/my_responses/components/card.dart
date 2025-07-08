@@ -43,7 +43,7 @@ class ScrollableClippedText extends StatelessWidget {
                 'Your response',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14.0.sp,
+                  fontSize: 14.0.spMin,
                   height: 1.0,
                 ),
               ),
@@ -63,7 +63,7 @@ class ScrollableClippedText extends StatelessWidget {
               ),
               labelStyle: TextStyle(
                 color: epicBlue,
-                fontSize: 12.0.sp,
+                fontSize: 12.0.spMin,
               ),
             ),
           ],
@@ -167,7 +167,7 @@ class UserResponseFeedCard extends ConsumerWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             color: feed.status.fgColor,
-                            fontSize: 12.0.sp,
+                            fontSize: 12.0.spMin,
                             height: 1.1,
                           ),
                           maxLines: 3,

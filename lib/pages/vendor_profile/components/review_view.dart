@@ -171,7 +171,7 @@ class ReviewCard extends StatelessWidget {
                       '2 days ago',
                       style: TextStyle(
                         height: 1.0,
-                        fontSize: 12.0.sp,
+                        fontSize: 12.0.spMin,
                         fontWeight: FontWeight.w500,
                         color: Colors.grey.shade400,
                       ),
@@ -186,7 +186,7 @@ class ReviewCard extends StatelessWidget {
             child: Text(
               review.comment,
               style: TextStyle(
-                fontSize: 14.0.sp,
+                fontSize: 14.0.spMin,
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF464646),
               ),

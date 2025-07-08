@@ -114,7 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Text(
                         'Forgot Password?',
                         style: TextStyle(
-                          fontSize: 14.0.sp,
+                          fontSize: 14.0.spMin,
                           fontWeight: FontWeight.w600,
                           color: epicBlue,
                         ),

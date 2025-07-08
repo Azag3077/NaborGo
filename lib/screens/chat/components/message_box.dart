@@ -213,7 +213,7 @@ class ChatBox extends StatelessWidget {
                                       child: Text(
                                         '+$extra',
                                         style: TextStyle(
-                                          fontSize: 18.0.sp,
+                                          fontSize: 18.0.spMin,
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,
                                           shadows: const <Shadow>[
