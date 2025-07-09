@@ -14,9 +14,10 @@ final _showLeftIconButtonStateProvider =
     StateProvider.autoDispose<bool>((_) => false);
 
 class SuggestedVendorsBottomSheetContent extends ConsumerStatefulWidget {
-  const SuggestedVendorsBottomSheetContent(this.vendors, {super.key});
+  const SuggestedVendorsBottomSheetContent(this.vendors, this.agentNoun, {super.key});
 
   final List<VendorService> vendors;
+  final String agentNoun;
 
   @override
   ConsumerState createState() => _SuggestedVendorsBottomSheetContentState();
@@ -111,7 +112,7 @@ class _SuggestedVendorsBottomSheetContentState
           Padding(
             padding: _padding,
             child: Text(
-              'We found ${widget.vendors.length} trusted vendor'
+              'We found ${widget.vendors.length} trusted ${widget.agentNoun}'
               '${widget.vendors.length > 1 ? 's' : ''} very close to you',
               textAlign: TextAlign.center,
               style: const TextStyle(

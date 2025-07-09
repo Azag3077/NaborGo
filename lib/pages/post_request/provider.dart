@@ -201,7 +201,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final vendors = suggestedVendorsResponse.data!.vendors;
     if (vendors.isNotEmpty) {
       pop(context);
-      final result = await _showSuggestedVendorsBottomSheet(context, vendors);
+      final result = await _showSuggestedVendorsBottomSheet(context, vendors, suggestedVendorsResponse.data!.agentNoun);
 
       if (result == null || !context.mounted) return;
 
@@ -287,6 +287,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future _showSuggestedVendorsBottomSheet(
     BuildContext context,
     List<VendorService> vendors,
+    String agentNoun
   ) async {
     return await showModalBottomSheet(
       context: context,
@@ -295,7 +296,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 500),
       ),
-      builder: (_) => SuggestedVendorsBottomSheetContent(vendors),
+      builder: (_) => SuggestedVendorsBottomSheetContent(vendors, agentNoun),
     );
   }
 }
