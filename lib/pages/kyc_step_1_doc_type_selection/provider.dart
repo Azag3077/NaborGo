@@ -36,6 +36,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
+  /// Currently not in use
   Future<void> onTapState(BuildContext context) async {
     final country = await showModalBottomSheet<Country?>(
       context: context,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routers/router.dart';
-import '../kyc_step_3/page.dart';
+import '../kyc_step_3_take_photo/page.dart';
 
 final kycStep2TakePhotoIntroPageProvider = Provider((_) => _Provider());
 

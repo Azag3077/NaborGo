@@ -336,7 +336,7 @@ class CustomTextField extends StatelessWidget {
 class ChevronButton extends StatelessWidget {
   const ChevronButton({
     super.key,
-    required this.onPressed,
+    this.onPressed,
     this.label,
     required this.hintText,
     this.text,
@@ -346,7 +346,7 @@ class ChevronButton extends StatelessWidget {
     this.margin = const EdgeInsets.only(bottom: 16),
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String? label;
   final String hintText;
   final String? text;
@@ -417,7 +417,8 @@ class ChevronButton extends StatelessWidget {
                               if (text != null)
                                 Text(
                                   text!,
-                                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                                  style:
+                                      Work4MeTextStyle.caption1Regular.copyWith(
                                     color: black1,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -428,17 +429,17 @@ class ChevronButton extends StatelessWidget {
                                   style: Work4MeTextStyle.body2Regular.copyWith(
                                     fontSize: 15.0.spMin,
                                     fontWeight: FontWeight.w500,
-                                  )
-                                  ,
+                                  ),
                                 ),
                             ],
                           ),
                         ),
-                        Icon(
-                          Icons.expand_more,
-                          color: Colors.blueGrey,
-                          size: 20.0.sp,
-                        ),
+                        if (onPressed != null)
+                          Icon(
+                            Icons.expand_more,
+                            color: Colors.blueGrey,
+                            size: 20.0.sp,
+                          ),
                       ],
                     ),
                   ),
