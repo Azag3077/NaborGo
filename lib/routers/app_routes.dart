@@ -55,7 +55,7 @@ T _getArgs<T>(BuildContext context) =>
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  '/': (context) => const KycGetStartedPage(),
+  //'/': (context) => const KycGetStartedPage(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
       SelectUserTypeScreen(_getArgs(context) ?? false),

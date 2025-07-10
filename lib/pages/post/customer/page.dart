@@ -89,6 +89,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         title = item.serviceAction;
         createdOn = item.createdOn;
         status = item.status;
+        dispute = item.extraDetails?.dispute;
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
@@ -197,7 +198,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         hasReviewed = details?.hasReviewed;
         // statusDateChanged = details?.statusDateChanged;
         reference = details?.reference;
-        dispute = details?.dispute;
+        dispute = details?.dispute ?? dispute;
       default:
         return const ApplicationErrorWidget();
     }
