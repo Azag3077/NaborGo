@@ -15,7 +15,6 @@ class HolePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final overlayPaint = Paint()
       ..color = Colors.black.withValues(alpha: .7)
-      // ..color = Colors.black.withValues(alpha: .0)
       ..style = PaintingStyle.fill;
 
     final borderPaint = Paint()

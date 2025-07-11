@@ -16,7 +16,8 @@ class KycStep5CaptureFaceIdIntroPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(kycStep2CaptureFaceIdIntroPageProvider);
+    ref.watch(kycStep5CaptureFaceIdIntroPageProvider);
+    final notifier = ref.read(kycStep5CaptureFaceIdIntroPageProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -26,7 +27,7 @@ class KycStep5CaptureFaceIdIntroPage extends ConsumerWidget {
             const Text('Capture face ID 3/4'),
             PageIndicator(
               length: 4,
-              currentIndex: 0,
+              currentIndex: 2,
               fill: true,
               height: 4.0.h,
               activeWidth: 20.0.w,

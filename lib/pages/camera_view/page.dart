@@ -1,6 +1,7 @@
+import 'dart:math';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,76 +13,92 @@ class CameraView extends ConsumerStatefulWidget {
     super.key,
     this.appBar,
     this.body,
-    required this.onCapture,
     this.onFlashLight,
     this.onCameraLen,
-    this.cutoutRect,
+    this.onCutoutRect,
+    this.lensDirection = CameraLensDirection.back,
   });
 
   final AppBar? appBar;
   final Widget? body;
-  final ValueChanged<Uint8List> onCapture;
   final VoidCallback? onFlashLight;
   final VoidCallback? onCameraLen;
-  final Rect? cutoutRect;
+  final Rect? Function()? onCutoutRect;
+  final CameraLensDirection lensDirection;
 
   @override
   ConsumerState<CameraView> createState() => _CameraViewState();
 }
 
 class _CameraViewState extends ConsumerState<CameraView> {
-  late CameraController _controller;
-  final GlobalKey _cutoutKey = GlobalKey();
+  final _previewKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     final notifier = ref.read(cameraViewProvider.notifier);
-    notifier.initialize().then((controller) => _controller = controller);
-  }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => notifier.initialize(widget.lensDirection));
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(cameraViewProvider);
+    final async = ref.watch(cameraViewProvider);
     final notifier = ref.read(cameraViewProvider.notifier);
 
     return Scaffold(
       appBar: widget.appBar,
       backgroundColor: Colors.black,
-      body: Builder(
-        builder: (BuildContext context) {
-          if (!state.isInitialized) {
-            return Center(
-              child: CircularProgressIndicator(
-                color: epicBlue,
-                strokeCap: StrokeCap.round,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      body: async.when(
+        error: (e, st) {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(16.0.w),
+              child: Text(
+                'Error: $e',
+                style: const TextStyle(color: Colors.white),
               ),
-            );
-          }
+            ),
+          );
+        },
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: epicBlue,
+            strokeCap: StrokeCap.round,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          ),
+        ),
+        data: (data) {
+          final controller = data.controller!;
+          final size = controller.value.previewSize;
+          final lensDirection = controller.value.description.lensDirection;
 
           return Stack(
             children: <Widget>[
               /// The Camera View
-
               SizedBox.expand(
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox(
-                    width: _controller.value.previewSize!.height,
-                    height: _controller.value.previewSize!.width,
-                    child: CameraPreview(_controller),
+                child: RepaintBoundary(
+                  key: _previewKey,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: size?.height,
+                      height: size?.width,
+                      child: Transform(
+                        alignment: Alignment.center,
+                        transform: lensDirection == CameraLensDirection.front
+                            ? Matrix4.rotationY(pi)
+                            : Matrix4.identity(),
+                        child: CameraPreview(controller),
+                      ),
+                    ),
                   ),
                 ),
               ),
 
               /// The overlay
+              // if (widget.body != null && !data.isCapturing) widget.body!,
               if (widget.body != null) widget.body!,
 
               /// The control button(s)
@@ -108,16 +125,16 @@ class _CameraViewState extends ConsumerState<CameraView> {
                                 iconSize: 20.0.sp,
                               ),
                               icon: Icon(
-                                state.flashMode == FlashMode.off
+                                data.flashMode == FlashMode.torch
                                     ? Icons.flash_on
                                     : Icons.flash_off,
                               ),
                             ),
                             FloatingActionButton(
-                              onPressed: () => notifier.onCapture(
-                                  context, widget.onCapture, widget.cutoutRect),
+                              onPressed: () => notifier.onCapture(context,
+                                  _previewKey, widget.onCutoutRect?.call()),
                               shape: const CircleBorder(),
-                              child: state.isCapturing
+                              child: data.isCapturing
                                   ? CircularProgressIndicator(
                                       color: epicBlue,
                                       strokeCap: StrokeCap.round,
@@ -134,7 +151,8 @@ class _CameraViewState extends ConsumerState<CameraView> {
                                 foregroundColor: Colors.white,
                                 iconSize: 20.0.sp,
                               ),
-                              icon: const Icon(Icons.flip_camera_ios_outlined),
+                              icon:
+                                  const Icon(Icons.flip_camera_ios_outlined),
                             ),
                           ],
                         ),

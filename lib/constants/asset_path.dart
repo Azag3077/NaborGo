@@ -52,6 +52,7 @@ class ImageAssetNames {
   static const sun = '$_root/sun.png';
   static const emojiGlass = '$_root/emoji-glass.png';
   static const holdPhone = '$_root/hold-phone.png';
+  static const searchCheck = '$_root/search-check.png';
 }
 
 class Work4MeAssetsPath {

@@ -16,7 +16,8 @@ class KycStep2TakePhotoIntroPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(kycStep2TakePhotoIntroPageProvider);
+    ref.watch(kycStep2TakePhotoIntroPageProvider);
+    final notifier = ref.read(kycStep2TakePhotoIntroPageProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(

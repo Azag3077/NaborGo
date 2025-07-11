@@ -16,6 +16,8 @@ import '../pages/kyc_step_2_take_photo_intro/page.dart';
 import '../pages/kyc_step_3_take_photo/page.dart';
 import '../pages/kyc_step_4_confirm_photo/page.dart';
 import '../pages/kyc_step_5_capture_face_id_intro/page.dart';
+import '../pages/kyc_step_6_capture_face/page.dart';
+import '../pages/kyc_step_7_confirm_face_id/page.dart';
 import '../pages/login/page.dart';
 import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
@@ -55,7 +57,7 @@ T _getArgs<T>(BuildContext context) =>
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  //'/': (context) => const KycGetStartedPage(),
+  // '/': (context) => const KycGetStartedPage(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
       SelectUserTypeScreen(_getArgs(context) ?? false),
@@ -70,10 +72,14 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const KycStep2TakePhotoIntroPage(),
   KycStep3TakePhotoPage.routeName: (context) => const KycStep3TakePhotoPage(),
   KycStep4ConfirmYourPhotoPage.routeName: (context) =>
-      KycStep4ConfirmYourPhotoPage(_getArgs(context)),
+      const KycStep4ConfirmYourPhotoPage(),
   KycStep5CaptureFaceIdIntroPage.routeName: (context) =>
       const KycStep5CaptureFaceIdIntroPage(),
+  KycStep6TakeCaptureFacePage.routeName: (context) =>
+      const KycStep6TakeCaptureFacePage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
+  KycStep7ConfirmFaceIdPage.routeName: (context) =>
+      const KycStep7ConfirmFaceIdPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),

@@ -1,187 +1,186 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image/image.dart' as img;
 
-final cameraViewProvider =
-    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+import '../../routers/router.dart';
 
 class _State {
   const _State({
-    this.flashMode = FlashMode.off,
-    this.isInitialized = false,
+    this.controller,
     this.isCapturing = false,
-    this.error,
-    this.selectedCameraIndex = 0,
+    this.isFlashVisible = false,
+    this.flashMode = FlashMode.off,
   });
 
+  final CameraController? controller;
   final FlashMode flashMode;
-  final bool isInitialized;
   final bool isCapturing;
-  final String? error;
-  final int selectedCameraIndex;
+  final bool isFlashVisible;
 
   _State copyWith({
+    CameraController? controller,
     FlashMode? flashMode,
-    bool? isInitialized,
     bool? isCapturing,
-    String? error,
-    int? selectedCameraIndex,
+    bool? isFlashVisible,
   }) {
     return _State(
-      error: error ?? this.error,
+      controller: controller ?? this.controller,
       flashMode: flashMode ?? this.flashMode,
-      isInitialized: isInitialized ?? this.isInitialized,
       isCapturing: isCapturing ?? this.isCapturing,
-      selectedCameraIndex: selectedCameraIndex ?? this.selectedCameraIndex,
+      isFlashVisible: isFlashVisible ?? this.isFlashVisible,
     );
   }
 }
 
-class _Notifier extends AutoDisposeNotifier<_State> {
-  late List<CameraDescription> _cameras;
-  CameraController? _controller;
+class _Notifier extends AutoDisposeAsyncNotifier<_State> {
+  static List<CameraDescription> _cameras = [];
+  CameraLensDirection _currentDirection = CameraLensDirection.back;
 
   @override
-  _State build() => const _State();
+  Future<_State> build() async {
+    ref.onDispose(_onDispose);
 
-  Future<CameraController> initialize() async => _initCameras();
+    if (_cameras.isEmpty) _cameras = await availableCameras();
 
-  Future<CameraController> _initCameras() async {
-    _cameras = await availableCameras();
-    return await _initCamera(_cameras.first);
+    return await _initialize(_currentDirection);
   }
 
-  Future<CameraController> _initCamera(CameraDescription description) async {
-    _controller?.dispose();
-    _controller = CameraController(description, ResolutionPreset.max);
+  Future<void> initialize(CameraLensDirection lensDirection) async {
+    if (lensDirection == _currentDirection) return;
 
-    try {
-      await _controller!.initialize();
-      state = state.copyWith(isInitialized: true);
-    } on CameraException catch (e) {
-      state = state.copyWith(error: e.code);
-      switch (e.code) {
-        case 'CameraAccessDenied':
-          // Handle access errors here.
-          break;
-        default:
-          // Handle other errors here.
-          break;
-      }
-    } catch (e) {
-      state = state.copyWith(error: 'Some weird error occurred');
-    }
+    await Future.delayed(const Duration(milliseconds: 300));
+    await switchCamera();
+  }
 
-    return _controller!;
+  void _onDispose() => state.value?.controller?.dispose();
+
+  Future<_State> _initialize(CameraLensDirection direction) async {
+    final camera = _cameras.firstWhere((c) => c.lensDirection == direction);
+    final controller = CameraController(
+      camera,
+      ResolutionPreset.max,
+      enableAudio: false,
+    );
+    await controller.initialize();
+
+    return _State(controller: controller);
+  }
+
+  Future<void> switchCamera() async {
+    final nextDirection = _currentDirection == CameraLensDirection.back
+        ? CameraLensDirection.front
+        : CameraLensDirection.back;
+
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(() async {
+      _currentDirection = nextDirection;
+      return await _initialize(nextDirection);
+    });
+  }
+
+  Future<XFile?> takePicture() async {
+    final controller = state.value?.controller;
+    if (controller == null || !controller.value.isInitialized) return null;
+    return controller.takePicture();
   }
 
   Future<void> toggleFlash([FlashMode? flashMode]) async {
-    flashMode ??=
-        state.flashMode == FlashMode.off ? FlashMode.torch : FlashMode.off;
-    state = state.copyWith(flashMode: flashMode);
-    await _controller?.setFlashMode(state.flashMode);
-  }
+    if (!state.hasValue) return;
 
-  void toggleCamera([FlashMode? flashMode]) {
-    flashMode ??=
-        state.flashMode == FlashMode.off ? FlashMode.torch : FlashMode.off;
-    state = state.copyWith(flashMode: flashMode);
-    _controller?.setFlashMode(state.flashMode);
-  }
-
-  void switchCamera() {
-    if (_cameras.length < 2) return;
-
-    final index = (state.selectedCameraIndex + 1) % _cameras.length;
-    state = state.copyWith(selectedCameraIndex: index);
-    _initCamera(_cameras.elementAt(index));
+    flashMode ??= state.value!.flashMode == FlashMode.off
+        ? FlashMode.torch
+        : FlashMode.off;
+    state = AsyncValue.data(state.value!.copyWith(flashMode: flashMode));
+    await state.value!.controller?.setFlashMode(flashMode);
   }
 
   Future<void> onCapture(
     BuildContext context,
-    ValueChanged<Uint8List>? callback,
-    Rect? rect,
+    GlobalKey key,
+    Rect? cutoutRect,
   ) async {
-    if (state.isCapturing) return;
-    if (_controller == null) return;
+    if (!state.hasValue) return;
+    if (state.value!.isCapturing) return;
+    if (state.value!.controller == null) return;
 
-    state = state.copyWith(isCapturing: true);
+    final controller = state.value!.controller!;
+    state = AsyncValue.data(state.value!.copyWith(
+      isCapturing: true,
+      isFlashVisible: true,
+    ));
 
-    final file = await _controller!.takePicture();
-    toggleFlash(FlashMode.off);
-    await _controller!.pausePreview();
-    // await Future.delayed(const Duration(seconds: 2));
+    final pixelRatio = MediaQuery.of(context).devicePixelRatio;
+    final file = await controller.takePicture();
+    await controller.pausePreview();
+    await toggleFlash(FlashMode.off);
 
-    late final Uint8List output;
+    final screenshot = await _capturePreviewFromFullScreenshot(key, pixelRatio);
 
-    if (rect == null) {
-      output = await file.readAsBytes();
-    } else {
-      final msg = IsolateMessage(
-        file: file,
-        rectOnScreen: rect,
-        previewSize: const Size(360.0, 480.0),
-        previewOffset: Offset.zero,
-      );
-      output = await compute(cropToRect, msg);
-    }
+    final croppedImage =
+        await _cropFromFullScreenshot(screenshot, cutoutRect, pixelRatio);
 
-    state = state.copyWith(isCapturing: false);
+    state = AsyncValue.data(state.value!.copyWith(isCapturing: false));
 
     if (!context.mounted) return;
 
-    callback?.call(output);
+    pop(context, (file.path, croppedImage));
+  }
+
+  Future<ui.Image?> _capturePreviewFromFullScreenshot(
+    GlobalKey key,
+    double pixelRatio,
+  ) async {
+    final boundary = key.currentContext?.findRenderObject();
+    return await (boundary as RenderRepaintBoundary?)
+        ?.toImage(pixelRatio: pixelRatio);
+  }
+
+  Future<Uint8List?> _cropFromFullScreenshot(
+    ui.Image? image,
+    Rect? rect,
+    double pixelRatio,
+  ) async {
+    if (image == null || rect == null) return null;
+
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    final pngBytes = byteData!.buffer.asUint8List();
+
+    final codec = await ui.instantiateImageCodec(
+      pngBytes,
+      targetWidth: image.width,
+      targetHeight: image.height,
+    );
+    final frame = await codec.getNextFrame();
+    final fullImage = frame.image;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final paint = Paint();
+
+    final srcRect = Rect.fromLTWH(
+      rect.left * pixelRatio,
+      rect.top * pixelRatio,
+      rect.width * pixelRatio,
+      rect.height * pixelRatio,
+    );
+    final dstRect = Rect.fromLTWH(0, 0, srcRect.width, srcRect.height);
+    canvas.drawImageRect(fullImage, srcRect, dstRect, paint);
+
+    final croppedImg = await recorder.endRecording().toImage(
+          srcRect.width.toInt(),
+          srcRect.height.toInt(),
+        );
+
+    final bytes = await croppedImg.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
   }
 }
 
-Future<Uint8List> cropToRect(IsolateMessage msg) async {
-  final rectOnScreen = msg.rectOnScreen;
-  final previewSize = msg.previewSize;
-  final previewOffset = msg.previewOffset;
-
-  final bytes = await msg.file.readAsBytes();
-  final image = img.decodeImage(bytes)!;
-
-  final double scaleX = image.width / previewSize.width;
-  final double scaleY = image.height / previewSize.height;
-
-  // Adjust for the preview's offset on screen
-  final double left = (rectOnScreen.left - previewOffset.dx) * scaleX;
-  final double top = (rectOnScreen.top - previewOffset.dy) * scaleY;
-  final double right = (rectOnScreen.right - previewOffset.dx) * scaleX;
-  final double bottom = (rectOnScreen.bottom - previewOffset.dy) * scaleY;
-
-  // Clamp and convert to integers
-  final int cropX = left.clamp(0, image.width - 1).toInt();
-  final int cropY = top.clamp(0, image.height - 1).toInt();
-  final int cropWidth = (right - left).clamp(0, image.width - cropX).toInt();
-  final int cropHeight = (bottom - top).clamp(0, image.height - cropY).toInt();
-
-  final cropped = img.copyCrop(
-    image,
-    x: cropX,
-    y: cropY,
-    width: cropWidth,
-    height: cropHeight,
-  );
-
-  return Uint8List.fromList(img.encodeJpg(cropped));
-}
-
-class IsolateMessage {
-  const IsolateMessage({
-    required this.file,
-    required this.rectOnScreen,
-    required this.previewSize,
-    required this.previewOffset,
-  });
-
-  final XFile file;
-  final Rect rectOnScreen;
-  final Size previewSize;
-  final Offset previewOffset;
-}
+final cameraViewProvider =
+    AutoDisposeAsyncNotifierProvider<_Notifier, _State>(_Notifier.new);

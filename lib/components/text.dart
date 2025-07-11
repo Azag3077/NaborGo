@@ -143,7 +143,7 @@ class PrivacyPolicyText extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: 32.0.w,
-          vertical: 24.0.h,
+          vertical: 8.0.h,
         ),
         child: TextButton(
           onPressed: () => _onPressed(context),
