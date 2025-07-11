@@ -15,6 +15,7 @@ abstract class PaginatedAsyncNotifier<T>
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
   bool _isDisposed = false;
+  bool _shouldResetOnResume = false;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -23,7 +24,10 @@ abstract class PaginatedAsyncNotifier<T>
   });
 
   void onResume() {
-    if (state.valueOrNull?.data.isEmpty ?? true) {
+    if (_shouldResetOnResume) {
+      _shouldResetOnResume = false;
+      _resetState();
+    } else if (state.valueOrNull?.data.isEmpty ?? true) {
       Future.microtask(() => onRetry());
     }
   }
@@ -73,10 +77,14 @@ abstract class PaginatedAsyncNotifier<T>
     await _fetchData(rebuild: true);
   }
 
-  Future<bool?> resetState() async {
+  Future<bool?> _resetState() async {
     if (_isDisposed) return null;
-    state = const AsyncLoading();
     return await _fetchData(rebuild: true);
+  }
+
+  void flagForResetOnResume() {
+    state = const AsyncLoading();
+    _shouldResetOnResume = true;
   }
 
   Future<bool?> onRefresh() async => await _fetchData(rebuild: true);

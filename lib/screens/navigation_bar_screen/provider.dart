@@ -5,14 +5,9 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../core/services/geolocator_handler.dart';
-import '../../data/enums.dart';
 import '../../data/network/api_services/user.dart';
-import '../../pages/help_feed/community/provider.dart';
-import '../../pages/help_feed/my_post/provider.dart';
-import '../../pages/help_feed/my_responses/provider.dart';
 import '../../pages/offer_help/page.dart';
 import '../../pages/post_request/page.dart';
-import '../orders_screen/customer/provider.dart';
 
 class _Notifier extends AutoDisposeNotifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
@@ -26,20 +21,6 @@ class _Notifier extends AutoDisposeNotifier<int> {
   }
 
   Future<void> _initState() async {
-    if (ref.exists(communityTabProvider)) {
-      ref.read(communityTabProvider.notifier).resetState();
-    }
-    if (ref.exists(myPostTabProvider)) {
-      ref.read(myPostTabProvider.notifier).resetState();
-    }
-    if (ref.exists(myResponseTabProvider)) {
-      ref.read(myResponseTabProvider.notifier).resetState();
-    }
-    for (var tab in [null, ...OrderTab.values]) {
-      final provider = customerOrdersPageProvider(tab);
-      if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
-    }
-
     ref.onDispose(_onDispose);
     await Future.delayed(const Duration(seconds: 1));
     await notificationPermission();
