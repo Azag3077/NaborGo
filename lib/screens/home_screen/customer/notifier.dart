@@ -18,8 +18,7 @@ class ChatHubNotifier extends StateNotifier<void> {
   ChatHub get hub => _chatHub;
 
   Future<void> _connectAndRegister() async {
-    await _chatHub.connect();
-
+    // Register handlers first — these will persist after reconnect
     _chatHub.onUnattendedOrderCountIncremented((orderId) {
       ref.read(unattendedOrderCountProvider.notifier).increment(orderId);
     });
@@ -35,5 +34,7 @@ class ChatHubNotifier extends StateNotifier<void> {
     _chatHub.setOnDisconnected((error) {
       showToast('Connection lost. Reconnecting...');
     });
+
+    await _chatHub.connect();
   }
 }

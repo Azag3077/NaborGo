@@ -81,7 +81,7 @@ class _CustomerRegularOrderDetailsPageState
   Widget build(BuildContext context) {
     final isInitialized =
         ref.watch(_isInitializedStateProvider(widget.orderId));
-
+    
     if (!isInitialized) {
       return Scaffold(
         appBar: AppBar(title: const Text('Order Details')),

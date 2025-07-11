@@ -1,19 +1,26 @@
-import 'dart:ui';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../data/network/constants.dart';
+
+typedef MessageHandler = void Function(Map<String, dynamic>);
+typedef VoidStringHandler = void Function(String);
 
 class ChatHub {
   late HubConnection _connection;
   final String url;
   final FlutterSecureStorage _secureStorage;
 
+  bool _isConnecting = false;
+
+  // Store reconnect/disconnect callbacks
   void Function()? _onReconnected;
   void Function(Object?)? _onDisconnected;
-  bool _isConnecting = false;
+
+  // Handlers to rebind on reconnect
+  MessageHandler? _receiveMessageHandler;
+  MessageHandler? _orderStatusChangedHandler;
+  VoidStringHandler? _unattendedOrderIncrementHandler;
 
   ChatHub(
     this.url, {
@@ -40,6 +47,7 @@ class ChatHub {
         .build();
 
     _connection.onreconnected(({String? connectionId}) {
+      _registerHandlers(); // 👈 Re-register all
       _onReconnected?.call();
     });
 
@@ -58,17 +66,19 @@ class ChatHub {
     _isConnecting = true;
     try {
       await _connection.start();
+      _registerHandlers(); // Ensure handlers are registered after first connect
     } catch (e) {
-      // Wait 5 seconds and try again
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;
     }
   }
 
-  /// Sends your message DTO (as JSON) to the Hub method "SendMessage"
-  Future<void> sendMessage(
-      Map<String, dynamic> message, String hubMethod) async {
+  Future<void> disconnect() async {
+    await _connection.stop();
+  }
+
+  Future<void> sendMessage(Map<String, dynamic> message, String hubMethod) async {
     if (_connection.state != HubConnectionState.Connected) {
       await connect();
     }
@@ -79,25 +89,28 @@ class ChatHub {
     }
   }
 
-  /// Registers a handler for incoming "ReceiveMessage" calls
-  void onReceiveMessage(Function(Map<String, dynamic>) callback) {
-    _connection.on('ReceiveMessage', (message) {
-      if (message?.isNotEmpty ?? false) {
-        callback(message!.first as Map<String, dynamic>);
+  // === Rebindable listeners ===
+
+  void onReceiveMessage(MessageHandler callback) {
+    _receiveMessageHandler = callback;
+    _connection.on('ReceiveMessage', (args) {
+      if (args?.isNotEmpty ?? false) {
+        callback(args!.first as Map<String, dynamic>);
       }
     });
   }
 
-  /// Registers a handler for incoming OrderStatusChanged calls
-  void onOrderStatusChanged(Function(Map<String, dynamic>) callback) {
-    _connection.on('OrderStatusChanged', (message) {
-      if (message?.isNotEmpty ?? false) {
-        callback(message!.first as Map<String, dynamic>);
+  void onOrderStatusChanged(MessageHandler callback) {
+    _orderStatusChangedHandler = callback;
+    _connection.on('OrderStatusChanged', (args) {
+      if (args?.isNotEmpty ?? false) {
+        callback(args!.first as Map<String, dynamic>);
       }
     });
   }
 
-  void onUnattendedOrderCountIncremented(ValueChanged<String> callback) {
+  void onUnattendedOrderCountIncremented(VoidStringHandler callback) {
+    _unattendedOrderIncrementHandler = callback;
     _connection.on('IncrementUnattendedOrderCountAsync', (args) {
       final orderId = args?.first as String?;
       if (orderId != null) {
@@ -111,7 +124,20 @@ class ChatHub {
   void setOnDisconnected(void Function(Object?) callback) =>
       _onDisconnected = callback;
 
-  Future<void> disconnect() async {
-    await _connection.stop();
+  /// Re-register all stored handlers (used on reconnect)
+  void _registerHandlers() {
+    _connection.off('ReceiveMessage');
+    _connection.off('OrderStatusChanged');
+    _connection.off('IncrementUnattendedOrderCountAsync');
+
+    if (_receiveMessageHandler != null) {
+      onReceiveMessage(_receiveMessageHandler!);
+    }
+    if (_orderStatusChangedHandler != null) {
+      onOrderStatusChanged(_orderStatusChangedHandler!);
+    }
+    if (_unattendedOrderIncrementHandler != null) {
+      onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);
+    }
   }
 }
