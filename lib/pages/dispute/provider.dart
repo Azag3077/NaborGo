@@ -110,10 +110,6 @@ class ChatNotifier extends StateNotifier<_State> {
       },
     );
 
-    final latestMessage = list.length > 0 ? list[0] : null;
-    final latestTimestamp = latestMessage?.sentTime;
-    await fetchExistingMessages(after: latestTimestamp);
-
     Future<void> reconnectedHandler() async {
       final latestMessage = list.length > 0 ? list[0] : null;
       final latestTimestamp = latestMessage?.sentTime;
@@ -124,13 +120,17 @@ class ChatNotifier extends StateNotifier<_State> {
     chatHub.setOnDisconnected(
         (error) => showToast('Connection lost. Reconnecting...'));
 
-    await chatHub.connect();
-
     chatHub.onReceiveMessage((message) async {
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
       list.insert(0, newMessage);
     });
+
+    await chatHub.connect();
+
+    final latestMessage = list.length > 0 ? list[0] : null;
+    final latestTimestamp = latestMessage?.sentTime;
+    await fetchExistingMessages(after: latestTimestamp);
   }
 
   Future<Position> _getUserCurrentPosition() async =>

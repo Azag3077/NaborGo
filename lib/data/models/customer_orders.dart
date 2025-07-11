@@ -75,7 +75,7 @@ class CustomerFullOrderDetails {
           DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
       status: RegularOrderStatus.parse(json['Status']),
       reference: json['Reference'],
-      isCurrentUserCustomer: bool.parse(json['isCurrentUserCustomer'].toLowerCase()),
+      isCurrentUserCustomer: bool.parse(json['IsCurrentUserCustomer'].toLowerCase()),
       onHold: bool.parse(json['OnHold'].toLowerCase()),
       serviceName: json['ServiceName'],
       requestMessage: json['RequestMessage'],

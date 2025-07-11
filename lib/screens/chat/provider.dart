@@ -125,9 +125,11 @@ class ChatNotifier extends StateNotifier<_State> {
           isRegularOrder: args.isRegularOrder);
     }
 
-    final latestMessage = list.length > 0 ? list[0] : null;
-    final latestTimestamp = latestMessage?.sentTime;
-    await fetchExistingMessages(after: latestTimestamp);
+    chatHub.onReceiveMessage((message) async {
+      final newMessage = MessageData.fromJson(message);
+      await newMessage.processFileUri();
+      list.insert(0, newMessage);
+    });
 
     Future<void> reconnectedHandler() async {
       final latestMessage = list.length > 0 ? list[0] : null;
@@ -141,12 +143,10 @@ class ChatNotifier extends StateNotifier<_State> {
 
     await chatHub.connect();
 
-    chatHub.onReceiveMessage((message) async {
-      final newMessage = MessageData.fromJson(message);
-      await newMessage.processFileUri();
-      list.insert(0, newMessage);
-    });
-
+    final latestMessage = list.length > 0 ? list[0] : null;
+    final latestTimestamp = latestMessage?.sentTime;
+    await fetchExistingMessages(after: latestTimestamp);
+    
     state = state.copyWith(isLoading: false);
   }
 
