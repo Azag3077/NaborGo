@@ -8,6 +8,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
+import '../../../utils/providers.dart';
 import '../../orders_screen/vendor/tab_view_page.dart';
 import '../components/app_bar.dart';
 import 'provider.dart';
@@ -17,8 +18,11 @@ class VendorHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(homeScreenNotifierProvider);
     final notifier = ref.read(homeScreenNotifierProvider.notifier);
+
+    print(userProfile.isDocumentVerified);
 
     return Scaffold(
       appBar: HomeAppBar(
@@ -26,7 +30,7 @@ class VendorHomeScreen extends ConsumerWidget {
       ),
       body: Column(
         children: <Widget>[
-          if (state.profileIsInComplete)
+          // if (userProfile.isDocumentVerified == true)
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 16.0.w,
@@ -35,6 +39,7 @@ class VendorHomeScreen extends ConsumerWidget {
               child: MaterialButton(
                 onPressed: () => notifier.onUpdateProfile(context),
                 elevation: 0,
+                highlightElevation: 0,
                 color: announcementBGColor,
                 padding: EdgeInsets.symmetric(
                   horizontal: 12.0.w,
@@ -77,41 +82,41 @@ class VendorHomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          Expanded(
-            child: state.appointments.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0).dg,
-                      child: Column(
-                        children: <Widget>[
-                          Image.asset(Work4MeAssetsPath.noAppointments),
-                          SizedBox(height: 10.0.h),
-                          Text(
-                            Work4MeText.noOrder,
-                            style: Work4MeTextStyle.subHeadLine,
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 32.0.w,
-                              vertical: 8.0.h,
-                            ),
-                            child: Text(
-                              Work4MeText.noOrderSubText,
-                              textAlign: TextAlign.center,
-                              style: Work4MeTextStyle.body2Regular,
-                            ),
-                          ),
-                          SizedBox(height: 12.0.h),
-                          CustomFilledButton(
-                            text: Work4MeText.updateProfile,
-                            onPressed: () => notifier.onUpdateProfile(context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : const VendorOrderTabBarView(OrderStatus.pending),
-          ),
+          // Expanded(
+          //   child: state.appointments.isEmpty
+          //       ? Center(
+          //           child: Padding(
+          //             padding: const EdgeInsets.all(16.0).dg,
+          //             child: Column(
+          //               children: <Widget>[
+          //                 Image.asset(Work4MeAssetsPath.noAppointments),
+          //                 SizedBox(height: 10.0.h),
+          //                 Text(
+          //                   Work4MeText.noOrder,
+          //                   style: Work4MeTextStyle.subHeadLine,
+          //                 ),
+          //                 Padding(
+          //                   padding: EdgeInsets.symmetric(
+          //                     horizontal: 32.0.w,
+          //                     vertical: 8.0.h,
+          //                   ),
+          //                   child: Text(
+          //                     Work4MeText.noOrderSubText,
+          //                     textAlign: TextAlign.center,
+          //                     style: Work4MeTextStyle.body2Regular,
+          //                   ),
+          //                 ),
+          //                 SizedBox(height: 12.0.h),
+          //                 CustomFilledButton(
+          //                   text: Work4MeText.updateProfile,
+          //                   onPressed: () => notifier.onUpdateProfile(context),
+          //                 ),
+          //               ],
+          //             ),
+          //           ),
+          //         )
+          //       : const VendorOrderTabBarView(OrderStatus.pending),
+          // ),
         ],
       ),
     );

@@ -6,7 +6,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/models/appointment.dart';
-import '../../../pages/edit_profile/page.dart';
+import '../../../pages/kyc_get_started/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 
@@ -61,11 +61,8 @@ class HomeNotifier extends StateNotifier<_State> {
 
   void onBellIcon(BuildContext context) {}
 
-  void onUpdateProfile(BuildContext context) => pushNamed(
-        context,
-        EditProfileScreen.routeName,
-        arguments: Work4MeText.profileUpdate,
-      );
+  void onUpdateProfile(BuildContext context) =>
+      pushNamed(context, KycGetStartedPage.routeName);
 
   bool appointmentCardIsExpanded(int index) =>
       state.openedAppointments.contains(index);
