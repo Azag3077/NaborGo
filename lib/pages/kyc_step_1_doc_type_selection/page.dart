@@ -54,7 +54,7 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
                   color: Colors.white,
                 ),
               ),
-              onPressed: () => notifier.onTapState(context),
+              // onPressed: () => notifier.onTapState(context),
             ),
 
             12.0.verticalSpace,
