@@ -122,10 +122,6 @@ final customerPendingActionsProvider =
   return action;
 });
 
-/* final chatHubProvider = Provider<ChatHub>((ref) {
-  return ChatHub('$baseUrl$orderStatusNotifierHub');
-}); */
-
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
 });

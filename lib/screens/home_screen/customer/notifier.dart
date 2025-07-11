@@ -20,8 +20,8 @@ class ChatHubNotifier extends StateNotifier<void> {
   Future<void> _connectAndRegister() async {
     await _chatHub.connect();
 
-    _chatHub.onUnattendedOrderCountIncremented(() {
-      ref.read(unattendedOrderCountProvider.notifier).increment();
+    _chatHub.onUnattendedOrderCountIncremented((orderId) {
+      ref.read(unattendedOrderCountProvider.notifier).increment(orderId);
     });
 
     _chatHub.onOrderStatusChanged((data) {

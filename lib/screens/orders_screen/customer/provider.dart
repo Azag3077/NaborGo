@@ -10,6 +10,7 @@ import '../../../pages/order_details/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../navigation_bar_screen/provider.dart';
+import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
     PaginatedResponse<OrderDetails>, OrderTab?>(_Notifier.new);
@@ -63,6 +64,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
   }
 
   void onPressed(BuildContext context, OrderDetails details) async {
+    ref.read(unattendedOrderCountProvider.notifier).markAsSeen(details.id);
     pushNamed(
       context,
       OrderDetailsPageBuilder.routeName,

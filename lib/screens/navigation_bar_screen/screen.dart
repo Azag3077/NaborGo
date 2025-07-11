@@ -138,9 +138,11 @@ class NavigationScreen extends ConsumerWidget {
               icon: TabIconWithBadge(
                 icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
               ),
-              activeIcon: SvgPicture.asset(
-                Work4MeSvgAssets.calendarFill,
-                colorFilter: colorFilter,
+              activeIcon: TabIconWithBadge(
+                icon: SvgPicture.asset(
+                  Work4MeSvgAssets.calendarFill,
+                  colorFilter: colorFilter,
+                ),
               ),
               label: 'Orders',
             ),

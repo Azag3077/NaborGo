@@ -9,7 +9,8 @@ class TabIconWithBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(unattendedOrderCountProvider);
+    final state = ref.watch(unattendedOrderCountProvider);
+    final count = state.count;
 
     return Stack(
       clipBehavior: Clip.none,
