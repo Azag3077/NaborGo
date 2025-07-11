@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
@@ -93,6 +95,13 @@ class ChatHub {
       }
     });
   }
+
+  void onUnattendedOrderCountIncremented(VoidCallback callback) {
+    _connection.on('IncrementUnattendedOrderCountAsync', (args) {
+      callback();
+    });
+  }
+
 
   void setOnReconnected(void Function() callback) => _onReconnected = callback;
 
