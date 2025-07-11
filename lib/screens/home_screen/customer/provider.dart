@@ -16,6 +16,7 @@ import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/provider.dart';
+import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../pending_action_seen_storage.dart';
 
@@ -33,6 +34,10 @@ class _Provider {
 
     chatHub.onOrderStatusChanged((data) {
       ref.invalidate(customerPendingActionsProvider);
+    });
+
+    chatHub.onUnattendedOrderCountIncremented(() {
+      ref.read(unattendedOrderCountProvider.notifier).increment();
     });
 
     chatHub.setOnReconnected(() {
