@@ -7,6 +7,8 @@ import '../../pages/order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
+import '../../screens/image_viewer/provider.dart';
+import '../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
 typedef ScreenHandler = Future<void> Function(
   BuildContext context,
@@ -18,8 +20,6 @@ typedef ScreenHandler = Future<void> Function(
 final Map<String, ScreenHandler> screenHandlers = {
   'OrderChat': (ctx, data) async {
     final details = ChatScreenArgs.mapForChatScreen(data);
-    //const routeName = ChatScreen.routeName;
-    //data['showSnackbar'] = routeName == ModalRoute.of(ctx)?.settings.name;
 
     await pushNamed(
       ctx,
@@ -30,6 +30,9 @@ final Map<String, ScreenHandler> screenHandlers = {
           orderId: details.orderId,
           photoFileUri: details.photoFileUri),
     );
+
+    final container = ProviderContainer();
+    container.read(unattendedOrderCountProvider.notifier).markAsSeen(details.orderId);
   },
   'PostDetails': (ctx, data) async {
     final details = PostDetails.mapForAcceptedPostScreen(data);
@@ -69,5 +72,8 @@ final Map<String, ScreenHandler> screenHandlers = {
 
       await pushNamed(ctx, routeName, arguments: arg);
     }
+
+    final container = ProviderContainer();
+    container.read(unattendedOrderCountProvider.notifier).markAsSeen(obj.id);
   },
 };

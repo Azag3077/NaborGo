@@ -35,7 +35,6 @@ class ChatHubNotifier extends StateNotifier<void> {
       showToast('Connection lost. Reconnecting...');
     });
 
-    // Connect last
     await _chatHub.connect();
   }
 }

@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../constants/app_constants.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../screens/chat/chat_screen.dart';
+import '../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
 import 'notification_banner.dart';
@@ -58,12 +60,7 @@ class FCMHelper {
   static Future<void> _onBackgroundMessage(RemoteMessage message) async {
     log('Handling a background message: ${message.messageId}');
 
-    if (message.notification != null) {
-      log('Notification Title: ${message.notification!.title}');
-      log('Notification Body: ${message.notification!.body}');
-      log('Notification Data: ${message.data}');
-    }
-
+   _maybeIncrementUnattendedCount(message.data);
     // Example: Trigger a local notification
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
@@ -129,7 +126,9 @@ class FCMHelper {
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
 
-    final notShowSnackBar = message.data['screen'] == 'OrderChat' &&
+    _maybeIncrementUnattendedCount(message.data);
+
+    final notShowSnackBar = message.data['screen'] == AppConstants.orderChat &&
         currentRouteName == ChatScreen.routeName;
 
     if (!notShowSnackBar) {
@@ -167,5 +166,18 @@ class FCMHelper {
     final notifier = container.read(notificationPageProvider(null).notifier);
 
     notifier.markAsReadById(notificationId);
+  }
+
+  static void _maybeIncrementUnattendedCount(Map<String, dynamic> data) {
+    final screen = data['screen'];
+    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat){
+      return;
+    }
+    final orderId = screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
+    final container = ProviderContainer(); 
+    
+    final notifier =
+        container.read(unattendedOrderCountProvider.notifier);
+    notifier.increment(orderId);
   }
 }
