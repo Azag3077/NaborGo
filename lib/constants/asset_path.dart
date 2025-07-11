@@ -48,6 +48,11 @@ class ImageAssetNames {
   static const intlPassport = '$_docType/international-passport.png';
 
   static const bigCard = '$_root/big-card.png';
+  static const selfie = '$_root/selfie.png';
+  static const sun = '$_root/sun.png';
+  static const emojiGlass = '$_root/emoji-glass.png';
+  static const holdPhone = '$_root/hold-phone.png';
+  static const searchCheck = '$_root/search-check.png';
 }
 
 class Work4MeAssetsPath {

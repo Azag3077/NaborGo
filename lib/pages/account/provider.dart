@@ -6,12 +6,17 @@ import '../../../utils/providers.dart';
 import '../../components/in_app_web_view.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/fcm_helper.dart';
+import '../../data/enums.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
+import '../../screens/orders_screen/customer/provider.dart';
 import '../../utils/toast.dart';
 import '../contact_support/page.dart';
 import '../edit_profile/page.dart';
+import '../help_feed/community/provider.dart';
+import '../help_feed/my_post/provider.dart';
+import '../help_feed/my_responses/provider.dart';
 import '../login/page.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
@@ -154,11 +159,24 @@ class _ProfileNotifier extends Notifier<_State> {
 
   Future<void> onLogout(BuildContext context) async {
     final result = await showModalBottomSheet<bool?>(
-      context: context,
-      builder: (_) => const LogoutBottomSheetContent(),
-    );
+        context: context, builder: (_) => const LogoutBottomSheetContent());
 
     if (!context.mounted || result != true) return;
+
+    if (ref.exists(communityTabProvider)) {
+      ref.read(communityTabProvider.notifier).flagForResetOnResume();
+    }
+    if (ref.exists(myPostTabProvider)) {
+      ref.read(myPostTabProvider.notifier).flagForResetOnResume();
+    }
+    if (ref.exists(myResponseTabProvider)) {
+      ref.read(myResponseTabProvider.notifier).flagForResetOnResume();
+    }
+
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = customerOrdersPageProvider(tab);
+      if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
+    }
 
     pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();

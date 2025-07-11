@@ -13,13 +13,17 @@ import '../pages/issue_report/page.dart';
 import '../pages/kyc_get_started/page.dart';
 import '../pages/kyc_step_1_doc_type_selection/page.dart';
 import '../pages/kyc_step_2_take_photo_intro/page.dart';
-import '../pages/kyc_step_3/page.dart';
+import '../pages/kyc_step_3_take_photo/page.dart';
+import '../pages/kyc_step_4_confirm_photo/page.dart';
+import '../pages/kyc_step_5_capture_face_id_intro/page.dart';
+import '../pages/kyc_step_6_capture_face/page.dart';
+import '../pages/kyc_step_7_confirm_face_id/page.dart';
 import '../pages/login/page.dart';
 import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
-import '../pages/password_manager/page.dart';
 import '../pages/order_details/page.dart';
+import '../pages/password_manager/page.dart';
 import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
 import '../pages/registration/page.dart';
@@ -34,7 +38,6 @@ import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/complete_order/screen.dart';
 import '../screens/document_upload/document_upload_screen.dart';
-import '../screens/media_display/page.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/orders_screen/bank_transfer.dart';
 import '../screens/orders_screen/make_payment.dart';
@@ -54,7 +57,7 @@ T _getArgs<T>(BuildContext context) =>
 
 Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   '/': (context) => const SplashScreen(),
-  //'/': (context) => const KycGetStartedPage(),
+  // '/': (context) => const KycGetStartedPage(),
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
   SelectUserTypeScreen.routeName: (context) =>
       SelectUserTypeScreen(_getArgs(context) ?? false),
@@ -63,10 +66,20 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   RegistrationPage.routeName: (context) => const RegistrationPage(),
   ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   KycGetStartedPage.routeName: (context) => const KycGetStartedPage(),
-  KycStep1DocTypeSelectionPage.routeName: (context) => const KycStep1DocTypeSelectionPage(),
-  KycStep2TakePhotoIntroPage.routeName: (context) => const KycStep2TakePhotoIntroPage(),
+  KycStep1DocTypeSelectionPage.routeName: (context) =>
+      const KycStep1DocTypeSelectionPage(),
+  KycStep2TakePhotoIntroPage.routeName: (context) =>
+      const KycStep2TakePhotoIntroPage(),
   KycStep3TakePhotoPage.routeName: (context) => const KycStep3TakePhotoPage(),
+  KycStep4ConfirmYourPhotoPage.routeName: (context) =>
+      const KycStep4ConfirmYourPhotoPage(),
+  KycStep5CaptureFaceIdIntroPage.routeName: (context) =>
+      const KycStep5CaptureFaceIdIntroPage(),
+  KycStep6TakeCaptureFacePage.routeName: (context) =>
+      const KycStep6TakeCaptureFacePage(),
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
+  KycStep7ConfirmFaceIdPage.routeName: (context) =>
+      const KycStep7ConfirmFaceIdPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),

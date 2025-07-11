@@ -46,13 +46,14 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
             ChevronButton(
               label: 'Document Issuing Country/Region',
               hintText: 'Select document country/region',
-              text: state.country?.name,
-              leading: state.country == null
-                  ? null
-                  : Text(
-                      state.country!.flag,
-                      style: TextStyle(fontSize: 20.0.spMin),
-                    ),
+              text: 'Nigeria',
+              leading: Text(
+                '🇳🇬',
+                style: TextStyle(
+                  fontSize: 20.0.spMin,
+                  color: Colors.white,
+                ),
+              ),
               onPressed: () => notifier.onTapState(context),
             ),
 
@@ -83,7 +84,7 @@ class KycStep1DocTypeSelectionPage extends ConsumerWidget {
               text: 'Continue',
               padding: EdgeInsets.symmetric(vertical: 14.0.h),
               mainAxisSize: MainAxisSize.max,
-              onPressed: state.docType == null || state.country == null
+              onPressed: state.docType == null
                   ? null
                   : () => notifier.onContinue(context),
             ),
