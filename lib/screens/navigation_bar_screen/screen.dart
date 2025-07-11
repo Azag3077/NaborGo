@@ -13,6 +13,7 @@ import '../orders_screen/customer/screen.dart';
 import '../orders_screen/vendor/screen.dart';
 import '../search_screen/search_screen.dart';
 import 'provider.dart';
+import 'tab_icon_with_badge.dart';
 
 class NavigationScreen extends ConsumerWidget {
   const NavigationScreen({super.key});
@@ -134,9 +135,13 @@ class NavigationScreen extends ConsumerWidget {
               label: 'Community',
             ),
             BottomNavigationBarItem(
-              icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
-              activeIcon: SvgPicture.asset(Work4MeSvgAssets.calendarFill,
-                  colorFilter: colorFilter),
+              icon: TabIconWithBadge(
+                icon: SvgPicture.asset(Work4MeSvgAssets.calendar),
+              ),
+              activeIcon: SvgPicture.asset(
+                Work4MeSvgAssets.calendarFill,
+                colorFilter: colorFilter,
+              ),
               label: 'Orders',
             ),
           ],
