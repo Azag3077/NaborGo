@@ -13,40 +13,17 @@ import '../../../pages/notification/page.dart';
 import '../../../pages/order_details/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
-import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/provider.dart';
-import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../pending_action_seen_storage.dart';
+import 'notifier.dart';
 
 class _Provider {
   _Provider(this.ref) {
-    _setupSignalRListener();
+    ref.read(chatHubProvider.notifier);
   }
 
   final Ref ref;
-
-  void _setupSignalRListener() {
-    final chatHub = ref.read(chatHubProvider);
-
-    chatHub.connect();
-
-    chatHub.onOrderStatusChanged((data) {
-      ref.invalidate(customerPendingActionsProvider);
-    });
-
-    chatHub.onUnattendedOrderCountIncremented(() {
-      ref.read(unattendedOrderCountProvider.notifier).increment();
-    });
-
-    chatHub.setOnReconnected(() {
-      ref.invalidate(customerPendingActionsProvider);
-    });
-
-    chatHub.setOnDisconnected(
-        (error) => showToast('Connection lost. Reconnecting...'));
-  }
 
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     pushNamed(context, VendorsPage.routeName, arguments: service);
@@ -145,6 +122,10 @@ final customerPendingActionsProvider =
   return action;
 });
 
-final chatHubProvider = Provider<ChatHub>((ref) {
+/* final chatHubProvider = Provider<ChatHub>((ref) {
   return ChatHub('$baseUrl$orderStatusNotifierHub');
+}); */
+
+final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
+  return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
 });
