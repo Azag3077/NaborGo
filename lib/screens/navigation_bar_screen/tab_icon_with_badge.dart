@@ -12,7 +12,6 @@ class TabIconWithBadge extends ConsumerStatefulWidget {
 }
 
 class _TabIconWithBadgeState extends ConsumerState<TabIconWithBadge> with WidgetsBindingObserver{
-
   @override 
   void initState() {
     super.initState();

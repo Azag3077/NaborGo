@@ -33,6 +33,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.averageRating,
     this.dispute,
     this.hasReviewed = false,
+    this.orderId,
     required this.imageUrls,
 
     /// For customers with pending status
@@ -68,6 +69,7 @@ class MainDetailsPage extends ConsumerWidget {
   });
 
   final String? profileImage;
+  final String? orderId;
   final String username;
   final DateTime createdOn;
   final num? distance; // Not in response
@@ -152,6 +154,7 @@ class MainDetailsPage extends ConsumerWidget {
 
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(
+                    orderId: orderId,
                     userType:
                         isCurrentUserCustomer ? 'Helping Neighbor' : 'Poster Details',
                     imageUrl: profileImage,

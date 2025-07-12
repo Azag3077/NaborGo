@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
@@ -8,8 +9,9 @@ import '../../../../core/extensions/datetime.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../screens/chat/components/profile_image.dart';
+import '../customer/unread_chat_count_notifier.dart';
 
-class ProfileAndContactRow extends StatelessWidget {
+class ProfileAndContactRow extends ConsumerStatefulWidget {
   const ProfileAndContactRow({
     super.key,
     required this.userType,
@@ -21,6 +23,7 @@ class ProfileAndContactRow extends StatelessWidget {
     required this.status,
     required this.statusDateChanged,
     this.distance,
+    this.orderId,
     this.onChatUser,
     this.onCallUser,
   });
@@ -34,16 +37,40 @@ class ProfileAndContactRow extends StatelessWidget {
   final RegularOrderStatus status;
   final DateTime statusDateChanged;
   final num? distance;
+  final String? orderId;
   final VoidCallback? onChatUser;
   final VoidCallback? onCallUser;
 
   @override
+  ConsumerState<ProfileAndContactRow> createState() => _ProfileAndContactRowState();
+}
+
+class _ProfileAndContactRowState extends ConsumerState<ProfileAndContactRow>  with WidgetsBindingObserver {
+  @override 
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed){
+       final notifier = ref.read(unreadOrderChatCountProvider.notifier);
+       notifier.loadFromStorage();
+    }
+    super.didChangeAppLifecycleState(state);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final unreadChatCounts = ref.watch(unreadOrderChatCountProvider);
+    final chatCount = unreadChatCounts[widget.orderId] ?? 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          userType,
+          widget.userType,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         SizedBox(height: 6.0.h),
@@ -51,7 +78,7 @@ class ProfileAndContactRow extends StatelessWidget {
           spacing: 8.0.w,
           children: <Widget>[
             ProfileImage(
-              imageUrl: imageUrl,
+              imageUrl: widget.imageUrl,
               dimension: 48.0.w,
             ),
             Expanded(
@@ -63,14 +90,14 @@ class ProfileAndContactRow extends StatelessWidget {
                     children: <Widget>[
                       Flexible(
                         child: Text(
-                          username,
+                          widget.username,
                           style: const TextStyle(
                             height: 1.0,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      if (averageRating != null)
+                      if (widget.averageRating != null)
                         Row(
                           children: <Widget>[
                             4.0.horizontalSpace,
@@ -80,7 +107,7 @@ class ProfileAndContactRow extends StatelessWidget {
                               color: Colors.amber.shade700,
                             ),
                             Text(
-                              averageRating.toString(),
+                              widget.averageRating.toString(),
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
                                 fontSize: 11.0.spMin,
@@ -95,7 +122,7 @@ class ProfileAndContactRow extends StatelessWidget {
                     children: <Widget>[
                       CustomAnimatedSwitcher(
                         axis: Axis.horizontal,
-                        value: showStatus,
+                        value: widget.showStatus,
                         borderRadius: BorderRadius.circular(5.0.r),
                         placeholder: Center(
                           child: SizedBox.square(
@@ -112,11 +139,11 @@ class ProfileAndContactRow extends StatelessWidget {
                             vertical: 2.0.h,
                             horizontal: 8.0.w,
                           ),
-                          color: status.bgColor,
+                          color: widget.status.bgColor,
                           child: Text(
-                            status.text,
+                            widget.status.text,
                             style: TextStyle(
-                              color: status.fgColor,
+                              color: widget.status.fgColor,
                               fontWeight: FontWeight.normal,
                               fontSize: 11.0.spMin,
                             ),
@@ -124,7 +151,7 @@ class ProfileAndContactRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${statusDateChanged.timeAgo1()}${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
+                        '${widget.statusDateChanged.timeAgo1()}${widget.distance != null ? ' | ${widget.distance!.formatDistance()}' : ''}',
                         style: TextStyle(
                           fontSize: 12.0.spMin,
                           fontWeight: FontWeight.w400,
@@ -136,30 +163,59 @@ class ProfileAndContactRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (!status.isCompleted &&
-                !status.isRejected &&
-                !status.isCancelled &&
-                showContactIcons)
+
+            if (!widget.status.isCompleted &&
+                !widget.status.isRejected &&
+                !widget.status.isCancelled &&
+                widget.showContactIcons)
               Row(
                 spacing: 8.0.w,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
-                  IconButton(
-                    onPressed: onChatUser,
-                    style: IconButton.styleFrom(
-                      foregroundColor: epicBlue,
-                      backgroundColor: Colors.grey.shade400.withAlpha(50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0.r),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      IconButton(
+                        onPressed: widget.onChatUser,
+                        style: IconButton.styleFrom(
+                          foregroundColor: epicBlue,
+                          backgroundColor: Colors.grey.shade400.withAlpha(50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.0.r),
+                          ),
+                          minimumSize: Size.zero,
+                          iconSize: 18.0.sp,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.chat_bubble),
                       ),
-                      minimumSize: Size.zero,
-                      iconSize: 18.0.sp,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    icon: const Icon(Icons.chat_bubble),
+                      if (chatCount > 0)
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: Container(
+                            padding: const EdgeInsets.all(4.0),
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                            child: Center(
+                              child: Text(
+                                chatCount > 99 ? '99+' : chatCount.toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   IconButton(
-                    onPressed: onCallUser,
+                    onPressed: widget.onCallUser,
                     style: IconButton.styleFrom(
                       foregroundColor: epicBlue,
                       backgroundColor: Colors.grey.shade400.withAlpha(50),

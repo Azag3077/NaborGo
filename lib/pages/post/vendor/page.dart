@@ -184,6 +184,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       distance: distance,
       status: status,
       title: title,
+      orderId: orderId, // Will be null if still a post yet to become an order.
       content: content,
       address: address,
       averageRating: averageRating,

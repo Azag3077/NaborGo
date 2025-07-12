@@ -181,6 +181,7 @@ class _Page extends ConsumerWidget {
                     /// 📋 Profile & Contact Row
                     ProfileAndContactRow(
                       userType: 'Vendor',
+                      orderId: orderId,
                       imageUrl: orderDetails.otherPartyPhotoFileUri,
                       username: username,
                       averageRating: extraDetails?.vendorAverageRating,

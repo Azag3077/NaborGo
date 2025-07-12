@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
+import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import 'chat_screen_args.dart';
 import 'components/emoji_picker_layout.dart';
 import 'components/media_layout.dart';
@@ -23,7 +24,8 @@ class ChatScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(chatNotifierProvider(args));
     final notifier = ref.read(chatNotifierProvider(args).notifier);
-
+    ref.read(unreadOrderChatCountProvider.notifier).reset(args.orderId);
+    
     if (state.isLoading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),

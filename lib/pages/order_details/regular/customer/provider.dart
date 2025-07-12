@@ -22,6 +22,7 @@ import '../../../dispute/page.dart';
 import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../components/modals.dart';
+import 'unread_chat_count_notifier.dart';
 
 enum LoadableButton {
   accept,
@@ -250,6 +251,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   }
 
   void onChatUser(BuildContext context) {
+    ref.read(unreadOrderChatCountProvider.notifier).reset(arg.id);
+
     pushNamed(
       context,
       ChatScreen.routeName,

@@ -215,6 +215,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       dispute: dispute,
       imageUrls: imageUrls,
       hasReviewed: hasReviewed,
+      orderId: orderId, // Will be null if still a post and yet to become an order.
 
       /// For customers with pending status
       interestedHelpers: interestedHelpers,
