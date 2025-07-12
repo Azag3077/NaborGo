@@ -73,7 +73,7 @@ class FCMHelper {
       'channel_id',
       'channel_name',
       channelDescription: 'channel_description',
-      importance: Importance.high,
+      importance: Importance.max,
       priority: Priority.high,
       icon: 'ic_notification'
     );
