@@ -75,6 +75,7 @@ class FCMHelper {
       channelDescription: 'channel_description',
       importance: Importance.high,
       priority: Priority.high,
+      icon: 'ic_notification'
     );
 
     const platformDetails = NotificationDetails(android: androidDetails);
