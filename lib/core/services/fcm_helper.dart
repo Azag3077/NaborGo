@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -11,6 +12,7 @@ import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
+import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
@@ -20,6 +22,7 @@ class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
   static const _secureStorage = FlutterSecureStorage();
   static const String _unseenOrdersKey = 'unseen_orders';
+  static const String _unseenOrderChatKey = 'unread_chat_counts';
 
   static Future<void> initialize() async {
     /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
@@ -113,7 +116,7 @@ class FCMHelper {
 
     overlayState.insert(overlayEntry);
 
-    Future.delayed(const Duration(seconds: 10), () {
+    Future.delayed(const Duration(seconds: 5), () {
       if (overlayEntry.mounted) {
         overlayEntry.remove();
       }
@@ -174,18 +177,43 @@ class FCMHelper {
     final screen = data['screen'];
     if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat) return;
 
+    // Extract orderId based on screen type
     final orderId = screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
     if (orderId == null) return;
 
-    final raw = await _secureStorage.read(key: _unseenOrdersKey);
-    final unseen = raw == null
-      ? <String>[]
-      : raw.split(',').where((id) => id.trim().isNotEmpty).toList();
+    // Always increment order-level count
+    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey);
+    final unseenOrders = rawOrders == null
+        ? <String>[]
+        : rawOrders.split(',').where((id) => id.trim().isNotEmpty).toList();
 
-    if (!unseen.contains(orderId)) {
-      unseen.add(orderId);
-      final joined = unseen.where((id) => id.trim().isNotEmpty).join(',');
+    if (!unseenOrders.contains(orderId)) {
+      unseenOrders.add(orderId);
+      final joined = unseenOrders.join(',');
       await _secureStorage.write(key: _unseenOrdersKey, value: joined);
+    }
+
+    if (screen == AppConstants.orderChat) {
+      final rawChats = await _secureStorage.read(key: _unseenOrderChatKey);
+
+      final Map<String, int> unseenChats = rawChats == null || rawChats.trim().isEmpty
+          ? <String, int>{}
+          : (jsonDecode(rawChats) as Map<String, dynamic>)
+              .map((key, value) => MapEntry(key, value as int));
+
+      final updatedCount = (unseenChats[orderId] ?? 0) + 1;
+      unseenChats[orderId] = updatedCount;
+
+      await _secureStorage.write(key: _unseenOrderChatKey, value: jsonEncode(unseenChats));
+
+      // For when notification is received when user is in the app, the context will not be null
+      // If outside, the context will be null and this will not be called. 
+      // The storage will sync with the state on resume
+      if (navigatorKey.currentContext != null){
+        final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+        final notifier = container.read(unreadOrderChatCountProvider.notifier);
+        notifier.setCount(orderId, updatedCount);
+      }
     }
   }
 }
