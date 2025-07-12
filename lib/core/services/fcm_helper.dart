@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../constants/app_constants.dart';
 import '../../data/network/api_services/notifications.dart';
@@ -11,13 +12,14 @@ import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../screens/chat/chat_screen.dart';
-import '../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
 import 'notification_banner.dart';
 
 class FCMHelper {
   static final _firebaseMessaging = FirebaseMessaging.instance;
+  static const _secureStorage = FlutterSecureStorage();
+  static const String _unseenOrdersKey = 'unseen_orders';
 
   static Future<void> initialize() async {
     /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
@@ -168,16 +170,22 @@ class FCMHelper {
     notifier.markAsReadById(notificationId);
   }
 
-  static void _maybeIncrementUnattendedCount(Map<String, dynamic> data) {
+  static Future<void> _maybeIncrementUnattendedCount(Map<String, dynamic> data) async {
     final screen = data['screen'];
-    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat){
-      return;
-    }
+    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat) return;
+
     final orderId = screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
-    final container = ProviderContainer(); 
-    
-    final notifier =
-        container.read(unattendedOrderCountProvider.notifier);
-    notifier.increment(orderId);
+    if (orderId == null) return;
+
+    final raw = await _secureStorage.read(key: _unseenOrdersKey);
+    final unseen = raw == null
+      ? <String>[]
+      : raw.split(',').where((id) => id.trim().isNotEmpty).toList();
+
+    if (!unseen.contains(orderId)) {
+      unseen.add(orderId);
+      final joined = unseen.where((id) => id.trim().isNotEmpty).join(',');
+      await _secureStorage.write(key: _unseenOrdersKey, value: joined);
+    }
   }
 }

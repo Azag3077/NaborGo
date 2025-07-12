@@ -12,6 +12,7 @@ import 'data/network/dio_client.dart';
 import 'pages/order_details/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
+import 'screens/home_screen/customer/provider.dart';
 
 class KeyboardService with WidgetsBindingObserver {
   KeyboardService._privateConstructor() {
@@ -37,6 +38,19 @@ class KeyboardService with WidgetsBindingObserver {
     _keyboardDebounce = Timer(const Duration(milliseconds: 200), () {
       if (bottomInset > 0) keyboardHeight = bottomInset / pixelRatio;
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reconnectSignalR();
+    }
+  }
+
+  void _reconnectSignalR() {
+    final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+    final chatHub = container.read(chatHubProvider.notifier);
+    chatHub.hub.connect();
   }
 
   void dispose() {

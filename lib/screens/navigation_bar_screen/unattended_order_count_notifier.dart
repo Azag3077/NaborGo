@@ -1,44 +1,54 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class UnattendedOrderState {
+class UnattendedOrderCountState {
   final int count;
   final Set<String> unseenOrderIds;
 
-  UnattendedOrderState({required this.count, required this.unseenOrderIds});
+  UnattendedOrderCountState({required this.count, required this.unseenOrderIds});
 
-  UnattendedOrderState copyWith({
+  UnattendedOrderCountState copyWith({
     int? count,
     Set<String>? unseenOrderIds,
   }) {
-    return UnattendedOrderState(
+    return UnattendedOrderCountState(
       count: count ?? this.count,
       unseenOrderIds: unseenOrderIds ?? this.unseenOrderIds,
     );
   }
+
+  static UnattendedOrderCountState initial() => UnattendedOrderCountState(count: 0, unseenOrderIds: {});
 }
 
-class UnattendedOrderCountNotifier extends StateNotifier<UnattendedOrderState> {
-  UnattendedOrderCountNotifier() : super(UnattendedOrderState(count: 0, unseenOrderIds: {}));
+class UnattendedOrderCountNotifier extends StateNotifier<UnattendedOrderCountState> {
+  static const _unseenOrdersKey = 'unseen_orders';
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
-  void increment(String orderId) {
-    if (state.unseenOrderIds.contains(orderId)) return; // duplicates prevented so count doesn't increase
-    // when multiple count notifications are sent for same orderId.
+  UnattendedOrderCountNotifier() : super(UnattendedOrderCountState.initial());
+
+  Future<void> loadFromStorage() async {
+    final raw = await _secureStorage.read(key: _unseenOrdersKey);
+    final unseen = raw == null ? <String>[] : raw.split(',');
+    state = state.copyWith(unseenOrderIds: unseen.toSet(), count: unseen.length);
+  }
+
+  Future<void> increment(String orderId) async {
+    if (state.unseenOrderIds.contains(orderId)) return;
     final updatedSet = {...state.unseenOrderIds, orderId};
     state = state.copyWith(count: updatedSet.length, unseenOrderIds: updatedSet);
+
+    await _secureStorage.write(key: _unseenOrdersKey, value: updatedSet.join(','));
   }
 
-  void markAsSeen(String orderId) {
-    if (!state.unseenOrderIds.contains(orderId)) return;
+  Future<void> markAsSeen(String orderId) async {
     final updatedSet = {...state.unseenOrderIds}..remove(orderId);
     state = state.copyWith(count: updatedSet.length, unseenOrderIds: updatedSet);
-  }
 
-  void reset() {
-    state = UnattendedOrderState(count: 0, unseenOrderIds: {});
+    await _secureStorage.write(key: _unseenOrdersKey, value: updatedSet.join(','));
   }
 }
 
 final unattendedOrderCountProvider =
-    StateNotifierProvider<UnattendedOrderCountNotifier, UnattendedOrderState>(
+    StateNotifierProvider<UnattendedOrderCountNotifier, UnattendedOrderCountState>(
   (ref) => UnattendedOrderCountNotifier(),
 );

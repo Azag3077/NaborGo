@@ -47,7 +47,7 @@ class ChatHub {
         .build();
 
     _connection.onreconnected(({String? connectionId}) {
-      _registerHandlers(); // 👈 Re-register all
+      _registerHandlers(); // Re-register all
       _onReconnected?.call();
     });
 
