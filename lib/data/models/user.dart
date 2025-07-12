@@ -16,6 +16,7 @@ class UserProfile {
     required this.photoFileUri,
     required this.createdOn,
     required this.roleNames,
+    this.isDocumentVerified,
   });
 
   final String id;
@@ -27,6 +28,7 @@ class UserProfile {
   final String photoFileUri;
   final DateTime createdOn;
   final List<Role> roleNames;
+  final bool? isDocumentVerified;
 
   String get fullName => '$firstName $lastName';
 
@@ -39,10 +41,10 @@ class UserProfile {
       id: json['id'],
       firstName: json['firstName'],
       lastName: json['lastName'],
-      // email: json['email'] ?? 'dummy@gmail.com',
       email: json['email'],
-      phoneNumber: json['phoneNumber'] ?? '08012344567',
+      phoneNumber: json['phoneNumber'],
       photoFileUri: json['photoFileUri'],
+      isDocumentVerified: json['isDocumentVerified'],
       createdOn: DateTime.parse(json['createdOn']),
       roleNames: roleNames.toList(),
     );
@@ -55,7 +57,7 @@ class UserProfile {
       lastName: 'User',
       isGuest: true,
       email: 'dummy@gmail.com',
-      phoneNumber: '080xxxxxxx',
+      phoneNumber: '080*******',
       photoFileUri: '',
       createdOn: DateTime.now(),
       roleNames: <Role>[role],
@@ -71,6 +73,7 @@ class UserProfile {
       'isGuest': isGuest,
       'phoneNumber': phoneNumber,
       'photoFileUri': photoFileUri,
+      'isDocumentVerified': isDocumentVerified,
       'createdOn': createdOn.toIso8601String(),
       'roleNames': roleNames.map((role) => role.name).toList(),
     };

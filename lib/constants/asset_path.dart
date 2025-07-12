@@ -26,6 +26,7 @@ class ImageAssetNames {
 
   static const successfulVerification = '$_root/successful-verification.png';
   static const successful = '$_root/successful.png';
+  static const scanningList = '$_root/scanning-list.png';
   static const circleCheckmark = '$_root/circle-checkmark.png';
   static const fingerprint = '$_root/fingerprint.png';
   static const mail = '$_root/mail.png';

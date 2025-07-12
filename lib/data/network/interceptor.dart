@@ -111,6 +111,7 @@ class CustomInterceptor extends Interceptor {
     String message;
     String title = '';
     Map<String, dynamic>? errors;
+    String? type;
 
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
@@ -129,6 +130,7 @@ class CustomInterceptor extends Interceptor {
           message =
               err.response?.data['Message'] ?? 'An unknown error occurred';
           errors = err.response?.data['errors'];
+          type = err.response?.data['ErrorType'];
         } else {
           final msg = err.response?.data;
           title = 'Unknown error';
@@ -158,6 +160,7 @@ class CustomInterceptor extends Interceptor {
       message: message,
       type: err.type,
       errors: errors,
+      errorType: type,
     );
 
     return error;

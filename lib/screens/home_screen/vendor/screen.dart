@@ -8,6 +8,7 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
+import '../../../utils/providers.dart';
 import '../../orders_screen/vendor/tab_view_page.dart';
 import '../components/app_bar.dart';
 import 'provider.dart';
@@ -17,6 +18,7 @@ class VendorHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(homeScreenNotifierProvider);
     final notifier = ref.read(homeScreenNotifierProvider.notifier);
 
@@ -26,7 +28,7 @@ class VendorHomeScreen extends ConsumerWidget {
       ),
       body: Column(
         children: <Widget>[
-          if (state.profileIsInComplete)
+          if (userProfile.isDocumentVerified == false)
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 16.0.w,
@@ -35,6 +37,7 @@ class VendorHomeScreen extends ConsumerWidget {
               child: MaterialButton(
                 onPressed: () => notifier.onUpdateProfile(context),
                 elevation: 0,
+                highlightElevation: 0,
                 color: announcementBGColor,
                 padding: EdgeInsets.symmetric(
                   horizontal: 12.0.w,

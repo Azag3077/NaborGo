@@ -64,7 +64,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           children: <Widget>[
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-              child: CustomTextField(
+              child: CustomTextFormField(
                 hintText: Work4MeText.searchService,
                 onChanged: notifier.onChanged,
                 prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),

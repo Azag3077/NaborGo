@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/bottom_sheet_layout.dart';
+import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/models/appointment.dart';
-import '../../../pages/edit_profile/page.dart';
+import '../../../data/network/api_services/documents.dart';
+import '../../../pages/kyc/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
+import '../../../utils/toast.dart';
 
 class _State {
   _State({
@@ -61,11 +64,23 @@ class HomeNotifier extends StateNotifier<_State> {
 
   void onBellIcon(BuildContext context) {}
 
-  void onUpdateProfile(BuildContext context) => pushNamed(
-        context,
-        EditProfileScreen.routeName,
-        arguments: Work4MeText.profileUpdate,
-      );
+  Future<void> onUpdateProfile(BuildContext context) async {
+    showSpinnerDialog(context);
+    final response = await DocumentsService.getDocuments();
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showToast('An error occurred, please try again later.');
+    }
+
+    pushNamed(
+      context,
+      KycGetStartedPage.routeName,
+      arguments: response.data,
+    );
+  }
 
   bool appointmentCardIsExpanded(int index) =>
       state.openedAppointments.contains(index);
