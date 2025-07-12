@@ -61,6 +61,17 @@ class Validator {
     return null;
   }
 
+  static String? validateBVN(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter bank verification number';
+    }
+
+    if (value.trim().length != 11) {
+      return 'Bank verification number should be 11 in length';
+    }
+    return null;
+  }
+
   static String? validateAccountNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your account number';

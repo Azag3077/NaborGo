@@ -37,8 +37,12 @@ class CustomTextFormField extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.labelIcon,
+    this.focusNode,
+    this.borderColor,
     this.autofillHints = const <String>[],
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
+  final FocusNode? focusNode;
+  final Color? borderColor;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -108,6 +112,7 @@ class CustomTextFormField extends StatelessWidget {
                 ),
               TextFormField(
                 initialValue: initialValue,
+                focusNode: focusNode,
                 controller: controller,
                 keyboardType: keyboardType,
                 textInputAction: textInputAction,
@@ -129,13 +134,6 @@ class CustomTextFormField extends StatelessWidget {
                 maxLines: maxLines,
                 minLines: minLines,
                 readOnly: readOnly,
-                buildCounter: (
-                  _, {
-                  required int currentLength,
-                  required int? maxLength,
-                  required bool isFocused,
-                }) =>
-                    null,
                 decoration: InputDecoration(
                   hintText: hintText,
                   labelStyle: Work4MeTextStyle.body2Regular,
@@ -161,7 +159,7 @@ class CustomTextFormField extends StatelessWidget {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(radius.r),
                     borderSide: BorderSide(
-                      color: textFormFieldBorderColor,
+                      color: borderColor ?? textFormFieldBorderColor,
                       width: 1.4.w,
                     ),
                   ),
@@ -224,114 +222,114 @@ class CustomTextFormField extends StatelessWidget {
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
 }
 
-class CustomTextField extends StatelessWidget {
-  const CustomTextField({
-    super.key,
-    this.controller,
-    this.focusNode,
-    this.keyboardType,
-    this.textInputAction,
-    this.hintText,
-    this.errorText,
-    this.inputFormatters,
-    this.validator,
-    this.onChanged,
-    this.margin = EdgeInsets.zero,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.obscureText = false,
-    this.obscuringCharacter = '*',
-    this.textCapitalization = TextCapitalization.none,
-    this.isValidated = false,
-    this.radius = 16.0,
-    this.contentPadding,
-    this.onTap,
-    this.canRequestFocus = true,
-    this.autofocus = false,
-    this.borderColor,
-    this.maxLines = 1,
-  });
-
-  final TextEditingController? controller;
-  final FocusNode? focusNode;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final String? hintText;
-  final String? errorText;
-  final List<TextInputFormatter>? inputFormatters;
-  final FormFieldValidator<String>? validator;
-  final Function(String)? onChanged;
-  final EdgeInsets margin;
-  final Widget? prefixIcon;
-  final Widget? suffixIcon;
-  final bool obscureText;
-  final String obscuringCharacter;
-  final TextCapitalization textCapitalization;
-  final bool isValidated;
-  final double radius;
-  final EdgeInsets? contentPadding;
-  final VoidCallback? onTap;
-  final int? maxLines;
-  final bool canRequestFocus;
-  final bool autofocus;
-  final Color? borderColor;
-
-  void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      inputFormatters: inputFormatters,
-      style: Work4MeTextStyle.body2Medium.copyWith(height: 1.1),
-      obscureText: obscureText,
-      obscuringCharacter: obscuringCharacter,
-      textCapitalization: textCapitalization,
-      canRequestFocus: canRequestFocus,
-      autofocus: autofocus,
-      onTap: onTap,
-      maxLines: maxLines,
-      onChanged: onChanged,
-      // onSubmitted: (_) => _onSubmitted(state),
-      onTapOutside: (_) => _onTapOutside(),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-          color: textFieldBorderColor,
-        ),
-        floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-        isDense: true,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
-        prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-        suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-        contentPadding: contentPadding ??
-            EdgeInsets.symmetric(
-              horizontal: 16.sp,
-              vertical: 12.0.sp,
-            ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius.r),
-          borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius.r),
-          borderSide: BorderSide(
-            color: borderColor ?? textFieldBorderColor,
-            width: 1.4.w,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius.r),
-          borderSide: BorderSide(color: epicBlue, width: 1.4.w),
-        ),
-      ),
-    );
-  }
-}
+// class CustomTextField extends StatelessWidget {
+//   const CustomTextField({
+//     super.key,
+//     this.controller,
+//     this.focusNode,
+//     this.keyboardType,
+//     this.textInputAction,
+//     this.hintText,
+//     this.errorText,
+//     this.inputFormatters,
+//     this.validator,
+//     this.onChanged,
+//     this.margin = EdgeInsets.zero,
+//     this.prefixIcon,
+//     this.suffixIcon,
+//     this.obscureText = false,
+//     this.obscuringCharacter = '*',
+//     this.textCapitalization = TextCapitalization.none,
+//     this.isValidated = false,
+//     this.radius = 16.0,
+//     this.contentPadding,
+//     this.onTap,
+//     this.canRequestFocus = true,
+//     this.autofocus = false,
+//     this.borderColor,
+//     this.maxLines = 1,
+//   });
+//
+//   final TextEditingController? controller;
+//   final FocusNode? focusNode;
+//   final TextInputType? keyboardType;
+//   final TextInputAction? textInputAction;
+//   final String? hintText;
+//   final String? errorText;
+//   final List<TextInputFormatter>? inputFormatters;
+//   final FormFieldValidator<String>? validator;
+//   final Function(String)? onChanged;
+//   final EdgeInsets margin;
+//   final Widget? prefixIcon;
+//   final Widget? suffixIcon;
+//   final bool obscureText;
+//   final String obscuringCharacter;
+//   final TextCapitalization textCapitalization;
+//   final bool isValidated;
+//   final double radius;
+//   final EdgeInsets? contentPadding;
+//   final VoidCallback? onTap;
+//   final int? maxLines;
+//   final bool canRequestFocus;
+//   final bool autofocus;
+//   final Color? borderColor;
+//
+//   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return TextField(
+//       controller: controller,
+//       focusNode: focusNode,
+//       keyboardType: keyboardType,
+//       textInputAction: textInputAction,
+//       inputFormatters: inputFormatters,
+//       style: Work4MeTextStyle.body2Medium.copyWith(height: 1.1),
+//       obscureText: obscureText,
+//       obscuringCharacter: obscuringCharacter,
+//       textCapitalization: textCapitalization,
+//       canRequestFocus: canRequestFocus,
+//       autofocus: autofocus,
+//       onTap: onTap,
+//       maxLines: maxLines,
+//       onChanged: onChanged,
+//       // onSubmitted: (_) => _onSubmitted(state),
+//       onTapOutside: (_) => _onTapOutside(),
+//       decoration: InputDecoration(
+//         hintText: hintText,
+//         hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+//           color: textFieldBorderColor,
+//         ),
+//         floatingLabelStyle: Work4MeTextStyle.caption1Regular,
+//         isDense: true,
+//         prefixIcon: prefixIcon,
+//         suffixIcon: suffixIcon,
+//         prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+//         suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+//         contentPadding: contentPadding ??
+//             EdgeInsets.symmetric(
+//               horizontal: 16.sp,
+//               vertical: 12.0.sp,
+//             ),
+//         border: OutlineInputBorder(
+//           borderRadius: BorderRadius.circular(radius.r),
+//           borderSide: BorderSide(color: textFieldBorderColor, width: 1.4.w),
+//         ),
+//         enabledBorder: OutlineInputBorder(
+//           borderRadius: BorderRadius.circular(radius.r),
+//           borderSide: BorderSide(
+//             color: borderColor ?? textFieldBorderColor,
+//             width: 1.4.w,
+//           ),
+//         ),
+//         focusedBorder: OutlineInputBorder(
+//           borderRadius: BorderRadius.circular(radius.r),
+//           borderSide: BorderSide(color: epicBlue, width: 1.4.w),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class ChevronButton extends StatelessWidget {
   const ChevronButton({

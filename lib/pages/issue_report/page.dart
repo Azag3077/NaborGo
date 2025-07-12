@@ -78,27 +78,13 @@ class IssueReportPage extends ConsumerWidget {
                 onSelected: notifier.updateType,
               ),
               16.0.verticalSpace,
-              Padding(
-                padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                child: Text(
-                  'Description',
-                  style: TextStyle(
-                    fontSize: 16.0.spMin,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF121A2C),
-                  ),
-                ),
-              ),
-              CustomTextField(
+              CustomTextFormField(
+                label: 'Description',
                 hintText: 'Select an issue type',
                 radius: 12.0.r,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: notifier.updateDescription,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16.sp,
-                  vertical: 14.0.sp,
-                ),
               ),
               24.0.verticalSpace,
               SelectionOutlinedButton<AttachMode>(

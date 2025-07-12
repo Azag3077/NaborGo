@@ -20,16 +20,19 @@ class ApiError {
     required this.message,
     required this.type,
     this.errors,
+    this.errorType,
   });
 
   final String title;
   final String message;
+  final String? errorType;
   final DioExceptionType type;
   final Map<String, dynamic>? errors;
 
   ApiError copyWith({
     String? title,
     String? message,
+    String? errorType,
     DioExceptionType? type,
     Map<String, dynamic>? errors,
   }) {
@@ -37,6 +40,7 @@ class ApiError {
       title: title ?? this.title,
       message: message ?? this.message,
       type: type ?? this.type,
+      errorType: errorType ?? this.errorType,
       errors: errors ?? this.errors,
     );
   }

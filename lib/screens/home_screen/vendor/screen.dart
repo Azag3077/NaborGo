@@ -22,15 +22,13 @@ class VendorHomeScreen extends ConsumerWidget {
     final state = ref.watch(homeScreenNotifierProvider);
     final notifier = ref.read(homeScreenNotifierProvider.notifier);
 
-    print(userProfile.isDocumentVerified);
-
     return Scaffold(
       appBar: HomeAppBar(
         onBellIcon: () => notifier.onBellIcon(context),
       ),
       body: Column(
         children: <Widget>[
-          // if (userProfile.isDocumentVerified == true)
+          if (userProfile.isDocumentVerified == false)
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 16.0.w,
@@ -82,41 +80,41 @@ class VendorHomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          // Expanded(
-          //   child: state.appointments.isEmpty
-          //       ? Center(
-          //           child: Padding(
-          //             padding: const EdgeInsets.all(16.0).dg,
-          //             child: Column(
-          //               children: <Widget>[
-          //                 Image.asset(Work4MeAssetsPath.noAppointments),
-          //                 SizedBox(height: 10.0.h),
-          //                 Text(
-          //                   Work4MeText.noOrder,
-          //                   style: Work4MeTextStyle.subHeadLine,
-          //                 ),
-          //                 Padding(
-          //                   padding: EdgeInsets.symmetric(
-          //                     horizontal: 32.0.w,
-          //                     vertical: 8.0.h,
-          //                   ),
-          //                   child: Text(
-          //                     Work4MeText.noOrderSubText,
-          //                     textAlign: TextAlign.center,
-          //                     style: Work4MeTextStyle.body2Regular,
-          //                   ),
-          //                 ),
-          //                 SizedBox(height: 12.0.h),
-          //                 CustomFilledButton(
-          //                   text: Work4MeText.updateProfile,
-          //                   onPressed: () => notifier.onUpdateProfile(context),
-          //                 ),
-          //               ],
-          //             ),
-          //           ),
-          //         )
-          //       : const VendorOrderTabBarView(OrderStatus.pending),
-          // ),
+          Expanded(
+            child: state.appointments.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0).dg,
+                      child: Column(
+                        children: <Widget>[
+                          Image.asset(Work4MeAssetsPath.noAppointments),
+                          SizedBox(height: 10.0.h),
+                          Text(
+                            Work4MeText.noOrder,
+                            style: Work4MeTextStyle.subHeadLine,
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 32.0.w,
+                              vertical: 8.0.h,
+                            ),
+                            child: Text(
+                              Work4MeText.noOrderSubText,
+                              textAlign: TextAlign.center,
+                              style: Work4MeTextStyle.body2Regular,
+                            ),
+                          ),
+                          SizedBox(height: 12.0.h),
+                          CustomFilledButton(
+                            text: Work4MeText.updateProfile,
+                            onPressed: () => notifier.onUpdateProfile(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : const VendorOrderTabBarView(OrderStatus.pending),
+          ),
         ],
       ),
     );

@@ -135,7 +135,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
         onProfile: () => notifier.onProfile(context),
         onBellIcon: () => notifier.onBellIcon(context),
         extraChildren: <Widget>[
-          CustomTextField(
+          CustomTextFormField(
             hintText: Work4MeText.searchService,
             prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
             suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),

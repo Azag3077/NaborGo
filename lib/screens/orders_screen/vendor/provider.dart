@@ -111,14 +111,10 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
           onSecButton: handleCancelOrder,
           secBtnBgColor: salmonRedColor,
           constraints: const BoxConstraints(),
-          content: CustomTextField(
+          content: CustomTextFormField(
             controller: controller,
             hintText: 'Enter reason (Optional)',
             radius: 12.0.r,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.sp,
-              vertical: 14.0.sp,
-            ),
           ),
         );
       },

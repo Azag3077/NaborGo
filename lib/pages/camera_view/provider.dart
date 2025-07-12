@@ -119,6 +119,7 @@ class _Notifier extends AutoDisposeAsyncNotifier<_State> {
     final file = await controller.takePicture();
     await controller.pausePreview();
     await toggleFlash(FlashMode.off);
+    await Future.delayed(const Duration(milliseconds: 400));
 
     final screenshot = await _capturePreviewFromFullScreenshot(key, pixelRatio);
 

@@ -255,27 +255,14 @@ class BookADateBottomSheet extends ConsumerWidget {
           ),
           24.0.verticalSpace,
 
-          Padding(
-            padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-            child: Text(
-              Work4MeText.additionalComments,
-              style: TextStyle(
-                fontSize: 16.0.spMin,
-                color: const Color(0xFF121A2C),
-              ),
-            ),
-          ),
-          CustomTextField(
+          CustomTextFormField(
+            label: Work4MeText.additionalComments,
             hintText: Work4MeText.additionalComments,
             radius: 12.0.r,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (value) =>
                 ref.read(_commentStateProvider.notifier).state = value,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.sp,
-              vertical: 14.0.sp,
-            ),
           ),
           16.0.verticalSpace,
           SelectionOutlinedButton<AttachMode>(
@@ -378,11 +365,21 @@ class SuccessfulBottomSheet extends ConsumerWidget {
     this.subtitle,
     required this.title,
     required this.actionButtonText,
+    this.showBackButton = false,
+    this.image,
+    this.imageWidget,
+    this.titleStyle,
+    this.subtitleWidget,
   });
 
   final String title;
   final String? subtitle;
   final String actionButtonText;
+  final String? image;
+  final bool showBackButton;
+  final Widget? imageWidget;
+  final Widget? subtitleWidget;
+  final TextStyle? titleStyle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -392,40 +389,48 @@ class SuccessfulBottomSheet extends ConsumerWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Image.asset(ImageAssetNames.successful)
+            (imageWidget ?? Image.asset(image ?? ImageAssetNames.successful))
                 .animate(delay: 300.ms)
                 .fadeIn(duration: 600.ms)
                 .scale(duration: 600.ms, curve: Curves.easeOutBack),
             Text(
               title,
-              style: TextStyle(
-                color: const Color(0XFF1F1F1F),
-                fontSize: 24.spMin,
-                fontWeight: FontWeight.bold,
-                fontFamily: Work4MeAssetsPath.work4MeFont,
-              ),
+              textAlign: TextAlign.center,
+              style: titleStyle ??
+                  TextStyle(
+                    color: const Color(0XFF1F1F1F),
+                    fontSize: 24.spMin,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                  ),
             )
                 .animate(delay: 300.ms)
                 .slideY(begin: 0.3, duration: 500.ms)
                 .fadeIn(duration: 500.ms),
-            if (subtitle != null)
-              Text(
-                subtitle!,
-                style: TextStyle(
-                  fontSize: 16.0.spMin,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF504D52),
-                ),
-              )
+            if (subtitleWidget != null || subtitle != null) ...[
+              6.0.verticalSpace,
+              (subtitleWidget ??
+                      Text(
+                        subtitle!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16.0.spMin,
+                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF504D52),
+                        ),
+                      ))
                   .animate(delay: 300.ms)
                   .slideY(begin: 0.3, duration: 500.ms)
-                  .fadeIn(duration: 500.ms),
+                  .fadeIn(duration: 500.ms)
+            ],
             24.0.verticalSpace,
             CustomFilledButton(
               text: actionButtonText,
               onPressed: () => pop(context, 0),
             ),
             16.0.verticalSpace,
+
+            if (showBackButton)
             OutlinedButton(
               onPressed: () => pop(context, 1),
               style: OutlinedButton.styleFrom(

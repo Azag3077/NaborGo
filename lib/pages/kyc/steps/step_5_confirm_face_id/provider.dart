@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../components/spinner.dart';
+import '../../../../data/network/api_services/documents.dart';
+import '../../../../routers/router.dart';
+import '../../../../utils/toast.dart';
+import '../step_4a_capture_face_id_intro/provider.dart';
+import '../step_6_bvn/page.dart';
+
+final kycStep5ConfirmFaceIdPageProvider = Provider((ref) => _Provider(ref));
+
+class _Provider {
+  _Provider(this._ref);
+
+  final Ref _ref;
+
+  void onCapture(BuildContext context) => _ref
+      .read(kycStep5CaptureFaceIdIntroPageProvider.notifier)
+      .reTakePhoto(context);
+
+  Future<void> onConfirm(BuildContext context) async {
+    final state = _ref.read(kycStep5CaptureFaceIdIntroPageProvider);
+
+    showSpinnerDialog(context);
+    final response = await DocumentsService.documentsPhoto(state.imagePath!);
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showToast('There was a problem uploading your document. '
+          'Please try again in some minutes.');
+    }
+
+    pushNamed(context, KycStep6BvnPage.routeName);
+  }
+}
