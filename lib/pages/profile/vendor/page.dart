@@ -33,11 +33,11 @@ class VendorProfileScreen extends ConsumerWidget {
             leadingSvgIconPath: Work4MeSvgAssets.bank,
             titleText: Work4MeText.bankAccountDetails,
           ),
-          CustomListTile(
-            onTap: () => notifier.onValidDocUpload(context),
-            leadingSvgIconPath: Work4MeSvgAssets.document,
-            titleText: Work4MeText.validDocUpload,
-          ),
+          // CustomListTile(
+          //   onTap: () => notifier.onValidDocUpload(context),
+          //   leadingSvgIconPath: Work4MeSvgAssets.document,
+          //   titleText: Work4MeText.validDocUpload,
+          // ),
         ],
       ),
     );

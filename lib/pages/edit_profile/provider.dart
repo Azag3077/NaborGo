@@ -50,8 +50,8 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
   void onBankAccountDetails(BuildContext context) =>
       pushNamed(context, AppRoutes.bankAccountDetails.routeName);
 
-  void onValidDocUpload(BuildContext context) =>
-      pushNamed(context, AppRoutes.documentUpload.routeName);
+  // void onValidDocUpload(BuildContext context) =>
+  //     pushNamed(context, AppRoutes.documentUpload.routeName);
 
   void toggleOldPasswordTextVisibility() =>
       state = state.copyWith(isSecureOldPassword: !state.isSecureOldPassword);

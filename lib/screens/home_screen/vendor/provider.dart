@@ -12,6 +12,7 @@ import '../../../pages/kyc/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
+import '../../chat/chat_screen.dart';
 
 class _State {
   _State({
@@ -114,7 +115,7 @@ class HomeNotifier extends StateNotifier<_State> {
   }
 
   void onChat(BuildContext context, String userId) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: userId);
+      pushNamed(context, ChatScreen.routeName, arguments: userId);
 
   void onAccept(BuildContext context) {}
 
