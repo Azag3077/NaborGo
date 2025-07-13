@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../screens/image_viewer/provider.dart';
@@ -37,9 +38,11 @@ class UnreadOrderChatCountNotifier extends StateNotifier<Map<String, int>> {
   }
 
   Future<void> reset(String orderId) async {
-    final updated = {...state}..remove(orderId);
-    state = updated;
-    await _saveToStorage();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final updated = {...state}..remove(orderId);
+      state = updated;
+      await _saveToStorage();
+    });
   }
 
   Future<void> setCount(String orderId, int count) async {
