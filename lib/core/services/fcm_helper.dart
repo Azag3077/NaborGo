@@ -70,12 +70,13 @@ class FCMHelper {
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
     const androidDetails = AndroidNotificationDetails(
-      'channel_id',
+      'channel_id1',
       'channel_name',
       channelDescription: 'channel_description',
       importance: Importance.max,
-      priority: Priority.high,
-      icon: 'ic_notification'
+      priority: Priority.max,
+      icon: 'ic_notification',
+      fullScreenIntent: true
     );
 
     const platformDetails = NotificationDetails(android: androidDetails);
