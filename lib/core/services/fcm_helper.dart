@@ -93,7 +93,7 @@ class FCMHelper {
       priority: Priority.high,
       // largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
       // icon: 'ic_notification',
-      icon: '@mipmap/launcher_icon',
+      icon: '@mipmap/launcher_icon'
     );
 
     const platformDetails = NotificationDetails(android: androidDetails);
