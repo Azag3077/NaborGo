@@ -24,6 +24,15 @@ class FCMHelper {
   static const String _unseenOrdersKey = 'unseen_orders';
   static const String _unseenOrderChatKey = 'unread_chat_counts';
 
+  final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  static const channel = AndroidNotificationChannel(
+    'default_channel1', // must match the one in AndroidManifest.xml
+    'Default Notifications',
+    description: 'This channel is used for default notifications.',
+    importance: Importance.high,
+  );
+
   static Future<void> initialize() async {
     /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
     await _requestPermission();
@@ -62,21 +71,29 @@ class FCMHelper {
     }
   }
 
+  Future<void> setupNotifications() async {
+    await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(channel);
+  }
+
   static Future<void> _onBackgroundMessage(RemoteMessage message) async {
     log('Handling a background message: ${message.messageId}');
 
-   _maybeIncrementUnattendedCount(message.data);
+    _maybeIncrementUnattendedCount(message.data);
     // Example: Trigger a local notification
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
     const androidDetails = AndroidNotificationDetails(
-      'channel_id1',
+      'default_channel1',
       'channel_name',
       channelDescription: 'channel_description',
       importance: Importance.max,
-      priority: Priority.max,
-      icon: 'ic_notification',
-      fullScreenIntent: true
+      priority: Priority.high,
+      // largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+      // icon: 'ic_notification',
+      icon: '@mipmap/launcher_icon'
     );
 
     const platformDetails = NotificationDetails(android: androidDetails);
@@ -175,12 +192,15 @@ class FCMHelper {
     notifier.markAsReadById(notificationId);
   }
 
-  static Future<void> _maybeIncrementUnattendedCount(Map<String, dynamic> data) async {
+  static Future<void> _maybeIncrementUnattendedCount(
+      Map<String, dynamic> data) async {
     final screen = data['screen'];
-    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat) return;
+    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat)
+      return;
 
     // Extract orderId based on screen type
-    final orderId = screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
+    final orderId =
+        screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
     if (orderId == null) return;
 
     // Always increment order-level count
@@ -198,21 +218,25 @@ class FCMHelper {
     if (screen == AppConstants.orderChat) {
       final rawChats = await _secureStorage.read(key: _unseenOrderChatKey);
 
-      final Map<String, int> unseenChats = rawChats == null || rawChats.trim().isEmpty
-          ? <String, int>{}
-          : (jsonDecode(rawChats) as Map<String, dynamic>)
-              .map((key, value) => MapEntry(key, value as int));
+      final Map<String, int> unseenChats =
+          rawChats == null || rawChats.trim().isEmpty
+              ? <String, int>{}
+              : (jsonDecode(rawChats) as Map<String, dynamic>)
+                  .map((key, value) => MapEntry(key, value as int));
 
       final updatedCount = (unseenChats[orderId] ?? 0) + 1;
       unseenChats[orderId] = updatedCount;
 
-      await _secureStorage.write(key: _unseenOrderChatKey, value: jsonEncode(unseenChats));
+      await _secureStorage.write(
+          key: _unseenOrderChatKey, value: jsonEncode(unseenChats));
 
       // For when notification is received when user is in the app, the context will not be null
-      // If outside, the context will be null and this will not be called. 
+      // If outside, the context will be null and this will not be called.
       // The storage will sync with the state on resume
-      if (navigatorKey.currentContext != null){
-        final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+      if (navigatorKey.currentContext != null) {
+        final container = ProviderScope.containerOf(
+            navigatorKey.currentContext!,
+            listen: false);
         final notifier = container.read(unreadOrderChatCountProvider.notifier);
         notifier.setCount(orderId, updatedCount);
       }

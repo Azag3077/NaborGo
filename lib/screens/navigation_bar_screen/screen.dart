@@ -57,44 +57,42 @@ class NavigationScreen extends ConsumerWidget {
           child: screens[currentPageIndex],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: currentPageIndex == 13
-            ? null
-            : FloatingActionButton(
-                onPressed: () => notifier.showPostBottomSheet(context),
-                elevation: 0,
-                backgroundColor: Colors.white,
-                heroTag: 'bottom-nav-button-tag',
-                shape: const CircleBorder(),
-                child: Container(
-                  padding: EdgeInsets.all(4.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      if (currentPageIndex == 2)
-                        BoxShadow(
-                          offset: const Offset(0, 4.0),
-                          blurRadius: 7.0,
-                          spreadRadius: 7.0,
-                          color: epicBlue.withValues(alpha: .15),
-                        ),
-                    ],
-                    border: Border.all(
-                      color: currentPageIndex == 2
-                          ? epicBlue
-                          : const Color(0xFF2B2B2B),
-                      width: 3.0.w,
-                    ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => notifier.showPostBottomSheet(context),
+          elevation: 0,
+          backgroundColor: Colors.white,
+          heroTag: 'bottom-nav-button-tag',
+          shape: const CircleBorder(),
+          child: Container(
+            padding: EdgeInsets.all(4.0.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                if (currentPageIndex == 2)
+                  BoxShadow(
+                    offset: const Offset(0, 4.0),
+                    blurRadius: 7.0,
+                    spreadRadius: 7.0,
+                    color: epicBlue.withValues(alpha: .15),
                   ),
-                  child: Icon(
-                    Icons.add_circle,
-                    size: 32.0.sp,
-                    color: currentPageIndex == 2
-                        ? epicBlue
-                        : const Color(0xFF2B2B2B),
-                  ),
-                ),
+              ],
+              border: Border.all(
+                color: currentPageIndex == 2
+                    ? epicBlue
+                    : const Color(0xFF2B2B2B),
+                width: 3.0.w,
               ),
+            ),
+            child: Icon(
+              Icons.add_circle,
+              size: 32.0.sp,
+              color: currentPageIndex == 2
+                  ? epicBlue
+                  : const Color(0xFF2B2B2B),
+            ),
+          ),
+        ),
         bottomNavigationBar: BottomNavigationBar(
           onTap: (index) => notifier.updatePageIndex(index, context),
           currentIndex: currentPageIndex,

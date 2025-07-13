@@ -15,6 +15,7 @@ import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/paginated_provider.dart';
 import '../../../utils/toast.dart';
+import '../../chat/chat_screen.dart';
 
 class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   @override
@@ -49,7 +50,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   }
 
   void onChat(BuildContext context, VendorOrder order) =>
-      pushNamed(context, AppRoutes.chat.routeName, arguments: order);
+      pushNamed(context, ChatScreen.routeName, arguments: order);
 
   Future<void> onAccept(BuildContext context, String orderId) async {
     showSpinnerDialog(context, canPop: false);
@@ -125,7 +126,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   }
 
   void onComplete(BuildContext context, String orderId) {
-    pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
+    // pushNamed(context, AppRoutes.completeOrder.routeName, arguments: orderId);
     return;
   }
 

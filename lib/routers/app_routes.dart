@@ -35,10 +35,7 @@ import '../pages/splash_screen/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
-import '../screens/bank_account_details/bank_account_details_screen.dart';
 import '../screens/chat/chat_screen.dart';
-import '../screens/complete_order/screen.dart';
-import '../screens/document_upload/document_upload_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/orders_screen/bank_transfer.dart';
 import '../screens/orders_screen/make_payment.dart';
@@ -46,8 +43,6 @@ import '../screens/orders_screen/order_details_page.dart';
 import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/search_screen/search_screen.dart';
-import '../screens/successful_screen/screen.dart';
-import '../screens/verification_screen/screen.dart';
 
 export 'router.dart';
 
@@ -101,42 +96,28 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   InAppWebViewPage.routeName: (context) => InAppWebViewPage(_getArgs(context)),
 
   ///
-  AppRoutes.verification.routeName: (context) => const VerificationScreen(),
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
-  AppRoutes.successful.routeName: (context) => const SuccessfulScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
   AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
   AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
   AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
-  AppRoutes.bankAccountDetails.routeName: (context) =>
-      const BankAccountDetailsScreen(),
-  AppRoutes.documentUpload.routeName: (context) => const DocumentUploadScreen(),
   AppRoutes.orderDetailsPage.routeName: (context) =>
       const OrderDetailsPageScreen(),
   AppRoutes.search.routeName: (context) => const SearchScreen(),
-  AppRoutes.completeOrder.routeName: (context) => const CompleteOrderScreen(),
 };
 
 enum AppRoutes {
-  verification,
   otpVerification,
-  successful,
   navigation,
-  walletTransactionHistory,
   makePayment,
-  // cancelledOrders,
   paymentOptions,
   bankTransfer,
-  walletTransactionHistoryFilter,
   orderDetailsPage,
-  chat,
   mediaDisplay,
   bankAccountDetails,
   myServices,
-  documentUpload,
   search,
-  completeOrder,
   ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';
