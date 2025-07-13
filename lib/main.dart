@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'constants/color_constants.dart';
 import 'constants/text_style_constants.dart';
 import 'core/navigation/route_observer.dart';
+import 'core/services/fcm_helper.dart';
 import 'data/network/dio_client.dart';
 import 'pages/order_details/page.dart';
 import 'providers/source_provider.dart';
@@ -66,6 +67,8 @@ void main() async {
   KeyboardService.instance;
 
   await DioClient().initializeClient();
+  await FCMHelper().setupNotifications();
+
   await Firebase.initializeApp(
     options: const FirebaseOptions(
       apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',

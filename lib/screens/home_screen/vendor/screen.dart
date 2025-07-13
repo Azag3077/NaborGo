@@ -24,6 +24,7 @@ class VendorHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: HomeAppBar(
+        onProfile: () => notifier.onProfile(context),
         onBellIcon: () => notifier.onBellIcon(context),
       ),
       body: Column(

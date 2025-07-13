@@ -8,6 +8,7 @@ import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/network/api_services/documents.dart';
+import '../../../pages/account/customer/page.dart';
 import '../../../pages/kyc/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
@@ -120,6 +121,9 @@ class HomeNotifier extends StateNotifier<_State> {
   void onAccept(BuildContext context) {}
 
   void onCancel(BuildContext context) {}
+
+  void onProfile(BuildContext context) =>
+      pushNamed(context, CustomerAccountScreen.routeName);
 }
 
 final homeScreenNotifierProvider =
