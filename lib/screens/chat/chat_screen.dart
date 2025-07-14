@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
+import '../../data/models/message.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import 'chat_screen_args.dart';
 import 'components/emoji_picker_layout.dart';
@@ -87,6 +88,9 @@ class ChatScreen extends ConsumerWidget {
                     item: notifier.list[index],
                     nextItem: index > 0 ? notifier.list[index - 1] : null,
                     onTap: () {},
+                    onRetry: notifier.list[index].status == MessageStatus.failed
+                      ? () => notifier.retryMessage(notifier.list[index])
+                      : null,
                   );
                 },
               ),
