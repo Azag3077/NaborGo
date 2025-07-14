@@ -24,6 +24,7 @@ class ChatBox extends StatelessWidget {
     required this.item,
     this.nextItem,
     this.onTap,
+    this.onRetry
   });
 
   final String? currentUserId;
@@ -31,6 +32,7 @@ class ChatBox extends StatelessWidget {
   final MessageData item;
   final MessageData? nextItem;
   final VoidCallback? onTap;
+  final VoidCallback? onRetry;
 
   bool get _isSender => currentUserId == item.senderUserId;
 
@@ -75,6 +77,43 @@ class ChatBox extends StatelessWidget {
   }
 
   Widget _buildTimeWidget() {
+    final timeText = Text(
+      item.sentTime?.toStr('h:mm a') ?? '',
+      style: Work4MeTextStyle.caption2Regular,
+    );
+
+    final List<Widget> children = [];
+
+    if (_isSender) {
+      // Handle based on message status
+      switch (item.status) {
+        case MessageStatus.pending:
+          children.add(Icon(Icons.access_time, size: 16.0.sp, color: Colors.grey));
+          break;
+        case MessageStatus.sent:
+          children.add(Icon(Icons.done, size: 16.0.sp, color: Colors.grey));
+          break;
+        case MessageStatus.failed:
+          children.add(GestureDetector(
+            onTap: onRetry,
+            child: Icon(Icons.refresh, size: 16.0.sp, color: Colors.red),
+          ));
+          break;
+      }
+
+      children.add(SizedBox(width: 2.0.w));
+    }
+
+    children.add(timeText);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
+  }
+
+
+  Widget _buildTimeWidget1() {
     final timeText = Text(
       item.sentTime?.toStr('h:mm a') ?? '',
       style: Work4MeTextStyle.caption2Regular,

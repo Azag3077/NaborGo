@@ -15,6 +15,7 @@ class MessageData {
     this.audio,
     this.isRead = false,
     this.sentTime,
+    this.status = MessageStatus.sent // default for server messages
   })  : medias = medias ?? [],
         attachments = attachments ?? [],
         fileUris = fileUris ?? [];
@@ -36,6 +37,7 @@ class MessageData {
   String? audio;
   final bool isRead;
   final DateTime? sentTime;
+  MessageStatus status;
 
   Future<void> processFileUri() async {
     // Handle multiple fileUris
@@ -87,6 +89,7 @@ class MessageData {
               .toList() ??
           [],
       isRead: json['isRead'] as bool? ?? false,
+      status: MessageStatus.sent, // All server messages are "sent"
       sentTime: json['sentTime'] != null
           ? DateTime.tryParse(json['sentTime'] as String)
           : null,
@@ -111,4 +114,11 @@ class MessageData {
       'sentTime': sentTime?.toIso8601String(),
     };
   }
+}
+
+
+enum MessageStatus {
+  pending,   // Just sent locally
+  sent,      // Successfully sent to server
+  failed,    // Sending failed (e.g. due to connectivity)
 }

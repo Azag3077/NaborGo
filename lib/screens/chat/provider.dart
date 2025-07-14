@@ -262,6 +262,7 @@ class ChatNotifier extends StateNotifier<_State> {
   Future<void> onSend() async {
     final List<String> allFilePaths = [];
 
+    // Stop and collect audio recording if active
     if (audioController.isRecording) {
       final String? audioPath = await audioController.stop(true);
       if (audioPath != null) {
@@ -286,42 +287,94 @@ class ChatNotifier extends StateNotifier<_State> {
       ));
     }
 
+    // Only proceed if there's something to send
     if (canSend || files.isNotEmpty) {
       final position = await Geolocator.getCurrentPosition();
-      final newMessageDto = MessageDto(
-          orderId: args.orderId,
-          isRegularOrder: args.isRegularOrder,
-          message: state.message,
-          files: files,
-          latitude: position.latitude,
-          longitude: position.longitude);
-      try {
-        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
-      } catch (e) {
-        showToast('Failed to send message');
-        return;
+
+      // Generate local optimistic message
+      final MessageData localMessage = MessageData(
+        orderId: args.orderId,
+        senderUserId: senderUserId,
+        id: null, // temp, server will assign real ID
+        message: state.message,
+        sentTime: DateTime.now(),
+        status: MessageStatus.pending,
+      );
+
+      for (final filePath in allFilePaths) {
+        localMessage.processLocalPath(filePath);
       }
 
-      final newMessage = MessageData(
-          orderId: args.orderId,
-          senderUserId: senderUserId,
-          id: null,
-          message: state.message,
-          sentTime: DateTime.now());
+      // Insert immediately to UI
+      list.insert(0, localMessage);
 
+      // Clear inputs and UI state
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
 
-      for (final filePath in allFilePaths) {
-        newMessage.processLocalPath(filePath);
+      // Send to server in background
+      final newMessageDto = MessageDto(
+        orderId: args.orderId,
+        isRegularOrder: args.isRegularOrder,
+        message: localMessage.message,
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      try {
+        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
+
+        localMessage.status = MessageStatus.sent;
+        state = state.copyWith();
+      } catch (e) {
+        localMessage.status = MessageStatus.failed;
+        showToast('Failed to send message. Tap to retry.');
+      }
+    } else {
+      await startAudioRecord();
+    }
+  }
+
+  Future<void> retryMessage(MessageData message) async {
+    message.status = MessageStatus.pending;
+
+    try {
+      final position = await Geolocator.getCurrentPosition();
+
+      final List<FileString> files = [];
+      for (final path in message.attachments + message.medias) {
+        final base64 = await getFileBase64(path);
+        final mimeType = lookupMimeType(path);
+        final fileName = path.split('/').last;
+
+        files.add(FileString(
+          file: base64,
+          contentType: mimeType,
+          fileName: fileName,
+        ));
       }
 
-      list.insert(0, newMessage);
-    } else {
-      startAudioRecord();
+      final newMessageDto = MessageDto(
+        orderId: args.orderId,
+        isRegularOrder: args.isRegularOrder,
+        message: message.message ?? '',
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
+
+      message.status = MessageStatus.sent;
+      state = state.copyWith();
+      showToast('Message resent successfully');
+    } catch (e) {
+      message.status = MessageStatus.failed;
+      showToast('Retry failed. Tap to try again.');
     }
   }
 
