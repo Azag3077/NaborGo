@@ -89,9 +89,8 @@ class ChatHub {
     }
   }
 
-  // === Rebindable listeners ===
-
   void onReceiveMessage(MessageHandler callback) {
+    
     _receiveMessageHandler = callback;
     _connection.on('ReceiveMessage', (args) {
       if (args?.isNotEmpty ?? false) {
