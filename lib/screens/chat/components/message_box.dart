@@ -112,37 +112,6 @@ class ChatBox extends StatelessWidget {
     );
   }
 
-
-  Widget _buildTimeWidget1() {
-    final timeText = Text(
-      item.sentTime?.toStr('h:mm a') ?? '',
-      style: Work4MeTextStyle.caption2Regular,
-    );
-
-    if (!_isSender) {
-      return timeText;
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (item.isRead)
-          Icon(
-            Icons.done_all,
-            size: 16.0.sp,
-            color: epicBlue,
-          )
-        else
-          Icon(
-            Icons.done,
-            size: 16.0.sp,
-            color: timeText.style?.color,
-          ),
-        SizedBox(width: 2.0.w),
-        timeText,
-      ],
-    );
-  }
-
   Widget _buildMedia({required BuildContext context, required int index}) {
     final media = item.medias.elementAt(index);
     late final Widget child;
