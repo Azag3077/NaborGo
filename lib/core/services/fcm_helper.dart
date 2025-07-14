@@ -118,9 +118,9 @@ class FCMHelper {
 
     overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
-        top: MediaQuery.of(context).viewPadding.top + 16,
-        left: 16,
-        right: 16,
+        top: MediaQuery.of(context).viewPadding.top + 10,
+        left: 18,
+        right: 18,
         child: NotificationBanner(
           title: notif.title ?? 'Notification',
           body: notif.body ?? '',
@@ -135,7 +135,7 @@ class FCMHelper {
 
     overlayState.insert(overlayEntry);
 
-    Future.delayed(const Duration(seconds: 5), () {
+    Future.delayed(const Duration(seconds: 16), () {
       if (overlayEntry.mounted) {
         overlayEntry.remove();
       }
