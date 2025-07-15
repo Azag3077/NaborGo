@@ -81,9 +81,12 @@ class UserProfileImage extends StatelessWidget {
       children: <Widget>[
         GestureDetector(
           onTap: () => _onView(context),
-          child: ProfileImage(
-            imageUrl: imageUrl,
-            dimension: _dimension,
+          child: Hero(
+            tag: 'UserProfileImageFromHomeToAccountPage',
+            child: ProfileImage(
+              imageUrl: imageUrl,
+              dimension: _dimension,
+            ),
           ),
         ),
 

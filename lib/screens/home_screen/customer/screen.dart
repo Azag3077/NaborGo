@@ -128,7 +128,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
     }
 
     return Scaffold(
-      appBar: HomeAppBar(
+      appBar: CustomerHomeAppBar(
         toolbarHeight: 98.0.h,
         firstname: userProfile?.firstName,
         imageUrl: userProfile?.photoFileUri,
@@ -143,7 +143,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             borderColor: epicBlue,
             radius: 8.0.r,
             onTap: notifier.onSearchService,
+            margin: EdgeInsets.zero,
           ),
+          8.0.verticalSpace,
         ],
       ),
       body: postAsyncValue.when(

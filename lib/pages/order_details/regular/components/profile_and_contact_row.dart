@@ -45,23 +45,8 @@ class ProfileAndContactRow extends ConsumerStatefulWidget {
   ConsumerState<ProfileAndContactRow> createState() => _ProfileAndContactRowState();
 }
 
-class _ProfileAndContactRowState extends ConsumerState<ProfileAndContactRow>  with WidgetsBindingObserver {
+class _ProfileAndContactRowState extends ConsumerState<ProfileAndContactRow> {
   @override 
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed){
-       final notifier = ref.read(unreadOrderChatCountProvider.notifier);
-       notifier.loadFromStorage();
-    }
-    super.didChangeAppLifecycleState(state);
-  }
-
-  @override
   Widget build(BuildContext context) {
     final unreadChatCounts = ref.watch(unreadOrderChatCountProvider);
     final chatCount = unreadChatCounts[widget.orderId] ?? 0;

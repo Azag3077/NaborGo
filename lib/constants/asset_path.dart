@@ -100,6 +100,18 @@ class Work4MeAssetsPath {
 
 class Work4MeSvgAssets {
   static const _root = 'assets/svg_icons';
+  static const _bottomNavBar = '$_root/bottom_nav_bar';
+
+  static const homeFill = '$_bottomNavBar/home-fill.svg';
+  static const homeOutline = '$_bottomNavBar/home-outline.svg';
+  static const chatFill = '$_bottomNavBar/chat-fill.svg';
+  static const chatOutline = '$_bottomNavBar/chat-outline.svg';
+  static const walletFill = '$_bottomNavBar/wallet-fill.svg';
+  static const walletOutline = '$_bottomNavBar/wallet-outline.svg';
+  static const orderFill = '$_bottomNavBar/order-fill.svg';
+  static const orderOutline = '$_bottomNavBar/order-outline.svg';
+  static const grid = '$_bottomNavBar/grid.svg';
+  static const groups = '$_bottomNavBar/groups.svg';
 
   static const home = '$_root/home.svg';
   static const chatsBubble = '$_root/chat-bubble.svg';
@@ -111,12 +123,8 @@ class Work4MeSvgAssets {
   static const biometric = '$_root/biometric.svg';
   static const calendarFill = '$_root/calendar-fill.svg';
   static const calendarOutline = '$_root/calendar-outline.svg';
-  static const homeFill = '$_root/home-fill.svg';
-  static const homeOutline = '$_root/home-outline.svg';
   static const profileFill = '$_root/profile-fill.svg';
   static const profileOutline = '$_root/profile-outline.svg';
-  static const walletFill = '$_root/wallet-fill.svg';
-  static const walletOutline = '$_root/wallet-outline.svg';
   static const search = '$_root/search.svg';
   static const bell = '$_root/bell.svg';
   static const filter = '$_root/filter.svg';
