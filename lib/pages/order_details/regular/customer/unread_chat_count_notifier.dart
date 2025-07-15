@@ -38,11 +38,11 @@ class UnreadOrderChatCountNotifier extends StateNotifier<Map<String, int>> {
   }
 
   Future<void> reset(String orderId) async {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
       final updated = {...state}..remove(orderId);
       state = updated;
       await _saveToStorage();
-    });
+    // });
   }
 
   Future<void> setCount(String orderId, int count) async {

@@ -26,16 +26,3 @@ extension NumDurationExtensions on num {
 
   Duration get years => (this * 1000 * 1000 * 60 * 60 * 24 * 365).microseconds;
 }
-
-extension NumExtension on num {
-  String toPrice([int dp = 2]) {
-    final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    final parts = toStringAsFixed(dp).split('.');
-    final intPart =
-        parts[0].replaceAllMapped(regex, (Match match) => '${match[1]},');
-
-    if (parts.length == 1) return intPart;
-
-    return '$intPart.${parts[1]}';
-  }
-}
