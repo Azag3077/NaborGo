@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -26,18 +27,19 @@ import 'components/message_box.dart';
 import 'model.dart';
 
 class _State {
-  _State(
-      {this.id,
-      this.message = '',
-      this.emojiShowing = false,
-      this.medias = const [],
-      this.attachments = const [],
-      this.recorderState,
-      this.elapsedDuration,
-      this.username,
-      this.photoFileUri,
-      this.isRegularOrder,
-      this.isLoading = false});
+  _State({
+    this.id,
+    this.message = '',
+    this.emojiShowing = false,
+    this.medias = const [],
+    this.attachments = const [],
+    this.recorderState,
+    this.elapsedDuration,
+    this.username,
+    this.photoFileUri,
+    this.isRegularOrder,
+    this.isLoading = false,
+  });
 
   final String? id;
   final String message;
@@ -51,30 +53,32 @@ class _State {
   final bool? isRegularOrder;
   final bool isLoading;
 
-  _State copyWith(
-      {String? id,
-      String? message,
-      bool? emojiShowing,
-      List<String>? medias,
-      List<String>? attachments,
-      RecorderState? recorderState,
-      Duration? elapsedDuration,
-      String? username,
-      String? photoFileUri,
-      bool? isRegularOrder,
-      bool? isLoading}) {
+  _State copyWith({
+    String? id,
+    String? message,
+    bool? emojiShowing,
+    List<String>? medias,
+    List<String>? attachments,
+    RecorderState? recorderState,
+    Duration? elapsedDuration,
+    String? username,
+    String? photoFileUri,
+    bool? isRegularOrder,
+    bool? isLoading,
+  }) {
     return _State(
-        id: id ?? this.id,
-        message: message ?? this.message,
-        emojiShowing: emojiShowing ?? this.emojiShowing,
-        medias: medias ?? this.medias,
-        attachments: attachments ?? this.attachments,
-        recorderState: recorderState ?? this.recorderState,
-        elapsedDuration: elapsedDuration ?? this.elapsedDuration,
-        username: username ?? this.username,
-        photoFileUri: photoFileUri ?? this.photoFileUri,
-        isRegularOrder: isRegularOrder ?? this.isRegularOrder,
-        isLoading: isLoading ?? this.isLoading);
+      id: id ?? this.id,
+      message: message ?? this.message,
+      emojiShowing: emojiShowing ?? this.emojiShowing,
+      medias: medias ?? this.medias,
+      attachments: attachments ?? this.attachments,
+      recorderState: recorderState ?? this.recorderState,
+      elapsedDuration: elapsedDuration ?? this.elapsedDuration,
+      username: username ?? this.username,
+      photoFileUri: photoFileUri ?? this.photoFileUri,
+      isRegularOrder: isRegularOrder ?? this.isRegularOrder,
+      isLoading: isLoading ?? this.isLoading,
+    );
   }
 }
 
@@ -90,6 +94,10 @@ class ChatNotifier extends StateNotifier<_State> {
   final String senderUserId;
   final ChatScreenArgs args;
 
+  final List<MessageData> _pendingRetries = [];
+  Timer? _retryTimer;
+  final List<MessageData> _pendingRetryMessages = [];
+
   final focusNode = FocusNode();
   final scrollController = ScrollController();
   final messageController = TextEditingController();
@@ -99,6 +107,7 @@ class ChatNotifier extends StateNotifier<_State> {
   final audioController = RecorderController()..bitRate = 16000;
 
   Future<void> _initState() async {
+    startRetryPolling();
     state = state.copyWith(isLoading: true);
     messageController.addListener(_messageControllerListener);
     audioController.addListener(_audioControllerListener);
@@ -112,17 +121,18 @@ class ChatNotifier extends StateNotifier<_State> {
     );
 
     if (args.username.isEmpty) {
-      final fetchedArgs =
-          await OrdersController.getParticipantNameByOrderId(args.orderId);
+      final fetchedArgs = await OrdersController.getParticipantNameByOrderId(args.orderId);
       state = state.copyWith(
-          username: fetchedArgs.username,
-          photoFileUri: fetchedArgs.photoFileUri,
-          isRegularOrder: fetchedArgs.isRegularOrder);
+        username: fetchedArgs.username,
+        photoFileUri: fetchedArgs.photoFileUri,
+        isRegularOrder: fetchedArgs.isRegularOrder,
+      );
     } else {
       state = state.copyWith(
-          username: args.username,
-          photoFileUri: args.photoFileUri,
-          isRegularOrder: args.isRegularOrder);
+        username: args.username,
+        photoFileUri: args.photoFileUri,
+        isRegularOrder: args.isRegularOrder,
+      );
     }
 
     chatHub.onReceiveMessage((message) async {
@@ -138,15 +148,14 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected(
-        (error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected((error) => showToast('Connection lost. Reconnecting...'));
 
     await chatHub.connect();
 
     final latestMessage = list.length > 0 ? list[0] : null;
     final latestTimestamp = latestMessage?.sentTime;
     await fetchExistingMessages(after: latestTimestamp);
-    
+
     state = state.copyWith(isLoading: false);
   }
 
@@ -158,12 +167,12 @@ class ChatNotifier extends StateNotifier<_State> {
     focusNode.dispose();
     messageController.removeListener(_messageControllerListener);
     audioController.removeListener(_audioControllerListener);
+    _retryTimer?.cancel();
     chatHub.disconnect();
     super.dispose();
   }
 
-  void _messageControllerListener() =>
-      state = state.copyWith(message: messageController.text);
+  void _messageControllerListener() => state = state.copyWith(message: messageController.text);
 
   void _audioControllerListener() {
     state = state.copyWith(
@@ -175,7 +184,11 @@ class ChatNotifier extends StateNotifier<_State> {
   Future<void> fetchExistingMessages({DateTime? after}) async {
     final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
-            orderId: args.orderId, after: after, pageNumber: 0, pageSize: 40)
+            orderId: args.orderId,
+            after: after,
+            pageNumber: 0,
+            pageSize: 40,
+          )
         : await OrderMessagesController.getByPostOrderId(
             orderId: args.orderId,
             after: after,
@@ -192,24 +205,16 @@ class ChatNotifier extends StateNotifier<_State> {
 
   void onEmoji() {
     focusNode.unfocus();
-    // Simulating a delay to ensure the keyboard is dismissed before showing the emoji picker
     state = state.copyWith(emojiShowing: !state.emojiShowing);
-    Future.delayed(const Duration(milliseconds: 100), () {
-      // Show emoji picker
-    });
+    Future.delayed(const Duration(milliseconds: 100), () {});
   }
 
   void onTapTextField() {
     state = state.copyWith(emojiShowing: false);
-    Future.delayed(const Duration(milliseconds: 200), () {
-      // Show emoji picker
-    });
+    Future.delayed(const Duration(milliseconds: 200), () {});
   }
 
-  bool get canSend =>
-      state.message.trim().isNotEmpty ||
-      state.medias.isNotEmpty ||
-      state.attachments.isNotEmpty;
+  bool get canSend => state.message.trim().isNotEmpty || state.medias.isNotEmpty || state.attachments.isNotEmpty;
 
   void onTapProfileImage(BuildContext context) {
     pushNamed(
@@ -217,12 +222,7 @@ class ChatNotifier extends StateNotifier<_State> {
       AppRoutes.mediaDisplay.routeName,
       arguments: MediaDisplayPageArgs(
         heroTag: 'heroTag',
-        medias: <Media>[
-          Media(
-            title: 'Glitz Makeup Studio',
-            path: Work4MeAssetsPath.chatProfileImg,
-          ),
-        ],
+        medias: [Media(title: 'Glitz Makeup Studio', path: Work4MeAssetsPath.chatProfileImg)],
       ),
     );
   }
@@ -231,21 +231,14 @@ class ChatNotifier extends StateNotifier<_State> {
 
   Future<void> onAttachment() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
-
     if (result != null) {
-      state = state.copyWith(
-          attachments: result.xFiles.map((file) => file.path).toList());
-
+      state = state.copyWith(attachments: result.xFiles.map((file) => file.path).toList());
       onSend();
     }
   }
 
   Future<void> onMedia() async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
-      type: FileType.media,
-    );
-
+    final result = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.media);
     if (result != null) {
       final medias = state.medias.toList();
       medias.addAll(result.xFiles.map((file) => file.path));
@@ -272,64 +265,138 @@ class ChatNotifier extends StateNotifier<_State> {
     allFilePaths.addAll(state.attachments);
     allFilePaths.addAll(state.medias);
 
-    // Prepare file payloads
-    final List<FileString> files = [];
-    for (final filePath in allFilePaths) {
-      final base64 = await getFileBase64(filePath);
-      final mimeType = lookupMimeType(filePath);
-      final fileName = filePath.split('/').last;
-
-      files.add(FileString(
-        file: base64,
-        contentType: mimeType,
-        fileName: fileName,
-      ));
-    }
+    final List<FileString> files = await _buildFilePayloadsFromPaths(allFilePaths);
 
     if (canSend || files.isNotEmpty) {
       final position = await Geolocator.getCurrentPosition();
-      final newMessageDto = MessageDto(
-          orderId: args.orderId,
-          isRegularOrder: args.isRegularOrder,
-          message: state.message,
-          files: files,
-          latitude: position.latitude,
-          longitude: position.longitude);
-      try {
-        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
-      } catch (e) {
-        showToast('Failed to send message');
-        return;
+
+      final MessageData localMessage = MessageData(
+        orderId: args.orderId,
+        senderUserId: senderUserId,
+        id: null,
+        message: state.message,
+        sentTime: DateTime.now(),
+        status: MessageStatus.pending,
+      );
+
+      for (final filePath in allFilePaths) {
+        localMessage.processLocalPath(filePath);
       }
 
-      final newMessage = MessageData(
-          orderId: args.orderId,
-          senderUserId: senderUserId,
-          id: null,
-          message: state.message,
-          sentTime: DateTime.now());
-
+      list.insert(0, localMessage);
+      
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
       state.medias.clear();
       state = state.copyWith();
 
-      for (final filePath in allFilePaths) {
-        newMessage.processLocalPath(filePath);
-      }
+      final newMessageDto = MessageDto(
+        orderId: args.orderId,
+        isRegularOrder: args.isRegularOrder,
+        message: localMessage.message,
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
 
-      list.insert(0, newMessage);
+      try {
+        await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
+        localMessage.status = MessageStatus.sent;
+        state = state.copyWith();
+      } catch (e) {
+        localMessage.status = MessageStatus.failed;
+       _pendingRetryMessages.add(localMessage);
+        showToast('Failed to send message. Will retry automatically.');
+      }
     } else {
-      startAudioRecord();
+      await startAudioRecord();
+    }
+  }
+
+  Future<List<FileString>> _buildFilePayloads(MessageData message) async {
+    final List<String> paths = [...message.attachments, ...message.medias];
+    return _buildFilePayloadsFromPaths(paths);
+  }
+
+  Future<List<FileString>> _buildFilePayloadsFromPaths(List<String> paths) async {
+    final List<FileString> files = [];
+    for (final path in paths) {
+      final base64 = await getFileBase64(path);
+      final mimeType = lookupMimeType(path);
+      final fileName = path.split('/').last;
+      files.add(FileString(
+        file: base64,
+        contentType: mimeType,
+        fileName: fileName,
+      ));
+    }
+    return files;
+  }
+
+  void startRetryPolling() {
+    _retryTimer?.cancel();
+    _retryTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
+      if (_pendingRetryMessages.isEmpty) return;
+      try {
+        await Geolocator.getCurrentPosition();
+        await _retryFailedMessages();
+      } catch (_) {}
+    });
+  }
+
+  Future<void> _retryFailedMessages() async {
+    if (_pendingRetryMessages.isEmpty) return;
+    final List<MessageData> retryList = List.from(_pendingRetryMessages);
+    _pendingRetryMessages.clear();
+    for (final message in retryList) {
+      try {
+        final files = await _buildFilePayloads(message);
+        final position = await Geolocator.getCurrentPosition();
+        final dto = MessageDto(
+          orderId: message.orderId!,
+          isRegularOrder: args.isRegularOrder,
+          message: message.message,
+          files: files,
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+        await chatHub.sendMessage(dto.toJson(), sendMessageHubMethod);
+        message.status = MessageStatus.sent;
+      } catch (_) {
+        message.status = MessageStatus.failed;
+        _pendingRetryMessages.add(message);
+      }
+    }
+    state = state.copyWith();
+  }
+
+  Future<void> retryMessage(MessageData message) async {
+    message.status = MessageStatus.pending;
+    try {
+      final position = await Geolocator.getCurrentPosition();
+      final files = await _buildFilePayloads(message);
+      final dto = MessageDto(
+        orderId: args.orderId,
+        isRegularOrder: args.isRegularOrder,
+        message: message.message ?? '',
+        files: files,
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+      await chatHub.sendMessage(dto.toJson(), sendMessageHubMethod);
+      message.status = MessageStatus.sent;
+      state = state.copyWith();
+      showToast('Message resent successfully');
+    } catch (e) {
+      message.status = MessageStatus.failed;
+      showToast('Retry failed. Tap to try again.');
     }
   }
 
   Future<void> deleteRecording() async => await audioController.stop(true);
 
-  void pauseOrResumeRecord() => audioController.isRecording
-      ? audioController.pause()
-      : audioController.record();
+  void pauseOrResumeRecord() => audioController.isRecording ? audioController.pause() : audioController.record();
 
   Future<void> startAudioRecord() async {
     if (!await audioController.checkPermission()) {
@@ -340,21 +407,18 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<String?> getFileBase64(String? filePath) async {
-    String? base64File;
-
-    if (filePath != null) {
-      final file = File(filePath);
-      if (await file.exists()) {
-        final fileBytes = await file.readAsBytes();
-        base64File = base64Encode(fileBytes);
-      }
-    }
-
-    return base64File;
+    if (filePath == null) return null;
+    final file = File(filePath);
+    if (!await file.exists()) return null;
+    final fileBytes = await file.readAsBytes();
+    return base64Encode(fileBytes);
   }
 }
 
-final chatNotifierProvider =
-    StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
-        (ref, args) => ChatNotifier(ref.watch(userProfileProvider)?.id ?? '',
-            '$baseUrl$orderMessageChatHub', args));
+final chatNotifierProvider = StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
+  (ref, args) => ChatNotifier(
+    ref.watch(userProfileProvider)?.id ?? '',
+    '$baseUrl$orderMessageChatHub',
+    args,
+  ),
+);

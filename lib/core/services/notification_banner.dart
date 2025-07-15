@@ -17,7 +17,7 @@ class NotificationBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: 6,
+      elevation: 5,
       borderRadius: BorderRadius.circular(16),
       color: Colors.white,
       child: InkWell(
