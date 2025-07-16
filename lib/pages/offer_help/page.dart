@@ -105,22 +105,25 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                         CustomTextFormField(
                           label: 'Price',
                           hintText: 'Enter your price',
-                          prefixIconConstraints:
-                              BoxConstraints(maxWidth: 40.0.w),
-                          prefixIcon: const Center(child: Text('₦')),
+                          prefixIcon: SizedBox(
+                            width: 40.0.w,
+                            child: const Center(
+                              child: Text('₦'),
+                            ),
+                          ),
                           keyboardType: TextInputType.number,
                           inputFormatters: [NumberInputFormatter()],
                           validator: Validator.validateName,
                           onChanged: notifier.updatePrice,
                           controller: _priceController,
                         ),
-                        DescriptionTextField(
+                        CustomTextFormField(
                           labelText: 'Note to requester (Optional)',
                           hintText: 'Describe what you need',
                           onChanged: notifier.updateDescription,
                           textCapitalization: TextCapitalization.sentences,
                           maxLength: 400,
-                          length: state.description.length,
+                          maxLines: 4,
                           controller: _responseController,
                         ),
                         SelectionOutlinedButton<AttachMode>(
@@ -164,12 +167,12 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             onRemoveImage: (img) => notifier.removeImage(img),
                           );
                         }),
+                        32.0.verticalSpace,
                       ],
                     ),
                   ),
                 ),
               ),
-              32.0.verticalSpace,
               Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(minHeight: 0),
