@@ -114,7 +114,6 @@ enum AppRoutes {
   paymentOptions,
   bankTransfer,
   orderDetailsPage,
-  mediaDisplay,
   bankAccountDetails,
   myServices,
   search,

@@ -52,23 +52,3 @@ void navigateWithFade(BuildContext context, Widget page) {
     ),
   );
 }
-
-// void _onMediaTap(BuildContext context, int index) {
-//   Navigator.of(context).push(
-//     PageRouteBuilder(
-//       opaque: false,
-//       barrierColor: Colors.transparent,
-//       pageBuilder: (context, animation, secondaryAnimation) {
-//         return PhotoPreviewPage(
-//           imageUrls: imageUrls,
-//           initialIndex: index,
-//         );
-//       },
-//       transitionDuration: const Duration(milliseconds: 500),
-//       reverseTransitionDuration: const Duration(milliseconds: 300),
-//       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-//         return FadeTransition(opacity: animation, child: child);
-//       },
-//     ),
-//   );
-// }
