@@ -128,14 +128,14 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             ),
                           ),
                         ),
-                        DescriptionTextField(
+                        CustomTextFormField(
                           labelText: 'Add details (optional)',
                           hintText:
                               'Describe your request-your neighbors are ready to help',
                           controller: _descriptionController,
                           textCapitalization: TextCapitalization.sentences,
+                          maxLines: 4,
                           maxLength: 400,
-                          length: state.description.length,
                           onChanged: notifier.updateDescription,
                         ),
                         SelectionOutlinedButton<AttachMode>(
