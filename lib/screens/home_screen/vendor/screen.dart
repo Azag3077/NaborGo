@@ -6,217 +6,149 @@ import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
-import '../../../constants/text_style_constants.dart';
-import '../../../core/extensions/num.dart';
+// import '../../../core/navigation/route_observer.dart';
+import '../../../main.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
+import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
 import '../customer/components/categories.dart';
-import '../customer/components/home_card.dart';
 import '../customer/provider.dart';
-import '../earn_by_helping_banner.dart';
+import 'components/announcement_container.dart';
+import 'components/my_activities.dart';
+import 'components/my_earnings.dart';
+import 'components/my_orders.dart';
 import 'provider.dart';
 
-class VendorHomeScreen extends ConsumerWidget {
+class VendorHomeScreen extends ConsumerStatefulWidget {
   const VendorHomeScreen({super.key});
 
-  SliverToBoxAdapter _sliverHSpacer([double? height]) {
-    return SliverToBoxAdapter(child: SizedBox(height: height ?? 16.0.h));
-  }
+  @override
+  ConsumerState<VendorHomeScreen> createState() => _VendorHomeScreenState();
+}
 
-  SliverPersistentHeader _getEarnByHelpingDivider(
-      {double? paddingTop, double? paddingBottom}) {
-    return SliverPersistentHeader(
-      pinned: true,
-      delegate: StickyHeaderDelegate(
-        child: Padding(
-          padding:
-              EdgeInsets.only(top: paddingTop ?? 0, bottom: paddingBottom ?? 0),
-          child: Divider(
-            thickness: 1.2.h,
-            height: 1.0,
-            endIndent: 16.w,
-            indent: 16.w,
-            color: const Color(0xFFE0E0E0),
-          ),
-        ),
-      ),
-    );
+class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
+    with RouteAware {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      routeObserver.subscribe(this, route);
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final userProfile = ref.watch(userProfileProvider)!;
-    final vendorNotifier = ref.read(homeScreenNotifierProvider.notifier);
-    final notifier = ref.read(customerHomeFutureProvider1);
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
 
-    final postAsyncValue = ref.watch(communityTabProvider);
-    final postNotifier = ref.read(communityTabProvider.notifier);
+  @override
+  void didPopNext() => ref.read(vendorHomePageProvider).refreshState(false);
+
+  @override
+  Widget build(BuildContext context) {
+    final userProfile = ref.watch(userProfileProvider)!;
+    final mainNotifier = ref.read(vendorHomePageProvider);
+    final notifier = ref.read(customerHomePageProvider);
+
+    final docAsync = ref.watch(vendorDocumentFutureProvider);
+    final statAsync = ref.watch(vendorStatisticsFutureProvider);
+    final commAsync = ref.watch(communityTabProvider);
+
+    final commNotifier = ref.read(communityTabProvider.notifier);
 
     return Scaffold(
       appBar: VendorHomeAppBar(
+        toolbarHeight: 72.0.h,
         firstname: userProfile.firstName,
         imageUrl: userProfile.photoFileUri,
-        toolbarHeight: 72.0.h,
         onProfile: () => notifier.onProfile(context),
-        onBellIcon: () => notifier.onBellIcon(context),
       ),
-      body: postAsyncValue.when(
-        loading: () => const CustomerHomeLoadingShimmer(),
-        error: (error, stackTrace) {
-          return NetworkErrorWidget(
-            error: error,
-            stackTrace: stackTrace,
-            actionCallback: notifier.onRetry,
-          );
-        },
-        data: (state) {
+      body: Builder(
+        builder: (BuildContext context) {
+          final asyncValues = [docAsync, statAsync, commAsync];
+          final anyIsLoading = asyncValues.any((e) => e.isLoading);
+          final allHasValue = asyncValues.every((e) => e.hasValue);
+          final anyHasError = asyncValues.any((e) => e.hasError);
+
+          if (anyHasError && !anyIsLoading) {
+            final asyncValue = asyncValues.firstWhere((e) {
+              return e.error != null && e.stackTrace != null;
+            });
+
+            return NetworkErrorWidget(
+              error: asyncValue.error!,
+              stackTrace: asyncValue.stackTrace!,
+              actionCallback: mainNotifier.refreshState,
+            );
+          }
+
+          /// Show loading state only if any async value is still loading.
+          /// But hide if loading and all the async have been previously
+          /// loaded and all have values.
+          /// Finally, if any is loading and all don't have values any at
+          /// least one of the async has error, show the loading state.
+          if (anyIsLoading && !allHasValue || anyHasError) {
+            return const CustomerHomeLoadingShimmer();
+          }
+
+          final doc = docAsync.value;
+          final stat = statAsync.value!;
+          final feeds = commAsync.value!;
+
           return PaginatedScrollView(
-            data: state.data,
-            totalCount: state.totalCount,
-            onFetch: postNotifier.onFetch,
-            onRefresh: postNotifier.onRefresh,
+            data: feeds.data,
+            totalCount: feeds.totalCount,
+            onFetch: commNotifier.onFetch,
+            onRefresh: mainNotifier.refreshState,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              _sliverHSpacer(12.0.h),
+              SliverToBoxAdapter(child: 16.0.verticalSpace),
+
+              /// Announcement, MyOrders, MyEarnings, & MyActivities widget
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-
-                      if (userProfile.isDocumentVerified == false)
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 8.0.w
-                          ),
-                          child: MaterialButton(
-                            onPressed: () => vendorNotifier.onUpdateProfile(context),
-                            elevation: 0,
-                            highlightElevation: 0,
-                            color: announcementBGColor,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.0.w,
-                              vertical: 8.0.h,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.0.r),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        Work4MeText.announcement,
-                                        style: Work4MeTextStyle.body2SemiBold,
-                                      ),
-                                      Text(
-                                        Work4MeText.announcementSubText,
-                                        style: Work4MeTextStyle.caption2Regular,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: 8.0.w),
-                                Container(
-                                  padding: EdgeInsets.all(6.0.sp),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: epicBlue,
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_forward,
-                                    color: Colors.white,
-                                    size: 20.0.sp,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                      if (doc != null)
+                        AnnouncementContainer(
+                          doc: doc,
+                          onPressed: () =>
+                              mainNotifier.onAnnouncement(context, doc),
                         ),
 
                       /// My Orders
-                      Text(
-                        'My Orders',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 18.0.spMin,
-                        ),
+                      MyOrdersView(
+                        counts: stat.counts,
+                        onCompleted: mainNotifier.onCompleted,
+                        onOngoing: mainNotifier.onOngoing,
+                        onPending: mainNotifier.onPending,
                       ),
-                      4.0.verticalSpace,
-                      Row(
-                        spacing: 10.0.w,
-                        children: const <Widget>[
-                          MyOrderCard(
-                            label: 'Completed',
-                            value: 68,
-                            bgColor: Color(0xFFBFE4C2),
-                            fgColor: Color(0xFF2C473D),
-                          ),
-                          MyOrderCard(
-                            label: 'Ongoing',
-                            value: 16,
-                            bgColor: Color(0xFFB6CEF8),
-                            fgColor: Color(0xFF3A5FEF),
-                          ),
-                          MyOrderCard(
-                            label: 'Pending',
-                            value: 10,
-                            bgColor: Color(0xFFFDF5B9),
-                            fgColor: Color(0xFF454748),
-                          ),
-                        ],
-                      ),
-
                       14.0.verticalSpace,
 
                       /// My Earnings
-                      Text(
-                        'My Earnings',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 18.0.spMin,
-                        ),
+                      MyEarningsView(
+                        earnings: stat.earnings,
+                        onThisYear: mainNotifier.onThisYear,
+                        onThisMonth: mainNotifier.onThisMonth,
+                        onThisWeek: mainNotifier.onThisWeek,
                       ),
-                      4.0.verticalSpace,
-                      Row(
-                        spacing: 10.0.w,
-                        children: const <Widget>[
-                          MyEarningsCard(
-                            label: 'This month',
-                            price: 234567,
-                          ),
-                          MyEarningsCard(
-                            label: 'This week',
-                            price: 45000,
-                          ),
-                        ],
-                      ),
-
                       14.0.verticalSpace,
 
                       /// Other vendors activities
-                      Text(
-                        'Other vendors activities',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 18.0.spMin,
-                        ),
-                      ),
-                      4.0.verticalSpace,
-                      Text(''),
+                      MyActivitiesView(activities: stat.activities),
                     ],
                   ),
                 ),
               ),
-              _getEarnByHelpingDivider(paddingTop: 12.h),
-              _sliverHSpacer(5.0.h),
+
+              /// Earn by helping widget
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
@@ -225,46 +157,10 @@ class VendorHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              _sliverHSpacer(5.0.h),
-              _getEarnByHelpingDivider(paddingBottom: 0.h),
-              SliverToBoxAdapter(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.grey.shade200,
-                        spreadRadius: 2.32,
-                        blurRadius: 3,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    spacing: 8.0.w,
-                    // children: <Widget>[
-                    //   Expanded(
-                    //     child: AppButton.plain(
-                    //       text: 'Nearest',
-                    //       backgroundColor: filterIndex == 0 ? epicBlue : null,
-                    //       foregroundColor: filterIndex == 0 ? Colors.white : null,
-                    //       onPressed: () => postNotifier.onFilterTabSwitch(0),
-                    //     ),
-                    //   ),
-                    //   Expanded(
-                    //     child: AppButton.plain(
-                    //       text: 'Newest',
-                    //       backgroundColor: filterIndex == 1 ? epicBlue : null,
-                    //       foregroundColor: filterIndex == 1 ? Colors.white : null,
-                    //       onPressed: () => postNotifier.onFilterTabSwitch(1),
-                    //     ),
-                    //   ),
-                    // ],
-                  ),
-                ),
-              ),
-              _sliverHSpacer(12.0.h),
-              if (state.data.isEmpty)
+              SliverToBoxAdapter(child: 12.0.verticalSpace),
+
+              /// Feeds empty state
+              if (feeds.data.isEmpty)
                 SliverToBoxAdapter(
                   child: Center(
                     child: Column(
@@ -315,7 +211,7 @@ class VendorHomeScreen extends ConsumerWidget {
                 )
             ],
             itemBuilder: (context, int index) {
-              final details = state.data.elementAt(index);
+              final details = feeds.data.elementAt(index);
               final isUserFeed = details.userId == userProfile.id;
 
               if (isUserFeed) {
@@ -326,120 +222,27 @@ class VendorHomeScreen extends ConsumerWidget {
                   content: details.content,
                   createdOn: details.createdOn,
                   fileUris: details.fileUris,
-                  onPressed: () => postNotifier.onPressed(context, details),
+                  onPressed: () => commNotifier.onPressed(context, details),
                   onThreeDot: () =>
-                      postNotifier.onMoreOption(context, details, true),
+                      commNotifier.onMoreOption(context, details, true),
                   onShare: () =>
-                      postNotifier.onShare(context, details.id, details.title),
+                      commNotifier.onShare(context, details.id, details.title),
                 );
               }
 
               return ViewerTaskDetailsCard(
                 taskDetails: details,
-                onPressed: () => postNotifier.onPressed(context, details),
+                onPressed: () => commNotifier.onPressed(context, details),
                 onThreeDot: () =>
-                    postNotifier.onMoreOption(context, details, false),
+                    commNotifier.onMoreOption(context, details, false),
                 onShare: () =>
-                    postNotifier.onShare(context, details.id, details.title),
+                    commNotifier.onShare(context, details.id, details.title),
                 onOfferHelp: () =>
-                    postNotifier.onOfferHelp(context, details.id),
+                    commNotifier.onOfferHelp(context, details.id),
               );
             },
           );
         },
-      ),
-    );
-  }
-}
-
-class MyOrderCard extends StatelessWidget {
-  const MyOrderCard({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.bgColor,
-    required this.fgColor,
-  });
-
-  final String label;
-  final int value;
-  final Color bgColor;
-  final Color fgColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 16.0.h),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0.r),
-          color: bgColor,
-        ),
-        child: Column(
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 14.0.spMin,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            Text(
-              '$value',
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 20.0.spMin,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MyEarningsCard extends StatelessWidget {
-  const MyEarningsCard({
-    super.key,
-    required this.label,
-    required this.price,
-  });
-
-  final String label;
-  final num price;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 16.0.h),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0.r),
-          color: Colors.grey.shade200.withValues(alpha: .8),
-        ),
-        child: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13.0.spMin,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                price.toPrice(),
-                style: TextStyle(
-                  fontSize: 18.0.spMin,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

@@ -111,7 +111,6 @@ class CustomerHomeAppBar extends StatelessWidget
 class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const VendorHomeAppBar({
     super.key,
-    required this.onBellIcon,
     required this.firstname,
     this.imageUrl,
     this.extraChildren = const [],
@@ -127,7 +126,6 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> extraChildren;
   final VoidCallback? onProfileImage;
   final VoidCallback? onProfileName;
-  final VoidCallback onBellIcon;
   final VoidCallback? onProfile;
 
   @override

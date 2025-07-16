@@ -17,8 +17,8 @@ import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
+import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
-import '../earn_by_helping_banner.dart';
 import 'components/categories.dart';
 import 'components/home_card.dart';
 import 'components/pending_action_banner.dart';
@@ -32,98 +32,23 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
 }
 
-class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
-    with AutomaticKeepAliveClientMixin {
-  SliverToBoxAdapter _sliverHSpacer([double? height]) {
-    return SliverToBoxAdapter(child: SizedBox(height: height ?? 16.0.h));
-  }
-
-  SliverPersistentHeader _getEarnByHelpingDivider(
-      {double? paddingTop, double? paddingBottom}) {
-    return SliverPersistentHeader(
-      pinned: true,
-      delegate: StickyHeaderDelegate(
-        child: Padding(
-          padding:
-              EdgeInsets.only(top: paddingTop ?? 0, bottom: paddingBottom ?? 0),
-          child: Divider(
-            thickness: 1.2.h,
-            height: 1.0,
-            endIndent: 16.w,
-            indent: 16.w,
-            color: const Color(0xFFE0E0E0),
-          ),
-        ),
-      ),
-    );
-  }
-
-  SliverToBoxAdapter _buildClickableTitle(
-      {String? icon,
-      required String titleText,
-      required String buttonText,
-      required VoidCallback onTap,
-      double? paddingTop,
-      double? paddingBottom,
-      double? paddingLeft,
-      double? paddingRight}) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-            paddingLeft ?? 16.0.w,
-            paddingTop ?? 16.0.h,
-            paddingRight ?? 16.0.w,
-            paddingBottom ?? 8.0.h),
-        child: InkWell(
-          onTap: onTap,
-          child: Row(
-            children: <Widget>[
-              if (icon != null) ...[
-                Image.asset(icon, height: 24.0.sp),
-                4.horizontalSpace,
-              ],
-              Text(
-                titleText,
-                style: Work4MeTextStyle.body2SemiBold.copyWith(color: epicBlue),
-              ),
-              const Spacer(),
-              Text(
-                buttonText,
-                style: TextStyle(
-                  color: epicBlue,
-                  fontSize: 12.0.spMin,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool get wantKeepAlive => true;
-
+class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   @override
   Widget build(BuildContext context) {
-    super.build(context); // Required to make keepAlive work
-
     final userProfile = ref.watch(userProfileProvider);
-    final catAsyncValue = ref.watch(customerHomeFutureProvider);
-    final notifier = ref.read(customerHomeFutureProvider1);
+    final catAsyncValue = ref.watch(homeServicesFutureProvider);
+    final notifier = ref.read(customerHomePageProvider);
     final categories = catAsyncValue.valueOrNull;
 
     final postAsyncValue = ref.watch(communityTabProvider);
     final postNotifier = ref.read(communityTabProvider.notifier);
 
-    bool isAuthenticated() {
-      return userProfile != null && !userProfile.isGuest;
-    }
+    final isAuthenticated = userProfile != null && !userProfile.isGuest;
 
     AsyncValue<OrderPendingAction?> pendingActionAsyncValue =
         const AsyncValue.data(null);
 
-    if (isAuthenticated()) {
+    if (isAuthenticated) {
       pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
     }
 
@@ -174,10 +99,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
             onRefresh: postNotifier.onRefresh,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              _sliverHSpacer(12.0.h),
+              SliverToBoxAdapter(child: 12.0.verticalSpace),
 
               // Pending action
-              if (isAuthenticated())
+              if (isAuthenticated)
                 pendingActionAsyncValue.when(
                   data: (order) {
                     if (order == null) {
@@ -186,7 +111,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
 
                     return PendingActionBanner(
                       order: order,
-                      currentUserId: userProfile!.id,
+                      currentUserId: userProfile.id,
                       onViewOrder: () => notifier.onViewOrder(context, order),
                     );
                   },
@@ -253,14 +178,32 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
-                  child: _buildClickableTitle(
-                    titleText: 'Services',
-                    buttonText: 'View more',
-                    onTap: notifier.onMoreQuickRequest,
-                  ).child!,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
+                    child: InkWell(
+                      onTap: notifier.onMoreQuickRequest,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            'Services',
+                            style: Work4MeTextStyle.body2SemiBold
+                                .copyWith(color: epicBlue),
+                          ),
+                          Text(
+                            'View more',
+                            style: TextStyle(
+                              color: epicBlue,
+                              fontSize: 12.0.spMin,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              _sliverHSpacer(8.0.h),
+              SliverToBoxAdapter(child: 8.0.verticalSpace),
 
               // First 4 categories
               SliverToBoxAdapter(
@@ -289,8 +232,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   ).toList(),
                 ),
               ),
-
-              _sliverHSpacer(8.0.h),
+              SliverToBoxAdapter(child: 8.0.verticalSpace),
 
               // Remaining categories
               SliverPersistentHeader(
@@ -333,18 +275,17 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                 ),
               ),
 
-              _getEarnByHelpingDivider(paddingTop: 12.h),
-
-              _sliverHSpacer(5.0.h),
+              /// Earn by helping widget
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
-                  child: EarnByHelpingBanner(onExplore: notifier.onCommunity),
+                  child: EarnByHelpingBanner(
+                    onExplore: notifier.onCommunity,
+                  ),
                 ),
               ),
+              SliverToBoxAdapter(child: 12.0.verticalSpace),
 
-              _sliverHSpacer(5.0.h),
-              _getEarnByHelpingDivider(paddingBottom: 0.h),
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.0.w),
@@ -381,7 +322,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   ),
                 ),
               ),
-              _sliverHSpacer(12.0.h),
+              SliverToBoxAdapter(child: 12.0.verticalSpace),
+
               if (state.data.isEmpty)
                 SliverToBoxAdapter(
                   child: Center(

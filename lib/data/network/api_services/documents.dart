@@ -25,15 +25,15 @@ abstract class DocumentsService {
     }
   }
 
-  static Future<ApiResponse<Document?>> getDocuments() async {
+  static Future<Document?> getDocuments() async {
     try {
       final response = await DioClient.dio.get('/documents/me');
-      return ApiResponse(data: Document.fromJson(response.data));
-    } on DioException catch (err){
+      return Document.fromJson(response.data);
+    } on DioException catch (err) {
       final error = err.error as ApiError;
-      if (error.errorType == 'NotFound') return ApiResponse();
+      if (error.errorType == 'NotFound') return null;
 
-      return ApiResponse(error: error);
+      rethrow;
     }
   }
 

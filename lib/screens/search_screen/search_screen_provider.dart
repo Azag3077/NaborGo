@@ -79,7 +79,7 @@ class _AsyncNotifier extends AutoDisposeNotifier<SearchState> {
   }
 
   void onQuickRequest(BuildContext context, Service service) =>
-      ref.read(customerHomeFutureProvider1).onQuickRequest(context, service);
+      ref.read(customerHomePageProvider).onQuickRequest(context, service);
 }
 
 final searchServicesFutureNotifierProvider =

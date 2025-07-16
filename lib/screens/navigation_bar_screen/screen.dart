@@ -10,7 +10,6 @@ import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
 import '../orders_screen/customer/screen.dart';
-import '../orders_screen/vendor/screen.dart';
 import '../search_screen/search_screen.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
@@ -64,19 +63,17 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ? <Widget>[
             const CustomerHomeScreen(),
             const SearchScreen(),
-            const Scaffold(),
+            const Placeholder(),
             const HelpFeedPage(),
             const CustomerOrdersScreen(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
             const SearchScreen(),
-            const Placeholder(),
             const HelpFeedPage(),
-            const VendorOrdersScreen(),
+            const Scaffold(),
+            const CustomerOrdersScreen(),
           ];
-
-    final colorFilter = ColorFilter.mode(epicBlue, BlendMode.srcIn);
 
     return PopScope(
       canPop: currentPageIndex == 0,
