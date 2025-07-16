@@ -11,8 +11,14 @@ class VendorOrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      OrderTab.$Active,
+      OrderTab.$Completed,
+      OrderTab.$Cancelled,
+    ];
+
     return DefaultTabController(
-      length: OrderStatus.values.length,
+      length: tabs.length + 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -20,16 +26,20 @@ class VendorOrdersScreen extends StatelessWidget {
             style: Work4MeTextStyle.h6SemiBold.copyWith(color: blackText),
           ),
           bottom: TabBar(
+            isScrollable: true,
             dividerColor: Colors.transparent,
-            tabs: OrderStatus.values
-                .map((status) => Tab(text: status.title))
-                .toList(),
+            tabAlignment: TabAlignment.center,
+            tabs: <Widget>[
+              const Tab(text: 'All'),
+              ...tabs.map((status) => Tab(text: status.label))
+            ],
           ),
         ),
         body: TabBarView(
-          children: OrderStatus.values
-              .map((status) => VendorOrderTabBarView(status))
-              .toList(),
+          children: <Widget>[
+            const VendorOrderTabBarView(null),
+            ...tabs.map((status) => VendorOrderTabBarView(status))
+          ],
         ),
       ),
     );

@@ -54,7 +54,7 @@ class VendorOrderDetails {
   final String photoFileUri;
   final String city;
   final num amount;
-  final OrderStatus status;
+  final RegularOrderStatus status;
   final DateTime acceptedDate;
   final DateTime completedDate;
   final DateTime paymentDate;
@@ -67,7 +67,7 @@ class VendorOrderDetails {
       photoFileUri: json['photoFileUri'],
       city: json['city'],
       amount: json['amount'],
-      status: OrderStatus.parse(json['status']),
+      status: RegularOrderStatus.parse(json['status']),
       acceptedDate: DateTime.parse(json['acceptedDate']),
       completedDate: DateTime.parse(json['completedDate']),
       paymentDate: DateTime.parse(json['paymentDate']),

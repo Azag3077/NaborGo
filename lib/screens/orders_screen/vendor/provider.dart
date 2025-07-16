@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,22 +12,29 @@ import '../../../data/enums.dart';
 import '../../../data/models/vendor_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
+import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
-import '../../../utils/paginated_provider.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_screen.dart';
 
-class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
+final vendorOrdersFutureNotifierProvider =
+    AsyncNotifierProviderFamily<_Notifier, PaginatedResponse<VendorOrder>, OrderTab?>(
+        _Notifier.new);
+
+class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
+  final _sizePerPage = 20;
+
   @override
   Future<PaginatedResponse<VendorOrder>> fetchData({
-    required int pageNumber,
-    required int pageSize,
+    required int page,
+    required String search,
+    required CancelToken cancelToken,
   }) async {
     return await OrdersController.getVendorOrders(
-      status: arg,
-      pageSize: pageSize,
-      pageNumber: pageNumber,
+      status: arg?.label,
+      pageSize: _sizePerPage,
+      pageNumber: page,
     );
   }
 
@@ -52,29 +60,29 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
   void onChat(BuildContext context, VendorOrder order) =>
       pushNamed(context, ChatScreen.routeName, arguments: order);
 
-  Future<void> onAccept(BuildContext context, String orderId) async {
-    showSpinnerDialog(context, canPop: false);
+  // Future<void> onAccept(BuildContext context, String orderId) async {
+  //   showSpinnerDialog(context, canPop: false);
+  //
+  //   final response = await OrdersController.acceptOrder(orderId);
+  //
+  //   if (!context.mounted) return;
+  //   pop(context);
+  //
+  //   if (response.hasError) return showToast(response.error!.message);
+  //
+  //   if (response.hasData) {
+  //     showToast('Order successfully accepted');
+  //
+  //     /// Remove the accepted order from the list instead of refreshing.
+  //     removeItem((order) => order.id == orderId);
+  //
+  //     /// Refresh On-Going tab state.
+  //     final id = OrderStatus.pending.serverName;
+  //     ref.invalidate(vendorOrdersFutureNotifierProvider(id));
+  //   }
+  // }
 
-    final response = await OrdersController.acceptOrder(orderId);
-
-    if (!context.mounted) return;
-    pop(context);
-
-    if (response.hasError) return showToast(response.error!.message);
-
-    if (response.hasData) {
-      showToast('Order successfully accepted');
-
-      /// Remove the accepted order from the list instead of refreshing.
-      removeItem((order) => order.id == orderId);
-
-      /// Refresh On-Going tab state.
-      final id = OrderStatus.pending.serverName;
-      ref.invalidate(vendorOrdersFutureNotifierProvider(id));
-    }
-  }
-
-  Future<void> onCancel(BuildContext context, String orderId) async {
+  Future<void> onCancel1(BuildContext context, String orderId) async {
     final controller = TextEditingController();
 
     Future<void> handleCancelOrder() async {
@@ -94,7 +102,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
         showToast('Order successfully canceled');
 
         /// Remove the accepted order from the list instead of refreshing.
-        removeItem((order) => order.id == orderId);
+        // removeItem((order) => order.id == orderId);
       }
     }
 
@@ -132,7 +140,3 @@ class _AsyncNotifier extends PaginatedNotifier<VendorOrder, String> {
 
   void onPressed(BuildContext context) {}
 }
-
-final vendorOrdersFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorOrder>, String>(
-        _AsyncNotifier.new);
