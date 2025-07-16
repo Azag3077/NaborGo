@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/extensions/num.dart';
 import '../../../../data/models/statistics.dart';
 
-class MyOrdersView extends StatelessWidget {
-  const MyOrdersView(this.counts, {super.key});
-  final StatisticsCount counts;
+class MyEarningsView extends StatelessWidget {
+  const MyEarningsView({
+    super.key,
+    required this.earnings,
+    required this.onThisYear,
+    required this.onThisMonth,
+    required this.onThisWeek,
+  });
+
+  final StatisticsEarnings earnings;
+  final VoidCallback onThisYear;
+  final VoidCallback onThisMonth;
+  final VoidCallback onThisWeek;
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +24,7 @@ class MyOrdersView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'My Orders',
+          'My Earnings',
           style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 18.0.spMin,
@@ -23,23 +34,20 @@ class MyOrdersView extends StatelessWidget {
         Row(
           spacing: 10.0.w,
           children: <Widget>[
-            _MyOrderCard(
-              label: 'Completed',
-              value: counts.completed,
-              bgColor: const Color(0xFFBFE4C2),
-              fgColor: const Color(0xFF2C473D),
+            _MyEarningsCard(
+              label: 'This year',
+              price: earnings.yearly,
+              onPressed: onThisYear,
             ),
-            _MyOrderCard(
-              label: 'Ongoing',
-              value: counts.ongoing,
-              bgColor: const Color(0xFFB6CEF8),
-              fgColor: const Color(0xFF3A5FEF),
+            _MyEarningsCard(
+              label: 'This month',
+              price: earnings.monthly,
+              onPressed: onThisMonth,
             ),
-            _MyOrderCard(
-              label: 'Pending',
-              value: counts.pending,
-              bgColor: const Color(0xFFFDF5B9),
-              fgColor: const Color(0xFF454748),
+            _MyEarningsCard(
+              label: 'This week',
+              price: earnings.weekly,
+              onPressed: onThisWeek,
             ),
           ],
         ),
@@ -48,47 +56,49 @@ class MyOrdersView extends StatelessWidget {
   }
 }
 
-class _MyOrderCard extends StatelessWidget {
-  const _MyOrderCard({
+class _MyEarningsCard extends StatelessWidget {
+  const _MyEarningsCard({
     required this.label,
-    required this.value,
-    required this.bgColor,
-    required this.fgColor,
+    required this.price,
+    required this.onPressed,
   });
 
   final String label;
-  final int value;
-  final Color bgColor;
-  final Color fgColor;
+  final num price;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
+      child: MaterialButton(
+        onPressed: onPressed,
+        elevation: 0,
+        highlightElevation: 0,
         padding: EdgeInsets.symmetric(vertical: 16.0.h),
-        decoration: BoxDecoration(
+        color: Colors.grey.shade200.withValues(alpha: .8),
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.0.r),
-          color: bgColor,
         ),
-        child: Column(
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 14.0.spMin,
-                fontWeight: FontWeight.w500,
+        child: Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.0.spMin,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            Text(
-              '$value',
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 20.0.spMin,
-                fontWeight: FontWeight.w800,
+              Text(
+                price.toPrice(),
+                style: TextStyle(
+                  fontSize: 18.0.spMin,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

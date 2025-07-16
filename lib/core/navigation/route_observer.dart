@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 /// Global route observer.
-final RouteObserver<ModalRoute<void>> routeObserver =
-    RouteObserver<ModalRoute<void>>();
+/// Currently not in use. Make as deprecated.
+@Deprecated('Currently not in use. Use the one in main.dart')
+final routeObserver = RouteObserver<ModalRoute<void>>();
 
 /// Stores the name of the current active route.
 String? currentRouteName;

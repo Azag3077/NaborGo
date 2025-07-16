@@ -28,22 +28,23 @@ class _Provider {
   Future<void> onQuickRequest(BuildContext context, Service service) async {
     pushNamed(context, VendorsPage.routeName, arguments: service);
     Future.delayed(const Duration(seconds: 1), () {
-      ref.invalidate(customerHomeFutureProvider);
+      ref.invalidate(homeServicesFutureProvider);
       ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
     });
   }
 
   Future<void> onSearchService() async {
-    ref.read(navigationScreenProvider.notifier).updatePageIndex(1);
+    _switchBottomNavTo(1);
     await Future.delayed(const Duration(milliseconds: 700));
     ref.read(searchServicesFutureNotifierProvider.notifier).focusSearchField();
   }
 
-  void onMoreQuickRequest() =>
-      ref.read(navigationScreenProvider.notifier).updatePageIndex(1);
+  void onMoreQuickRequest() => _switchBottomNavTo(1);
 
-  void onCommunity() =>
-      ref.read(navigationScreenProvider.notifier).updatePageIndex(3);
+  void _switchBottomNavTo(int index) =>
+      ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
+
+  void onCommunity() => _switchBottomNavTo(3);
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
     final currentUserId = ref.read(userProfileProvider)!.id;
@@ -80,11 +81,11 @@ class _Provider {
 
   Future<void> onRetry() async {
     ref.read(communityTabProvider.notifier).onRetry();
-    ref.invalidate(customerHomeFutureProvider);
+    ref.invalidate(homeServicesFutureProvider);
   }
 
   Future<void> refresh() async {
-    return ref.refresh(customerHomeFutureProvider);
+    return ref.refresh(homeServicesFutureProvider);
   }
 
   void onBellIcon(BuildContext context) =>
@@ -97,10 +98,10 @@ class _Provider {
       ref.read(navigationScreenProvider.notifier).showPostBottomSheet(context);
 }
 
-final customerHomeFutureProvider1 = Provider((ref) => _Provider(ref));
+final customerHomePageProvider = Provider((ref) => _Provider(ref));
 
-final customerHomeFutureProvider = FutureProvider<ServicesData>(
-    (ref) async => await ServicesController.getServices(pageSize: 20));
+final homeServicesFutureProvider = FutureProvider<ServicesData>(
+    (_) async => await ServicesController.getServices(pageSize: 9));
 
 final customerPendingActionsProvider =
     FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
