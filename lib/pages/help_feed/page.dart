@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,7 @@ import '../../constants/text_style_constants.dart';
 import 'community/page.dart';
 import 'my_post/page.dart';
 import 'my_responses/page.dart';
-import 'community/provider.dart'; // required for FilterKey and providers
+import 'community/provider.dart';
 
 class HelpFeedPage extends ConsumerStatefulWidget {
   const HelpFeedPage({super.key});
@@ -20,17 +21,94 @@ class HelpFeedPage extends ConsumerStatefulWidget {
 class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
   final ScrollController _scrollController = ScrollController();
 
+  late final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _filterOverlay;
+
   @override
   void dispose() {
     _scrollController.dispose();
+    _filterOverlay?.remove();
     super.dispose();
+  }
+
+ void _showCustomFilterMenu(BuildContext context) {
+  final RenderBox overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+  final filterKeys = ref.read(filterKeysStateProvider);
+  final notifier = ref.read(communityTabProvider.notifier);
+
+  _filterOverlay?.remove();
+  _filterOverlay = OverlayEntry(
+    builder: (context) {
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: _removeFilterOverlay,
+        onPanStart: (_) => _removeFilterOverlay(),
+        child: Stack(
+          children: [
+            Positioned(
+              width: 150.w,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(-80.w, 36.h),
+                child: Material(
+                  elevation: 6,
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: ListView.separated(
+                    padding: EdgeInsets.symmetric(vertical: 6.h),
+                    shrinkWrap: true,
+                    itemCount: FilterKey.values.length,
+                    separatorBuilder: (_, __) => Divider(height: 1, thickness: 0.4, color: Colors.grey.shade300),
+                    itemBuilder: (context, index) {
+                      final filterKey = FilterKey.values[index];
+                      final isSelected = filterKeys.contains(filterKey);
+
+                      return InkWell(
+                        onTap: () {
+                          notifier.onFilterTabSwitch(filterKey, _scrollController);
+                          _removeFilterOverlay();
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                          child: Row(
+                            children: [
+                              if (isSelected)
+                                Icon(Icons.check, size: 16.w, color: Colors.blue)
+                              else
+                                const SizedBox(width: 16),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: Text(
+                                  filterKey.label,
+                                  style: Work4MeTextStyle.body2Regular.copyWith(fontSize: 13.sp),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Overlay.of(context).insert(_filterOverlay!);
+}
+
+  void _removeFilterOverlay() {
+    _filterOverlay?.remove();
+    _filterOverlay = null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final filterKeys = ref.watch(filterKeysStateProvider);
-    final notifier = ref.read(communityTabProvider.notifier);
-
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -41,28 +119,12 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Help feed'),
-              PopupMenuButton<FilterKey>(
-                tooltip: 'Sort by',
-                initialValue: filterKeys.first,
-                onSelected: (FilterKey selected) {
-                  notifier.onFilterTabSwitch(selected, _scrollController);
-                },
-                itemBuilder: (context) => FilterKey.values.map((filterKey) {
-                  return PopupMenuItem<FilterKey>(
-                    value: filterKey,
-                    child: Row(
-                      children: [
-                        if (filterKeys.contains(filterKey))
-                          Icon(Icons.check, color: Colors.blue, size: 16.w)
-                        else
-                          const SizedBox(width: 16),
-                        SizedBox(width: 8.w),
-                        Text(filterKey.label),
-                      ],
-                    ),
-                  );
-                }).toList(),
-                icon: const Icon(Icons.filter_list),
+              CompositedTransformTarget(
+                link: _layerLink,
+                child: IconButton(
+                  icon: const Icon(Icons.filter_list),
+                  onPressed: () => _showCustomFilterMenu(context),
+                ),
               ),
             ],
           ),
