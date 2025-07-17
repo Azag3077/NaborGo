@@ -6,20 +6,66 @@ import '../../constants/text_style_constants.dart';
 import 'community/page.dart';
 import 'my_post/page.dart';
 import 'my_responses/page.dart';
+import 'community/provider.dart'; // required for FilterKey and providers
 
-class HelpFeedPage extends ConsumerWidget {
+class HelpFeedPage extends ConsumerStatefulWidget {
   const HelpFeedPage({super.key});
 
   static const routeName = 'help-feed';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HelpFeedPage> createState() => _HelpFeedPageState();
+}
+
+class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filterKeys = ref.watch(filterKeysStateProvider);
+    final notifier = ref.read(communityTabProvider.notifier);
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Help feed'),
           surfaceTintColor: Colors.transparent,
+          titleSpacing: 16.w,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Help feed'),
+              PopupMenuButton<FilterKey>(
+                tooltip: 'Sort by',
+                initialValue: filterKeys.first,
+                onSelected: (FilterKey selected) {
+                  notifier.onFilterTabSwitch(selected, _scrollController);
+                },
+                itemBuilder: (context) => FilterKey.values.map((filterKey) {
+                  return PopupMenuItem<FilterKey>(
+                    value: filterKey,
+                    child: Row(
+                      children: [
+                        if (filterKeys.contains(filterKey))
+                          Icon(Icons.check, color: Colors.blue, size: 16.w)
+                        else
+                          const SizedBox(width: 16),
+                        SizedBox(width: 8.w),
+                        Text(filterKey.label),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                icon: const Icon(Icons.filter_list),
+              ),
+            ],
+          ),
         ),
         body: Column(
           children: <Widget>[
@@ -91,12 +137,15 @@ class HelpFeedPage extends ConsumerWidget {
                 ],
               ),
             ),
-            const Expanded(
+            Expanded(
               child: TabBarView(
                 children: <Widget>[
-                  CommunityTab(key: PageStorageKey('CommunityTabPageKey')),
-                  MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
-                  MyResponseTab(key: PageStorageKey('MyResponseTabPageKey')),
+                  CommunityTab(
+                    key: const PageStorageKey('CommunityTabPageKey'),
+                    scrollController: _scrollController,
+                  ),
+                  const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
+                  const MyResponseTab(key: PageStorageKey('MyResponseTabPageKey')),
                 ],
               ),
             ),
