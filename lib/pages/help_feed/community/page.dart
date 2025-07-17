@@ -13,21 +13,18 @@ import '../components/card.dart';
 import 'provider.dart';
 
 class CommunityTab extends ConsumerStatefulWidget {
-  const CommunityTab({super.key});
+  final ScrollController scrollController;
+
+  const CommunityTab({
+    super.key,
+    required this.scrollController,
+  });
 
   @override
   ConsumerState<CommunityTab> createState() => _CommunityTabState();
 }
 
 class _CommunityTabState extends ConsumerState<CommunityTab> {
-  final _controller = ScrollController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider);
@@ -35,7 +32,6 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
     final notifier = ref.read(communityTabProvider.notifier);
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
-    final filterKeys = ref.watch(filterKeysStateProvider);
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 6),
@@ -49,61 +45,6 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
       data: (data) {
         return Column(
           children: <Widget>[
-            Container(
-              height: 40.0.h,
-              padding: EdgeInsets.fromLTRB(8.0.w, 0, 8.0.w, 8.0.h),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.grey.shade200,
-                    spreadRadius: 2.32,
-                    blurRadius: 3,
-                  ),
-                ],
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F2),
-                  borderRadius: BorderRadius.circular(32.r),
-                ),
-                padding: EdgeInsets.all(4.sp),
-                child: Row(
-                  children: FilterKey.values.map((filterKey) {
-                    final bool isSelected = filterKeys.contains(filterKey);
-
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () =>
-                            notifier.onFilterTabSwitch(filterKey, _controller),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
-                          padding: EdgeInsets.symmetric(vertical: 2.h),
-                          decoration: BoxDecoration(
-                            color:
-                                isSelected ? Colors.white : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24.r),
-                          ),
-                          child: Center(
-                            child: Text(
-                              filterKey.label,
-                              style: TextStyle(
-                                fontSize: 14.spMin,
-                                fontWeight: FontWeight.w500,
-                                color: isSelected
-                                    ? Colors.black
-                                    : Colors.grey.shade700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
             CustomAnimatedSwitcher(
               value: isSilentlyReloading,
               child: LinearProgressIndicator(
@@ -162,7 +103,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
             else
               Expanded(
                 child: PaginatedScrollView(
-                  controller: _controller,
+                  controller: widget.scrollController,
                   data: data.data,
                   totalCount: data.totalCount,
                   onRefresh: notifier.onRefresh,
