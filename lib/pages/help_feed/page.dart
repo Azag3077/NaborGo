@@ -31,7 +31,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
     super.dispose();
   }
 
-  void _showCustomFilterMenu(BuildContext context) {
+ void _showCustomFilterMenu(BuildContext context) {
   final RenderBox overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
   final filterKeys = ref.read(filterKeysStateProvider);
   final notifier = ref.read(communityTabProvider.notifier);
@@ -46,92 +46,49 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
         child: Stack(
           children: [
             Positioned(
-              width: 180.w,
+              width: 150.w,
               child: CompositedTransformFollower(
                 link: _layerLink,
                 showWhenUnlinked: false,
-                offset: Offset(-110.w, 36.h),
+                offset: Offset(-80.w, 36.h),
                 child: Material(
-                  color: Colors.transparent,
-                  child: FadeTransition(
-                    opacity: const AlwaysStoppedAnimation(1),
-                    child: ScaleTransition(
-                      scale: const AlwaysStoppedAnimation(1),
-                      child: Card(
-                        elevation: 6,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        margin: EdgeInsets.zero,
+                  elevation: 6,
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: ListView.separated(
+                    padding: EdgeInsets.symmetric(vertical: 6.h),
+                    shrinkWrap: true,
+                    itemCount: FilterKey.values.length,
+                    separatorBuilder: (_, __) => Divider(height: 1, thickness: 0.4, color: Colors.grey.shade300),
+                    itemBuilder: (context, index) {
+                      final filterKey = FilterKey.values[index];
+                      final isSelected = filterKeys.contains(filterKey);
+
+                      return InkWell(
+                        onTap: () {
+                          notifier.onFilterTabSwitch(filterKey, _scrollController);
+                          _removeFilterOverlay();
+                        },
                         child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                          child: Row(
                             children: [
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                              if (isSelected)
+                                Icon(Icons.check, size: 16.w, color: Colors.blue)
+                              else
+                                const SizedBox(width: 16),
+                              SizedBox(width: 8.w),
+                              Expanded(
                                 child: Text(
-                                  'Filter by',
-                                  style: Work4MeTextStyle.body2SemiBold.copyWith(
-                                    fontSize: 14.sp,
-                                    color: Colors.black87,
-                                  ),
+                                  filterKey.label,
+                                  style: Work4MeTextStyle.body2Regular.copyWith(fontSize: 13.sp),
                                 ),
                               ),
-                              ...FilterKey.values.map((filterKey) {
-                                final isSelected = filterKeys.contains(filterKey);
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(8.r),
-                                  onTap: () {
-                                    notifier.onFilterTabSwitch(filterKey, _scrollController);
-                                    _removeFilterOverlay();
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 10.h,
-                                      horizontal: 12.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? Colors.blue.shade50 : null,
-                                      borderRadius: BorderRadius.circular(8.r),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            filterKey.label,
-                                            style: Work4MeTextStyle.body2Regular.copyWith(
-                                              color: isSelected ? Colors.blue : Colors.black87,
-                                            ),
-                                          ),
-                                        ),
-                                        if (isSelected)
-                                          Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                                            decoration: BoxDecoration(
-                                              color: Colors.blue,
-                                              borderRadius: BorderRadius.circular(16.r),
-                                            ),
-                                            child: Text(
-                                              'Selected',
-                                              style: TextStyle(
-                                                fontSize: 10.sp,
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
                             ],
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               ),
