@@ -32,58 +32,118 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage> {
   }
 
   void _showCustomFilterMenu(BuildContext context) {
-    final RenderBox overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final filterKeys = ref.read(filterKeysStateProvider);
-    final notifier = ref.read(communityTabProvider.notifier);
+  final RenderBox overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+  final filterKeys = ref.read(filterKeysStateProvider);
+  final notifier = ref.read(communityTabProvider.notifier);
 
-    _filterOverlay?.remove();
-    _filterOverlay = OverlayEntry(
-      builder: (context) {
-        return GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: _removeFilterOverlay,
-          onPanStart: (_) => _removeFilterOverlay(),
-          child: Stack(
-            children: [
-              Positioned(
-                width: 180.w,
-                child: CompositedTransformFollower(
-                  link: _layerLink,
-                  showWhenUnlinked: false,
-                  offset: Offset(-110.w, 36.h),
-                  child: Material(
-                    elevation: 4,
-                    borderRadius: BorderRadius.circular(8),
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      shrinkWrap: true,
-                      children: FilterKey.values.map((filterKey) {
-                        final isSelected = filterKeys.contains(filterKey);
-                        return ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12.w),
-                          leading: isSelected
-                              ? Icon(Icons.check, size: 16.w, color: Colors.blue)
-                              : const SizedBox(width: 16),
-                          title: Text(filterKey.label),
-                          onTap: () {
-                            notifier.onFilterTabSwitch(filterKey, _scrollController);
-                            _removeFilterOverlay();
-                          },
-                        );
-                      }).toList(),
+  _filterOverlay?.remove();
+  _filterOverlay = OverlayEntry(
+    builder: (context) {
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: _removeFilterOverlay,
+        onPanStart: (_) => _removeFilterOverlay(),
+        child: Stack(
+          children: [
+            Positioned(
+              width: 180.w,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(-110.w, 36.h),
+                child: Material(
+                  color: Colors.transparent,
+                  child: FadeTransition(
+                    opacity: const AlwaysStoppedAnimation(1),
+                    child: ScaleTransition(
+                      scale: const AlwaysStoppedAnimation(1),
+                      child: Card(
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                                child: Text(
+                                  'Filter by',
+                                  style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                    fontSize: 14.sp,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                              ...FilterKey.values.map((filterKey) {
+                                final isSelected = filterKeys.contains(filterKey);
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                  onTap: () {
+                                    notifier.onFilterTabSwitch(filterKey, _scrollController);
+                                    _removeFilterOverlay();
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 10.h,
+                                      horizontal: 12.w,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.blue.shade50 : null,
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            filterKey.label,
+                                            style: Work4MeTextStyle.body2Regular.copyWith(
+                                              color: isSelected ? Colors.blue : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                        if (isSelected)
+                                          Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                                            decoration: BoxDecoration(
+                                              color: Colors.blue,
+                                              borderRadius: BorderRadius.circular(16.r),
+                                            ),
+                                            child: Text(
+                                              'Selected',
+                                              style: TextStyle(
+                                                fontSize: 10.sp,
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
-        );
-      },
-    );
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
-    Overlay.of(context).insert(_filterOverlay!);
-  }
+  Overlay.of(context).insert(_filterOverlay!);
+}
 
   void _removeFilterOverlay() {
     _filterOverlay?.remove();
