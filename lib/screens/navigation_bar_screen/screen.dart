@@ -10,6 +10,7 @@ import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
 import '../orders_screen/customer/screen.dart';
+import '../orders_screen/vendor/screen.dart';
 import '../search_screen/search_screen.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
@@ -72,7 +73,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             const SearchScreen(),
             const HelpFeedPage(),
             const Scaffold(),
-            const CustomerOrdersScreen(),
+            const VendorOrdersScreen(),
           ];
 
     return PopScope(

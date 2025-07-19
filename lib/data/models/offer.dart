@@ -670,4 +670,39 @@ class CustomerPostDetails {
       fileUris: List<String>.from(json['fileUris']),
     );
   }
+
+  CustomerPostDetails copyWith({
+    String? id,
+    String? customerName,
+    String? customerPhotoFileUri,
+    double? customerAverageRating,
+    String? customerAddress,
+    DateTime? createdOn,
+    DateTime? acceptedDate,
+    DateTime? completedDate,
+    RegularOrderStatus? status,
+    String? reference,
+    num? price,
+    num? distanceAwayInMetres,
+    Dispute? dispute,
+    List<String>? fileUris,
+  }) {
+    return CustomerPostDetails(
+      id: id ?? this.id,
+      customerName: customerName ?? this.customerName,
+      customerPhotoFileUri: customerPhotoFileUri ?? this.customerPhotoFileUri,
+      customerAverageRating:
+          customerAverageRating ?? this.customerAverageRating,
+      customerAddress: customerAddress ?? this.customerAddress,
+      createdOn: createdOn ?? this.createdOn,
+      acceptedDate: acceptedDate ?? this.acceptedDate,
+      completedDate: completedDate ?? this.completedDate,
+      status: status ?? this.status,
+      reference: reference ?? this.reference,
+      price: price ?? this.price,
+      distanceAwayInMetres: distanceAwayInMetres ?? this.distanceAwayInMetres,
+      dispute: dispute ?? this.dispute,
+      fileUris: fileUris ?? this.fileUris,
+    );
+  }
 }

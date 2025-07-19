@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/animated_widgets.dart';
@@ -10,7 +11,6 @@ import '../../core/extensions/num.dart';
 import '../../data/enums.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/offer.dart';
-import '../../screens/image_viewer/provider.dart';
 import '../../utils/providers.dart';
 import '../order_details/components/shared_detail_layout.dart';
 import '../order_details/components/interested_helpers_view.dart';
@@ -290,7 +290,7 @@ class MainDetailsPage extends ConsumerWidget {
                     8.0.verticalSpace,
                     const Divider(),
                     32.0.verticalSpace,
-                    if (status.isAccepted)
+                    if (status.isAccepted && isCurrentUserCustomer)
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 12.0.w,

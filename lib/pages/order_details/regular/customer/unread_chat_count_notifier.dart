@@ -1,17 +1,23 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../../screens/image_viewer/provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+final unreadOrderChatCountProvider = NotifierProvider<
+    UnreadOrderChatCountNotifier, Map<String, int>>(
+  UnreadOrderChatCountNotifier.new,
+);
 
-class UnreadOrderChatCountNotifier extends StateNotifier<Map<String, int>> {
+class UnreadOrderChatCountNotifier
+    extends Notifier<Map<String, int>> {
   static const _unseenOrderChatKey = 'unread_chat_counts';
-  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+  static const _storage = FlutterSecureStorage();
 
-  UnreadOrderChatCountNotifier() : super({}) {
+  @override
+  Map<String, int> build() {
     loadFromStorage();
+    return {};
   }
 
   /// Load chat counts from secure storage as a JSON map.
@@ -38,11 +44,11 @@ class UnreadOrderChatCountNotifier extends StateNotifier<Map<String, int>> {
   }
 
   Future<void> reset(String orderId) async {
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final updated = {...state}..remove(orderId);
       state = updated;
       await _saveToStorage();
-    // });
+    });
   }
 
   Future<void> setCount(String orderId, int count) async {
@@ -54,8 +60,3 @@ class UnreadOrderChatCountNotifier extends StateNotifier<Map<String, int>> {
 
   Future<void> refreshFromStorage() => loadFromStorage();
 }
-
-final unreadOrderChatCountProvider =
-    StateNotifierProvider<UnreadOrderChatCountNotifier, Map<String, int>>(
-  (ref) => UnreadOrderChatCountNotifier(),
-);

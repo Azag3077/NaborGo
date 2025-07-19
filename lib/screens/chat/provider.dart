@@ -9,18 +9,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mime/mime.dart';
 
-import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
 import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order_messages.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
+import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
-import '../media_display/models/media.dart';
-import '../media_display/page.dart';
+import '../image_viewer/page.dart';
 import 'chat_hub.dart';
 import 'chat_screen_args.dart';
 import 'components/message_box.dart';
@@ -85,13 +84,14 @@ class _State {
 class ChatNotifier extends StateNotifier<_State> {
   final ChatHub chatHub;
 
-  ChatNotifier(this.senderUserId, String hubUrl, this.args)
+  ChatNotifier(this.senderUserId, String hubUrl, this.args, this._ref)
       : chatHub = ChatHub(hubUrl),
         super(_State(attachments: [], medias: [])) {
     _initState();
   }
 
   final String senderUserId;
+  final Ref _ref;
   final ChatScreenArgs args;
 
   final List<MessageData> _pendingRetries = [];
@@ -107,6 +107,8 @@ class ChatNotifier extends StateNotifier<_State> {
   final audioController = RecorderController()..bitRate = 16000;
 
   Future<void> _initState() async {
+    _ref.onResume(_onResume);
+    _clearUnreadChatCount();
     startRetryPolling();
     state = state.copyWith(isLoading: true);
     messageController.addListener(_messageControllerListener);
@@ -121,7 +123,8 @@ class ChatNotifier extends StateNotifier<_State> {
     );
 
     if (args.username.isEmpty) {
-      final fetchedArgs = await OrdersController.getParticipantNameByOrderId(args.orderId);
+      final fetchedArgs =
+          await OrdersController.getParticipantNameByOrderId(args.orderId);
       state = state.copyWith(
         username: fetchedArgs.username,
         photoFileUri: fetchedArgs.photoFileUri,
@@ -148,7 +151,8 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected((error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected(
+        (error) => showToast('Connection lost. Reconnecting...'));
 
     await chatHub.connect();
 
@@ -158,6 +162,11 @@ class ChatNotifier extends StateNotifier<_State> {
 
     state = state.copyWith(isLoading: false);
   }
+
+  void _onResume() => _clearUnreadChatCount();
+
+  void _clearUnreadChatCount() =>
+      _ref.read(unreadOrderChatCountProvider.notifier).reset(args.orderId);
 
   @override
   void dispose() {
@@ -172,7 +181,8 @@ class ChatNotifier extends StateNotifier<_State> {
     super.dispose();
   }
 
-  void _messageControllerListener() => state = state.copyWith(message: messageController.text);
+  void _messageControllerListener() =>
+      state = state.copyWith(message: messageController.text);
 
   void _audioControllerListener() {
     state = state.copyWith(
@@ -214,17 +224,14 @@ class ChatNotifier extends StateNotifier<_State> {
     Future.delayed(const Duration(milliseconds: 200), () {});
   }
 
-  bool get canSend => state.message.trim().isNotEmpty || state.medias.isNotEmpty || state.attachments.isNotEmpty;
+  bool get canSend =>
+      state.message.trim().isNotEmpty ||
+      state.medias.isNotEmpty ||
+      state.attachments.isNotEmpty;
 
   void onTapProfileImage(BuildContext context) {
-    pushNamed(
-      context,
-      AppRoutes.mediaDisplay.routeName,
-      arguments: MediaDisplayPageArgs(
-        heroTag: 'heroTag',
-        medias: [Media(title: 'Glitz Makeup Studio', path: Work4MeAssetsPath.chatProfileImg)],
-      ),
-    );
+    if (args.photoFileUri == null) return;
+    navigateWithFade(context, PhotoPreviewPage(imageUrls: [args.photoFileUri!]));
   }
 
   void onCall() {}
@@ -232,13 +239,15 @@ class ChatNotifier extends StateNotifier<_State> {
   Future<void> onAttachment() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result != null) {
-      state = state.copyWith(attachments: result.xFiles.map((file) => file.path).toList());
+      state = state.copyWith(
+          attachments: result.xFiles.map((file) => file.path).toList());
       onSend();
     }
   }
 
   Future<void> onMedia() async {
-    final result = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.media);
+    final result = await FilePicker.platform
+        .pickFiles(allowMultiple: true, type: FileType.media);
     if (result != null) {
       final medias = state.medias.toList();
       medias.addAll(result.xFiles.map((file) => file.path));
@@ -265,7 +274,8 @@ class ChatNotifier extends StateNotifier<_State> {
     allFilePaths.addAll(state.attachments);
     allFilePaths.addAll(state.medias);
 
-    final List<FileString> files = await _buildFilePayloadsFromPaths(allFilePaths);
+    final List<FileString> files =
+        await _buildFilePayloadsFromPaths(allFilePaths);
 
     if (canSend || files.isNotEmpty) {
       final position = await Geolocator.getCurrentPosition();
@@ -284,7 +294,7 @@ class ChatNotifier extends StateNotifier<_State> {
       }
 
       list.insert(0, localMessage);
-      
+
       messageController.clear();
       audioController.stop();
       state.attachments.clear();
@@ -306,7 +316,7 @@ class ChatNotifier extends StateNotifier<_State> {
         state = state.copyWith();
       } catch (e) {
         localMessage.status = MessageStatus.failed;
-       _pendingRetryMessages.add(localMessage);
+        _pendingRetryMessages.add(localMessage);
         showToast('Failed to send message. Will retry automatically.');
       }
     } else {
@@ -319,7 +329,8 @@ class ChatNotifier extends StateNotifier<_State> {
     return _buildFilePayloadsFromPaths(paths);
   }
 
-  Future<List<FileString>> _buildFilePayloadsFromPaths(List<String> paths) async {
+  Future<List<FileString>> _buildFilePayloadsFromPaths(
+      List<String> paths) async {
     final List<FileString> files = [];
     for (final path in paths) {
       final base64 = await getFileBase64(path);
@@ -396,7 +407,9 @@ class ChatNotifier extends StateNotifier<_State> {
 
   Future<void> deleteRecording() async => await audioController.stop(true);
 
-  void pauseOrResumeRecord() => audioController.isRecording ? audioController.pause() : audioController.record();
+  void pauseOrResumeRecord() => audioController.isRecording
+      ? audioController.pause()
+      : audioController.record();
 
   Future<void> startAudioRecord() async {
     if (!await audioController.checkPermission()) {
@@ -415,10 +428,12 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 }
 
-final chatNotifierProvider = StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
+final chatNotifierProvider =
+    StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
   (ref, args) => ChatNotifier(
     ref.watch(userProfileProvider)?.id ?? '',
     '$baseUrl$orderMessageChatHub',
     args,
+    ref,
   ),
 );

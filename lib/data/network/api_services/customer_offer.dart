@@ -18,29 +18,6 @@ abstract class CustomerOfferController {
     return VendorPostDetails.fromJson(response.data);
   }
 
-  static Future<VendorPostOrderExtraDetails> getVendorPostExtraDetails(
-      int id) async {
-    final path = '/vendors/me/posts/$id/order';
-    final response = await DioClient.dio.get(path);
-
-    return VendorPostOrderExtraDetails.fromJson(response.data);
-  }
-
-  static Future<PostExtraDetailsOld> getPostExtraDetailsOld(
-    int id,
-    bool useAddressEndpoint,
-  ) async {
-    late final String path;
-    if (useAddressEndpoint) {
-      path = '/posts/$id';
-    } else {
-      path = '/vendors/me/posts/$id/order';
-    }
-    final response = await DioClient.dio.get(path);
-
-    return PostExtraDetailsOld.fromJson(response.data, useAddressEndpoint);
-  }
-
   static Future<PostAddressAndFiles> getPostAddressAndFiles(int id) async {
     final response = await DioClient.dio.get('/posts/$id');
 
@@ -48,7 +25,7 @@ abstract class CustomerOfferController {
   }
 
   static Future<CustomerPostDetails> getVendorPostDetails(int id) async {
-    final response = await DioClient.dio.get('/vendors/me/posts/$id/order');
+    final response = await DioClient.dio.get('/helpers/me/posts/$id/order');
 
     return CustomerPostDetails.fromJson(response.data);
   }

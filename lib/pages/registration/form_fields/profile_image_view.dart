@@ -7,7 +7,7 @@ import '../../../components/text.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../routers/app_routes.dart';
 import '../../../screens/chat/components/profile_image.dart';
-import '../../../screens/media_display/page.dart';
+import '../../../screens/image_viewer/page.dart';
 import '../../vendor_profile/components/media_picker.dart';
 import '../providers/base.dart';
 

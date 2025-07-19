@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -8,7 +9,6 @@ import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
-import '../../../screens/image_viewer/provider.dart';
 import 'gallery.dart';
 import 'animated_status_banner_wrapper.dart';
 
@@ -109,7 +109,7 @@ class SharedDetailLayout extends ConsumerWidget {
   }
 
   Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
-    if (isCurrentUserCustomer) return const SizedBox.shrink();
+    // if (isCurrentUserCustomer) return const SizedBox.shrink();
 
     if (status == RegularOrderStatus.$Accepted || status == RegularOrderStatus.$AwaitingPayment){
       if (dispute != null){

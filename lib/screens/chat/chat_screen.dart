@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Gradient;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -6,9 +7,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/models/message.dart';
-import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import 'chat_screen_args.dart';
 import 'components/emoji_picker_layout.dart';
+import 'components/loading.dart';
 import 'components/media_layout.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
@@ -25,13 +26,7 @@ class ChatScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(chatNotifierProvider(args));
     final notifier = ref.read(chatNotifierProvider(args).notifier);
-    ref.read(unreadOrderChatCountProvider.notifier).reset(args.orderId);
-    
-    if (state.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
+
     final photoFileUri = state.photoFileUri;
     final username = state.username;
 
@@ -41,10 +36,13 @@ class ChatScreen extends ConsumerWidget {
         toolbarHeight: 56.0.h,
         title: Row(
           children: <Widget>[
-            ProfileImage(
-              imageUrl: photoFileUri,
-              isActive: true,
-              onTap: () => notifier.onTapProfileImage(context),
+            Hero(
+              tag: photoFileUri ?? 'photoFileUri',
+              child: ProfileImage(
+                imageUrl: photoFileUri,
+                isActive: true,
+                onTap: () => notifier.onTapProfileImage(context),
+              ),
             ),
             SizedBox(width: 8.0.w),
             Column(
@@ -70,63 +68,77 @@ class ChatScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            // THE CHAT BOX
             Expanded(
-              child: AnimatedList(
-                key: notifier.listKey,
-                initialItemCount: notifier.list.length,
-                padding: EdgeInsets.all(16.0.sp),
-                reverse: true,
-                itemBuilder: (
-                  BuildContext context,
-                  int index,
-                  Animation<double> animation,
-                ) {
-                  return ChatBox(
-                    currentUserId: notifier.senderUserId,
-                    animation: animation,
-                    item: notifier.list[index],
-                    nextItem: index > 0 ? notifier.list[index - 1] : null,
-                    onTap: () {},
-                    onRetry: notifier.list[index].status == MessageStatus.failed
-                      ? () => notifier.retryMessage(notifier.list[index])
-                      : null,
-                  );
-                },
-              ),
-            ),
+              child: Builder(builder: (context) {
+                if (state.isLoading) return const ChatLoadingScreen();
 
-            // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
-            // 1. Media/Attachment Scrollable Row
-            // 2. Major Interactive Row, Which contains;
-            // 2.1. Attachment Button
-            // 2.2. Text Field
-            // 2.3. Media Button and
-            // 2.4. Send/Audio Record Button.
-            MediaLayout(
-              medias: state.medias,
-              recorderState: state.recorderState,
-              removeMedia: notifier.removeMedia,
-              onPauseOrResume: notifier.pauseOrResumeRecord,
-              onEmoji: notifier.onEmoji,
-              focusNode: notifier.focusNode,
-              controller: notifier.messageController,
-              onTap: notifier.onTapTextField,
-              message: state.message,
-              onAttachment: notifier.onAttachment,
-              onMedia: notifier.onMedia,
-              onSend: notifier.onSend,
-              canSend: notifier.canSend,
-              emojiShowing: state.emojiShowing,
-              elapsedDuration: state.elapsedDuration,
-              recorderController: notifier.audioController,
-              onDeleteRecording: notifier.deleteRecording,
+                // THE CHAT VIEW
+                return AnimatedList(
+                  key: notifier.listKey,
+                  initialItemCount: notifier.list.length,
+                  padding: EdgeInsets.all(16.0.sp),
+                  reverse: true,
+                  itemBuilder: (
+                    BuildContext context,
+                    int index,
+                    Animation<double> animation,
+                  ) {
+                    return ChatBox(
+                      currentUserId: notifier.senderUserId,
+                      animation: animation,
+                      item: notifier.list[index],
+                      nextItem: index > 0 ? notifier.list[index - 1] : null,
+                      onTap: () {},
+                      onRetry: notifier.list[index].status ==
+                              MessageStatus.failed
+                          ? () => notifier.retryMessage(notifier.list[index])
+                          : null,
+                    );
+                  },
+                );
+              }),
             ),
-            EmojiPickerLayout(
-              textEditingController: notifier.messageController,
-              scrollController: notifier.scrollController,
-              emojiShowing: state.emojiShowing,
-              onPop: notifier.onEmoji,
+            IgnorePointer(
+              ignoring: state.isLoading,
+              child: Opacity(
+                opacity: state.isLoading ? .5 : 1,
+                child: Column(
+                  children: <Widget>[
+                    // THE BOTTOM LAYOUT. CONSISTS OF 2 LAYOUT;
+                    // 1. Media/Attachment Scrollable Row
+                    // 2. Major Interactive Row, Which contains;
+                    // 2.1. Attachment Button
+                    // 2.2. Text Field
+                    // 2.3. Media Button and
+                    // 2.4. Send/Audio Record Button.
+                    MediaLayout(
+                      medias: state.medias,
+                      recorderState: state.recorderState,
+                      removeMedia: notifier.removeMedia,
+                      onPauseOrResume: notifier.pauseOrResumeRecord,
+                      onEmoji: notifier.onEmoji,
+                      focusNode: notifier.focusNode,
+                      controller: notifier.messageController,
+                      onTap: notifier.onTapTextField,
+                      message: state.message,
+                      onAttachment: notifier.onAttachment,
+                      onMedia: notifier.onMedia,
+                      onSend: notifier.onSend,
+                      canSend: notifier.canSend,
+                      emojiShowing: state.emojiShowing,
+                      elapsedDuration: state.elapsedDuration,
+                      recorderController: notifier.audioController,
+                      onDeleteRecording: notifier.deleteRecording,
+                    ),
+                    EmojiPickerLayout(
+                      textEditingController: notifier.messageController,
+                      scrollController: notifier.scrollController,
+                      emojiShowing: state.emojiShowing,
+                      onPop: notifier.onEmoji,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

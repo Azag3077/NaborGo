@@ -8,18 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mime/mime.dart';
 
-import '../../constants/asset_path.dart';
 import '../../data/models/file_string.dart';
 import '../../data/models/message.dart';
 import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/dispute.dart';
 import '../../data/network/constants.dart';
-import '../../routers/app_routes.dart';
+import '../../routers/router.dart';
 import '../../screens/chat/chat_hub.dart';
 import '../../screens/chat/components/message_box.dart';
 import '../../screens/chat/model.dart';
-import '../../screens/media_display/models/media.dart';
-import '../../screens/media_display/page.dart';
+import '../../screens/image_viewer/page.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 
@@ -210,22 +208,6 @@ class ChatNotifier extends StateNotifier<_State> {
       state.medias.isNotEmpty ||
       state.attachments.isNotEmpty;
 
-  void onTapProfileImage(BuildContext context) {
-    pushNamed(
-      context,
-      AppRoutes.mediaDisplay.routeName,
-      arguments: MediaDisplayPageArgs(
-        heroTag: 'heroTag',
-        medias: <Media>[
-          Media(
-            title: 'Glitz Makeup Studio',
-            path: Work4MeAssetsPath.chatProfileImg,
-          ),
-        ],
-      ),
-    );
-  }
-
   void onCall() {}
 
   Future<void> onAttachment() async {
@@ -355,6 +337,12 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     return base64File;
+  }
+
+  void showImages(BuildContext context, List<String> files, String file) {
+    final index = files.indexOf(file);
+    final page = PhotoPreviewPage(imageUrls: files, initialIndex: index);
+    navigateWithFade(context, page);
   }
 }
 

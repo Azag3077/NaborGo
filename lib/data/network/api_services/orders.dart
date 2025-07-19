@@ -141,6 +141,25 @@ abstract class OrdersController {
         response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
   }
 
+  static Future<PaginatedResponse<VendorOrder>> getVendorOrders({
+    String? status,
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      vendorOrderEndpoint,
+      queryParameters: {
+        'OrderStatus': status,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, VendorOrder.fromJson);
+  }
+
   static Future<OrderExtraDetails> getCustomerOrderDetails(
       String id, bool hasValue) async {
     final data = {'hasValue': hasValue};
@@ -274,25 +293,6 @@ abstract class OrdersController {
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
-  }
-
-  static Future<PaginatedResponse<VendorOrder>> getVendorOrders({
-    required String status,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      vendorOrderEndpoint,
-      queryParameters: {
-        'OrderStatus': status,
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-
-    return PaginatedResponse.fromJson(response.data, VendorOrder.fromJson);
   }
 
   static Future<VendorOrderDetails> geCustomerOrderDetails(String id) async {

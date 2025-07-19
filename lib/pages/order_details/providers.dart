@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -14,6 +16,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../screens/orders_screen/customer/provider.dart';
+import '../../screens/orders_screen/vendor/provider.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/toast.dart';
 import '../help_feed/community/provider.dart';
@@ -27,9 +30,32 @@ final postAddressAndFilesFutureProvider =
 final postOffersFutureProvider = FutureProvider.family<PostOrderOffers, int>(
     (_, postId) async => await CustomerOfferController.getPostOffers(postId));
 
-final customerPostDetailsFutureProvider =
-    FutureProvider.family<CustomerPostDetails, int>((_, postId) async =>
-        await CustomerOfferController.getVendorPostDetails(postId));
+final customerPostDetailsFutureProvider = AsyncNotifierProviderFamily<
+    _CustomerPostDetailsNotifier,
+    CustomerPostDetails,
+    int>(_CustomerPostDetailsNotifier.new);
+
+// final customerPostDetailsFutureProvider = AsyncNotifierProviderFamily<
+//     _CustomerPostDetailsNotifier,
+//     CustomerPostDetails,
+//     int>(_CustomerPostDetailsNotifier.new);
+
+class _CustomerPostDetailsNotifier
+    extends FamilyAsyncNotifier<CustomerPostDetails, int> {
+  @override
+  FutureOr<CustomerPostDetails> build(int postId) async =>
+      await CustomerOfferController.getVendorPostDetails(postId);
+
+  void updateState(CustomerPostDetails value) => state = AsyncData(value);
+}
+//
+// abstract class UpdatableFamilyAsyncNotifier<State, Arg>
+//     extends FamilyAsyncNotifier<State, Arg> {
+//   @override
+//   FutureOr<State> build(Arg arg);
+//
+//   void updateState(State value) => state = AsyncData(value);
+// }
 
 final vendorPostDetailsFutureProvider =
     FutureProvider.family<VendorPostDetails, int>((_, postId) async =>
@@ -75,9 +101,16 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     return data.singleWhere((e) => e.postId == arg);
   }
 
-  OrderDetails getPostDetailsFromOrderTabView(OrderTab? tab) {
+  OrderDetails getCustomerPostOrderFromOrderTabView(OrderTab? tab) {
     final d = ref.read(customerOrdersPageProvider(tab)).value!.data;
     return d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
+  }
+
+  OrderDetails getVendorPostOrderFromOrderTabView(OrderTab? tab) {
+    final d = ref.read(vendorOrdersFutureNotifierProvider(tab)).value!.data;
+    final a =
+        d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
+    return a.toOrderDetails();
   }
 
   void onChatUser(

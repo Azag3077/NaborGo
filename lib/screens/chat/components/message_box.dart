@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:open_file/open_file.dart';
 
-import '../../../components/place_holders.dart';
+import '../../../components/image.dart';
 import '../../../components/video_thumbnail.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
@@ -12,20 +12,18 @@ import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/models/message.dart';
 import '../../../routers/app_routes.dart';
-import '../../media_display/models/media.dart';
-import '../../media_display/page.dart';
+import '../../image_viewer/page.dart';
 import 'audio_player.dart';
 
 class ChatBox extends StatelessWidget {
-  const ChatBox({
-    super.key,
-    this.currentUserId,
-    required this.animation,
-    required this.item,
-    this.nextItem,
-    this.onTap,
-    this.onRetry
-  });
+  const ChatBox(
+      {super.key,
+      this.currentUserId,
+      required this.animation,
+      required this.item,
+      this.nextItem,
+      this.onTap,
+      this.onRetry});
 
   final String? currentUserId;
   final Animation<double> animation;
@@ -88,7 +86,8 @@ class ChatBox extends StatelessWidget {
       // Handle based on message status
       switch (item.status) {
         case MessageStatus.pending:
-          children.add(Icon(Icons.access_time, size: 16.0.sp, color: Colors.grey));
+          children
+              .add(Icon(Icons.access_time, size: 16.0.sp, color: Colors.grey));
           break;
         case MessageStatus.sent:
           children.add(Icon(Icons.done, size: 16.0.sp, color: Colors.grey));
@@ -116,13 +115,10 @@ class ChatBox extends StatelessWidget {
     final media = item.medias.elementAt(index);
     late final Widget child;
 
-    if (media.isUrl && media.isImageFile) {
-      child = ImageLoader(media);
-    } else if (media.isImageFile) {
-      child = Image.file(
-        File(media),
-        width: double.infinity,
-        height: double.infinity,
+    if (media.isImageFile) {
+      child = ImageLoader1(
+        media,
+        dimension: double.infinity,
         fit: BoxFit.cover,
       );
     } else {
@@ -140,19 +136,8 @@ class ChatBox extends StatelessWidget {
   }
 
   void _onMediaTap(BuildContext context, int index) {
-    final media = item.medias.elementAt(index);
-
-    pushNamed(
-      context,
-      AppRoutes.mediaDisplay.routeName,
-      arguments: MediaDisplayPageArgs(
-        heroTag: media,
-        medias: item.medias
-            .map((m) => Media(title: m.split('/').last, path: m))
-            .toList(),
-        initialPageIndex: index,
-      ),
-    );
+    final page = PhotoPreviewPage(imageUrls: item.medias, initialIndex: index);
+    navigateWithFade(context, page);
 
     FocusManager.instance.primaryFocus?.unfocus();
   }

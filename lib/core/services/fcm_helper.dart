@@ -86,15 +86,13 @@ class FCMHelper {
     final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
     const androidDetails = AndroidNotificationDetails(
-      'default_channel1',
-      'channel_name',
-      channelDescription: 'channel_description',
-      importance: Importance.max,
-      priority: Priority.high,
-      // largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
-      // icon: 'ic_notification',
-      icon: '@mipmap/launcher_icon'
-    );
+        'default_channel1', 'channel_name',
+        channelDescription: 'channel_description',
+        importance: Importance.max,
+        priority: Priority.high,
+        // largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+        // icon: 'ic_notification',
+        icon: '@mipmap/launcher_icon');
 
     const platformDetails = NotificationDetails(android: androidDetails);
 
@@ -195,8 +193,10 @@ class FCMHelper {
   static Future<void> _maybeIncrementUnattendedCount(
       Map<String, dynamic> data) async {
     final screen = data['screen'];
-    if (screen != AppConstants.orderDetails && screen != AppConstants.orderChat)
+    if (screen != AppConstants.orderDetails &&
+        screen != AppConstants.orderChat) {
       return;
+    }
 
     // Extract orderId based on screen type
     final orderId =
