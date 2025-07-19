@@ -47,7 +47,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="4343821b0168.ngrok-free.app"
+                    android:host="5efacc61792c.ngrok-free.app"
                     android:pathPrefix="/deeplinks/posts/"
                     android:scheme="https" />
             </intent-filter>
