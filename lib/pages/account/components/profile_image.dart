@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
 import '../../../screens/chat/components/profile_image.dart';
-import '../../../screens/media_display/page.dart';
+import '../../../screens/image_viewer/page.dart';
 
 class UserProfileImage extends StatelessWidget {
   const UserProfileImage({

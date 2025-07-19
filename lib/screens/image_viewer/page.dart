@@ -1,108 +1,147 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/place_holders.dart';
-import '../../components/video_player/ui.dart';
-import '../../components/video_thumbnail.dart';
+import '../../components/image.dart';
 import '../../core/extensions/string.dart';
-import 'provider.dart';
 
-class ImageViewerPageArgs {
-  ImageViewerPageArgs({
-    this.title,
-    required this.heroTag,
-    required this.images,
-    this.initialPageIndex = 0,
+class PhotoPreviewPage extends StatefulWidget {
+  final List<String> imageUrls;
+  final int initialIndex;
+
+  const PhotoPreviewPage({
+    super.key,
+    required this.imageUrls,
+    this.initialIndex = 0,
   });
 
-  final String? title;
-  final List<String> images;
-  final String heroTag;
-  final int initialPageIndex;
-}
-
-Object? getPageArgs(context) => ModalRoute.of(context)!.settings.arguments;
-
-class ImageViewerPage extends ConsumerWidget {
-  const ImageViewerPage({super.key});
+  static const routeName = 'photo-preview';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final args = getPageArgs(context) as ImageViewerPageArgs;
-    final index = args.initialPageIndex;
-    final state = ref.watch(imageViewerPageNotifierProvider(index));
-    final notifier = ref.read(imageViewerPageNotifierProvider(index).notifier);
+  State<PhotoPreviewPage> createState() => _PhotoPreviewPageState();
+}
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        alignment: Alignment.bottomCenter,
-        children: <Widget>[
-          PageView.builder(
-            itemCount: args.images.length,
-            controller: notifier.pageController,
-            onPageChanged: notifier.onPageChange,
-            itemBuilder: (BuildContext context, int index) {
-              final image = args.images.elementAt(index);
-              return VideoPlayer(image);
+class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
+  final slidePageKey = GlobalKey<ExtendedImageSlidePageState>();
+
+  late ExtendedPageController _pageController;
+  final _currentIndexValueNotifier = ValueNotifier<int>(0);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _currentIndexValueNotifier.value = widget.initialIndex;
+    _pageController = ExtendedPageController(initialPage: widget.initialIndex);
+  }
+
+  void _onPageChanged(int index) => _currentIndexValueNotifier.value = index;
+
+  void _switchPage(int index) => _pageController.animateToPage(index,
+      duration: Durations.medium3, curve: Curves.easeIn);
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: <Widget>[
+        ExtendedImageSlidePage(
+          key: slidePageKey,
+          slideAxis: SlideAxis.vertical,
+          slideType: SlideType.onlyImage,
+          resetPageDuration: const Duration(milliseconds: 300),
+          slidePageBackgroundHandler: (offset, size) {
+            final opacity = offset.dy.abs() / (size.height / 2.0);
+
+            final alpha = min(1.0, max(1.0 - opacity, 0.0));
+            return Colors.black.withValues(alpha: alpha);
+          },
+          child: ExtendedImageGesturePageView.builder(
+            controller: _pageController,
+            itemCount: widget.imageUrls.length,
+            onPageChanged: _onPageChanged,
+            itemBuilder: (context, index) {
+              final url = widget.imageUrls[index];
+              return Hero(
+                tag: url,
+                child: url.isUrl
+                    ? ExtendedImage.network(
+                        url,
+                        fit: BoxFit.contain,
+                        mode: ExtendedImageMode.gesture,
+                        enableSlideOutPage: true,
+                        cacheWidth: 1000,
+                        cacheKey: Uri.parse(url).pathSegments.last,
+                        initGestureConfigHandler: (_) {
+                          return GestureConfig(
+                            minScale: 1.0,
+                            maxScale: 4.0,
+                            initialScale: 1.0,
+                            inPageView: true,
+                          );
+                        },
+                      )
+                    : ExtendedImage.file(
+                        File(url),
+                        fit: BoxFit.contain,
+                        mode: ExtendedImageMode.gesture,
+                        enableSlideOutPage: true,
+                        cacheWidth: 1000,
+                        initGestureConfigHandler: (_) {
+                          return GestureConfig(
+                            minScale: 1.0,
+                            maxScale: 4.0,
+                            initialScale: 1.0,
+                            inPageView: true,
+                          );
+                        },
+                      ),
+              );
             },
           ),
+        ),
+        if (widget.imageUrls.length > 1)
+          Container(
+            height: 48.0.w + (8 * 2).w,
+            padding: EdgeInsets.all(8.0.w),
+            child: ListView.separated(
+              itemCount: widget.imageUrls.length,
+              shrinkWrap: true,
+              scrollDirection: Axis.horizontal,
+              separatorBuilder: (_, __) => 8.0.horizontalSpace,
+              itemBuilder: (BuildContext context, int index) {
+                final image = widget.imageUrls.elementAt(index);
 
-          /// THE APP BAR
-          Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              height: 100,
-              child: AppBar(
-                centerTitle: false,
-                title: const Text(
-                  'Video Player',
-                  style: TextStyle(color: Colors.white),
-                ),
-                backgroundColor: Colors.black38,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ),
-          if (args.images.length > 17777)
-            Container(
-              height: 72.0,
-              padding: const EdgeInsets.all(10.0),
-              child: ListView.separated(
-                itemCount: args.images.length,
-                shrinkWrap: true,
-                scrollDirection: Axis.horizontal,
-                separatorBuilder: (_, __) => const SizedBox(width: 8.0),
-                itemBuilder: (BuildContext context, int index) {
-                  final image = args.images.elementAt(index);
+                return MaterialButton(
+                  onPressed: () => _switchPage(index),
+                  minWidth: 0.0,
+                  padding: EdgeInsets.zero,
+                  child: Stack(
+                    alignment: Alignment.topRight,
+                    children: <Widget>[
+                      ImageLoader1(
+                        image,
+                        radius: 8.0.r,
+                        dimension: 48.0.w,
+                        fit: BoxFit.cover,
+                      ),
+                      ValueListenableBuilder(
+                        valueListenable: _currentIndexValueNotifier,
+                        builder: (BuildContext context, int pageIndex, __) {
+                          if (index != pageIndex) {
+                            return const SizedBox.shrink();
+                          }
 
-                  return MaterialButton(
-                    onPressed: () => notifier.animateToPage(index),
-                    minWidth: 0.0,
-                    padding: EdgeInsets.zero,
-                    child: Stack(
-                      alignment: Alignment.topRight,
-                      children: <Widget>[
-                        if (image.isImageFile)
-                          ImageLoader(
-                            image,
-                            width: 56.0,
-                            fit: BoxFit.cover,
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                          )
-                        else
-                          SizedBox(
-                            width: 56.0,
-                            child: VideoThumbnailWidget(
-                              image,
-                              iconSize: 14.0.sp,
-                            ),
-                          ),
-                        if (index == state.pageIndex)
-                          CustomPaint(
+                          return CustomPaint(
                             painter: CheckerPainter(
                               color: Theme.of(context).primaryColor,
                             ),
@@ -111,15 +150,16 @@ class ImageViewerPage extends ConsumerWidget {
                               size: 14.0,
                               color: Colors.white,
                             ),
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

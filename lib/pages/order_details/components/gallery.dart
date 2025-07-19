@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/image.dart';
-import '../../../screens/media_display/page.dart';
+import '../../../screens/image_viewer/page.dart';
 
 class ImageGallery extends StatelessWidget {
   const ImageGallery(this.imageUrls, {super.key});

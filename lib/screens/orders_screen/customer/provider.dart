@@ -63,6 +63,35 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
     state = AsyncData(value);
   }
 
+  void updateStatus(String orderId, RegularOrderStatus status) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == orderId).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] = item.copyWith(status: status);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
+  void updateDispute(String orderId, Dispute dispute) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    final item = data.where((e) => e.id == orderId).firstOrNull;
+
+    if (item == null) return;
+
+    data[data.indexOf(item)] = item.copyWith(
+        extraDetails: item.extraDetails?.copyWith(dispute: dispute));
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
   void onPressed(BuildContext context, OrderDetails details) async {
     ref.read(unattendedOrderCountProvider.notifier).markAsSeen(details.id);
     pushNamed(

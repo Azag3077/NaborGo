@@ -17,7 +17,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_hub.dart';
 import '../../screens/chat/components/message_box.dart';
 import '../../screens/chat/model.dart';
-import '../../screens/media_display/page.dart';
+import '../../screens/image_viewer/page.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 

@@ -66,7 +66,7 @@ class IssueReportPage extends ConsumerWidget {
                         color: Colors.grey.shade700,
                       ),
                     ),
-                  ]),
+                  ],),
                 ),
               ),
               SelectionOutlinedButton<DisputeType>(
@@ -83,10 +83,11 @@ class IssueReportPage extends ConsumerWidget {
                 hintText: 'Select an issue type',
                 radius: 12.0.r,
                 maxLines: 4,
+                maxLength: 250,
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: notifier.updateDescription,
               ),
-              24.0.verticalSpace,
+              8.0.verticalSpace,
               SelectionOutlinedButton<AttachMode>(
                 prefixIcon: const Icon(
                   Icons.attach_file,

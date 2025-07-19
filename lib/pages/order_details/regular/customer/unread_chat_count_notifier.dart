@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../../screens/image_viewer/provider.dart';
-
 final unreadOrderChatCountProvider = NotifierProvider<
     UnreadOrderChatCountNotifier, Map<String, int>>(
   UnreadOrderChatCountNotifier.new,

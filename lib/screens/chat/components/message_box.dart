@@ -12,7 +12,7 @@ import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/string.dart';
 import '../../../data/models/message.dart';
 import '../../../routers/app_routes.dart';
-import '../../media_display/page.dart';
+import '../../image_viewer/page.dart';
 import 'audio_player.dart';
 
 class ChatBox extends StatelessWidget {

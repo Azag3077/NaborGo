@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
@@ -7,7 +8,6 @@ import '../../pages/order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
-import '../../screens/image_viewer/provider.dart';
 import '../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
 typedef ScreenHandler = Future<void> Function(

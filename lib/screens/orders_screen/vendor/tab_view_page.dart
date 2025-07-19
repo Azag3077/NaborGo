@@ -5,10 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../data/enums.dart';
 import '../../../pages/unauthenticated/page.dart';
-import '../../../utils/paginated_provider.dart';
 import '../../../utils/providers.dart';
 import '../../home_screen/customer/components/home_card.dart';
 import '../components/order_card.dart';
@@ -34,6 +32,10 @@ class VendorOrderTabBarView extends ConsumerWidget {
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 5),
       error: (Object error, StackTrace stackTrace) {
+        if (stateAsyncValue.isLoading) {
+          return const ServiceLoadingListView(length: 5);
+        }
+
         return NetworkErrorWidget(
           error: error,
           stackTrace: stackTrace,
@@ -74,77 +76,20 @@ class VendorOrderTabBarView extends ConsumerWidget {
           itemBuilder: (_, int index) {
             final order = state.data.elementAt(index);
 
-                  return OrderCard(
-                    imageUrl: order.photoFileUri,
-                    name: order.customerFullName,
-                    price: null,
-                    serviceAction: order.customerFullName,
-                    datetime: order.acceptedDate,
-                    // status: status,
-                    // isOnHold: order.onHold,
-                    status: RegularOrderStatus.$Completed,
-                    isOnHold: false,
-                    isCurrentUserCustomer: false,
-                    isRegularPostOrder: false,
-                    onPressed: () => notifier.onPressed(context),
-                  );
-
-            // return OrderCard(
-            //   imageUrl: order.otherPartyPhotoFileUri,
-            //   name: order.otherPartyName,
-            //   price: order.price,
-            //   serviceAction: order.serviceAction,
-            //   datetime: order.statusDateChanged,
-            //   status: order.status,
-            //   isOnHold: order.onHold,
-            //   isCurrentUserCustomer: order.isCurrentUserCustomer,
-            //   isRegularPostOrder: order.postId == null,
-            //   onPressed: () => notifier.onPressed(context, order),
-            // );
+            return OrderCard(
+              imageUrl: order.otherPartyPhotoFileUri,
+              name: order.otherPartyName,
+              price: order.price,
+              serviceAction: order.serviceAction,
+              datetime: order.createdOn,
+              status: order.status,
+              isOnHold: order.onHold,
+              isCurrentUserCustomer: false,
+              isRegularPostOrder: true,
+              onPressed: () => notifier.onPressed(context, order),
+            );
           },
         );
-
-        // return RefreshIndicator(
-        //   notificationPredicate: notifier.onNotification,
-        //   onRefresh: () async => notifier.onPullToRefresh(id),
-        //   child: ListView.separated(
-        //     padding: EdgeInsets.all(16.0.sp),
-        //     itemCount: data.length + (showBottomLoadingSpinner ? 1 : 0),
-        //     separatorBuilder: (_, __) => SizedBox(height: 16.h),
-        //     itemBuilder: (BuildContext context, int index) {
-        //       if (index == data.length && showBottomLoadingSpinner) {
-        //         return Padding(
-        //           padding: EdgeInsets.symmetric(vertical: 16.0.h),
-        //           child: Center(
-        //             child: CircularProgressIndicator(
-        //               strokeWidth: 3.0.w,
-        //               strokeCap: StrokeCap.round,
-        //               backgroundColor: epicBlueSecondary,
-        //               color: epicBlue,
-        //             ),
-        //           ),
-        //         );
-        //       }
-        //
-        //       final order = data.elementAt(index);
-        //
-        //       return OrderCard(
-        //         imageUrl: order.photoFileUri,
-        //         name: order.customerFullName,
-        //         price: null,
-        //         serviceAction: order.customerFullName,
-        //         datetime: order.acceptedDate,
-        //         // status: status,
-        //         // isOnHold: order.onHold,
-        //         status: RegularOrderStatus.$Completed,
-        //         isOnHold: false,
-        //         isCurrentUserCustomer: false,
-        //         isRegularPostOrder: false,
-        //         onPressed: () => notifier.onPressed(context),
-        //       );
-        //     },
-        //   ),
-        // );
       },
     );
   }

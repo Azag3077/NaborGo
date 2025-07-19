@@ -19,7 +19,7 @@ import '../../pages/order_details/regular/customer/unread_chat_count_notifier.da
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/toast.dart';
-import '../media_display/page.dart';
+import '../image_viewer/page.dart';
 import 'chat_hub.dart';
 import 'chat_screen_args.dart';
 import 'components/message_box.dart';

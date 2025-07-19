@@ -110,23 +110,9 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           controller: _titleController,
                           onChanged: notifier.updateTitle,
                           textCapitalization: TextCapitalization.sentences,
-                          margin: EdgeInsets.zero,
                           maxLength: 250,
                           maxLines: 4,
                           minLines: 1,
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(0, 4.0.h, 8.0.w, 4.0.h),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              '${state.title.length}/250',
-                              style: TextStyle(
-                                fontSize: 16.0.spMin,
-                                fontWeight: FontWeight.normal,
-                              ),
-                            ),
-                          ),
                         ),
                         CustomTextFormField(
                           labelText: 'Add details (optional)',
