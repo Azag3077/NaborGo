@@ -84,16 +84,17 @@ class PostDetails {
   // Used in the screen where the post is accepted by the user.
   factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
     return PostDetails(
-      id: int.tryParse(json['PostId'].toString()) ?? 0,
-      userId: '',
+      postId: int.tryParse(json['Id'].toString()) ?? 0,
+      id: int.tryParse(json['Id'].toString()) ?? 0, //TODO
+      userId: json['UserId'],
       title: json['Title'],
       content: json['Content'],
       customerName: json['CustomerName'],
       customerPhotoFileUri: json['CustomerPhotoFileUri'],
       distanceAwayInMetres:
           num.tryParse(json['DistanceAwayInMetres']?.toString() ?? ''),
-      hasSubmittedOffer: true,
-      status: RegularOrderStatus.$Accepted,
+      hasSubmittedOffer: false,
+      status: RegularOrderStatus.$Pending,
       createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
       fileUris: (json['fileUris'] as List<dynamic>?)
               ?.map((e) => e as String)

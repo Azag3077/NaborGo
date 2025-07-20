@@ -6,6 +6,7 @@ import '../../../components/network_error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/customer_orders.dart';
+import '../../../data/models/feed.dart';
 import '../../../data/models/offer.dart';
 import '../../../utils/providers.dart';
 import '../../order_details/page.dart';
@@ -93,51 +94,63 @@ class CustomerPostDetailsPage extends ConsumerWidget {
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
-        final passed = object as OrderDetails;
-        final dto = OrderDetailsRequest(id: passed.id, isPost: true);
+        if (object is OrderDetails){
+          final passed = object as OrderDetails;
+          final dto = OrderDetailsRequest(id: passed.id, isPost: true);
 
-        final asyncValue =
-            ref.watch(customerRegularOrderDetailsPageProvider(dto));
-        onRefresh = () =>
-            ref.refresh(customerRegularOrderDetailsPageProvider(dto).future);
+          final asyncValue =
+              ref.watch(customerRegularOrderDetailsPageProvider(dto));
+          onRefresh = () =>
+              ref.refresh(customerRegularOrderDetailsPageProvider(dto).future);
 
-        if (asyncValue.isLoading) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Order Details')),
-            body: Center(
-              child: CircularProgressIndicator(
-                color: epicBlue,
-                strokeCap: StrokeCap.round,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          if (asyncValue.isLoading) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Order Details')),
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: epicBlue,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        if (asyncValue.hasError) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Order Details')),
-            body: Padding(
-              padding: const EdgeInsets.only(top: 100.0),
-              child: NetworkErrorWidget(
-                error: asyncValue.error!,
-                stackTrace: asyncValue.stackTrace!,
-                actionCallback: onRefresh,
+          if (asyncValue.hasError) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Order Details')),
+              body: Padding(
+                padding: const EdgeInsets.only(top: 100.0),
+                child: NetworkErrorWidget(
+                  error: asyncValue.error!,
+                  stackTrace: asyncValue.stackTrace!,
+                  actionCallback: onRefresh,
+                ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        final fetched = asyncValue.value!;
-        title = fetched.serviceAction;
-        status = fetched.status;
-        username = fetched.otherPartyName;
-        profileImage = fetched.otherPartyPhotoFileUri;
-        price = fetched.price;
-        createdOn = fetched.createdOn;
-        dispute = fetched.extraDetails?.dispute;
-        acceptedDate = fetched.extraDetails?.acceptedDate;
-        hasReviewed = fetched.extraDetails?.hasReviewed;
+          final fetched = asyncValue.value!;
+          title = fetched.serviceAction;
+          status = fetched.status;
+          username = fetched.otherPartyName;
+          profileImage = fetched.otherPartyPhotoFileUri;
+          price = fetched.price;
+          createdOn = fetched.createdOn;
+          dispute = fetched.extraDetails?.dispute;
+          acceptedDate = fetched.extraDetails?.acceptedDate;
+          hasReviewed = fetched.extraDetails?.hasReviewed;
+        }
+        else{
+          final passed = object as PostDetails;
+          title = passed.title;
+          content = passed.content;
+          status = RegularOrderStatus.$Pending;
+          username = passed.customerName;
+          profileImage = passed.customerPhotoFileUri;
+          createdOn = passed.createdOn;
+          imageUrls = passed.fileUris;
+        }
     }
 
     switch (status) {

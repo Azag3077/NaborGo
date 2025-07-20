@@ -56,6 +56,7 @@ class OrderDetailsPageBuilder extends StatelessWidget {
       );
     }
 
+    // These are rendering post details.
     if (pageArgs.isOwnedByCurrentUser) {
       return CustomerPostDetailsPage(
         postId: pageArgs.postId,
