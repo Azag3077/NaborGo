@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../components/dialog.dart';
@@ -128,3 +129,5 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     onRefresh();
   }
 }
+
+final helpFeedPageTabIndexStateProvider = StateProvider<int>((_) => 0);
