@@ -44,8 +44,7 @@ final Map<String, ScreenHandler> screenHandlers = {
         postId: details.id,
         object: details,
         isRegularOrder: false,
-        isOwnedByCurrentUser: false,
-        //TODO: Get actual value
+        isOwnedByCurrentUser: true,
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
