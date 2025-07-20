@@ -137,6 +137,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         title: 'Order Confirmed',
         subtitle: 'Order ID: $orderRef',
         actionButtonText: 'View order',
+        showBackButton: true,
       ),
     );
 

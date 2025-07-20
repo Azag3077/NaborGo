@@ -173,7 +173,7 @@ abstract class FeedController {
     }
   }
 
-  static Future<ApiResponse<SuggestedVendors>> getSuggestedVendors({
+  static Future<ApiResponse<SuggestedVendors?>> getSuggestedVendors({
     required String title,
     required String content,
     required double latitude,
@@ -190,6 +190,9 @@ abstract class FeedController {
 
     try {
       final response = await DioClient.dio.post(path, data: data);
+
+      if (response.data is! Map) return ApiResponse();
+
       return ApiResponse(data: SuggestedVendors.fromJson(response.data));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

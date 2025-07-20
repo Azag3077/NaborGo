@@ -38,7 +38,7 @@ class SuggestedVendors {
     required this.agentNoun
   });
 
-  final int? serviceId;
+  final int serviceId;
   final String agentNoun;
   final List<VendorService> vendors;
 
