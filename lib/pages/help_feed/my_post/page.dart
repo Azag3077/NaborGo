@@ -3,13 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/scrollview.dart';
-import '../../../../constants/asset_path.dart';
-import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
 import '../../../components/network_error_widget.dart';
 import '../../unauthenticated/page.dart';
 import '../components/card.dart';
+import '../components/empty_feed.dart';
 import 'provider.dart';
 
 class MyPostTab extends ConsumerWidget {
@@ -37,51 +36,8 @@ class MyPostTab extends ConsumerWidget {
       },
       data: (data) {
         if (data.data.isEmpty) {
-          return Center(
-            child: Column(
-              spacing: 8.0.h,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Image.asset(ImageAssetNames.emptyFeed),
-                Text(
-                  'Your feed is empty',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 17.0.spMin,
-                  ),
-                ),
-                Text(
-                  'Find people’s post or create your own',
-                  style: TextStyle(
-                    fontWeight: FontWeight.normal,
-                    fontSize: 14.0.spMin,
-                  ),
-                ),
-                FilledButton(
-                  onPressed: () => notifier.onPostFeed(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0.r),
-                    ),
-                  ),
-                  child: Row(
-                    spacing: 8.0.w,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Image.asset(
-                        ImageAssetNames.postEdit,
-                        width: 20.0.w,
-                      ),
-                      const Text('Post on your feed'),
-                    ],
-                  ),
-                ),
-                100.verticalSpace,
-              ],
-            ),
+          return EmptyFeedPage(
+            onPostFeed: () => notifier.onPostFeed(context),
           );
         }
 
