@@ -347,7 +347,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   fileUris: details.fileUris,
                   onPressed: () => postNotifier.onPressed(context, details),
                   onThreeDot: () =>
-                      postNotifier.onMoreOption(context, details, true),
+                      postNotifier.onMoreOption(context, details, true, false),
                   onShare: () =>
                       postNotifier.onShare(context, details.id, details.title),
                 );
@@ -357,7 +357,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 taskDetails: details,
                 onPressed: () => postNotifier.onPressed(context, details),
                 onThreeDot: () =>
-                    postNotifier.onMoreOption(context, details, false),
+                    postNotifier.onMoreOption(context, details, false, false),
                 onShare: () =>
                     postNotifier.onShare(context, details.id, details.title),
                 onOfferHelp: () =>

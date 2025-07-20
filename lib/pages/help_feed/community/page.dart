@@ -82,7 +82,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                         fileUris: details.fileUris,
                         onPressed: () => notifier.onPressed(context, details),
                         onThreeDot: () =>
-                            notifier.onMoreOption(context, details, true),
+                            notifier.onMoreOption(context, details, true, false),
                         onShare: () => notifier.onShare(
                             context, details.id, details.title),
                       );
@@ -92,7 +92,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                       taskDetails: details,
                       onPressed: () => notifier.onPressed(context, details),
                       onThreeDot: () =>
-                          notifier.onMoreOption(context, details, false),
+                          notifier.onMoreOption(context, details, false, false),
                       onShare: () =>
                           notifier.onShare(context, details.id, details.title),
                       onOfferHelp: () =>

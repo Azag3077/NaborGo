@@ -223,7 +223,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                   fileUris: details.fileUris,
                   onPressed: () => commNotifier.onPressed(context, details),
                   onThreeDot: () =>
-                      commNotifier.onMoreOption(context, details, true),
+                      commNotifier.onMoreOption(context, details, true, false),
                   onShare: () =>
                       commNotifier.onShare(context, details.id, details.title),
                 );
@@ -233,7 +233,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                 taskDetails: details,
                 onPressed: () => commNotifier.onPressed(context, details),
                 onThreeDot: () =>
-                    commNotifier.onMoreOption(context, details, false),
+                    commNotifier.onMoreOption(context, details, false, false),
                 onShare: () =>
                     commNotifier.onShare(context, details.id, details.title),
                 onOfferHelp: () =>

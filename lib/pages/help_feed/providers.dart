@@ -21,6 +21,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     BuildContext context,
     dynamic post,
     bool isOwner,
+    bool shouldPopPage,
   ) async {
     final action = await showModalBottomSheet<PostAction?>(
       context: context,
@@ -43,7 +44,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
           fileUris: post.fileUris,
         );
       case PostAction.delete:
-        return _onDelete(context, post.id);
+        return _onDelete(context, post.id, shouldPopPage);
       case PostAction.report:
         return _onReport(context, post);
     }
@@ -76,7 +77,11 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     );
   }
 
-  Future<void> _onDelete(BuildContext context, int postId) async {
+  Future<void> _onDelete(
+    BuildContext context,
+    int postId,
+    bool shouldPopPage,
+  ) async {
     final canDelete = await showModalBottomSheet<bool?>(
       context: context,
       builder: (context) {
@@ -99,6 +104,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     pop(context);
 
     if (result.hasError) return showToast(result.error!.message);
+    if (shouldPopPage) pop(context);
 
     if (ref.exists(myPostTabProvider)) {
       ref.read(myPostTabProvider.notifier).removeSingle(postId);

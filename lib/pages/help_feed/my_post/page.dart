@@ -62,7 +62,7 @@ class MyPostTab extends ConsumerWidget {
               status: details.status,
               offersCount: details.offersCount,
               onPressed: () => notifier.onPressed(context, details),
-              onThreeDot: () => notifier.onMoreOption(context, details, true),
+              onThreeDot: () => notifier.onMoreOption(context, details, true, false),
               onShare: () =>
                   notifier.onShare(context, details.id, details.title),
             );
