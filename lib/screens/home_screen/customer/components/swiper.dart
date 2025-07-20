@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/page_indicator.dart';
 import '../../../../main.dart';
 
 class SwiperView extends StatefulWidget {
@@ -22,7 +21,6 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
   int _index = 0;
   late Timer _timer;
   late final PageController _controller;
-  final _indexValueNotifier = ValueNotifier<int>(0);
   final _pageSnappingValueNotifier = ValueNotifier<bool>(false);
   final _swipeDuration = const Duration(seconds: 5);
 
@@ -61,9 +59,6 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
     _startAutoScroll();
   }
 
-  void _onPageChanged(int index) =>
-      _indexValueNotifier.value = index % widget.children.length;
-
   void _startAutoScroll() => _timer = Timer.periodic(_swipeDuration, _callback);
 
   void _callback(_) {
@@ -90,47 +85,32 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: Column(
-        spacing: 8.0.h,
-        children: <Widget>[
-          SizedBox(
-            height: 90.0.h,
-            child: GestureDetector(
-              onPanDown: (_) => _updatePageSnapping(false),
-              onPanCancel: () => _updatePageSnapping(true),
-              onHorizontalDragUpdate: _updateControllerPosition,
-              onHorizontalDragStart: (details) => _updatePageSnapping(false),
-              onHorizontalDragEnd: (details) => _updatePageSnapping(true),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _pageSnappingValueNotifier,
-                builder: (context, pageSnapping, _) {
-                  return PageView.builder(
-                    controller: _controller,
-                    onPageChanged: _onPageChanged,
-                    pageSnapping: pageSnapping,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (BuildContext context, int i) {
-                      final index = i % widget.children.length;
-                      return Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                        child: widget.children.elementAt(index),
-                      );
-                    },
+      child: SizedBox(
+        height: 90.0.h,
+        child: GestureDetector(
+          onPanDown: (_) => _updatePageSnapping(false),
+          onPanCancel: () => _updatePageSnapping(true),
+          onHorizontalDragUpdate: _updateControllerPosition,
+          onHorizontalDragStart: (details) => _updatePageSnapping(false),
+          onHorizontalDragEnd: (details) => _updatePageSnapping(true),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _pageSnappingValueNotifier,
+            builder: (context, pageSnapping, _) {
+              return PageView.builder(
+                controller: _controller,
+                pageSnapping: pageSnapping,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (BuildContext context, int i) {
+                  final index = i % widget.children.length;
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                    child: widget.children.elementAt(index),
                   );
                 },
-              ),
-            ),
-          ),
-          ValueListenableBuilder<int>(
-            valueListenable: _indexValueNotifier,
-            builder: (context, currentIndex, _) {
-              return PageIndicator(
-                currentIndex: currentIndex,
-                length: widget.children.length,
               );
             },
           ),
-        ],
+        ),
       ),
     );
   }

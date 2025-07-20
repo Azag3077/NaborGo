@@ -8,16 +8,21 @@ import '../../../components/place_holders.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/duration.dart';
 import '../../../data/models/vendor_service.dart';
-import '../../../routers/router.dart';
 
 final _showLeftIconButtonStateProvider =
     StateProvider.autoDispose<bool>((_) => false);
 
 class SuggestedVendorsBottomSheetContent extends ConsumerStatefulWidget {
-  const SuggestedVendorsBottomSheetContent(this.vendors, this.agentNoun, {super.key});
+  const SuggestedVendorsBottomSheetContent({
+    super.key,
+    required this.suggestedVendors,
+    required this.onSkip,
+    required this.onVendor,
+  });
 
-  final List<VendorService> vendors;
-  final String agentNoun;
+  final SuggestedVendors suggestedVendors;
+  final VoidCallback onSkip;
+  final ValueChanged<VendorService> onVendor;
 
   @override
   ConsumerState createState() => _SuggestedVendorsBottomSheetContentState();
@@ -105,6 +110,9 @@ class _SuggestedVendorsBottomSheetContentState
   @override
   Widget build(BuildContext context) {
     final showLeftIconButton = ref.watch(_showLeftIconButtonStateProvider);
+    final vendors = widget.suggestedVendors.vendors;
+    final agentNoun = widget.suggestedVendors.agentNoun;
+
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -112,8 +120,8 @@ class _SuggestedVendorsBottomSheetContentState
           Padding(
             padding: _padding,
             child: Text(
-              'We found ${widget.vendors.length} trusted ${widget.agentNoun}'
-              '${widget.vendors.length > 1 ? 's' : ''} very close to you',
+              'We found ${vendors.length} trusted $agentNoun'
+              '${vendors.length > 1 ? 's' : ''} very close to you',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
@@ -138,10 +146,11 @@ class _SuggestedVendorsBottomSheetContentState
           24.0.verticalSpace,
 
           ///
-          if (widget.vendors.length == 1) ...[
+          if (vendors.length == 1) ...[
             VendorCard(
-              vendor: widget.vendors.first,
+              vendor: vendors.first,
               width: _width + 50.0.w,
+              onVendor: widget.onVendor,
             ),
             12.0.verticalSpace,
           ] else ...[
@@ -151,7 +160,7 @@ class _SuggestedVendorsBottomSheetContentState
                 controller: _controller,
                 padding: _scrollPadding,
                 scrollDirection: Axis.horizontal,
-                children: widget.vendors.asMap().entries.map((entry) {
+                children: vendors.asMap().entries.map((entry) {
                   return Padding(
                     padding: EdgeInsets.only(
                       left: entry.key == 0 ? 0 : _gap,
@@ -159,6 +168,7 @@ class _SuggestedVendorsBottomSheetContentState
                     child: VendorCard(
                       vendor: entry.value,
                       width: _width,
+                      onVendor: widget.onVendor,
                     ),
                   );
                 }).toList(),
@@ -196,7 +206,8 @@ class _SuggestedVendorsBottomSheetContentState
             child: SizedBox(
               width: 200.0.w,
               child: CustomFilledButton(
-                onPressed: () => pop(context, true),
+                // onPressed: () => pop(context, true),
+                onPressed: widget.onSkip,
                 text: 'Skip & Post now',
               ),
             ),
@@ -213,9 +224,11 @@ class VendorCard extends StatelessWidget {
     super.key,
     required this.width,
     required this.vendor,
+    required this.onVendor,
   });
 
   final VendorService vendor;
+  final ValueChanged<VendorService> onVendor;
   final double width;
 
   @override
@@ -225,7 +238,8 @@ class VendorCard extends StatelessWidget {
     final jobCount = vendor.completedJobCount;
 
     return GestureDetector(
-      onTap: () => pop(context, vendor),
+      // onTap: () => pop(context, vendor),
+      onTap: () => onVendor(vendor),
       child: Container(
         padding: EdgeInsets.all(8.0.sp),
         width: width,

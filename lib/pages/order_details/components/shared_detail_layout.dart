@@ -109,13 +109,13 @@ class SharedDetailLayout extends ConsumerWidget {
   }
 
   Widget _buildStatusHelperTextContainer(RegularOrderStatus status) {
-    // if (isCurrentUserCustomer) return const SizedBox.shrink();
-
     if (status == RegularOrderStatus.$Accepted || status == RegularOrderStatus.$AwaitingPayment){
       if (dispute != null){
           return _buildDisputeBanner();
         }
     }
+
+    if (isCurrentUserCustomer) return const SizedBox.shrink();
 
     late final Color bgColor;
     late final Color fgColor;

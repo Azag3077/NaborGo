@@ -170,7 +170,7 @@ abstract class OrdersController {
   }
 
   static Future<OrderDetails> getFullOrderDetails(
-      OrderDetailsRequest request) async {
+      OrderDetailsRequest request,) async {
     final id = request.id;
     final isPost = request.isPost;
 
@@ -179,7 +179,8 @@ abstract class OrdersController {
     return OrderDetails.fromJson(response.data, hasExtra: true);
   }
 
-  static Future<ApiResponse<OrderPendingAction?>> getPendingAction() async {
+  @Deprecated('To be removed.')
+  static Future<ApiResponse<OrderPendingAction?>> getPendingActionOld() async {
     try {
       final response =
           await DioClient.dio.get('$customerOrderEndpoint/pending-action');
@@ -198,6 +199,20 @@ abstract class OrdersController {
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
+  }
+
+  static Future<OrderPendingAction?> getPendingAction() async {
+    /// Gracefully avoid making the request by
+    /// returning null if user is not authenticated.
+    if (DioClient.tokens?.access == null) return null;
+
+    const path = '$customerOrderEndpoint/pending-action';
+    final response = await DioClient.dio.get(path);
+
+    if (response.data == null) return null;
+    if (response.data is! Map) return null;
+
+    return OrderPendingAction.fromJson(response.data);
   }
 
   static Future<ChatScreenArgs> getParticipantNameByOrderId(String id) async {
@@ -295,35 +310,10 @@ abstract class OrdersController {
     }
   }
 
-  static Future<VendorOrderDetails> geCustomerOrderDetails(String id) async {
-    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
-
-    return VendorOrderDetails.fromJson(response.data);
-  }
-
   static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {
     final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
 
     return VendorOrderDetails.fromJson(response.data);
-  }
-
-  static Future<VendorOrder> getMessages({
-    required String status,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      vendorOrderEndpoint,
-      queryParameters: {
-        'OrderStatus': status,
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-
-    return VendorOrder.fromJson(response.data);
   }
 
   static Future<(String, int)> trackVendor(String id) async {

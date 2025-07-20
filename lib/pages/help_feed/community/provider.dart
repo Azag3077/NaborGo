@@ -88,13 +88,8 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     final wasSuccessful = await onRefresh();
     ref.read(isSilentlyReloadingStateProvider.notifier).state = false;
 
-    if (wasSuccessful == true) {
-      controller.animateTo(
-        0,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.linear,
-      );
-    }
+    if (wasSuccessful != true || !controller.hasClients) return;
+    controller.animateTo(0, duration: Durations.long2, curve: Curves.linear);
   }
 
   void updateStatus(int postId, RegularOrderStatus status) {

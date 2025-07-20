@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
-import '../../data/models/vendor_service.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
@@ -198,20 +197,49 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       return showToast(suggestedVendorsResponse.error!.message);
     }
 
-    final vendors = suggestedVendorsResponse.data!.vendors;
-    if (vendors.isNotEmpty) {
-      pop(context);
-      final result = await _showSuggestedVendorsBottomSheet(context, vendors, suggestedVendorsResponse.data!.agentNoun);
-
-      if (result == null || !context.mounted) return;
-
-      if (result is VendorService) {
-        pushNamed(context, VendorProfilePage.routeName, arguments: result);
-        return;
-      }
-
-      showSpinnerDialog(context);
+    final suggestedVendors = suggestedVendorsResponse.data;
+    // Cleaner
+    if (suggestedVendors != null) {
+      pop(context);  // Removes the spinner
+      return showModalBottomSheet(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
+        builder: (_) => SuggestedVendorsBottomSheetContent(
+          suggestedVendors: suggestedVendors,
+          onSkip: () => _postRequest(
+            context: context,
+            description: description,
+            showSpinner: true,
+            postId: postId,
+            title: title,
+          ),
+          onVendor: (vendor) =>
+              pushNamed(context, VendorProfilePage.routeName, arguments: vendor),
+        ),
+      );
     }
+
+    if (!context.mounted) return;
+
+    _postRequest(
+      context: context,
+      description: description,
+      showSpinner: false,
+      postId: postId,
+      title: title,
+    );
+  }
+
+  Future<void> _postRequest({
+    required BuildContext context,
+    required bool showSpinner,
+    int? postId,
+    required String title,
+    required String description,
+  }) async {
+    if (showSpinner) showSpinnerDialog(context);
 
     final result = await FeedController.postFeed(
       id: postId,
@@ -252,6 +280,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   Future<void> _handleSuccess(BuildContext context, (int, String) data) async {
+    pop(context);
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
@@ -262,6 +291,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       builder: (_) => const SuccessfulBottomSheet(
         title: 'Post Confirmed',
         actionButtonText: 'View post',
+        showBackButton: true,
       ),
     );
 
@@ -284,19 +314,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 
-  Future _showSuggestedVendorsBottomSheet(
-    BuildContext context,
-    List<VendorService> vendors,
-    String agentNoun
-  ) async {
-    return await showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      sheetAnimationStyle: AnimationStyle(
-        duration: const Duration(milliseconds: 500),
-      ),
-      builder: (_) => SuggestedVendorsBottomSheetContent(vendors, agentNoun),
-    );
-  }
+  // Future _showSuggestedVendorsBottomSheet(
+  //   BuildContext context,
+  //   SuggestedVendors suggestedVendors,
+  // ) async {
+  //   return await showModalBottomSheet(
+  //     context: context,
+  //     showDragHandle: true,
+  //     isScrollControlled: true,
+  //     sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
+  //     builder: (_) => SuggestedVendorsBottomSheetContent(suggestedVendors,),
+  //   );
+  // }
 }
