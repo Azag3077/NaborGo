@@ -59,6 +59,5 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
-      true;
+  bool shouldRebuild(covariant StickyHeaderDelegate oldDelegate) => true;
 }

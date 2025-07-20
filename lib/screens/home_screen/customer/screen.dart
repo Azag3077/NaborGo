@@ -12,7 +12,6 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
-import '../../../data/models/order_pending_action.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
@@ -20,8 +19,8 @@ import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
-import 'components/home_card.dart';
 import 'components/pending_action_banner.dart';
+import 'components/sticky_header_delegate.dart';
 import 'components/swiper.dart';
 import 'provider.dart';
 
@@ -36,29 +35,21 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider);
-    final catAsyncValue = ref.watch(homeServicesFutureProvider);
-    final notifier = ref.read(customerHomePageProvider);
-    final categories = catAsyncValue.valueOrNull;
+    final mainNotifier = ref.read(customerHomePageProvider);
 
-    final postAsyncValue = ref.watch(communityTabProvider);
+    final pendingActionAsync = ref.watch(customerPendingActionsProvider);
+    final catAsync = ref.watch(homeServicesFutureProvider);
+    final commAsync = ref.watch(communityTabProvider);
+
     final postNotifier = ref.read(communityTabProvider.notifier);
-
-    final isAuthenticated = userProfile != null && !userProfile.isGuest;
-
-    AsyncValue<OrderPendingAction?> pendingActionAsyncValue =
-        const AsyncValue.data(null);
-
-    if (isAuthenticated) {
-      pendingActionAsyncValue = ref.watch(customerPendingActionsProvider);
-    }
 
     return Scaffold(
       appBar: CustomerHomeAppBar(
         toolbarHeight: 98.0.h,
         firstname: userProfile?.firstName,
         imageUrl: userProfile?.photoFileUri,
-        onProfile: () => notifier.onProfile(context),
-        onBellIcon: () => notifier.onBellIcon(context),
+        onProfile: () => mainNotifier.onProfile(context),
+        onBellIcon: () => mainNotifier.onBellIcon(context),
         extraChildren: <Widget>[
           CustomTextFormField(
             hintText: Work4MeText.searchService,
@@ -67,56 +58,69 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             canRequestFocus: false,
             borderColor: epicBlue,
             radius: 8.0.r,
-            onTap: notifier.onSearchService,
+            onTap: mainNotifier.onSearchService,
             margin: EdgeInsets.zero,
           ),
           8.0.verticalSpace,
         ],
       ),
-      body: postAsyncValue.when(
-        loading: () => const CustomerHomeLoadingShimmer(),
-        error: (error, stackTrace) {
-          return NetworkErrorWidget(
-            error: error,
-            stackTrace: stackTrace,
-            actionCallback: notifier.onRetry,
-          );
-        },
-        data: (state) {
+      body: Builder(
+        builder: (BuildContext context) {
+          final asyncValues = [pendingActionAsync, catAsync, commAsync];
+          final anyIsLoading = asyncValues.any((e) => e.isLoading);
+          final allHasValue = asyncValues.every((e) => e.hasValue);
+          final anyHasError = asyncValues.any((e) => e.hasError);
+
+          if (anyHasError && !anyIsLoading) {
+            final asyncValue = asyncValues.firstWhere((e) {
+              return e.error != null && e.stackTrace != null;
+            });
+
+            return NetworkErrorWidget(
+              error: asyncValue.error!,
+              stackTrace: asyncValue.stackTrace!,
+              actionCallback: () => mainNotifier.refreshState(true),
+            );
+          }
+
+          /// Show loading state only if any async value is still loading.
+          /// But hide if loading and all the async have been previously
+          /// loaded and all have values.
+          /// Finally, if any is loading and all don't have values any at
+          /// least one of the async has error, show the loading state.
+          if (anyIsLoading && !allHasValue || anyHasError) {
+            return const CustomerHomeLoadingShimmer();
+          }
+
+          final pendingAction = pendingActionAsync.value;
+          final categories = catAsync.value!;
+          final feeds = commAsync.value!;
+
           const limit = 8;
-          final len = categories?.services.length ?? 0;
+          final len = categories.services.length;
           final end = len == limit ? limit : min(limit - 1, len);
-          final sublist = categories?.services.sublist(0, end) ?? [];
+          final sublist = categories.services.sublist(0, end);
           final sublist1 = sublist.sublist(0, min(4, sublist.length));
           sublist.removeRange(0, min(4, sublist.length));
 
           final showMoreButton = len > limit;
 
           return PaginatedScrollView(
-            data: state.data,
-            totalCount: state.totalCount,
+            data: feeds.data,
+            totalCount: feeds.totalCount,
             onFetch: postNotifier.onFetch,
-            onRefresh: postNotifier.onRefresh,
+            onRefresh: mainNotifier.refreshState,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
               SliverToBoxAdapter(child: 12.0.verticalSpace),
 
               // Pending action
-              if (isAuthenticated)
-                pendingActionAsyncValue.when(
-                  data: (order) {
-                    if (order == null) {
-                      return const SliverToBoxAdapter(child: SizedBox.shrink());
-                    }
-
-                    return PendingActionBanner(
-                      order: order,
-                      currentUserId: userProfile.id,
-                      onViewOrder: () => notifier.onViewOrder(context, order),
-                    );
-                  },
-                  loading: () => const SliverToBoxAdapter(),
-                  error: (e, st) => const SliverToBoxAdapter(),
+              if (pendingAction != null)
+                PendingActionBanner(
+                  currentUserId: userProfile!.id,
+                  order: pendingAction,
+                  onViewOrder: () =>
+                      mainNotifier.onViewOrder(context, pendingAction),
                 ),
 
               SwiperView(
@@ -175,13 +179,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 }),
               ),
 
+              /// Services and View more row
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
                     child: InkWell(
-                      onTap: notifier.onMoreQuickRequest,
+                      onTap: mainNotifier.onMoreQuickRequest,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
@@ -205,72 +210,26 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               ),
               SliverToBoxAdapter(child: 8.0.verticalSpace),
 
-              // First 4 categories
+              /// First 4 categories
               SliverToBoxAdapter(
-                child: GridView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 40.0.w,
-                    mainAxisSpacing: 8.0.h,
-                    childAspectRatio: 0.7,
-                  ),
-                  children: sublist1.map(
-                    (service) {
-                      return QuickRequestCard(
-                        key: ValueKey<int>(service.id),
-                        id: service.id,
-                        iconUrl: service.iconUrl,
-                        color: service.iconBgColor,
-                        text: service.name,
-                        onPressed: () =>
-                            notifier.onQuickRequest(context, service),
-                      );
-                    },
-                  ).toList(),
+                child: CategoriesGrid(
+                  categories: sublist1,
+                  onCategory: (service) =>
+                      mainNotifier.onQuickRequest(context, service),
                 ),
               ),
               SliverToBoxAdapter(child: 8.0.verticalSpace),
 
-              // Remaining categories
+              /// Remaining categories
               SliverPersistentHeader(
                 pinned: true,
                 delegate: StickyHeaderDelegate(
-                  child: GridView(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 40.0.w,
-                      mainAxisSpacing: 8.0.h,
-                      childAspectRatio: 0.7,
-                    ),
-                    children: <Widget>[
-                      ...sublist.map(
-                        (service) {
-                          return QuickRequestCard(
-                            key: ValueKey<int>(service.id),
-                            id: service.id,
-                            iconUrl: service.iconUrl,
-                            color: service.iconBgColor,
-                            text: service.name,
-                            onPressed: () =>
-                                notifier.onQuickRequest(context, service),
-                          );
-                        },
-                      ),
-                      if (showMoreButton)
-                        QuickRequestCard(
-                          key: const ValueKey<int>(-1),
-                          iconUrl: Work4MeSvgAssets.more,
-                          color: serviceColor8,
-                          text: Work4MeText.service8,
-                          onPressed: notifier.onMoreQuickRequest,
-                        ),
-                    ],
+                  child: CategoriesGrid(
+                    categories: sublist,
+                    onCategory: (service) =>
+                        mainNotifier.onQuickRequest(context, service),
+                    onMore:
+                        showMoreButton ? mainNotifier.onMoreQuickRequest : null,
                   ),
                 ),
               ),
@@ -280,7 +239,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: EarnByHelpingBanner(
-                    onExplore: notifier.onCommunity,
+                    onExplore: mainNotifier.onCommunity,
                   ),
                 ),
               ),
@@ -324,7 +283,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               ),
               SliverToBoxAdapter(child: 12.0.verticalSpace),
 
-              if (state.data.isEmpty)
+              if (feeds.data.isEmpty)
                 SliverToBoxAdapter(
                   child: Center(
                     child: Column(
@@ -347,7 +306,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                           ),
                         ),
                         FilledButton(
-                          onPressed: () => notifier.onPostFeed(context),
+                          onPressed: () => mainNotifier.onPostFeed(context),
                           style: FilledButton.styleFrom(
                             backgroundColor: epicBlue,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -375,7 +334,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 )
             ],
             itemBuilder: (context, int index) {
-              final details = state.data.elementAt(index);
+              final details = feeds.data.elementAt(index);
               final isUserFeed = details.userId == userProfile!.id;
 
               if (isUserFeed) {

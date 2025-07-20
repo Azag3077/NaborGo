@@ -25,13 +25,8 @@ class _Provider {
 
   final Ref ref;
 
-  Future<void> onQuickRequest(BuildContext context, Service service) async {
-    pushNamed(context, VendorsPage.routeName, arguments: service);
-    Future.delayed(const Duration(seconds: 1), () {
-      ref.invalidate(homeServicesFutureProvider);
-      ref.read(searchServicesFutureNotifierProvider.notifier).fetchInitial();
-    });
-  }
+  Future<void> onQuickRequest(BuildContext context, Service service) async =>
+      pushNamed(context, VendorsPage.routeName, arguments: service);
 
   Future<void> onSearchService() async {
     _switchBottomNavTo(1);
@@ -40,6 +35,18 @@ class _Provider {
   }
 
   void onMoreQuickRequest() => _switchBottomNavTo(1);
+
+  Future<void> refreshState([bool showLoadingState = false]) async {
+    ref.invalidate(customerPendingActionsProvider);
+    ref.invalidate(homeServicesFutureProvider);
+
+    if (showLoadingState) {
+      return await ref.read(communityTabProvider.notifier).onRetry();
+    } else {
+      await ref.read(communityTabProvider.notifier).onRefresh();
+      return;
+    }
+  }
 
   void _switchBottomNavTo(int index) =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
@@ -104,24 +111,8 @@ final homeServicesFutureProvider = FutureProvider<ServicesData>(
     (_) async => await ServicesController.getServices(pageSize: 9));
 
 final customerPendingActionsProvider =
-    FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
-  final response = await OrdersController.getPendingAction();
-  if (response.hasError) {
-    return null;
-  }
-
-  final action = response.data;
-  if (action == null) {
-    return null;
-  }
-
-  final seen = await PendingActionSeenStorage.hasSeen(action.id, action.status);
-  if (seen) {
-    return null;
-  }
-
-  return action;
-});
+    FutureProvider.autoDispose<OrderPendingAction?>(
+        (ref) async => await OrdersController.getPendingAction());
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
