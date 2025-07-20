@@ -18,7 +18,7 @@ class VendorOrder {
   });
 
   final String id;
-  final num price;
+  final num? price;
   final String serviceAction;
   final String otherPartyName;
   final String? otherPartyPhotoFileUri;
@@ -97,42 +97,61 @@ class VendorOrder {
 }
 
 class VendorOrderDetails {
+  final String reference;
+  final String serviceName;
+  final String? requestMessage;
+  final String customerAddress;
+  final RegularOrderStatus status;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
+  final bool? startAgreed;
+  final bool startAgreementReinitiated;
+  final bool cancelledByCurrentUser;
+  final Dispute? dispute;
+  final List<String> fileUris;
+  final DateTime? paymentDate;
+  final num amount;
+
   VendorOrderDetails({
-    required this.id,
-    required this.customerFirstName,
-    required this.customerLastName,
-    required this.photoFileUri,
-    required this.city,
+    required this.reference,
+    required this.serviceName,
+    required this.requestMessage,
+    required this.customerAddress,
+    required this.status,
     required this.acceptedDate,
     required this.completedDate,
-    required this.status,
+    required this.price,
+    required this.priceAgreed,
+    required this.priceLastProposedByCurrentUser,
+    required this.startAgreed,
+    required this.startAgreementReinitiated,
+    required this.cancelledByCurrentUser,
+    required this.dispute,
+    required this.fileUris,
     required this.paymentDate,
     required this.amount,
   });
 
-  final String id;
-  final String customerFirstName;
-  final String customerLastName;
-  final String photoFileUri;
-  final String city;
-  final num amount;
-  final RegularOrderStatus status;
-  final DateTime acceptedDate;
-  final DateTime completedDate;
-  final DateTime paymentDate;
-
-  factory VendorOrderDetails.fromJson(Map<String, dynamic> json) {
-    return VendorOrderDetails(
-      id: json['id'],
-      customerFirstName: json['customerFirstName'],
-      customerLastName: json['customerLastName'],
-      photoFileUri: json['photoFileUri'],
-      city: json['city'],
-      amount: json['amount'],
-      status: RegularOrderStatus.parse(json['status']),
-      acceptedDate: DateTime.parse(json['acceptedDate']),
-      completedDate: DateTime.parse(json['completedDate']),
-      paymentDate: DateTime.parse(json['paymentDate']),
-    );
-  }
+  factory VendorOrderDetails.fromJson(Map<String, dynamic> json) => VendorOrderDetails(
+    reference: json['reference'],
+    serviceName: json['serviceName'],
+    requestMessage: json['requestMessage'],
+    customerAddress: json['customerAddress'],
+    status: RegularOrderStatus.parse(json['status']),
+    acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+    completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+    paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
+    price: json['price'],
+    priceAgreed: json['priceAgreed'],
+    priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+    startAgreed: json['startAgreed'],
+    startAgreementReinitiated: json['startAgreementReinitiated'],
+    cancelledByCurrentUser: json['cancelledByCurrentUser'],
+    dispute: json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+    fileUris: List<String>.from(json['fileUris']),
+    amount: json['amount'],
+  );
 }

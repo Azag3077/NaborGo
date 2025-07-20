@@ -170,7 +170,7 @@ abstract class OrdersController {
   }
 
   static Future<OrderDetails> getFullOrderDetails(
-      OrderDetailsRequest request) async {
+      OrderDetailsRequest request,) async {
     final id = request.id;
     final isPost = request.isPost;
 
@@ -310,35 +310,10 @@ abstract class OrdersController {
     }
   }
 
-  static Future<VendorOrderDetails> geCustomerOrderDetails(String id) async {
-    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
-
-    return VendorOrderDetails.fromJson(response.data);
-  }
-
   static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {
     final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
 
     return VendorOrderDetails.fromJson(response.data);
-  }
-
-  static Future<VendorOrder> getMessages({
-    required String status,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      vendorOrderEndpoint,
-      queryParameters: {
-        'OrderStatus': status,
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-
-    return VendorOrder.fromJson(response.data);
   }
 
   static Future<(String, int)> trackVendor(String id) async {

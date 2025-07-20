@@ -4,6 +4,7 @@ import '../../data/enums.dart';
 import '../post/customer/page.dart';
 import '../post/vendor/page.dart';
 import 'regular/customer/page.dart';
+import 'regular/vendor/page.dart';
 
 enum PostOrderDetailsRoutedFrom {
   community,
@@ -39,11 +40,19 @@ class OrderDetailsPageBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pageArgs.isRegularOrder) {
-      return CustomerOrderDetailsPage(
+      if (pageArgs.isOwnedByCurrentUser) {
+        return CustomerOrderDetailsPage(
+          orderId: pageArgs.postId,
+          routedFrom: pageArgs.routedFrom,
+          orderTab: pageArgs.orderTab,
+          orderDetails: pageArgs.object,
+        );
+      }
+      return VendorOrderDetailsPage(
         orderId: pageArgs.postId,
         routedFrom: pageArgs.routedFrom,
         orderTab: pageArgs.orderTab,
-        orderDetails: pageArgs.object,
+        object: pageArgs.object,
       );
     }
 
