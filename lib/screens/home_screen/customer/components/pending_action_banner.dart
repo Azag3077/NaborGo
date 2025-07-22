@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -8,66 +6,30 @@ import '../../../../constants/text_style_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
+import 'accepted_action_banner.dart';
 
-class PendingActionBanner extends StatefulWidget {
+class PendingActionBanner extends StatelessWidget {
   final OrderPendingAction order;
   final String currentUserId;
   final VoidCallback onViewOrder;
 
-  const PendingActionBanner({
-    super.key,
-    required this.order,
-    required this.currentUserId,
-    required this.onViewOrder,
-  });
+  const PendingActionBanner(
+      {super.key,
+      required this.order,
+      required this.currentUserId,
+      required this.onViewOrder});
+
+  bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
   @override
-  State<PendingActionBanner> createState() => _PendingActionBannerState();
-}
-
-class _PendingActionBannerState extends State<PendingActionBanner> {
-  Timer? _timer;
-  Duration? _timeLeft;
-
-  bool get isCurrentUserCustomer => widget.order.customerUserId == widget.currentUserId;
-
-  bool get shouldShowCountdown =>
-      widget.order.status == RegularOrderStatus.$Accepted &&
-      widget.order.vendorMovementDeadlineUtc != null;
-
-  @override
-  void initState() {
-    super.initState();
-    if (shouldShowCountdown) {
-      _updateTimeLeft();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateTimeLeft());
-    }
-  }
-
-  void _updateTimeLeft() {
-    final deadline = widget.order.vendorMovementDeadlineUtc!;
-    final now = DateTime.now().toLocal();
-    final diff = deadline.difference(now);
-    setState(() {
-      _timeLeft = diff.isNegative ? Duration.zero : diff;
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  String get _countdownText {
-    if (_timeLeft == null) return '';
-    final minutes = _timeLeft!.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = _timeLeft!.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
- @override
   Widget build(BuildContext context) {
+    if (order.status == RegularOrderStatus.$Accepted) {
+      return AcceptedOrderBanner(
+        order: order,
+        currentUserId: currentUserId,
+        onViewOrder: onViewOrder,
+      );
+    }
     return SliverToBoxAdapter(
       child: AnimatedAlertBanner(
         duration: const Duration(milliseconds: 400),
@@ -101,22 +63,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
                       SizedBox(height: 8.h),
                       Text(_descriptionText,
                           style: Work4MeTextStyle.body3Regular.copyWith(
-                            fontSize: 13.spMin,
-                            color: Colors.grey.shade700,
-                          )),
-                      if (shouldShowCountdown && _timeLeft != null) ...[
-                        SizedBox(height: 6.h),
-                        Text(
-                          _timeLeft!.inSeconds == 0
-                              ? 'Vendor is late'
-                              : 'Vendor arriving in $_countdownText',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: _timeLeft!.inSeconds == 0 ? Colors.red : Colors.black87,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                              fontSize: 13.spMin, color: Colors.grey.shade700)),
                       SizedBox(height: 8.h),
                       Align(
                         alignment: Alignment.centerRight,
@@ -124,7 +71,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
                           constraints: BoxConstraints(maxWidth: 150.w),
                           child: CustomFilledButton(
                             text: 'View Order',
-                            onPressed: widget.onViewOrder,
+                            onPressed: onViewOrder,
                           ),
                         ),
                       ),
@@ -140,7 +87,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
   }
 
   String get _titleText {
-    switch (widget.order.status) {
+    switch (order.status) {
       case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
@@ -149,10 +96,10 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
         return 'Waiting for Vendor';
 
       case RegularOrderStatus.$Accepted:
-        if (widget.order.postId == null) {
-          if (widget.order.priceAgreed == true) {
+        if (order.postId == null) {
+          if (order.priceAgreed == true) {
             return 'Price Agreed';
-          } else if (widget.order.lastNegotiatedUserId == widget.currentUserId) {
+          } else if (order.lastNegotiatedUserId == currentUserId) {
             return isCurrentUserCustomer
                 ? 'Waiting for Vendor Price'
                 : 'Waiting for Customer Response';
@@ -188,7 +135,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
   }
 
   String get _descriptionText {
-    switch (widget.order.status) {
+    switch (order.status) {
       case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
@@ -199,10 +146,10 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
             : 'You have a new request. Review and accept if suitable.';
 
       case RegularOrderStatus.$Accepted:
-        if (widget.order.postId == null) {
-          if (widget.order.priceAgreed == true) {
+        if (order.postId == null) {
+          if (order.priceAgreed == true) {
             return 'Price has been agreed by both parties.';
-          } else if (widget.order.lastNegotiatedUserId == widget.currentUserId) {
+          } else if (order.lastNegotiatedUserId == currentUserId) {
             return isCurrentUserCustomer
                 ? 'You proposed a price. Waiting for vendor response.'
                 : 'You proposed a price. Waiting for customer response.';
@@ -248,7 +195,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
   }
 
   Widget _buildStatusIcon() {
-    switch (widget.order.status) {
+    switch (order.status) {
       case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
@@ -257,7 +204,7 @@ class _PendingActionBannerState extends State<PendingActionBanner> {
         return _buildPendingIcon();
 
       case RegularOrderStatus.$Accepted:
-        return widget.order.priceAgreed == true
+        return order.priceAgreed == true
             ? _buildAcceptedIcon()
             : _buildWaitingPriceIcon();
 

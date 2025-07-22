@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -30,14 +29,24 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   Timer? _timer;
   Duration? _timeLeft;
 
+  bool get _isWarning => widget.order.vendorWillBeLate == true;
+
+  bool get _isLate =>
+      widget.order.vendorMovementDeadlineUtc != null &&
+      DateTime.now().isAfter(widget.order.vendorMovementDeadlineUtc!);
+
+  bool get _showCountdown =>
+      !_isWarning &&
+      !_isLate &&
+      widget.order.vendorMovementDeadlineUtc != null;
+
   @override
   void initState() {
     super.initState();
     isCustomer = widget.order.customerUserId == widget.currentUserId;
 
-    final deadline = widget.order.movementDeadline;
-    if (deadline != null && DateTime.now().isBefore(deadline)) {
-      _timeLeft = deadline.difference(DateTime.now());
+    if (_showCountdown) {
+      _timeLeft = widget.order.vendorMovementDeadlineUtc!.difference(DateTime.now());
       _startCountdown();
     }
   }
@@ -45,17 +54,13 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   void _startCountdown() {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final now = DateTime.now();
-      final deadline = widget.order.movementDeadline;
+      final deadline = widget.order.vendorMovementDeadlineUtc;
 
       if (deadline == null || now.isAfter(deadline)) {
         _timer?.cancel();
-        setState(() {
-          _timeLeft = Duration.zero;
-        });
+        setState(() => _timeLeft = Duration.zero);
       } else {
-        setState(() {
-          _timeLeft = deadline.difference(now);
-        });
+        setState(() => _timeLeft = deadline.difference(now));
       }
     });
   }
@@ -66,25 +71,29 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
     super.dispose();
   }
 
-  bool get _isWarning => widget.order.willBeLate == true;
-
   @override
   Widget build(BuildContext context) {
-    final isAgreed = widget.order.priceAgreed;
-    final isLastNegotiatedByMe =
+    final bool isAgreed = widget.order.priceAgreed;
+    final bool isLastNegotiatedByMe =
         widget.order.lastNegotiatedUserId == widget.currentUserId;
+
+    final Color? backgroundColor = _isWarning
+        ? const Color(0xFFFFF3CD) // yellow-tinted
+        : _isLate
+            ? const Color(0xFFFFE5E5) // red-tinted
+            : null;
 
     return SliverToBoxAdapter(
       child: AnimatedAlertBanner(
         duration: const Duration(milliseconds: 400),
         borderRadius: BorderRadius.circular(16.0.r),
-        backgroundColor: _isWarning ? Colors.orange.shade50 : Colors.white,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
           child: Container(
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: Colors.transparent,
               borderRadius: BorderRadius.circular(16.r),
+              color: backgroundColor,
               boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: Colors.grey.shade300,
@@ -94,7 +103,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                 )
               ],
             ),
-            padding: EdgeInsets.all(10.w),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -116,11 +124,37 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                           color: Colors.grey.shade700,
                         ),
                       ),
-                      if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
+
+                      // Show vendor late warning
+                      if (_isWarning) ...[
+                        SizedBox(height: 6.h),
+                        Text(
+                          'Vendor reported they will be late. You may cancel and request another, or choose to wait or contact them.',
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                            fontSize: 12.spMin,
+                            color: Colors.orange.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ]
+                      // Show late message only if not warning
+                      else if (_isLate) ...[
+                        SizedBox(height: 6.h),
+                        Text(
+                          'Vendor is late. Please follow up or contact support.',
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                            fontSize: 12.spMin,
+                            color: Colors.red.shade700,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+
+                      if (_showCountdown && _timeLeft != null && _timeLeft!.inSeconds > 0) ...[
                         SizedBox(height: 8.h),
                         Row(
                           children: [
-                            const Icon(Icons.timer_outlined, size: 16, color: epicBlue),
+                            Icon(Icons.timer_outlined, size: 16, color: epicBlue),
                             SizedBox(width: 6.w),
                             Text(
                               _formatTime(_timeLeft!),
@@ -156,23 +190,41 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
   String _getTitle(bool isAgreed, bool byMe) {
     if (widget.order.postId != null) {
-      return isCustomer ? 'Neighbor is helping you' : 'You have an active help request';
+      return isCustomer
+          ? 'Vendor is helping you'
+          : 'You have an active help request';
     }
 
-    if (isAgreed) return 'Price Agreed';
+    if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
+      return isCustomer
+          ? 'Vendor accepted your request'
+          : 'You accepted this order';
+    }
+
+    if (isAgreed) return 'Price has been agreed by both parties';
 
     if (byMe) {
-      return isCustomer ? 'Waiting for Vendor Price' : 'Waiting for Customer Response';
+      return isCustomer
+          ? 'Waiting for Vendor Price'
+          : 'Waiting for Customer Response';
     } else {
-      return isCustomer ? 'Vendor Proposed Price' : 'Customer Proposed Price';
+      return isCustomer
+          ? 'Vendor Proposed Price'
+          : 'Customer Proposed Price';
     }
   }
 
   String _getDescription(bool isAgreed, bool byMe) {
     if (widget.order.postId != null) {
       return isCustomer
-          ? 'Your neighbor is now helping you with your request.'
-          : 'You have an active request from a neighbor. Please complete it.';
+          ? 'The vendor is now helping you with your request.'
+          : 'You have an active request. Please complete it.';
+    }
+
+    if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
+      return isCustomer
+          ? 'Vendor has accepted the order and will propose a price.'
+          : 'You’ve accepted the order. Propose a price to proceed.';
     }
 
     if (isAgreed) return 'Price has been agreed by both parties.';
@@ -183,8 +235,8 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
           : 'You proposed a price. Waiting for customer response.';
     } else {
       return isCustomer
-          ? 'Vendor proposed a new price. Please respond.'
-          : 'Customer proposed a new price. Please respond.';
+          ? 'Vendor proposed a price. Please respond.'
+          : 'Customer proposed a price. Please respond.';
     }
   }
 
