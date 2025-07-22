@@ -11,6 +11,7 @@ import '../../../../pages/order_details/regular/components/banner.dart';
 class AcceptedOrderBanner extends StatefulWidget {
   final OrderPendingAction order;
   final VoidCallback onViewOrder;
+  final VoidCallback? onCancelOrder;
   final String currentUserId;
 
   const AcceptedOrderBanner({
@@ -18,6 +19,7 @@ class AcceptedOrderBanner extends StatefulWidget {
     required this.order,
     required this.currentUserId,
     required this.onViewOrder,
+    this.onCancelOrder,
   });
 
   @override
@@ -30,35 +32,29 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   Duration? _timeLeft;
 
   bool get _isWarning => widget.order.vendorWillBeLate == true;
-
   bool get _isLate =>
-      widget.order.vendorMovementDeadlineUtc != null &&
-      DateTime.now().isAfter(widget.order.vendorMovementDeadlineUtc!);
-
-  bool get _showCountdown =>
-      !_isWarning &&
-      !_isLate &&
-      widget.order.vendorMovementDeadlineUtc != null;
+      widget.order.vendorMovementDeadline != null &&
+      DateTime.now().toLocal().isAfter(widget.order.vendorMovementDeadline!);
 
   @override
   void initState() {
     super.initState();
     isCustomer = widget.order.customerUserId == widget.currentUserId;
 
-    if (_showCountdown) {
-      _timeLeft = widget.order.vendorMovementDeadlineUtc!.difference(DateTime.now());
+    final deadline = widget.order.vendorMovementDeadline;
+    if (deadline != null) {
+      _timeLeft = deadline.difference(DateTime.now().toLocal());
       _startCountdown();
     }
   }
 
   void _startCountdown() {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final now = DateTime.now();
-      final deadline = widget.order.vendorMovementDeadlineUtc;
+      final now = DateTime.now().toLocal();
+      final deadline = widget.order.vendorMovementDeadline;
 
-      if (deadline == null || now.isAfter(deadline)) {
+      if (deadline == null) {
         _timer?.cancel();
-        setState(() => _timeLeft = Duration.zero);
       } else {
         setState(() => _timeLeft = deadline.difference(now));
       }
@@ -73,15 +69,17 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isAgreed = widget.order.priceAgreed;
-    final bool isLastNegotiatedByMe =
+    final isAgreed = widget.order.priceAgreed;
+    final isLastNegotiatedByMe =
         widget.order.lastNegotiatedUserId == widget.currentUserId;
 
-    final Color? backgroundColor = _isWarning
-        ? const Color(0xFFFFF3CD) // yellow-tinted
-        : _isLate
-            ? const Color(0xFFFFE5E5) // red-tinted
+    final Color? backgroundColor = _isLate
+        ? const Color(0xFFFFE5E5)
+        : _isWarning
+            ? const Color(0xFFFFF3CD)
             : null;
+
+    final Color countdownColor = _isWarning ? Colors.orange.shade800 : epicBlue;
 
     return SliverToBoxAdapter(
       child: AnimatedAlertBanner(
@@ -125,57 +123,78 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                         ),
                       ),
 
-                      // Show vendor late warning
-                      if (_isWarning) ...[
+                      if (_isLate) ...[
                         SizedBox(height: 6.h),
                         Text(
-                          'Vendor reported they will be late. You may cancel and request another, or choose to wait or contact them.',
-                          style: Work4MeTextStyle.body3Regular.copyWith(
-                            fontSize: 12.spMin,
-                            color: Colors.orange.shade800,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ]
-                      // Show late message only if not warning
-                      else if (_isLate) ...[
-                        SizedBox(height: 6.h),
-                        Text(
-                          'Vendor is late. Please follow up or contact support.',
+                          'The vendor has not arrived. You may cancel this order and request a new vendor, or contact support for assistance.',
                           style: Work4MeTextStyle.body3Regular.copyWith(
                             fontSize: 12.spMin,
                             color: Colors.red.shade700,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-
-                      if (_showCountdown && _timeLeft != null && _timeLeft!.inSeconds > 0) ...[
-                        SizedBox(height: 8.h),
-                        Row(
-                          children: [
-                            Icon(Icons.timer_outlined, size: 16, color: epicBlue),
-                            SizedBox(width: 6.w),
-                            Text(
-                              _formatTime(_timeLeft!),
-                              style: Work4MeTextStyle.body3Regular.copyWith(
-                                color: epicBlue,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      SizedBox(height: 8.h),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 150.w),
-                          child: CustomFilledButton(
-                            text: 'View Order',
-                            onPressed: widget.onViewOrder,
+                      ] else if (_isWarning) ...[
+                        SizedBox(height: 6.h),
+                        Text(
+                          'We determined the vendor will be late. You may cancel and request another, or choose to wait or contact them.',
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                            fontSize: 12.spMin,
+                            color: Colors.orange.shade800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ],
+
+                      if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
+                        SizedBox(height: 8.h),
+                        if (_timeLeft!.inSeconds > 0) ...[
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
+                              SizedBox(width: 6.w),
+                              Expanded(
+                                child: Text(
+                                  'Vendor is expected to arrive in:',
+                                  style: Work4MeTextStyle.body3Regular.copyWith(
+                                    fontSize: 12.spMin,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 4.h),
+                        ],
+                        Text(
+                          _formatTime(_timeLeft!),
+                          style: Work4MeTextStyle.body2SemiBold.copyWith(
+                            color: countdownColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+
+                      SizedBox(height: 8.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if ((_isWarning || _isLate) && widget.onCancelOrder != null) ...[
+                            CustomTextButton(
+                              text: 'Cancel',
+                              onPressed: widget.onCancelOrder!,
+                              textColor: Colors.red,
+                            ),
+                            SizedBox(width: 12.w),
+                          ],
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: 150.w),
+                            child: CustomFilledButton(
+                              text: 'View Order',
+                              onPressed: widget.onViewOrder,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -197,7 +216,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
     if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
       return isCustomer
-          ? 'Vendor accepted your request'
+          ? 'Vendor accepted your order'
           : 'You accepted this order';
     }
 
@@ -223,7 +242,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
     if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
       return isCustomer
-          ? 'Vendor has accepted the order and will propose a price.'
+          ? 'Vendor has accepted your order. Please wait for a price proposal.'
           : 'You’ve accepted the order. Propose a price to proceed.';
     }
 
@@ -235,29 +254,29 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
           : 'You proposed a price. Waiting for customer response.';
     } else {
       return isCustomer
-          ? 'Vendor proposed a price. Please respond.'
-          : 'Customer proposed a price. Please respond.';
+          ? 'Vendor proposed a new price. Please respond.'
+          : 'Customer proposed a new price. Please respond.';
     }
   }
 
   Widget _buildStatusIcon() {
-    if (widget.order.priceAgreed == true) {
+    if (_isWarning || _isLate) {
       return _buildCircleIcon(
-        backgroundColor: const Color(0x334CAF50),
-        borderColor: const Color(0xFF4CAF50),
-        icon: Icons.check,
-        iconColor: const Color(0xFF4CAF50),
-      );
-    } else {
-      return _buildCircleIcon(
-        backgroundColor: const Color(0x33517DA2),
-        borderColor: const Color(0xFF517DA2),
-        icon: Icons.attach_money,
-        iconColor: const Color(0xFF517DA2),
+        backgroundColor: const Color(0x33FF9800),
+        borderColor: const Color(0xFFFF9800),
+        icon: Icons.hourglass_bottom,
+        iconColor: const Color(0xFFFF9800),
       );
     }
-  }
 
+    return _buildCircleIcon(
+      backgroundColor: const Color(0x33517DA2),
+      borderColor: const Color(0xFF517DA2),
+      icon: Icons.hourglass_bottom,
+      iconColor: const Color(0xFF517DA2),
+    );
+  }
+  
   Widget _buildCircleIcon({
     required Color backgroundColor,
     required Color borderColor,
@@ -292,6 +311,8 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   }
 
   String _formatTime(Duration duration) {
+    if (duration.isNegative || duration.inSeconds <= 0) return 'Time expired';
+
     final int minutes = duration.inMinutes.remainder(60);
     final int seconds = duration.inSeconds.remainder(60);
     final int hours = duration.inHours;
