@@ -134,17 +134,19 @@ class CustomTextButton extends StatelessWidget {
     super.key,
     required this.text,
     this.onPressed,
+    this.textColor,
   });
 
   final String text;
   final VoidCallback? onPressed;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: Theme.of(context).primaryColor,
+        foregroundColor: textColor ?? Theme.of(context).primaryColor,
         minimumSize: Size.zero,
         padding: EdgeInsets.symmetric(
           horizontal: 12.0.sp,
@@ -156,6 +158,7 @@ class CustomTextButton extends StatelessWidget {
     );
   }
 }
+
 
 class CustomButton extends StatelessWidget {
   const CustomButton({

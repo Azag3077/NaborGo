@@ -28,6 +28,7 @@ class PendingActionBanner extends StatelessWidget {
         order: order,
         currentUserId: currentUserId,
         onViewOrder: onViewOrder,
+        onCancelOrder: onViewOrder
       );
     }
     return SliverToBoxAdapter(

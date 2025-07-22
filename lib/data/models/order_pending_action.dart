@@ -7,7 +7,7 @@ class OrderPendingAction {
   final bool priceAgreed;
   final bool startAgreementReinitiated;
   final String customerUserId;
-  DateTime? vendorMovementDeadlineUtc; // ⏰ Deadline to start the job
+  DateTime? vendorMovementDeadline; // ⏰ Deadline to start the job
   bool? vendorWillBeLate; // ⚠️ Flag indicating lateness
   bool? startAgreed;
   String? lastNegotiatedUserId;
@@ -20,7 +20,7 @@ class OrderPendingAction {
     required this.startAgreementReinitiated,
     required this.customerUserId,
     this.vendorWillBeLate,
-    this.vendorMovementDeadlineUtc,
+    this.vendorMovementDeadline,
     this.lastNegotiatedUserId,
     this.startAgreed,
     this.postId,
@@ -36,8 +36,8 @@ class OrderPendingAction {
       priceAgreed: json['priceAgreed'],
       startAgreed: json['startAgreed'],
       startAgreementReinitiated: json['startAgreementReinitiated'],
-      vendorMovementDeadlineUtc: json['vendorMovementDeadlineUtc'] != null
-          ? DateTime.tryParse('${json['vendorMovementDeadlineUtc']}Z')?.toLocal()
+      vendorMovementDeadline: json['vendorMovementDeadline'] != null
+          ? DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toLocal()
           : null,
       vendorWillBeLate: json['vendorWillBeLate'],
     );
