@@ -6,6 +6,7 @@ import '../../../../constants/text_style_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
+import 'accepted_action_banner.dart';
 
 class PendingActionBanner extends StatelessWidget {
   final OrderPendingAction order;
@@ -22,6 +23,13 @@ class PendingActionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (order.status == RegularOrderStatus.$Accepted) {
+      return AcceptedOrderBanner(
+        order: order,
+        currentUserId: currentUserId,
+        onViewOrder: onViewOrder,
+      );
+    }
     return SliverToBoxAdapter(
       child: AnimatedAlertBanner(
         duration: const Duration(milliseconds: 400),

@@ -209,7 +209,6 @@ abstract class OrdersController {
     const path = '$customerOrderEndpoint/pending-action';
     final response = await DioClient.dio.get(path);
 
-    if (response.data == null) return null;
     if (response.data is! Map) return null;
 
     return OrderPendingAction.fromJson(response.data);
