@@ -69,8 +69,8 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final isAgreed = widget.order.priceAgreed;
-    final isLastNegotiatedByMe =
+    final bool isAgreed = widget.order.priceAgreed;
+    final bool isLastNegotiatedByMe =
         widget.order.lastNegotiatedUserId == widget.currentUserId;
 
     final Color? backgroundColor = _isLate
@@ -136,9 +136,9 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                       if (_isLate) ...[
                         SizedBox(height: 6.h),
                         Text(
-                          'The vendor did not arrive on time. You may cancel this order or contact support.',
+                          'The vendor did not arrive on time. You may cancel this order or get a new vendor.',
                           style: Work4MeTextStyle.body3Regular.copyWith(
-                            fontSize: 12.spMin,
+                            fontSize: 13.spMin,
                             color: Colors.red.shade700,
                             fontWeight: FontWeight.w600,
                           ),
@@ -162,7 +162,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                             CustomTextButton(
                               text: 'Cancel',
                               onPressed: widget.onCancelOrder!,
-                              textColor: Colors.red,
+                              textColor: Colors.red
                             ),
                             SizedBox(width: 12.w),
                           ],

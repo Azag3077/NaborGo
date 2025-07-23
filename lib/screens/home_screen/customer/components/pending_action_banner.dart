@@ -12,12 +12,14 @@ class PendingActionBanner extends StatelessWidget {
   final OrderPendingAction order;
   final String currentUserId;
   final VoidCallback onViewOrder;
+   final VoidCallback onCancelOrder;
 
   const PendingActionBanner(
       {super.key,
       required this.order,
       required this.currentUserId,
-      required this.onViewOrder});
+      required this.onViewOrder,
+      required this.onCancelOrder});
 
   bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
@@ -28,7 +30,7 @@ class PendingActionBanner extends StatelessWidget {
         order: order,
         currentUserId: currentUserId,
         onViewOrder: onViewOrder,
-        onCancelOrder: onViewOrder
+        onCancelOrder: onCancelOrder
       );
     }
     return SliverToBoxAdapter(

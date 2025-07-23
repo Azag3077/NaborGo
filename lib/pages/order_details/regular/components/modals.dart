@@ -212,17 +212,25 @@ class CancelAlertModal extends StatelessWidget {
   const CancelAlertModal({
     super.key,
     this.message,
+    this.cancelButtonText,
     required this.notifier,
     required this.callback,
+    this.id,
   });
 
   final String? message;
+
+  final String? cancelButtonText;
+
+  final String? id;
+
   final ValueNotifier<bool> notifier;
-  final Future Function(BuildContext context) callback;
+
+  final Future Function(BuildContext context, [String? id]) callback;
 
   Future<void> _onCancel(BuildContext context) async {
     notifier.value = true;
-    await callback(context);
+    await callback(context, id);
     if (context.mounted) notifier.value = false;
   }
 
@@ -269,7 +277,8 @@ class CancelAlertModal extends StatelessWidget {
                         child: AppButton.filledError(
                           onPressed: () => _onCancel(context),
                           isLoading: isLoading,
-                          text: 'Cancel',
+                          text: cancelButtonText ?? 'Cancel',
+                          
                         ),
                       ),
                     ],
