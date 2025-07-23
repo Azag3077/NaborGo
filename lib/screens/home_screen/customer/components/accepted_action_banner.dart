@@ -115,18 +115,28 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                         style: Work4MeTextStyle.body2SemiBold,
                       ),
                       SizedBox(height: 8.h),
-                      Text(
-                        _getDescription(isAgreed, isLastNegotiatedByMe),
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
-                          color: Colors.grey.shade700,
+                      if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: Text(
+                                'Estimated Arrival in ${_formatTime(_timeLeft!)}',
+                                style: Work4MeTextStyle.body3Regular.copyWith(
+                                  fontSize: 12.spMin,
+                                  color: countdownColor,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-
+                      ],
                       if (_isLate) ...[
                         SizedBox(height: 6.h),
                         Text(
-                          'The vendor has not arrived. You may cancel this order and request a new vendor, or contact support for assistance.',
+                          'The vendor did not arrive on time. You may cancel this order or contact support.',
                           style: Work4MeTextStyle.body3Regular.copyWith(
                             fontSize: 12.spMin,
                             color: Colors.red.shade700,
@@ -136,7 +146,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                       ] else if (_isWarning) ...[
                         SizedBox(height: 6.h),
                         Text(
-                          'We determined the vendor will be late. You may cancel and request another, or choose to wait or contact them.',
+                          'Vendor may be delayed. You can cancel or message them.',
                           style: Work4MeTextStyle.body3Regular.copyWith(
                             fontSize: 12.spMin,
                             color: Colors.orange.shade800,
@@ -144,37 +154,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                           ),
                         ),
                       ],
-
-                      if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
-                        SizedBox(height: 8.h),
-                        if (_timeLeft!.inSeconds > 0) ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
-                              SizedBox(width: 6.w),
-                              Expanded(
-                                child: Text(
-                                  'Vendor is expected to arrive in:',
-                                  style: Work4MeTextStyle.body3Regular.copyWith(
-                                    fontSize: 12.spMin,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 4.h),
-                        ],
-                        Text(
-                          _formatTime(_timeLeft!),
-                          style: Work4MeTextStyle.body2SemiBold.copyWith(
-                            color: countdownColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-
                       SizedBox(height: 8.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
@@ -208,54 +187,23 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   }
 
   String _getTitle(bool isAgreed, bool byMe) {
+    if (_isLate) return '⚠️ Vendor is Late';
+    if (_isWarning) return '⚠️ Vendor May Be Late';
+
     if (widget.order.postId != null) {
-      return isCustomer
-          ? 'Vendor is helping you'
-          : 'You have an active help request';
+      return isCustomer ? '🙌 Help In Progress' : 'Active Help Request';
     }
 
     if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
-      return isCustomer
-          ? 'Vendor accepted your order'
-          : 'You accepted this order';
+      return '✅ Vendor Accepted';
     }
 
-    if (isAgreed) return 'Price has been agreed by both parties';
+    if (isAgreed) return '✅ Price Agreed';
 
     if (byMe) {
-      return isCustomer
-          ? 'Waiting for Vendor Price'
-          : 'Waiting for Customer Response';
+      return '⏳ Waiting for Vendor Response';
     } else {
-      return isCustomer
-          ? 'Vendor Proposed Price'
-          : 'Customer Proposed Price';
-    }
-  }
-
-  String _getDescription(bool isAgreed, bool byMe) {
-    if (widget.order.postId != null) {
-      return isCustomer
-          ? 'The vendor is now helping you with your request.'
-          : 'You have an active request. Please complete it.';
-    }
-
-    if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
-      return isCustomer
-          ? 'Vendor has accepted your order. Please wait for a price proposal.'
-          : 'You’ve accepted the order. Propose a price to proceed.';
-    }
-
-    if (isAgreed) return 'Price has been agreed by both parties.';
-
-    if (byMe) {
-      return isCustomer
-          ? 'You proposed a price. Waiting for vendor response.'
-          : 'You proposed a price. Waiting for customer response.';
-    } else {
-      return isCustomer
-          ? 'Vendor proposed a new price. Please respond.'
-          : 'Customer proposed a new price. Please respond.';
+      return '💬 Vendor Proposed New Price';
     }
   }
 
@@ -276,7 +224,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
       iconColor: const Color(0xFF517DA2),
     );
   }
-  
+
   Widget _buildCircleIcon({
     required Color backgroundColor,
     required Color borderColor,
