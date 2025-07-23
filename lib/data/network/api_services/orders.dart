@@ -48,11 +48,13 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> acceptOrder(String id) async {
+  static Future<ApiResponse<DateTime>> acceptOrder(String id) async {
     try {
-      await DioClient.dio.put('$orderEndpoint/$id/accept', data: {});
+      final response = await DioClient.dio.put('$orderEndpoint/$id/accept');
 
-      return ApiResponse(data: true);
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -68,16 +70,9 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> rejectOrder({
-    required String id,
-    required String comment,
-  }) async {
+  static Future<ApiResponse<bool>> rejectOrder(String id) async {
     try {
-      final data = {
-        'id': id,
-        'args': {'comment': comment}
-      };
-      await DioClient.dio.put('$orderEndpoint/$id/reject', data: data);
+      await DioClient.dio.put('$orderEndpoint/$id/reject');
 
       return ApiResponse(data: true);
     } on DioException catch (e) {
@@ -170,7 +165,8 @@ abstract class OrdersController {
   }
 
   static Future<OrderDetails> getFullOrderDetails(
-      OrderDetailsRequest request,) async {
+    OrderDetailsRequest request,
+  ) async {
     final id = request.id;
     final isPost = request.isPost;
 
@@ -231,28 +227,36 @@ abstract class OrdersController {
     }
   }
 
+  static Future<ApiResponse<bool>> markOrderAsInProgress(String id) async {
+    try {
+      await DioClient.dio.put('/orders/$id/request-start');
+
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<DateTime>> confirmOrderInProgress(
     String id,
     bool isStarted,
   ) async {
+    final path = '/orders/$id/confirm-start';
     final data = {'isStarted': isStarted};
 
     try {
-      final response =
-          await DioClient.dio.put('/orders/$id/confirm-start', data: data);
+      final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
+
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
   }
 
-  static Future<ApiResponse<bool>> setOrderPrice(
-    String id,
-    num amount,
-  ) async {
+  static Future<ApiResponse<bool>> setOrderPrice(String id, num amount) async {
     final data = {'amount': amount};
     try {
       await DioClient.dio.put('/invoices/$id/order/price', data: data);

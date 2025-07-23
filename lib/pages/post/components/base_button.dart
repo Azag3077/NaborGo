@@ -106,12 +106,15 @@ class ActionButton extends StatelessWidget {
         case RegularOrderStatus.$AwaitingPayment:
         case RegularOrderStatus.$Completed:
         case RegularOrderStatus.$Lost:
-        default:
-          return const SizedBox.shrink();
+        case RegularOrderStatus.$Created:
+        case RegularOrderStatus.$PendingStartConfirmation:
+        case RegularOrderStatus.$Started:
+        case RegularOrderStatus.$Rejected:
+        case RegularOrderStatus.$Cancelled:
       }
     }
 
-    if (text == null) return const SizedBox.square();
+    if (text == null) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(

@@ -7,7 +7,7 @@ import '../../../../components/app_buttons.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
-import '../../../../screens/orders_screen/customer/provider.dart';
+import '../../../../pages/orders/customer/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../components/shared_detail_layout.dart';
 import '../../components/service_and_ref_row.dart';

@@ -1,70 +1,45 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/spinner.dart';
-import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
-import '../../../../data/network/api_services/dispute.dart';
+import '../../../../data/models/vendor_orders.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../screens/navigation_bar_screen/provider.dart';
-import '../../../../screens/orders_screen/customer/provider.dart';
-import '../../../../screens/orders_screen/vendor/provider.dart';
-import '../../../../utils/providers.dart';
-import '../../../../utils/toast.dart';
+import '../../../../screens/chat/chat_screen.dart';
+import '../../../../screens/chat/chat_screen_args.dart';
 import '../../../dispute/page.dart';
-import '../../../help_feed/community/provider.dart';
-import '../../../help_feed/my_responses/provider.dart';
-import '../../../issue_report/page.dart';
-import '../../../order_details/providers.dart';
-import '../../../order_details/regular/customer/provider.dart';
+import '../../../post_and_regular_order_details/providers.dart';
+import '../customer/unread_chat_count_notifier.dart';
 
 final vendorRegularOrderDetailsPageProvider =
-NotifierProviderFamily<_Notifier, _State, String>(_Notifier.new);
+    AsyncNotifierProviderFamily<_Notifier, VendorOrderDetails, String>(
+        _Notifier.new);
 
-class _State {
-  const _State({
-    this.isLoadingSilently = false,
-    this.imageGridIsExpanded = true,
-  });
-
-  final bool isLoadingSilently;
-  final bool imageGridIsExpanded;
-
-  _State copyWith({
-    bool? isLoadingSilently,
-    bool? imageGridIsExpanded,
-  }) {
-    return _State(
-      isLoadingSilently: isLoadingSilently ?? this.isLoadingSilently,
-      imageGridIsExpanded: imageGridIsExpanded ?? this.imageGridIsExpanded,
-    );
-  }
-}
-
-class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, String> {
+class _Notifier extends FamilyAsyncNotifier<VendorOrderDetails, String> {
   @override
-  _State build(String arg) {
+  FutureOr<VendorOrderDetails> build(String orderId) async {
+    ref.onCancel(_onCancel);
     ref.onResume(_onResume);
-
-    OrdersController.getVendorOrderDetails(arg);
-    return const _State();
+    return await _fetchData();
   }
 
-  void _onResume() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      state = state.copyWith(isLoadingSilently: true);
-      await Future.delayed(const Duration(seconds: 1)); // FIXME::
-      state = state.copyWith(isLoadingSilently: false);
-    });
+  Future<VendorOrderDetails> _fetchData() async =>
+      await OrdersController.getVendorOrderDetails(arg);
+
+  void _onCancel() {
+    final provider = orderDetailsPageStateProvider(arg);
+    final pageNotifier = ref.read(provider.notifier);
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => pageNotifier.copyWith(isSilentlyReloading: true));
   }
 
-  void toggleImageGridExpansion() =>
-      state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
-
-  // void onPostOffer(BuildContext context) => ref
-  //     .read(navigationScreenProvider.notifier)
-  //     .showOfferBottomSheet(context, arg);
+  Future<void> _onResume() async {
+    final provider = orderDetailsPageStateProvider(arg);
+    final pageNotifier = ref.read(provider.notifier);
+    state = await AsyncValue.guard(_fetchData);
+    pageNotifier.copyWith(isSilentlyReloading: false);
+  }
 
   void onViewDisputeThread(BuildContext context, String orderId) =>
       pushNamed(context, DisputePage.routeName, arguments: (orderId, true));
@@ -149,4 +124,40 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, String> {
   //   final value = prevValue.copyWith(status: status);
   //   ref.read(mainPageProvider.notifier).updateState(value);
   // }
+
+  void onChatUser(BuildContext context, String username) {
+    ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
+
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        isRegularOrder: true,
+        orderId: arg,
+        photoFileUri: null,
+        username: username,
+      ),
+    );
+  }
+
+  void onCallUser(BuildContext context) {
+    // showModalBottomSheet(
+    //   context: context,
+    //   builder: (_) {
+    //     return BottomSheetLayout(
+    //       title: 'Call ${state.value!.otherPartyName}',
+    //       pryButtonText: Work4MeText.inAppCall,
+    //       secButtonText: Work4MeText.dialNumber,
+    //       onPryButton: () {
+    //         pop(context);
+    //         showToast('Feature coming soon');
+    //       },
+    //       onSecButton: () {
+    //         pop(context);
+    //         dialContact('08143780745');
+    //       },
+    //     );
+    //   },
+    // );
+  }
 }

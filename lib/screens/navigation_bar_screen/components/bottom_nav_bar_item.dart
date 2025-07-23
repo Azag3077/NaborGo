@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../components/badge.dart';
 import '../../../constants/color_constants.dart';
 
 class CustomBottomNavBarItem extends BottomNavigationBarItem {
@@ -45,9 +46,8 @@ class _NavBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Badge(
-      label: badge == null || badge! <= 0 ? null : Text('$badge'),
-      isLabelVisible: badge != null && (badge ?? 0) > 0,
+    return CustomBadge(
+      count: badge,
       child: SvgPicture.asset(
         icon,
         width: dimension ?? 24.0.w,

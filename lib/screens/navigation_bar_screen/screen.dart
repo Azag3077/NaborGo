@@ -6,11 +6,10 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../../pages/orders/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
-import '../orders_screen/customer/screen.dart';
-import '../orders_screen/vendor/screen.dart';
 import '../search_screen/search_screen.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
@@ -61,19 +60,19 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final role = ref.watch(userProfileProvider)!.roleNames.first;
 
     final screens = role.isCurrentUserCustomer
-        ? <Widget>[
-            const CustomerHomeScreen(),
-            const SearchScreen(),
-            const Placeholder(),
-            const HelpFeedPage(),
-            const CustomerOrdersScreen(),
+        ? const <Widget>[
+            CustomerHomeScreen(),
+            SearchScreen(),
+            Placeholder(),
+            HelpFeedPage(),
+            OrdersPage(true),
           ]
-        : <Widget>[
-            const VendorHomeScreen(),
-            const SearchScreen(),
-            const HelpFeedPage(),
-            const Scaffold(),
-            const VendorOrdersScreen(),
+        : const <Widget>[
+            VendorHomeScreen(),
+            SearchScreen(),
+            HelpFeedPage(),
+            Scaffold(),
+            OrdersPage(false),
           ];
 
     return PopScope(

@@ -137,7 +137,12 @@ class Validator {
     return null;
   }
 
-  static String? amount(String? value, {double? minValue, double? maxValue}) {
+  static String? amount(
+    String? value, {
+    double? minValue,
+    double? maxValue,
+    num? prevValue,
+  }) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter a amount';
     }
@@ -149,11 +154,15 @@ class Validator {
     }
 
     if (minValue != null && n < minValue) {
-      return 'Amount can not be lesser than $minValue';
+      return 'Amount cannot be lesser than $minValue';
     }
 
     if (maxValue != null && n > maxValue) {
-      return 'Amount can not be greater than $maxValue';
+      return 'Amount cannot be greater than $maxValue';
+    }
+
+    if (prevValue != null && n == prevValue) {
+      return 'Amount cannot be the same with previous value';
     }
 
     return null;

@@ -11,6 +11,7 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
+import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
 import '../../order_details/page.dart';
 import '../components/bottom_sheet.dart';
@@ -40,20 +41,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
   void onComplete() => ref.read(isCompleteStateProvider.notifier).state = true;
 
-  void onViewOnMap(BuildContext context, String address) async {
-    final mapUrl = Platform.isAndroid
-        ? 'https://www.google.com/maps/dir/?api=1&destination='
-        : 'https://maps.apple.com/?daddr=';
-
-    final encodedAddress = Uri.encodeComponent(address);
-    final mapUri = Uri.parse('$mapUrl$encodedAddress');
-
-    try {
-      await launchUrl(mapUri);
-    } catch (e) {
-      showToast('Could not launch map');
-    }
-  }
+  void onViewOnMap(String address) => openAddressOnMap(address);
 
   Future<void> onRequest(BuildContext context) async {
     final notifier = ref.read(profileNotifierProvider.notifier);

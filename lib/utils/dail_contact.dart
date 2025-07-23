@@ -1,6 +1,9 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:url_launcher/url_launcher.dart';
+
+import 'toast.dart';
 
 void dialContact(String phoneNumber) async {
   final Uri phoneUri = Uri(
@@ -12,5 +15,20 @@ void dialContact(String phoneNumber) async {
     await launchUrl(phoneUri);
   } else {
     log('Could not launch $phoneUri');
+  }
+}
+
+void openAddressOnMap(String address) async {
+  final mapUrl = Platform.isAndroid
+      ? 'https://www.google.com/maps/dir/?api=1&destination='
+      : 'https://maps.apple.com/?daddr=';
+
+  final encodedAddress = Uri.encodeComponent(address);
+  final mapUri = Uri.parse('$mapUrl$encodedAddress');
+
+  try {
+    await launchUrl(mapUri);
+  } catch (e) {
+    showToast('Could not launch map');
   }
 }

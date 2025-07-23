@@ -10,7 +10,7 @@ import '../../data/enums.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../routers/app_routes.dart';
-import '../../screens/orders_screen/customer/provider.dart';
+import '../../pages/orders/customer/provider.dart';
 import '../../utils/toast.dart';
 import '../contact_support/page.dart';
 import '../edit_profile/page.dart';
