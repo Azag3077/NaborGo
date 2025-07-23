@@ -58,7 +58,7 @@ class _Provider {
 
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
     final notifier = ValueNotifier<bool>(false);
-
+    
     await showModalBottomSheet<bool?>(
       context: context,
       enableDrag: false,
@@ -88,8 +88,7 @@ class _Provider {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Order canceled successfully!')),
     );
-
-    pop(context);
+    pushNamed(context, VendorsPage.routeName, arguments: response.data!.service);
   }
 
   void _updateLoadingButton(LoadableButton btn, bool append, String orderId) =>

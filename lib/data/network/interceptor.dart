@@ -91,6 +91,7 @@ class CustomInterceptor extends Interceptor {
 
         return handler.resolve(retryResponse);
       } on DioException catch (e) {
+        ApiResponse(error: e.error as ApiError);
         err = e;
       }
     }

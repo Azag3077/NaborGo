@@ -4,6 +4,8 @@ import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
 import '../../models/customer_orders.dart';
 import '../../models/order_pending_action.dart';
+import '../../models/orders/cancel_order.dart';
+import '../../models/service.dart';
 import '../../models/vendor_orders.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -262,13 +264,12 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<DateTime>> cancelOrderPrice(String id) async {
+  static Future<ApiResponse<OrderStatusDateArgs>> cancelOrderPrice(String id) async {
     try {
       final response = await DioClient.dio.put('/orders/$id/cancel');
 
-      final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
-      return ApiResponse<DateTime>(data: result);
+      final service = OrderStatusDateArgs.fromJson(response.data);
+      return ApiResponse<OrderStatusDateArgs>(data: service);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
