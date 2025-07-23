@@ -171,7 +171,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
     final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       status: RegularOrderStatus.$Cancelled,
-      statusDateChanged: response.data,
+      statusDateChanged: response.data?.statusDateChanged,
       extraDetails: extraDetails.copyWith(
         status: RegularOrderStatus.$Cancelled,
         cancelledByCurrentUser: true,
