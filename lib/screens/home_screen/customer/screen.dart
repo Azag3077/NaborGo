@@ -119,8 +119,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 PendingActionBanner(
                   currentUserId: userProfile!.id,
                   order: pendingAction,
-                  onViewOrder: () =>
-                      mainNotifier.onViewOrder(context, pendingAction),
+                  onViewOrder: () => mainNotifier.onViewOrder(context, pendingAction),
+                  onCancelOrder: () => mainNotifier.onCancelOrder(context, pendingAction.id),
                 ),
 
               SwiperView(

@@ -21,9 +21,9 @@ class Service {
     return Service(
       id: json['id'],
       name: json['name'],
-      description: json['description'],
-      iconUrl: json['iconUrl'],
-      iconBgColor: Color(int.parse(json['iconBackgroundColorHex'])),
+      description: json['description'] ?? '',
+      iconUrl: json['iconUrl'] ?? '',
+      iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xff5fffff)
     );
   }
 }

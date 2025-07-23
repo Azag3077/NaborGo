@@ -211,6 +211,7 @@ class ProposePriceDialog extends StatelessWidget {
 class CancelAlertModal extends StatelessWidget {
   const CancelAlertModal({
     super.key,
+    this.id,
     this.title,
     this.message,
     this.pryActBtnText,
@@ -219,12 +220,13 @@ class CancelAlertModal extends StatelessWidget {
     this.callback,
   });
 
+  final String? id;
   final String? title;
   final String? message;
   final String? pryActBtnText;
   final String? secActBtnText;
   final ValueNotifier<bool>? notifier;
-  final Future Function(BuildContext context)? callback;
+  final Future Function(BuildContext context, [String? id])? callback;
 
   Future<void> _onCancel(BuildContext context) async {
     if (callback == null) return pop(context, true);

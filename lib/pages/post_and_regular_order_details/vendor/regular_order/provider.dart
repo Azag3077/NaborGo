@@ -258,7 +258,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
       builder: (_) => CancelAlertModal(
         message: message,
         notifier: notifier,
-        callback: (context) async => result = await _cancelOrder(context),
+        callback: (context, [_]) async => result = await _cancelOrder(context),
       ),
     );
 
@@ -284,7 +284,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     );
 
     pop(context);
-    return response.data;
+    return response.data!.statusDateChanged;
   }
 
   Future<(num?, DateTime?)> setOrderPrice(

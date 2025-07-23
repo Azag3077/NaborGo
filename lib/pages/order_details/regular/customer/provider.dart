@@ -142,14 +142,14 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
       builder: (_) => CancelAlertModal(
         message: message,
         notifier: notifier,
-        callback: _cancelOrder,
+        callback: _cancelOrder
       ),
     );
 
     notifier.dispose();
   }
 
-  Future<void> _cancelOrder(BuildContext context) async {
+  Future<void> _cancelOrder(BuildContext context, [String? orderId]) async {
     _updateLoadingButton(LoadableButton.cancel, true);
     final response = await OrdersController.cancelOrderPrice(arg.id);
     _updateLoadingButton(LoadableButton.cancel, false);
@@ -171,7 +171,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
     final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       status: RegularOrderStatus.$Cancelled,
-      statusDateChanged: response.data,
+      statusDateChanged: response.data?.statusDateChanged,
       extraDetails: extraDetails.copyWith(
         status: RegularOrderStatus.$Cancelled,
         cancelledByCurrentUser: true,
@@ -192,7 +192,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
       } else if (tab.isCancelled) {
         /// Remove order from the 'Cancelled' tab if exits.
         notifier.removeSingle(arg.id);
-
+        
         /// Then append order to the top of the list in this tab
         notifier.addSingle(value);
       } else {

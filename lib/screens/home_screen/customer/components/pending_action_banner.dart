@@ -6,22 +6,35 @@ import '../../../../constants/text_style_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
+import 'accepted_action_banner.dart';
 
 class PendingActionBanner extends StatelessWidget {
   final OrderPendingAction order;
   final String currentUserId;
   final VoidCallback onViewOrder;
+  final VoidCallback onCancelOrder;
 
-  const PendingActionBanner(
-      {super.key,
-      required this.order,
-      required this.currentUserId,
-      required this.onViewOrder});
+  const PendingActionBanner({
+    super.key,
+    required this.order,
+    required this.currentUserId,
+    required this.onViewOrder,
+    required this.onCancelOrder,
+  });
 
   bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
   @override
   Widget build(BuildContext context) {
+    if (order.status == RegularOrderStatus.$Accepted) {
+      return AcceptedOrderBanner(
+        order: order,
+        currentUserId: currentUserId,
+        onViewOrder: onViewOrder,
+        onCancelOrder: onCancelOrder,
+      );
+    }
+
     return SliverToBoxAdapter(
       child: AnimatedAlertBanner(
         duration: const Duration(milliseconds: 400),
@@ -51,11 +64,18 @@ class PendingActionBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(_titleText, style: Work4MeTextStyle.body2SemiBold),
+                      Text(
+                        _titleText,
+                        style: Work4MeTextStyle.body2SemiBold,
+                      ),
                       SizedBox(height: 8.h),
-                      Text(_descriptionText,
-                          style: Work4MeTextStyle.body3Regular.copyWith(
-                              fontSize: 13.spMin, color: Colors.grey.shade700)),
+                      Text(
+                        _descriptionText,
+                        style: Work4MeTextStyle.body3Regular.copyWith(
+                          fontSize: 13.spMin,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
                       SizedBox(height: 8.h),
                       Align(
                         alignment: Alignment.centerRight,
@@ -86,43 +106,20 @@ class PendingActionBanner extends StatelessWidget {
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
         return 'Waiting for Vendor';
-
-      case RegularOrderStatus.$Accepted:
-        if (order.postId == null) {
-          if (order.priceAgreed == true) {
-            return 'Price Agreed';
-          } else if (order.lastNegotiatedUserId == currentUserId) {
-            return isCurrentUserCustomer
-                ? 'Waiting for Vendor Price'
-                : 'Waiting for Customer Response';
-          } else {
-            return isCurrentUserCustomer
-                ? 'Vendor Proposed Price'
-                : 'Customer Proposed Price';
-          }
-        } else {
-          return isCurrentUserCustomer
-              ? 'Neighbor is helping you'
-              : 'You have an active help request';
-        }
-
       case RegularOrderStatus.$PendingStartConfirmation:
         return isCurrentUserCustomer ? 'Confirm Start' : 'Start Confirmation Pending';
-
       case RegularOrderStatus.$Started:
         return 'Work In Progress';
-
       case RegularOrderStatus.$AwaitingPayment:
         return 'Awaiting Payment';
-
       case RegularOrderStatus.$Completed:
         return 'Order Completed';
-
       case RegularOrderStatus.$Rejected:
         return 'Order Rejected';
-
       case RegularOrderStatus.$Cancelled:
         return 'Order Cancelled';
+      default:
+        return '';
     }
   }
 
@@ -136,53 +133,28 @@ class PendingActionBanner extends StatelessWidget {
         return isCurrentUserCustomer
             ? 'Waiting for the vendor to accept your order.'
             : 'You have a new request. Review and accept if suitable.';
-
-      case RegularOrderStatus.$Accepted:
-        if (order.postId == null) {
-          if (order.priceAgreed == true) {
-            return 'Price has been agreed by both parties.';
-          } else if (order.lastNegotiatedUserId == currentUserId) {
-            return isCurrentUserCustomer
-                ? 'You proposed a price. Waiting for vendor response.'
-                : 'You proposed a price. Waiting for customer response.';
-          } else {
-            return isCurrentUserCustomer
-                ? 'Vendor proposed a new price. Please respond.'
-                : 'Customer proposed a new price. Please respond.';
-          }
-        } else {
-          return isCurrentUserCustomer
-              ? 'Your neighbor is now helping you with your request.'
-              : 'You have an active request from a neighbor. Please complete it.';
-        }
-
       case RegularOrderStatus.$PendingStartConfirmation:
-        //regular
         return isCurrentUserCustomer
             ? 'Vendor requested to start. Please confirm to begin.'
             : 'Waiting for customer to confirm start.';
-
       case RegularOrderStatus.$Started:
-        //regular
         return isCurrentUserCustomer
             ? 'Your neighbor has started working on your request.'
             : 'You have started the work. Stay on it!';
-
       case RegularOrderStatus.$AwaitingPayment:
         return isCurrentUserCustomer
             ? 'Work completed. Please make payment.'
             : 'Waiting for customer to make payment.';
-
       case RegularOrderStatus.$Completed:
         return 'Order fully completed. Thank you!';
-
       case RegularOrderStatus.$Rejected:
         return isCurrentUserCustomer
             ? 'Your request was rejected. Please request a new vendor.'
             : 'You rejected the request.';
-
       case RegularOrderStatus.$Cancelled:
         return 'This order was cancelled.';
+      default:
+        return '';
     }
   }
 
@@ -194,29 +166,20 @@ class PendingActionBanner extends StatelessWidget {
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
         return _buildPendingIcon();
-
-      case RegularOrderStatus.$Accepted:
-        return order.priceAgreed == true
-            ? _buildAcceptedIcon()
-            : _buildWaitingPriceIcon();
-
       case RegularOrderStatus.$PendingStartConfirmation:
         return _buildStartConfirmationIcon();
-
       case RegularOrderStatus.$Started:
         return _buildStartedIcon();
-
       case RegularOrderStatus.$AwaitingPayment:
         return _buildPaymentIcon();
-
       case RegularOrderStatus.$Completed:
         return _buildCompletedIcon();
-
       case RegularOrderStatus.$Rejected:
         return _buildRejectedIcon();
-
       case RegularOrderStatus.$Cancelled:
         return _buildCancelledIcon();
+      default:
+        return const SizedBox.shrink();
     }
   }
 
@@ -258,20 +221,6 @@ class PendingActionBanner extends StatelessWidget {
         borderColor: const Color(0xFFFFA726),
         icon: Icons.schedule,
         iconColor: const Color(0xFFFFA726),
-      );
-
-  Widget _buildAcceptedIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x334CAF50),
-        borderColor: const Color(0xFF4CAF50),
-        icon: Icons.check,
-        iconColor: const Color(0xFF4CAF50),
-      );
-
-  Widget _buildWaitingPriceIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x33517DA2),
-        borderColor: const Color(0xFF517DA2),
-        icon: Icons.attach_money,
-        iconColor: const Color(0xFF517DA2),
       );
 
   Widget _buildRejectedIcon() => _buildCircleIcon(

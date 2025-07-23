@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../routers/app_routes.dart';
@@ -11,8 +11,11 @@ import '../../../pages/account/customer/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/order_details/page.dart';
+import '../../../pages/order_details/regular/components/modals.dart';
+import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
+import '../../../utils/toast.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../pending_action_seen_storage.dart';
@@ -52,6 +55,49 @@ class _Provider {
       ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
 
   void onCommunity() => _switchBottomNavTo(3);
+
+  Future<void> onCancelOrder(BuildContext context, String orderId) async {
+    final notifier = ValueNotifier<bool>(false);
+    
+    await showModalBottomSheet<bool?>(
+      context: context,
+      enableDrag: false,
+      showDragHandle: true,
+      builder: (_) => CancelAlertModal(
+        message: "If you cancel, you'll be able to request help from another vendor right away.",
+        pryActBtnText: 'Cancel & Find New Vendor',
+        notifier: notifier,
+        callback: _cancelOrder,
+        id: orderId
+      ),
+    );
+
+    notifier.dispose();
+  }
+
+  Future<void> _cancelOrder(BuildContext context, [String? orderId]) async {
+    if (orderId == null) return;
+    _updateLoadingButton(LoadableButton.serviceNotStarted, true, orderId);
+    final response = await OrdersController.cancelOrderPrice(orderId);
+    _updateLoadingButton(LoadableButton.cancel, false, orderId);
+
+    if (!context.mounted) return;
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Order canceled successfully!')),
+    );
+    pushNamed(context, VendorsPage.routeName, arguments: response.data!.service);
+  }
+
+  void _updateLoadingButton(LoadableButton btn, bool append, String orderId) =>
+      ref.read(loadingStateProvider(orderId).notifier).update((loadingButtons) {
+        if (append) return {...loadingButtons, btn};
+
+        loadingButtons.remove(btn);
+        return {...loadingButtons};
+      });
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
     final currentUserId = ref.read(userProfileProvider)!.id;
