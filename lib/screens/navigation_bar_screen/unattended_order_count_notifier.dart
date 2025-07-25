@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../data/network/constants.dart';
+
 class UnattendedOrderCountState {
   final int count;
   final Set<String> unseenOrderIds;
@@ -27,7 +29,8 @@ class UnattendedOrderCountNotifier extends StateNotifier<UnattendedOrderCountSta
   UnattendedOrderCountNotifier() : super(UnattendedOrderCountState.initial());
 
   Future<void> loadFromStorage() async {
-    final raw = await _secureStorage.read(key: _unseenOrdersKey);
+    final userId = await _secureStorage.read(key: userIdKey);
+    final raw = await _secureStorage.read(key: _unseenOrdersKey + userId!);
     final unseen = raw == null ? <String>[] : raw.split(',');
     state = state.copyWith(unseenOrderIds: unseen.toSet(), count: unseen.length);
   }
@@ -36,15 +39,15 @@ class UnattendedOrderCountNotifier extends StateNotifier<UnattendedOrderCountSta
     if (state.unseenOrderIds.contains(orderId)) return;
     final updatedSet = {...state.unseenOrderIds, orderId};
     state = state.copyWith(count: updatedSet.length, unseenOrderIds: updatedSet);
-
-    await _secureStorage.write(key: _unseenOrdersKey, value: updatedSet.join(','));
+    final userId = await _secureStorage.read(key: userIdKey);
+    await _secureStorage.write(key: _unseenOrdersKey + userId!, value: updatedSet.join(','));
   }
 
   Future<void> markAsSeen(String orderId) async {
     final updatedSet = {...state.unseenOrderIds}..remove(orderId);
     state = state.copyWith(count: updatedSet.length, unseenOrderIds: updatedSet);
-
-    await _secureStorage.write(key: _unseenOrdersKey, value: updatedSet.join(','));
+    final userId = await _secureStorage.read(key: userIdKey);
+    await _secureStorage.write(key: _unseenOrdersKey + userId!, value: updatedSet.join(','));
   }
 }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../../data/network/constants.dart';
+
 final unreadOrderChatCountProvider = NotifierProvider<
     UnreadOrderChatCountNotifier, Map<String, int>>(
   UnreadOrderChatCountNotifier.new,
@@ -22,7 +24,8 @@ class UnreadOrderChatCountNotifier
 
   /// Load chat counts from secure storage as a JSON map.
   Future<void> loadFromStorage() async {
-    final raw = await _storage.read(key: _unseenOrderChatKey);
+    final userId = await _storage.read(key: userIdKey);
+    final raw = await _storage.read(key: _unseenOrderChatKey + userId!);
 
     if (raw == null || raw.isEmpty) {
       state = <String, int>{};

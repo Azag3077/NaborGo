@@ -223,6 +223,7 @@ class AuthApiService {
       final user = response.data['user'];
       if (user != null) {
         DioClient.updateUser(response.data['user']);
+        DioClient.updateUserId(response.data['user']['id']);
       }
 
       final accessToken = response.data['accessToken'];
