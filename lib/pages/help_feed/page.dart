@@ -141,7 +141,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
         appBar: AppBar(
           surfaceTintColor: Colors.transparent,
           titleSpacing: 16.w,
-          title: const Text('Help feed'),
+          title: const Text('Community'),
           actions: <Widget>[
             if (currentTabIndex == 0)
               CompositedTransformTarget(
@@ -190,7 +190,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                         children: <Widget>[
                           const Icon(Icons.group, size: 18),
                           SizedBox(width: 6.w),
-                          const Text('Community'),
+                          const Text('Feed'),
                         ],
                       ),
                     ),
@@ -203,7 +203,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                         children: <Widget>[
                           const Icon(Icons.edit_note, size: 20),
                           SizedBox(width: 6.w),
-                          const Text('My Post'),
+                          const Text('My Posts'),
                         ],
                       ),
                     ),
@@ -216,7 +216,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                         children: <Widget>[
                           const Icon(Icons.message_outlined, size: 18),
                           SizedBox(width: 6.w),
-                          const Text('Response'),
+                          const Text('Offers Made'),
                         ],
                       ),
                     ),
