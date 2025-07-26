@@ -33,77 +33,80 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
 
-    return stateAsyncValue.when(
-      loading: () => const ServiceLoadingListView(length: 6),
-      error: (Object error, StackTrace stackTrace) {
-        return NetworkErrorWidget(
-          error: error,
-          stackTrace: stackTrace,
-          actionCallback: notifier.onRetry,
-        );
-      },
-      data: (data) {
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            CustomAnimatedSwitcher(
-              value: isSilentlyReloading,
-              child: LinearProgressIndicator(
-                color: epicBlue,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                minHeight: 2.0.h,
-              ),
-            ),
-            if (data.data.isEmpty)
-              EmptyFeedPage(
-                onPostFeed: () => notifier.onPostFeed(context),
-              )
-            else
-              Expanded(
-                child: PaginatedScrollView(
-                  controller: widget.scrollController,
-                  data: data.data,
-                  totalCount: data.totalCount,
-                  onRefresh: notifier.onRefresh,
-                  onFetch: notifier.onFetch,
-                  padding: EdgeInsets.all(6.0.sp),
-                  separatorGap: 0,
-                  itemBuilder: (context, int index) {
-                    final details = data.data.elementAt(index);
-                    final isUserFeed = details.userId == userProfile!.id;
-
-                    if (isUserFeed) {
-                      return OwnerTaskDetailsCard(
-                        username: userProfile.fullName,
-                        imageUrl: userProfile.photoFileUri,
-                        title: details.title,
-                        content: details.content,
-                        createdOn: details.createdOn,
-                        fileUris: details.fileUris,
-                        onPressed: () => notifier.onPressed(context, details),
-                        onThreeDot: () =>
-                            notifier.onMoreOption(context, details, true, false),
-                        onShare: () => notifier.onShare(
-                            context, details.id, details.title),
-                      );
-                    }
-
-                    return ViewerTaskDetailsCard(
-                      taskDetails: details,
-                      onPressed: () => notifier.onPressed(context, details),
-                      onThreeDot: () =>
-                          notifier.onMoreOption(context, details, false, false),
-                      onShare: () =>
-                          notifier.onShare(context, details.id, details.title),
-                      onOfferHelp: () =>
-                          notifier.onOfferHelp(context, details.id),
-                    );
-                  },
+    return Container(
+      color: const Color(0xFFF6F7FA), 
+      child: stateAsyncValue.when(
+        loading: () => const ServiceLoadingListView(length: 6),
+        error: (Object error, StackTrace stackTrace) {
+          return NetworkErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: notifier.onRetry,
+          );
+        },
+        data: (data) {
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              CustomAnimatedSwitcher(
+                value: isSilentlyReloading,
+                child: LinearProgressIndicator(
+                  color: epicBlue,
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  minHeight: 2.0.h,
                 ),
               ),
-          ],
-        );
-      },
+              if (data.data.isEmpty)
+                EmptyFeedPage(
+                  onPostFeed: () => notifier.onPostFeed(context),
+                )
+              else
+                Expanded(
+                  child: PaginatedScrollView(
+                    controller: widget.scrollController,
+                    data: data.data,
+                    totalCount: data.totalCount,
+                    onRefresh: notifier.onRefresh,
+                    onFetch: notifier.onFetch,
+                    padding: EdgeInsets.all(6.0.sp),
+                    separatorGap: 0,
+                    itemBuilder: (context, int index) {
+                      final details = data.data.elementAt(index);
+                      final isUserFeed = details.userId == userProfile!.id;
+      
+                      if (isUserFeed) {
+                        return OwnerTaskDetailsCard(
+                          username: userProfile.fullName,
+                          imageUrl: userProfile.photoFileUri,
+                          title: details.title,
+                          content: details.content,
+                          createdOn: details.createdOn,
+                          fileUris: details.fileUris,
+                          onPressed: () => notifier.onPressed(context, details),
+                          onThreeDot: () =>
+                              notifier.onMoreOption(context, details, true, false),
+                          onShare: () => notifier.onShare(
+                              context, details.id, details.title),
+                        );
+                      }
+      
+                      return ViewerTaskDetailsCard(
+                        taskDetails: details,
+                        onPressed: () => notifier.onPressed(context, details),
+                        onThreeDot: () =>
+                            notifier.onMoreOption(context, details, false, false),
+                        onShare: () =>
+                            notifier.onShare(context, details.id, details.title),
+                        onOfferHelp: () =>
+                            notifier.onOfferHelp(context, details.id),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

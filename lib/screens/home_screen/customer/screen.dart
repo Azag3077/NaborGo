@@ -193,7 +193,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                           Text(
                             'Services',
                             style: Work4MeTextStyle.body2SemiBold
-                                .copyWith(color: epicBlue),
                           ),
                           Text(
                             'View more',
@@ -243,7 +242,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              SliverToBoxAdapter(child: 12.0.verticalSpace),
 
               SliverToBoxAdapter(
                 child: Container(
@@ -281,7 +279,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              SliverToBoxAdapter(child: 12.0.verticalSpace),
+              SliverToBoxAdapter(child: 6.0.verticalSpace),
 
               if (feeds.data.isEmpty)
                 SliverToBoxAdapter(

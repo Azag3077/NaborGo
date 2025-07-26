@@ -16,7 +16,7 @@ class UserProfile {
     required this.photoFileUri,
     required this.createdOn,
     required this.roleNames,
-    this.isDocumentVerified,
+    this.isDocumentVerified
   });
 
   final String id;
