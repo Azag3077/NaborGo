@@ -1,7 +1,31 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final orderDetailsPageStateProvider =
-    NotifierProviderFamily<OrderDetailsPageNotifier, OrderDetailsPageState, String>(OrderDetailsPageNotifier.new);
+import '../../components/bottom_sheet_layout.dart';
+import '../../routers/router.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
+import '../../utils/dail_contact.dart';
+import '../../utils/toast.dart';
+import '../dispute/page.dart';
+import '../issue_report/page.dart';
+import '../order_details/regular/customer/provider.dart';
+import '../order_details/regular/customer/unread_chat_count_notifier.dart';
+
+/// The state [OrderDetailsPageState] and methods in the notifier
+/// [OrderDetailsPageNotifier] are used by all the orders.
+///
+/// The orders:
+/// [CustomerPostOrderDetailsPage],
+/// [VendorPostOrderDetailsPage],
+/// [CustomerRegularOrderDetailsPage] and
+/// [VendorRegularOrderDetailsPage]
+///
+
+final orderDetailsPageStateProvider = NotifierProviderFamily<
+    OrderDetailsPageNotifier,
+    OrderDetailsPageState,
+    String>(OrderDetailsPageNotifier.new);
 
 enum BtnLoadingStates {
   accept,
@@ -52,19 +76,13 @@ class OrderDetailsPageState {
       _list.contains(BtnLoadingStates.serviceNotStarted);
 }
 
-class OrderDetailsPageNotifier extends FamilyNotifier<OrderDetailsPageState, String> {
+class OrderDetailsPageNotifier
+    extends FamilyNotifier<OrderDetailsPageState, String> {
   @override
   OrderDetailsPageState build(String arg) => const OrderDetailsPageState();
 
-  void copyWith({
-    bool? isSilentlyReloading,
-    bool? imageGridIsExpanded,
-  }) {
-    state = state.copyWith(
-      isSilentlyReloading: isSilentlyReloading ?? state.isSilentlyReloading,
-      imageGridIsExpanded: imageGridIsExpanded ?? state.imageGridIsExpanded,
-    );
-  }
+  void updateSilentlyReloading(bool value) =>
+      state = state.copyWith(isSilentlyReloading: value);
 
   void toggleImageGridExpansion() =>
       state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
@@ -79,4 +97,54 @@ class OrderDetailsPageNotifier extends FamilyNotifier<OrderDetailsPageState, Str
       state = state.copyWith(buttonLoadingStates: {...values});
     }
   }
+
+  void enterDisputeThreadPage(BuildContext context, bool isPost) =>
+      pushNamed(context, DisputePage.routeName, arguments: (arg, isPost));
+
+  void enterUserChatPage(
+    BuildContext context,
+    String username,
+    String? profileImage,
+    bool isPost,
+  ) {
+    ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        isRegularOrder: !isPost,
+        orderId: arg,
+        photoFileUri: profileImage,
+        username: username,
+      ),
+    );
+  }
+
+  void openUserAddressOnMap(String address) => openAddressOnMap(address);
+
+  void showCallUserModal(BuildContext context, String username) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call $username',
+          pryButtonText: 'In-App Call',
+          secButtonText: 'Dial Number',
+          onPryButton: () {
+            pop(context);
+            showToast('Feature coming soon');
+          },
+          onSecButton: () {
+            pop(context);
+            // TODO:: Replace with user real number
+            dialContact("08143780745");
+          },
+        );
+      },
+    );
+  }
+
+  Future<dynamic> reportIssue(BuildContext context, bool isPost) async =>
+      await pushNamed(context, IssueReportPage.routeName,
+          arguments: OrderDetailsRequest(id: arg, isPost: isPost));
 }

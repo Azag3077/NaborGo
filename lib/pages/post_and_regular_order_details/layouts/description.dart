@@ -25,7 +25,7 @@ class TaskDescriptionLayout extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            const TitleText('Description'),
+            const TitleText('Job Note'),
             if (onEdit != null)
               IconButton(
                 onPressed: onEdit,

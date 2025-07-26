@@ -201,7 +201,6 @@ class ActionButtonsLayout extends StatelessWidget {
           return const SizedBox.shrink();
       }
     } else {
-      print(details!.status);
       switch (details!.status) {
         case RegularOrderStatus.$Available:
           text = 'Offer help';
@@ -226,9 +225,11 @@ class ActionButtonsLayout extends StatelessWidget {
           break;
 
         case RegularOrderStatus.$Started:
-          text = 'Mark as complete';
-          icon = const Icon(CupertinoIcons.checkmark_circle);
-          callback = onMarkAsComplete;
+          if (details!.dispute == null) {
+            text = 'Mark as complete';
+            icon = const Icon(CupertinoIcons.checkmark_circle);
+            callback = onMarkAsComplete;
+          }
 
         case RegularOrderStatus.$Rejected:
         case RegularOrderStatus.$Cancelled:

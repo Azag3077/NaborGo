@@ -5,7 +5,6 @@ import '../../../screens/chat/chat_screen_args.dart';
 import '../../models/customer_orders.dart';
 import '../../models/order_pending_action.dart';
 import '../../models/orders/cancel_order.dart';
-import '../../models/service.dart';
 import '../../models/vendor_orders.dart';
 import '../api_response.dart';
 import '../constants.dart';
@@ -82,27 +81,20 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> completeOrder({
-    required String id,
-    required num amount,
-  }) async {
+  static Future<ApiResponse<DateTime>> completeOrder(
+    String id,
+    bool isPost,
+  ) async {
+    final key = isPost ? 'post' : 'vendor';
+    final path = '$orderEndpoint/$id/$key-complete';
+
     try {
-      await DioClient.dio.put(
-        '$orderEndpoint/$id/complete',
-        data: {'amount': amount, 'args': ''},
-      );
+      final response = await DioClient.dio.post(path);
 
-      return ApiResponse(data: true);
-    } on DioException catch (e) {
-      return ApiResponse(error: e.error as ApiError);
-    }
-  }
+      final strDate = response.data['statusDateChanged'];
+      final result = DateTime.parse(strDate).toUtc();
 
-  static Future<ApiResponse<bool>> completePostOrder(int id) async {
-    try {
-      await DioClient.dio.post('$orderEndpoint/$id/post-complete');
-
-      return ApiResponse(data: true);
+      return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -268,7 +260,8 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<OrderStatusDateArgs>> cancelOrderPrice(String id) async {
+  static Future<ApiResponse<OrderStatusDateArgs>> cancelOrderPrice(
+      String id) async {
     try {
       final response = await DioClient.dio.put('/orders/$id/cancel');
 

@@ -12,6 +12,7 @@ import '../../../dispute/page.dart';
 import '../../../post_and_regular_order_details/providers.dart';
 import '../customer/unread_chat_count_notifier.dart';
 
+@Deprecated('This is obsolete')
 final vendorRegularOrderDetailsPageProvider =
     AsyncNotifierProviderFamily<_Notifier, VendorOrderDetails, String>(
         _Notifier.new);
@@ -31,14 +32,14 @@ class _Notifier extends FamilyAsyncNotifier<VendorOrderDetails, String> {
     final provider = orderDetailsPageStateProvider(arg);
     final pageNotifier = ref.read(provider.notifier);
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => pageNotifier.copyWith(isSilentlyReloading: true));
+        (_) => pageNotifier.updateSilentlyReloading(true));
   }
 
   Future<void> _onResume() async {
     final provider = orderDetailsPageStateProvider(arg);
     final pageNotifier = ref.read(provider.notifier);
     state = await AsyncValue.guard(_fetchData);
-    pageNotifier.copyWith(isSilentlyReloading: false);
+    pageNotifier.updateSilentlyReloading(false);
   }
 
   void onViewDisputeThread(BuildContext context, String orderId) =>
@@ -124,40 +125,8 @@ class _Notifier extends FamilyAsyncNotifier<VendorOrderDetails, String> {
   //   final value = prevValue.copyWith(status: status);
   //   ref.read(mainPageProvider.notifier).updateState(value);
   // }
-
-  void onChatUser(BuildContext context, String username) {
-    ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
-
-    pushNamed(
-      context,
-      ChatScreen.routeName,
-      arguments: ChatScreenArgs(
-        isRegularOrder: true,
-        orderId: arg,
-        photoFileUri: null,
-        username: username,
-      ),
-    );
-  }
-
-  void onCallUser(BuildContext context) {
-    // showModalBottomSheet(
-    //   context: context,
-    //   builder: (_) {
-    //     return BottomSheetLayout(
-    //       title: 'Call ${state.value!.otherPartyName}',
-    //       pryButtonText: Work4MeText.inAppCall,
-    //       secButtonText: Work4MeText.dialNumber,
-    //       onPryButton: () {
-    //         pop(context);
-    //         showToast('Feature coming soon');
-    //       },
-    //       onSecButton: () {
-    //         pop(context);
-    //         dialContact('08143780745');
-    //       },
-    //     );
-    //   },
-    // );
-  }
 }
+
+
+/// Will be deleted.
+///

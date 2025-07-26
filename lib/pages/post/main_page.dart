@@ -160,40 +160,40 @@ class MainDetailsPage extends ConsumerWidget {
                     ),
 
                   // if (!isSilentlyReloading)
-                  if (orderId != null)
-                    VendorRegularOrderStatusBanner(
-                      orderId: orderId!,
-                      details: extraDetails!,
-                      username: username,
-                      status: status,
-                      currentUserId: currentUserId,
-                      // isAccepting: isAccepting,
-                      // isCanceling: isCanceling,
-                      // isConfirmingProgress: isConfirmingProgress,
-                      // isReportingNotStarted: isReportingNotStarted,
-                      isAccepting: false,
-                      isCanceling: false,
-                      isConfirmingProgress: false,
-                      isReportingNotStarted: false,
-                      // onAcceptPrice: () => notifier.onAcceptPrice(context),
-                      // onCancelOrder: () => notifier.onCancelOrder(context),
-                      // onProposePrice: () => notifier.onProposePrice(context),
-                      // onChatUser: () => notifier.onChatUser(context),
-                      onAcceptPrice: () {},
-                      onAcceptOrder: () {},
-                      onCancelOrder: () {},
-                      onProposePrice: () {},
-                      onChatUser: () {},
-                      // onViewDisputeThread: () =>
-                      //     notifier.onViewDisputeThread(context),
-                      onViewDisputeThread: () {},
-                      // onConfirmInProgress: () =>
-                      //     notifier.onConfirmInProgress(context),
-                      onConfirmInProgress: () {},
-                      // onServiceHasStarted: () =>
-                      //     notifier.onServiceHasStarted(context),
-                      onServiceHasStarted: () {},
-                    ),
+                  // if (orderId != null)
+                  //   VendorRegularOrderStatusBanner(
+                  //     orderId: orderId!,
+                  //     details: extraDetails!,
+                  //     username: username,
+                  //     status: status,
+                  //     currentUserId: currentUserId,
+                  //     // isAccepting: isAccepting,
+                  //     // isCanceling: isCanceling,
+                  //     // isConfirmingProgress: isConfirmingProgress,
+                  //     // isReportingNotStarted: isReportingNotStarted,
+                  //     isAccepting: false,
+                  //     isCanceling: false,
+                  //     isConfirmingProgress: false,
+                  //     isReportingNotStarted: false,
+                  //     // onAcceptPrice: () => notifier.onAcceptPrice(context),
+                  //     // onCancelOrder: () => notifier.onCancelOrder(context),
+                  //     // onProposePrice: () => notifier.onProposePrice(context),
+                  //     // onChatUser: () => notifier.onChatUser(context),
+                  //     onAcceptPrice: () {},
+                  //     onAcceptOrder: () {},
+                  //     onCancelOrder: () {},
+                  //     onProposePrice: () {},
+                  //     onChatUser: () {},
+                  //     // onViewDisputeThread: () =>
+                  //     //     notifier.onViewDisputeThread(context),
+                  //     onViewDisputeThread: () {},
+                  //     // onConfirmInProgress: () =>
+                  //     //     notifier.onConfirmInProgress(context),
+                  //     onConfirmInProgress: () {},
+                  //     // onServiceHasStarted: () =>
+                  //     //     notifier.onServiceHasStarted(context),
+                  //     onServiceHasStarted: () {},
+                  //   ),
 
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(

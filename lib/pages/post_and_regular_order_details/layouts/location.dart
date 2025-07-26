@@ -8,9 +8,11 @@ class TaskLocationLayout extends StatelessWidget {
   const TaskLocationLayout({
     super.key,
     this.address,
+    required this.title,
     required this.onOpenMaps,
   });
 
+  final String title;
   final String? address;
   final VoidCallback onOpenMaps;
 
@@ -20,7 +22,7 @@ class TaskLocationLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         TitleLabelTexts(
-          label: 'My Location',
+          label: title,
           title: address,
         ),
         if (address != null) ...[

@@ -95,7 +95,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       if (ref.exists(vendorOrdersFutureNotifierProvider(tab))) {
         final notifier =
         ref.read(vendorOrdersFutureNotifierProvider(tab).notifier);
-        notifier.updateDispute(orderId, dispute);
+        // notifier.updateDispute(orderId, dispute);
       }
     }
   }
@@ -108,16 +108,13 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     if (orderId == null) return;
 
     showSpinnerDialog(context);
-
-    final result = await OrdersController.completePostOrder(arg);
-
+    final result = await OrdersController.completeOrder(arg.toString(), true);
     if (!context.mounted) return;
-
     pop(context);
-
     if (result.hasError) return showToast(result.error!.message);
 
-    /// The request was success. Now update the state (status).
+    /// The request was success. Now update the state (status and statusDateChanged).
+    /// TODO:: Implement [statusDateChanged]
     const status = RegularOrderStatus.$AwaitingPayment;
     final notifier1 = ref.read(communityTabProvider.notifier);
     final notifier2 = ref.read(myResponseTabProvider.notifier);

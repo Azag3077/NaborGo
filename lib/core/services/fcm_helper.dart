@@ -141,7 +141,7 @@ class FCMHelper {
   }
 
   static void _onMessage(RemoteMessage message) {
-    log('Message received in foreground: ${message.messageId}');
+    log('Message received in foreground: ${message.toMap()}');
     final notif = message.notification;
     if (notif == null) return;
 

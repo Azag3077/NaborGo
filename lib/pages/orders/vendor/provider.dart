@@ -90,18 +90,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
     state = AsyncData(value);
   }
 
-  void updateDispute(String orderId, Dispute dispute) {
-    final item = _getItem(orderId);
-    if (item == null) return;
-
-    final data = state.value!.data;
-    data[data.indexOf(item)] = item.copyWith(
-        extraDetails: item.extraDetails?.copyWith(dispute: dispute));
-
-    final value = state.value!.copyWith(data: data);
-    state = AsyncData(value);
-  }
-
   void updateStatusDateChanged(String orderId, DateTime statusDateChanged) {
     final item = _getItem(orderId);
     if (item == null) return;
@@ -114,17 +102,16 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
     state = AsyncData(value);
   }
 
-  // void updatePriceAgreed(String orderId, bool value) {
-  //   final item = _getItem(orderId);
-  //   if (item == null) return;
-  //
-  //   final data = state.value!.data;
-  //   data[data.indexOf(item)] =
-  //       item.copyWith(priceAgreed: value);
-  //
-  //   final value = state.value!.copyWith(data: data);
-  //   state = AsyncData(value);
-  // }
+  void updateOnHold(String orderId, bool onHold) {
+    final item = _getItem(orderId);
+    if (item == null) return;
+
+    final data = state.value!.data;
+    data[data.indexOf(item)] = item.copyWith(onHold: onHold);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
 
   void onPressed(BuildContext context, VendorOrder details) async {
     ref.read(unattendedOrderCountProvider.notifier).markAsSeen(details.id);

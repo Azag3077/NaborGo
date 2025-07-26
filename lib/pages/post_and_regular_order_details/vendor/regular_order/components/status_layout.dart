@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -195,7 +196,115 @@ class VendorOrderStatusLayout extends StatelessWidget {
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
-        break;
+
+        onCancelOrder() {}
+        onConfirmInProgress() {}
+        onServiceHasStarted() {}
+        var isCanceling = false;
+        var isReportingNotStarted = false;
+        var isConfirmingProgress = false;
+
+        color = Colors.amber;
+        final canDisable =
+            isCanceling || isReportingNotStarted || isConfirmingProgress;
+
+        if (details.startAgreed == false) {
+          icon = Icons.hourglass_top_rounded;
+          body = Text.rich(
+            TextSpan(
+              text: "You indicated that the service hasn't started yet. "
+                  'We\'re wait for the vendor to begin. You can ',
+              children: <InlineSpan>[
+                TextSpan(
+                  text: 'cancel',
+                  style: TextStyle(color: pryRed),
+                  recognizer: TapGestureRecognizer()..onTap = onCancelOrder,
+                ),
+                const TextSpan(text: ' the order or wait.'),
+              ],
+            ),
+          );
+
+          base = Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              Expanded(
+                child: AppButton.outlinedError(
+                  onPressed: canDisable ? null : onCancelOrder,
+                  isLoading: isCanceling,
+                  text: 'Cancel order',
+                ),
+              ),
+              Expanded(
+                child: AppButton.outlinedPrimary(
+                  onPressed: canDisable ? null : onChatUser,
+                  padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                  text: 'Chat with $username',
+                ),
+              ),
+            ],
+          );
+        } else {
+          icon = Icons.warning;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan(
+                  'The vendor has '
+                      '${details.startAgreementReinitiated ? 're-' : ''}marked '
+                      'this order as In-Progress.',
+                ),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                const TextSpan(
+                  text: 'Please confirm if the service has indeed started. '
+                      'This helps us ensure a fair and secure for both parties.',
+                ),
+              ],
+            ),
+          );
+
+          base = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              AppButton.filled(
+                onPressed: canDisable ? null : onConfirmInProgress,
+                isLoading: isConfirmingProgress,
+                text: 'Confirm In Progress',
+              ),
+
+              ///
+              if (!details.startAgreementReinitiated)
+                AppButton.outlined(
+                  onPressed: canDisable ? null : onServiceHasStarted,
+                  isLoading: isReportingNotStarted,
+                  borderColor: Colors.grey.shade300,
+                  foregroundColor: Colors.blueGrey.shade600,
+                  backgroundColor: const Color(0xFFF1F1F1),
+                  text: "Service Hasn't Started",
+                ),
+
+              Row(
+                spacing: 8.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: AppButton.outlinedError(
+                      onPressed: canDisable ? null : onCancelOrder,
+                      isLoading: isCanceling,
+                      text: 'Cancel order',
+                    ),
+                  ),
+                  Expanded(
+                    child: AppButton.outlinedPrimary(
+                      onPressed: canDisable ? null : onChatUser,
+                      padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                      text: 'Chat with $username',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
 
       case RegularOrderStatus.$Started:
         if (details.dispute != null) {
@@ -273,8 +382,6 @@ class VendorOrderStatusLayout extends StatelessWidget {
           ),
         );
     }
-
-    InlineSpan;
 
     return AnimatedStatusBannerWrapper(
       icon: icon ?? Icons.info,

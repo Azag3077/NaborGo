@@ -26,55 +26,60 @@ class CancelEditAndReportAProblemLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: 8.0.h,
-      children: <Widget>[
-        if (status.isCreated || status.isAccepted)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 32.0.h),
-            child: Row(
-              spacing: 12.0.w,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Expanded(
-                  child: AppButton.outlinedError(
-                    onPressed: onCancelOrder,
-                    isLoading: isCanceling,
-                    text: 'Cancel this order',
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 32.0.h),
+      child: Column(
+        spacing: 8.0.h,
+        children: <Widget>[
+          if (status.isCreated || status.isAccepted)
+            if (onEdit == null)
+              AppButton.outlinedError(
+                onPressed: onCancelOrder,
+                isLoading: isCanceling,
+                text: 'Cancel this order',
+              )
+            else
+              Row(
+                spacing: 12.0.w,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Expanded(
+                    child: AppButton.outlinedError(
+                      onPressed: onCancelOrder,
+                      isLoading: isCanceling,
+                      text: 'Cancel this order',
+                    ),
                   ),
-                ),
-                if (onEdit != null)
                   Expanded(
                     child: AppButton.filled(
                       onPressed: isCanceling ? null : onEdit,
                       text: 'Edit',
                     ),
                   ),
-              ],
+                ],
+              )
+          else if ((status.isStarted || status.isAwaitingPayment) &&
+              !isOnHold) ...[
+            AppButton.outlinedError(
+              onPressed: onCancelOrder,
+              isLoading: isCanceling,
+              text: 'Cancel this order',
             ),
-          )
-        else if ((status.isStarted || status.isAwaitingPayment) &&
-            isVendorPossiblyAwol &&
-            !isOnHold) ...[
-          AppButton.outlinedError(
-            onPressed: onCancelOrder,
-            isLoading: isCanceling,
-            text: 'Cancel this order',
-          ),
-          Center(
-            child: Text(
-              'Having issue with this order?',
-              style: Theme.of(context).textTheme.titleSmall,
+            Center(
+              child: Text(
+                'Having issue with this order?',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
-          ),
-          Center(
-            child: AppButton.outlinedPrimary(
-              text: 'Report a Problem',
-              onPressed: onReportIssue,
+            Center(
+              child: AppButton.outlinedPrimary(
+                text: 'Report a Problem',
+                onPressed: onReportIssue,
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
