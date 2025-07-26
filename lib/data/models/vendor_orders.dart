@@ -37,9 +37,9 @@ class VendorOrder {
       serviceAction: json['serviceAction'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal(),
       statusDateChanged:
-          DateTime.parse(json['statusDateChanged'] + 'Z').toUtc(),
+          DateTime.parse(json['statusDateChanged'] + 'Z').toLocal(),
       status: RegularOrderStatus.parse(json['status']),
       postId: json['postId'],
       onHold: json['onHold'],
@@ -97,25 +97,7 @@ class VendorOrder {
 }
 
 class VendorOrderDetails {
-  final String reference;
-  final String serviceName;
-  final String? requestMessage;
-  final String customerAddress;
-  final RegularOrderStatus status;
-  final DateTime? acceptedDate;
-  final DateTime? completedDate;
-  final num? price;
-  final bool priceAgreed;
-  final bool priceLastProposedByCurrentUser;
-  final bool? startAgreed;
-  final bool startAgreementReinitiated;
-  final bool cancelledByCurrentUser;
-  final Dispute? dispute;
-  final List<String> fileUris;
-  final DateTime? paymentDate;
-  final num amount;
-
-  VendorOrderDetails({
+  const VendorOrderDetails({
     required this.reference,
     required this.serviceName,
     required this.requestMessage,
@@ -123,6 +105,7 @@ class VendorOrderDetails {
     required this.status,
     required this.acceptedDate,
     required this.completedDate,
+    required this.startedDate,
     required this.price,
     required this.priceAgreed,
     required this.priceLastProposedByCurrentUser,
@@ -133,25 +116,105 @@ class VendorOrderDetails {
     required this.fileUris,
     required this.paymentDate,
     required this.amount,
+    required this.vendorWillBeLate,
+    required this.vendorMovementDeadline,
   });
 
-  factory VendorOrderDetails.fromJson(Map<String, dynamic> json) => VendorOrderDetails(
-    reference: json['reference'],
-    serviceName: json['serviceName'],
-    requestMessage: json['requestMessage'],
-    customerAddress: json['customerAddress'],
-    status: RegularOrderStatus.parse(json['status']),
-    acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
-    completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-    paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
-    price: json['price'],
-    priceAgreed: json['priceAgreed'],
-    priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
-    startAgreed: json['startAgreed'],
-    startAgreementReinitiated: json['startAgreementReinitiated'],
-    cancelledByCurrentUser: json['cancelledByCurrentUser'],
-    dispute: json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
-    fileUris: List<String>.from(json['fileUris']),
-    amount: json['amount'],
-  );
+  final String reference;
+  final String serviceName;
+  final String? requestMessage;
+  final String customerAddress;
+  final RegularOrderStatus status;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final DateTime? startedDate;
+  final DateTime? vendorMovementDeadline;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
+  final bool? startAgreed;
+  final bool startAgreementReinitiated;
+  final bool cancelledByCurrentUser;
+  final bool? vendorWillBeLate;
+  final Dispute? dispute;
+  final List<String> fileUris;
+  final DateTime? paymentDate;
+  final num amount;
+
+  factory VendorOrderDetails.fromJson(Map<String, dynamic> json) {
+    return VendorOrderDetails(
+      reference: json['reference'],
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      customerAddress: json['customerAddress'],
+      vendorWillBeLate: json['vendorWillBeLate'],
+      status: RegularOrderStatus.parse(json['status']),
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
+      startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
+      vendorMovementDeadline:
+          DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toUtc(),
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      startAgreed: json['startAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
+      dispute:
+          json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+      fileUris: List<String>.from(json['fileUris']),
+      amount: json['amount'],
+    );
+  }
+
+  VendorOrderDetails copyWith({
+    String? reference,
+    String? serviceName,
+    String? requestMessage,
+    String? customerAddress,
+    RegularOrderStatus? status,
+    DateTime? acceptedDate,
+    DateTime? completedDate,
+    num? price,
+    bool? priceAgreed,
+    bool? priceLastProposedByCurrentUser,
+    bool? startAgreed,
+    bool? startAgreementReinitiated,
+    bool? cancelledByCurrentUser,
+    bool? vendorWillBeLate,
+    Dispute? dispute,
+    List<String>? fileUris,
+    DateTime? paymentDate,
+    DateTime? startedDate,
+    DateTime? vendorMovementDeadline,
+    num? amount,
+  }) {
+    return VendorOrderDetails(
+      reference: reference ?? this.reference,
+      serviceName: serviceName ?? this.serviceName,
+      requestMessage: requestMessage ?? this.requestMessage,
+      customerAddress: customerAddress ?? this.customerAddress,
+      status: status ?? this.status,
+      acceptedDate: acceptedDate ?? this.acceptedDate,
+      completedDate: completedDate ?? this.completedDate,
+      price: price ?? this.price,
+      priceAgreed: priceAgreed ?? this.priceAgreed,
+      priceLastProposedByCurrentUser:
+          priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+      startAgreed: startAgreed ?? this.startAgreed,
+      startAgreementReinitiated:
+          startAgreementReinitiated ?? this.startAgreementReinitiated,
+      cancelledByCurrentUser:
+          cancelledByCurrentUser ?? this.cancelledByCurrentUser,
+      dispute: dispute ?? this.dispute,
+      fileUris: fileUris ?? this.fileUris,
+      paymentDate: paymentDate ?? this.paymentDate,
+      startedDate: startedDate ?? this.startedDate,
+      vendorMovementDeadline:
+          vendorMovementDeadline ?? this.vendorMovementDeadline,
+      vendorWillBeLate: vendorWillBeLate ?? this.vendorWillBeLate,
+      amount: amount ?? this.amount,
+    );
+  }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,17 +10,20 @@ import '../../core/extensions/num.dart';
 import '../../data/enums.dart';
 import '../../data/models/customer_orders.dart';
 import '../../data/models/offer.dart';
+import '../../data/models/vendor_orders.dart';
 import '../../utils/providers.dart';
-import '../order_details/components/shared_detail_layout.dart';
 import '../order_details/components/interested_helpers_view.dart';
 import '../order_details/components/service_and_ref_row.dart';
+import '../order_details/components/shared_detail_layout.dart';
 import '../order_details/regular/components/profile_and_contact_row.dart';
+import '../order_details/regular/vendor/components/banner/banner.dart';
 import 'components/base_button.dart';
 
 class MainDetailsPage extends ConsumerWidget {
   const MainDetailsPage({
     super.key,
     required this.profileImage,
+    this.extraDetails,
     required this.username,
     required this.createdOn,
     this.distance,
@@ -69,6 +71,7 @@ class MainDetailsPage extends ConsumerWidget {
   });
 
   final String? profileImage;
+  final VendorOrderDetails? extraDetails;
   final String? orderId;
   final String username;
   final DateTime createdOn;
@@ -116,9 +119,13 @@ class MainDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUserId = ref.watch(userProfileProvider)!.id;
+
+    // final isSilentlyReloading =
+    // ref.watch(isSilentlyReloadingStateProvider(orderId));
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Task Details'),
+        title: const Text('Order Details'),
         actions: <Widget>[
           if (status.isPending || status.isAvailable)
             IconButton(
@@ -148,15 +155,52 @@ class MainDetailsPage extends ConsumerWidget {
                       !status.isPending &&
                       !status.isLost)
                     ServiceAndRefRow(
-                      service: 'Post request',
+                      service: title,
                       reference: reference,
                     ),
+
+                  // if (!isSilentlyReloading)
+                  // if (orderId != null)
+                  //   VendorRegularOrderStatusBanner(
+                  //     orderId: orderId!,
+                  //     details: extraDetails!,
+                  //     username: username,
+                  //     status: status,
+                  //     currentUserId: currentUserId,
+                  //     // isAccepting: isAccepting,
+                  //     // isCanceling: isCanceling,
+                  //     // isConfirmingProgress: isConfirmingProgress,
+                  //     // isReportingNotStarted: isReportingNotStarted,
+                  //     isAccepting: false,
+                  //     isCanceling: false,
+                  //     isConfirmingProgress: false,
+                  //     isReportingNotStarted: false,
+                  //     // onAcceptPrice: () => notifier.onAcceptPrice(context),
+                  //     // onCancelOrder: () => notifier.onCancelOrder(context),
+                  //     // onProposePrice: () => notifier.onProposePrice(context),
+                  //     // onChatUser: () => notifier.onChatUser(context),
+                  //     onAcceptPrice: () {},
+                  //     onAcceptOrder: () {},
+                  //     onCancelOrder: () {},
+                  //     onProposePrice: () {},
+                  //     onChatUser: () {},
+                  //     // onViewDisputeThread: () =>
+                  //     //     notifier.onViewDisputeThread(context),
+                  //     onViewDisputeThread: () {},
+                  //     // onConfirmInProgress: () =>
+                  //     //     notifier.onConfirmInProgress(context),
+                  //     onConfirmInProgress: () {},
+                  //     // onServiceHasStarted: () =>
+                  //     //     notifier.onServiceHasStarted(context),
+                  //     onServiceHasStarted: () {},
+                  //   ),
 
                   /// 📋 Profile & Contact Row
                   ProfileAndContactRow(
                     orderId: orderId,
-                    userType:
-                        isCurrentUserCustomer ? 'Helping Neighbor' : 'Poster Details',
+                    userType: isCurrentUserCustomer
+                        ? 'Helping Neighbor'
+                        : 'Poster Details',
                     imageUrl: profileImage,
                     username: username,
                     averageRating: averageRating,
@@ -164,7 +208,9 @@ class MainDetailsPage extends ConsumerWidget {
                     distance: distance,
                     status: status,
                     statusDateChanged: createdOn,
-                    showContactIcons: !status.isPending &&
+                    showContactIcons: onChatUser != null &&
+                        onChatUser != null &&
+                        !status.isPending &&
                         !status.isAvailable &&
                         !status.isLost &&
                         dispute == null,
@@ -245,85 +291,85 @@ class MainDetailsPage extends ConsumerWidget {
                   ),
 
                   ///
-                  if (!status.isPending && !status.isAvailable) ...[
-                    8.0.verticalSpace,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Text(
-                          'Total cost',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16.0.spMin,
-                            color: const Color(0xFF222222),
-                          ),
-                        ),
-                        CustomAnimatedSwitcher(
-                          value: price != null,
-                          axis: Axis.horizontal,
-                          placeholder: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.0.w,
-                              vertical: 2.0.h,
-                            ),
-                            child: SizedBox.square(
-                              dimension: 14.0.w,
-                              child: CircularProgressIndicator(
-                                color: epicBlue,
-                                strokeWidth: 2.0.w,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: epicBlueSecondary,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            price?.toPrice() ?? '',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 16.0.spMin,
-                              color: const Color(0xFF222222),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    8.0.verticalSpace,
-                    const Divider(),
-                    32.0.verticalSpace,
-                    if (status.isAccepted && isCurrentUserCustomer)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.0.w,
-                          vertical: 8.0.h,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12.0.r),
-                          color: tileColor,
-                        ),
-                        child: Row(
-                          spacing: 4.0.w,
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              CupertinoIcons.check_mark_circled_solid,
-                              color: epicBlue,
-                              size: 18.0,
-                            ),
-                            Flexible(
-                              child: Text(
-                                '$username is currently helping you',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade700,
-                                  fontSize: 13.0.spMin,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                  // if (!status.isPending && !status.isAvailable) ...[
+                  //   8.0.verticalSpace,
+                  //   Row(
+                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //     children: <Widget>[
+                  //       Text(
+                  //         'Total cost',
+                  //         style: TextStyle(
+                  //           fontWeight: FontWeight.w500,
+                  //           fontSize: 16.0.spMin,
+                  //           color: const Color(0xFF222222),
+                  //         ),
+                  //       ),
+                  //       CustomAnimatedSwitcher(
+                  //         value: price != null,
+                  //         axis: Axis.horizontal,
+                  //         placeholder: Padding(
+                  //           padding: EdgeInsets.symmetric(
+                  //             horizontal: 8.0.w,
+                  //             vertical: 2.0.h,
+                  //           ),
+                  //           child: SizedBox.square(
+                  //             dimension: 14.0.w,
+                  //             child: CircularProgressIndicator(
+                  //               color: epicBlue,
+                  //               strokeWidth: 2.0.w,
+                  //               strokeCap: StrokeCap.round,
+                  //               backgroundColor: epicBlueSecondary,
+                  //             ),
+                  //           ),
+                  //         ),
+                  //         child: Text(
+                  //           price?.toPrice() ?? '',
+                  //           style: TextStyle(
+                  //             fontWeight: FontWeight.w500,
+                  //             fontSize: 16.0.spMin,
+                  //             color: const Color(0xFF222222),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   8.0.verticalSpace,
+                  //   const Divider(),
+                  //   32.0.verticalSpace,
+                  //   if (status.isAccepted && isCurrentUserCustomer)
+                  //     Container(
+                  //       padding: EdgeInsets.symmetric(
+                  //         horizontal: 12.0.w,
+                  //         vertical: 8.0.h,
+                  //       ),
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(12.0.r),
+                  //         color: tileColor,
+                  //       ),
+                  //       child: Row(
+                  //         spacing: 4.0.w,
+                  //         mainAxisSize: MainAxisSize.min,
+                  //         mainAxisAlignment: MainAxisAlignment.center,
+                  //         children: <Widget>[
+                  //           Icon(
+                  //             CupertinoIcons.check_mark_circled_solid,
+                  //             color: epicBlue,
+                  //             size: 18.0,
+                  //           ),
+                  //           Flexible(
+                  //             child: Text(
+                  //               '$username is currently helping you',
+                  //               style: TextStyle(
+                  //                 fontWeight: FontWeight.w600,
+                  //                 color: Colors.grey.shade700,
+                  //                 fontSize: 13.0.spMin,
+                  //               ),
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //     ),
+                  // ],
                   if (showInterestedHelpers)
                     InterestedHelpersView(
                       isLoading: isLoading,

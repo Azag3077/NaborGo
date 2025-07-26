@@ -4,7 +4,6 @@ import '../components/in_app_web_view.dart';
 import '../components/webview.dart';
 import '../core/extensions/string.dart';
 import '../pages/account/customer/page.dart';
-import '../pages/booking_summary/page.dart';
 import '../pages/contact_support/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
@@ -37,10 +36,6 @@ import '../pages/vendors/page.dart';
 import '../pages/verify_otp/page.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
-import '../screens/orders_screen/bank_transfer.dart';
-import '../screens/orders_screen/make_payment.dart';
-import '../screens/orders_screen/order_details_page.dart';
-import '../screens/orders_screen/payment_options.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/search_screen/search_screen.dart';
 
@@ -80,7 +75,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   ProfileScreen.routeName: (context) => const ProfileScreen(),
   PasswordManager.routeName: (context) => const PasswordManager(),
   HelpFeedPage.routeName: (context) => const HelpFeedPage(),
-  BookingSummaryPage.routeName: (context) => const BookingSummaryPage(),
   VendorsPage.routeName: (context) => const VendorsPage(),
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
   RateVendorPage.routeName: (context) => RateVendorPage(),
@@ -99,21 +93,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
-  AppRoutes.makePayment.routeName: (context) => const MakePaymentScreen(),
-  AppRoutes.paymentOptions.routeName: (context) => const PaymentOptionsScreen(),
-  AppRoutes.bankTransfer.routeName: (context) => const BankTransferScreen(),
-  AppRoutes.orderDetailsPage.routeName: (context) =>
-      const OrderDetailsPageScreen(),
   AppRoutes.search.routeName: (context) => const SearchScreen(),
 };
 
 enum AppRoutes {
   otpVerification,
   navigation,
-  makePayment,
-  paymentOptions,
-  bankTransfer,
-  orderDetailsPage,
   bankAccountDetails,
   myServices,
   search,

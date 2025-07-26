@@ -153,8 +153,24 @@ class SharedDetailLayout extends ConsumerWidget {
         text = 'This offer has been lost. '
             'The customer has already gone with another person';
 
-      default:
-        throw Exception();
+      // default:
+      //   throw Exception();
+      case RegularOrderStatus.$Created:
+        // TODO: Handle this case.
+        return const SizedBox.shrink();
+        throw UnimplementedError();
+      case RegularOrderStatus.$PendingStartConfirmation:
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case RegularOrderStatus.$Started:
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case RegularOrderStatus.$Rejected:
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case RegularOrderStatus.$Cancelled:
+        // TODO: Handle this case.
+        throw UnimplementedError();
     }
 
     return Container(

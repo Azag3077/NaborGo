@@ -178,8 +178,7 @@ class VendorProfilePage extends ConsumerWidget {
                             ),
                             TextButton(
                               onPressed: () => profileNotifier.onViewOnMap(
-                                  context,
-                                  r'GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos'),
+                                  "GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos"),
                               style: TextButton.styleFrom(
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 padding: EdgeInsets.symmetric(

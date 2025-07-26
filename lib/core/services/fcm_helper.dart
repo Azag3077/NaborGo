@@ -144,11 +144,16 @@ class FCMHelper {
     });
   }
 
-  static Future<void> _onMessage(RemoteMessage message) async {
-    log('Message received in foreground: ${message.messageId}');
-    /* final bool shouldSend = await _isCurrentUserNotification(message);
-    if (!shouldSend) return; */
-    
+// <<<<<<< HEAD
+  static void _onMessage(RemoteMessage message) {
+    log('Message received in foreground: ${message.toMap()}');
+// =======
+//   static Future<void> _onMessage(RemoteMessage message) async {
+//     log('Message received in foreground: ${message.messageId}');
+//     /* final bool shouldSend = await _isCurrentUserNotification(message);
+//     if (!shouldSend) return; */
+//
+// >>>>>>> origin/redesign
     final notif = message.notification;
     if (notif == null) return;
 

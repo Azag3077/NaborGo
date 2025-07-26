@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../components/bottom_sheet_layout.dart';
+import '../../routers/router.dart';
+import '../../screens/chat/chat_screen.dart';
+import '../../screens/chat/chat_screen_args.dart';
+import '../../utils/dail_contact.dart';
+import '../../utils/toast.dart';
+import '../dispute/page.dart';
+import '../issue_report/page.dart';
+import '../order_details/regular/customer/provider.dart';
+import '../order_details/regular/customer/unread_chat_count_notifier.dart';
+
+/// The state [OrderDetailsPageState] and methods in the notifier
+/// [OrderDetailsPageNotifier] are used by all the orders.
+///
+/// The orders:
+/// [CustomerPostOrderDetailsPage],
+/// [VendorPostOrderDetailsPage],
+/// [CustomerRegularOrderDetailsPage] and
+/// [VendorRegularOrderDetailsPage]
+///
+
+final orderDetailsPageStateProvider = NotifierProviderFamily<
+    OrderDetailsPageNotifier,
+    OrderDetailsPageState,
+    String>(OrderDetailsPageNotifier.new);
+
+enum BtnLoadingStates {
+  accept,
+  decline,
+  cancel,
+  mark,
+  confirmInProgress,
+  serviceNotStarted,
+}
+
+class OrderDetailsPageState {
+  const OrderDetailsPageState({
+    this.isSilentlyReloading = false,
+    this.imageGridIsExpanded = true,
+    this.buttonLoadingStates = const {},
+  });
+
+  final bool isSilentlyReloading;
+  final bool imageGridIsExpanded;
+  final Set<BtnLoadingStates> buttonLoadingStates;
+
+  OrderDetailsPageState copyWith({
+    bool? isSilentlyReloading,
+    bool? imageGridIsExpanded,
+    Set<BtnLoadingStates>? buttonLoadingStates,
+  }) {
+    return OrderDetailsPageState(
+      isSilentlyReloading: isSilentlyReloading ?? this.isSilentlyReloading,
+      imageGridIsExpanded: imageGridIsExpanded ?? this.imageGridIsExpanded,
+      buttonLoadingStates: buttonLoadingStates ?? this.buttonLoadingStates,
+    );
+  }
+
+  Set<BtnLoadingStates> get _list => buttonLoadingStates;
+
+  bool get isAccepting => _list.contains(BtnLoadingStates.accept);
+
+  bool get isDeclining => _list.contains(BtnLoadingStates.decline);
+
+  bool get isMarking => _list.contains(BtnLoadingStates.mark);
+
+  bool get isCanceling => _list.contains(BtnLoadingStates.cancel);
+
+  bool get isConfirmingProgress =>
+      _list.contains(BtnLoadingStates.confirmInProgress);
+
+  bool get isServiceNotStarted =>
+      _list.contains(BtnLoadingStates.serviceNotStarted);
+}
+
+class OrderDetailsPageNotifier
+    extends FamilyNotifier<OrderDetailsPageState, String> {
+  @override
+  OrderDetailsPageState build(String arg) => const OrderDetailsPageState();
+
+  void updateSilentlyReloading(bool value) =>
+      state = state.copyWith(isSilentlyReloading: value);
+
+  void toggleImageGridExpansion() =>
+      state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
+
+  void updateLoadingButton(BtnLoadingStates btn, bool append) {
+    if (append) {
+      final value = {...state.buttonLoadingStates, btn};
+      state = state.copyWith(buttonLoadingStates: value);
+    } else {
+      final values = Set.from(state.buttonLoadingStates);
+      values.remove(btn);
+      state = state.copyWith(buttonLoadingStates: {...values});
+    }
+  }
+
+  void enterDisputeThreadPage(BuildContext context, bool isPost) =>
+      pushNamed(context, DisputePage.routeName, arguments: (arg, isPost));
+
+  void enterUserChatPage(
+    BuildContext context,
+    String username,
+    String? profileImage,
+    bool isPost,
+  ) {
+    ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
+    pushNamed(
+      context,
+      ChatScreen.routeName,
+      arguments: ChatScreenArgs(
+        isRegularOrder: !isPost,
+        orderId: arg,
+        photoFileUri: profileImage,
+        username: username,
+      ),
+    );
+  }
+
+  void openUserAddressOnMap(String address) => openAddressOnMap(address);
+
+  void showCallUserModal(BuildContext context, String username) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return BottomSheetLayout(
+          title: 'Call $username',
+          pryButtonText: 'In-App Call',
+          secButtonText: 'Dial Number',
+          onPryButton: () {
+            pop(context);
+            showToast('Feature coming soon');
+          },
+          onSecButton: () {
+            pop(context);
+            // TODO:: Replace with user real number
+            dialContact("08143780745");
+          },
+        );
+      },
+    );
+  }
+
+  Future<dynamic> reportIssue(BuildContext context, bool isPost) async =>
+      await pushNamed(context, IssueReportPage.routeName,
+          arguments: OrderDetailsRequest(id: arg, isPost: isPost));
+}

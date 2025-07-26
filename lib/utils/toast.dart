@@ -10,8 +10,4 @@ void showToast(String message) {
     textColor: Colors.white,
     fontSize: 16.0,
   );
-  // Fluttertoast.showToast(
-  //   msg: message,
-  //   toastLength: Toast.LENGTH_LONG,
-  // );
 }

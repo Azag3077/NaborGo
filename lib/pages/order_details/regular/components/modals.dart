@@ -27,23 +27,21 @@ class RenegotiateDialog extends StatelessWidget {
   final Future Function(BuildContext) onCancelOrder;
   final Future Function(BuildContext, num) onProposePrice;
 
-  Future<void> _onCancelOrder(BuildContext context) async {
-    notifier.value = true;
-    await onCancelOrder(context);
-    if (context.mounted) notifier.value = false;
-  }
+  Future<void> _onCancelOrder(BuildContext context) async =>
+      await onCancelOrder(context);
 
   Future<void> _showPriceDialog(BuildContext context) async {
-    pop(context);
     await showDialog(
       context: context,
-      builder: (_) => _ProposeNewPriceDialog(
+      barrierColor: Colors.transparent,
+      builder: (_) => ProposePriceDialog(
         price: price,
         notifier: notifier,
         callback: (context, price) => onProposePrice(context, price),
       ),
     );
     notifier.dispose();
+    if (context.mounted) pop(context);
   }
 
   @override
@@ -105,14 +103,15 @@ class RenegotiateDialog extends StatelessWidget {
   }
 }
 
-class _ProposeNewPriceDialog extends StatelessWidget {
-  const _ProposeNewPriceDialog({
-    required this.price,
+class ProposePriceDialog extends StatelessWidget {
+  const ProposePriceDialog({
+    super.key,
+    this.price,
     required this.notifier,
     required this.callback,
   });
 
-  final num price;
+  final num? price;
   final ValueNotifier<bool> notifier;
   final Future Function(BuildContext, num) callback;
 
@@ -140,7 +139,7 @@ class _ProposeNewPriceDialog extends StatelessWidget {
             child: AlertDialog(
               backgroundColor: Colors.white,
               title: Text(
-                'Propose new price',
+                'Propose ${price == null ? '' : 'new '}price',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 20.0.spMin,
@@ -154,25 +153,26 @@ class _ProposeNewPriceDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text.rich(
-                    TextSpan(
-                      text: 'Current proposed price: ',
-                      style: TextStyle(fontSize: 13.0.spMin),
-                      children: <InlineSpan>[
-                        TextSpan(
-                          text: price.toPrice(),
-                          style: const TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                      ],
+                  if (price != null)
+                    Text.rich(
+                      TextSpan(
+                        text: 'Current proposed price: ',
+                        style: TextStyle(fontSize: 13.0.spMin),
+                        children: <InlineSpan>[
+                          TextSpan(
+                            text: price!.toPrice(),
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   Form(
                     key: _formKey,
                     child: CustomTextFormField(
                       label: 'Enter price (₦)',
                       hintText: '0.0',
-                      validator: (value) =>
-                          Validator.amount(value, minValue: 1000),
+                      validator: (value) => Validator.amount(value,
+                          minValue: 1000, prevValue: price),
                       inputFormatters: [NumberInputFormatter()],
                       keyboardType: TextInputType.number,
                       margin: EdgeInsets.zero,
@@ -211,34 +211,36 @@ class _ProposeNewPriceDialog extends StatelessWidget {
 class CancelAlertModal extends StatelessWidget {
   const CancelAlertModal({
     super.key,
-    this.message,
-    this.cancelButtonText,
-    required this.notifier,
-    required this.callback,
     this.id,
+    this.title,
+    this.message,
+    this.pryActBtnText,
+    this.secActBtnText,
+    this.notifier,
+    this.callback,
   });
 
-  final String? message;
-
-  final String? cancelButtonText;
-
   final String? id;
-
-  final ValueNotifier<bool> notifier;
-
-  final Future Function(BuildContext context, [String? id]) callback;
+  final String? title;
+  final String? message;
+  final String? pryActBtnText;
+  final String? secActBtnText;
+  final ValueNotifier<bool>? notifier;
+  final Future Function(BuildContext context, [String? id])? callback;
 
   Future<void> _onCancel(BuildContext context) async {
-    notifier.value = true;
-    await callback(context, id);
-    if (context.mounted) notifier.value = false;
+    if (callback == null) return pop(context, true);
+
+    notifier?.value = true;
+    await callback!.call(context);
+    if (context.mounted) notifier?.value = false;
   }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: ValueListenableBuilder<bool>(
-        valueListenable: notifier,
+        valueListenable: notifier ?? ValueNotifier<bool>(false),
         builder: (context, isLoading, __) {
           return PopScope(
             canPop: !isLoading,
@@ -248,7 +250,7 @@ class CancelAlertModal extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    'Cancel this order?',
+                    title ?? 'Cancel this order?',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 20.0.spMin,
@@ -270,15 +272,14 @@ class CancelAlertModal extends StatelessWidget {
                       Expanded(
                         child: AppButton.plain(
                           onPressed: isLoading ? null : () => pop(context),
-                          text: 'Dismiss',
+                          text: secActBtnText ?? 'Dismiss',
                         ),
                       ),
                       Expanded(
                         child: AppButton.filledError(
                           onPressed: () => _onCancel(context),
                           isLoading: isLoading,
-                          text: cancelButtonText ?? 'Cancel',
-                          
+                          text: pryActBtnText ?? 'Cancel',
                         ),
                       ),
                     ],

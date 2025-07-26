@@ -65,7 +65,7 @@ class _Provider {
       showDragHandle: true,
       builder: (_) => CancelAlertModal(
         message: "If you cancel, you'll be able to request help from another vendor right away.",
-        cancelButtonText: 'Cancel & Find New Vendor',
+        pryActBtnText: 'Cancel & Find New Vendor',
         notifier: notifier,
         callback: _cancelOrder,
         id: orderId
