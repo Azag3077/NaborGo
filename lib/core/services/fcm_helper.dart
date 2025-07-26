@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../constants/app_constants.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../data/network/api_services/user.dart';
+import '../../data/network/constants.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
@@ -79,6 +80,9 @@ class FCMHelper {
   }
 
   static Future<void> _onBackgroundMessage(RemoteMessage message) async {
+    /* final bool shouldSend = await _isCurrentUserNotification(message);
+    if (!shouldSend) return; */
+
     log('Handling a background message: ${message.messageId}');
 
     _maybeIncrementUnattendedCount(message.data);
@@ -140,8 +144,16 @@ class FCMHelper {
     });
   }
 
+// <<<<<<< HEAD
   static void _onMessage(RemoteMessage message) {
     log('Message received in foreground: ${message.toMap()}');
+// =======
+//   static Future<void> _onMessage(RemoteMessage message) async {
+//     log('Message received in foreground: ${message.messageId}');
+//     /* final bool shouldSend = await _isCurrentUserNotification(message);
+//     if (!shouldSend) return; */
+//
+// >>>>>>> origin/redesign
     final notif = message.notification;
     if (notif == null) return;
 
@@ -160,8 +172,10 @@ class FCMHelper {
 
   static Future<void> _handleNotificationTap(RemoteMessage message) async {
     log('[FCM] tapped: ${message.messageId}');
+
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
+    
     await _handleNotificationData(ctx, message);
   }
 
@@ -190,6 +204,18 @@ class FCMHelper {
     notifier.markAsReadById(notificationId);
   }
 
+  static Future<bool> _isCurrentUserNotification(RemoteMessage message) async {
+    final userId = await _secureStorage.read(key: userIdKey);
+
+    // A device might have been registered to multiple users.
+    // In this case, relying on device token is not enough.
+    // When userId in the storage is not the same as userId in the
+    // notification payload, we silently kill the notification.
+    // We only show if userId is not specificied in the notification payload
+    // meaning it's a public notification.
+    return message.data['userId'].isEmpty || message.data['userId'] == userId;
+  }
+
   static Future<void> _maybeIncrementUnattendedCount(
       Map<String, dynamic> data) async {
     final screen = data['screen'];
@@ -204,7 +230,8 @@ class FCMHelper {
     if (orderId == null) return;
 
     // Always increment order-level count
-    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey);
+    final userId = await _secureStorage.read(key: userIdKey);
+    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey + userId!);
     final unseenOrders = rawOrders == null
         ? <String>[]
         : rawOrders.split(',').where((id) => id.trim().isNotEmpty).toList();
@@ -212,11 +239,11 @@ class FCMHelper {
     if (!unseenOrders.contains(orderId)) {
       unseenOrders.add(orderId);
       final joined = unseenOrders.join(',');
-      await _secureStorage.write(key: _unseenOrdersKey, value: joined);
+      await _secureStorage.write(key: _unseenOrdersKey + userId, value: joined);
     }
 
     if (screen == AppConstants.orderChat) {
-      final rawChats = await _secureStorage.read(key: _unseenOrderChatKey);
+      final rawChats = await _secureStorage.read(key: _unseenOrderChatKey + userId);
 
       final Map<String, int> unseenChats =
           rawChats == null || rawChats.trim().isEmpty
@@ -228,7 +255,7 @@ class FCMHelper {
       unseenChats[orderId] = updatedCount;
 
       await _secureStorage.write(
-          key: _unseenOrderChatKey, value: jsonEncode(unseenChats));
+          key: _unseenOrderChatKey + userId, value: jsonEncode(unseenChats));
 
       // For when notification is received when user is in the app, the context will not be null
       // If outside, the context will be null and this will not be called.

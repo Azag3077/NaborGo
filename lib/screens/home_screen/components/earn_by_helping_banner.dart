@@ -21,11 +21,11 @@ class EarnByHelpingBanner extends StatelessWidget {
         Container(
           margin: EdgeInsets.symmetric(
             horizontal: 16.0.w,
-            vertical: 16.0.h,
+            vertical: 8.0.h
           ),
           padding: EdgeInsets.symmetric(
             horizontal: 16.0.w,
-            vertical: 12.0.h,
+            vertical: 8.0.h,
           ),
           decoration: BoxDecoration(
             color: const Color(0xFFE3F1FF),
@@ -37,7 +37,7 @@ class EarnByHelpingBanner extends StatelessWidget {
                 padding: EdgeInsets.all(8.0.r),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(8.0.r),
+                  borderRadius: BorderRadius.circular(8.0.r)
                 ),
                 child: Icon(
                   Icons.volunteer_activism,
@@ -53,12 +53,12 @@ class EarnByHelpingBanner extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'Earn by helping',
-                      style: Work4MeTextStyle.body2SemiBold,
+                      style: Work4MeTextStyle.body2SemiBold
                     ),
                     2.verticalSpace,
                     Text(
                       'Answer community requests',
-                      style: Work4MeTextStyle.caption2Regular,
+                      style: Work4MeTextStyle.caption2Regular
                     ),
                   ],
                 ),

@@ -45,6 +45,7 @@ const aboutUrl = '$naborGoWebUrl/about';
 
 // // USER KEYS // //
 const userKey = 'user';
+const userIdKey = 'userId';
 const isOnBoardedKey = 'is-onboarded';
 const biometricEnabledKey = 'biometric-enabled';
 

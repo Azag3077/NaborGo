@@ -22,6 +22,7 @@ import '../../utils/toast.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../help_feed/my_responses/provider.dart';
+import 'regular/customer/provider.dart';
 
 final postAddressAndFilesFutureProvider =
     FutureProvider.family<PostAddressAndFiles, int>((_, postId) async =>
@@ -64,6 +65,12 @@ final vendorPostDetailsFutureProvider =
 final customerOrderDetailsFutureProvider =
     FutureProvider.family<OrderExtraDetails, String>((_, orderId) async =>
         await OrdersController.getCustomerOrderDetails(orderId, false));
+
+final customerPostOrderDetailsFutureProvider = FutureProvider.family<OrderDetails, String>((_, orderId) async {
+      final orderDetailsRequest = OrderDetailsRequest(id: orderId, isPost: true);
+      final OrderDetails orderDetails = await OrdersController.getFullOrderDetails(orderDetailsRequest);
+      return orderDetails;
+    });
 
 final vendorPostDetailsByIdFutureProvider =
     FutureProvider.family<PostDetails, int>((_, postId) async {

@@ -98,6 +98,9 @@ class DioClient {
     });
   }
 
+  static Future<void> updateUserId(String userId) async =>
+      await updateStorageKeys({userIdKey: userId});
+
   static Future<void> updateUser(Map<String, dynamic> data) async =>
       await updateStorageKeys({userKey: jsonEncode(data)});
 
@@ -112,7 +115,7 @@ class DioClient {
     for (var entry in data.entries) {
       await _secureStorage.write(
         key: entry.key,
-        value: entry.value.toString(),
+        value: entry.value.toString()
       );
     }
   }
@@ -128,27 +131,6 @@ class DioClient {
         'refreshToken': tokens?.refresh,
       },
     );
-  }
-
-  static Future<Response> retry1(RequestOptions requestOptions) async {
-    var data = requestOptions.data;
-
-    if (data is FormData) {
-      data = data.clone();
-    }
-
-    final retryResponse = await dio.request(
-      requestOptions.path,
-      data: data,
-      queryParameters: requestOptions.queryParameters,
-      options: Options(
-        method: requestOptions.method,
-        headers: requestOptions.headers,
-        extra: requestOptions.extra,
-      ),
-    );
-
-    return retryResponse;
   }
 }
 
