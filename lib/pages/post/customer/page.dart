@@ -99,9 +99,9 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           final dto = OrderDetailsRequest(id: passed.id, isPost: true);
 
           final asyncValue =
-              ref.watch(customerRegularOrderDetailsPageProvider(dto));
+              ref.watch(customerPostOrderDetailsFutureProvider(dto.id));
           onRefresh = () =>
-              ref.refresh(customerRegularOrderDetailsPageProvider(dto).future);
+              ref.refresh(customerPostOrderDetailsFutureProvider(dto.id).future);
 
           if (asyncValue.isLoading) {
             return Scaffold(

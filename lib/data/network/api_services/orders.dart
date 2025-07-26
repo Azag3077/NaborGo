@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
@@ -18,8 +19,11 @@ abstract class OrdersController {
     required String comment,
     required List<String> filePaths,
   }) async {
+    Position position = await Geolocator.getCurrentPosition();
     final rawMap = {
       'VendorServiceId': id,
+      'Latitude': position.latitude,
+      'Longitude': position.longitude,
       if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
       if (comment.isNotEmpty) 'RequestMessage': comment,
     };
@@ -179,28 +183,6 @@ abstract class OrdersController {
     final response = await DioClient.dio
         .get('$customerOrderEndpoint/$id/full?isPost=$isPost');
     return OrderDetails.fromJson(response.data, hasExtra: true);
-  }
-
-  @Deprecated('To be removed.')
-  static Future<ApiResponse<OrderPendingAction?>> getPendingActionOld() async {
-    try {
-      final response =
-          await DioClient.dio.get('$customerOrderEndpoint/pending-action');
-
-      if (response.data == null || response.data.toString().isEmpty) {
-        return ApiResponse(data: null);
-      }
-
-      OrderPendingAction? data;
-      try {
-        data = OrderPendingAction.fromJson(response.data);
-      } catch (e) {
-        return ApiResponse();
-      }
-      return ApiResponse(data: data);
-    } on DioException catch (e) {
-      return ApiResponse(error: e.error as ApiError);
-    }
   }
 
   static Future<OrderPendingAction?> getPendingAction() async {
