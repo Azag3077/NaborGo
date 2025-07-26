@@ -141,44 +141,46 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                 children: <Widget>[
                   extra!,
                   8.0.horizontalSpace,
-                  IconButton(
-                    onPressed: onShare,
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: const Color(0xFF2B2B2B),
-                      minimumSize: Size.zero,
-                      iconSize: 20.0.sp,
-                    ),
-                    icon: Row(
-                      spacing: 6.0.w,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Transform.flip(
-                          flipX: true,
-                          child: Icon(CupertinoIcons.reply, size: 20.0.sp),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: 1.0.h),
-                          child: Text(
-                            'Share',
-                            style: Work4MeTextStyle.postFooterAction,
+                  if(status == null || status?.isPending == true)...[
+                    IconButton(
+                      onPressed: onShare,
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: const Color(0xFF2B2B2B),
+                        minimumSize: Size.zero,
+                        iconSize: 20.0.sp,
+                      ),
+                      icon: Row(
+                        spacing: 6.0.w,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Transform.flip(
+                            flipX: true,
+                            child: Icon(CupertinoIcons.reply, size: 20.0.sp),
                           ),
-                        ),
-                      ],
+                          Padding(
+                            padding: EdgeInsets.only(top: 1.0.h),
+                            child: Text(
+                              'Share',
+                              style: Work4MeTextStyle.postFooterAction,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: onThreeDot,
-                    icon: const Icon(Icons.more_horiz),
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: const Color(0xFF2B2B2B),
-                      padding: EdgeInsets.all(6.0.sp),
-                      minimumSize: Size.zero,
-                      iconSize: 20.0,
+                    const Spacer(),
+                    IconButton(
+                      onPressed: onThreeDot,
+                      icon: const Icon(Icons.more_horiz),
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: const Color(0xFF2B2B2B),
+                        padding: EdgeInsets.all(6.0.sp),
+                        minimumSize: Size.zero,
+                        iconSize: 20.0,
+                      ),
                     ),
-                  ),
+                  ]
                 ],
               ),
       
@@ -332,7 +334,27 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                         .copyWith(letterSpacing: 0),
                   ),
                 )
-              : null,
+              : Padding(
+                  padding: EdgeInsets.only(top: 4.0.h),
+                  child: Row(
+                    children: [
+                      Icon(
+                        size: 16.0.sp,
+                        color: Colors.green,
+                        Icons.check_circle,
+                      ),
+                      6.horizontalSpace,
+                      Text(
+                        'Helper selected',
+                        style: Work4MeTextStyle.postFooterAction.copyWith(
+                          letterSpacing: 0,
+                          color: Colors.green.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
     );
   }
 }
