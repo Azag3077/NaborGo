@@ -34,7 +34,8 @@ class _Notifier extends AutoDisposeNotifier<int> {
   Future<void> geolocatorPermission() async =>
       await _geolocatorHandler.getPositionStream(_updateUserCoordinate);
 
-  Future<void> notificationPermission() async => await FCMHelper.initialize();
+  Future<void> notificationPermission() async =>
+      await FCMHelper.requestPermission();
 
   Future<void> _updateUserCoordinate(Position? position) async {
     ref.read(positionStateProvider.notifier).state = position;

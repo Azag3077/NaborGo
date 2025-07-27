@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -19,104 +20,138 @@ import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
 import 'notification_banner.dart';
 
-class FCMHelper {
-  static final _firebaseMessaging = FirebaseMessaging.instance;
-  static const _secureStorage = FlutterSecureStorage();
-  static const String _unseenOrdersKey = 'unseen_orders';
-  static const String _unseenOrderChatKey = 'unread_chat_counts';
+bool _isInitialized = false;
+late AndroidNotificationChannel _channel;
+late FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
 
-  final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+@pragma('vm:entry-point')
+Future<void> _backgroundMessagingHandler(RemoteMessage message) async {
+  log('Message received in background: ${message.toMap()}');
+  // log(const JsonEncoder.withIndent('  ').convert(message.toMap()));
 
-  static const channel = AndroidNotificationChannel(
-    'default_channel1', // must match the one in AndroidManifest.xml
-    'Default Notifications',
-    description: 'This channel is used for default notifications.',
+  await _setupNotifications();
+  FCMHelper._showLocalNotification(message);
+  FCMHelper._maybeIncrementUnattendedCount(message.data);
+}
+
+Future<void> _setupNotifications() async {
+  if (_isInitialized) return;
+
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
+      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
+      messagingSenderId: '560488732660',
+      projectId: 'work4me-56f81',
+      storageBucket: 'work4me-56f81.firebasestorage.app',
+    ),
+  );
+  _channel = const AndroidNotificationChannel(
+    'high_importance_channel',
+    'High Importance Notifications',
+    description: 'This channel is used for important notifications.',
     importance: Importance.high,
   );
 
-  static Future<void> initialize() async {
-    /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
-    await _requestPermission();
+  _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  await _flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(_channel);
+
+  /// Update the iOS foreground notification presentation options to allow
+  /// heads up notifications.
+  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  _isInitialized = true;
+}
+
+class FCMHelper {
+  static const _secureStorage = FlutterSecureStorage();
+  static const _unseenOrdersKey = 'unseen_orders';
+  static const _unseenOrderChatKey = 'unread_chat_counts';
+
+  static Future<void> setupListeners() async {
+    /// LISTEN FOR NOTIFICATION IN BACKGROUND AND TERMINATED STATE.
+    FirebaseMessaging.onBackgroundMessage(_backgroundMessagingHandler);
 
     /// GET THE DEVICE TOKEN NEEDED FOR SENDING NOTIFICATION
-    /// THEN SEND TO THE SERVER.
-    await _getAndSendToken();
+    FirebaseMessaging.instance.getToken().then(_sendTokenToServer);
 
     /// LISTEN FOR DEVICE TOKEN REFRESH.
-    _firebaseMessaging.onTokenRefresh.listen(_sendTokenToServer);
-
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
-
-    FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
-
-    FirebaseMessaging.onMessage.listen(_onMessage);
+    FirebaseMessaging.instance.onTokenRefresh.listen(_sendTokenToServer);
   }
 
-  static Future<void> _requestPermission() async {
-    final settings = await _firebaseMessaging.requestPermission();
+  static Future<void> requestPermission() async {
+    /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
+    final settings = await FirebaseMessaging.instance.requestPermission();
     log('[NOTIFICATION PERMISSION AUTHORIZATION STATUS]: ${settings.authorizationStatus}');
   }
 
-  static Future<void> _getAndSendToken() async {
-    final token = await _firebaseMessaging.getToken();
+  static Future<void> _sendTokenToServer(String? token) async {
     if (token == null) return;
-    await _sendTokenToServer(token);
-  }
 
-  static Future<void> _sendTokenToServer(String token) async {
     final result = await UserApiService.updateDeviceToken(token);
+    if (result.hasData) return;
 
-    if (result.hasError) {
-      await Future.delayed(const Duration(seconds: 5));
-      _sendTokenToServer(token);
-    }
+    await Future.delayed(const Duration(seconds: 5));
+    _sendTokenToServer(token);
   }
 
-  Future<void> setupNotifications() async {
-    await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(channel);
-  }
-
-  static Future<void> _onBackgroundMessage(RemoteMessage message) async {
-    /* final bool shouldSend = await _isCurrentUserNotification(message);
-    if (!shouldSend) return; */
-
-    log('Handling a background message: ${message.messageId}');
+  static void foregroundMessagingHandler(WidgetRef ref, RemoteMessage message) {
+    log('Message received in foreground: ${message.toMap()}');
 
     _maybeIncrementUnattendedCount(message.data);
-    // Example: Trigger a local notification
-    final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
-    const androidDetails = AndroidNotificationDetails(
-        'default_channel1', 'channel_name',
-        channelDescription: 'channel_description',
-        importance: Importance.max,
-        priority: Priority.high,
-        // largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
-        // icon: 'ic_notification',
-        icon: '@mipmap/launcher_icon');
+    if (message.notification == null) return;
 
-    const platformDetails = NotificationDetails(android: androidDetails);
+    /// Check if the current screen is not where we are about to navigate too.
+    final notShowSnackBar = message.data['screen'] == AppConstants.orderChat &&
+        currentRouteName == ChatScreen.routeName;
 
-    await flutterLocalNotificationsPlugin.show(
-      0,
-      message.notification?.title,
-      message.notification?.body,
-      platformDetails,
+    if (notShowSnackBar) return;
+
+    _showInAppNotification(ref, message);
+  }
+
+  static void _showLocalNotification(RemoteMessage message) {
+    final notification = message.notification;
+    final android = message.notification?.android;
+
+    if (notification == null || android == null) return;
+
+    _flutterLocalNotificationsPlugin.show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          channelDescription: _channel.description,
+          importance: _channel.importance,
+          priority: Priority.high,
+          icon: '@mipmap/launcher_icon',
+        ),
+      ),
     );
   }
 
-  static void _showTopNotificationBanner(
-      BuildContext context, RemoteMessage message, RemoteNotification notif) {
-    late final OverlayEntry overlayEntry;
+  static void _showInAppNotification(WidgetRef ref, RemoteMessage message) {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
     final navigator = Navigator.of(context);
-    final overlayState = navigator.overlay;
 
-    if (overlayState == null) {
-      return;
-    }
+    late final OverlayEntry overlayEntry;
+    final overlayState = navigator.overlay;
+    final notification = message.notification!;
+
+    if (overlayState == null) return;
 
     overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
@@ -124,10 +159,10 @@ class FCMHelper {
         left: 18,
         right: 18,
         child: NotificationBanner(
-          title: notif.title ?? 'Notification',
-          body: notif.body ?? '',
+          title: notification.title ?? 'Notification',
+          body: notification.body ?? '',
           onTap: () {
-            _handleNotificationTap(message);
+            handleNotificationTap(ref, message);
             overlayEntry.remove();
           },
           onClose: () => overlayEntry.remove(),
@@ -144,42 +179,13 @@ class FCMHelper {
     });
   }
 
-// <<<<<<< HEAD
-  static void _onMessage(RemoteMessage message) {
-    log('Message received in foreground: ${message.toMap()}');
-// =======
-//   static Future<void> _onMessage(RemoteMessage message) async {
-//     log('Message received in foreground: ${message.messageId}');
-//     /* final bool shouldSend = await _isCurrentUserNotification(message);
-//     if (!shouldSend) return; */
-//
-// >>>>>>> origin/redesign
-    final notif = message.notification;
-    if (notif == null) return;
-
+  static Future<void> handleNotificationTap(
+    WidgetRef ref,
+    RemoteMessage message,
+  ) async {
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) return;
 
-    _maybeIncrementUnattendedCount(message.data);
-
-    final notShowSnackBar = message.data['screen'] == AppConstants.orderChat &&
-        currentRouteName == ChatScreen.routeName;
-
-    if (!notShowSnackBar) {
-      _showTopNotificationBanner(ctx, message, notif);
-    }
-  }
-
-  static Future<void> _handleNotificationTap(RemoteMessage message) async {
-    log('[FCM] tapped: ${message.messageId}');
-
-    final ctx = navigatorKey.currentContext;
-    if (ctx == null || !ctx.mounted) return;
-    
-    await _handleNotificationData(ctx, message);
-  }
-
-  static _handleNotificationData(BuildContext ctx, RemoteMessage message) {
     final data = message.data;
     final screen = data['screen'] as String?;
     final handler = (screen != null) ? screenHandlers[screen] : null;
@@ -187,7 +193,7 @@ class FCMHelper {
       handler(ctx, data);
       final notificationId = data['notificationId'] as String?;
       if (notificationId != null) {
-        markNotificationAsReadAndUpdateState(notificationId);
+        markNotificationAsReadAndUpdateState(ref, notificationId);
       }
     } else {
       log('⚠️ No FCM handler registered for screen="$screen"');
@@ -195,7 +201,9 @@ class FCMHelper {
   }
 
   static Future<void> markNotificationAsReadAndUpdateState(
-      String notificationId) async {
+    WidgetRef ref,
+    String notificationId,
+  ) async {
     await NotificationsController.markAsRead(notificationId);
 
     final container = ProviderContainer();
@@ -217,7 +225,8 @@ class FCMHelper {
   }
 
   static Future<void> _maybeIncrementUnattendedCount(
-      Map<String, dynamic> data) async {
+    Map<String, dynamic> data,
+  ) async {
     final screen = data['screen'];
     if (screen != AppConstants.orderDetails &&
         screen != AppConstants.orderChat) {
@@ -231,7 +240,8 @@ class FCMHelper {
 
     // Always increment order-level count
     final userId = await _secureStorage.read(key: userIdKey);
-    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey + userId!);
+    final rawOrders =
+        await _secureStorage.read(key: _unseenOrdersKey + userId!);
     final unseenOrders = rawOrders == null
         ? <String>[]
         : rawOrders.split(',').where((id) => id.trim().isNotEmpty).toList();
@@ -243,7 +253,8 @@ class FCMHelper {
     }
 
     if (screen == AppConstants.orderChat) {
-      final rawChats = await _secureStorage.read(key: _unseenOrderChatKey + userId);
+      final rawChats =
+          await _secureStorage.read(key: _unseenOrderChatKey + userId);
 
       final Map<String, int> unseenChats =
           rawChats == null || rawChats.trim().isEmpty

@@ -70,7 +70,7 @@ class _ProfileNotifier extends Notifier<_State> {
     if (isGuestUser(context, 'update your profile')) return;
     state = state.copyWith(pushNotification: !state.pushNotification);
 
-    if (state.pushNotification) FCMHelper.initialize();
+    if (state.pushNotification) FCMHelper.requestPermission();
   }
 
   void onEditProfile(BuildContext context) {
