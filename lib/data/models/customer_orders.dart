@@ -66,51 +66,38 @@ class CustomerFullOrderDetails {
 
   factory CustomerFullOrderDetails.fromJsonString(Map<String, dynamic> json) {
     return CustomerFullOrderDetails(
-      id: json['Id'],
-      vendorName: json['OtherPartyName'],
-      vendorPhotoFileUri: json['OtherPartyPhotoFileUri'],
-      serviceAction: json['ServiceAction'],
-      createdOn: DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['CreatedOn']),
-      statusDateChanged:
-          DateFormat('M/d/yyyy h:mm:ss a').parseUtc(json['StatusDateChanged']),
-      status: RegularOrderStatus.parse(json['Status']),
-      reference: json['Reference'],
-      isCurrentUserCustomer: bool.parse(json['IsCurrentUserCustomer'].toLowerCase()),
-      onHold: bool.parse(json['OnHold'].toLowerCase()),
-      serviceName: json['ServiceName'],
-      requestMessage: json['RequestMessage'],
-      postId: json['PostId'] != null
-          ? int.tryParse(json['PostId'].toString())
+      id: json['id'],
+      vendorName: json['otherPartyName'],
+      vendorPhotoFileUri: json['otherPartyPhotoFileUri'],
+      serviceAction: json['serviceAction'],
+      createdOn: DateTime.parse(json['createdOn']),
+      statusDateChanged: DateTime.parse(json['statusDateChanged']),
+      status: RegularOrderStatus.parseFromIndex(json['status']),
+      reference: json['reference'],
+      isCurrentUserCustomer: json['isCurrentUserCustomer'],
+      onHold: json['onHold'],
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      postId: json['postId'] != null
+          ? int.tryParse(json['postId'].toString())
           : null,
       vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
-      vendorReviewCount: json['VendorReviewCount'] != null
-          ? int.tryParse(json['VendorReviewCount'].toString())
+      vendorReviewCount: json['vendorReviewCount'] != null
+          ? int.tryParse(json['vendorReviewCount'].toString())
           : null,
-      customerAddress: json['CustomerAddress'],
-      price: json['Price'] != null
-          ? double.tryParse(json['Price'].toString())
-          : null,
-      priceAgreed: bool.parse(json['PriceAgreed'].toLowerCase()),
-      hasReviewed:
-          bool.tryParse(json['HasReviewed']?.toLowerCase() ?? '') ?? false,
-      dispute: json['Dispute'] == null || json['Dispute'].toString().isEmpty
-          ? null
-          : Dispute.fromJson(json['Dispute']),
-      isVendorPossiblyAwol:
-          bool.tryParse(json['IsVendorPossiblyAwol']?.toLowerCase() ?? '') ??
-              false,
-      startAgreed: (json['StartAgreed'] == null ||
-              json['StartAgreed'].toString().isEmpty)
-          ? null
-          : bool.parse(json['StartAgreed'].toLowerCase()),
-      startAgreementReinitiated:
-          bool.parse(json['StartAgreementReinitiated'].toLowerCase()),
-      priceLastProposedByCurrentUser:
-          bool.parse(json['PriceLastProposedByCurrentUser'].toLowerCase()),
-      cancelledByCurrentUser:
-          bool.parse(json['CancelledByCurrentUser'].toLowerCase()),
-      acceptedDate: DateTime.tryParse('${json['AcceptedDate']}Z')?.toUtc(),
-      completedDate: DateTime.tryParse('${json['CompletedDate']}Z')?.toUtc(),
+      customerAddress: json['customerAddress'],
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      hasReviewed: json['hasReviewed'],
+      startAgreed: json['startAgreed'],
+      dispute:
+            json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+      isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
+      startAgreementReinitiated: json['startAgreementReinitiated'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] != null)
           ? (json['fileUris'] as List).cast<String>()
           : <String>[],
