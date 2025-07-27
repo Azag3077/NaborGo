@@ -26,4 +26,14 @@ class ChatScreenArgs {
         username: json['name'],
         isRegularOrder: json['isRegularOrder'] as bool);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatScreenArgs &&
+          runtimeType == other.runtimeType &&
+          orderId == other.orderId;
+
+  @override
+  int get hashCode => orderId.hashCode;
 }

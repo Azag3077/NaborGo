@@ -22,8 +22,6 @@ import '../../utils/toast.dart';
 import '../image_viewer/page.dart';
 import 'chat_hub.dart';
 import 'chat_screen_args.dart';
-import 'components/message_box.dart';
-import 'model.dart';
 
 class _State {
   _State({
@@ -38,6 +36,7 @@ class _State {
     this.photoFileUri,
     this.isRegularOrder,
     this.isLoading = false,
+    this.messages = const []
   });
 
   final String? id;
@@ -51,7 +50,7 @@ class _State {
   final String? photoFileUri;
   final bool? isRegularOrder;
   final bool isLoading;
-
+  final List<MessageData> messages;
   _State copyWith({
     String? id,
     String? message,
@@ -64,6 +63,7 @@ class _State {
     String? photoFileUri,
     bool? isRegularOrder,
     bool? isLoading,
+    List<MessageData>? messages
   }) {
     return _State(
       id: id ?? this.id,
@@ -77,6 +77,7 @@ class _State {
       photoFileUri: photoFileUri ?? this.photoFileUri,
       isRegularOrder: isRegularOrder ?? this.isRegularOrder,
       isLoading: isLoading ?? this.isLoading,
+      messages: messages ?? this.messages
     );
   }
 }
@@ -93,8 +94,6 @@ class ChatNotifier extends StateNotifier<_State> {
   final String senderUserId;
   final Ref _ref;
   final ChatScreenArgs args;
-
-  final List<MessageData> _pendingRetries = [];
   Timer? _retryTimer;
   final List<MessageData> _pendingRetryMessages = [];
 
@@ -102,7 +101,7 @@ class ChatNotifier extends StateNotifier<_State> {
   final scrollController = ScrollController();
   final messageController = TextEditingController();
   final GlobalKey<AnimatedListState> listKey = GlobalKey<AnimatedListState>();
-  late ListModel<MessageData> list;
+  //late ListModel<MessageData> list;
 
   final audioController = RecorderController()..bitRate = 16000;
 
@@ -113,14 +112,6 @@ class ChatNotifier extends StateNotifier<_State> {
     state = state.copyWith(isLoading: true);
     messageController.addListener(_messageControllerListener);
     audioController.addListener(_audioControllerListener);
-
-    list = ListModel<MessageData>(
-      listKey: listKey,
-      initialItems: <MessageData>[],
-      removedItemBuilder: (MessageData item, _, Animation<double> animation) {
-        return ChatBox(animation: animation, item: item);
-      },
-    );
 
     if (args.username.isEmpty) {
       final fetchedArgs =
@@ -141,12 +132,11 @@ class ChatNotifier extends StateNotifier<_State> {
     chatHub.onReceiveMessage((message) async {
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
-      list.insert(0, newMessage);
+      state = state.copyWith(messages: [newMessage, ...state.messages]);
     });
 
     Future<void> reconnectedHandler() async {
-      final latestMessage = list.length > 0 ? list[0] : null;
-      final latestTimestamp = latestMessage?.sentTime;
+      final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
       await fetchExistingMessages(after: latestTimestamp);
     }
 
@@ -156,14 +146,17 @@ class ChatNotifier extends StateNotifier<_State> {
 
     await chatHub.connect();
 
-    final latestMessage = list.length > 0 ? list[0] : null;
-    final latestTimestamp = latestMessage?.sentTime;
+    final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
     await fetchExistingMessages(after: latestTimestamp);
 
     state = state.copyWith(isLoading: false);
   }
 
-  void _onResume() => _clearUnreadChatCount();
+  Future<void> _onResume() async{
+    final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
+    await fetchExistingMessages(after: latestTimestamp);
+    _clearUnreadChatCount();
+  }
 
   void _clearUnreadChatCount() =>
       _ref.read(unreadOrderChatCountProvider.notifier).reset(args.orderId);
@@ -206,11 +199,16 @@ class ChatNotifier extends StateNotifier<_State> {
             pageSize: 40,
           );
 
+    final List<MessageData> updatedMessages = List.from(state.messages);
+
     for (final message in paginatedData.data.reversed) {
-      if (!list.contains((m) => m.id == message.id)) {
-        list.insert(0, message);
+      final exists = updatedMessages.any((m) => m.id == message.id);
+      if (!exists) {
+        updatedMessages.insert(0, message);
       }
     }
+
+    state = state.copyWith(messages: updatedMessages);
   }
 
   void onEmoji() {
@@ -293,13 +291,16 @@ class ChatNotifier extends StateNotifier<_State> {
         localMessage.processLocalPath(filePath);
       }
 
-      list.insert(0, localMessage);
+      //list.insert(0, localMessage);
+      state = state.copyWith(messages: [localMessage, ...state.messages]);
 
       messageController.clear();
       audioController.stop();
-      state.attachments.clear();
-      state.medias.clear();
-      state = state.copyWith();
+      state = state.copyWith(
+        attachments: [],
+        medias: [],
+        message: '',
+      );
 
       final newMessageDto = MessageDto(
         orderId: args.orderId,

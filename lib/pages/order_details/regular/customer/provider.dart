@@ -251,8 +251,6 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   }
 
   void onChatUser(BuildContext context) {
-    ref.read(unreadOrderChatCountProvider.notifier).reset(arg.id);
-
     pushNamed(
       context,
       ChatScreen.routeName,
