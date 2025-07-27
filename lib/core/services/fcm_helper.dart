@@ -27,7 +27,6 @@ late FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
 @pragma('vm:entry-point')
 Future<void> _backgroundMessagingHandler(RemoteMessage message) async {
   log('Message received in background: ${message.toMap()}');
-  // log(const JsonEncoder.withIndent('  ').convert(message.toMap()));
 
   await _setupNotifications();
   FCMHelper._showLocalNotification(message);
@@ -123,7 +122,7 @@ class FCMHelper {
     final notification = message.notification;
     final android = message.notification?.android;
 
-    if (notification == null || android == null) return;
+    if (notification == null || android != null) return;
 
     _flutterLocalNotificationsPlugin.show(
       notification.hashCode,

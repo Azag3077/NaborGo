@@ -407,7 +407,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generateRegularOrderPaymentLink(arg);
+    final result = await OrdersController.generateRegularOrderPaymentLink(arg.id);
 
     if (!context.mounted) return;
     pop(context);

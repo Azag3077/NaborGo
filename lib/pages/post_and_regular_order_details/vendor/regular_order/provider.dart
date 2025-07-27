@@ -232,7 +232,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     return true;
   }
 
-  Future<bool?> markAsComplete(BuildContext context) async {
+  Future<DateTime?> markAsComplete(BuildContext context) async {
     showSpinnerDialog(context);
     final result = await OrdersController.completeOrder(arg, false);
     if (!context.mounted) return null;
@@ -244,9 +244,9 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
+      const SnackBar(content: Text('Order marked as completed successfully!')),
     );
 
-    return true;
+    return result.data;
   }
 }

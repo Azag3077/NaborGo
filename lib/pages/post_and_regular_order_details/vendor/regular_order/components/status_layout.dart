@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -200,7 +198,6 @@ class VendorOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$PendingStartConfirmation:
         onCancelOrder() {}
         onConfirmInProgress() {}
-        onServiceHasStarted() {}
         var isCanceling = false;
         var isReportingNotStarted = false;
         var isConfirmingProgress = false;
@@ -210,7 +207,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
             isCanceling || isReportingNotStarted || isConfirmingProgress;
 
         if (details.startAgreed == false) {
-        // if (true) {
+          // if (true) {
           icon = Icons.hourglass_top_rounded;
           body = Text.rich(
             TextSpan(
@@ -319,11 +316,44 @@ class VendorOrderStatusLayout extends StatelessWidget {
         }
 
       case RegularOrderStatus.$AwaitingPayment:
-        body = const Text.rich(
+        // color = Colors.amber;
+        // icon = Icons.warning;
+        // body = Text.rich(
+        //   TextSpan(
+        //     children: <InlineSpan>[
+        //       _BoldTextSpan(
+        //         'The customer has indicated that the '
+        //         'service has not started, despite your claim.',
+        //       ),
+        //       const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+        //       const TextSpan(
+        //         text: 'If this was a mistake, please reach out to '
+        //             'the customer to resolve it. Otherwise, this '
+        //             'order may be canceled soon. If you haven’t '
+        //             'arrived at the customer’s location yet, '
+        //             'please do so and restart the order properly.',
+        //       ),
+        //     ],
+        //   ),
+        // );
+        color = const Color(0xFF30734B);
+        bgColor = const Color(0xFFDAF5E1);
+        icon = Icons.play_circle;
+        body = Text.rich(
           TextSpan(
-            text: 'Vendor is done and waiting for payment\n\nUnImplemented UI',
+            children: <InlineSpan>[
+              _BoldTextSpan('You\'ve marked the job as completed.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                  text: 'We\'re currently waiting for '
+                      'the customer to make a payment.'
+                  // text: 'Please review the service and proceed '
+                  //     'with payment if everything is in order',
+                  ),
+            ],
           ),
         );
+
       case RegularOrderStatus.$Completed:
         body = const Text('This order has been completed successfully');
 
