@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../data/enums.dart';
 import '../../../../pages/orders/vendor/provider.dart';
 import '../../../post/main_page.dart';
-import '../../../post_and_regular_order_details/vendor/regular_order/from/order_list/page.dart';
+import '../../../post_and_regular_order_details/regular_order/vendor/from/order_list/page.dart';
 import '../../page.dart';
 import 'provider.dart';
 
