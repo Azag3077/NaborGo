@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,11 +17,23 @@ typedef ScreenHandler = Future<void> Function(
   Map<String, dynamic> data,
 );
 
+/// Utility method to ensure `data['data']` is a Map<String, dynamic>
+Map<String, dynamic> ensureMap(dynamic dataField) {
+  if (dataField is Map<String, dynamic>) {
+    return dataField;
+  }
+  if (dataField is String) {
+    return jsonDecode(dataField) as Map<String, dynamic>;
+  }
+  throw ArgumentError('Unsupported data["data"] type: ${dataField.runtimeType}');
+}
+
 /// Maps FCM `data['screen']` values to navigation handlers.
 /// Add new entries here when you need to support more screens.
 final Map<String, ScreenHandler> screenHandlers = {
   'OrderChat': (ctx, data) async {
-    final details = ChatScreenArgs.mapForChatScreen(data);
+    final map = ensureMap(data['data']);
+    final details = ChatScreenArgs.mapForChatScreen(map);
 
     await pushNamed(
       ctx,
@@ -35,7 +49,8 @@ final Map<String, ScreenHandler> screenHandlers = {
     container.read(unattendedOrderCountProvider.notifier).markAsSeen(details.orderId);
   },
   'PostDetails': (ctx, data) async {
-    final details = PostDetails.mapForAcceptedPostScreen(data);
+    final map = ensureMap(data['data']);
+    final details = PostDetails.mapForAcceptedPostScreen(map);
 
     await pushNamed(
       ctx,
@@ -51,7 +66,8 @@ final Map<String, ScreenHandler> screenHandlers = {
   },
   'OrderDetails': (ctx, data) async {
     const routeName = OrderDetailsPageBuilder.routeName;
-    final obj = CustomerFullOrderDetails.fromJsonString(data).toOrderDetails();
+    final map = ensureMap(data['data']);
+    final obj = CustomerFullOrderDetails.fromJsonString(map).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
       object: obj,
       postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,

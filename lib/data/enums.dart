@@ -118,6 +118,14 @@ enum RegularOrderStatus {
   static RegularOrderStatus parse(String str) =>
       values.singleWhere((e) => e.label == str);
 
+  static RegularOrderStatus parseFromIndex(int index) {
+    if (index < 0 || index >= values.length) {
+      throw RangeError.range(index, 0, values.length - 1, 'index',
+          'Invalid index for RegularOrderStatus');
+    }
+    return values[index];
+  }
+
   Color get fgColor {
     switch (this) {
       case $Available:

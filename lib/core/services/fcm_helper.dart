@@ -25,11 +25,10 @@ late AndroidNotificationChannel _channel;
 late FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
 
 @pragma('vm:entry-point')
-Future<void> _backgroundMessagingHandler(RemoteMessage message) async {
+Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
   log('Message received in background: ${message.toMap()}');
 
   await _setupNotifications();
-  FCMHelper._showLocalNotification(message);
   FCMHelper._maybeIncrementUnattendedCount(message.data);
 }
 
@@ -77,7 +76,7 @@ class FCMHelper {
 
   static Future<void> setupListeners() async {
     /// LISTEN FOR NOTIFICATION IN BACKGROUND AND TERMINATED STATE.
-    FirebaseMessaging.onBackgroundMessage(_backgroundMessagingHandler);
+    FirebaseMessaging.onBackgroundMessage(_customBackgroundMessagingHandler);
 
     /// GET THE DEVICE TOKEN NEEDED FOR SENDING NOTIFICATION
     FirebaseMessaging.instance.getToken().then(_sendTokenToServer);
@@ -232,12 +231,15 @@ class FCMHelper {
       return;
     }
 
-    // Extract orderId based on screen type
-    final orderId =
-        screen == AppConstants.orderDetails ? data['Id'] : data['OrderId'];
+    final parsedData = data['data'] is String ? jsonDecode(data['data']) : data['data'];
+
+    final orderId = screen == AppConstants.orderDetails
+        ? parsedData['id']
+        : parsedData['orderId'];
+
+
     if (orderId == null) return;
 
-    // Always increment order-level count
     final userId = await _secureStorage.read(key: userIdKey);
 
     if (userId == null) return;
