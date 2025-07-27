@@ -149,3 +149,13 @@ class Tokens {
 
   bool get hasExpired => datetime.isAfter(DateTime.now());
 }
+
+var aa = {
+  'data': {
+    'screen_id': 'sfs',
+    'userId': '',
+    'data': {
+      'id': 'afaf'
+    },
+  },
+};

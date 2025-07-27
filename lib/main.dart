@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -49,7 +50,8 @@ class KeyboardService with WidgetsBindingObserver {
   }
 
   void _reconnectSignalR() {
-    final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+    final container =
+        ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
     final chatHub = container.read(chatHubProvider.notifier);
     chatHub.hub.connect();
   }
@@ -64,10 +66,6 @@ final routeObserver = TrackingRouteObserver();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  KeyboardService.instance;
-
-  await DioClient().initializeClient();
-  await FCMHelper().setupNotifications();
 
   await Firebase.initializeApp(
     options: const FirebaseOptions(
@@ -78,52 +76,75 @@ void main() async {
       storageBucket: 'work4me-56f81.firebasestorage.app',
     ),
   );
+  await DioClient().initializeClient();
+  await FCMHelper.setupListeners();
 
   runApp(const ProviderScope(child: NaborGo()));
 }
 
-class NaborGo extends ConsumerWidget {
+class NaborGo extends ConsumerStatefulWidget {
   const NaborGo({super.key});
 
-  void _handleDeepLink(Uri uri, BuildContext context) {
+  @override
+  ConsumerState<NaborGo> createState() => _NaborGoState();
+}
+
+class _NaborGoState extends ConsumerState<NaborGo> {
+  @override
+  void initState() {
+    super.initState();
+
+    /// LISTEN FOR WHEN THE NOTIFICATION IS TAPPED FROM BACKGROUND STATE
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
+
+    /// LISTEN FOR NOTIFICATION IN FOREGROUND.
+    FirebaseMessaging.onMessage.listen(_foregroundMessagingHandler);
+  }
+
+  void _handleNotificationTap(RemoteMessage message) =>
+      FCMHelper.handleNotificationTap(ref, message);
+
+  void _foregroundMessagingHandler(RemoteMessage message) =>
+      FCMHelper.foregroundMessagingHandler(ref, message);
+
+  void _handleDeepLink(Uri? uri) {
+    if (uri == null) return;
+
     // Example: myapp:posts/123
     final segments = uri.pathSegments;
-    if (segments.isNotEmpty) {
-      final id = int.tryParse(segments[0]);
-      if (id == null) return;
+    if (segments.isEmpty) return;
 
-      /// FIXME: We could search for the object by the specified [id] in
-      /// FIXME: any of the states it could be but there's no guarantee
-      /// FIXME: we would get a result or the latest. Best approach is
-      /// FIXME: to send the object instead of the id, or retain the
-      /// FIXME: id and provide an endpoint for getting the object.
-      navigatorKey.currentState?.pushNamed(
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: id,
-          isRegularOrder: false,
-          isOwnedByCurrentUser: false, // TODO:: Get real value
-          routedFrom: PostOrderDetailsRoutedFrom.notification,
-        ),
-      );
-    }
+    final id = int.tryParse(segments[0]);
+    if (id == null) return;
+
+    if (!mounted) return;
+
+    /// FIXME: We could search for the object by the specified [id] in
+    /// FIXME: any of the states it could be but there's no guarantee
+    /// FIXME: we would get a result or the latest. Best approach is
+    /// FIXME: to send the object instead of the id, or retain the
+    /// FIXME: id and provide an endpoint for getting the object.
+    pushNamed(
+      context,
+      OrderDetailsPageBuilder.routeName,
+      arguments: OrderDetailsPageBuilderArgs(
+        postId: id,
+        isRegularOrder: false,
+        isOwnedByCurrentUser: false, // TODO:: Get real value
+        routedFrom: PostOrderDetailsRoutedFrom.notification,
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // 1) Cold-start deep link
-    ref.listen<AsyncValue<Uri?>>(initialAppLinkProvider, (_, next) {
-      next.whenData((uri) {
-        if (uri != null) _handleDeepLink(uri, context);
-      });
-    });
+    ref.listen<AsyncValue<Uri?>>(
+        initialAppLinkProvider, (_, next) => next.whenData(_handleDeepLink));
 
     // 2) In-app deep link
-    ref.listen<AsyncValue<Uri?>>(appLinkStreamProvider, (_, next) {
-      next.whenData((uri) {
-        if (uri != null) _handleDeepLink(uri, context);
-      });
-    });
+    ref.listen<AsyncValue<Uri?>>(
+        appLinkStreamProvider, (_, next) => next.whenData(_handleDeepLink));
 
     return ScreenUtilInit(
       minTextAdapt: true,
