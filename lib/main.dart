@@ -95,17 +95,11 @@ class _NaborGoState extends ConsumerState<NaborGo> {
     super.initState();
 
     /// LISTEN FOR WHEN THE NOTIFICATION IS TAPPED FROM BACKGROUND STATE
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
+    FirebaseMessaging.onMessageOpenedApp.listen((message) => FCMHelper.handleNotificationTap(ref, message));
 
     /// LISTEN FOR NOTIFICATION IN FOREGROUND.
-    FirebaseMessaging.onMessage.listen(_foregroundMessagingHandler);
+    FirebaseMessaging.onMessage.listen((message) => FCMHelper.foregroundMessagingHandler(ref, message));
   }
-
-  void _handleNotificationTap(RemoteMessage message) =>
-      FCMHelper.handleNotificationTap(ref, message);
-
-  void _foregroundMessagingHandler(RemoteMessage message) =>
-      FCMHelper.foregroundMessagingHandler(ref, message);
 
   void _handleDeepLink(Uri? uri) {
     if (uri == null) return;
