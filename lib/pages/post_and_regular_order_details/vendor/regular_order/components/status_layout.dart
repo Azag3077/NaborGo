@@ -355,7 +355,10 @@ class VendorOrderStatusLayout extends StatelessWidget {
         );
 
       case RegularOrderStatus.$Completed:
-        body = const Text('This order has been completed successfully');
+        body = const Text(
+          'This order has been completed '
+          'successfully and payment confirmed.',
+        );
 
       case RegularOrderStatus.$Rejected:
         color = Colors.red;
