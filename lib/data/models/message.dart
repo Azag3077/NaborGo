@@ -90,8 +90,8 @@ class MessageData {
           [],
       isRead: json['isRead'] as bool? ?? false,
       status: MessageStatus.sent, // All server messages are "sent"
-      sentTime: json['sentTime'] != null
-          ? DateTime.tryParse(json['sentTime'] as String)
+      sentTime: json['createdOn'] != null
+          ? DateTime.tryParse(json['createdOn'] as String)
           : null,
     );
   }

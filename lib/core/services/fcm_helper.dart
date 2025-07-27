@@ -144,16 +144,13 @@ class FCMHelper {
     });
   }
 
-// <<<<<<< HEAD
   static void _onMessage(RemoteMessage message) {
     log('Message received in foreground: ${message.toMap()}');
-// =======
+
 //   static Future<void> _onMessage(RemoteMessage message) async {
 //     log('Message received in foreground: ${message.messageId}');
 //     /* final bool shouldSend = await _isCurrentUserNotification(message);
 //     if (!shouldSend) return; */
-//
-// >>>>>>> origin/redesign
     final notif = message.notification;
     if (notif == null) return;
 
@@ -231,7 +228,10 @@ class FCMHelper {
 
     // Always increment order-level count
     final userId = await _secureStorage.read(key: userIdKey);
-    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey + userId!);
+
+    if (userId == null) return;
+
+    final rawOrders = await _secureStorage.read(key: _unseenOrdersKey + userId);
     final unseenOrders = rawOrders == null
         ? <String>[]
         : rawOrders.split(',').where((id) => id.trim().isNotEmpty).toList();
