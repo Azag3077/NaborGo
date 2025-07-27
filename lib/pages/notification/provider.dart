@@ -68,7 +68,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           context,
           OrderDetailsPageBuilder.routeName,
           arguments: OrderDetailsPageBuilderArgs(
-            object: orderDetails,
+            data: orderDetails.toJson(),
             postId: orderDetails.id,
             isRegularOrder: true,
             isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,

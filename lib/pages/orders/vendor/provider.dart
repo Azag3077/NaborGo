@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
 import '../../../data/models/vendor_orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';

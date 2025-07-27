@@ -57,7 +57,7 @@ final Map<String, ScreenHandler> screenHandlers = {
       OrderDetailsPageBuilder.routeName,
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
-        object: details,
+        data: map,
         isRegularOrder: false,
         isOwnedByCurrentUser: true,
         routedFrom: PostOrderDetailsRoutedFrom.notification,
@@ -69,7 +69,7 @@ final Map<String, ScreenHandler> screenHandlers = {
     final map = ensureMap(data['data']);
     final obj = CustomerFullOrderDetails.fromJsonString(map).toOrderDetails();
     final arg = OrderDetailsPageBuilderArgs(
-      object: obj,
+      data: map,
       postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,
       // TODO: Cleanup
       isRegularOrder: obj.postId == null,

@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../components/spinner.dart';
 import '../../../data/models/customer_orders.dart';
@@ -54,7 +51,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          object: orderDetails,
+          data: orderDetails.toJson(),
           postId: orderDetails.id,
           isRegularOrder: true,
           isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
@@ -136,7 +133,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          object: orderDetails,
+          data: orderDetails.toJson(),
           postId: orderDetails.id,
           isRegularOrder: true,
           isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,

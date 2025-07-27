@@ -107,7 +107,7 @@ class _Provider {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          object: orderDetails,
+          data: orderDetails.toJson(),
           postId: orderDetails.postId,
           isRegularOrder: false,
           isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
@@ -119,7 +119,7 @@ class _Provider {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          object: orderDetails,
+          data: orderDetails.toJson(),
           postId: orderDetails.id,
           isRegularOrder: true,
           isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,

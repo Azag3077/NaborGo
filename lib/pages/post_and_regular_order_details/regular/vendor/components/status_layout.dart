@@ -1,0 +1,404 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../../../components/app_buttons.dart';
+import '../../../../../../constants/color_constants.dart';
+import '../../../../../../core/extensions/num.dart';
+import '../../../../../../data/enums.dart';
+import '../../../../../../data/models/vendor_orders.dart';
+import '../../../../../core/extensions/datetime.dart';
+import '../../../../order_details/components/animated_status_banner_wrapper.dart';
+
+class VendorOrderStatusLayout extends StatelessWidget {
+  const VendorOrderStatusLayout({
+    super.key,
+    required this.details,
+    required this.username,
+    required this.currentUserId,
+    required this.isAccepting,
+    required this.isDeclining,
+    required this.onAcceptPrice,
+    required this.onDeclineOrder,
+    required this.onAcceptOrder,
+    required this.onProposePrice,
+    required this.onChatUser,
+    required this.onViewDisputeThread,
+  });
+
+  final VendorOrderDetails details;
+  final String username;
+  final String currentUserId;
+  final bool isAccepting;
+  final bool isDeclining;
+  final VoidCallback onAcceptPrice;
+  final VoidCallback onAcceptOrder;
+  final VoidCallback onDeclineOrder;
+  final VoidCallback onProposePrice;
+  final VoidCallback onChatUser;
+  final VoidCallback onViewDisputeThread;
+
+  @override
+  Widget build(BuildContext context) {
+    late final Text body;
+    Color color = epicBlue;
+    Color? bgColor;
+    Widget base = 0.verticalSpace;
+    IconData? icon;
+
+    switch (details.status) {
+      // switch (RegularOrderStatus.$Started) {
+      case RegularOrderStatus.$Created:
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              _BoldTextSpan(username),
+              const TextSpan(
+                text: ' has requested your service. Accept to set '
+                    'your price or decline if not interested.',
+              ),
+            ],
+          ),
+        );
+        base = Row(
+          spacing: 8.0.w,
+          children: <Widget>[
+            Expanded(
+              child: AppButton.outlinedError(
+                onPressed: isAccepting ? null : onDeclineOrder,
+                isLoading: isDeclining,
+                text: 'Decline',
+              ),
+            ),
+            Expanded(
+              child: AppButton.filled(
+                onPressed: isDeclining ? null : onAcceptOrder,
+                isLoading: isAccepting,
+                text: 'Accept',
+              ),
+            ),
+          ],
+        );
+
+      case RegularOrderStatus.$Lost:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Available:
+        break;
+
+      case RegularOrderStatus.$Accepted:
+
+        /// Price has not been set by the vendor.
+        if (details.price == null) {
+          body = const Text(
+            'Set a price so you can begin the order. '
+            'We recommend chatting with the customer '
+            'customer first to get a clearer view '
+            'of the order before setting your price.',
+          );
+          base = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              AppButton.filled(
+                onPressed: onChatUser,
+                text: 'Chat with $username',
+              ),
+              AppButton.outlinedPrimary(
+                onPressed: onProposePrice,
+                text: 'Set your price',
+              ),
+            ],
+          );
+        }
+
+        /// Price has been acknowledged by
+        /// either the customer or the vendor.
+        else if (details.priceAgreed) {
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                if (details.priceLastProposedByCurrentUser) ...[
+                  _BoldTextSpan(username),
+                  const TextSpan(
+                    text: ' has agreed to your proposed price of ',
+                  ),
+                  _BoldTextSpan(details.price!.toPrice()),
+                ] else ...[
+                  const TextSpan(text: 'You have agreed to the price of '),
+                  _BoldTextSpan(details.price!.toPrice()),
+                  const TextSpan(text: ' set by '),
+                  _BoldTextSpan(username),
+                ],
+                const TextSpan(
+                  text: '. Use the button below to mark the '
+                      'order as in-progress and begin the job.',
+                ),
+              ],
+            ),
+          );
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            text: 'Chat with $username',
+          );
+        }
+
+        /// Vendor proposed a price of their choice,
+        /// rejected the price previously set by the Customer.
+        else if (details.priceLastProposedByCurrentUser) {
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                const TextSpan(text: 'You have proposed a new price of '),
+                _BoldTextSpan(details.price!.toPrice()),
+                const TextSpan(text: '. Waiting for '),
+                _BoldTextSpan(username),
+                const TextSpan(text: ' to accept.'),
+              ],
+            ),
+          );
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            text: 'Chat with $username',
+          );
+        }
+
+        /// Price has been set by vendor and
+        /// needs acknowledgement by the customer.
+        else {
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan(username),
+                const TextSpan(text: ' set your price to '),
+                _BoldTextSpan(details.price!.toPrice()),
+                const TextSpan(text: '. Do you accept it?'),
+              ],
+            ),
+          );
+          base = Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              Expanded(
+                child: AppButton.outlinedPrimary(
+                  onPressed: isAccepting ? null : onProposePrice,
+                  text: 'Propose price',
+                ),
+              ),
+              Expanded(
+                child: AppButton.filled(
+                  onPressed: onAcceptPrice,
+                  isLoading: isAccepting,
+                  text: 'Accept price',
+                ),
+              ),
+            ],
+          );
+        }
+
+      case RegularOrderStatus.$PendingStartConfirmation:
+        onCancelOrder() {}
+        onConfirmInProgress() {}
+        var isCanceling = false;
+        var isReportingNotStarted = false;
+        var isConfirmingProgress = false;
+
+        color = Colors.amber;
+        final canDisable =
+            isCanceling || isReportingNotStarted || isConfirmingProgress;
+
+        if (details.startAgreed == false) {
+          // if (true) {
+          icon = Icons.hourglass_top_rounded;
+          body = Text.rich(
+            TextSpan(
+              text: "You indicated that the service hasn't started yet. "
+                  'We\'re wait for the vendor to begin. You can ',
+              children: <InlineSpan>[
+                TextSpan(
+                  text: 'cancel',
+                  style: TextStyle(color: pryRed),
+                  recognizer: TapGestureRecognizer()..onTap = onCancelOrder,
+                ),
+                const TextSpan(text: ' the order or wait.'),
+              ],
+            ),
+          );
+
+          base = Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              Expanded(
+                child: AppButton.outlinedError(
+                  onPressed: canDisable ? null : onCancelOrder,
+                  isLoading: isCanceling,
+                  text: 'Cancel order',
+                ),
+              ),
+              Expanded(
+                child: AppButton.outlinedPrimary(
+                  onPressed: canDisable ? null : onChatUser,
+                  padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                  text: 'Chat with $username',
+                ),
+              ),
+            ],
+          );
+        } else {
+          icon = Icons.warning;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan(
+                  'Waiting for customer to '
+                  '${details.startAgreementReinitiated ? 're-' : ''}confirm '
+                  'this order as In-Progress.',
+                ),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                const TextSpan(
+                  text: 'We are waiting for customer to '
+                      'confirm that the job as started.',
+                ),
+              ],
+            ),
+          );
+
+          base = AppButton.filled(
+            onPressed: canDisable ? null : onConfirmInProgress,
+            isLoading: isConfirmingProgress,
+            text: 'Remind customer',
+          );
+        }
+
+      case RegularOrderStatus.$Started:
+        if (details.dispute != null) {
+          color = Colors.amber;
+          icon = Icons.warning;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan('The job is on hold.'),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                TextSpan(
+                  text: currentUserId == details.dispute!.createdById
+                      ? 'You reported an issue with this order. An admin will join the chat shortly to help resolve it.'
+                      : 'This order has a reported issue. An admin is being notified to assist in resolution.',
+                ),
+              ],
+            ),
+          );
+
+          base = AppButton.outlinedPrimary(
+            onPressed: onViewDisputeThread,
+            text: 'View Dispute Thread',
+          );
+        } else {
+          color = const Color(0xFF30734B);
+          bgColor = const Color(0xFFDAF5E1);
+          icon = Icons.play_circle;
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan('Your job is now in progress.'),
+                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+                _BoldTextSpan(username),
+                TextSpan(
+                  text: ' started cleaning at '
+                      '${details.startedDate!.fmtOnlyTime}',
+                ),
+              ],
+            ),
+          );
+
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            text: 'Chat with $username',
+          );
+        }
+
+      case RegularOrderStatus.$AwaitingPayment:
+        // color = Colors.amber;
+        // icon = Icons.warning;
+        // body = Text.rich(
+        //   TextSpan(
+        //     children: <InlineSpan>[
+        //       _BoldTextSpan(
+        //         'The customer has indicated that the '
+        //         'service has not started, despite your claim.',
+        //       ),
+        //       const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+        //       const TextSpan(
+        //         text: 'If this was a mistake, please reach out to '
+        //             'the customer to resolve it. Otherwise, this '
+        //             'order may be canceled soon. If you haven’t '
+        //             'arrived at the customer’s location yet, '
+        //             'please do so and restart the order properly.',
+        //       ),
+        //     ],
+        //   ),
+        // );
+        color = const Color(0xFF30734B);
+        bgColor = const Color(0xFFDAF5E1);
+        icon = Icons.play_circle;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              _BoldTextSpan('You\'ve marked the job as completed.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                  text: 'We\'re currently waiting for '
+                      'the customer to make a payment.'
+                  // text: 'Please review the service and proceed '
+                  //     'with payment if everything is in order',
+                  ),
+            ],
+          ),
+        );
+
+      case RegularOrderStatus.$Completed:
+        body = const Text(
+          'This order has been completed '
+          'successfully and payment confirmed.',
+        );
+
+      case RegularOrderStatus.$Rejected:
+        color = Colors.red;
+        body = Text(
+          'You rejected your request.\n',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: pryRed,
+          ),
+        );
+
+      case RegularOrderStatus.$Cancelled:
+        color = Colors.red;
+        body = Text(
+          '${details.cancelledByCurrentUser ? 'You' : 'The customer'}'
+          ' canceled your request.',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: pryRed,
+          ),
+        );
+    }
+
+    return AnimatedStatusBannerWrapper(
+      icon: icon ?? Icons.info,
+      color: color,
+      bgColor: bgColor,
+      body: body,
+      action: base,
+    );
+  }
+}
+
+class _BoldTextSpan extends WidgetSpan {
+  _BoldTextSpan(String text)
+      : super(
+          alignment: PlaceholderAlignment.middle,
+          child: Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        );
+}
