@@ -74,7 +74,7 @@ class OrderDetailsPageState {
   bool get isConfirmingProgress =>
       _list.contains(BtnLoadingStates.confirmInProgress);
 
-  bool get isServiceNotStarted =>
+  bool get isReportingNotStarted =>
       _list.contains(BtnLoadingStates.serviceNotStarted);
 }
 

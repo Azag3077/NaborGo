@@ -150,7 +150,8 @@ class _MainPage extends ConsumerWidget {
     ///
     /// Function:
     /// The provider is used to fetch the full details of the order.
-    final pageProvider = vendorRegularOrderFromOrderListProvider(orderId);
+    final pageProvider =
+        vendorRegularOrderDetailsAsyncNotifierProvider(orderId);
     final pageNotifier = ref.read(pageProvider.notifier);
     final async = ref.watch(pageProvider);
     final orderDetails = async.valueOrNull;
@@ -265,7 +266,6 @@ class _MainPage extends ConsumerWidget {
       ),
       bottomNavigationBar: ActionButtonsLayout(
         details: orderDetails,
-        isCurrentUserCustomer: false,
         isLoading: mainState.isMarking,
         onPostOffer: () {},
         onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),

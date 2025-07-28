@@ -4,249 +4,385 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
+import '../../../../components/webview.dart';
+import '../../../../data/enums.dart';
+import '../../../../data/models/customer_orders.dart';
+import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
-import '../../../../routers/app_routes.dart';
+import '../../../../routers/router.dart';
+import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../order_details/regular/components/modals.dart';
+import '../../../orders/customer/provider.dart';
+import '../../../rate_vendor/page.dart';
 import '../../providers.dart';
+import 'abs_provider.dart';
 
-abstract class VendorRegularOrderNotifier<State, Arg extends String>
-    extends FamilyAsyncNotifier<State, Arg> {
+final customerRegularOrderDetailsAsyncNotifierProvider =
+    AsyncNotifierProviderFamily<_Notifier, OrderExtraDetails, String>(
+        _Notifier.new);
+
+final customerRegularOrderDetailsFutureProvider =
+    FutureProviderFamily<OrderExtraDetails, (String, bool)>((_, arg) {
+  return 23 as OrderExtraDetails;
+});
+
+class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
+  final _stateProvider = customerOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
       ref.read(orderDetailsPageStateProvider(arg).notifier);
 
-  FutureOr<State> fetchData(Arg arg);
-
   @override
-  FutureOr<State> build(Arg arg) async {
-    ref.onCancel(_onCancel);
-    ref.onResume(_onResume);
+  Future<OrderExtraDetails> fetchData(String arg) async =>
+      await OrdersController.getCustomerOrderDetails(arg, false);
 
-    return await fetchData(arg);
-  }
-
-  void _onCancel() => WidgetsBinding.instance
-      .addPostFrameCallback((_) => _mainNotifier.updateSilentlyReloading(true));
-
-  Future<void> _onResume() async {
-    state = await AsyncValue.guard(() async => await fetchData(arg));
-    _mainNotifier.updateSilentlyReloading(false);
-  }
-
-  Future<bool?> declineOrder(BuildContext context) async {
-    final didDecline = await showModalBottomSheet<bool?>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => const CancelAlertModal(
-        title: 'Decline this order?',
-        pryActBtnText: 'Yes, decline',
-      ),
-    );
-
-    if (!context.mounted || didDecline != true) return null;
-
-    return await _declineOrder(context);
-  }
-
-  Future<bool?> _declineOrder(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, true);
-    final response = await OrdersController.rejectOrder(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, false);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return false;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order declined successfully!')),
-    );
-
-    return true;
-  }
-
-  Future<DateTime?> acceptOrder(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrder(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
-    );
-
-    return response.data;
-  }
-
-  Future<bool?> acceptOrderPrice(BuildContext context, String userType) async {
-    final didAccept = await showModalBottomSheet<bool?>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => CancelAlertModal(
-        title: 'Accept this price?',
-        message: 'Are you sure you agree with the price set by the $userType?',
-        pryActBtnText: 'Yes, accept',
-      ),
-    );
-
-    if (!context.mounted || didAccept != true) return null;
-
-    return await _acceptOrderPrice(context);
-  }
-
-  Future<bool?> _acceptOrderPrice(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrderPrice(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return false;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Price accepted successfully!')),
-    );
-    return true;
-  }
-
-  Future<DateTime?> cancelOrder(
+  Future<void> onCancelOrder(
     BuildContext context, [
     String? message,
+    DateTime? statusDateChanged,
   ]) async {
-    final notifier = ValueNotifier<bool>(false);
+    statusDateChanged ??= await _mainNotifier.cancelOrder(context, message);
 
-    DateTime? result;
+    if (statusDateChanged == null) return;
 
-    await showModalBottomSheet<bool?>(
-      context: context,
-      enableDrag: false,
-      showDragHandle: true,
-      builder: (_) => CancelAlertModal(
-        message: message,
-        notifier: notifier,
-        callback: (context, [_]) async => result = await _cancelOrder(context),
-      ),
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Cancelled,
+      cancelledByCurrentUser: true,
     );
+    state = AsyncData(value);
 
-    notifier.dispose();
+    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+    /// In 'Cancelled' tab, replace with the update orderDetails instead.
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
 
-    return result;
+      if (tab == null || tab.isCancelled) {
+        /// Update order in the 'All' and 'Cancelled' tab if exits.
+        notifier.updateStatus(arg, value.status);
+        notifier.updateStatusDateChanged(arg, statusDateChanged);
+      } else {
+        /// Remove order from every other possible tabs if exits.
+        notifier.removeSingle(arg);
+      }
+    }
   }
 
-  Future<DateTime?> _cancelOrder(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.cancel, true);
-    final response = await OrdersController.cancelOrderPrice(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.cancel, false);
+  void onEdit(BuildContext context) {}
 
-    if (!context.mounted) return null;
+  Future<void> onMakePayment(BuildContext context) async {
+    showSpinnerDialog(context);
+    final result = await OrdersController.generateRegularOrderPaymentLink(arg);
 
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
-    );
-
+    if (!context.mounted) return;
     pop(context);
-    return response.data!.statusDateChanged;
-  }
 
-  Future<(num?, DateTime?)> setOrderPrice(
-    BuildContext context,
-    num? price,
-  ) async {
-    num? setPriceResult;
-    DateTime? cancelResult;
-    final notifier = ValueNotifier<bool>(false);
+    if (result.hasError) return showToast(result.error!.message);
 
-    if (price == null) {
-      await showDialog<bool?>(
-        context: context,
-        builder: (_) => ProposePriceDialog(
-          notifier: notifier,
-          callback: (context, price) async =>
-              setPriceResult = await _setOrderPrice(context, price),
-        ),
+    final queryParams = await pushNamed(
+      context,
+      WebViewPage.routeName,
+      arguments: result.data!,
+    );
+
+    if (queryParams is! Map) return;
+
+    if (!context.mounted) return;
+    showSpinnerDialog(context);
+    final response = await OrdersController.verifyTransactions(
+      transactionId: queryParams['transaction_id'],
+      uniqueReference: queryParams['tx_ref'],
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    final data = response.data!;
+
+    if (!data.status.isSuccessful) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Your transaction is ${data.status.label}')),
       );
-    } else {
-      await showDialog<bool?>(
-        context: context,
-        builder: (_) => RenegotiateDialog(
-          price: price,
-          notifier: notifier,
-          onProposePrice: (context, price) async =>
-              setPriceResult = await _setOrderPrice(context, price),
-          onCancelOrder: (context) async {
-            cancelResult = await cancelOrder(context);
-            if (context.mounted) pop(context);
-          },
-        ),
-      );
-    }
-
-    return (setPriceResult, cancelResult);
-  }
-
-  Future<num?> _setOrderPrice(BuildContext context, num price) async {
-    final response = await OrdersController.setOrderPrice(arg, price);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
+      return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Price proposed successfully!')),
     );
 
-    pop(context);
-    return price;
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Completed,
+    );
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      if (!ref.exists(_stateProvider(tab))) continue;
+      final notifier = ref.read(_stateProvider(tab).notifier);
+      notifier.updateStatusDateChanged(arg, data.statusDateChanged);
+    }
   }
 
-  Future<bool?> markOrderAsInProgress(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, true);
-    final response = await OrdersController.markOrderAsInProgress(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, false);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
+  Future<void> onReviewOrder(BuildContext context) async {
+    final result = await pushNamed(
+      context,
+      RateVendorPage.routeName,
+      arguments: (arg, true),
     );
 
-    return true;
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Review sent successfully')),
+      );
+
+      /// Update the state of the orderDetails tied to this page.
+      final value = state.value!.copyWith(hasReviewed: true);
+      state = AsyncData(value);
+    }
   }
 
-  Future<DateTime?> markAsComplete(BuildContext context) async {
-    showSpinnerDialog(context);
-    final result = await OrdersController.completeOrder(arg, false);
-    if (!context.mounted) return null;
-    pop(context);
+  Future<void> onWhereIsMyVendor(
+      BuildContext context, String vendorName) async {
+    await showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+      ),
+      builder: (_) {
+        return WhereIsMyVendorModal(
+          id: arg,
+          vendorName: vendorName,
+        );
+      },
+    );
+  }
 
-    if (result.hasError) {
-      showToast(result.error!.message);
-      return null;
-    }
+  Future<void> onConfirmInProgress(BuildContext context) async {
+    _mainNotifier.updateLoadingButton(BtnLoadingStates.confirmInProgress, true);
+    final response = await OrdersController.confirmOrderInProgress(arg, true);
+    _mainNotifier.updateLoadingButton(
+        BtnLoadingStates.confirmInProgress, false);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order marked as completed successfully!')),
+      const SnackBar(content: Text('Confirmation was success')),
     );
 
-    return result.data;
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Started,
+      startAgreed: true,
+    );
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      if (!ref.exists(_stateProvider(tab))) continue;
+      final notifier = ref.read(_stateProvider(tab).notifier);
+      notifier.updateStatusDateChanged(arg, response.data!);
+    }
+  }
+
+  Future<void> onServiceHasStarted(BuildContext context) async {
+    _mainNotifier.updateLoadingButton(BtnLoadingStates.serviceNotStarted, true);
+    final response = await OrdersController.confirmOrderInProgress(arg, false);
+    _mainNotifier.updateLoadingButton(
+        BtnLoadingStates.serviceNotStarted, false);
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(startAgreed: false);
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      if (!ref.exists(_stateProvider(tab))) continue;
+      final notifier = ref.read(_stateProvider(tab).notifier);
+      notifier.updateStatusDateChanged(arg, response.data!);
+    }
+
+    if (!context.mounted) return;
+
+    final canCancel = await showModalBottomSheet<bool?>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const OrderNotStartedModal(),
+    );
+
+    if (!context.mounted || canCancel != true) return;
+
+    onCancelOrder(context, 'Are you sure you want to continue?');
+  }
+
+  Future<void> onDeclineOrder(BuildContext context) async {
+    final didDecline = await declineOrder(context);
+
+    if (didDecline != true) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Rejected,
+      cancelledByCurrentUser: true,
+    );
+    state = AsyncData(value);
+
+    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+    /// In 'Cancelled' tab, replace with the update orderDetails instead.
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
+
+      if (tab == null || tab.isCancelled) {
+        /// Update order in the 'All' and 'Cancelled' tab if exits.
+        notifier.updateStatus(arg, value.status);
+      } else {
+        /// Remove order from every other possible tabs if exits.
+        notifier.removeSingle(arg);
+      }
+    }
+  }
+
+  Future<void> onAcceptOrder(BuildContext context) async {
+    final statusDateChanged = await acceptOrder(context);
+
+    if (statusDateChanged == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Accepted,
+    );
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
+      notifier.updateStatus(arg, value.status);
+    }
+  }
+
+  Future<void> onAcceptOrderPrice(BuildContext context) async {
+    final result = await acceptOrderPrice(context, 'vendor');
+
+    if (result == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(priceAgreed: true);
+    state = AsyncData(value);
+  }
+
+  Future<void> onSetOrderPrice(BuildContext context, num? price) async {
+    final (setPriceResult, cancelResult) = await setOrderPrice(context, price);
+
+    if (cancelResult != null) return onCancelOrder(context, null, cancelResult);
+
+    if (setPriceResult == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      price: setPriceResult,
+      priceLastProposedByCurrentUser: true,
+    );
+    state = AsyncData(value);
+
+    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+    /// In 'Cancelled' tab, replace with the update orderDetails instead.
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
+
+      if (tab == null || tab.isActive) {
+        /// Update order in the 'All' and 'Cancelled' tab if exits.
+        notifier.updatePrice(arg, setPriceResult);
+      }
+    }
+  }
+
+  Future<void> onMarkAsInProgress(BuildContext context) async {
+    final result = await markOrderAsInProgress(context);
+
+    if (result == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    const status = RegularOrderStatus.$PendingStartConfirmation;
+    final value = state.value!.copyWith(status: status);
+    state = AsyncData(value);
+
+    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+    /// In 'Cancelled' tab, replace with the update orderDetails instead.
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
+
+      if (tab == null || tab.isActive) {
+        /// Update order in the 'All' and 'Cancelled' tab if exits.
+        notifier.updateStatus(arg, status);
+      }
+    }
+  }
+
+  Future<void> onMarkAsComplete(BuildContext context) async {
+    final result = await markAsComplete(context);
+
+    if (result == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    const status = RegularOrderStatus.$AwaitingPayment;
+    final value = state.value!.copyWith(status: status);
+    state = AsyncData(value);
+
+    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
+    /// In 'Cancelled' tab, replace with the update orderDetails instead.
+    for (var tab in [null, ...OrderTab.values]) {
+      final provider = _stateProvider(tab);
+      if (!ref.exists(provider)) continue;
+      final notifier = ref.read(provider.notifier);
+
+      if (tab == null || tab.isActive) {
+        /// Update order in the 'All' and 'Cancelled' tab if exits.
+        notifier.updateStatus(arg, status);
+      }
+    }
+  }
+
+  Future<void> onReportIssue(BuildContext context) async {
+    final result = await _mainNotifier.reportIssue(context, false);
+    if (result != true) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final userId = ref.read(userProfileProvider)!.id;
+    final dispute = Dispute(
+      createdById: userId,
+      status: DisputeStatus.$Pending,
+    );
+    final value = state.value!.copyWith(dispute: dispute);
+    state = AsyncData(value);
+
+    /// Find and update orderDetails (if exists)
+    /// from the 'ALL' and 'Active' tab.
+    for (var tab in [null, OrderTab.$Active]) {
+      if (ref.exists(_stateProvider(tab))) {
+        final notifier = ref.read(_stateProvider(tab).notifier);
+        notifier.updateOnHold(arg, true);
+      }
+    }
   }
 }

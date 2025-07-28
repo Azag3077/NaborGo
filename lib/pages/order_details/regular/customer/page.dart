@@ -9,8 +9,8 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/customer_orders.dart';
 import '../../../../pages/orders/customer/provider.dart';
 import '../../../../utils/providers.dart';
-import '../../components/shared_detail_layout.dart';
 import '../../components/service_and_ref_row.dart';
+import '../../components/shared_detail_layout.dart';
 import '../../page.dart';
 import '../components/banner.dart';
 import '../components/base_button.dart';
@@ -47,10 +47,14 @@ class _CustomerRegularOrderDetailsPageState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final id = widget.orderId;
-      final details = widget.orderDetails;
+      final d = widget.orderDetails;
+      var details = d;
+
+      if (d is Map<String, dynamic>) {
+        details = OrderDetails.fromJson(d, hasExtra: false);
+      }
       final dto = OrderDetailsRequest(
-          id: id,
-          isPost: (widget.orderDetails as OrderDetails?)?.postId != null);
+          id: id, isPost: (details as OrderDetails?)?.postId != null);
       final initProvider = _isInitializedStateProvider(id);
 
       if (details is OrderDetails && details.allFieldsEmpty) {
@@ -62,10 +66,8 @@ class _CustomerRegularOrderDetailsPageState
           ref.read(orderDetailsStateProvider.notifier).state = updated;
           ref.read(initProvider.notifier).state = true;
         });
-      } else if (widget.orderDetails != null &&
-          widget.orderDetails is OrderDetails) {
-        ref.read(orderDetailsStateProvider.notifier).state =
-            widget.orderDetails as OrderDetails;
+      } else if (details != null) {
+        ref.read(orderDetailsStateProvider.notifier).state = details;
         ref.read(initProvider.notifier).state = true;
       } else {
         final provider = customerOrdersPageProvider(widget.orderTab);
@@ -81,7 +83,7 @@ class _CustomerRegularOrderDetailsPageState
   Widget build(BuildContext context) {
     final isInitialized =
         ref.watch(_isInitializedStateProvider(widget.orderId));
-    
+
     if (!isInitialized) {
       return Scaffold(
         appBar: AppBar(title: const Text('Order Details')),
@@ -206,7 +208,8 @@ class _Page extends ConsumerWidget {
                       fileUris: extraDetails?.fileUris ?? [],
                       isLoading: orderDetailsAsyncValue.isLoading,
                       isCurrentUserCustomer: true,
-                      onViewDisputeThread: () => notifier.onViewDisputeThread(context),
+                      onViewDisputeThread: () =>
+                          notifier.onViewDisputeThread(context),
                       status: RegularOrderStatus.$Completed, // NOT IN USE,
                       // imageGridIsExpanded: state.imageGridIsExpanded,
                       // toggleImageGridExpansion: notifier.toggleImageGridExpansion,

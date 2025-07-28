@@ -13,7 +13,7 @@ import '../../../orders/vendor/provider.dart';
 import '../../providers.dart';
 import 'abs_provider.dart';
 
-final vendorRegularOrderFromOrderListProvider =
+final vendorRegularOrderDetailsAsyncNotifierProvider =
     AsyncNotifierProviderFamily<_Notifier, VendorOrderDetails, String>(
         _Notifier.new);
 

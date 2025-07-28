@@ -5,12 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../data/enums.dart';
 import '../../../../utils/providers.dart';
 import '../../../order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../../../orders/customer/provider.dart';
 import '../../components/progress_indicator.dart';
 import '../../layouts/layouts.dart';
 import '../../providers.dart';
 import 'components/action_buttons_layout.dart';
 import 'components/status_layout.dart';
-import 'from/order_list/provider.dart';
+import 'provider.dart';
 
 class VendorRegularOrderPartialDetails {
   const VendorRegularOrderPartialDetails({
@@ -34,9 +35,102 @@ class VendorRegularOrderPartialDetails {
   final DateTime createdOn;
 }
 
-class VendorRegularOrderDetailsPage extends ConsumerWidget {
-  const VendorRegularOrderDetailsPage({
+class _FromData extends StatelessWidget {
+  const _FromData({
+    required this.orderId,
+    required this.data,
+  });
+
+  final String orderId;
+  final Map<String, dynamic> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = data['status'];
+    final status = s is String
+        ? RegularOrderStatus.parse(s)
+        : RegularOrderStatus.parseFromIndex(s);
+
+    final partialDetails = VendorRegularOrderPartialDetails(
+      price: data['price'],
+      status: status,
+      username: data['otherPartyName'],
+      profileImage: data['otherPartyPhotoFileUri'],
+      isOnHold: data['onHold'],
+      serviceAction: data['serviceAction'],
+      statusDateChanged: DateTime.parse(data['statusDateChanged']),
+      createdOn: DateTime.parse(data['createdOn']),
+    );
+
+    return _MainPage(
+      orderId: orderId,
+      partialDetails: partialDetails,
+    );
+  }
+}
+
+class _FromOrderList extends ConsumerWidget {
+  const _FromOrderList({
+    required this.orderId,
+    required this.orderTab,
+  });
+
+  final String orderId;
+  final OrderTab? orderTab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ordersProvider = customerOrdersPageProvider;
+    final data = ref.read(ordersProvider(orderTab)).value!.data;
+    final prevOrderDetails = data.singleWhere((e) => e.id == orderId);
+
+    final partialDetails = VendorRegularOrderPartialDetails(
+      price: prevOrderDetails.price,
+      status: prevOrderDetails.status,
+      username: prevOrderDetails.otherPartyName,
+      profileImage: prevOrderDetails.otherPartyPhotoFileUri,
+      isOnHold: prevOrderDetails.onHold,
+      serviceAction: prevOrderDetails.serviceAction,
+      statusDateChanged: prevOrderDetails.statusDateChanged,
+      createdOn: prevOrderDetails.createdOn,
+    );
+
+    return _MainPage(
+      orderId: orderId,
+      partialDetails: partialDetails,
+    );
+  }
+}
+
+class CustomerRegularOrderDetailsPage extends StatelessWidget {
+  const CustomerRegularOrderDetailsPage({
     super.key,
+    required this.orderId,
+    required this.orderTab,
+    required this.data,
+  });
+
+  final String orderId;
+  final OrderTab? orderTab;
+  final Map<String, dynamic>? data;
+
+  @override
+  Widget build(BuildContext context) {
+    if (data == null) {
+      return _FromOrderList(
+        orderId: orderId,
+        orderTab: orderTab,
+      );
+    }
+    return _FromData(
+      orderId: orderId,
+      data: data!,
+    );
+  }
+}
+
+class _MainPage extends ConsumerWidget {
+  const _MainPage({
     required this.orderId,
     required this.partialDetails,
   });
@@ -47,7 +141,7 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUser = ref.watch(userProfileProvider)!;
-    final unreadChatCounts = ref.watch(unreadOrderChatCountProvider);
+    final unreadChatCounts = ref.watch(unreadOrderChatCountProvider)[orderId];
 
     /// The provider that belongs to all order details page.
     ///
@@ -61,7 +155,8 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
     ///
     /// Function:
     /// The provider is used to fetch the full details of the order.
-    final pageProvider = vendorRegularOrderFromOrderListProvider(orderId);
+    final pageProvider =
+        customerRegularOrderDetailsAsyncNotifierProvider(orderId);
     final pageNotifier = ref.read(pageProvider.notifier);
     final async = ref.watch(pageProvider);
     final orderDetails = async.valueOrNull;
@@ -92,35 +187,38 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
                     service: service,
                     reference: orderDetails?.reference,
                   ),
-
-                  if (orderDetails != null)
-                    VendorOrderStatusLayout(
+                  if (!mainState.isSilentlyReloading)
+                    CustomerOrderStatusLayout(
                       details: orderDetails,
                       username: username,
                       currentUserId: currentUser.id,
                       isAccepting: mainState.isAccepting,
-                      isDeclining: mainState.isDeclining,
-                      onDeclineOrder: () =>
-                          pageNotifier.onDeclineOrder(context),
+                      isCanceling: mainState.isCanceling,
+                      isConfirmingProgress: mainState.isConfirmingProgress,
+                      isReportingNotStarted: mainState.isReportingNotStarted,
                       onAcceptPrice: () =>
                           pageNotifier.onAcceptOrderPrice(context),
-                      onAcceptOrder: () => pageNotifier.onAcceptOrder(context),
+                      onCancelOrder: () => pageNotifier.onCancelOrder(context),
                       onProposePrice: () =>
                           pageNotifier.onSetOrderPrice(context, price),
                       onChatUser: () => mainNotifier.enterUserChatPage(
                           context, username, profileImage, false),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
+                      onConfirmInProgress: () =>
+                          pageNotifier.onConfirmInProgress(context),
+                      onServiceHasStarted: () =>
+                          pageNotifier.onServiceHasStarted(context),
                     ),
                   PosterProfileAndContactLayout(
-                    userType: 'Customer',
+                    userType: 'Vendor',
                     imageUrl: profileImage,
                     username: username,
                     showStatus: !async.isLoading,
                     showContactIcons: !isOnHold,
                     status: status,
                     statusDateChanged: statusDateChanged,
-                    chatCount: unreadChatCounts[orderId],
+                    chatCount: unreadChatCounts,
                     // TODO: Replace with real value
                     averageRating: 2.3,
                     // TODO: Replace with real value
@@ -132,16 +230,18 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
                   ),
                   TaskDescriptionLayout(
                     title: orderDetails?.requestMessage ?? 'No description',
+                    onEdit: status.isPending || status.isAvailable
+                        ? () => pageNotifier.onEdit(context)
+                        : null,
                   ),
                   TaskDateAndTimeLayout(partialDetails.createdOn),
                   TaskLocationLayout(
-                    title: 'Job Location',
+                    title: 'My Location',
                     address: orderDetails?.customerAddress,
                     onOpenMaps: () => mainNotifier
                         .openUserAddressOnMap(orderDetails!.customerAddress),
                   ),
                   if (orderDetails?.priceAgreed == true) PriceLayout(price),
-
                   if ((orderDetails?.fileUris ?? []).isNotEmpty)
                     AttachedImagesLayout(
                       imagesUrl: orderDetails!.fileUris,
@@ -149,20 +249,10 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
                       toggleImageGridExpansion:
                           mainNotifier.toggleImageGridExpansion,
                     ),
-                  // InterestedHelpersLayout(
-                  //   isLoading: false,
-                  //   onRefresh: () async {},
-                  //   interestedUsers: const [],
-                  //   selectedOfferId: null,
-                  //   isAcceptingOffer: false,
-                  //   onAcceptOffer: (_) {},
-                  //   onIgnoreOffer: (_) {},
-                  //   onOfferProfile: (_) {},
-                  // ),
                   CancelEditAndReportAProblemLayout(
                     isCanceling: mainState.isCanceling,
-                    // Can never be true for this user.
-                    isVendorPossiblyAwol: false,
+                    isVendorPossiblyAwol:
+                        orderDetails?.isVendorPossiblyAwol ?? false,
                     isOnHold: isOnHold,
                     status: status,
                     onCancelOrder: () => pageNotifier.onCancelOrder(context),
@@ -174,13 +264,13 @@ class VendorRegularOrderDetailsPage extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: ActionButtonsLayout(
+      bottomNavigationBar: CustomerActionButtonsLayout(
         details: orderDetails,
-        isCurrentUserCustomer: false,
         isLoading: mainState.isMarking,
-        onPostOffer: () {},
-        onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),
-        onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
+        onMakePayment: () => pageNotifier.onMakePayment(context),
+        onWhereIsMyVendor: () =>
+            pageNotifier.onWhereIsMyVendor(context, username),
+        onReviewOrder: () => pageNotifier.onReviewOrder(context),
       ),
     );
   }

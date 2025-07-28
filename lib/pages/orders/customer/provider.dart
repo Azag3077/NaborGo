@@ -63,6 +63,11 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
     state = AsyncData(value);
   }
 
+  OrderDetails? _getItem(String orderId) {
+    if (!state.hasValue) return null;
+    return state.value!.data.where((e) => e.id == orderId).firstOrNull;
+  }
+
   void updateStatus(String orderId, RegularOrderStatus status) {
     if (!state.hasValue) return;
 
@@ -87,6 +92,40 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
 
     data[data.indexOf(item)] = item.copyWith(
         extraDetails: item.extraDetails?.copyWith(dispute: dispute));
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
+  void updatePrice(String orderId, num price) {
+    final item = _getItem(orderId);
+    if (item == null) return;
+
+    final data = state.value!.data;
+    data[data.indexOf(item)] = item.copyWith(price: price);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
+  void updateStatusDateChanged(String orderId, DateTime statusDateChanged) {
+    final item = _getItem(orderId);
+    if (item == null) return;
+
+    final data = state.value!.data;
+    data[data.indexOf(item)] =
+        item.copyWith(statusDateChanged: statusDateChanged);
+
+    final value = state.value!.copyWith(data: data);
+    state = AsyncData(value);
+  }
+
+  void updateOnHold(String orderId, bool onHold) {
+    final item = _getItem(orderId);
+    if (item == null) return;
+
+    final data = state.value!.data;
+    data[data.indexOf(item)] = item.copyWith(onHold: onHold);
 
     final value = state.value!.copyWith(data: data);
     state = AsyncData(value);
