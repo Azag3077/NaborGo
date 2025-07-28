@@ -102,107 +102,105 @@ class UserResponseFeedCard extends ConsumerWidget {
     final userProfile = ref.watch(userProfileProvider)!;
     final notifier = ref.read(myResponseTabProvider.notifier);
 
-    return MaterialButton(
-      onPressed: () => notifier.onPressed(context, feed),
-      padding: const EdgeInsets.all(8.0),
-      color: Colors.white,
-      elevation: 0,
-      highlightElevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0).r,
-        side: BorderSide(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        spacing: 1.0.h,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 4.0.w,
-              vertical: 2.0.h,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  spacing: 8.0.w,
-                  children: <Widget>[
-                    ProfileImage(
-                      dimension: 40.0.w,
-                      imageUrl: userProfile.photoFileUri,
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  feed.posterName,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Work4MeTextStyle.userName,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(feed.postCreatedOn.toTimeAgoWithShortSuffix(),
-                              style: Work4MeTextStyle.distanceTimeAgo),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 0.0.w,
-                        vertical: 4.0.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: feed.status.bgColor,
-                        borderRadius: BorderRadiusDirectional.circular(5.0.r),
-                      ),
-                      child: SizedBox(
-                        width: 90.w,
-                        child: Text(
-                          _getMyResponseStatusLabel(feed.status),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: feed.status.fgColor,
-                            fontSize: 12.0.spMin,
-                            height: 1.1,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Text(feed.postTitle,
-                    overflow: TextOverflow.ellipsis,
-                    style: Work4MeTextStyle.postTitle),
-
-                /// Description
-                if (feed.postContent != null) ...[
-                  ReadMoreText(feed.postContent!,
-                      maxLines: 3,
-                      triggerMode: ReadMoreTriggerMode.wholeText,
-                      style: Work4MeTextStyle.postContent),
-                  2.0.verticalSpace,
-                ],
-              ],
-            ),
-          ),
-          Divider(
-            color: Colors.grey.shade200,
-          ),
-          ScrollableClippedText(
-            price: feed.price,
-            datetime: feed.createdOn,
-            content: feed.response,
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 3.h),
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(15),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: InkWell(
+        onTap: () => notifier.onPressed(context, feed),
+        borderRadius: BorderRadius.circular(12.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            /// Top Row — Profile, Name, Time, Status
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                ProfileImage(
+                  dimension: 36.w,
+                  imageUrl: userProfile.photoFileUri,
+                ),
+                8.horizontalSpace,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        feed.posterName,
+                        style: Work4MeTextStyle.userName,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        feed.postCreatedOn.toTimeAgoWithShortSuffix(),
+                        style: Work4MeTextStyle.distanceTimeAgo,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: feed.status.bgColor,
+                    borderRadius: BorderRadius.circular(5.r),
+                  ),
+                  child: Text(
+                    _getMyResponseStatusLabel(feed.status),
+                    style: TextStyle(
+                      color: feed.status.fgColor,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            6.verticalSpace,
+
+            /// Title
+            Text(
+              feed.postTitle,
+              style: Work4MeTextStyle.postTitle,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+
+            /// Content (if any)
+            if (feed.postContent != null) ...[
+              2.verticalSpace,
+              ReadMoreText(
+                feed.postContent!,
+                maxLines: 3,
+                triggerMode: ReadMoreTriggerMode.none,
+                style: Work4MeTextStyle.postContent,
+              ),
+            ],
+
+            /// Divider
+            8.verticalSpace,
+            Divider(height: 0.5.h, color: Colors.grey.shade200),
+
+            /// Your Response
+            6.verticalSpace,
+            ScrollableClippedText(
+              price: feed.price,
+              datetime: feed.createdOn,
+              content: feed.response,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+
