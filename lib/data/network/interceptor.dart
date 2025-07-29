@@ -14,7 +14,7 @@ class CustomInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
     }
 
-    if (options.method.toUpperCase() == 'POST') {
+    if (options.method.toUpperCase() == 'POST' || options.method.toUpperCase() == 'PUT') {
       options.extra['idempotencyKey'] ??= const Uuid().v4();
       options.headers['Idempotency-Key'] = options.extra['idempotencyKey'];
     }
