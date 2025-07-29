@@ -239,6 +239,60 @@ class VendorProfilePage extends ConsumerWidget {
                           ),
                         ),
                         4.0.verticalSpace,
+                        if (reviewData.data.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 32.0.h),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16.0.r),
+                                border: Border.all(color: Colors.grey.shade300),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.1),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.rate_review_outlined,
+                                    size: 42.0.spMin,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  20.0.verticalSpace,
+                                  Text(
+                                    'No reviews yet',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 17.0.spMin,
+                                    ),
+                                  ),
+                                  10.0.verticalSpace,
+                                  Text(
+                                    'Be the first to book this vendor and leave a review.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14.0.spMin,
+                                      color: Colors.grey.shade700,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                                .animate()
+                                .fadeIn(duration: 600.ms)
+                                .slideY(begin: 0.15, end: 0.0, duration: 600.ms, curve: Curves.easeOut),
+                          ),
+
+
                       ],
                     ),
                   ),
