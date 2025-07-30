@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -363,39 +365,87 @@ class ChevronButton extends StatelessWidget {
 }
 
 class NumberInputFormatter extends TextInputFormatter {
+  const NumberInputFormatter({this.prefix = ''});
+
+  final String prefix;
+
+  num original(String value) =>
+      num.tryParse(value.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0;
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    // Allow only digits and at most one period
-    String newText = newValue.text.replaceAll(RegExp(r'[^\d.]'), '');
+    final newText = newValue.text.replaceFirst(prefix, '');
+    final oldText = oldValue.text.replaceFirst(prefix, '');
 
-    // Allow only one period
-    int periodCount = newText.split('.').length - 1;
-    if (periodCount > 1) {
-      newText = oldValue.text;
+    if (newText.isEmpty) return const TextEditingValue(text: '');
+
+    if (newText == '.') {
+      return TextEditingValue(
+        text: '${prefix}0.00',
+        selection: TextSelection.collapsed(offset: 2 + prefix.length),
+      );
     }
 
-    // Handle the case where range.start is out of bounds
+    final value = newText.replaceAll(',', '');
+    if (num.tryParse(value) == null) {
+      HapticFeedback.vibrate();
+      return oldValue;
+    }
+
+    String text = newText.replaceAll(RegExp(r'[^\d.]'), '');
+    //
+    // int newSelection = newValue.selection.start;
+    // print([[newValue.text.length], newSelection, text.length, newSelection > text.length, newValue.selection.start]);
+
     int newSelection = newValue.selection.start;
-    if (newSelection > newText.length) {
-      newSelection = newText.length;
+
+    // Remove trailing 0 if any exists.
+    if (text.endsWith('.')) {
+      if (oldText.contains('.')) {
+        final l = text.length;
+        text = text.substring(0, l - 1);
+      } else {
+        text = '${text}0';
+        newSelection--;
+      }
+    }
+
+    // print(newValue.text);
+    // // Handle the case where range.start is out of bounds
+    // if (newSelection > newValue.text.length) {
+    //   newSelection = newValue.text.length;
+    // }
+
+    // Handle the case where range.start is out of bounds
+
+    if (!newValue.text.startsWith(prefix)) newSelection++;
+    if (newSelection > newText.length + 1) {
+      newSelection = newText.length + 1;
     }
 
     // Format text with commas
-    List<String> parts = newText.split('.');
-    String formattedIntegerPart = _formatIntegerPart(parts[0]);
+    final parts = text.split('.');
+    final p1 = int.tryParse(parts.first);
+    String formattedIntegerPart = _formatIntegerPart(p1 ?? 0);
 
     // Combine the formatted integer part with the decimal part if it exists
     String formattedText = parts.length > 1
         ? '$formattedIntegerPart.${parts[1]}'
         : formattedIntegerPart;
 
+    // Combine the prefix
+    formattedText = '$prefix$formattedText';
+
     // Adjust the cursor position
-    int insertedCommasCount = formattedIntegerPart.length - parts[0].length;
+    // int insertedCommasCount = formattedIntegerPart.length - parts[0].length;
+    int insertedCommasCount = 1;
     newSelection = newSelection + insertedCommasCount;
-    newSelection = newSelection.clamp(0, formattedText.length);
+    newSelection = newSelection.clamp(prefix.length, formattedText.length);
+
+    if (newSelection == 0) newSelection++;
 
     return TextEditingValue(
       text: formattedText,
@@ -403,20 +453,188 @@ class NumberInputFormatter extends TextInputFormatter {
     );
   }
 
-  String _formatIntegerPart(String integerPart) {
+  String _formatIntegerPart(int n) {
     const int groupSize = 3;
     const String delimiter = ',';
     String result = '';
     int count = 0;
 
-    for (int i = integerPart.length - 1; i >= 0; i--) {
+    for (int i = n.toString().length - 1; i >= 0; i--) {
       if (count != 0 && count % groupSize == 0) {
         result = '$delimiter$result';
       }
-      result = integerPart[i] + result;
+      result = n.toString()[i] + result;
       count++;
     }
 
     return result;
   }
 }
+
+class NumberInputFormatter1 extends TextInputFormatter {
+  const NumberInputFormatter1({this.prefix = ''});
+
+  final String prefix;
+
+  String original(String value) => value;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final newText = newValue.text.replaceFirst(prefix, '');
+    final oldText = oldValue.text.replaceFirst(prefix, '');
+
+    if (newText.isEmpty) return const TextEditingValue(text: '');
+
+    if (newText == '.') {
+      return TextEditingValue(
+        text: '${prefix}0.0',
+        selection: TextSelection.collapsed(offset: 2 + prefix.length),
+      );
+    }
+
+    final value = newText.replaceAll(',', '');
+    if (num.tryParse(value) == null) {
+      HapticFeedback.vibrate();
+      return oldValue;
+    }
+
+    String text = newText.replaceAll(RegExp(r'[^\d.]'), '');
+
+    // Remove trailing 0 if any exists.
+    if (text.endsWith('.')) {
+      if (oldText.contains('.')) {
+        final l = text.length;
+        text = text.substring(0, l - 1);
+      } else {
+        text = '${text}0';
+      }
+    }
+
+    // Format text with commas
+    final parts = text.split('.');
+    String formattedIntegerPart = _formatIntegerPart(int.parse(parts[0]));
+
+    // Combine the formatted integer part with the decimal part if it exists
+    String formattedText = parts.length > 1
+        ? '$formattedIntegerPart.${parts[1]}'
+        : formattedIntegerPart;
+
+    // Combine the prefix
+    formattedText = '$prefix$formattedText';
+
+    final offset = min(
+      formattedText.length,
+      formattedText.length - (newText.length - newValue.selection.end),
+    );
+    return TextEditingValue(
+      text: formattedText,
+      selection: TextSelection.collapsed(
+          offset:
+              offset), // I am having problem with calculating the correct offset value.
+    );
+  }
+
+  String _formatIntegerPart(int n) {
+    const int groupSize = 3;
+    const String delimiter = ',';
+    String result = '';
+    int count = 0;
+
+    for (int i = n.toString().length - 1; i >= 0; i--) {
+      if (count != 0 && count % groupSize == 0) {
+        result = '$delimiter$result';
+      }
+      result = n.toString()[i] + result;
+      count++;
+    }
+
+    return result;
+  }
+}
+
+// class NumberInputFormatter extends TextInputFormatter {
+//   const NumberInputFormatter({this.prefix = ''});
+//
+//   final String prefix;
+//
+//   @override
+//   TextEditingValue formatEditUpdate(
+//       TextEditingValue oldValue,
+//       TextEditingValue newValue,
+//       ) {
+//     String newText = newValue.text;
+//
+//     // Remove prefix and commas
+//     String rawText = newText.replaceFirst(prefix, '').replaceAll(',', '');
+//
+//     if (rawText.isEmpty) {
+//       return const TextEditingValue(text: '');
+//     }
+//
+//     // Allow only numbers and decimal
+//     final onlyNumbers = RegExp(r'^\d*\.?\d*$');
+//     if (!onlyNumbers.hasMatch(rawText)) {
+//       HapticFeedback.vibrate();
+//       return oldValue;
+//     }
+//
+//     // Format number with commas
+//     final parts = rawText.split('.');
+//     final intPart = parts[0];
+//     final decimalPart = parts.length > 1 ? '.${parts[1]}' : '';
+//     final formattedIntPart = _formatIntegerPart(intPart);
+//
+//     final formatted = '$prefix$formattedIntPart$decimalPart';
+//
+//     // Adjust cursor offset
+//     int selectionIndex = formatted.length;
+//
+//     int nonFormattedCursorPosition = newValue.selection.baseOffset - prefix.length;
+//     int commasBeforeCursor = _countCommas(formattedIntPart, nonFormattedCursorPosition);
+//
+//     selectionIndex = prefix.length + nonFormattedCursorPosition + commasBeforeCursor;
+//
+//     // Clamp the selectionIndex
+//     if (selectionIndex > formatted.length) {
+//       selectionIndex = formatted.length;
+//     }
+//
+//     return TextEditingValue(
+//       text: formatted,
+//       selection: TextSelection.collapsed(offset: selectionIndex),
+//     );
+//   }
+//
+//   String _formatIntegerPart(String number) {
+//     final buffer = StringBuffer();
+//     for (int i = 0; i < number.length; i++) {
+//       final reversedIndex = number.length - i - 1;
+//       buffer.write(number[reversedIndex]);
+//       if ((i + 1) % 3 == 0 && i + 1 != number.length) {
+//         buffer.write(',');
+//       }
+//     }
+//     return buffer.toString().split('').reversed.join('');
+//   }
+//
+//   int _countCommas(String formattedIntPart, int rawCursorIndex) {
+//     int digitsSeen = 0;
+//     int commas = 0;
+//
+//     for (int i = 0; i < formattedIntPart.length; i++) {
+//       if (formattedIntPart[i] == ',') {
+//         commas++;
+//       } else {
+//         digitsSeen++;
+//         if (digitsSeen >= rawCursorIndex) {
+//           break;
+//         }
+//       }
+//     }
+//
+//     return commas;
+//   }
+// }

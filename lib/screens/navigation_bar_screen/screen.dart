@@ -7,6 +7,7 @@ import '../../constants/color_constants.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../pages/orders/page.dart';
+import '../../pages/wallet/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
@@ -71,7 +72,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             VendorHomeScreen(),
             SearchScreen(),
             HelpFeedPage(),
-            Scaffold(),
+            WalletPage(),
             OrdersPage(false),
           ];
 

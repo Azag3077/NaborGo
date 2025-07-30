@@ -165,6 +165,7 @@ class _NaborGoState extends ConsumerState<NaborGo> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            fontFamilyFallback: const ['Roboto', 'sans-serif'],
             navigationBarTheme: NavigationBarThemeData(
               indicatorColor: Colors.red,
               labelTextStyle:
