@@ -121,7 +121,7 @@ class FCMHelper {
     final notification = message.notification;
     final android = message.notification?.android;
 
-    if (notification == null || android == null) return;
+    if (notification == null || android != null) return;
 
     _flutterLocalNotificationsPlugin.show(
       notification.hashCode,

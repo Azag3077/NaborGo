@@ -2,26 +2,136 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../data/enums.dart';
-import '../../../../../../utils/providers.dart';
-import '../../../../../order_details/regular/customer/unread_chat_count_notifier.dart';
-import '../../../../../orders/vendor/provider.dart';
-import '../../../../components/progress_indicator.dart';
-import '../../../../layouts/layouts.dart';
-import '../../../../providers.dart';
-import '../../components/action_buttons_layout.dart';
-import '../../components/status_layout.dart';
+import '../../../../data/enums.dart';
+import '../../../../utils/providers.dart';
+import '../../../order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../../../orders/vendor/provider.dart';
+import '../../components/progress_indicator.dart';
+import '../../layouts/layouts.dart';
+import '../../providers.dart';
+import 'components/action_buttons_layout.dart';
+import 'components/status_layout.dart';
 import 'provider.dart';
 
-class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
-  const VendorRegularOrderDetailsPageFromOrderList({
-    super.key,
+class VendorRegularOrderPartialDetails {
+  const VendorRegularOrderPartialDetails({
+    required this.price,
+    required this.status,
+    required this.username,
+    required this.profileImage,
+    required this.isOnHold,
+    required this.serviceAction,
+    required this.statusDateChanged,
+    required this.createdOn,
+  });
+
+  final num? price;
+  final RegularOrderStatus status;
+  final String username;
+  final String? profileImage;
+  final bool isOnHold;
+  final String serviceAction;
+  final DateTime? statusDateChanged;
+  final DateTime createdOn;
+}
+
+class _FromData extends StatelessWidget {
+  const _FromData({
     required this.orderId,
-    this.orderTab,
+    required this.data,
+  });
+
+  final String orderId;
+  final Map<String, dynamic> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final partialDetails = VendorRegularOrderPartialDetails(
+      price: data['price'],
+      status: RegularOrderStatus.parseFromIndex(data['status']),
+      username: data['otherPartyName'],
+      profileImage: data['otherPartyPhotoFileUri'],
+      isOnHold: data['onHold'],
+      serviceAction: data['serviceAction'],
+      statusDateChanged: data['statusDateChanged'],
+      createdOn: data['createdOn'],
+    );
+
+    return _MainPage(
+      orderId: orderId,
+      partialDetails: partialDetails,
+    );
+  }
+}
+
+class _FromOrderList extends ConsumerWidget {
+  const _FromOrderList({
+    required this.orderId,
+    required this.orderTab,
   });
 
   final String orderId;
   final OrderTab? orderTab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ordersProvider = vendorOrdersFutureNotifierProvider;
+    final data = ref.read(ordersProvider(orderTab)).value!.data;
+    final prevOrderDetails = data.singleWhere((e) => e.id == orderId);
+
+    final partialDetails = VendorRegularOrderPartialDetails(
+      price: prevOrderDetails.price,
+      status: prevOrderDetails.status,
+      username: prevOrderDetails.otherPartyName,
+      profileImage: prevOrderDetails.otherPartyPhotoFileUri,
+      isOnHold: prevOrderDetails.onHold,
+      serviceAction: prevOrderDetails.serviceAction,
+      statusDateChanged: prevOrderDetails.statusDateChanged,
+      createdOn: prevOrderDetails.createdOn,
+    );
+
+    return _MainPage(
+      orderId: orderId,
+      partialDetails: partialDetails,
+    );
+  }
+}
+
+class VendorRegularOrderDetailsPage extends StatelessWidget {
+  const VendorRegularOrderDetailsPage({
+    super.key,
+    required this.orderId,
+    required this.orderTab,
+    required this.data,
+  });
+
+  final String orderId;
+  final OrderTab? orderTab;
+  final Map<String, dynamic>? data;
+
+  @override
+  Widget build(BuildContext context) {
+    if (data == null) {
+      return _FromOrderList(
+        orderId: orderId,
+        orderTab: orderTab,
+      );
+    }
+    return _FromData(
+      orderId: orderId,
+      data: data!,
+    );
+  }
+}
+
+class _MainPage extends ConsumerWidget {
+  const _MainPage({
+    required this.orderId,
+    required this.partialDetails,
+  });
+
+  final String orderId;
+  final VendorRegularOrderPartialDetails partialDetails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,33 +146,26 @@ class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
     final mainNotifier = ref.watch(mainProvider.notifier);
     final mainState = ref.watch(mainProvider);
 
-    /// The provider that belongs the order whose details
-    /// is about to be displayed here in this page.
-    ///
-    /// Function:
-    /// While we wait for the whole and latest details of the order to be
-    /// fetched and ready, the few details available from the parent
-    /// (in this case the order list) is extracted and displayed.
-    final ordersProvider = vendorOrdersFutureNotifierProvider;
-    final data = ref.read(ordersProvider(orderTab)).value!.data;
-    final prevOrderDetails = data.singleWhere((e) => e.id == orderId);
-
     /// The provider attached to this this very.
     ///
     /// Function:
     /// The provider is used to fetch the full details of the order.
-    final pageProvider = vendorRegularOrderFromOrderListProvider(orderId);
+    final pageProvider =
+        vendorRegularOrderDetailsAsyncNotifierProvider(orderId);
     final pageNotifier = ref.read(pageProvider.notifier);
     final async = ref.watch(pageProvider);
     final orderDetails = async.valueOrNull;
 
     /// Extract some needed values from the latest state (the page provider).
     /// Fallback to the parent state if not available yet.
-    final price = orderDetails?.price ?? prevOrderDetails.price;
-    final status = orderDetails?.status ?? prevOrderDetails.status;
-    final username = prevOrderDetails.otherPartyName;
-    final profileImage = prevOrderDetails.otherPartyPhotoFileUri;
-    final isOnHold = orderDetails?.dispute != null || prevOrderDetails.onHold;
+    final price = orderDetails?.price ?? partialDetails.price;
+    final status = orderDetails?.status ?? partialDetails.status;
+    final username = partialDetails.username;
+    final profileImage = partialDetails.profileImage;
+    final isOnHold = orderDetails?.dispute != null || partialDetails.isOnHold;
+    final service = orderDetails?.serviceName ?? partialDetails.serviceAction;
+    final statusDateChanged =
+        partialDetails.statusDateChanged ?? partialDetails.createdOn;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Order Details')),
@@ -76,15 +179,14 @@ class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 32.0.h),
                 children: <Widget>[
                   ServiceAndReferenceLayout(
-                    service: orderDetails?.serviceName ??
-                        prevOrderDetails.serviceAction,
+                    service: service,
                     reference: orderDetails?.reference,
                   ),
 
                   if (orderDetails != null)
                     VendorOrderStatusLayout(
                       details: orderDetails,
-                      username: prevOrderDetails.otherPartyName,
+                      username: username,
                       currentUserId: currentUser.id,
                       isAccepting: mainState.isAccepting,
                       isDeclining: mainState.isDeclining,
@@ -103,11 +205,11 @@ class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
                   PosterProfileAndContactLayout(
                     userType: 'Customer',
                     imageUrl: profileImage,
-                    username: prevOrderDetails.otherPartyName,
+                    username: username,
                     showStatus: !async.isLoading,
                     showContactIcons: !isOnHold,
                     status: status,
-                    statusDateChanged: prevOrderDetails.statusDateChanged,
+                    statusDateChanged: statusDateChanged,
                     chatCount: unreadChatCounts[orderId],
                     // TODO: Replace with real value
                     averageRating: 2.3,
@@ -121,13 +223,14 @@ class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
                   TaskDescriptionLayout(
                     title: orderDetails?.requestMessage ?? 'No description',
                   ),
-                  TaskDateAndTimeLayout(prevOrderDetails.createdOn),
+                  TaskDateAndTimeLayout(partialDetails.createdOn),
                   TaskLocationLayout(
                     title: 'Job Location',
                     address: orderDetails?.customerAddress,
                     onOpenMaps: () => mainNotifier
                         .openUserAddressOnMap(orderDetails!.customerAddress),
                   ),
+                  if (orderDetails?.priceAgreed == true) PriceLayout(price),
 
                   if ((orderDetails?.fileUris ?? []).isNotEmpty)
                     AttachedImagesLayout(
@@ -163,7 +266,6 @@ class VendorRegularOrderDetailsPageFromOrderList extends ConsumerWidget {
       ),
       bottomNavigationBar: ActionButtonsLayout(
         details: orderDetails,
-        isCurrentUserCustomer: false,
         isLoading: mainState.isMarking,
         onPostOffer: () {},
         onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),

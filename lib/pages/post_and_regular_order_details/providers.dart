@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/bottom_sheet_layout.dart';
+import '../../data/network/api_services/orders.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
@@ -9,6 +10,7 @@ import '../../utils/dail_contact.dart';
 import '../../utils/toast.dart';
 import '../dispute/page.dart';
 import '../issue_report/page.dart';
+import '../order_details/regular/components/modals.dart';
 import '../order_details/regular/customer/provider.dart';
 import '../order_details/regular/customer/unread_chat_count_notifier.dart';
 
@@ -72,7 +74,7 @@ class OrderDetailsPageState {
   bool get isConfirmingProgress =>
       _list.contains(BtnLoadingStates.confirmInProgress);
 
-  bool get isServiceNotStarted =>
+  bool get isReportingNotStarted =>
       _list.contains(BtnLoadingStates.serviceNotStarted);
 }
 
@@ -96,6 +98,50 @@ class OrderDetailsPageNotifier
       values.remove(btn);
       state = state.copyWith(buttonLoadingStates: {...values});
     }
+  }
+
+  Future<DateTime?> cancelOrder(
+      BuildContext context, [
+        String? message,
+      ]) async {
+    final notifier = ValueNotifier<bool>(false);
+
+    DateTime? result;
+
+    await showModalBottomSheet<bool?>(
+      context: context,
+      enableDrag: false,
+      showDragHandle: true,
+      builder: (_) => CancelAlertModal(
+        message: message,
+        notifier: notifier,
+        callback: (context, [_]) async => result = await _cancelOrder(context),
+      ),
+    );
+
+    notifier.dispose();
+
+    return result;
+  }
+
+  Future<DateTime?> _cancelOrder(BuildContext context) async {
+    updateLoadingButton(BtnLoadingStates.cancel, true);
+    final response = await OrdersController.cancelOrderPrice(arg);
+    updateLoadingButton(BtnLoadingStates.cancel, false);
+
+    if (!context.mounted) return null;
+
+    if (response.hasError) {
+      showToast(response.error!.message);
+      return null;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Order canceled successfully!')),
+    );
+
+    pop(context);
+    return response.data!.statusDateChanged;
   }
 
   void enterDisputeThreadPage(BuildContext context, bool isPost) =>

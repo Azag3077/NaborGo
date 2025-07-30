@@ -117,50 +117,6 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     return true;
   }
 
-  Future<DateTime?> cancelOrder(
-    BuildContext context, [
-    String? message,
-  ]) async {
-    final notifier = ValueNotifier<bool>(false);
-
-    DateTime? result;
-
-    await showModalBottomSheet<bool?>(
-      context: context,
-      enableDrag: false,
-      showDragHandle: true,
-      builder: (_) => CancelAlertModal(
-        message: message,
-        notifier: notifier,
-        callback: (context, [_]) async => result = await _cancelOrder(context),
-      ),
-    );
-
-    notifier.dispose();
-
-    return result;
-  }
-
-  Future<DateTime?> _cancelOrder(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.cancel, true);
-    final response = await OrdersController.cancelOrderPrice(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.cancel, false);
-
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
-    );
-
-    pop(context);
-    return response.data!.statusDateChanged;
-  }
-
   Future<(num?, DateTime?)> setOrderPrice(
     BuildContext context,
     num? price,
@@ -187,7 +143,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
           onProposePrice: (context, price) async =>
               setPriceResult = await _setOrderPrice(context, price),
           onCancelOrder: (context) async {
-            cancelResult = await cancelOrder(context);
+            cancelResult = await _mainNotifier.cancelOrder(context);
             if (context.mounted) pop(context);
           },
         ),
@@ -232,7 +188,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     return true;
   }
 
-  Future<bool?> markAsComplete(BuildContext context) async {
+  Future<DateTime?> markAsComplete(BuildContext context) async {
     showSpinnerDialog(context);
     final result = await OrdersController.completeOrder(arg, false);
     if (!context.mounted) return null;
@@ -244,9 +200,9 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
+      const SnackBar(content: Text('Order marked as completed successfully!')),
     );
 
-    return true;
+    return result.data;
   }
 }

@@ -43,6 +43,7 @@ class TaskLocationLayout extends StatelessWidget {
           ),
         ],
         const Divider(),
+        8.0.verticalSpace,
       ],
     );
   }

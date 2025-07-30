@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,36 +6,52 @@ import '../../../../../../components/app_buttons.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
-import '../../../../../../data/models/vendor_orders.dart';
-import '../../../../../core/extensions/datetime.dart';
+import '../../../../../data/models/customer_orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
-class VendorOrderStatusLayout extends StatelessWidget {
-  const VendorOrderStatusLayout({
+class _BoldTextSpan extends WidgetSpan {
+  _BoldTextSpan(String text)
+      : super(
+          alignment: PlaceholderAlignment.middle,
+          child: Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        );
+}
+
+class CustomerOrderStatusLayout extends StatelessWidget {
+  const CustomerOrderStatusLayout({
     super.key,
     required this.details,
     required this.username,
-    required this.currentUserId,
     required this.isAccepting,
-    required this.isDeclining,
+    required this.isCanceling,
+    required this.isConfirmingProgress,
+    required this.isReportingNotStarted,
+    required this.currentUserId,
     required this.onAcceptPrice,
-    required this.onDeclineOrder,
-    required this.onAcceptOrder,
+    required this.onCancelOrder,
     required this.onProposePrice,
     required this.onChatUser,
+    required this.onConfirmInProgress,
+    required this.onServiceHasStarted,
     required this.onViewDisputeThread,
   });
 
-  final VendorOrderDetails details;
+  final OrderExtraDetails? details;
   final String username;
-  final String currentUserId;
   final bool isAccepting;
-  final bool isDeclining;
+  final bool isCanceling;
+  final bool isConfirmingProgress;
+  final bool isReportingNotStarted;
+  final String currentUserId;
   final VoidCallback onAcceptPrice;
-  final VoidCallback onAcceptOrder;
-  final VoidCallback onDeclineOrder;
+  final VoidCallback onCancelOrder;
   final VoidCallback onProposePrice;
   final VoidCallback onChatUser;
+  final VoidCallback onConfirmInProgress;
+  final VoidCallback onServiceHasStarted;
   final VoidCallback onViewDisputeThread;
 
   @override
@@ -45,71 +59,47 @@ class VendorOrderStatusLayout extends StatelessWidget {
     late final Text body;
     Color color = epicBlue;
     Color? bgColor;
-    Widget base = 0.verticalSpace;
+    Widget base = .0.verticalSpace;
     IconData? icon;
 
-    switch (details.status) {
-      // switch (RegularOrderStatus.$Started) {
-      case RegularOrderStatus.$Created:
-        body = Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              _BoldTextSpan(username),
-              const TextSpan(
-                text: ' has requested your service. Accept to set '
-                    'your price or decline if not interested.',
-              ),
-            ],
-          ),
-        );
-        base = Row(
-          spacing: 8.0.w,
-          children: <Widget>[
-            Expanded(
-              child: AppButton.outlinedError(
-                onPressed: isAccepting ? null : onDeclineOrder,
-                isLoading: isDeclining,
-                text: 'Decline',
-              ),
-            ),
-            Expanded(
-              child: AppButton.filled(
-                onPressed: isDeclining ? null : onAcceptOrder,
-                isLoading: isAccepting,
-                text: 'Accept',
-              ),
-            ),
-          ],
-        );
+    final details = this.details;
 
+    if (details == null) return const SizedBox.shrink();
+
+    switch (details.status) {
       case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
-        break;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              const TextSpan(text: 'Waiting for '),
+              _BoldTextSpan(username),
+              const TextSpan(text: ' to accept your request.')
+            ],
+          ),
+        );
 
       case RegularOrderStatus.$Accepted:
-
-        /// Price has not been set by the vendor.
+        // Price has not been set by the vendor.
         if (details.price == null) {
-          body = const Text(
-            'Set a price so you can begin the order. '
-            'We recommend chatting with the customer '
-            'customer first to get a clearer view '
-            'of the order before setting your price.',
+          body = Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                _BoldTextSpan(username),
+                const TextSpan(
+                  text: ' accepted your request. '
+                      'They\'ll set a price after '
+                      'reviewing your location.',
+                )
+              ],
+            ),
           );
-          base = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              AppButton.filled(
-                onPressed: onChatUser,
-                text: 'Chat with $username',
-              ),
-              AppButton.outlinedPrimary(
-                onPressed: onProposePrice,
-                text: 'Set your price',
-              ),
-            ],
+          base = AppButton.outlinedPrimary(
+            onPressed: onChatUser,
+            text: 'Chat with $username',
           );
         }
 
@@ -122,18 +112,17 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 if (details.priceLastProposedByCurrentUser) ...[
                   _BoldTextSpan(username),
                   const TextSpan(
-                    text: ' has agreed to your proposed price of ',
-                  ),
+                      text: ' has agreed to your proposed price of '),
                   _BoldTextSpan(details.price!.toPrice()),
                 ] else ...[
                   const TextSpan(text: 'You have agreed to the price of '),
                   _BoldTextSpan(details.price!.toPrice()),
-                  const TextSpan(text: ' set by '),
+                  const TextSpan(text: ' set by the '),
                   _BoldTextSpan(username),
                 ],
                 const TextSpan(
-                  text: '. Use the button below to mark the '
-                      'order as in-progress and begin the job.',
+                  text: '. They\'ll mark the order as in-progress '
+                      'once they arrive/start the job.',
                 ),
               ],
             ),
@@ -144,8 +133,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
           );
         }
 
-        /// Vendor proposed a price of their choice,
-        /// rejected the price previously set by the Customer.
+        /// Customer proposed a price of their choice,
+        /// rejected the price previously set by the vendor.
         else if (details.priceLastProposedByCurrentUser) {
           body = Text.rich(
             TextSpan(
@@ -196,21 +185,12 @@ class VendorOrderStatusLayout extends StatelessWidget {
             ],
           );
         }
-
       case RegularOrderStatus.$PendingStartConfirmation:
-        onCancelOrder() {}
-        onConfirmInProgress() {}
-        onServiceHasStarted() {}
-        var isCanceling = false;
-        var isReportingNotStarted = false;
-        var isConfirmingProgress = false;
-
         color = Colors.amber;
         final canDisable =
             isCanceling || isReportingNotStarted || isConfirmingProgress;
 
         if (details.startAgreed == false) {
-        // if (true) {
           icon = Icons.hourglass_top_rounded;
           body = Text.rich(
             TextSpan(
@@ -252,26 +232,61 @@ class VendorOrderStatusLayout extends StatelessWidget {
             TextSpan(
               children: <InlineSpan>[
                 _BoldTextSpan(
-                  'Waiting for customer to '
-                  '${details.startAgreementReinitiated ? 're-' : ''}confirm '
+                  'The vendor has '
+                  '${details.startAgreementReinitiated ? 're-' : ''}marked '
                   'this order as In-Progress.',
                 ),
                 const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
                 const TextSpan(
-                  text: 'We are waiting for customer to '
-                      'confirm that the job as started.',
+                  text: 'Please confirm if the service has indeed started. '
+                      'This helps us ensure a fair and secure for both parties.',
                 ),
               ],
             ),
           );
 
-          base = AppButton.filled(
-            onPressed: canDisable ? null : onConfirmInProgress,
-            isLoading: isConfirmingProgress,
-            text: 'Remind customer',
+          base = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              AppButton.filled(
+                onPressed: canDisable ? null : onConfirmInProgress,
+                isLoading: isConfirmingProgress,
+                text: 'Confirm In Progress',
+              ),
+
+              ///
+              if (!details.startAgreementReinitiated)
+                AppButton.outlined(
+                  onPressed: canDisable ? null : onServiceHasStarted,
+                  isLoading: isReportingNotStarted,
+                  borderColor: Colors.grey.shade300,
+                  foregroundColor: Colors.blueGrey.shade600,
+                  backgroundColor: const Color(0xFFF1F1F1),
+                  text: "Service Hasn't Started",
+                ),
+
+              Row(
+                spacing: 8.0.w,
+                children: <Widget>[
+                  Expanded(
+                    child: AppButton.outlinedError(
+                      onPressed: canDisable ? null : onCancelOrder,
+                      isLoading: isCanceling,
+                      text: 'Cancel order',
+                    ),
+                  ),
+                  Expanded(
+                    child: AppButton.outlinedPrimary(
+                      onPressed: canDisable ? null : onChatUser,
+                      padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                      text: 'Chat with $username',
+                    ),
+                  ),
+                ],
+              ),
+            ],
           );
         }
-
       case RegularOrderStatus.$Started:
         if (details.dispute != null) {
           color = Colors.amber;
@@ -304,10 +319,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 _BoldTextSpan('Your job is now in progress.'),
                 const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
                 _BoldTextSpan(username),
-                TextSpan(
-                  text: ' started cleaning at '
-                      '${details.startedDate!.fmtOnlyTime}',
-                ),
+                const TextSpan(text: ' started cleaning at 135 pm'),
               ],
             ),
           );
@@ -319,36 +331,42 @@ class VendorOrderStatusLayout extends StatelessWidget {
         }
 
       case RegularOrderStatus.$AwaitingPayment:
-        body = const Text.rich(
+        body = Text.rich(
           TextSpan(
-            text: 'Vendor is done and waiting for payment\n\nUnImplemented UI',
+            children: <InlineSpan>[
+              _BoldTextSpan('The vendor has marked this job as completed.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                text: 'Please review the service and proceed '
+                    'with payment if everything is in order.',
+              ),
+            ],
           ),
         );
       case RegularOrderStatus.$Completed:
         body = const Text('This order has been completed successfully');
-
       case RegularOrderStatus.$Rejected:
-        color = Colors.red;
-        body = Text(
-          'You rejected your request.\n',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: pryRed,
-          ),
-        );
-
       case RegularOrderStatus.$Cancelled:
         color = Colors.red;
-        body = Text(
-          '${details.cancelledByCurrentUser ? 'You' : 'The customer'}'
-          ' canceled your request.',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: pryRed,
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(
+                text: '${details.cancelledByCurrentUser ? 'You' : 'The vendor'}'
+                    ' canceled your request.\n',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: pryRed,
+                ),
+              ),
+              const TextSpan(
+                text: 'You may choose another '
+                    'vendor or re-post your request.',
+              ),
+            ],
           ),
         );
     }
-
     return AnimatedStatusBannerWrapper(
       icon: icon ?? Icons.info,
       color: color,
@@ -357,15 +375,4 @@ class VendorOrderStatusLayout extends StatelessWidget {
       action: base,
     );
   }
-}
-
-class _BoldTextSpan extends WidgetSpan {
-  _BoldTextSpan(String text)
-      : super(
-          alignment: PlaceholderAlignment.middle,
-          child: Text(
-            text,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        );
 }

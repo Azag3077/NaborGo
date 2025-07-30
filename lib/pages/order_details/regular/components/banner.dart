@@ -296,9 +296,9 @@ class StatusBanner extends StatelessWidget {
                 _buildBoldTextSpan('The job is on hold.'),
                 const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
                 TextSpan(
-                  text: currentUserId == details.dispute!.createdById ? 
-                    'You reported an issue with this order. An admin will join the chat shortly to help resolve it.' 
-                    : 'This order has a reported issue. An admin is being notified to assist in resolution.',
+                  text: currentUserId == details.dispute!.createdById
+                      ? 'You reported an issue with this order. An admin will join the chat shortly to help resolve it.'
+                      : 'This order has a reported issue. An admin is being notified to assist in resolution.',
                 ),
               ],
             ),
@@ -328,10 +328,18 @@ class StatusBanner extends StatelessWidget {
             text: 'Chat with $username',
           );
         }
+
       case RegularOrderStatus.$AwaitingPayment:
-        body = const Text.rich(
+        body = Text.rich(
           TextSpan(
-            text: 'Vendor is done and waiting for payment\n\nUnImplemented UI',
+            children: <InlineSpan>[
+              _buildBoldTextSpan('The vendor has marked this job as completed.'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                  text: 'Please review the service and proceed '
+                      'with payment if everything is in order.',
+                  ),
+            ],
           ),
         );
       case RegularOrderStatus.$Completed:

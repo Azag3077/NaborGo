@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 import '../enums.dart';
 import '../network/api_services/dispute.dart';
 
@@ -394,6 +392,25 @@ class OrderDetails {
       hasExtra: hasExtra ?? this.hasExtra,
       allFieldsEmpty: allFieldsEmpty ?? this.allFieldsEmpty,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'otherPartyName': otherPartyName,
+      'otherPartyPhotoFileUri': otherPartyPhotoFileUri,
+      'price': price,
+      'serviceAction': serviceAction,
+      'createdOn': createdOn.toIso8601String(),
+      'statusDateChanged': statusDateChanged.toIso8601String(),
+      'status': status.label,
+      'postId': postId,
+      'isCurrentUserCustomer': isCurrentUserCustomer,
+      'onHold': onHold,
+      'hasExtra': hasExtra,
+      'allFieldsEmpty': allFieldsEmpty,
+      // if (hasExtra && extraDetails != null) ...extraDetails!.toJson(),
+    };
   }
 }
 

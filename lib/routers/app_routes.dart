@@ -30,6 +30,7 @@ import '../pages/registration/page.dart';
 import '../pages/reset_password/page.dart';
 import '../pages/select_signup_type/page.dart';
 import '../pages/select_user_type/screen.dart';
+import '../pages/send_to_bank/page.dart';
 import '../pages/splash_screen/page.dart';
 import '../pages/vendor_profile/page.dart';
 import '../pages/vendors/page.dart';
@@ -88,6 +89,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   DisputePage.routeName: (context) => DisputePage(_getArgs(context)),
   ContactSupportPage.routeName: (context) => const ContactSupportPage(),
   InAppWebViewPage.routeName: (context) => InAppWebViewPage(_getArgs(context)),
+  SenMoneyPage.routeName: (context) => const SenMoneyPage(),
 
   ///
   AppRoutes.otpVerification.routeName: (context) =>
