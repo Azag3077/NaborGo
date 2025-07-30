@@ -178,7 +178,7 @@ class VendorProfilePage extends ConsumerWidget {
                             ),
                             TextButton(
                               onPressed: () => profileNotifier.onViewOnMap(
-                                  "GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos"),
+                                  'GrandCapital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos'),
                               style: TextButton.styleFrom(
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 padding: EdgeInsets.symmetric(
@@ -239,6 +239,44 @@ class VendorProfilePage extends ConsumerWidget {
                           ),
                         ),
                         4.0.verticalSpace,
+                        if (reviewData.data.isEmpty)
+                        Container(
+                          margin: EdgeInsets.only(top: 8.0.h),
+                          padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 28.0.h),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(14.0.r),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.rate_review_outlined,
+                                size: 40.0.spMin,
+                                color: Colors.grey.shade600,
+                              ),
+                              16.0.verticalSpace,
+                              Text(
+                                'No reviews yet',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16.0.spMin,
+                                ),
+                              ),
+                              8.0.verticalSpace,
+                              Text(
+                                'Be the first to book this vendor and leave a review.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13.0.spMin,
+                                  color: Colors.grey.shade700,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
