@@ -95,10 +95,12 @@ class _NaborGoState extends ConsumerState<NaborGo> {
     super.initState();
 
     /// LISTEN FOR WHEN THE NOTIFICATION IS TAPPED FROM BACKGROUND STATE
-    FirebaseMessaging.onMessageOpenedApp.listen((message) => FCMHelper.handleNotificationTap(ref, message));
+    FirebaseMessaging.onMessageOpenedApp
+        .listen((message) => FCMHelper.handleNotificationTap(ref, message));
 
     /// LISTEN FOR NOTIFICATION IN FOREGROUND.
-    FirebaseMessaging.onMessage.listen((message) => FCMHelper.foregroundMessagingHandler(ref, message));
+    FirebaseMessaging.onMessage.listen(
+        (message) => FCMHelper.foregroundMessagingHandler(ref, message));
   }
 
   void _handleDeepLink(Uri? uri) {
@@ -154,7 +156,10 @@ class _NaborGoState extends ConsumerState<NaborGo> {
             fontFamily: 'Inter',
             // fontFamily: GoogleFonts.aBeeZee().fontFamily,
             // fontFamily: GoogleFonts.().fontFamily,
-            colorScheme: ColorScheme.fromSeed(seedColor: epicBlue),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: epicBlue,
+              primary: epicBlue,
+            ),
             scaffoldBackgroundColor: const Color(0xFFFAFAFA),
             appBarTheme: AppBarTheme(
               centerTitle: true,
