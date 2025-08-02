@@ -7,7 +7,7 @@ import '../../../../components/buttons.dart';
 import '../../../../core/extensions/animation.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/orders.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton({
@@ -27,7 +27,9 @@ class ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (orderDetails == null) return const SizedBox.shrink();
 
-    final price = orderDetails!.extraDetails!.price;
+    /// TODO: Remove cast.
+    final extraDetails = orderDetails as CustomerOrderDetails;
+    final price = extraDetails!.price;
 
     String? text;
     Widget? icon;
@@ -45,8 +47,8 @@ class ActionButton extends StatelessWidget {
       case RegularOrderStatus.$PendingStartConfirmation:
         break;
       case RegularOrderStatus.$Started:
-        if (orderDetails!.extraDetails!.isVendorPossiblyAwol &&
-            orderDetails!.extraDetails!.dispute == null) {
+        if (extraDetails!.isVendorPossiblyAwol &&
+            extraDetails!.dispute == null) {
           icon = const Icon(Icons.location_pin);
           text = 'Where is my vendor?';
           callback = onWhereIsMyVendor;
@@ -84,7 +86,7 @@ class ActionButton extends StatelessWidget {
             .scaleXY(delay: 500.ms, curve: Curves.easeOut);
 
       case RegularOrderStatus.$Completed:
-        if (!orderDetails!.extraDetails!.hasReviewed) {
+        if (!extraDetails!.hasReviewed) {
           text = 'Review order';
           callback = onReviewOrder;
         }

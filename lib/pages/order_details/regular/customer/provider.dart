@@ -8,13 +8,13 @@ import '../../../../components/spinner.dart';
 import r'../../../../components/webview.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../pages/orders/customer/provider.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/chat/chat_screen.dart';
 import '../../../../screens/chat/chat_screen_args.dart';
-import '../../../../pages/orders/customer/provider.dart';
 import '../../../../utils/dail_contact.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
@@ -22,7 +22,6 @@ import '../../../dispute/page.dart';
 import '../../../issue_report/page.dart';
 import '../../../rate_vendor/page.dart';
 import '../components/modals.dart';
-import 'unread_chat_count_notifier.dart';
 
 enum LoadableButton {
   accept,
@@ -72,19 +71,20 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     orderDetails ??= await OrdersController.getFullOrderDetails(args);
 
-    if (orderDetails.hasExtra) return orderDetails;
+    // if (orderDetails.hasExtra) return orderDetails;
 
     final hasValue = state.hasValue;
     final extraDetails =
-        await OrdersController.getCustomerOrderDetails(args.id, hasValue);
+        await OrdersController.getCustomerOrderDetails(args.id, hasValue, false);
 
-    if (!hasValue) {
-      return orderDetails.copyWith(extraDetails: extraDetails);
-    }
+    // if (!hasValue) {
+    //   return orderDetails.copyWith(extraDetails: extraDetails);
+    // }
 
-    final prevExtraDetails = state.value!.extraDetails!;
-    final newExtraDetails = prevExtraDetails.merge(extraDetails);
-    return state.value!.copyWith(extraDetails: newExtraDetails);
+    // final prevExtraDetails = state.value!.extraDetails!;
+    // final newExtraDetails = prevExtraDetails.merge(extraDetails);
+    // return state.value!.copyWith(extraDetails: newExtraDetails);
+    return state.value!.copyWith();
   }
 
   void _onResume() {
@@ -117,15 +117,15 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
-      extraDetails: extraDetails.copyWith(priceAgreed: true),
+      // extraDetails: extraDetails.copyWith(priceAgreed: true),
     );
     state = AsyncData(value);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
       notifier.updateSingle(value);
@@ -140,10 +140,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
       enableDrag: false,
       showDragHandle: true,
       builder: (_) => CancelAlertModal(
-        message: message,
-        notifier: notifier,
-        callback: _cancelOrder
-      ),
+          message: message, notifier: notifier, callback: _cancelOrder),
     );
 
     notifier.dispose();
@@ -168,31 +165,31 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       status: RegularOrderStatus.$Cancelled,
       statusDateChanged: response.data?.statusDateChanged,
-      extraDetails: extraDetails.copyWith(
-        status: RegularOrderStatus.$Cancelled,
-        cancelledByCurrentUser: true,
-      ),
+      // extraDetails: extraDetails.copyWith(
+      //   status: RegularOrderStatus.$Cancelled,
+      //   cancelledByCurrentUser: true,
+      // ),
     );
     state = AsyncData(value);
 
     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
     /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
+    for (var tab in OrderTab.values) {
       final provider = customerOrdersPageProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
 
-      if (tab == null) {
+      if (tab.isAll) {
         /// Update order from the 'All' tab if exits.
         notifier.updateSingle(value);
       } else if (tab.isCancelled) {
         /// Remove order from the 'Cancelled' tab if exits.
         notifier.removeSingle(arg.id);
-        
+
         /// Then append order to the top of the list in this tab
         notifier.addSingle(value);
       } else {
@@ -208,7 +205,7 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
     await showDialog<bool?>(
       context: context,
       builder: (_) => RenegotiateDialog(
-        price: state.value!.extraDetails!.price!,
+        price: state.value!.price!,
         onProposePrice: _onProposeNewPrice,
         onCancelOrder: onCancelOrder,
         notifier: notifier,
@@ -231,19 +228,19 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       price: price,
-      extraDetails: extraDetails.copyWith(
-        price: price,
-        priceLastProposedByCurrentUser: true,
-      ),
+      // extraDetails: extraDetails.copyWith(
+      //   price: price,
+      //   priceLastProposedByCurrentUser: true,
+      // ),
     );
     state = AsyncData(value);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
       notifier.updateSingle(value);
@@ -300,20 +297,20 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       status: RegularOrderStatus.$Started,
       statusDateChanged: response.data,
-      extraDetails: extraDetails.copyWith(
-        startAgreed: true,
-        status: RegularOrderStatus.$Started,
-      ),
+      // extraDetails: extraDetails.copyWith(
+      //   startAgreed: true,
+      //   status: RegularOrderStatus.$Started,
+      // ),
     );
     state = AsyncData(value);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
       notifier.updateSingle(value);
@@ -330,18 +327,18 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       statusDateChanged: response.data,
-      extraDetails: extraDetails.copyWith(
-        startAgreed: false,
-      ),
+      // extraDetails: extraDetails.copyWith(
+      //   startAgreed: false,
+      // ),
     );
     state = AsyncData(value);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
       notifier.updateSingle(value);
@@ -373,7 +370,6 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
   }
 
   Future<void> onReportIssue(BuildContext context) async {
-
     final currentUserId = ref.watch(userProfileProvider)!.id;
     final didReport =
         await pushNamed(context, IssueReportPage.routeName, arguments: arg);
@@ -381,20 +377,20 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
     if (didReport == true) {
       /// Update the state of the orderDetails tied to this page.
       final orderDetails = state.value!;
-      final extraDetails = orderDetails.extraDetails!;
+      // final extraDetails = orderDetails.extraDetails!;
       final value = orderDetails.copyWith(
-        extraDetails: extraDetails.copyWith(
-          dispute: Dispute(
-            createdById: currentUserId,
-            status: DisputeStatus.$Pending,
-          ),
-        ),
+        // extraDetails: extraDetails.copyWith(
+        //   dispute: Dispute(
+        //     createdById: currentUserId,
+        //     status: DisputeStatus.$Pending,
+        //   ),
+        // ),
       );
       state = AsyncData(value);
 
       /// Find and update orderDetails (if exists)
       /// from the 'ALL' and 'Active' tab.
-      for (var tab in [null, OrderTab.$Active]) {
+      for (var tab in [OrderTab.$All, OrderTab.$Active]) {
         if (!ref.exists(customerOrdersPageProvider(tab))) continue;
         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
         notifier.updateSingle(value);
@@ -407,7 +403,8 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generateRegularOrderPaymentLink(arg.id);
+    final result =
+        await OrdersController.generateRegularOrderPaymentLink(arg.id);
 
     if (!context.mounted) return;
     pop(context);
@@ -449,19 +446,19 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
     /// Update the state of the orderDetails tied to this page.
     final orderDetails = state.value!;
-    final extraDetails = orderDetails.extraDetails!;
+    // final extraDetails = orderDetails.extraDetails!;
     final value = orderDetails.copyWith(
       status: RegularOrderStatus.$Completed,
       statusDateChanged: data.statusDateChanged,
-      extraDetails: extraDetails.copyWith(
-        status: RegularOrderStatus.$Completed,
-      ),
+      // extraDetails: extraDetails.copyWith(
+      //   status: RegularOrderStatus.$Completed,
+      // ),
     );
     state = AsyncData(value);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(customerOrdersPageProvider(tab))) continue;
       final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
       notifier.updateSingle(value);
@@ -482,15 +479,15 @@ class _Notifier extends FamilyAsyncNotifier<OrderDetails, OrderDetailsRequest> {
 
       /// Update the state of the orderDetails tied to this page.
       final orderDetails = state.value!;
-      final extraDetails = orderDetails.extraDetails!;
+      // final extraDetails = orderDetails.extraDetails!;
       final value = orderDetails.copyWith(
-        extraDetails: extraDetails.copyWith(hasReviewed: true),
+        // extraDetails: extraDetails.copyWith(hasReviewed: true),
       );
       state = AsyncData(value);
 
       /// Find and update orderDetails (if exists)
       /// from the 'ALL' and 'Active' tab.
-      for (var tab in [null, OrderTab.$Completed]) {
+      for (var tab in [OrderTab.$All, OrderTab.$Completed]) {
         if (!ref.exists(customerOrdersPageProvider(tab))) continue;
         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
         notifier.updateSingle(value);

@@ -3,10 +3,9 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/models/customer_orders.dart';
 import '../../data/models/feed.dart';
 import '../../main.dart';
-import '../../pages/order_details/page.dart';
+import '../../pages/post_and_regular_order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
@@ -17,7 +16,7 @@ typedef ScreenHandler = Future<void> Function(
   Map<String, dynamic> data,
 );
 
-/// Utility method to ensure `data['data']` is a Map<String, dynamic>
+/// Utility method to ensure `data['data']` is a Map`<String, dynamic>`
 Map<String, dynamic> ensureMap(dynamic dataField) {
   if (dataField is Map<String, dynamic>) {
     return dataField;
@@ -25,7 +24,8 @@ Map<String, dynamic> ensureMap(dynamic dataField) {
   if (dataField is String) {
     return jsonDecode(dataField) as Map<String, dynamic>;
   }
-  throw ArgumentError('Unsupported data["data"] type: ${dataField.runtimeType}');
+  throw ArgumentError(
+      'Unsupported data["data"] type: ${dataField.runtimeType}');
 }
 
 /// Maps FCM `data['screen']` values to navigation handlers.
@@ -46,7 +46,9 @@ final Map<String, ScreenHandler> screenHandlers = {
     );
 
     final container = ProviderContainer();
-    container.read(unattendedOrderCountProvider.notifier).markAsSeen(details.orderId);
+    container
+        .read(unattendedOrderCountProvider.notifier)
+        .markAsSeen(details.orderId);
   },
   'PostDetails': (ctx, data) async {
     final map = ensureMap(data['data']);
@@ -57,7 +59,7 @@ final Map<String, ScreenHandler> screenHandlers = {
       OrderDetailsPageBuilder.routeName,
       arguments: OrderDetailsPageBuilderArgs(
         postId: details.id,
-        data: map,
+        // partialDetails: map,
         isRegularOrder: false,
         isOwnedByCurrentUser: true,
         routedFrom: PostOrderDetailsRoutedFrom.notification,
@@ -67,13 +69,13 @@ final Map<String, ScreenHandler> screenHandlers = {
   'OrderDetails': (ctx, data) async {
     const routeName = OrderDetailsPageBuilder.routeName;
     final map = ensureMap(data['data']);
-    final obj = CustomerFullOrderDetails.fromJsonString(map).toOrderDetails();
+    final id = map['id'];
+    final postId = map['postId'];
+    final isCurrentUserCustomer = map['isCurrentUserCustomer'];
     final arg = OrderDetailsPageBuilderArgs(
-      data: map,
-      postId: obj.isCurrentUserCustomer || obj.postId == null ? obj.id : obj.postId,
-      // TODO: Cleanup
-      isRegularOrder: obj.postId == null,
-      isOwnedByCurrentUser: obj.isCurrentUserCustomer,
+      postId: isCurrentUserCustomer || postId == null ? id : postId,
+      isRegularOrder: postId == null,
+      isOwnedByCurrentUser: isCurrentUserCustomer,
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
 
@@ -89,6 +91,6 @@ final Map<String, ScreenHandler> screenHandlers = {
     }
 
     final container = ProviderContainer();
-    container.read(unattendedOrderCountProvider.notifier).markAsSeen(obj.id);
+    container.read(unattendedOrderCountProvider.notifier).markAsSeen(id);
   },
 };

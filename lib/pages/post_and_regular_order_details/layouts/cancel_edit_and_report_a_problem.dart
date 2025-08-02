@@ -31,7 +31,9 @@ class CancelEditAndReportAProblemLayout extends StatelessWidget {
       child: Column(
         spacing: 8.0.h,
         children: <Widget>[
-          if (status.isCreated || status.isAccepted || status.isPendingStartConfirmation)
+          if (status.isCreated ||
+              status.isAccepted ||
+              status.isPendingStartConfirmation)
             if (onEdit == null)
               AppButton.outlinedError(
                 onPressed: onCancelOrder,

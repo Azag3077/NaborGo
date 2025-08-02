@@ -1,15 +1,25 @@
 extension AbbreviatedInt on int {
-  bool _isTruncated(double n) => n.truncateToDouble() == n;
+  String _abbr(int n, String suffix) {
+    final parts = (this / n).toString().split('.');
+    final result = parts.first;
+    final fraction = parts.last;
 
-  String toAbbrStr() {
-    if (this < 1000) return toString();
+    if (int.parse(fraction) == 0) return '$result$suffix';
 
-    if (this < 1000000) {
-      double result = this / 1000;
-      return '${result.toStringAsFixed(_isTruncated(result) ? 0 : 1)}k';
-    }
+    if (parts.last.length == 1) return '$result.$fraction$suffix';
 
-    double result = this / 1000000;
-    return '${result.toStringAsFixed(_isTruncated(result) ? 0 : 1)}M';
+    return '$result.${fraction.split('').first}$suffix+';
+  }
+
+  String get abbr {
+    if (this < 1_000) return toString();
+
+    if (this < 1_000_000) return _abbr(1_000, 'k');
+
+    if (this < 1_000_000_000) return _abbr(1_000_000, 'M');
+
+    if (this < 1_000_000_000_000) return _abbr(1_000_000_000, 'B');
+
+    return _abbr(1_000_000_000_000, 'T');
   }
 }

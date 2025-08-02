@@ -6,12 +6,12 @@ import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/orders.dart';
 import '../../../../pages/orders/customer/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../components/service_and_ref_row.dart';
 import '../../components/shared_detail_layout.dart';
-import '../../page.dart';
+import '../../../post_and_regular_order_details/page.dart';
 import '../components/banner.dart';
 import '../components/base_button.dart';
 import '../components/profile_and_contact_row.dart';
@@ -51,18 +51,18 @@ class _CustomerRegularOrderDetailsPageState
       var details = d;
 
       if (d is Map<String, dynamic>) {
-        details = OrderDetails.fromJson(d, hasExtra: false);
+        details = OrderDetails.fromJson(d);
       }
       final dto = OrderDetailsRequest(
           id: id, isPost: (details as OrderDetails?)?.postId != null);
       final initProvider = _isInitializedStateProvider(id);
 
-      if (details is OrderDetails && details.allFieldsEmpty) {
+      if (details is OrderDetails) {
         ref.read(initProvider.notifier).state = false;
 
         final pageProvider = customerRegularOrderDetailsPageProvider;
         ref.refresh(pageProvider(dto).future).then((fetchedOrderDetails) {
-          final updated = fetchedOrderDetails.copyWith(allFieldsEmpty: false);
+          final updated = fetchedOrderDetails;
           ref.read(orderDetailsStateProvider.notifier).state = updated;
           ref.read(initProvider.notifier).state = true;
         });
@@ -70,7 +70,7 @@ class _CustomerRegularOrderDetailsPageState
         ref.read(orderDetailsStateProvider.notifier).state = details;
         ref.read(initProvider.notifier).state = true;
       } else {
-        final provider = customerOrdersPageProvider(widget.orderTab);
+        final provider = customerOrdersPageProvider(widget.orderTab!);
         final d = ref.read(provider).value!.data;
         final orderDetails = d.singleWhere((e) => e.id == id);
         ref.read(orderDetailsStateProvider.notifier).state = orderDetails;
@@ -126,7 +126,7 @@ class _Page extends ConsumerWidget {
         ref.watch(isSilentlyReloadingStateProvider(orderId));
 
     final orderDetails = orderDetailsAsyncValue.valueOrNull ?? details_;
-    final extraDetails = orderDetails.extraDetails ?? details_.extraDetails;
+    final extraDetails = (orderDetails ?? details_) as CustomerOrderDetails;
     final username = orderDetails.otherPartyName.split(' ').first;
 
     final currentUserId = ref.watch(userProfileProvider)!.id;

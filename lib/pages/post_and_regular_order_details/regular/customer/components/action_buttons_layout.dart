@@ -7,7 +7,7 @@ import '../../../../../components/buttons.dart';
 import '../../../../../core/extensions/animation.dart';
 import '../../../../../core/extensions/num.dart';
 import '../../../../../data/enums.dart';
-import '../../../../../data/models/customer_orders.dart';
+import '../../../../../data/models/orders.dart';
 
 class CustomerActionButtonsLayout extends StatelessWidget {
   const CustomerActionButtonsLayout({
@@ -20,7 +20,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
   });
 
   final bool isLoading;
-  final OrderExtraDetails? details;
+  final CustomerOrderDetails? details;
   final VoidCallback onMakePayment;
   final VoidCallback onWhereIsMyVendor;
   final VoidCallback onReviewOrder;

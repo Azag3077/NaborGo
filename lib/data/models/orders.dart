@@ -1,0 +1,421 @@
+import '../enums.dart';
+import '../network/api_services/dispute.dart';
+
+class OrderDetails {
+  const OrderDetails({
+    required this.id,
+    required this.otherPartyName,
+    required this.otherPartyPhotoFileUri,
+    this.price,
+    required this.serviceAction,
+    required this.createdOn,
+    required this.statusDateChanged,
+    required this.status,
+    required this.postId,
+    required this.isCurrentUserCustomer,
+    required this.onHold,
+  });
+
+  final String id;
+  final String otherPartyName;
+  final String? otherPartyPhotoFileUri;
+  final num? price;
+  final String serviceAction;
+  final DateTime createdOn;
+  final DateTime statusDateChanged;
+  final RegularOrderStatus status;
+  final int? postId;
+  final bool isCurrentUserCustomer;
+  final bool onHold;
+
+  factory OrderDetails.fromJson(Map<String, dynamic> json) {
+    return OrderDetails(
+      id: json['id'],
+      otherPartyName: json['otherPartyName'],
+      otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
+      price: json['price'],
+      serviceAction: json['serviceAction'],
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal(),
+      statusDateChanged:
+          DateTime.parse(json['statusDateChanged'] + 'Z').toLocal(),
+      status: RegularOrderStatus.parse(json['status']),
+      postId: json['postId'],
+      isCurrentUserCustomer: json['isCurrentUserCustomer'],
+      onHold: json['onHold'],
+    );
+  }
+
+  factory OrderDetails.fromPartialJson(Map<String, dynamic> json) {
+    final createdOn = DateTime.parse(json['createdOn'] + 'Z').toLocal();
+    return OrderDetails(
+      id: json['id'],
+      otherPartyName: json['otherPartyName'],
+      otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
+
+      /// Not available at this point
+      price: json['price'],
+      serviceAction: json['serviceAction'],
+      createdOn: createdOn,
+
+      /// Not available at this point
+      statusDateChanged: createdOn,
+      status: RegularOrderStatus.$Created,
+
+      /// Will never have value because order is not a post.
+      postId: null,
+
+      /// Order certainly belongs to this user.
+      isCurrentUserCustomer: true,
+
+      /// Not available at this point
+      onHold: false,
+    );
+  }
+
+  OrderDetails copyWith({
+    String? id,
+    String? vendorName,
+    String? vendorPhotoFileUri,
+    num? price,
+    String? serviceAction,
+    DateTime? createdOn,
+    DateTime? statusDateChanged,
+    RegularOrderStatus? status,
+    String? reference,
+    int? postId,
+    bool? isCurrentUserCustomer,
+    bool? onHold,
+  }) {
+    return OrderDetails(
+      id: id ?? this.id,
+      otherPartyName: vendorName ?? otherPartyName,
+      price: price ?? this.price,
+      otherPartyPhotoFileUri: vendorPhotoFileUri ?? otherPartyPhotoFileUri,
+      serviceAction: serviceAction ?? this.serviceAction,
+      createdOn: createdOn ?? this.createdOn,
+      statusDateChanged: statusDateChanged ?? this.statusDateChanged,
+      status: status ?? this.status,
+      postId: postId ?? this.postId,
+      isCurrentUserCustomer:
+          isCurrentUserCustomer ?? this.isCurrentUserCustomer,
+      onHold: onHold ?? this.onHold,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'otherPartyName': otherPartyName,
+      'otherPartyPhotoFileUri': otherPartyPhotoFileUri,
+      'price': price,
+      'serviceAction': serviceAction,
+      'createdOn': createdOn.toIso8601String(),
+      'statusDateChanged': statusDateChanged.toIso8601String(),
+      'status': status.label,
+      'postId': postId,
+      'isCurrentUserCustomer': isCurrentUserCustomer,
+      'onHold': onHold,
+    };
+  }
+}
+
+class CustomerOrderDetails {
+  const CustomerOrderDetails({
+    required this.requestMessage,
+    required this.vendorAverageRating,
+    required this.vendorReviewCount,
+    required this.customerAddress,
+    required this.reference,
+    required this.acceptedDate,
+    required this.completedDate,
+    required this.fileUris,
+    required this.price,
+    required this.priceAgreed,
+    required this.hasReviewed,
+    required this.isVendorPossiblyAwol,
+    required this.priceLastProposedByCurrentUser,
+    required this.cancelledByCurrentUser,
+    required this.startAgreementReinitiated,
+    required this.status,
+    required this.order,
+    this.startAgreed,
+    this.dispute,
+    this.serviceName,
+  });
+
+  final String? serviceName;
+  final String? requestMessage;
+  final double? vendorAverageRating;
+  final int? vendorReviewCount;
+  final String customerAddress;
+  final String reference;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final List<String> fileUris;
+  final num? price;
+  final bool priceAgreed;
+  final Dispute? dispute;
+  final bool isVendorPossiblyAwol;
+  final bool hasReviewed;
+  final bool priceLastProposedByCurrentUser;
+  final bool cancelledByCurrentUser;
+  final bool? startAgreed;
+  final bool startAgreementReinitiated;
+  final RegularOrderStatus status;
+  final OrderDetails? order;
+
+  factory CustomerOrderDetails.fromJson(Map<String, dynamic> json, bool hasExtra) {
+    return CustomerOrderDetails(
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
+      vendorReviewCount: json['vendorReviewCount'],
+      customerAddress: json['customerAddress'],
+      reference: json['reference'],
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
+      startAgreed: json['startAgreed'],
+      dispute:
+          json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+      hasReviewed: json['hasReviewed'] ?? false,
+      isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
+      startAgreementReinitiated: json['startAgreementReinitiated'],
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      fileUris: (json['fileUris'] as List).cast<String>(),
+      status: RegularOrderStatus.parse(json['status']),
+      order: hasExtra ? OrderDetails.fromJson(json) : null,
+    );
+  }
+
+  CustomerOrderDetails copyWith({
+    String? serviceName,
+    String? requestMessage,
+    double? vendorAverageRating,
+    int? vendorReviewCount,
+    String? customerAddress,
+    String? reference,
+    DateTime? acceptedDate,
+    DateTime? completedDate,
+    List<String>? fileUris,
+    num? price,
+    bool? priceAgreed,
+    Dispute? dispute,
+    bool? isVendorPossiblyAwol,
+    bool? priceLastProposedByCurrentUser,
+    bool? cancelledByCurrentUser,
+    bool? startAgreed,
+    bool? startAgreementReinitiated,
+    RegularOrderStatus? status,
+    bool? hasReviewed,
+    OrderDetails? order,
+  }) {
+    return CustomerOrderDetails(
+      serviceName: serviceName ?? this.serviceName,
+      requestMessage: requestMessage ?? this.requestMessage,
+      vendorAverageRating: vendorAverageRating ?? this.vendorAverageRating,
+      vendorReviewCount: vendorReviewCount ?? this.vendorReviewCount,
+      customerAddress: customerAddress ?? this.customerAddress,
+      reference: reference ?? this.reference,
+      acceptedDate: acceptedDate ?? this.acceptedDate,
+      completedDate: completedDate ?? this.completedDate,
+      fileUris: fileUris ?? this.fileUris,
+      price: price ?? this.price,
+      startAgreed: startAgreed ?? this.startAgreed,
+      priceAgreed: priceAgreed ?? this.priceAgreed,
+      dispute: dispute ?? this.dispute,
+      isVendorPossiblyAwol: isVendorPossiblyAwol ?? this.isVendorPossiblyAwol,
+      priceLastProposedByCurrentUser:
+          priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+      cancelledByCurrentUser:
+          cancelledByCurrentUser ?? this.cancelledByCurrentUser,
+      startAgreementReinitiated:
+          startAgreementReinitiated ?? this.startAgreementReinitiated,
+      status: status ?? this.status,
+      hasReviewed: hasReviewed ?? this.hasReviewed,
+      order: order ?? this.order,
+    );
+  }
+
+  CustomerOrderDetails merge(CustomerOrderDetails details) {
+    return CustomerOrderDetails(
+      serviceName: details.serviceName,
+      requestMessage: details.requestMessage,
+      vendorAverageRating: details.vendorAverageRating,
+      vendorReviewCount: details.vendorReviewCount,
+      customerAddress: details.customerAddress,
+      reference: details.reference,
+      acceptedDate: details.acceptedDate,
+      completedDate: details.completedDate,
+      fileUris: details.fileUris,
+      price: details.price,
+      priceAgreed: details.priceAgreed,
+      startAgreed: details.startAgreed,
+      hasReviewed: details.hasReviewed,
+      dispute: details.dispute,
+      isVendorPossiblyAwol: details.isVendorPossiblyAwol,
+      startAgreementReinitiated: details.startAgreementReinitiated,
+      priceLastProposedByCurrentUser: details.priceLastProposedByCurrentUser,
+      cancelledByCurrentUser: details.cancelledByCurrentUser,
+      status: details.status,
+      order: details.order,
+    );
+  }
+}
+
+class VendorOrderDetails {
+  const VendorOrderDetails({
+    required this.reference,
+    required this.serviceName,
+    required this.requestMessage,
+    required this.customerAddress,
+    required this.status,
+    required this.acceptedDate,
+    required this.completedDate,
+    required this.startedDate,
+    required this.price,
+    required this.priceAgreed,
+    required this.priceLastProposedByCurrentUser,
+    required this.startAgreed,
+    required this.startAgreementReinitiated,
+    required this.cancelledByCurrentUser,
+    required this.dispute,
+    required this.fileUris,
+    required this.paymentDate,
+    required this.amount,
+    required this.vendorWillBeLate,
+    required this.vendorMovementDeadline,
+    required this.order,
+  });
+
+  final String reference;
+  final String serviceName;
+  final String? requestMessage;
+  final String customerAddress;
+  final RegularOrderStatus status;
+  final DateTime? acceptedDate;
+  final DateTime? completedDate;
+  final DateTime? startedDate;
+  final DateTime? vendorMovementDeadline;
+  final num? price;
+  final bool priceAgreed;
+  final bool priceLastProposedByCurrentUser;
+  final bool? startAgreed;
+  final bool startAgreementReinitiated;
+  final bool cancelledByCurrentUser;
+  final bool? vendorWillBeLate;
+  final Dispute? dispute;
+  final List<String> fileUris;
+  final DateTime? paymentDate;
+  final num amount;
+  final OrderDetails? order;
+
+  factory VendorOrderDetails.fromJson(
+      Map<String, dynamic> json,
+      bool hasExtra,
+      ) {
+    return VendorOrderDetails(
+      reference: json['reference'],
+      serviceName: json['serviceName'],
+      requestMessage: json['requestMessage'],
+      customerAddress: json['customerAddress'],
+      vendorWillBeLate: json['vendorWillBeLate'],
+      status: RegularOrderStatus.parse(json['status']),
+      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
+      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
+      startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
+      vendorMovementDeadline:
+      DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toUtc(),
+      price: json['price'],
+      priceAgreed: json['priceAgreed'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      startAgreed: json['startAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
+      cancelledByCurrentUser: json['cancelledByCurrentUser'],
+      dispute:
+      json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+      fileUris: List<String>.from(json['fileUris']),
+      amount: json['amount'],
+      order: hasExtra ? OrderDetails.fromJson(json) : null,
+    );
+  }
+
+  VendorOrderDetails copyWith({
+    String? reference,
+    String? serviceName,
+    String? requestMessage,
+    String? customerAddress,
+    RegularOrderStatus? status,
+    DateTime? acceptedDate,
+    DateTime? completedDate,
+    num? price,
+    bool? priceAgreed,
+    bool? priceLastProposedByCurrentUser,
+    bool? startAgreed,
+    bool? startAgreementReinitiated,
+    bool? cancelledByCurrentUser,
+    bool? vendorWillBeLate,
+    Dispute? dispute,
+    List<String>? fileUris,
+    DateTime? paymentDate,
+    DateTime? startedDate,
+    DateTime? vendorMovementDeadline,
+    num? amount,
+    OrderDetails? order,
+  }) {
+    return VendorOrderDetails(
+      reference: reference ?? this.reference,
+      serviceName: serviceName ?? this.serviceName,
+      requestMessage: requestMessage ?? this.requestMessage,
+      customerAddress: customerAddress ?? this.customerAddress,
+      status: status ?? this.status,
+      acceptedDate: acceptedDate ?? this.acceptedDate,
+      completedDate: completedDate ?? this.completedDate,
+      price: price ?? this.price,
+      priceAgreed: priceAgreed ?? this.priceAgreed,
+      priceLastProposedByCurrentUser:
+      priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+      startAgreed: startAgreed ?? this.startAgreed,
+      startAgreementReinitiated:
+      startAgreementReinitiated ?? this.startAgreementReinitiated,
+      cancelledByCurrentUser:
+      cancelledByCurrentUser ?? this.cancelledByCurrentUser,
+      dispute: dispute ?? this.dispute,
+      fileUris: fileUris ?? this.fileUris,
+      paymentDate: paymentDate ?? this.paymentDate,
+      startedDate: startedDate ?? this.startedDate,
+      vendorMovementDeadline:
+      vendorMovementDeadline ?? this.vendorMovementDeadline,
+      vendorWillBeLate: vendorWillBeLate ?? this.vendorWillBeLate,
+      amount: amount ?? this.amount,
+      order: order ?? this.order,
+    );
+  }
+}
+
+class Dispute {
+  const Dispute(
+      {required this.status,
+      required this.createdById,
+      this.outcome,
+      this.adminNotes});
+
+  final DisputeStatus status;
+  final String createdById;
+  final DisputeOutcome? outcome;
+  final String? adminNotes;
+
+  factory Dispute.fromJson(Map<String, dynamic> json) {
+    return Dispute(
+      status: DisputeStatus.parse(json['status']),
+      createdById: json['createdById'],
+      outcome: json['outcome'] == null
+          ? null
+          : DisputeOutcome.parse(json['outcome']),
+      adminNotes: json['adminNotes'],
+    );
+  }
+}

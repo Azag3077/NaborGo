@@ -5,11 +5,11 @@ import '../../../components/application_error_widget.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/models/feed.dart';
 import '../../../data/models/offer.dart';
 import '../../../utils/providers.dart';
-import '../../order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
 import '../main_page.dart';
@@ -83,25 +83,25 @@ class CustomerPostDetailsPage extends ConsumerWidget {
             : state.imageGridIsExpanded;
 
       case PostOrderDetailsRoutedFrom.myOrders:
-        final item = notifier.getCustomerPostOrderFromOrderTabView(orderTab);
+        final item = notifier.getPostOrderFromOrderTabView(orderTab!);
         username = item.otherPartyName;
         profileImage = item.otherPartyPhotoFileUri;
         price = item.price;
         title = item.serviceAction;
         createdOn = item.createdOn;
         status = item.status;
-        dispute = item.extraDetails?.dispute;
+        // dispute = item.extraDetails?.dispute;
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
-        if (object is OrderDetails){
+        if (object is OrderDetails) {
           final passed = object as OrderDetails;
           final dto = OrderDetailsRequest(id: passed.id, isPost: true);
 
           final asyncValue =
               ref.watch(customerPostOrderDetailsFutureProvider(dto.id));
-          onRefresh = () =>
-              ref.refresh(customerPostOrderDetailsFutureProvider(dto.id).future);
+          onRefresh = () => ref
+              .refresh(customerPostOrderDetailsFutureProvider(dto.id).future);
 
           if (asyncValue.isLoading) {
             return Scaffold(
@@ -110,7 +110,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                 child: CircularProgressIndicator(
                   color: epicBlue,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
                 ),
               ),
             );
@@ -137,11 +138,10 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           profileImage = fetched.otherPartyPhotoFileUri;
           price = fetched.price;
           createdOn = fetched.createdOn;
-          dispute = fetched.extraDetails?.dispute;
-          acceptedDate = fetched.extraDetails?.acceptedDate;
-          hasReviewed = fetched.extraDetails?.hasReviewed;
-        }
-        else{
+          // dispute = fetched.extraDetails?.dispute;
+          // acceptedDate = fetched.extraDetails?.acceptedDate;
+          // hasReviewed = fetched.extraDetails?.hasReviewed;
+        } else {
           final passed = object as PostDetails;
           title = passed.title;
           content = passed.content;
@@ -228,7 +228,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       dispute: dispute,
       imageUrls: imageUrls,
       hasReviewed: hasReviewed,
-      orderId: orderId, // Will be null if still a post and yet to become an order.
+      orderId: orderId,
+      // Will be null if still a post and yet to become an order.
 
       /// For customers with pending status
       interestedHelpers: interestedHelpers,
@@ -254,7 +255,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onReportIssue: () => notifier.onReportIssue(context, orderId!),
       onMakePayment: () => notifier.onMakePayment(context),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!),
-      onViewDisputeThread: () => notifier.onViewDisputeThread(context, orderId!),
+      onViewDisputeThread: () =>
+          notifier.onViewDisputeThread(context, orderId!),
       onEdit: () => notifier.onEdit(context),
       onMoreOption: () => notifier.onMoreOption(context),
       reference: reference?.split('-').first,

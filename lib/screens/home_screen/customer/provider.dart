@@ -10,7 +10,7 @@ import '../../../data/network/constants.dart';
 import '../../../pages/account/customer/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
-import '../../../pages/order_details/page.dart';
+import '../../../pages/post_and_regular_order_details/page.dart';
 import '../../../pages/order_details/regular/components/modals.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../pages/vendors/page.dart';
@@ -58,18 +58,18 @@ class _Provider {
 
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
     final notifier = ValueNotifier<bool>(false);
-    
+
     await showModalBottomSheet<bool?>(
       context: context,
       enableDrag: false,
       showDragHandle: true,
       builder: (_) => CancelAlertModal(
-        message: "If you cancel, you'll be able to request help from another vendor right away.",
-        pryActBtnText: 'Cancel & Find New Vendor',
-        notifier: notifier,
-        callback: _cancelOrder,
-        id: orderId
-      ),
+          message:
+              "If you cancel, you'll be able to request help from another vendor right away.",
+          pryActBtnText: 'Cancel & Find New Vendor',
+          notifier: notifier,
+          callback: _cancelOrder,
+          id: orderId),
     );
 
     notifier.dispose();
@@ -88,7 +88,8 @@ class _Provider {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Order canceled successfully!')),
     );
-    pushNamed(context, VendorsPage.routeName, arguments: response.data!.service);
+    pushNamed(context, VendorsPage.routeName,
+        arguments: response.data!.service);
   }
 
   void _updateLoadingButton(LoadableButton btn, bool append, String orderId) =>
@@ -101,16 +102,16 @@ class _Provider {
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
     final currentUserId = ref.read(userProfileProvider)!.id;
-    final orderDetails = order.toOrderDetails(currentUserId);
+    final isCurrentUserCustomer = order.customerUserId == currentUserId;
     if (order.postId != null) {
       pushNamed(
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          data: orderDetails.toJson(),
-          postId: orderDetails.postId,
+          // partialDetails: orderDetails.toJson(),
+          postId: order.postId,
           isRegularOrder: false,
-          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -119,10 +120,10 @@ class _Provider {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          data: orderDetails.toJson(),
-          postId: orderDetails.id,
+          // partialDetails: orderDetails.toJson(),
+          postId: order.id,
           isRegularOrder: true,
-          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: isCurrentUserCustomer,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );

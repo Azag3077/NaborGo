@@ -5,9 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/models/offer.dart';
-import '../../order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../../order_details/providers.dart';
 import '../main_page.dart';
 import 'provider.dart';
@@ -75,7 +75,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         status = item.status;
 
       case PostOrderDetailsRoutedFrom.myOrders:
-        final item = notifier.getVendorPostOrderFromOrderTabView(orderTab);
+        final item = notifier.getPostOrderFromOrderTabView(orderTab!);
         username = item.otherPartyName;
         profileImage = item.otherPartyPhotoFileUri;
         price = item.price;
@@ -201,7 +201,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onPostOffer: () => notifier.onPostOffer(context),
       onReportIssue: () => notifier.onReportIssue(context, orderId!),
       onViewDisputeThread: () => notifier.onViewDisputeThread(context, orderId!),
-      onMarkAsComplete: () => notifier.onMarkAsComplete(context, orderTab, orderId),
+      onMarkAsComplete: () => notifier.onMarkAsComplete(context, orderTab!, orderId),
       imageGridIsExpanded: state.imageGridIsExpanded,
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>

@@ -204,9 +204,12 @@ enum RegularOrderStatus {
 }
 
 enum OrderTab {
+  $All,
   $Active,
   $Completed,
   $Cancelled;
+
+  bool get isAll => this == $All;
 
   bool get isActive => this == $Active;
 

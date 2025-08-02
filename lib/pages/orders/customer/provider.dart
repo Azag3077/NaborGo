@@ -3,19 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../pages/order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/app_routes.dart';
 import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<OrderDetails>, OrderTab?>(_Notifier.new);
+    PaginatedResponse<OrderDetails>, OrderTab>(_Notifier.new);
 
-class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
+class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
   final _sizePerPage = 20;
 
   @override
@@ -25,7 +25,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
     required CancelToken cancelToken,
   }) async {
     return await OrdersController.getCustomerOrders(
-      status: arg?.label,
+      status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
     );
@@ -90,8 +90,8 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab?> {
 
     if (item == null) return;
 
-    data[data.indexOf(item)] = item.copyWith(
-        extraDetails: item.extraDetails?.copyWith(dispute: dispute));
+    // data[data.indexOf(item)] = item.copyWith(
+    //     extraDetails: item.extraDetails?.copyWith(dispute: dispute));
 
     final value = state.value!.copyWith(data: data);
     state = AsyncData(value);

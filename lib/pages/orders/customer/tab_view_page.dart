@@ -15,7 +15,7 @@ import 'provider.dart';
 class CustomerOrderTabBarView extends ConsumerWidget {
   const CustomerOrderTabBarView(this.status, {super.key});
 
-  final OrderTab? status;
+  final OrderTab status;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

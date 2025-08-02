@@ -341,7 +341,7 @@ class _InterestedHelperCard extends StatelessWidget {
                         size: 20.0.sp,
                       ),
                       Text(
-                        '$rating (${review!.toAbbrStr()} '
+                        '$rating (${review!.abbr} '
                         'review${review > 1 ? 's' : ''})',
                         style: const TextStyle(
                           fontSize: 14.0,

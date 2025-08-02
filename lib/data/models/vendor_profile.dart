@@ -1,4 +1,4 @@
-import 'customer_orders.dart';
+import 'orders.dart';
 
 class VendorProfile {
   VendorProfile({
@@ -24,15 +24,13 @@ class VendorProfile {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      existingOrder: json['existingOrder'] != null
-          ? OrderDetails.fromJson(json['existingOrder'], hasExtra: true)
-          : null,
+      existingOrder: json['existingOrder'] == null
+          ? null
+          : OrderDetails.fromPartialJson(json['existingOrder']),
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
-      medias: (json['fileUris'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      medias:
+          (json['fileUris'] as List?)?.map((e) => e as String).toList() ?? [],
     );
   }
 

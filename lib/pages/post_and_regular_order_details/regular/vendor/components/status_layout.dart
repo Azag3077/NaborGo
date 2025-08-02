@@ -6,8 +6,8 @@ import '../../../../../../components/app_buttons.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
-import '../../../../../../data/models/vendor_orders.dart';
 import '../../../../../core/extensions/datetime.dart';
+import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
 class VendorOrderStatusLayout extends StatelessWidget {

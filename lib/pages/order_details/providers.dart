@@ -6,18 +6,19 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../components/bottom_sheet_layout.dart';
 import '../../data/enums.dart';
-import '../../data/models/customer_orders.dart';
+import '../../data/models/orders.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/customer_offer.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../data/network/api_services/orders.dart';
+import '../../pages/orders/customer/provider.dart';
+import '../../pages/orders/vendor/provider.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
-import '../../pages/orders/customer/provider.dart';
-import '../../pages/orders/vendor/provider.dart';
 import '../../utils/dail_contact.dart';
+import '../../utils/providers.dart';
 import '../../utils/toast.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
@@ -63,14 +64,16 @@ final vendorPostDetailsFutureProvider =
         await CustomerOfferController.getCustomerPostDetails(postId));
 
 final customerOrderDetailsFutureProvider =
-    FutureProvider.family<OrderExtraDetails, String>((_, orderId) async =>
-        await OrdersController.getCustomerOrderDetails(orderId, false));
+    FutureProvider.family<CustomerOrderDetails, String>((_, orderId) async =>
+        await OrdersController.getCustomerOrderDetails(orderId, false, false));
 
-final customerPostOrderDetailsFutureProvider = FutureProvider.family<OrderDetails, String>((_, orderId) async {
-      final orderDetailsRequest = OrderDetailsRequest(id: orderId, isPost: true);
-      final OrderDetails orderDetails = await OrdersController.getFullOrderDetails(orderDetailsRequest);
-      return orderDetails;
-    });
+final customerPostOrderDetailsFutureProvider =
+    FutureProvider.family<OrderDetails, String>((_, orderId) async {
+  final orderDetailsRequest = OrderDetailsRequest(id: orderId, isPost: true);
+  final OrderDetails orderDetails =
+      await OrdersController.getFullOrderDetails(orderDetailsRequest);
+  return orderDetails;
+});
 
 final vendorPostDetailsByIdFutureProvider =
     FutureProvider.family<PostDetails, int>((_, postId) async {
@@ -108,16 +111,14 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     return data.singleWhere((e) => e.postId == arg);
   }
 
-  OrderDetails getCustomerPostOrderFromOrderTabView(OrderTab? tab) {
-    final d = ref.read(customerOrdersPageProvider(tab)).value!.data;
-    return d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
-  }
+  OrderDetails getPostOrderFromOrderTabView(OrderTab tab) {
+    final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
-  OrderDetails getVendorPostOrderFromOrderTabView(OrderTab? tab) {
-    final d = ref.read(vendorOrdersFutureNotifierProvider(tab)).value!.data;
-    final a =
-        d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
-    return a.toOrderDetails();
+    final provider = userRole.isVendor
+        ? vendorOrdersFutureNotifierProvider(tab)
+        : customerOrdersPageProvider(tab);
+    final d = ref.read(provider).value!.data;
+    return d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
   }
 
   void onChatUser(

@@ -1,28 +1,28 @@
 import 'package:dio/dio.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
-import '../../models/customer_orders.dart';
+import '../../models/orders.dart';
 import '../../models/order_pending_action.dart';
 import '../../models/orders/cancel_order.dart';
-import '../../models/vendor_orders.dart';
+import '../../utils.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<OrderDetails>> create({
+  static Future<ApiResponse<(String, OrderDetails)>> create({
     required String id,
     DateTime? scheduledDate,
     required String comment,
+    required double latitude,
+    required double longitude,
     required List<String> filePaths,
   }) async {
-    Position position = await Geolocator.getCurrentPosition();
     final rawMap = {
       'VendorServiceId': id,
-      'Latitude': position.latitude,
-      'Longitude': position.longitude,
+      'Latitude': latitude,
+      'Longitude': longitude,
       if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
       if (comment.isNotEmpty) 'RequestMessage': comment,
     };
@@ -30,24 +30,23 @@ abstract class OrdersController {
     final formData = FormData.fromMap(rawMap);
 
     for (String path in filePaths) {
-      final filename = path.split('/').last;
-      final file = await MultipartFile.fromFile(path, filename: filename);
+      final file = await multipartFile(path);
       formData.files.add(MapEntry('Files', file));
     }
 
     try {
-      final result = await DioClient.dio.post(
+      final response = await DioClient.dio.post(
         orderEndpoint,
         data: formData,
         options: Options(extra: {
           'rawMap': rawMap,
-          'files': {
-            'Files': filePaths,
-          },
+          'files': {'Files': filePaths},
         }),
       );
-      return ApiResponse(
-          data: OrderDetails.fromJson(result.data, hasExtra: true));
+      final reference = response.data['reference'] as String;
+      final details = OrderDetails.fromPartialJson(response.data);
+      final result = (reference, details);
+      return ApiResponse(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -130,11 +129,10 @@ abstract class OrdersController {
       },
     );
 
-    return PaginatedResponse.fromJson(
-        response.data, (json) => OrderDetails.fromJson(json, hasExtra: false));
+    return PaginatedResponse.fromJson(response.data, OrderDetails.fromJson);
   }
 
-  static Future<PaginatedResponse<VendorOrder>> getVendorOrders({
+  static Future<PaginatedResponse<OrderDetails>> getVendorOrders({
     String? status,
     String? searchTerm,
     int? pageNumber,
@@ -150,16 +148,20 @@ abstract class OrdersController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, VendorOrder.fromJson);
+    return PaginatedResponse.fromJson(response.data, OrderDetails.fromJson);
   }
 
-  static Future<OrderExtraDetails> getCustomerOrderDetails(
-      String id, bool hasValue) async {
-    final data = {'hasValue': hasValue};
-    final response =
-        await DioClient.dio.get('$customerOrderEndpoint/$id', data: data);
+  static Future<CustomerOrderDetails> getCustomerOrderDetails(
+    String id,
+    bool fetchFull,
+    bool isPost,
+  ) async {
+    var path = '$customerOrderEndpoint/$id';
+    if (fetchFull) path = '$path/full?isPost=$isPost';
 
-    return OrderExtraDetails.fromJson(response.data);
+    final response = await DioClient.dio.get(path);
+
+    return CustomerOrderDetails.fromJson(response.data, fetchFull);
   }
 
   static Future<OrderDetails> getFullOrderDetails(
@@ -170,7 +172,7 @@ abstract class OrdersController {
 
     final response = await DioClient.dio
         .get('$customerOrderEndpoint/$id/full?isPost=$isPost');
-    return OrderDetails.fromJson(response.data, hasExtra: true);
+    return OrderDetails.fromJson(response.data);
   }
 
   static Future<OrderPendingAction?> getPendingAction() async {
@@ -276,8 +278,7 @@ abstract class OrdersController {
     }
 
     for (String path in filePaths) {
-      final filename = path.split('/').last;
-      final file = await MultipartFile.fromFile(path, filename: filename);
+      final file = await multipartFile(path);
       data.files.add(MapEntry('Files', file));
     }
 
@@ -289,10 +290,13 @@ abstract class OrdersController {
     }
   }
 
-  static Future<VendorOrderDetails> getVendorOrderDetails(String id) async {
+  static Future<VendorOrderDetails> getVendorOrderDetails(
+    String id,
+    bool fetchFull,
+  ) async {
     final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
 
-    return VendorOrderDetails.fromJson(response.data);
+    return VendorOrderDetails.fromJson(response.data, fetchFull);
   }
 
   static Future<(String, int)> trackVendor(String id) async {

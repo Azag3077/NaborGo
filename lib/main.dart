@@ -11,7 +11,7 @@ import 'constants/text_style_constants.dart';
 import 'core/navigation/route_observer.dart';
 import 'core/services/fcm_helper.dart';
 import 'data/network/dio_client.dart';
-import 'pages/order_details/page.dart';
+import 'pages/post_and_regular_order_details/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 import 'screens/home_screen/customer/provider.dart';
