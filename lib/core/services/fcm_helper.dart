@@ -79,16 +79,20 @@ class FCMHelper {
     FirebaseMessaging.onBackgroundMessage(_customBackgroundMessagingHandler);
 
     /// GET THE DEVICE TOKEN NEEDED FOR SENDING NOTIFICATION
-    FirebaseMessaging.instance.getToken().then(_sendTokenToServer);
+    _getToken();
 
     /// LISTEN FOR DEVICE TOKEN REFRESH.
     FirebaseMessaging.instance.onTokenRefresh.listen(_sendTokenToServer);
   }
 
+  static void _getToken() =>
+      FirebaseMessaging.instance.getToken().then(_sendTokenToServer);
+
   static Future<void> requestPermission() async {
     /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
     final settings = await FirebaseMessaging.instance.requestPermission();
     log('[NOTIFICATION PERMISSION AUTHORIZATION STATUS]: ${settings.authorizationStatus}');
+    _getToken();
   }
 
   static Future<void> _sendTokenToServer(String? token) async {
@@ -191,14 +195,14 @@ class FCMHelper {
       handler(ctx, data);
       final notificationId = data['notificationId'] as String?;
       if (notificationId != null) {
-        markNotificationAsReadAndUpdateState(ref, notificationId);
+        _markNotificationAsReadAndUpdateState(ref, notificationId);
       }
     } else {
       log('⚠️ No FCM handler registered for screen="$screen"');
     }
   }
 
-  static Future<void> markNotificationAsReadAndUpdateState(
+  static Future<void> _markNotificationAsReadAndUpdateState(
     WidgetRef ref,
     String notificationId,
   ) async {
@@ -231,12 +235,12 @@ class FCMHelper {
       return;
     }
 
-    final parsedData = data['data'] is String ? jsonDecode(data['data']) : data['data'];
+    final parsedData =
+        data['data'] is String ? jsonDecode(data['data']) : data['data'];
 
     final orderId = screen == AppConstants.orderDetails
         ? parsedData['id']
         : parsedData['orderId'];
-
 
     if (orderId == null) return;
 
