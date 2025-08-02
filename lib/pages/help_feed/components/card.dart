@@ -94,26 +94,6 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (status != null)
-                  Container(
-                    margin: EdgeInsets.only(left: 8.0.w),
-                    padding: EdgeInsets.symmetric(
-                      vertical: 2.0.h,
-                      horizontal: 8.0.w,
-                    ),
-                    decoration: BoxDecoration(
-                      color: status!.bgColor,
-                      borderRadius: BorderRadius.circular(5.0.r),
-                    ),
-                    child: Text(
-                      status!.label,
-                      style: TextStyle(
-                        color: status!.fgColor,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 11.0.spMin,
-                      ),
-                    ),
-                  ),
               ],
             ),
             4.0.verticalSpace,
@@ -323,7 +303,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                 ),
               ),
             )
-          : status?.isPending ?? false
+          : status!.isPending
               ? Padding(
                   padding: EdgeInsets.only(top: 4.0.h),
                   child: Text(
@@ -340,15 +320,21 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                     children: [
                       Icon(
                         size: 16.0.sp,
-                        color: Colors.green,
+                        color: status == RegularOrderStatus.$Completed
+                            ? Colors.grey
+                            : Colors.green,
                         Icons.check_circle,
                       ),
                       6.horizontalSpace,
                       Text(
-                        'Helper selected',
+                        status == RegularOrderStatus.$Completed
+                            ? 'Completed'
+                            : 'Helper selected',
                         style: Work4MeTextStyle.postFooterAction.copyWith(
                           letterSpacing: 0,
-                          color: Colors.green.shade700,
+                          color: status == RegularOrderStatus.$Completed
+                              ? Colors.grey.shade600
+                              : Colors.green.shade700,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -358,6 +344,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
     );
   }
 }
+
 
 class ScatteredImageGrid extends StatelessWidget {
   const ScatteredImageGrid({
