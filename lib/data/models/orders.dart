@@ -40,7 +40,7 @@ class OrderDetails {
           DateTime.parse(json['statusDateChanged'] + 'Z').toLocal(),
       status: RegularOrderStatus.parse(json['status']),
       postId: json['postId'],
-      isCurrentUserCustomer: json['isCurrentUserCustomer'],
+      isCurrentUserCustomer: json['isCurrentUserCustomer'] ?? false,
       onHold: json['onHold'],
     );
   }
