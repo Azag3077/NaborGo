@@ -1,29 +1,31 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/spinner.dart';
+import '../../../data/network/api_response.dart';
+import '../../../providers/pagination.dart';
 import '../../data/models/wallet.dart';
 import '../../data/network/api_services/wallets.dart';
-import '../../routers/router.dart';
-import '../../utils/toast.dart';
-import '../send_to_bank/page.dart';
 
 final walletPageProvider =
-    AsyncNotifierProvider<_Notifier, Wallet>(_Notifier.new);
+    AsyncNotifierProvider<_Notifier, PaginatedResponse<TransactionItem>>(
+        _Notifier.new);
 
-class _Notifier extends AsyncNotifier<Wallet> {
+class _Notifier extends PaginatedAsyncNotifier<TransactionItem> {
+  final _sizePerPage = 20;
+
   @override
-  Future<Wallet> build() async => await WalletsService.getWallets();
-
-  Future<void> onTransfer(BuildContext context, bool toWallet) async {
-    pushNamed(context, SenMoneyPage.routeName);
-    return;
-    showSpinnerDialog(context);
-    final response = await WalletsService.transfer('orderId', toWallet);
-    if (!context.mounted) return;
-    pop(context);
-
-    if (response.hasError) return showToast(response.error!.message);
+  Future<PaginatedResponse<TransactionItem>> fetchData({
+    required int page,
+    required String search,
+    required CancelToken cancelToken,
+  }) async {
+    return await WalletsService.getWallets(
+      pageNumber: page,
+      searchTerm: search,
+      pageSize: _sizePerPage,
+    );
   }
 
   void onTnx(BuildContext context, TransactionItem txn) {}

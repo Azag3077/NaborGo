@@ -187,7 +187,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 dimension: 28.0.w,
               ),
               CustomBottomNavBarItem(
-                label: 'Wallet',
+                label: 'Earnings',
                 icon: Work4MeSvgAssets.walletOutline,
                 activeIcon: Work4MeSvgAssets.walletFill,
               ),

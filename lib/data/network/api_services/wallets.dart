@@ -5,9 +5,21 @@ import '../api_response.dart';
 import '../dio_client.dart';
 
 abstract class WalletsService {
-  static Future<Wallet> getWallets() async {
-    final response = await DioClient.dio.get('/wallets/me');
-    return Wallet.fromJson(response.data);
+  static Future<PaginatedResponse<TransactionItem>> getWallets({
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/transactions',
+      queryParameters: {
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, TransactionItem.fromJson);
   }
 
   static Future<ApiResponse> transfer(String orderId, bool toWallet) async {
