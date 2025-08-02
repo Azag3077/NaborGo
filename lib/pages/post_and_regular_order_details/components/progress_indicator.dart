@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/animated_widgets.dart';
 import '../../../constants/color_constants.dart';
 
-class SilentReloadingProgressIndicator extends StatelessWidget {
-  const SilentReloadingProgressIndicator(this.value, {super.key});
+class SilentlyReloadingProgressIndicator extends StatelessWidget {
+  const SilentlyReloadingProgressIndicator(this.value, {super.key});
 
   final bool value;
 

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
@@ -19,22 +19,31 @@ import '../../providers.dart';
 import 'abs_provider.dart';
 
 final customerRegularOrderDetailsAsyncNotifierProvider =
-    AsyncNotifierProviderFamily<_Notifier, OrderExtraDetails, String>(
-        _Notifier.new);
+    AsyncNotifierProviderFamily<CustomerRegularOrderNotifier,
+        CustomerOrderDetails, (String, bool)>(CustomerRegularOrderNotifier.new);
 
-final customerRegularOrderDetailsFutureProvider =
-    FutureProviderFamily<OrderExtraDetails, (String, bool)>((_, arg) {
-  return 23 as OrderExtraDetails;
-});
-
-class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
+class CustomerRegularOrderNotifier
+    extends VendorRegularOrderNotifier<CustomerOrderDetails, (String, bool)> {
   final _stateProvider = customerOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
-      ref.read(orderDetailsPageStateProvider(arg).notifier);
+      ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
+
+  OrderDetails? _order;
+  bool? _wasCanceled;
 
   @override
-  Future<OrderExtraDetails> fetchData(String arg) async =>
-      await OrdersController.getCustomerOrderDetails(arg, false);
+  Future<CustomerOrderDetails> fetchData((String, bool) arg) async {
+    final fetchFull = arg.$2 && !state.hasValue;
+    final result = await OrdersController.getCustomerOrderDetails(
+        arg.$1, fetchFull, false);
+
+    if (result.order != null) _order = result.order;
+    return result.copyWith(order: _order);
+  }
+
+  void onPopInvokedWithResult(BuildContext context, bool didPop) {
+    if (!didPop) pop(context, _wasCanceled);
+  }
 
   Future<void> onCancelOrder(
     BuildContext context, [
@@ -44,6 +53,7 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
     statusDateChanged ??= await _mainNotifier.cancelOrder(context, message);
 
     if (statusDateChanged == null) return;
+    _wasCanceled = true;
 
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(
@@ -54,27 +64,28 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
     /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
+    for (var tab in OrderTab.values) {
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
 
-      if (tab == null || tab.isCancelled) {
+      if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg, value.status);
-        notifier.updateStatusDateChanged(arg, statusDateChanged);
+        notifier.updateStatus(arg.$1, value.status);
+        notifier.updateStatusDateChanged(arg.$1, statusDateChanged);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg);
+        notifier.removeSingle(arg.$1);
       }
     }
   }
 
-  void onEdit(BuildContext context) {}
+  void onEditOrder(BuildContext context) {}
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.generateRegularOrderPaymentLink(arg);
+    final result =
+        await OrdersController.generateRegularOrderPaymentLink(arg.$1);
 
     if (!context.mounted) return;
     pop(context);
@@ -122,10 +133,10 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg, data.statusDateChanged);
+      notifier.updateStatusDateChanged(arg.$1, data.statusDateChanged);
     }
   }
 
@@ -133,7 +144,7 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
     final result = await pushNamed(
       context,
       RateVendorPage.routeName,
-      arguments: (arg, true),
+      arguments: (arg.$1, true),
     );
 
     if (result == true && context.mounted) {
@@ -157,7 +168,7 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
       ),
       builder: (_) {
         return WhereIsMyVendorModal(
-          id: arg,
+          id: arg.$1,
           vendorName: vendorName,
         );
       },
@@ -166,7 +177,8 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
   Future<void> onConfirmInProgress(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.confirmInProgress, true);
-    final response = await OrdersController.confirmOrderInProgress(arg, true);
+    final response =
+        await OrdersController.confirmOrderInProgress(arg.$1, true);
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.confirmInProgress, false);
 
@@ -187,16 +199,17 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg, response.data!);
+      notifier.updateStatusDateChanged(arg.$1, response.data!);
     }
   }
 
   Future<void> onServiceHasStarted(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.serviceNotStarted, true);
-    final response = await OrdersController.confirmOrderInProgress(arg, false);
+    final response =
+        await OrdersController.confirmOrderInProgress(arg.$1, false);
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.serviceNotStarted, false);
 
@@ -208,10 +221,10 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg, response.data!);
+      notifier.updateStatusDateChanged(arg.$1, response.data!);
     }
 
     if (!context.mounted) return;
@@ -241,17 +254,17 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
     /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
+    for (var tab in OrderTab.values) {
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
 
-      if (tab == null || tab.isCancelled) {
+      if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg, value.status);
+        notifier.updateStatus(arg.$1, value.status);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg);
+        notifier.removeSingle(arg.$1);
       }
     }
   }
@@ -269,11 +282,11 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
-      notifier.updateStatus(arg, value.status);
+      notifier.updateStatus(arg.$1, value.status);
     }
   }
 
@@ -303,62 +316,14 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
     /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
+    for (var tab in OrderTab.values) {
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
 
-      if (tab == null || tab.isActive) {
+      if (tab.isAll || tab.isActive) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updatePrice(arg, setPriceResult);
-      }
-    }
-  }
-
-  Future<void> onMarkAsInProgress(BuildContext context) async {
-    final result = await markOrderAsInProgress(context);
-
-    if (result == null) return;
-
-    /// Update the state of the orderDetails tied to this page.
-    const status = RegularOrderStatus.$PendingStartConfirmation;
-    final value = state.value!.copyWith(status: status);
-    state = AsyncData(value);
-
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab == null || tab.isActive) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg, status);
-      }
-    }
-  }
-
-  Future<void> onMarkAsComplete(BuildContext context) async {
-    final result = await markAsComplete(context);
-
-    if (result == null) return;
-
-    /// Update the state of the orderDetails tied to this page.
-    const status = RegularOrderStatus.$AwaitingPayment;
-    final value = state.value!.copyWith(status: status);
-    state = AsyncData(value);
-
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in [null, ...OrderTab.values]) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab == null || tab.isActive) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg, status);
+        notifier.updatePrice(arg.$1, setPriceResult);
       }
     }
   }
@@ -378,10 +343,10 @@ class _Notifier extends VendorRegularOrderNotifier<OrderExtraDetails, String> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (ref.exists(_stateProvider(tab))) {
         final notifier = ref.read(_stateProvider(tab).notifier);
-        notifier.updateOnHold(arg, true);
+        notifier.updateOnHold(arg.$1, true);
       }
     }
   }

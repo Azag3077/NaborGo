@@ -3,17 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../components/spinner.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/toast.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
 
-abstract class VendorRegularOrderNotifier<State, Arg extends String>
+abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
     extends FamilyAsyncNotifier<State, Arg> {
   late final OrderDetailsPageNotifier _mainNotifier =
-      ref.read(orderDetailsPageStateProvider(arg).notifier);
+      ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
 
   FutureOr<State> fetchData(Arg arg);
 
@@ -50,7 +49,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
 
   Future<bool?> _declineOrder(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, true);
-    final response = await OrdersController.rejectOrder(arg);
+    final response = await OrdersController.rejectOrder(arg.$1);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, false);
     if (!context.mounted) return null;
 
@@ -68,7 +67,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
 
   Future<DateTime?> acceptOrder(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrder(arg);
+    final response = await OrdersController.acceptOrder(arg.$1);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
     if (!context.mounted) return null;
 
@@ -102,7 +101,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
 
   Future<bool?> _acceptOrderPrice(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrderPrice(arg);
+    final response = await OrdersController.acceptOrderPrice(arg.$1);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
     if (!context.mounted) return null;
 
@@ -154,7 +153,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
   }
 
   Future<num?> _setOrderPrice(BuildContext context, num price) async {
-    final response = await OrdersController.setOrderPrice(arg, price);
+    final response = await OrdersController.setOrderPrice(arg.$1, price);
     if (!context.mounted) return null;
 
     if (response.hasError) {
@@ -168,41 +167,5 @@ abstract class VendorRegularOrderNotifier<State, Arg extends String>
 
     pop(context);
     return price;
-  }
-
-  Future<bool?> markOrderAsInProgress(BuildContext context) async {
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, true);
-    final response = await OrdersController.markOrderAsInProgress(arg);
-    _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, false);
-    if (!context.mounted) return null;
-
-    if (response.hasError) {
-      showToast(response.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
-    );
-
-    return true;
-  }
-
-  Future<DateTime?> markAsComplete(BuildContext context) async {
-    showSpinnerDialog(context);
-    final result = await OrdersController.completeOrder(arg, false);
-    if (!context.mounted) return null;
-    pop(context);
-
-    if (result.hasError) {
-      showToast(result.error!.message);
-      return null;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order marked as completed successfully!')),
-    );
-
-    return result.data;
   }
 }

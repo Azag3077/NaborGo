@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../components/spinner.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
@@ -10,7 +11,7 @@ import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/toast.dart';
-import '../../order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
 
@@ -18,18 +19,29 @@ final isCompleteStateProvider = StateProvider<bool>((_) => false);
 final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
 
 class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
+  Position? _position;
+
   @override
   Future<VendorProfile> build(String arg) async {
     ref.onCancel(_onCancel);
     ref.onResume(_onResume);
+    _getUserCurrentPosition();
     return await ServicesController.getVendorProfile(arg);
   }
+
+  Future<Position> _getUserCurrentPosition() async =>
+      _position = await Geolocator.getCurrentPosition();
 
   void _onCancel() => ref.invalidate(isCompleteStateProvider);
 
   Future<void> _onResume() async {
     ref.invalidateSelf();
     ref.invalidate(isSilentlyReloadingStateProvider);
+
+    if (state.hasValue && state.value!.existingOrder == null) {
+      _getUserCurrentPosition();
+    }
+
     await ref
         .read(vendorReviewsFutureNotifierProvider(arg).notifier)
         .onRefresh();
@@ -44,17 +56,17 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'order this service')) return;
 
-    final orderDetails = state.value!.existingOrder;
+    final existingOrder = state.value!.existingOrder;
 
-    if (orderDetails != null) {
+    if (existingOrder != null) {
       final wasCanceled = await pushNamed(
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          data: orderDetails.toJson(),
-          postId: orderDetails.id,
+          postId: existingOrder.id,
+          order: existingOrder,
           isRegularOrder: true,
-          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: true,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
@@ -84,12 +96,15 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     List<String> filePaths,
   ) async {
     showSpinnerDialog(context, canPop: false);
+    _position ??= await _getUserCurrentPosition();
 
     final response = await OrdersController.create(
       id: arg,
       comment: comment,
       scheduledDate: scheduledDate,
       filePaths: filePaths,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
     );
 
     if (!context.mounted) return;
@@ -102,15 +117,15 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
   Future<void> _handleSuccess(
     BuildContext context,
-    OrderDetails orderDetails,
+    (String, OrderDetails) data,
   ) async {
-    updateOrderDetails(orderDetails);
+    updateOrderDetails(data.$2);
     pop(context);
     await Future.delayed(const Duration(milliseconds: 300));
 
     if (!context.mounted) return;
 
-    final orderRef = orderDetails.extraDetails!.reference.split('-').first;
+    final orderRef = data.$1.split('-').first;
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
@@ -133,10 +148,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          data: orderDetails.toJson(),
-          postId: orderDetails.id,
+          postId: data.$2.id,
+          order: data.$2,
           isRegularOrder: true,
-          isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
+          isOwnedByCurrentUser: true,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
         until: AppRoutes.navigation.routeName,
@@ -146,12 +161,12 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 
-  void updateOrderDetails([OrderDetails? details]) {
+  void updateOrderDetails([OrderDetails? existingOrder]) {
     if (!state.hasValue) return;
 
     final value = state.value!.copyWith(
-      existingOrder: details,
-      clearOrderDetails: details == null,
+      existingOrder: existingOrder,
+      clearOrderDetails: existingOrder == null,
     );
     state = AsyncData(value);
   }

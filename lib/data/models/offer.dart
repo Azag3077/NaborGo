@@ -1,5 +1,5 @@
 import '../enums.dart';
-import 'customer_orders.dart';
+import 'orders.dart';
 
 class InterestedHelper {
   const InterestedHelper({

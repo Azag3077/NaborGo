@@ -1,5 +1,4 @@
 import '../enums.dart';
-import 'customer_orders.dart';
 
 class OrderPendingAction {
   final String id;
@@ -40,24 +39,6 @@ class OrderPendingAction {
           ? DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toLocal()
           : null,
       vendorWillBeLate: json['vendorWillBeLate'],
-    );
-  }
-
-  OrderDetails toOrderDetails(String currentUserId) {
-    return OrderDetails(
-      id: id,
-      status: status,
-      allFieldsEmpty: true,
-      otherPartyName: '',
-      otherPartyPhotoFileUri: '',
-      serviceAction: '',
-      createdOn: DateTime.now(),
-      statusDateChanged: DateTime.now(),
-      postId: postId,
-      isCurrentUserCustomer: customerUserId == currentUserId,
-      onHold: false,
-      extraDetails: null,
-      hasExtra: false,
     );
   }
 }

@@ -3,34 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/enums.dart';
-import '../../../data/models/vendor_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/network/api_response.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../pages/order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/router.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
 final vendorOrdersFutureNotifierProvider = AsyncNotifierProviderFamily<
-    _Notifier, PaginatedResponse<VendorOrder>, OrderTab?>(_Notifier.new);
+    _Notifier, PaginatedResponse<OrderDetails>, OrderTab>(_Notifier.new);
 
-class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
+class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
   final _sizePerPage = 20;
 
   @override
-  Future<PaginatedResponse<VendorOrder>> fetchData({
+  Future<PaginatedResponse<OrderDetails>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
   }) async {
     return await OrdersController.getVendorOrders(
-      status: arg?.label,
+      status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
     );
   }
 
-  void updateSingle(VendorOrder orderDetails) {
+  void updateSingle(OrderDetails orderDetails) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -44,7 +44,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
     state = AsyncData(value);
   }
 
-  void addSingle(VendorOrder orderDetails) {
+  void addSingle(OrderDetails orderDetails) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -62,7 +62,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
     state = AsyncData(value);
   }
 
-  VendorOrder? _getItem(String orderId) {
+  OrderDetails? _getItem(String orderId) {
     if (!state.hasValue) return null;
     return state.value!.data.where((e) => e.id == orderId).firstOrNull;
   }
@@ -112,7 +112,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<VendorOrder, OrderTab?> {
     state = AsyncData(value);
   }
 
-  void onPressed(BuildContext context, VendorOrder details) async {
+  void onPressed(BuildContext context, OrderDetails details) async {
     ref.read(unattendedOrderCountProvider.notifier).markAsSeen(details.id);
 
     pushNamed(

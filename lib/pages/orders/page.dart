@@ -14,14 +14,8 @@ class OrdersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [
-      OrderTab.$Active,
-      OrderTab.$Completed,
-      OrderTab.$Cancelled,
-    ];
-
     return DefaultTabController(
-      length: tabs.length + 1,
+      length: OrderTab.values.length,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -32,22 +26,17 @@ class OrdersPage extends StatelessWidget {
             isScrollable: true,
             dividerColor: Colors.transparent,
             tabAlignment: TabAlignment.center,
-            tabs: <Widget>[
-              const Tab(text: 'All'),
-              ...tabs.map((status) => Tab(text: status.label))
-            ],
+            tabs: OrderTab.values
+                .map((status) => Tab(text: status.label))
+                .toList(),
           ),
         ),
         body: TabBarView(
-          children: <Widget>[
-            if (currentUserIsCustomer) ...[
-              const CustomerOrderTabBarView(null),
-              ...tabs.map((status) => CustomerOrderTabBarView(status))
-            ] else ...[
-              const VendorOrderTabBarView(null),
-              ...tabs.map((status) => VendorOrderTabBarView(status))
-            ],
-          ],
+          children: OrderTab.values
+              .map((status) => currentUserIsCustomer
+                  ? CustomerOrderTabBarView(status)
+                  : VendorOrderTabBarView(status))
+              .toList(),
         ),
       ),
     );

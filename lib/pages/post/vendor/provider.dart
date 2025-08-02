@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/spinner.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/network/api_services/dispute.dart';
 import '../../../data/network/api_services/orders.dart';
-import '../../../routers/app_routes.dart';
-import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
+import '../../../routers/app_routes.dart';
+import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../dispute/page.dart';
@@ -87,14 +87,14 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (ref.exists(customerOrdersPageProvider(tab))) {
         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
         notifier.updateDispute(orderId, dispute);
       }
       if (ref.exists(vendorOrdersFutureNotifierProvider(tab))) {
         final notifier =
-        ref.read(vendorOrdersFutureNotifierProvider(tab).notifier);
+            ref.read(vendorOrdersFutureNotifierProvider(tab).notifier);
         // notifier.updateDispute(orderId, dispute);
       }
     }
@@ -102,7 +102,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   Future<void> onMarkAsComplete(
     BuildContext context,
-    OrderTab? orderTab,
+    OrderTab orderTab,
     String? orderId,
   ) async {
     if (orderId == null) return;
@@ -127,7 +127,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [null, OrderTab.$Active]) {
+    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (ref.exists(customerOrdersPageProvider(tab))) {
         final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
         notifier.updateStatus(orderId, status);

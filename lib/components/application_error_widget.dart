@@ -23,27 +23,30 @@ class ApplicationErrorWidget extends StatelessWidget {
         'Oops!!! An un expected '
             'error occurred. Please try again or contact support.';
 
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.0.sp),
-        child: Column(
-          children: <Widget>[
-            SizedBox(height: 24.0.h),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Work4MeTextStyle.subHeadLine,
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.0.sp),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              SizedBox(height: 24.0.h),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Work4MeTextStyle.subHeadLine,
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
-            ),
-            // const Spacer(flex: 3),
-          ],
+              // const Spacer(flex: 3),
+            ],
+          ),
         ),
       ),
     );

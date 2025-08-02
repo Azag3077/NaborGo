@@ -8,7 +8,7 @@ import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/customer_orders.dart';
+import '../../../data/models/orders.dart';
 import 'gallery.dart';
 import 'animated_status_banner_wrapper.dart';
 

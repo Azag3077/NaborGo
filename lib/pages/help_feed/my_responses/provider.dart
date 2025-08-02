@@ -11,7 +11,7 @@ import '../../../../data/network/api_response.dart';
 import '../../../../providers/pagination.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
-import '../../order_details/page.dart';
+import '../../post_and_regular_order_details/page.dart';
 
 final myResponseTabProvider =
     AsyncNotifierProvider<_AsyncNotifier, PaginatedResponse<FeedResponse>>(

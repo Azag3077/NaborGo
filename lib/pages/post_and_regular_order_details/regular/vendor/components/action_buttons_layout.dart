@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../components/buttons.dart';
 import '../../../../../core/extensions/animation.dart';
 import '../../../../../data/enums.dart';
-import '../../../../../data/models/vendor_orders.dart';
+import '../../../../../data/models/orders.dart';
 
 class ActionButtonsLayout extends StatelessWidget {
   const ActionButtonsLayout({

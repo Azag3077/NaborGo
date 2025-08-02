@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../data/enums.dart';
+import '../../data/models/orders.dart';
 import '../post/customer/page.dart';
 import '../post/vendor/page.dart';
-import '../post_and_regular_order_details/regular/customer/page.dart';
-import '../post_and_regular_order_details/regular/vendor/page.dart';
-import 'regular/customer/page.dart';
+import 'regular/page.dart';
 
 enum PostOrderDetailsRoutedFrom {
   community,
@@ -22,7 +21,7 @@ class OrderDetailsPageBuilderArgs {
     required this.isOwnedByCurrentUser,
     required this.routedFrom,
     this.orderTab, // Required only if routeFrom is myOrders
-    this.data,
+    this.order,
   });
 
   final dynamic postId;
@@ -30,7 +29,7 @@ class OrderDetailsPageBuilderArgs {
   final bool isOwnedByCurrentUser;
   final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
-  final Map<String, dynamic>? data;
+  final OrderDetails? order;
 }
 
 class OrderDetailsPageBuilder extends StatelessWidget {
@@ -42,24 +41,10 @@ class OrderDetailsPageBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pageArgs.isRegularOrder) {
-      if (pageArgs.isOwnedByCurrentUser) {
-        // return
-          CustomerRegularOrderDetailsPage(
-          orderId: pageArgs.postId,
-          orderTab: pageArgs.orderTab,
-          data: pageArgs.data,
-        );
-        return CustomerOrderDetailsPage(
-          orderId: pageArgs.postId,
-          routedFrom: pageArgs.routedFrom,
-          orderTab: pageArgs.orderTab,
-          orderDetails: pageArgs.data,
-        );
-      }
-      return VendorRegularOrderDetailsPage(
+      return RegularOrderDetailsPage(
         orderId: pageArgs.postId,
         orderTab: pageArgs.orderTab,
-        data: pageArgs.data,
+        order: pageArgs.order,
       );
     }
 
@@ -69,7 +54,7 @@ class OrderDetailsPageBuilder extends StatelessWidget {
         postId: pageArgs.postId,
         routedFrom: pageArgs.routedFrom,
         orderTab: pageArgs.orderTab,
-        object: pageArgs.data,
+        object: pageArgs.order,
       );
     }
 
@@ -77,7 +62,7 @@ class OrderDetailsPageBuilder extends StatelessWidget {
       postId: pageArgs.postId,
       routedFrom: pageArgs.routedFrom,
       orderTab: pageArgs.orderTab,
-      object: pageArgs.data,
+      object: pageArgs.order,
     );
   }
 }

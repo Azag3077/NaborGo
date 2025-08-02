@@ -19,10 +19,9 @@ import '../pages/kyc/steps/step_4b_capture_face/page.dart';
 import '../pages/kyc/steps/step_5_confirm_face_id/page.dart';
 import '../pages/kyc/steps/step_6_bvn/page.dart';
 import '../pages/login/page.dart';
-import '../pages/my_post_response/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
-import '../pages/order_details/page.dart';
+import '../pages/post_and_regular_order_details/page.dart';
 import '../pages/password_manager/page.dart';
 import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
@@ -79,7 +78,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   VendorsPage.routeName: (context) => const VendorsPage(),
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
   RateVendorPage.routeName: (context) => RateVendorPage(),
-  MyPostResponsePage.routeName: (context) => const MyPostResponsePage(),
   WebViewPage.routeName: (context) => const WebViewPage(),
   OrderDetailsPageBuilder.routeName: (context) =>
       OrderDetailsPageBuilder(_getArgs(context)),

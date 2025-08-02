@@ -6,7 +6,7 @@ import '../../../../../../components/app_buttons.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
-import '../../../../../data/models/customer_orders.dart';
+import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
 class _BoldTextSpan extends WidgetSpan {
@@ -39,7 +39,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
     required this.onViewDisputeThread,
   });
 
-  final OrderExtraDetails? details;
+  final CustomerOrderDetails? details;
   final String username;
   final bool isAccepting;
   final bool isCanceling;

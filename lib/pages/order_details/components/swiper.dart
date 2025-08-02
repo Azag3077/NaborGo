@@ -224,7 +224,7 @@ class SwiperContainer extends StatelessWidget {
                               size: 20.0.sp,
                             ),
                             Text(
-                              '$rating (${review.toAbbrStr()})',
+                              '$rating (${review.abbr})',
                               style: const TextStyle(
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w500,

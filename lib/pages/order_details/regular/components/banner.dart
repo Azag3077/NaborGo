@@ -9,7 +9,7 @@ import '../../../../components/app_buttons.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
-import '../../../../data/models/customer_orders.dart';
+import '../../../../data/models/orders.dart';
 import '../../components/animated_status_banner_wrapper.dart';
 
 class StatusBanner extends StatelessWidget {
@@ -61,7 +61,8 @@ class StatusBanner extends StatelessWidget {
     Widget base = .0.verticalSpace;
     IconData? icon;
 
-    final details = orderDetails.extraDetails;
+    /// TODO: Remove cast.
+    final details = orderDetails as CustomerOrderDetails;
 
     if (details == null) return const SizedBox.shrink();
 

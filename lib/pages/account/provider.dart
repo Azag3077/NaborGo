@@ -173,7 +173,7 @@ class _ProfileNotifier extends Notifier<_State> {
       ref.read(myResponseTabProvider.notifier).flagForResetOnResume();
     }
 
-    for (var tab in [null, ...OrderTab.values]) {
+    for (var tab in OrderTab.values) {
       final provider = customerOrdersPageProvider(tab);
       if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
     }
