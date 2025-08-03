@@ -47,9 +47,9 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="5efacc61792c.ngrok-free.app"
-                    android:pathPrefix="/deeplinks/posts/"
-                    android:scheme="https" />
+                    android:scheme="https"
+                    android:host="naborgo.com"
+                    android:pathPrefix="/.netlify/functions/deeplink" />
             </intent-filter>
 
             <!-- 2) Custom-scheme fallback (optional) -->

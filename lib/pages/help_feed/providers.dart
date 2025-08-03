@@ -51,7 +51,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
   }
 
   void onShare(BuildContext context, int postId, String postTitle) async {
-    final link = '${baseUrl}deeplinks/posts/$postId';
+    final link = '$naborGoWebUrl/deeplinks/posts/$postId';
     await SharePlus.instance.share(
       ShareParams(
         text: 'Check out this post: $link',
