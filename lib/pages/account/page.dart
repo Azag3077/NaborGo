@@ -3,32 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/custom_switch.dart';
-import '../../../components/list_tile.dart';
-import '../../../constants/color_constants.dart';
-import '../../../constants/text_constants.dart';
-import '../../../utils/providers.dart';
-import '../../unauthenticated/page.dart';
-import '../components/profile_image.dart';
-import '../provider.dart';
+import '../../components/custom_switch.dart';
+import '../../components/list_tile.dart';
+import '../../constants/color_constants.dart';
+import '../../constants/text_constants.dart';
+import '../../utils/providers.dart';
+import '../unauthenticated/page.dart';
+import 'components/account_title_text.dart';
+import 'components/availability_layout.dart';
+import 'components/profile_image.dart';
+import 'provider.dart';
 
-class CustomerAccountScreen extends ConsumerWidget {
-  const CustomerAccountScreen({super.key});
+class AccountScreen extends ConsumerWidget {
+  const AccountScreen({super.key});
 
-  static const routeName = 'customer-account';
-
-  Widget _buildTitle(String title) {
-    return Padding(
-      padding: EdgeInsets.only(top: 4.0.h, bottom: 4.0.h),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 17.0.spMin,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
+  static const routeName = 'account';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +50,7 @@ class CustomerAccountScreen extends ConsumerWidget {
             //////////////////////////////////////////////////////////
             /// PROFILE PAGE
             /////////////////////////////////////////////////////////
-            _buildTitle('Notification'),
+            const AccountTitleText('Notification'),
             CustomListTile(
               onTap: () => notifier.togglePushNotificationSwitch(context),
               leadingIconData: Icons.notifications_none_outlined,
@@ -76,7 +65,7 @@ class CustomerAccountScreen extends ConsumerWidget {
                 4.0.h,
               ),
             ),
-            _buildTitle('Security'),
+            const AccountTitleText('Security'),
             CustomListTile(
               onTap: () => notifier.toggleBioSignInSwitch(context),
               leadingIconData: Icons.fingerprint_outlined,
@@ -106,15 +95,18 @@ class CustomerAccountScreen extends ConsumerWidget {
             ),
 
           ///
-          _buildTitle('Support'),
+          const AccountTitleText('Support'),
           CustomListTile(
             onTap: () => notifier.onContactSupport(context),
             leadingIconData: Icons.headset_mic,
             titleText: 'Contact support',
           ),
 
+          if (userProfile.roleNames.first.isVendor)
+            const VendorAvailabilityLayout(),
+
           if (isSignedIn) ...[
-            _buildTitle('Edit Profile'),
+            const AccountTitleText('Edit Profile'),
             CustomListTile(
               onTap: () => notifier.onEditPhone(context),
               leadingIconData: CupertinoIcons.phone_fill,
@@ -128,7 +120,7 @@ class CustomerAccountScreen extends ConsumerWidget {
           ],
 
           ///
-          _buildTitle('Legal & About'),
+          const AccountTitleText('Legal & About'),
           CustomListTile(
             onTap: () => notifier.onAbout(context),
             leadingIconData: Icons.privacy_tip,
@@ -146,7 +138,7 @@ class CustomerAccountScreen extends ConsumerWidget {
           ),
 
           if (isSignedIn) ...[
-            _buildTitle('Account Options'),
+            const AccountTitleText('Account Options'),
             if (userProfile.roleNames.length > 1)
               CustomListTile(
                 onTap: () => notifier.onLogout(context),

@@ -71,6 +71,29 @@ abstract class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
+  static Future<List<VendorUserService>> getVendorUserServices() async {
+    const path = '$vendorServicesEndpoint/me';
+    final response = await DioClient.dio.get(path);
+
+    return (response.data as List)
+        .map((json) => VendorUserService.fromJson(json))
+        .toList();
+  }
+
+  static Future<ApiResponse<bool>> updateAvailability(
+    String id,
+    bool isActive,
+  ) async {
+    final path = '$vendorServicesEndpoint/$id/availability';
+    final data = {'isActive': isActive};
+    try {
+      await DioClient.dio.put(path, data: data);
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<PaginatedResponse<Review>> getVendorReviews({
     required String id,
     String? searchTerm,

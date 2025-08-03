@@ -32,11 +32,10 @@ class VendorService {
 }
 
 class SuggestedVendors {
-  const SuggestedVendors({
-    required this.serviceId,
-    required this.vendors,
-    required this.agentNoun
-  });
+  const SuggestedVendors(
+      {required this.serviceId,
+      required this.vendors,
+      required this.agentNoun});
 
   final int serviceId;
   final String agentNoun;
@@ -49,6 +48,38 @@ class SuggestedVendors {
       vendors: (json['vendors'] as List)
           .map((e) => VendorService.fromJson(e))
           .toList(),
+    );
+  }
+}
+
+class VendorUserService {
+  const VendorUserService({
+    required this.id,
+    required this.name,
+    required this.isActive,
+  });
+
+  final String id;
+  final String name;
+  final bool isActive;
+
+  factory VendorUserService.fromJson(Map<String, dynamic> json) {
+    return VendorUserService(
+      id: json['id'],
+      name: json['serviceName'],
+      isActive: json['isActive'],
+    );
+  }
+
+  VendorUserService copyWith({
+    String? id,
+    String? name,
+    bool? isActive,
+  }) {
+    return VendorUserService(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      isActive: isActive ?? this.isActive,
     );
   }
 }

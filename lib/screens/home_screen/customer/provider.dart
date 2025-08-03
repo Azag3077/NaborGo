@@ -7,7 +7,7 @@ import '../../../data/models/service.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../data/network/constants.dart';
-import '../../../pages/account/customer/page.dart';
+import '../../../pages/account/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
 import '../../../pages/post_and_regular_order_details/page.dart';
@@ -146,7 +146,7 @@ class _Provider {
       pushNamed(context, NotificationPage.routeName);
 
   void onProfile(BuildContext context) =>
-      pushNamed(context, CustomerAccountScreen.routeName);
+      pushNamed(context, AccountScreen.routeName);
 
   void onPostFeed(BuildContext context) =>
       ref.read(navigationScreenProvider.notifier).showPostBottomSheet(context);
