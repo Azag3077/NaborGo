@@ -8,14 +8,20 @@ import 'customer/tab_view_page.dart';
 import 'vendor/tab_view_page.dart';
 
 class OrdersPage extends StatelessWidget {
-  const OrdersPage(this.currentUserIsCustomer, {super.key});
+  const OrdersPage({
+    super.key,
+    required this.isCustomer,
+    required this.initialIndex,
+  });
 
-  final bool currentUserIsCustomer;
+  final bool isCustomer;
+  final int initialIndex;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: OrderTab.values.length,
+      initialIndex: initialIndex,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -33,7 +39,7 @@ class OrdersPage extends StatelessWidget {
         ),
         body: TabBarView(
           children: OrderTab.values
-              .map((status) => currentUserIsCustomer
+              .map((status) => isCustomer
                   ? CustomerOrderTabBarView(status)
                   : VendorOrderTabBarView(status))
               .toList(),

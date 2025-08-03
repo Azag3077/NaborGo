@@ -12,8 +12,6 @@ import '../../pages/post_request/page.dart';
 class _Notifier extends AutoDisposeNotifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
 
-  // final _notificationHandler = NotificationHandler();
-
   @override
   int build() {
     _initState();
@@ -27,9 +25,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
     await geolocatorPermission();
   }
 
-  void _onDispose() {
-    _geolocatorHandler.onDispose();
-  }
+  void _onDispose() => _geolocatorHandler.onDispose();
 
   Future<void> geolocatorPermission() async =>
       await _geolocatorHandler.getPositionStream(_updateUserCoordinate);
@@ -45,8 +41,17 @@ class _Notifier extends AutoDisposeNotifier<int> {
     await UserApiService.updateCoordinates(position);
   }
 
-  void updatePageIndex(int index, [BuildContext? context]) {
-    if (index == 2) return showPostBottomSheet(context!).ignore();
+  void updatePageIndex(int index, [BuildContext? context, int tabIndex = 0]) {
+    if (index == 2) {
+      final userProfile = ref.read(userProfileProvider);
+      if (userProfile!.roleNames.first.isCurrentUserCustomer) {
+        return showPostBottomSheet(context!).ignore();
+      }
+    }
+
+    if (index == 4) {
+      ref.read(orderTabInitialIndexProvider.notifier).state = tabIndex;
+    }
 
     state = index;
   }
@@ -98,3 +103,5 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
 final navigationScreenProvider =
     AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);
+
+final orderTabInitialIndexProvider = StateProvider.autoDispose<int>((_) => 0);

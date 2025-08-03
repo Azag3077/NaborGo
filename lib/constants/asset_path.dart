@@ -111,7 +111,8 @@ class Work4MeSvgAssets {
   static const orderFill = '$_bottomNavBar/order-fill.svg';
   static const orderOutline = '$_bottomNavBar/order-outline.svg';
   static const grid = '$_bottomNavBar/grid.svg';
-  static const groups = '$_bottomNavBar/groups.svg';
+  static const groupsOutline = '$_bottomNavBar/groups-outline.svg';
+  static const groupsFill = '$_bottomNavBar/groups-fill.svg';
 
   static const home = '$_root/home.svg';
   static const chatsBubble = '$_root/chat-bubble.svg';
