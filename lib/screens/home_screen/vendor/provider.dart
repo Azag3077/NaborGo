@@ -22,7 +22,7 @@ class _Provider {
     _ref.invalidate(vendorStatisticsFutureProvider);
 
     if (refreshFeeds) {
-     return await _ref.read(communityTabProvider.notifier).onRetry();
+      return await _ref.read(communityTabProvider.notifier).onRetry();
     }
   }
 
@@ -32,11 +32,11 @@ class _Provider {
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
 
-  void onCompleted() => _switchBottomNavTo(4);
+  void onCompleted() => _switchBottomNavTo(4, 2);
 
-  void onOngoing() => _switchBottomNavTo(4);
+  void onOngoing() => _switchBottomNavTo(4, 1);
 
-  void onPending() => _switchBottomNavTo(4);
+  void onPending() => _switchBottomNavTo(4, 0);
 
   void onThisYear() => _switchBottomNavTo(3);
 
@@ -44,8 +44,9 @@ class _Provider {
 
   void onThisWeek() => _switchBottomNavTo(3);
 
-  void _switchBottomNavTo(int index) =>
-      _ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
+  void _switchBottomNavTo(int index, [int tabIndex = 0]) => _ref
+      .read(navigationScreenProvider.notifier)
+      .updatePageIndex(index, null, tabIndex);
 }
 
 final vendorHomePageProvider = Provider((ref) => _Provider(ref));

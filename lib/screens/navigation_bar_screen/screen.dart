@@ -59,21 +59,28 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
+    final initialIndex = ref.watch(orderTabInitialIndexProvider);
 
     final screens = role.isCurrentUserCustomer
-        ? const <Widget>[
-            CustomerHomeScreen(),
-            SearchScreen(),
-            Placeholder(),
-            HelpFeedPage(),
-            OrdersPage(true),
+        ? <Widget>[
+            const CustomerHomeScreen(),
+            const SearchScreen(),
+            const Placeholder(),
+            const HelpFeedPage(),
+            OrdersPage(
+              isCustomer: true,
+              initialIndex: initialIndex,
+            ),
           ]
-        : const <Widget>[
-            VendorHomeScreen(),
-            SearchScreen(),
-            HelpFeedPage(),
-            WalletPage(),
-            OrdersPage(false),
+        : <Widget>[
+            const VendorHomeScreen(),
+            const SearchScreen(),
+            const HelpFeedPage(),
+            const WalletPage(),
+            OrdersPage(
+              isCustomer: false,
+              initialIndex: initialIndex,
+            ),
           ];
 
     return PopScope(
@@ -161,8 +168,8 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               ),
               CustomBottomNavBarItem(
                 label: 'Community',
-                icon: Work4MeSvgAssets.groups,
-                dimension: 28.0.w,
+                icon: Work4MeSvgAssets.groupsOutline,
+                activeIcon: Work4MeSvgAssets.groupsFill,
               ),
               CustomBottomNavBarItem(
                 label: 'Orders',
@@ -183,8 +190,9 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               ),
               CustomBottomNavBarItem(
                 label: 'Community',
-                icon: Work4MeSvgAssets.groups,
-                dimension: 28.0.w,
+                icon: Work4MeSvgAssets.groupsOutline,
+                activeIcon: Work4MeSvgAssets.groupsFill,
+                // dimension: 28.0.w,
               ),
               CustomBottomNavBarItem(
                 label: 'Earnings',

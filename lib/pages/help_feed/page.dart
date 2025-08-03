@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/text_style_constants.dart';
+import '../../utils/providers.dart';
 import 'community/page.dart';
 import 'community/provider.dart';
 import 'my_post/page.dart';
@@ -134,9 +135,10 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
   @override
   Widget build(BuildContext context) {
     final currentTabIndex = ref.watch(helpFeedPageTabIndexStateProvider);
+    final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     return DefaultTabController(
-      length: 3,
+      length: userRole.isVendor ? 2 : 3,
       child: Scaffold(
         appBar: AppBar(
           surfaceTintColor: Colors.transparent,
@@ -173,13 +175,16 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                   borderRadius: BorderRadius.circular(16.r),
                   color: Colors.blue.shade50,
                 ),
-                indicatorPadding:
-                    EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
+                indicatorPadding: EdgeInsets.symmetric(
+                  horizontal: 6.w,
+                  vertical: 6.h,
+                ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 labelColor: Colors.blue,
                 unselectedLabelColor: Colors.black54,
-                labelStyle:
-                    Work4MeTextStyle.body2SemiBold.copyWith(color: Colors.blue),
+                labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(
+                  color: Colors.blue,
+                ),
                 unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
                 tabs: <Tab>[
                   Tab(
@@ -195,6 +200,8 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                       ),
                     ),
                   ),
+
+                  if (userRole.isCurrentUserCustomer)
                   Tab(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -232,7 +239,8 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                     key: const PageStorageKey('CommunityTabPageKey'),
                     scrollController: _scrollController,
                   ),
-                  const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
+                  if (userRole.isCurrentUserCustomer)
+                    const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
                   const MyResponseTab(
                       key: PageStorageKey('MyResponseTabPageKey')),
                 ],
