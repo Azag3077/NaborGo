@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../components/in_app_web_view.dart';
 import '../components/webview.dart';
 import '../core/extensions/string.dart';
-import '../pages/account/customer/page.dart';
+import '../pages/account/page.dart';
 import '../pages/contact_support/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
@@ -81,7 +81,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   OrderDetailsPageBuilder.routeName: (context) =>
       OrderDetailsPageBuilder(_getArgs(context)),
   ChatScreen.routeName: (context) => ChatScreen(_getArgs(context)),
-  CustomerAccountScreen.routeName: (context) => const CustomerAccountScreen(),
+  AccountScreen.routeName: (context) => const AccountScreen(),
   IssueReportPage.routeName: (context) => const IssueReportPage(),
   DisputePage.routeName: (context) => DisputePage(_getArgs(context)),
   ContactSupportPage.routeName: (context) => const ContactSupportPage(),

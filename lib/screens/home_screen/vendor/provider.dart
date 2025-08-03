@@ -5,7 +5,7 @@ import '../../../data/models/documents.dart';
 import '../../../data/models/statistics.dart';
 import '../../../data/network/api_services/documents.dart';
 import '../../../data/network/api_services/statistics.dart';
-import '../../../pages/account/customer/page.dart';
+import '../../../pages/account/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/kyc/page.dart';
 import '../../../routers/app_routes.dart';
@@ -27,7 +27,7 @@ class _Provider {
   }
 
   void onProfile(BuildContext context) =>
-      pushNamed(context, CustomerAccountScreen.routeName);
+      pushNamed(context, AccountScreen.routeName);
 
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);

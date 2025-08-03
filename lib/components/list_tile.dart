@@ -17,6 +17,7 @@ class CustomListTile extends StatelessWidget {
     this.trailing,
     this.textColor,
     this.contentPadding,
+    this.showLeading = true,
   });
 
   final VoidCallback onTap;
@@ -27,6 +28,7 @@ class CustomListTile extends StatelessWidget {
   final Widget? trailing;
   final Color? textColor;
   final String titleText;
+  final bool showLeading;
   final EdgeInsets? contentPadding;
 
   Widget get _buildLeading {
@@ -60,7 +62,7 @@ class CustomListTile extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 12.0.h),
       child: ListTile(
         onTap: onTap,
-        leading: leading ?? _buildLeading,
+        leading: leading ?? (showLeading ? _buildLeading : null),
         horizontalTitleGap: 18.0.w,
         title: Text(
           titleText,
