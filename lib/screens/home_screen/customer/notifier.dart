@@ -27,6 +27,10 @@ class ChatHubNotifier extends StateNotifier<void> {
       ref.invalidate(customerPendingActionsProvider);
     });
 
+    _chatHub.onPostDetailStatusChanged((data) {
+      //ref.invalidate(customerPendingActionsProvider);
+    });
+
     _chatHub.setOnReconnected(() {
       ref.invalidate(customerPendingActionsProvider);
     });

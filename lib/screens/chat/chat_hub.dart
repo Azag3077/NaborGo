@@ -20,6 +20,7 @@ class ChatHub {
   // Handlers to rebind on reconnect
   MessageHandler? _receiveMessageHandler;
   MessageHandler? _orderStatusChangedHandler;
+  MessageHandler? _postDetailStatusChangedHandler;
   VoidStringHandler? _unattendedOrderIncrementHandler;
 
   ChatHub(
@@ -101,7 +102,16 @@ class ChatHub {
 
   void onOrderStatusChanged(MessageHandler callback) {
     _orderStatusChangedHandler = callback;
-    _connection.on('OrderStatusChanged', (args) {
+    _connection.on('OrderStatusChangedAsync', (args) {
+      if (args?.isNotEmpty ?? false) {
+        callback(args!.first as Map<String, dynamic>);
+      }
+    });
+  }
+
+  void onPostDetailStatusChanged(MessageHandler callback) {
+    _postDetailStatusChangedHandler = callback;
+    _connection.on('PostStatusChangedAsync', (args) {
       if (args?.isNotEmpty ?? false) {
         callback(args!.first as Map<String, dynamic>);
       }
@@ -127,6 +137,7 @@ class ChatHub {
   void _registerHandlers() {
     _connection.off('ReceiveMessage');
     _connection.off('OrderStatusChanged');
+    _connection.off('PostStatusChanged');
     _connection.off('IncrementUnattendedOrderCountAsync');
 
     if (_receiveMessageHandler != null) {
@@ -134,6 +145,9 @@ class ChatHub {
     }
     if (_orderStatusChangedHandler != null) {
       onOrderStatusChanged(_orderStatusChangedHandler!);
+    }
+    if (_postDetailStatusChangedHandler != null) {
+      onPostDetailStatusChanged(_orderStatusChangedHandler!);
     }
     if (_unattendedOrderIncrementHandler != null) {
       onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);
