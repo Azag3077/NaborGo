@@ -15,7 +15,10 @@ import 'customer/provider.dart';
 import 'vendor/page.dart';
 import 'vendor/provider.dart';
 
-class RegularOrderDetailsPage extends ConsumerWidget {
+/// Tracks the currently opened order details page
+final activeOrderDetailsIdProvider = StateProvider<String?>((ref) => null);
+
+class RegularOrderDetailsPage extends ConsumerStatefulWidget {
   const RegularOrderDetailsPage({
     super.key,
     required this.orderId,
@@ -27,7 +30,14 @@ class RegularOrderDetailsPage extends ConsumerWidget {
   final OrderTab? orderTab;
   final RegularOrder? order;
 
-  OrderTab? _findOrderTab(WidgetRef ref) {
+  @override
+  ConsumerState<RegularOrderDetailsPage> createState() =>
+      _RegularOrderDetailsPageState();
+}
+
+class _RegularOrderDetailsPageState
+    extends ConsumerState<RegularOrderDetailsPage> {
+  OrderTab? _findOrderTab() {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     for (var tab in OrderTab.values) {
@@ -37,7 +47,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
       if (!ref.exists(provider)) continue;
 
       final data = ref.read(provider).value?.data;
-      final exists = data?.map((e) => e.id).contains(orderId);
+      final exists = data?.map((e) => e.id).contains(widget.orderId);
 
       if (exists ?? false) return tab;
     }
@@ -46,17 +56,39 @@ class RegularOrderDetailsPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(activeOrderDetailsIdProvider.notifier).state = widget.orderId;
+    });
+  }
+
+  @override
+  void dispose() {
+    // Defer cleanup to next frame after widget is removed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) return; // if still mounted, don't clear
+      final activeId = ref.read(activeOrderDetailsIdProvider);
+      if (activeId == widget.orderId) {
+        ref.read(activeOrderDetailsIdProvider.notifier).state = null;
+      }
+    });
+
+    super.dispose();
+}
+
+  @override
+  Widget build(BuildContext context) {
+    ref.read(customerDetailsChatHubProvider); 
     final currentUser = ref.read(userProfileProvider)!;
     final userRole = currentUser.roleNames.first;
 
-    RegularOrder? order = this.order;
+    RegularOrder? order = widget.order;
     bool fetchFull = false;
 
     if (order == null) {
-      final orderTab = this.orderTab ?? _findOrderTab(ref);
+      final orderTab = widget.orderTab ?? _findOrderTab();
 
-      /// Order was not found in the state.
       if (orderTab == null) {
         fetchFull = true;
       } else {
@@ -64,15 +96,11 @@ class RegularOrderDetailsPage extends ConsumerWidget {
             ? vendorOrdersFutureNotifierProvider(orderTab)
             : customerOrdersPageProvider(orderTab);
         final data = ref.read(ordersProvider).value!.data;
-        order = data.singleWhere((e) => e.id == orderId);
+        order = data.singleWhere((e) => e.id == widget.orderId);
       }
     }
 
-    /// The provider attached to this this very.
-    ///
-    /// Function:
-    /// The provider is used to fetch the full details of the order.
-    final arg = (orderId, fetchFull);
+    final arg = (widget.orderId, fetchFull);
     final pageProvider = userRole.isVendor
         ? vendorRegularOrderDetailsAsyncNotifierProvider(arg)
         : customerRegularOrderDetailsAsyncNotifierProvider(arg);
@@ -113,23 +141,21 @@ class RegularOrderDetailsPage extends ConsumerWidget {
       }
     }
 
-    /// The provider that belongs to all order details page.
-    ///
-    /// Function:
-    /// Its state and notifier object are used by all order details page.
-    final mainProvider = orderDetailsPageStateProvider(orderId);
+    final mainProvider = orderDetailsPageStateProvider(widget.orderId);
 
     if (userRole.isVendor) {
-      final pageProvider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
+      final pageNotifier = ref.read(
+          vendorRegularOrderDetailsAsyncNotifierProvider(arg).notifier);
       return MainVendorRegularOrderDetailsPage(
         order: order,
         details: details as VendorOrderDetails?,
         isLoading: async.isLoading,
         currentUserId: currentUser.id,
-        unreadChatCount: ref.watch(unreadOrderChatCountProvider)[orderId],
+        unreadChatCount:
+            ref.watch(unreadOrderChatCountProvider)[widget.orderId],
         mainState: ref.watch(mainProvider),
         mainNotifier: ref.read(mainProvider.notifier),
-        pageNotifier: ref.read(pageProvider.notifier),
+        pageNotifier: pageNotifier,
         onRefresh: () => ref.refresh(pageProvider.future),
       );
     }
@@ -140,7 +166,8 @@ class RegularOrderDetailsPage extends ConsumerWidget {
       details: details as CustomerOrderDetails?,
       isLoading: async.isLoading,
       currentUserId: currentUser.id,
-      unreadChatCount: ref.watch(unreadOrderChatCountProvider)[orderId],
+      unreadChatCount:
+          ref.watch(unreadOrderChatCountProvider)[widget.orderId],
       mainState: ref.watch(mainProvider),
       mainNotifier: ref.read(mainProvider.notifier),
       pageNotifier: ref.read(pageProvider_.notifier),
