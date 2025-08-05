@@ -35,63 +35,61 @@ class PendingActionBanner extends StatelessWidget {
       );
     }
 
-    return SliverToBoxAdapter(
-      child: AnimatedAlertBanner(
-        duration: const Duration(milliseconds: 400),
-        borderRadius: BorderRadius.circular(16.0.r),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 12.0.h),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.0.r),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.grey.shade300,
-                  blurRadius: 8,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 2),
-                )
-              ],
-            ),
-            padding: EdgeInsets.all(10.0.w),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _buildStatusIcon(),
-                SizedBox(width: 16.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        _titleText,
-                        style: Work4MeTextStyle.body2SemiBold,
+    return AnimatedAlertBanner(
+      duration: const Duration(milliseconds: 400),
+      borderRadius: BorderRadius.circular(16.0.r),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 12.0.h),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16.0.r),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.grey.shade300,
+                blurRadius: 8,
+                spreadRadius: 1,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          padding: EdgeInsets.all(10.0.w),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildStatusIcon(),
+              SizedBox(width: 16.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _titleText,
+                      style: Work4MeTextStyle.body2SemiBold,
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      _descriptionText,
+                      style: Work4MeTextStyle.body3Regular.copyWith(
+                        fontSize: 13.spMin,
+                        color: Colors.grey.shade700,
                       ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        _descriptionText,
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
-                          color: Colors.grey.shade700,
+                    ),
+                    SizedBox(height: 8.h),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: 150.w),
+                        child: CustomFilledButton(
+                          text: 'View Order',
+                          onPressed: onViewOrder,
                         ),
                       ),
-                      SizedBox(height: 8.h),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 150.w),
-                          child: CustomFilledButton(
-                            text: 'View Order',
-                            onPressed: onViewOrder,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

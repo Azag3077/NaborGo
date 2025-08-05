@@ -32,6 +32,8 @@ class _Provider {
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
 
+  void onExplore() => _switchBottomNavTo(2);
+
   void onCompleted() => _switchBottomNavTo(4, 2);
 
   void onOngoing() => _switchBottomNavTo(4, 1);

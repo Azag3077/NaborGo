@@ -11,9 +11,8 @@ import 'my_responses/page.dart';
 import 'providers.dart';
 
 class HelpFeedPage extends ConsumerStatefulWidget {
-  const HelpFeedPage({super.key});
-
-  static const routeName = 'help-feed';
+  const HelpFeedPage(this.length, {super.key});
+  final int length;
 
   @override
   ConsumerState<HelpFeedPage> createState() => _HelpFeedPageState();
@@ -30,7 +29,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: widget.length, vsync: this);
     _tabController.addListener(_tabControllerListener);
   }
 
@@ -137,71 +136,68 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
     final currentTabIndex = ref.watch(helpFeedPageTabIndexStateProvider);
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
-    return DefaultTabController(
-      length: userRole.isVendor ? 2 : 3,
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Colors.transparent,
-          titleSpacing: 16.w,
-          title: const Text('Community'),
-          actions: <Widget>[
-            if (currentTabIndex == 0)
-              CompositedTransformTarget(
-                link: _layerLink,
-                child: IconButton(
-                  icon: const Icon(Icons.filter_list),
-                  onPressed: _showCustomFilterMenu,
-                ),
+    return Scaffold(
+      appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 16.w,
+        title: const Text('Community'),
+        actions: <Widget>[
+          if (currentTabIndex == 0)
+            CompositedTransformTarget(
+              link: _layerLink,
+              child: IconButton(
+                icon: const Icon(Icons.filter_list),
+                onPressed: _showCustomFilterMenu,
               ),
-          ],
-        ),
-        body: Column(
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.grey.shade200,
-                    spreadRadius: 2.32,
-                    blurRadius: 3,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+            ),
+        ],
+      ),
+      body: Column(
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.grey.shade200,
+                  spreadRadius: 2.32,
+                  blurRadius: 3,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.blue.shade50,
               ),
-              child: TabBar(
-                controller: _tabController,
-                indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16.r),
-                  color: Colors.blue.shade50,
-                ),
-                indicatorPadding: EdgeInsets.symmetric(
-                  horizontal: 6.w,
-                  vertical: 6.h,
-                ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelColor: Colors.blue,
-                unselectedLabelColor: Colors.black54,
-                labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(
-                  color: Colors.blue,
-                ),
-                unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
-                tabs: <Tab>[
-                  Tab(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          const Icon(Icons.group, size: 18),
-                          SizedBox(width: 6.w),
-                          const Text('Feed'),
-                        ],
-                      ),
+              indicatorPadding: EdgeInsets.symmetric(
+                horizontal: 6.w,
+                vertical: 6.h,
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: Colors.blue,
+              unselectedLabelColor: Colors.black54,
+              labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(
+                color: Colors.blue,
+              ),
+              unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
+              tabs: <Tab>[
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.group, size: 18),
+                        SizedBox(width: 6.w),
+                        const Text('Feed'),
+                      ],
                     ),
                   ),
-
-                  if (userRole.isCurrentUserCustomer)
+                ),
+                if (userRole.isCurrentUserCustomer)
                   Tab(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -215,39 +211,38 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                       ),
                     ),
                   ),
-                  Tab(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          const Icon(Icons.message_outlined, size: 18),
-                          SizedBox(width: 6.w),
-                          const Text('Offers Made'),
-                        ],
-                      ),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.message_outlined, size: 18),
+                        SizedBox(width: 6.w),
+                        const Text('Offers Made'),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: <Widget>[
-                  CommunityTab(
-                    key: const PageStorageKey('CommunityTabPageKey'),
-                    scrollController: _scrollController,
-                  ),
-                  if (userRole.isCurrentUserCustomer)
-                    const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
-                  const MyResponseTab(
-                      key: PageStorageKey('MyResponseTabPageKey')),
-                ],
-              ),
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: <Widget>[
+                CommunityTab(
+                  key: const PageStorageKey('CommunityTabPageKey'),
+                  scrollController: _scrollController,
+                ),
+                if (userRole.isCurrentUserCustomer)
+                  const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
+                const MyResponseTab(
+                    key: PageStorageKey('MyResponseTabPageKey')),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

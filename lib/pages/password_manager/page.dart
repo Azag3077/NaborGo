@@ -10,6 +10,7 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
+import '../registration/components/progress_bar.dart';
 import 'provider.dart';
 
 class PasswordManager extends ConsumerWidget {
@@ -23,6 +24,9 @@ class PasswordManager extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(passwordManagerNotifierProvider);
     final notifier = ref.read(passwordManagerNotifierProvider.notifier);
+
+    final p1 = state.password1;
+    final p2 = state.password2;
 
     return Scaffold(
       appBar: AppBar(
@@ -41,7 +45,7 @@ class PasswordManager extends ConsumerWidget {
               label: Work4MeText.currentPassword,
               hintText: Work4MeText.currentPasswordHintText,
               obscureText: state.isSecureOldPassword,
-              controller: notifier.oldPasswordController,
+              onChanged: notifier.updatePassword,
               textInputAction: TextInputAction.next,
               validator: Validator.validateLoginPassword,
               margin: EdgeInsets.zero,
@@ -67,7 +71,7 @@ class PasswordManager extends ConsumerWidget {
               label: Work4MeText.newPassword,
               hintText: Work4MeText.newPasswordHintText,
               obscureText: state.isSecureNewPassword,
-              controller: notifier.newPasswordController,
+              onChanged: notifier.updateNewPassword,
               textInputAction: TextInputAction.next,
               validator: Validator.validatePassword1,
               suffixIcon: IconButton(
@@ -80,19 +84,23 @@ class PasswordManager extends ConsumerWidget {
             CustomTextFormField(
               label: Work4MeText.confirmNewPassword,
               hintText: Work4MeText.confirmNewPasswordHintText,
-              obscureText: state.isSecureConfirmNewPassword,
-              controller: notifier.confirmNewPasswordController,
+              obscureText: state.isSecureNewPassword,
+              onChanged: notifier.updateConfirmNewPassword,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               suffixIcon: IconButton(
-                onPressed: notifier.toggleConfirmPasswordTextVisibility,
-                icon: state.isSecureConfirmNewPassword
+                onPressed: notifier.toggleNewPasswordTextVisibility,
+                icon: state.isSecureNewPassword
                     ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                     : SvgPicture.asset(Work4MeSvgAssets.eye),
               ),
-              validator: (value) => Validator.validatePassword2(
-                  value, notifier.confirmNewPasswordController.text),
+              validator: (value) =>
+                  Validator.validatePassword2(value, state.password1),
+            ),
+            PasswordStrengthProgressBar(
+              p1,
+              p1.isNotEmpty && p2.isNotEmpty && p1 == p2,
             ),
           ],
         ),

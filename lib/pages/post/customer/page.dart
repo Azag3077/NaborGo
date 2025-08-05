@@ -94,8 +94,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
-        if (object is OrderDetails) {
-          final passed = object as OrderDetails;
+        if (object is RegularOrder) {
+          final passed = object as RegularOrder;
           final dto = OrderDetailsRequest(id: passed.id, isPost: true);
 
           final asyncValue =

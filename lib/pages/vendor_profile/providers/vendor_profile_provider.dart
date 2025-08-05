@@ -117,7 +117,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
 
   Future<void> _handleSuccess(
     BuildContext context,
-    (String, OrderDetails) data,
+    (String, RegularOrder) data,
   ) async {
     updateOrderDetails(data.$2);
     pop(context);
@@ -161,7 +161,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 
-  void updateOrderDetails([OrderDetails? existingOrder]) {
+  void updateOrderDetails([RegularOrder? existingOrder]) {
     if (!state.hasValue) return;
 
     final value = state.value!.copyWith(

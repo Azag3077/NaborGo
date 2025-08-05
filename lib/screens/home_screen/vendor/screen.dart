@@ -152,7 +152,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: EarnByHelpingBanner(
-                    onExplore: notifier.onCommunity,
+                    onExplore: mainNotifier.onExplore,
                   ),
                 ),
               ),
@@ -211,23 +211,6 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             ],
             itemBuilder: (context, int index) {
               final details = feeds.data.elementAt(index);
-              final isUserFeed = details.userId == userProfile.id;
-
-              if (isUserFeed) {
-                return OwnerTaskDetailsCard(
-                  username: userProfile.fullName,
-                  imageUrl: userProfile.photoFileUri,
-                  title: details.title,
-                  content: details.content,
-                  createdOn: details.createdOn,
-                  fileUris: details.fileUris,
-                  onPressed: () => commNotifier.onPressed(context, details),
-                  onThreeDot: () =>
-                      commNotifier.onMoreOption(context, details, true, false),
-                  onShare: () =>
-                      commNotifier.onShare(context, details.id, details.title),
-                );
-              }
 
               return ViewerTaskDetailsCard(
                 taskDetails: details,

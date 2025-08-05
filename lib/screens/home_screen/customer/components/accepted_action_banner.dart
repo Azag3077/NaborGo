@@ -81,105 +81,103 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
 
     final Color countdownColor = _isWarning ? Colors.orange.shade800 : epicBlue;
 
-    return SliverToBoxAdapter(
-      child: AnimatedAlertBanner(
-        duration: const Duration(milliseconds: 400),
-        borderRadius: BorderRadius.circular(16.0.r),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
-          child: Container(
-            padding: EdgeInsets.all(10.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16.r),
-              color: backgroundColor,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.grey.shade300,
-                  blurRadius: 8,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 2),
-                )
-              ],
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _buildStatusIcon(),
-                SizedBox(width: 16.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        _getTitle(isAgreed, isLastNegotiatedByMe),
-                        style: Work4MeTextStyle.body2SemiBold,
-                      ),
-                      SizedBox(height: 8.h),
-                      if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
-                            SizedBox(width: 6.w),
-                            Expanded(
-                              child: Text(
-                                'Estimated Arrival in ${_formatTime(_timeLeft!)}',
-                                style: Work4MeTextStyle.body3Regular.copyWith(
-                                  fontSize: 12.spMin,
-                                  color: countdownColor,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (_isLate) ...[
-                        SizedBox(height: 6.h),
-                        Text(
-                          'The vendor did not arrive on time. You may cancel this order or get a new vendor.',
-                          style: Work4MeTextStyle.body3Regular.copyWith(
-                            fontSize: 13.spMin,
-                            color: Colors.red.shade700,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ] else if (_isWarning) ...[
-                        SizedBox(height: 6.h),
-                        Text(
-                          'Vendor may be delayed. You can cancel or message them.',
-                          style: Work4MeTextStyle.body3Regular.copyWith(
-                            fontSize: 12.spMin,
-                            color: Colors.orange.shade800,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                      SizedBox(height: 8.h),
+    return AnimatedAlertBanner(
+      duration: const Duration(milliseconds: 400),
+      borderRadius: BorderRadius.circular(16.0.r),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+        child: Container(
+          padding: EdgeInsets.all(10.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            color: backgroundColor,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.grey.shade300,
+                blurRadius: 8,
+                spreadRadius: 1,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildStatusIcon(),
+              SizedBox(width: 16.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _getTitle(isAgreed, isLastNegotiatedByMe),
+                      style: Work4MeTextStyle.body2SemiBold,
+                    ),
+                    SizedBox(height: 8.h),
+                    if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          if ((_isWarning || _isLate) && widget.onCancelOrder != null) ...[
-                            CustomTextButton(
-                              text: 'Cancel',
-                              onPressed: widget.onCancelOrder!,
-                              textColor: Colors.red
-                            ),
-                            SizedBox(width: 12.w),
-                          ],
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: 150.w),
-                            child: CustomFilledButton(
-                              text: 'View Order',
-                              onPressed: widget.onViewOrder,
+                          Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
+                          SizedBox(width: 6.w),
+                          Expanded(
+                            child: Text(
+                              'Estimated Arrival in ${_formatTime(_timeLeft!)}',
+                              style: Work4MeTextStyle.body3Regular.copyWith(
+                                fontSize: 12.spMin,
+                                color: countdownColor,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ],
-                  ),
+                    if (_isLate) ...[
+                      SizedBox(height: 6.h),
+                      Text(
+                        'The vendor did not arrive on time. You may cancel this order or get a new vendor.',
+                        style: Work4MeTextStyle.body3Regular.copyWith(
+                          fontSize: 13.spMin,
+                          color: Colors.red.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ] else if (_isWarning) ...[
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Vendor may be delayed. You can cancel or message them.',
+                        style: Work4MeTextStyle.body3Regular.copyWith(
+                          fontSize: 12.spMin,
+                          color: Colors.orange.shade800,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: 8.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if ((_isWarning || _isLate) && widget.onCancelOrder != null) ...[
+                          CustomTextButton(
+                            text: 'Cancel',
+                            onPressed: widget.onCancelOrder!,
+                            textColor: Colors.red
+                          ),
+                          SizedBox(width: 12.w),
+                        ],
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: 150.w),
+                          child: CustomFilledButton(
+                            text: 'View Order',
+                            onPressed: widget.onViewOrder,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

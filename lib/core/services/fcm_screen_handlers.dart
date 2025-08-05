@@ -4,12 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/feed.dart';
-import '../../main.dart';
 import '../../pages/post_and_regular_order_details/page.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
+import '../navigation/route_observer.dart';
 
 typedef ScreenHandler = Future<void> Function(
   BuildContext context,
@@ -79,13 +79,13 @@ final Map<String, ScreenHandler> screenHandlers = {
       routedFrom: PostOrderDetailsRoutedFrom.notification,
     );
 
-    if (routeName == ModalRoute.of(ctx)?.settings.name) {
+    if (routeName == currentRouteName) {
       await pushReplacementNamed(ctx, routeName, arguments: arg);
     } else {
-      if (navigatorKey.currentState?.canPop() == false) {
-        await pushNamed(ctx, routeName, arguments: arg);
-      }
-      if (!ctx.mounted) return;
+      // if (navigatorKey.currentState?.canPop() == false) {
+      //   await pushNamed(ctx, routeName, arguments: arg);
+      // }
+      // if (!ctx.mounted) return;
 
       await pushNamed(ctx, routeName, arguments: arg);
     }

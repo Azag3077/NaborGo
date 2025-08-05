@@ -66,7 +66,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             const CustomerHomeScreen(),
             const SearchScreen(),
             const Placeholder(),
-            const HelpFeedPage(),
+            const HelpFeedPage(3),
             OrdersPage(
               isCustomer: true,
               initialIndex: initialIndex,
@@ -75,7 +75,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         : <Widget>[
             const VendorHomeScreen(),
             const SearchScreen(),
-            const HelpFeedPage(),
+            const HelpFeedPage(2),
             const WalletPage(),
             OrdersPage(
               isCustomer: false,

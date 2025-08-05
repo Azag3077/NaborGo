@@ -10,9 +10,9 @@ import '../../../data/network/constants.dart';
 import '../../../pages/account/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/notification/page.dart';
-import '../../../pages/post_and_regular_order_details/page.dart';
 import '../../../pages/order_details/regular/components/modals.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
+import '../../../pages/post_and_regular_order_details/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
@@ -54,7 +54,7 @@ class _Provider {
   void _switchBottomNavTo(int index) =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
 
-  void onCommunity() => _switchBottomNavTo(3);
+  void onExplore() => _switchBottomNavTo(3);
 
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
     final notifier = ValueNotifier<bool>(false);
@@ -157,9 +157,8 @@ final customerHomePageProvider = Provider((ref) => _Provider(ref));
 final homeServicesFutureProvider = FutureProvider<ServicesData>(
     (_) async => await ServicesController.getServices(pageSize: 9));
 
-final customerPendingActionsProvider =
-    FutureProvider.autoDispose<OrderPendingAction?>(
-        (ref) async => await OrdersController.getPendingAction());
+final customerPendingActionsProvider = FutureProvider<OrderPendingAction?>(
+    (ref) async => await OrdersController.getPendingAction());
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');

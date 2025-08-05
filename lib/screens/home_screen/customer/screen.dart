@@ -116,13 +116,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
               // Pending action
               if (pendingAction != null)
-                PendingActionBanner(
-                  currentUserId: userProfile!.id,
-                  order: pendingAction,
-                  onViewOrder: () => mainNotifier.onViewOrder(context, pendingAction),
-                  onCancelOrder: () => mainNotifier.onCancelOrder(context, pendingAction.id),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: StickyHeaderDelegate(
+                    child: PendingActionBanner(
+                      currentUserId: userProfile!.id,
+                      order: pendingAction,
+                      onViewOrder: () =>
+                          mainNotifier.onViewOrder(context, pendingAction),
+                      onCancelOrder: () =>
+                          mainNotifier.onCancelOrder(context, pendingAction.id),
+                    ),
+                  ),
                 ),
-
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
@@ -190,10 +196,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Text(
-                            'Services',
-                            style: Work4MeTextStyle.body2SemiBold
-                          ),
+                          Text('Services',
+                              style: Work4MeTextStyle.body2SemiBold),
                           Text(
                             'View more',
                             style: TextStyle(
@@ -238,7 +242,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 pinned: true,
                 delegate: StickyHeaderDelegate(
                   child: EarnByHelpingBanner(
-                    onExplore: mainNotifier.onCommunity,
+                    onExplore: mainNotifier.onExplore,
                   ),
                 ),
               ),

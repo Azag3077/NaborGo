@@ -68,9 +68,9 @@ final customerOrderDetailsFutureProvider =
         await OrdersController.getCustomerOrderDetails(orderId, false, false));
 
 final customerPostOrderDetailsFutureProvider =
-    FutureProvider.family<OrderDetails, String>((_, orderId) async {
+    FutureProvider.family<RegularOrder, String>((_, orderId) async {
   final orderDetailsRequest = OrderDetailsRequest(id: orderId, isPost: true);
-  final OrderDetails orderDetails =
+  final RegularOrder orderDetails =
       await OrdersController.getFullOrderDetails(orderDetailsRequest);
   return orderDetails;
 });
@@ -111,7 +111,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     return data.singleWhere((e) => e.postId == arg);
   }
 
-  OrderDetails getPostOrderFromOrderTabView(OrderTab tab) {
+  RegularOrder getPostOrderFromOrderTabView(OrderTab tab) {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     final provider = userRole.isVendor

@@ -9,13 +9,14 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/num.dart';
 import '../../data/enums.dart';
-import '../../data/models/orders.dart';
 import '../../data/models/offer.dart';
+import '../../data/models/orders.dart';
 import '../../utils/providers.dart';
 import '../order_details/components/interested_helpers_view.dart';
-import '../order_details/components/service_and_ref_row.dart';
 import '../order_details/components/shared_detail_layout.dart';
-import '../order_details/regular/components/profile_and_contact_row.dart';
+import '../order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../post_and_regular_order_details/components/progress_indicator.dart';
+import '../post_and_regular_order_details/layouts/layouts.dart';
 import 'components/base_button.dart';
 
 class MainDetailsPage extends ConsumerWidget {
@@ -122,6 +123,9 @@ class MainDetailsPage extends ConsumerWidget {
     // final isSilentlyReloading =
     // ref.watch(isSilentlyReloadingStateProvider(orderId));
 
+    final unreadChatCounts = ref.watch(unreadOrderChatCountProvider);
+    final unreadChatCount = unreadChatCounts[orderId] ?? 0;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Order Details'),
@@ -135,14 +139,7 @@ class MainDetailsPage extends ConsumerWidget {
       ),
       body: Column(
         children: <Widget>[
-          CustomAnimatedSwitcher(
-            value: isLoadingSilently,
-            child: LinearProgressIndicator(
-              color: epicBlue,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              minHeight: 2.0.h,
-            ),
-          ),
+          SilentlyReloadingProgressIndicator(isLoadingSilently),
           Expanded(
             child: RefreshIndicator(
               onRefresh: onRefresh,
@@ -153,7 +150,7 @@ class MainDetailsPage extends ConsumerWidget {
                   if (!status.isAvailable &&
                       !status.isPending &&
                       !status.isLost)
-                    ServiceAndRefRow(
+                    ServiceAndReferenceLayout(
                       service: title,
                       reference: reference,
                     ),
@@ -194,30 +191,55 @@ class MainDetailsPage extends ConsumerWidget {
                   //     onServiceHasStarted: () {},
                   //   ),
 
-                  /// 📋 Profile & Contact Row
-                  ProfileAndContactRow(
-                    orderId: orderId,
-                    userType: isCurrentUserCustomer
-                        ? 'Helping Neighbor'
-                        : 'Poster Details',
-                    imageUrl: profileImage,
-                    username: username,
-                    averageRating: averageRating,
-                    showStatus: !isLoading,
-                    distance: distance,
-                    status: status,
-                    statusDateChanged: createdOn,
-                    showContactIcons: onChatUser != null &&
-                        onChatUser != null &&
-                        !status.isPending &&
-                        !status.isAvailable &&
-                        !status.isLost &&
-                        dispute == null,
-                    onChatUser: onChatUser,
-                    onCallUser: onCallUser,
-                  ),
-                  8.0.verticalSpace,
-                  Divider(height: 18.0.h),
+                  // /// 📋 Profile & Contact Row
+                  // if (!isCurrentUserCustomer ||
+                  //     !status.isAvailable &&
+                  //         !status.isPending &&
+                  //         !status.isLost)
+                    PosterProfileAndContactLayout(
+                      userType: isCurrentUserCustomer
+                          ? 'Helping Neighbor'
+                          : 'Poster Details',
+                      imageUrl: profileImage,
+                      username: username,
+                      showStatus: !isLoading,
+                      showContactIcons: onChatUser != null &&
+                          onChatUser != null &&
+                          !status.isPending &&
+                          !status.isAvailable &&
+                          !status.isLost &&
+                          dispute == null,
+                      status: status,
+                      statusDateChanged: createdOn,
+                      chatCount: unreadChatCount,
+                      // TODO: Replace with real value
+                      averageRating: averageRating,
+                      onChatUser: onChatUser,
+                      onCallUser: onCallUser,
+                    ),
+                  // ProfileAndContactRow(
+                  //   orderId: orderId,
+                  //   userType: isCurrentUserCustomer
+                  //       ? 'Helping Neighbor'
+                  //       : 'Poster Details',
+                  //   imageUrl: profileImage,
+                  //   username: username,
+                  //   averageRating: averageRating,
+                  //   showStatus: !isLoading,
+                  //   distance: distance,
+                  //   status: status,
+                  //   statusDateChanged: createdOn,
+                  //   showContactIcons: onChatUser != null &&
+                  //       onChatUser != null &&
+                  //       !status.isPending &&
+                  //       !status.isAvailable &&
+                  //       !status.isLost &&
+                  //       dispute == null,
+                  //   onChatUser: onChatUser,
+                  //   onCallUser: onCallUser,
+                  // ),
+                  // 8.0.verticalSpace,
+                  // Divider(height: 18.0.h),
 
                   if (offer != null)
                     Container(
@@ -269,71 +291,95 @@ class MainDetailsPage extends ConsumerWidget {
                       ),
                     ),
 
-                  /// 📋 Request Details
-                  SharedDetailLayout(
-                    username: username,
-                    currentUserId: currentUserId,
+                  TaskDescriptionLayout(
                     title: title,
                     content: content,
-                    address: address,
-                    createdOn: createdOn,
-                    fileUris: imageUrls ?? [],
-                    dispute: dispute,
-                    isLoading: isLoading,
-                    isCurrentUserCustomer: isCurrentUserCustomer,
-                    status: status,
-                    imageGridIsExpanded: imageGridIsExpanded,
-                    onViewDisputeThread: onViewDisputeThread,
-                    toggleImageGridExpansion: toggleImageGridExpansion,
                     onEdit:
                         status.isPending || status.isAvailable ? onEdit : null,
                   ),
+                  TaskDateAndTimeLayout(createdOn),
+                  TaskLocationLayout(
+                    title:
+                        isCurrentUserCustomer ? 'My Location' : 'Job Location',
+                    address: address,
+                    onOpenMaps: () {},
+                    // onOpenMaps: () => mainNotifier
+                    //     .openUserAddressOnMap(details!.customerAddress),
+                  ),
+                  if (!status.isPending && !status.isAvailable) PriceLayout(price),
+
+                  if ((imageUrls ?? []).isNotEmpty)
+                    AttachedImagesLayout(
+                      imagesUrl: imageUrls ?? [],
+                      imageGridIsExpanded: imageGridIsExpanded,
+                      toggleImageGridExpansion:
+                      toggleImageGridExpansion,
+                    ),
+                  /// 📋 Request Details
+                  // SharedDetailLayout(
+                  //   username: username,
+                  //   currentUserId: currentUserId,
+                  //   title: title,
+                  //   content: content,
+                  //   address: address,
+                  //   createdOn: createdOn,
+                  //   fileUris: imageUrls ?? [],
+                  //   dispute: dispute,
+                  //   isLoading: isLoading,
+                  //   isCurrentUserCustomer: isCurrentUserCustomer,
+                  //   status: status,
+                  //   imageGridIsExpanded: imageGridIsExpanded,
+                  //   onViewDisputeThread: onViewDisputeThread,
+                  //   toggleImageGridExpansion: toggleImageGridExpansion,
+                  //   onEdit:
+                  //       status.isPending || status.isAvailable ? onEdit : null,
+                  // ),
 
                   ///
                   if (!status.isPending && !status.isAvailable) ...[
-                    8.0.verticalSpace,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Text(
-                          'Total cost',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16.0.spMin,
-                            color: const Color(0xFF222222),
-                          ),
-                        ),
-                        CustomAnimatedSwitcher(
-                          value: price != null,
-                          axis: Axis.horizontal,
-                          placeholder: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.0.w,
-                              vertical: 2.0.h,
-                            ),
-                            child: SizedBox.square(
-                              dimension: 14.0.w,
-                              child: CircularProgressIndicator(
-                                color: epicBlue,
-                                strokeWidth: 2.0.w,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: epicBlueSecondary,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            price?.toPrice() ?? '',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 16.0.spMin,
-                              color: const Color(0xFF222222),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    8.0.verticalSpace,
-                    const Divider(),
+                    // 8.0.verticalSpace,
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: <Widget>[
+                    //     Text(
+                    //       'Total cost',
+                    //       style: TextStyle(
+                    //         fontWeight: FontWeight.w500,
+                    //         fontSize: 16.0.spMin,
+                    //         color: const Color(0xFF222222),
+                    //       ),
+                    //     ),
+                    //     CustomAnimatedSwitcher(
+                    //       value: price != null,
+                    //       axis: Axis.horizontal,
+                    //       placeholder: Padding(
+                    //         padding: EdgeInsets.symmetric(
+                    //           horizontal: 8.0.w,
+                    //           vertical: 2.0.h,
+                    //         ),
+                    //         child: SizedBox.square(
+                    //           dimension: 14.0.w,
+                    //           child: CircularProgressIndicator(
+                    //             color: epicBlue,
+                    //             strokeWidth: 2.0.w,
+                    //             strokeCap: StrokeCap.round,
+                    //             backgroundColor: epicBlueSecondary,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //       child: Text(
+                    //         price?.toPrice() ?? '',
+                    //         style: TextStyle(
+                    //           fontWeight: FontWeight.w500,
+                    //           fontSize: 16.0.spMin,
+                    //           color: const Color(0xFF222222),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // 8.0.verticalSpace,
+                    // const Divider(),
                     32.0.verticalSpace,
                     if (status.isAccepted && isCurrentUserCustomer)
                       Container(

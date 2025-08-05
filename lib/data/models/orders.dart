@@ -1,8 +1,8 @@
 import '../enums.dart';
 import '../network/api_services/dispute.dart';
 
-class OrderDetails {
-  const OrderDetails({
+class RegularOrder {
+  const RegularOrder({
     required this.id,
     required this.otherPartyName,
     required this.otherPartyPhotoFileUri,
@@ -28,8 +28,8 @@ class OrderDetails {
   final bool isCurrentUserCustomer;
   final bool onHold;
 
-  factory OrderDetails.fromJson(Map<String, dynamic> json) {
-    return OrderDetails(
+  factory RegularOrder.fromJson(Map<String, dynamic> json) {
+    return RegularOrder(
       id: json['id'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
@@ -45,9 +45,9 @@ class OrderDetails {
     );
   }
 
-  factory OrderDetails.fromPartialJson(Map<String, dynamic> json) {
+  factory RegularOrder.fromPartialJson(Map<String, dynamic> json) {
     final createdOn = DateTime.parse(json['createdOn'] + 'Z').toLocal();
-    return OrderDetails(
+    return RegularOrder(
       id: json['id'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
@@ -72,7 +72,7 @@ class OrderDetails {
     );
   }
 
-  OrderDetails copyWith({
+  RegularOrder copyWith({
     String? id,
     String? vendorName,
     String? vendorPhotoFileUri,
@@ -86,7 +86,7 @@ class OrderDetails {
     bool? isCurrentUserCustomer,
     bool? onHold,
   }) {
-    return OrderDetails(
+    return RegularOrder(
       id: id ?? this.id,
       otherPartyName: vendorName ?? otherPartyName,
       price: price ?? this.price,
@@ -162,7 +162,7 @@ class CustomerOrderDetails {
   final bool? startAgreed;
   final bool startAgreementReinitiated;
   final RegularOrderStatus status;
-  final OrderDetails? order;
+  final RegularOrder? order;
 
   factory CustomerOrderDetails.fromJson(Map<String, dynamic> json, bool hasExtra) {
     return CustomerOrderDetails(
@@ -186,7 +186,7 @@ class CustomerOrderDetails {
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
       status: RegularOrderStatus.parse(json['status']),
-      order: hasExtra ? OrderDetails.fromJson(json) : null,
+      order: hasExtra ? RegularOrder.fromJson(json) : null,
     );
   }
 
@@ -210,7 +210,7 @@ class CustomerOrderDetails {
     bool? startAgreementReinitiated,
     RegularOrderStatus? status,
     bool? hasReviewed,
-    OrderDetails? order,
+    RegularOrder? order,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -310,7 +310,7 @@ class VendorOrderDetails {
   final List<String> fileUris;
   final DateTime? paymentDate;
   final num amount;
-  final OrderDetails? order;
+  final RegularOrder? order;
 
   factory VendorOrderDetails.fromJson(
       Map<String, dynamic> json,
@@ -339,7 +339,7 @@ class VendorOrderDetails {
       json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
       fileUris: List<String>.from(json['fileUris']),
       amount: json['amount'],
-      order: hasExtra ? OrderDetails.fromJson(json) : null,
+      order: hasExtra ? RegularOrder.fromJson(json) : null,
     );
   }
 
@@ -364,7 +364,7 @@ class VendorOrderDetails {
     DateTime? startedDate,
     DateTime? vendorMovementDeadline,
     num? amount,
-    OrderDetails? order,
+    RegularOrder? order,
   }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,

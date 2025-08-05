@@ -157,7 +157,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
   void onOfferHelp(BuildContext context, int postId) {
     ref
         .read(navigationScreenProvider.notifier)
-        .showOfferBottomSheet(context, postId);
+        .showOfferBottomSheet(context, postId, false);
   }
 
   void onPostFeed(BuildContext context) {

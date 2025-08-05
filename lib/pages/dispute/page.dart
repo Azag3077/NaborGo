@@ -28,6 +28,7 @@ class DisputePage extends ConsumerWidget {
     final files = state.disputeData?.fileUris ?? [];
 
     final disputeIsNull = state.disputeData == null;
+    final isPending = state.disputeData?.status.isPending ?? true;
 
     return Scaffold(
       body: SafeArea(
@@ -181,6 +182,27 @@ class DisputePage extends ConsumerWidget {
                 },
               ),
             ),
+            if (isPending)
+              Container(
+                padding: EdgeInsets.all(12.0.w),
+                margin: EdgeInsets.fromLTRB(12.0.w, 0, 12.0.w, 8.0.h),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.0.r),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                  ),
+                ),
+                child: Text(
+                  'You will be able to send message when an admin joins '
+                  'the chat. You will be notified when that happens.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blueGrey.shade600,
+                    fontSize: 12.0.spMin,
+                  ),
+                ),
+              ),
             IgnorePointer(
               ignoring: disputeIsNull,
               child: Opacity(

@@ -7,7 +7,6 @@ import '../pages/account/page.dart';
 import '../pages/contact_support/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
-import '../pages/help_feed/page.dart';
 import '../pages/issue_report/page.dart';
 import '../pages/kyc/page.dart';
 import '../pages/kyc/steps/step1_doc_type/page.dart';
@@ -73,7 +72,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),
   PasswordManager.routeName: (context) => const PasswordManager(),
-  HelpFeedPage.routeName: (context) => const HelpFeedPage(),
   VendorsPage.routeName: (context) => const VendorsPage(),
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
   RateVendorPage.routeName: (context) => RateVendorPage(),

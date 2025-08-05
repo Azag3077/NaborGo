@@ -11,7 +11,7 @@ import '../constants.dart';
 import '../dio_client.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<(String, OrderDetails)>> create({
+  static Future<ApiResponse<(String, RegularOrder)>> create({
     required String id,
     DateTime? scheduledDate,
     required String comment,
@@ -44,7 +44,7 @@ abstract class OrdersController {
         }),
       );
       final reference = response.data['reference'] as String;
-      final details = OrderDetails.fromPartialJson(response.data);
+      final details = RegularOrder.fromPartialJson(response.data);
       final result = (reference, details);
       return ApiResponse(data: result);
     } on DioException catch (e) {
@@ -113,7 +113,7 @@ abstract class OrdersController {
     }
   }
 
-  static Future<PaginatedResponse<OrderDetails>> getCustomerOrders({
+  static Future<PaginatedResponse<RegularOrder>> getCustomerOrders({
     String? status,
     String? searchTerm,
     int? pageNumber,
@@ -129,10 +129,10 @@ abstract class OrdersController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, OrderDetails.fromJson);
+    return PaginatedResponse.fromJson(response.data, RegularOrder.fromJson);
   }
 
-  static Future<PaginatedResponse<OrderDetails>> getVendorOrders({
+  static Future<PaginatedResponse<RegularOrder>> getVendorOrders({
     String? status,
     String? searchTerm,
     int? pageNumber,
@@ -148,7 +148,7 @@ abstract class OrdersController {
       },
     );
 
-    return PaginatedResponse.fromJson(response.data, OrderDetails.fromJson);
+    return PaginatedResponse.fromJson(response.data, RegularOrder.fromJson);
   }
 
   static Future<CustomerOrderDetails> getCustomerOrderDetails(
@@ -164,7 +164,7 @@ abstract class OrdersController {
     return CustomerOrderDetails.fromJson(response.data, fetchFull);
   }
 
-  static Future<OrderDetails> getFullOrderDetails(
+  static Future<RegularOrder> getFullOrderDetails(
     OrderDetailsRequest request,
   ) async {
     final id = request.id;
@@ -172,7 +172,7 @@ abstract class OrdersController {
 
     final response = await DioClient.dio
         .get('$customerOrderEndpoint/$id/full?isPost=$isPost');
-    return OrderDetails.fromJson(response.data);
+    return RegularOrder.fromJson(response.data);
   }
 
   static Future<OrderPendingAction?> getPendingAction() async {

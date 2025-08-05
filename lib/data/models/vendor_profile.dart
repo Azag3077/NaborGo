@@ -14,7 +14,7 @@ class VendorProfile {
   final String id;
   final String name;
   final String description;
-  final OrderDetails? existingOrder;
+  final RegularOrder? existingOrder;
   final String? serviceAction;
   final Vendor vendor;
   final List<String> medias;
@@ -26,7 +26,7 @@ class VendorProfile {
       description: json['description'],
       existingOrder: json['existingOrder'] == null
           ? null
-          : OrderDetails.fromPartialJson(json['existingOrder']),
+          : RegularOrder.fromPartialJson(json['existingOrder']),
       serviceAction: json['serviceAction'],
       vendor: Vendor.fromJson(json['vendor']),
       medias:
@@ -38,7 +38,7 @@ class VendorProfile {
     String? id,
     String? name,
     String? description,
-    OrderDetails? existingOrder,
+    RegularOrder? existingOrder,
     String? serviceAction,
     Vendor? vendor,
     List<String>? medias,

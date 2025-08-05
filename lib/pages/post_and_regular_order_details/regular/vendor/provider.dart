@@ -24,7 +24,7 @@ class VendorRegularOrderDetailsNotifier
   late final OrderDetailsPageNotifier _mainNotifier =
       ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
 
-  OrderDetails? _order;
+  RegularOrder? _order;
 
   @override
   Future<VendorOrderDetails> fetchData((String, bool) arg) async {

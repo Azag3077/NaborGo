@@ -62,7 +62,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   void onPostOffer(BuildContext context) => ref
       .read(navigationScreenProvider.notifier)
-      .showOfferBottomSheet(context, arg);
+      .showOfferBottomSheet(context, arg, true);
 
   void onViewDisputeThread(BuildContext context, String orderId) =>
       pushNamed(context, DisputePage.routeName, arguments: (orderId, true));

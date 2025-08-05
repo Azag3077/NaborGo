@@ -25,7 +25,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
 
   final String orderId;
   final OrderTab? orderTab;
-  final OrderDetails? order;
+  final RegularOrder? order;
 
   OrderTab? _findOrderTab(WidgetRef ref) {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
@@ -50,7 +50,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     final currentUser = ref.read(userProfileProvider)!;
     final userRole = currentUser.roleNames.first;
 
-    OrderDetails? order = this.order;
+    RegularOrder? order = this.order;
     bool fetchFull = false;
 
     if (order == null) {

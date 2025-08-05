@@ -68,25 +68,6 @@ abstract class FeedController {
     return PaginatedResponse.fromJson(response.data, FeedResponse.fromJson);
   }
 
-  static Future<PaginatedResponse<UserFeedResponse>> getAllUserResponsesOnFeed({
-    required int id,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-  }) async {
-    final response = await DioClient.dio.get(
-      '/post-offers',
-      queryParameters: {
-        'PostId': id,
-        'SearchTerm': searchTerm,
-        'PageNumber': pageNumber ?? 0,
-        'PageSize': pageSize,
-      },
-    );
-
-    return PaginatedResponse.fromJson(response.data, UserFeedResponse.fromJson);
-  }
-
   static Future<ApiResponse<PostDetails>> getById({
     required int id,
     required double latitude,

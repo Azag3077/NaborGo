@@ -73,6 +73,18 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
               final url = widget.imageUrls[index];
               return Hero(
                 tag: url,
+                flightShuttleBuilder: (
+                  flightContext,
+                  animation,
+                  flightDirection,
+                  fromHeroContext,
+                  toHeroContext,
+                ) {
+                  final targetHero = flightDirection == HeroFlightDirection.push
+                      ? toHeroContext.widget
+                      : fromHeroContext.widget;
+                  return (targetHero as Hero).child;
+                },
                 child: url.isUrl
                     ? ExtendedImage.network(
                         url,

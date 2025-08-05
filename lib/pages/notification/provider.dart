@@ -51,7 +51,7 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
     if (notification.screenIdentifier != null &&
         notification.entityId != null) {
       if (notification.screenIdentifier == 'OrderDetails') {
-        final orderDetails = OrderDetails(
+        final orderDetails = RegularOrder(
           id: notification.entityId!,
           otherPartyName: '',
           otherPartyPhotoFileUri: null,
