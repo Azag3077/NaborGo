@@ -12,7 +12,7 @@ class VendorService {
   final String id;
   final String name;
   final Duration? minutesToArrive;
-  final int? rating;
+  final double? rating;
   final int totalReviewCount;
   final String photoUri;
   final int completedJobCount;

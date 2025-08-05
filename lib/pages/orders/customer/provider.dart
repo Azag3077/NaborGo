@@ -13,13 +13,13 @@ import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
-    PaginatedResponse<OrderDetails>, OrderTab>(_Notifier.new);
+    PaginatedResponse<RegularOrder>, OrderTab>(_Notifier.new);
 
-class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
+class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
   final _sizePerPage = 20;
 
   @override
-  Future<PaginatedResponse<OrderDetails>> fetchData({
+  Future<PaginatedResponse<RegularOrder>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
@@ -31,7 +31,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
     );
   }
 
-  void updateSingle(OrderDetails orderDetails) {
+  void updateSingle(RegularOrder orderDetails) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -45,7 +45,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
     state = AsyncData(value);
   }
 
-  void addSingle(OrderDetails orderDetails) {
+  void addSingle(RegularOrder orderDetails) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -63,7 +63,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
     state = AsyncData(value);
   }
 
-  OrderDetails? _getItem(String orderId) {
+  RegularOrder? _getItem(String orderId) {
     if (!state.hasValue) return null;
     return state.value!.data.where((e) => e.id == orderId).firstOrNull;
   }
@@ -131,7 +131,7 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<OrderDetails, OrderTab> {
     state = AsyncData(value);
   }
 
-  void onPressed(BuildContext context, OrderDetails details) async {
+  void onPressed(BuildContext context, RegularOrder details) async {
     ref.read(unattendedOrderCountProvider.notifier).markAsSeen(details.id);
     pushNamed(
       context,

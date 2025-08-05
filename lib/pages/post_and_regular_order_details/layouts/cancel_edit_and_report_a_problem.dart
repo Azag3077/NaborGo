@@ -62,11 +62,11 @@ class CancelEditAndReportAProblemLayout extends StatelessWidget {
               )
           else if ((status.isStarted || status.isAwaitingPayment) &&
               !isOnHold) ...[
-            AppButton.outlinedError(
-              onPressed: onCancelOrder,
-              isLoading: isCanceling,
-              text: 'Cancel this order',
-            ),
+            // AppButton.outlinedError(
+            //   onPressed: onCancelOrder,
+            //   isLoading: isCanceling,
+            //   text: 'Cancel this order',
+            // ),
             Center(
               child: Text(
                 'Having issue with this order?',

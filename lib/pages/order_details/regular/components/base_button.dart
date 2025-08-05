@@ -18,7 +18,7 @@ class ActionButton extends StatelessWidget {
     required this.onReviewOrder,
   });
 
-  final OrderDetails? orderDetails;
+  final RegularOrder? orderDetails;
   final VoidCallback onMakePayment;
   final VoidCallback onWhereIsMyVendor;
   final VoidCallback onReviewOrder;

@@ -9,6 +9,7 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../pages/orders/customer/provider.dart';
 import '../../../../utils/providers.dart';
+import '../../../post_and_regular_order_details/layouts/service_and_reference.dart';
 import '../../components/service_and_ref_row.dart';
 import '../../components/shared_detail_layout.dart';
 import '../../../post_and_regular_order_details/page.dart';
@@ -51,13 +52,13 @@ class _CustomerRegularOrderDetailsPageState
       var details = d;
 
       if (d is Map<String, dynamic>) {
-        details = OrderDetails.fromJson(d);
+        details = RegularOrder.fromJson(d);
       }
       final dto = OrderDetailsRequest(
-          id: id, isPost: (details as OrderDetails?)?.postId != null);
+          id: id, isPost: (details as RegularOrder?)?.postId != null);
       final initProvider = _isInitializedStateProvider(id);
 
-      if (details is OrderDetails) {
+      if (details is RegularOrder) {
         ref.read(initProvider.notifier).state = false;
 
         final pageProvider = customerRegularOrderDetailsPageProvider;
@@ -154,9 +155,9 @@ class _Page extends ConsumerWidget {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 64.0.h),
                   children: <Widget>[
-                    ServiceAndRefRow(
+                    ServiceAndReferenceLayout(
                       service: 'Service',
-                      reference: extraDetails?.reference.split('-').first,
+                      reference: extraDetails?.reference,
                     ),
 
                     if (!isSilentlyReloading)

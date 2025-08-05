@@ -31,6 +31,7 @@ class CustomTextFormField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.isValidated = false,
     this.readOnly = false,
+    this.enabled = true,
     this.onTap,
     this.radius = 6.0,
     this.hideLabelText = false,
@@ -69,6 +70,7 @@ class CustomTextFormField extends StatelessWidget {
   final double radius;
   final bool hideLabelText;
   final bool canRequestFocus;
+  final bool enabled;
   final int? maxLength;
   final int? maxLines;
   final int? minLines;
@@ -116,6 +118,7 @@ class CustomTextFormField extends StatelessWidget {
                 initialValue: initialValue,
                 focusNode: focusNode,
                 controller: controller,
+                enabled: enabled,
                 keyboardType: keyboardType,
                 textInputAction: textInputAction,
                 inputFormatters: inputFormatters,

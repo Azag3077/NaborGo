@@ -28,7 +28,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
   final bool isLoading;
   final int? unreadChatCount;
   final OrderDetailsPageState mainState;
-  final OrderDetails order;
+  final RegularOrder order;
   final OrderDetailsPageNotifier mainNotifier;
   final VendorRegularOrderDetailsNotifier pageNotifier;
   final RefreshCallback onRefresh;

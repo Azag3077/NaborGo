@@ -55,41 +55,43 @@ class PostMoreOptionsBottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _ListTile(
-          key: const ValueKey(PostAction.share),
-          icon: Transform.flip(
-            flipX: true,
-            child: const Icon(CupertinoIcons.reply, size: 20),
-          ),
-          text: 'Share post',
-          onTap: () => pop(context, PostAction.share),
-        ),
-        if (isOwner) ...[
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
           _ListTile(
-            key: const ValueKey(PostAction.edit),
-            iconData: Icons.drive_file_rename_outline,
-            text: 'Edit post',
-            onTap: () => pop(context, PostAction.edit),
+            key: const ValueKey(PostAction.share),
+            icon: Transform.flip(
+              flipX: true,
+              child: const Icon(CupertinoIcons.reply, size: 20),
+            ),
+            text: 'Share post',
+            onTap: () => pop(context, PostAction.share),
           ),
-          _ListTile(
-            key: const ValueKey(PostAction.delete),
-            iconData: CupertinoIcons.trash,
-            text: 'Delete post',
-            fgColor: pryRed,
-            onTap: () => pop(context, PostAction.delete),
-          ),
-        ] else
-          _ListTile(
-            key: const ValueKey(PostAction.report),
-            iconData: CupertinoIcons.exclamationmark_octagon,
-            text: 'Report as spam',
-            onTap: () => pop(context, PostAction.report),
-          ),
-        16.0.verticalSpace,
-      ],
+          if (isOwner) ...[
+            _ListTile(
+              key: const ValueKey(PostAction.edit),
+              iconData: Icons.drive_file_rename_outline,
+              text: 'Edit post',
+              onTap: () => pop(context, PostAction.edit),
+            ),
+            _ListTile(
+              key: const ValueKey(PostAction.delete),
+              iconData: CupertinoIcons.trash,
+              text: 'Delete post',
+              fgColor: pryRed,
+              onTap: () => pop(context, PostAction.delete),
+            ),
+          ] else
+            _ListTile(
+              key: const ValueKey(PostAction.report),
+              iconData: CupertinoIcons.exclamationmark_octagon,
+              text: 'Report as spam',
+              onTap: () => pop(context, PostAction.report),
+            ),
+          16.0.verticalSpace,
+        ],
+      ),
     );
   }
 }
@@ -120,49 +122,51 @@ class ReportAsSpamBottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(
-          'Report Post',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 20.0.spMin,
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            'Report Post',
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 20.0.spMin,
+            ),
           ),
-        ),
-        14.0.verticalSpace,
-        Text(
-          'Why are you reporting this post?',
-          style: _style.copyWith(fontSize: 12.0.spMin),
-        ),
-        4.0.verticalSpace,
-        Text(
-          'Your report is anonymous.',
-          style: _style.copyWith(
-            fontSize: 10.0.spMin,
-            color: const Color(0xFF66636A),
+          14.0.verticalSpace,
+          Text(
+            'Why are you reporting this post?',
+            style: _style.copyWith(fontSize: 12.0.spMin),
           ),
-        ),
-        16.0.verticalSpace,
-        _buildListTile(
-          text: 'Scam, fraud or spam',
-          onTap: () => pop(context, 0),
-        ),
-        _buildListTile(
-          text: 'This post is misleading',
-          onTap: () => pop(context, 1),
-        ),
-        _buildListTile(
-          text: 'Others',
-          onTap: () => pop(context, 2),
-        ),
-        _buildListTile(
-          text: 'Undo',
-          onTap: () => pop(context, -1),
-          style: _style.copyWith(color: const Color(0xFF8D8A90)),
-        ),
-        16.0.verticalSpace,
-      ],
+          4.0.verticalSpace,
+          Text(
+            'Your report is anonymous.',
+            style: _style.copyWith(
+              fontSize: 10.0.spMin,
+              color: const Color(0xFF66636A),
+            ),
+          ),
+          16.0.verticalSpace,
+          _buildListTile(
+            text: 'Scam, fraud or spam',
+            onTap: () => pop(context, 0),
+          ),
+          _buildListTile(
+            text: 'This post is misleading',
+            onTap: () => pop(context, 1),
+          ),
+          _buildListTile(
+            text: 'Others',
+            onTap: () => pop(context, 2),
+          ),
+          _buildListTile(
+            text: 'Undo',
+            onTap: () => pop(context, -1),
+            style: _style.copyWith(color: const Color(0xFF8D8A90)),
+          ),
+          16.0.verticalSpace,
+        ],
+      ),
     );
   }
 }

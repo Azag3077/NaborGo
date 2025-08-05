@@ -12,23 +12,30 @@ class _State {
   _State({
     this.isSecureOldPassword = true,
     this.isSecureNewPassword = true,
-    this.isSecureConfirmNewPassword = true,
+    this.password = '',
+    this.password1 = '',
+    this.password2 = '',
   });
 
   final bool isSecureOldPassword;
   final bool isSecureNewPassword;
-  final bool isSecureConfirmNewPassword;
+  final String password;
+  final String password1;
+  final String password2;
 
   _State copyWith({
     bool? isSecureOldPassword,
     bool? isSecureNewPassword,
-    bool? isSecureConfirmNewPassword,
+    String? password,
+    String? password1,
+    String? password2,
   }) {
     return _State(
+      password: password ?? this.password,
+      password1: password1 ?? this.password1,
+      password2: password2 ?? this.password2,
       isSecureOldPassword: isSecureOldPassword ?? this.isSecureOldPassword,
       isSecureNewPassword: isSecureNewPassword ?? this.isSecureNewPassword,
-      isSecureConfirmNewPassword:
-          isSecureConfirmNewPassword ?? this.isSecureConfirmNewPassword,
     );
   }
 }
@@ -36,26 +43,12 @@ class _State {
 class _Notifier extends StateNotifier<_State> {
   _Notifier(this._ref) : super(_State());
   final Ref _ref;
-  final oldPasswordController = TextEditingController();
-  final newPasswordController = TextEditingController();
-  final confirmNewPasswordController = TextEditingController();
-
-  @override
-  void dispose() {
-    oldPasswordController.dispose();
-    newPasswordController.dispose();
-    confirmNewPasswordController.dispose();
-    super.dispose();
-  }
 
   void toggleOldPasswordTextVisibility() =>
       state = state.copyWith(isSecureOldPassword: !state.isSecureOldPassword);
 
   void toggleNewPasswordTextVisibility() =>
       state = state.copyWith(isSecureNewPassword: !state.isSecureNewPassword);
-
-  void toggleConfirmPasswordTextVisibility() => state = state.copyWith(
-      isSecureConfirmNewPassword: !state.isSecureConfirmNewPassword);
 
   Future<void> onSave(
     BuildContext context,
@@ -69,8 +62,8 @@ class _Notifier extends StateNotifier<_State> {
 
   Future<void> _handleChangePassword(BuildContext context) async {
     final response = await UserApiService.changePassword(
-      oldPassword: oldPasswordController.text.trim(),
-      newPassword: newPasswordController.text.trim(),
+      oldPassword: state.password,
+      newPassword: state.password1,
     );
 
     if (!context.mounted) return;
@@ -91,6 +84,15 @@ class _Notifier extends StateNotifier<_State> {
   }
 
   void onForgotPassword(BuildContext context) {}
+
+  void updatePassword(String value) =>
+      state = state.copyWith(password: value.trim());
+
+  void updateNewPassword(String value) =>
+      state = state.copyWith(password1: value.trim());
+
+  void updateConfirmNewPassword(String value) =>
+      state = state.copyWith(password2: value.trim());
 }
 
 final passwordManagerNotifierProvider =

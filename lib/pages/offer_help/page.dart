@@ -16,6 +16,7 @@ class OfferHelpPage extends ConsumerStatefulWidget {
   const OfferHelpPage({
     super.key,
     required this.postId,
+    required this.pageIsActive,
     this.price = '',
     this.response = '',
     this.fileUris = const [],
@@ -24,6 +25,7 @@ class OfferHelpPage extends ConsumerStatefulWidget {
   final int postId;
   final String price;
   final String response;
+  final bool pageIsActive;
   final List<String> fileUris;
 
   @override
@@ -112,7 +114,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             ),
                           ),
                           keyboardType: TextInputType.number,
-                          inputFormatters: [NumberInputFormatter()],
+                          inputFormatters: const [NumberInputFormatter()],
                           validator: Validator.validateName,
                           onChanged: notifier.updatePrice,
                           controller: _priceController,
@@ -191,8 +193,8 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                 child: AppButton.filled(
                   onPressed: !state.canPost
                       ? null
-                      : () => notifier.onPostRequest(
-                          context, _formKey, widget.postId),
+                      : () => notifier.onPostRequest(context, _formKey,
+                          widget.postId, widget.pageIsActive),
                   padding: EdgeInsets.symmetric(vertical: 14.0.h),
                   text: '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
                 ),

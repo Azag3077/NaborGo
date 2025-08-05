@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
-import '../../constants/asset_path.dart';
 import '../../constants/text_style_constants.dart';
 import '../../core/extensions/string.dart';
 import 'components/otp.dart';
@@ -91,81 +90,6 @@ class VerifyOtpPage extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class GetStarted extends StatelessWidget {
-  const GetStarted({super.key});
-
-  Widget _buildListTile({
-    required String leadingImage,
-    required String title,
-    required String subtitle,
-  }) {
-    return Column(
-      children: <Widget>[
-        ListTile(
-          leading: Image.asset(leadingImage),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16.0.spMin,
-              fontFamily: 'Roboto',
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12.0.spMin,
-              fontFamily: 'Roboto',
-            ),
-          ),
-        ),
-        const Divider(height: 0),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        12.0.verticalSpace,
-        Text(
-          "Let's get started",
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 24.0.spMin,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        4.0.verticalSpace,
-        Text(
-          'To ensure the security of your account and '
-          'protect against fraud, we require you to '
-          'complete our identity verification process',
-          style: TextStyle(
-            color: const Color(0xFF8D8A90),
-            fontSize: 14.0.spMin,
-            height: 1.6,
-          ),
-        ),
-        24.0.verticalSpace,
-        _buildListTile(
-          leadingImage: ImageAssetNames.idCard,
-          title: 'Photo ID',
-          subtitle: 'NIN, passport, driver’s '
-              'license, voter’s card supported.',
-        ),
-        _buildListTile(
-          leadingImage: ImageAssetNames.faceId,
-          title: 'Face ID',
-          subtitle: 'Confirm that the portrait matches the '
-              'picture on the identification document.',
-        ),
-      ],
     );
   }
 }

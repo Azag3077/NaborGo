@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/image.dart';
+import '../../../routers/router.dart';
 import '../../../screens/image_viewer/page.dart';
 
 class ImageGallery extends StatelessWidget {
@@ -11,21 +12,11 @@ class ImageGallery extends StatelessWidget {
   final List<String> imageUrls;
 
   void _onMediaTap(BuildContext context, int index) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierColor: Colors.transparent,
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return PhotoPreviewPage(
-            imageUrls: imageUrls,
-            initialIndex: index,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 500),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
+    navigateWithFade(
+      context,
+      PhotoPreviewPage(
+        imageUrls: imageUrls,
+        initialIndex: index,
       ),
     );
   }

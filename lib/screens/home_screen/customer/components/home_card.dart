@@ -134,7 +134,7 @@ class QuickRequestLoadingGrid extends StatelessWidget {
 class ServiceLoadingListView extends StatelessWidget {
   const ServiceLoadingListView({
     super.key,
-    this.length = 3,
+    this.length = 5,
     this.padding,
   });
 
@@ -143,12 +143,11 @@ class ServiceLoadingListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return ListView.builder(
       shrinkWrap: true,
       itemCount: length,
       padding: padding ?? EdgeInsets.all(16.0.sp),
       physics: const NeverScrollableScrollPhysics(),
-      separatorBuilder: (_, __) => SizedBox(height: 8.0.h),
       itemBuilder: (_, __) {
         return Container(
           height: 104.0.h,

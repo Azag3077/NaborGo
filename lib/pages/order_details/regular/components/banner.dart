@@ -31,7 +31,7 @@ class StatusBanner extends StatelessWidget {
     required this.onViewDisputeThread,
   });
 
-  final OrderDetails orderDetails;
+  final RegularOrder orderDetails;
   final String username;
   final bool isAccepting;
   final bool isCanceling;

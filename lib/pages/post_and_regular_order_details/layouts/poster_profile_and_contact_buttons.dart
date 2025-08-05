@@ -144,6 +144,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
             ),
             if (!status.isCompleted &&
                 !status.isRejected &&
+                !status.isCreated &&
                 !status.isCancelled &&
                 !status.isPending &&
                 !status.isAvailable &&

@@ -21,41 +21,43 @@ class BiometricsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: Padding(
-        padding: EdgeInsets.all(20.0.sp),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                Work4MeText.enableBiometrics,
-                style: Work4MeTextStyle.h6Medium,
+    return SafeArea(
+      child: PopScope(
+        canPop: false,
+        child: Padding(
+          padding: EdgeInsets.all(20.0.sp),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  Work4MeText.enableBiometrics,
+                  style: Work4MeTextStyle.h6Medium,
+                ),
               ),
-            ),
-            SizedBox(height: 25.0.sp),
-            SvgPicture.asset(Work4MeSvgAssets.biometric),
-            SizedBox(height: 25.0.sp),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: CustomOutlinedButton(
-                    text: Work4MeText.maybeLater,
-                    onPressed: onLater,
+              SizedBox(height: 25.0.sp),
+              SvgPicture.asset(Work4MeSvgAssets.biometric),
+              SizedBox(height: 25.0.sp),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: CustomOutlinedButton(
+                      text: Work4MeText.maybeLater,
+                      onPressed: onLater,
+                    ),
                   ),
-                ),
-                SizedBox(width: 15.0.sp),
-                Expanded(
-                  child: CustomFilledButton(
-                    text: Work4MeText.enable,
-                    onPressed: onEnable,
+                  SizedBox(width: 15.0.sp),
+                  Expanded(
+                    child: CustomFilledButton(
+                      text: Work4MeText.enable,
+                      onPressed: onEnable,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

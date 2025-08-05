@@ -69,11 +69,11 @@ void main() async {
 
   await Firebase.initializeApp(
     options: const FirebaseOptions(
-      apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
+      apiKey: r'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
       appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
       messagingSenderId: '560488732660',
       projectId: 'work4me-56f81',
-      storageBucket: 'work4me-56f81.firebasestorage.app',
+      storageBucket: r'work4me-56f81.firebasestorage.app',
     ),
   );
   await DioClient().initializeClient();
@@ -104,32 +104,33 @@ class _NaborGoState extends ConsumerState<NaborGo> {
   }
 
   void _handleDeepLink(Uri? uri) {
-    if (uri == null) return;
+      if (uri == null) return;
 
-    // Example: myapp:posts/123
-    final segments = uri.pathSegments;
-    if (segments.isEmpty) return;
+      // Example: myapp:posts/123
+      final segments = uri.pathSegments;
+      if (segments.isEmpty) return;
 
-    final id = int.tryParse(segments[0]);
-    if (id == null) return;
+      final id = int.tryParse(segments[0]);
+      if (id == null) return;
 
-    if (!mounted) return;
+      final ctx = navigatorKey.currentContext;
+      if (ctx == null || !ctx.mounted) return;
 
-    /// FIXME: We could search for the object by the specified [id] in
-    /// FIXME: any of the states it could be but there's no guarantee
-    /// FIXME: we would get a result or the latest. Best approach is
-    /// FIXME: to send the object instead of the id, or retain the
-    /// FIXME: id and provide an endpoint for getting the object.
-    pushNamed(
-      context,
-      OrderDetailsPageBuilder.routeName,
-      arguments: OrderDetailsPageBuilderArgs(
-        postId: id,
-        isRegularOrder: false,
-        isOwnedByCurrentUser: false, // TODO:: Get real value
-        routedFrom: PostOrderDetailsRoutedFrom.notification,
-      ),
-    );
+      /// FIXME: We could search for the object by the specified [id] in
+      /// FIXME: any of the states it could be but there's no guarantee
+      /// FIXME: we would get a result or the latest. Best approach is
+      /// FIXME: to send the object instead of the id, or retain the
+      /// FIXME: id and provide an endpoint for getting the object.
+      pushNamed(
+        ctx,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          postId: id,
+          isRegularOrder: false,
+          isOwnedByCurrentUser: false, // TODO:: Get real value
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
   }
 
   @override

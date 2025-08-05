@@ -80,7 +80,8 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
   Future<void> showOfferBottomSheet(
     BuildContext context,
-    int id, {
+    int id,
+    bool pageIsActive, {
     String? price,
     String? response,
     List<String>? fileUris,
@@ -93,6 +94,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
       isScrollControlled: true,
       builder: (_) => OfferHelpPage(
         postId: id,
+        pageIsActive: pageIsActive,
         price: price ?? '',
         response: response ?? '',
         fileUris: fileUris ?? [],

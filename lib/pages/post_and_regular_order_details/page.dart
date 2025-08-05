@@ -29,7 +29,7 @@ class OrderDetailsPageBuilderArgs {
   final bool isOwnedByCurrentUser;
   final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
-  final OrderDetails? order;
+  final RegularOrder? order;
 }
 
 class OrderDetailsPageBuilder extends StatelessWidget {

@@ -9,10 +9,13 @@ import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/feed.dart';
-import '../../routers/router.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../account/provider.dart';
 import '../help_feed/community/provider.dart';
+import '../order_details/providers.dart';
+import '../post_and_regular_order_details/page.dart';
+import '../vendor_profile/components/bottom_sheet.dart';
 
 final offerHelpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -132,6 +135,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     GlobalKey<FormState> formKey,
     int postId,
+    bool pageIsActive,
   ) async {
     final pNotifier = ref.read(profileNotifierProvider.notifier);
     if (pNotifier.isGuestUser(context, 'make an offer')) return;
@@ -150,11 +154,50 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (result.hasError) return showToast(result.error!.message);
 
-    pop(context);
-    showToast('Your offer was sent successfully');
-
     const status = RegularOrderStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);
     notifier.updateStatus(postId, status);
+    ref.invalidate(postAddressAndFilesFutureProvider(postId));
+    _handleSuccess(context, postId, pageIsActive);
+  }
+
+  Future<void> _handleSuccess(
+    BuildContext context,
+    int postId,
+    bool pageIsActive,
+  ) async {
+    final result = await showModalBottomSheet<int?>(
+      context: context,
+      enableDrag: false,
+      isScrollControlled: true,
+      barrierColor: Colors.transparent,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 600),
+      ),
+      builder: (_) => SuccessfulBottomSheet(
+        title: 'Offer Sent',
+        actionButtonText: 'View your offer',
+        showBackButton: pageIsActive,
+      ),
+    );
+
+    if (!context.mounted || result is! int) return;
+
+    if (result == 0) {
+      if (pageIsActive) return pop(context);
+
+      return pushReplacementNamed(
+        context,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          postId: postId,
+          isRegularOrder: false,
+          isOwnedByCurrentUser: false,
+          routedFrom: PostOrderDetailsRoutedFrom.community,
+        ),
+      );
+    }
+
+    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 }

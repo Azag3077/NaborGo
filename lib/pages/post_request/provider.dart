@@ -280,11 +280,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   Future<void> _handleSuccess(BuildContext context, (int, String) data) async {
-    pop(context);
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
       isScrollControlled: true,
+      barrierColor: Colors.transparent,
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
@@ -302,7 +302,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          // object: postDetails,
           postId: data.$1,
           isRegularOrder: false,
           isOwnedByCurrentUser: true,

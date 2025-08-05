@@ -44,16 +44,16 @@ class _TaskDetailsBaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-       margin: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
+      margin: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
+      clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.0.r),
-        boxShadow: [
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withAlpha(15),
-            blurRadius: 6,
-            offset: const Offset(0, 2)
-          ),
+              color: Colors.black.withAlpha(15),
+              blurRadius: 6,
+              offset: const Offset(0, 2)),
         ],
       ),
       child: MaterialButton(
@@ -108,20 +108,20 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                 triggerMode: ReadMoreTriggerMode.none,
                 style: Work4MeTextStyle.postContent,
               ),
-      
+
             /// The Images
             if (fileUris.isNotEmpty) ...[
               12.0.verticalSpace,
               ScatteredImageGrid(images: fileUris),
               4.0.verticalSpace
             ],
-      
+
             if (extra != null)
               Row(
                 children: <Widget>[
                   extra!,
                   8.0.horizontalSpace,
-                  if(status == null || status?.isPending == true)...[
+                  if (status == null || status?.isPending == true) ...[
                     IconButton(
                       onPressed: onShare,
                       style: IconButton.styleFrom(
@@ -163,7 +163,7 @@ class _TaskDetailsBaseCard extends StatelessWidget {
                   ]
                 ],
               ),
-      
+
             8.0.verticalSpace,
           ],
         ),
@@ -344,7 +344,6 @@ class OwnerTaskDetailsCard extends StatelessWidget {
     );
   }
 }
-
 
 class ScatteredImageGrid extends StatelessWidget {
   const ScatteredImageGrid({

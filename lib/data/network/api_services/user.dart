@@ -74,7 +74,7 @@ abstract class UserApiService {
     }
   }
 
-  static Future<ApiResponse> verifyEmailOrPhoneNumber({
+  static Future<ApiResponse<UserProfile>> verifyEmailOrPhoneNumber({
     required String text,
     required String code,
   }) async {
@@ -88,7 +88,10 @@ abstract class UserApiService {
           'code': code,
         },
       );
-      return ApiResponse(data: response.data['user']);
+      final data = response.data['authenticationData'];
+      final user = UserProfile.fromJson(data['user']);
+      DioClient.updateTokens(data);
+      return ApiResponse(data: user);
     } on DioException catch (err) {
       ApiError error = err.error as ApiError;
       if (err.type == DioExceptionType.badResponse) {

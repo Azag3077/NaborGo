@@ -24,7 +24,7 @@ class EditProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final state = ref.watch(editProfileNotifierProvider);
+    final isSecurePassword = ref.watch(editProfileNotifierProvider);
     final notifier = ref.read(editProfileNotifierProvider.notifier);
 
     late final String title;
@@ -42,7 +42,7 @@ class EditProfileScreen extends ConsumerWidget {
 
     if (isEmail) {
       title = 'Edit email';
-      label = 'edit address';
+      label = 'email address';
       value = userProfile.email ?? '';
       fieldLabel = 'Email';
       fieldHintText = 'Enter ${value.isEmpty ? '' : 'new '}email address';
@@ -73,7 +73,7 @@ class EditProfileScreen extends ConsumerWidget {
           children: <Widget>[
             if (value.isNotEmpty)
               CustomTextFormField(
-                readOnly: true,
+                enabled: false,
                 label: 'Current $label',
                 hintText: userProfile.email,
               ),
@@ -90,14 +90,14 @@ class EditProfileScreen extends ConsumerWidget {
             CustomTextFormField(
               label: Work4MeText.currentPassword,
               hintText: Work4MeText.currentPasswordHintText,
-              obscureText: state.isSecureOldPassword,
+              obscureText: isSecurePassword,
               onChanged: notifier.updatePassword,
               textInputAction: TextInputAction.next,
               validator: Validator.validateLoginPassword,
               margin: EdgeInsets.zero,
               suffixIcon: IconButton(
                 onPressed: notifier.toggleOldPasswordTextVisibility,
-                icon: state.isSecureOldPassword
+                icon: isSecurePassword
                     ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                     : SvgPicture.asset(Work4MeSvgAssets.eye),
               ),
