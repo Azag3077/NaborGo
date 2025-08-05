@@ -9,7 +9,9 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../data/network/constants.dart';
 import '../../../../routers/router.dart';
+import '../../../../screens/home_screen/customer/notifier.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/toast.dart';
 import '../../../order_details/regular/components/modals.dart';
@@ -21,6 +23,10 @@ import 'abs_provider.dart';
 final customerRegularOrderDetailsAsyncNotifierProvider =
     AsyncNotifierProviderFamily<CustomerRegularOrderNotifier,
         CustomerOrderDetails, (String, bool)>(CustomerRegularOrderNotifier.new);
+
+final customerDetailsChatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
+  return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
+});
 
 class CustomerRegularOrderNotifier
     extends VendorRegularOrderNotifier<CustomerOrderDetails, (String, bool)> {
@@ -37,7 +43,7 @@ class CustomerRegularOrderNotifier
     final result = await OrdersController.getCustomerOrderDetails(
         arg.$1, fetchFull, false);
 
-    if (result.order != null) _order = result.order;
+    _order = result.order ?? _order;
     return result.copyWith(order: _order);
   }
 
