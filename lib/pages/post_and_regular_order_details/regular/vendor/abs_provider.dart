@@ -10,25 +10,47 @@ import '../../../../utils/toast.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
 
-abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
+abstract class VendorRegularOrderNotifier<State,
+        Arg extends RegularOrderProviderArg>
     extends FamilyAsyncNotifier<State, Arg> {
   late final OrderDetailsPageNotifier _mainNotifier =
-      ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
+      ref.read(orderDetailsPageStateProvider(arg.orderId).notifier);
 
   FutureOr<State> fetchData(Arg arg);
 
   @override
   FutureOr<State> build(Arg arg) async {
+    _onStart();
     ref.onCancel(_onCancel);
     ref.onResume(_onResume);
 
-    return await fetchData(arg);
+    final result = await fetchData(arg);
+    _stopSilentlyReloadingAnim();
+    return result;
   }
 
-  void _onCancel() => WidgetsBinding.instance
-      .addPostFrameCallback((_) => _mainNotifier.updateSilentlyReloading(true));
+  void _onStart() => WidgetsBinding.instance.addPostFrameCallback((_) =>
+  ref.read(activeOrderDetailsIdProvider.notifier).state = arg.orderId);
+
+  void _onCancel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _mainNotifier.updateSilentlyReloading(true);
+      ref.invalidate(activeOrderDetailsIdProvider);
+    });
+  }
 
   Future<void> _onResume() async {
+    _onStart();
+    state = await AsyncValue.guard(() async => await fetchData(arg));
+    _mainNotifier.updateSilentlyReloading(false);
+  }
+
+  void _stopSilentlyReloadingAnim() =>
+      WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _mainNotifier.updateSilentlyReloading(false));
+
+  Future<void> updateState() async {
+    _mainNotifier.updateSilentlyReloading(true);
     state = await AsyncValue.guard(() async => await fetchData(arg));
     _mainNotifier.updateSilentlyReloading(false);
   }
@@ -50,7 +72,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
 
   Future<bool?> _declineOrder(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, true);
-    final response = await OrdersController.rejectOrder(arg.$1);
+    final response = await OrdersController.rejectOrder(arg.orderId);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.decline, false);
     if (!context.mounted) return null;
 
@@ -68,7 +90,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
 
   Future<DateTime?> acceptOrder(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrder(arg.$1);
+    final response = await OrdersController.acceptOrder(arg.orderId);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
     if (!context.mounted) return null;
 
@@ -102,7 +124,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
 
   Future<bool?> _acceptOrderPrice(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrderPrice(arg.$1);
+    final response = await OrdersController.acceptOrderPrice(arg.orderId);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
     if (!context.mounted) return null;
 
@@ -154,7 +176,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
   }
 
   Future<num?> _setOrderPrice(BuildContext context, num price) async {
-    final response = await OrdersController.setOrderPrice(arg.$1, price);
+    final response = await OrdersController.setOrderPrice(arg.orderId, price);
     if (!context.mounted) return null;
 
     if (response.hasError) {
@@ -172,7 +194,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
 
   Future<bool?> markOrderAsInProgress(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, true);
-    final response = await OrdersController.markOrderAsInProgress(arg.$1);
+    final response = await OrdersController.markOrderAsInProgress(arg.orderId);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.mark, false);
     if (!context.mounted) return null;
 
@@ -190,7 +212,7 @@ abstract class VendorRegularOrderNotifier<State, Arg extends (String, bool)>
 
   Future<DateTime?> markAsComplete(BuildContext context) async {
     showSpinnerDialog(context);
-    final result = await OrdersController.completeOrder(arg.$1, false);
+    final result = await OrdersController.completeOrder(arg.orderId, false);
     if (!context.mounted) return null;
     pop(context);
 

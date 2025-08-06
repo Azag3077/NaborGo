@@ -1,8 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../pages/post_and_regular_order_details/regular/customer/provider.dart';
-import '../../../pages/post_and_regular_order_details/regular/page.dart';
+import '../../../pages/post_and_regular_order_details/regular/vendor/provider.dart';
+import '../../../utils/providers.dart';
 import '../../../utils/toast.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
@@ -26,29 +27,7 @@ class ChatHubNotifier extends StateNotifier<void> {
       ref.read(unattendedOrderCountProvider.notifier).increment(orderId);
     });
 
-    _chatHub.onOrderStatusChanged((data) async {
-      try {
-        final orderId = data['id'] as String?;
-        final isPost = data['postId'] != null;
-
-        ref.invalidate(customerPendingActionsProvider);
-
-        final activeId = ref.read(activeOrderDetailsIdProvider);
-        if (activeId == orderId) {
-          final arg = (orderId!, false); // fetchFull = false
-          final provider = isPost
-              ? customerRegularOrderDetailsAsyncNotifierProvider(arg)
-              : customerRegularOrderDetailsAsyncNotifierProvider(arg);
-
-          ref.invalidate(provider);
-
-          await ref.read(provider.future);
-        }
-      } catch (e, stack) {
-        debugPrint('⚠️ Error in onOrderStatusChanged: $e\n$stack');
-        showToast('Something went wrong updating the order.'); // Optional
-      }
-    });
+    _chatHub.onOrderStatusChanged(_onOrderStatusChanged);
 
     _chatHub.onPostDetailStatusChanged((data) {
       //ref.invalidate(customerPendingActionsProvider);
@@ -63,5 +42,42 @@ class ChatHubNotifier extends StateNotifier<void> {
     });
 
     await _chatHub.connect();
+  }
+
+  void _onOrderStatusChanged(Map<String, dynamic> data) {
+    ref.invalidate(customerPendingActionsProvider);
+
+    final orderId = data['id'] as String?;
+    final activeId = ref.read(activeOrderDetailsIdProvider);
+    if (activeId != orderId) return;
+
+    final currentUser = ref.read(userProfileProvider)!;
+
+    /// It's a RegularOrder
+    if (data['postId'] == null) {
+      final arg = RegularOrderProviderArg(orderId: orderId!);
+      if (currentUser.roleNames.first.isVendor) {
+        final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
+        ref.read(provider.notifier).updateState();
+      } else {
+        final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
+        ref.read(provider.notifier).updateState();
+      }
+    }
+
+    /// It's a PostOrder
+    else {
+      final orderOwnerId = data['userId'];
+
+      /// Post belongs to current user therefore user is a customer
+      if (currentUser.id == orderOwnerId) {
+        /// Do the logic for post here
+      }
+
+      /// Post doesn't belongs to current user therefore user is an helper.
+      else {
+        /// Do the logic for post here
+      }
+    }
   }
 }

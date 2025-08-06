@@ -16,21 +16,20 @@ final vendorRegularOrderDetailsAsyncNotifierProvider =
     AsyncNotifierProviderFamily<
         VendorRegularOrderDetailsNotifier,
         VendorOrderDetails,
-        (String, bool)>(VendorRegularOrderDetailsNotifier.new);
+        RegularOrderProviderArg>(VendorRegularOrderDetailsNotifier.new);
 
-class VendorRegularOrderDetailsNotifier
-    extends VendorRegularOrderNotifier<VendorOrderDetails, (String, bool)> {
+class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
+    VendorOrderDetails, RegularOrderProviderArg> {
   final _stateProvider = vendorOrdersFutureNotifierProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
-      ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
+      ref.read(orderDetailsPageStateProvider(arg.orderId).notifier);
 
   RegularOrder? _order;
 
   @override
-  Future<VendorOrderDetails> fetchData((String, bool) arg) async {
-    final fetchFull = arg.$2 && !state.hasValue;
-    final result =
-        await OrdersController.getVendorOrderDetails(arg.$1, fetchFull);
+  Future<VendorOrderDetails> fetchData(RegularOrderProviderArg arg) async {
+    final result = await OrdersController.getVendorOrderDetails(
+        arg.orderId, arg.fetchFull && !state.hasValue);
 
     if (result.order != null) _order = result.order;
 
@@ -62,11 +61,11 @@ class VendorRegularOrderDetailsNotifier
 
       if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, value.status);
-        notifier.updateStatusDateChanged(arg.$1, statusDateChanged);
+        notifier.updateStatus(arg.orderId, value.status);
+        notifier.updateStatusDateChanged(arg.orderId, statusDateChanged);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.$1);
+        notifier.removeSingle(arg.orderId);
       }
     }
   }
@@ -92,10 +91,10 @@ class VendorRegularOrderDetailsNotifier
 
       if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, value.status);
+        notifier.updateStatus(arg.orderId, value.status);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.$1);
+        notifier.removeSingle(arg.orderId);
       }
     }
   }
@@ -117,7 +116,7 @@ class VendorRegularOrderDetailsNotifier
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
-      notifier.updateStatus(arg.$1, value.status);
+      notifier.updateStatus(arg.orderId, value.status);
     }
   }
 
@@ -154,7 +153,7 @@ class VendorRegularOrderDetailsNotifier
 
       if (tab.isAll || tab.isActive) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updatePrice(arg.$1, setPriceResult);
+        notifier.updatePrice(arg.orderId, setPriceResult);
       }
     }
   }
@@ -178,7 +177,7 @@ class VendorRegularOrderDetailsNotifier
 
       if (tab.isAll || tab.isActive) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, status);
+        notifier.updateStatus(arg.orderId, status);
       }
     }
   }
@@ -202,7 +201,7 @@ class VendorRegularOrderDetailsNotifier
 
       if (tab.isAll || tab.isActive) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, status);
+        notifier.updateStatus(arg.orderId, status);
       }
     }
   }
@@ -225,7 +224,7 @@ class VendorRegularOrderDetailsNotifier
     for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (ref.exists(_stateProvider(tab))) {
         final notifier = ref.read(_stateProvider(tab).notifier);
-        notifier.updateOnHold(arg.$1, true);
+        notifier.updateOnHold(arg.orderId, true);
       }
     }
   }

@@ -62,7 +62,8 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       service: service,
                       reference: details?.reference,
                     ),
-                    if (!mainState.isSilentlyReloading)
+                    // if (!mainState.isSilentlyReloading)
+                    // if (!isLoading)
                       CustomerOrderStatusLayout(
                         details: details,
                         username: username.split(' ').first,

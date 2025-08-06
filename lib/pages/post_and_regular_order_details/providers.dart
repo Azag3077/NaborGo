@@ -24,6 +24,30 @@ import '../order_details/regular/customer/unread_chat_count_notifier.dart';
 /// [VendorRegularOrderDetailsPage]
 ///
 
+/// Tracks the currently opened order details page
+final activeOrderDetailsIdProvider = StateProvider<String?>((_) => null);
+
+class RegularOrderProviderArg {
+  const RegularOrderProviderArg({
+    required this.orderId,
+    this.fetchFull = false,
+  });
+
+  final String orderId;
+  final bool fetchFull;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is RegularOrderProviderArg &&
+            runtimeType == other.runtimeType &&
+            orderId == other.orderId;
+  }
+
+  @override
+  int get hashCode => orderId.hashCode;
+}
+
 final orderDetailsPageStateProvider = NotifierProviderFamily<
     OrderDetailsPageNotifier,
     OrderDetailsPageState,

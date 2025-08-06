@@ -402,7 +402,7 @@ class AnimatedAlertBanner extends ConsumerWidget {
 
     return CustomAnimatedSwitcher(
       borderRadius: borderRadius,
-      duration: duration ?? 200.ms,
+      duration: duration ?? 300.ms,
       value: target != null || (shouldShowBanner ?? false),
       child: child
           .animate(

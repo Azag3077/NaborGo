@@ -21,27 +21,29 @@ import '../../providers.dart';
 import 'abs_provider.dart';
 
 final customerRegularOrderDetailsAsyncNotifierProvider =
-    AsyncNotifierProviderFamily<CustomerRegularOrderNotifier,
-        CustomerOrderDetails, (String, bool)>(CustomerRegularOrderNotifier.new);
+    AsyncNotifierProviderFamily<
+        CustomerRegularOrderNotifier,
+        CustomerOrderDetails,
+        RegularOrderProviderArg>(CustomerRegularOrderNotifier.new);
 
-final customerDetailsChatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
+final customerDetailsChatHubProvider =
+    StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
 });
 
-class CustomerRegularOrderNotifier
-    extends VendorRegularOrderNotifier<CustomerOrderDetails, (String, bool)> {
+class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
+    CustomerOrderDetails, RegularOrderProviderArg> {
   final _stateProvider = customerOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
-      ref.read(orderDetailsPageStateProvider(arg.$1).notifier);
+      ref.read(orderDetailsPageStateProvider(arg.orderId).notifier);
 
   RegularOrder? _order;
   bool? _wasCanceled;
 
   @override
-  Future<CustomerOrderDetails> fetchData((String, bool) arg) async {
-    final fetchFull = arg.$2 && !state.hasValue;
+  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg) async {
     final result = await OrdersController.getCustomerOrderDetails(
-        arg.$1, fetchFull, false);
+        arg.orderId, arg.fetchFull && !state.hasValue, false);
 
     _order = result.order ?? _order;
     return result.copyWith(order: _order);
@@ -77,11 +79,11 @@ class CustomerRegularOrderNotifier
 
       if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, value.status);
-        notifier.updateStatusDateChanged(arg.$1, statusDateChanged);
+        notifier.updateStatus(arg.orderId, value.status);
+        notifier.updateStatusDateChanged(arg.orderId, statusDateChanged);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.$1);
+        notifier.removeSingle(arg.orderId);
       }
     }
   }
@@ -91,7 +93,7 @@ class CustomerRegularOrderNotifier
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
     final result =
-        await OrdersController.generateRegularOrderPaymentLink(arg.$1);
+        await OrdersController.generateRegularOrderPaymentLink(arg.orderId);
 
     if (!context.mounted) return;
     pop(context);
@@ -142,7 +144,7 @@ class CustomerRegularOrderNotifier
     for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg.$1, data.statusDateChanged);
+      notifier.updateStatusDateChanged(arg.orderId, data.statusDateChanged);
     }
   }
 
@@ -150,7 +152,7 @@ class CustomerRegularOrderNotifier
     final result = await pushNamed(
       context,
       RateVendorPage.routeName,
-      arguments: (arg.$1, true),
+      arguments: (arg.orderId, true),
     );
 
     if (result == true && context.mounted) {
@@ -174,7 +176,7 @@ class CustomerRegularOrderNotifier
       ),
       builder: (_) {
         return WhereIsMyVendorModal(
-          id: arg.$1,
+          id: arg.orderId,
           vendorName: vendorName,
         );
       },
@@ -184,7 +186,7 @@ class CustomerRegularOrderNotifier
   Future<void> onConfirmInProgress(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.confirmInProgress, true);
     final response =
-        await OrdersController.confirmOrderInProgress(arg.$1, true);
+        await OrdersController.confirmOrderInProgress(arg.orderId, true);
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.confirmInProgress, false);
 
@@ -208,14 +210,14 @@ class CustomerRegularOrderNotifier
     for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg.$1, response.data!);
+      notifier.updateStatusDateChanged(arg.orderId, response.data!);
     }
   }
 
   Future<void> onServiceHasStarted(BuildContext context) async {
     _mainNotifier.updateLoadingButton(BtnLoadingStates.serviceNotStarted, true);
     final response =
-        await OrdersController.confirmOrderInProgress(arg.$1, false);
+        await OrdersController.confirmOrderInProgress(arg.orderId, false);
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.serviceNotStarted, false);
 
@@ -230,7 +232,7 @@ class CustomerRegularOrderNotifier
     for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (!ref.exists(_stateProvider(tab))) continue;
       final notifier = ref.read(_stateProvider(tab).notifier);
-      notifier.updateStatusDateChanged(arg.$1, response.data!);
+      notifier.updateStatusDateChanged(arg.orderId, response.data!);
     }
 
     if (!context.mounted) return;
@@ -267,10 +269,10 @@ class CustomerRegularOrderNotifier
 
       if (tab.isAll || tab.isCancelled) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.$1, value.status);
+        notifier.updateStatus(arg.orderId, value.status);
       } else {
         /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.$1);
+        notifier.removeSingle(arg.orderId);
       }
     }
   }
@@ -292,7 +294,7 @@ class CustomerRegularOrderNotifier
       final provider = _stateProvider(tab);
       if (!ref.exists(provider)) continue;
       final notifier = ref.read(provider.notifier);
-      notifier.updateStatus(arg.$1, value.status);
+      notifier.updateStatus(arg.orderId, value.status);
     }
   }
 
@@ -329,7 +331,7 @@ class CustomerRegularOrderNotifier
 
       if (tab.isAll || tab.isActive) {
         /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updatePrice(arg.$1, setPriceResult);
+        notifier.updatePrice(arg.orderId, setPriceResult);
       }
     }
   }
@@ -352,7 +354,7 @@ class CustomerRegularOrderNotifier
     for (var tab in [OrderTab.$All, OrderTab.$Active]) {
       if (ref.exists(_stateProvider(tab))) {
         final notifier = ref.read(_stateProvider(tab).notifier);
-        notifier.updateOnHold(arg.$1, true);
+        notifier.updateOnHold(arg.orderId, true);
       }
     }
   }
