@@ -140,12 +140,11 @@ class _NaborGoState extends ConsumerState<NaborGo> {
     if (ctx == null || !ctx.mounted) return;
 
     final segments = uri.pathSegments;
-    if (segments.length < 2) return;
+    if (segments.isEmpty) return;
+     // 'posts' or 'orders'
+    final id = segments[0];         // Could be int (post) or string (UUID for orders)
 
-    final type = segments[0];       // 'posts' or 'orders'
-    final id = segments[1];         // Could be int (post) or string (UUID for orders)
-
-    if (type == 'posts') {
+    if (uri.host == 'item') {
       final postId = int.tryParse(id);
       if (postId == null) return;
 
@@ -160,7 +159,7 @@ class _NaborGoState extends ConsumerState<NaborGo> {
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
-    } else if (type == 'orders') {
+    } else if (uri.host == 'order') {
       pushNamed(
         ctx,
         OrderDetailsPageBuilder.routeName,
