@@ -103,7 +103,7 @@ class _NaborGoState extends ConsumerState<NaborGo> {
         (message) => FCMHelper.foregroundMessagingHandler(ref, message));
   }
 
-  void _handleDeepLink(Uri? uri) {
+  void _handleDeepLink1(Uri? uri) {
       if (uri == null) return;
 
       // Example: myapp:posts/123
@@ -131,6 +131,47 @@ class _NaborGoState extends ConsumerState<NaborGo> {
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
+  }
+
+  void _handleDeepLink(Uri? uri) {
+    if (uri == null) return;
+
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
+
+    final segments = uri.pathSegments;
+    if (segments.length < 2) return;
+
+    final type = segments[0];       // 'posts' or 'orders'
+    final id = segments[1];         // Could be int (post) or string (UUID for orders)
+
+    if (type == 'posts') {
+      final postId = int.tryParse(id);
+      if (postId == null) return;
+
+      pushNamed(
+        ctx,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          postId: postId,
+          isRegularOrder: false,
+          isOwnedByCurrentUser: false, //We cannot determine this at this point. 
+          //We should determine it inside the post component. if userId == currentUserId
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+    } else if (type == 'orders') {
+      pushNamed(
+        ctx,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          postId: id,
+          isRegularOrder: true,
+          isOwnedByCurrentUser: true,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+    }
   }
 
   @override
