@@ -308,13 +308,46 @@ class MainDetailsPage extends ConsumerWidget {
                   ),
                   if (!status.isPending && !status.isAvailable) PriceLayout(price),
 
-                  if ((imageUrls ?? []).isNotEmpty)
-                    AttachedImagesLayout(
-                      imagesUrl: imageUrls ?? [],
-                      imageGridIsExpanded: imageGridIsExpanded,
-                      toggleImageGridExpansion:
-                      toggleImageGridExpansion,
-                    ),
+                  (imageUrls != null && imageUrls!.isNotEmpty)
+                    ? AttachedImagesLayout(
+                        imagesUrl: imageUrls!,
+                        imageGridIsExpanded: imageGridIsExpanded,
+                        toggleImageGridExpansion: toggleImageGridExpansion,
+                      )
+                    : !isCurrentUserCustomer
+                        ? Padding(
+                            padding: EdgeInsets.only(top: 16.0.h, bottom: 20.0.h),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 24.0.h),
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(12.0.r),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.image_not_supported_outlined,
+                                    size: 40.0,
+                                    color: Color(0xFF9E9E9E),
+                                  ),
+                                  8.0.verticalSpace,
+                                  Text(
+                                    'No media attached for this help request.',
+                                    style: TextStyle(
+                                      fontSize: 14.0.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF7E7E7E),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+
+
                   /// 📋 Request Details
                   // SharedDetailLayout(
                   //   username: username,
