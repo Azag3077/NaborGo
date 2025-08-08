@@ -5,8 +5,10 @@ import '../components/webview.dart';
 import '../core/extensions/string.dart';
 import '../pages/account/page.dart';
 import '../pages/contact_support/page.dart';
+import '../pages/current_vendor_profile/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
+import '../pages/helper_profile_preview/page.dart';
 import '../pages/issue_report/page.dart';
 import '../pages/kyc/page.dart';
 import '../pages/kyc/steps/step1_doc_type/page.dart';
@@ -20,8 +22,8 @@ import '../pages/kyc/steps/step_6_bvn/page.dart';
 import '../pages/login/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
-import '../pages/post_and_regular_order_details/page.dart';
 import '../pages/password_manager/page.dart';
+import '../pages/post_and_regular_order_details/page.dart';
 import '../pages/profile/page.dart';
 import '../pages/rate_vendor/page.dart';
 import '../pages/registration/page.dart';
@@ -83,7 +85,11 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   IssueReportPage.routeName: (context) => const IssueReportPage(),
   DisputePage.routeName: (context) => DisputePage(_getArgs(context)),
   ContactSupportPage.routeName: (context) => const ContactSupportPage(),
+  CurrentVendorProfilePage.routeName: (context) =>
+      const CurrentVendorProfilePage(),
   InAppWebViewPage.routeName: (context) => InAppWebViewPage(_getArgs(context)),
+  HelperProfilePreviewPage.routeName: (context) =>
+      HelperProfilePreviewPage(_getArgs(context)),
 
   ///
   AppRoutes.otpVerification.routeName: (context) =>

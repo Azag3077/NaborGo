@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/animated_widgets.dart';
 import '../../../constants/color_constants.dart';
 import '../components/title_text.dart';
 
 class TaskDescriptionLayout extends StatelessWidget {
   const TaskDescriptionLayout({
     super.key,
-    required this.title,
+    this.title,
     this.content,
     this.onEdit,
   });
 
-  final String title;
+  final String? title;
   final String? content;
   final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
+    final noContent = title == null && content == null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -25,7 +28,24 @@ class TaskDescriptionLayout extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            const TitleText('Job Note'),
+            Row(
+              spacing: 8.0.w,
+              children: <Widget>[
+                const TitleText('Job Notes'),
+                if (noContent)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 8.0.h),
+                    child: SizedBox.square(
+                      dimension: 10.0.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 1.6.w,
+                        color: epicBlue,
+                        backgroundColor: epicBlueSecondary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             if (onEdit != null)
               IconButton(
                 onPressed: onEdit,
@@ -41,21 +61,29 @@ class TaskDescriptionLayout extends StatelessWidget {
               35.0.verticalSpace,
           ],
         ),
-        if (content != null) ...[
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 14.0.spMin,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          4.0.verticalSpace,
-        ],
-        Text(
-          content ?? title,
-          style: TextStyle(
-            fontSize: 14.0.spMin,
-            fontWeight: FontWeight.normal,
+        CustomAnimatedSwitcher(
+          value: !noContent,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (content != null) ...[
+                Text(
+                  title ?? '',
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                4.0.verticalSpace,
+              ],
+              Text(
+                content ?? title ?? '',
+                style: TextStyle(
+                  fontSize: 14.0.spMin,
+                  fontWeight: FontWeight.normal,
+                ),
+              ),
+            ],
           ),
         ),
         8.0.verticalSpace,

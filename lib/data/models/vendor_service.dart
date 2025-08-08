@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 class VendorService {
   VendorService({
     required this.id,
@@ -56,17 +58,20 @@ class VendorUserService {
   const VendorUserService({
     required this.id,
     required this.name,
+    required this.description,
     required this.isActive,
   });
 
   final String id;
   final String name;
+  final String? description;
   final bool isActive;
 
   factory VendorUserService.fromJson(Map<String, dynamic> json) {
     return VendorUserService(
       id: json['id'],
       name: json['serviceName'],
+      description: json['description'],
       isActive: json['isActive'],
     );
   }
@@ -74,12 +79,106 @@ class VendorUserService {
   VendorUserService copyWith({
     String? id,
     String? name,
+    String? description,
     bool? isActive,
   }) {
     return VendorUserService(
       id: id ?? this.id,
       name: name ?? this.name,
+      description: description ?? this.description,
       isActive: isActive ?? this.isActive,
     );
+  }
+}
+
+class VendorUser {
+  const VendorUser({
+    required this.ordersCompleted,
+    required this.completionRate,
+    required this.cancellationRate,
+    required this.averageRating,
+    required this.totalReviews,
+    required this.trustLevel,
+    required this.visibilityScore,
+    required this.vendorServices,
+  });
+
+  final int ordersCompleted;
+  final double completionRate;
+  final double cancellationRate;
+  final double averageRating;
+  final int totalReviews;
+  final String trustLevel;
+  final VisibilityScore visibilityScore;
+  final List<VendorUserService> vendorServices;
+
+  factory VendorUser.fromJson(Map<String, dynamic> json) {
+    return VendorUser(
+      ordersCompleted: json['ordersCompleted'],
+      completionRate: json['completionRate'],
+      cancellationRate: json['cancellationRate'],
+      averageRating: json['averageRating'],
+      totalReviews: json['totalReviews'],
+      trustLevel: json['trustLevel'],
+      visibilityScore: VisibilityScore.parse(json['visibilityScore']),
+      vendorServices: List.from(json['vendorServices'])
+          .map((e) => VendorUserService.fromJson(e))
+          .toList(),
+    );
+  }
+
+  VendorUser copyWith({
+    int? ordersCompleted,
+    double? completionRate,
+    double? cancellationRate,
+    double? averageRating,
+    int? totalReviews,
+    String? trustLevel,
+    VisibilityScore? visibilityScore,
+    List<VendorUserService>? vendorServices,
+  }) {
+    return VendorUser(
+      ordersCompleted: ordersCompleted ?? this.ordersCompleted,
+      completionRate: completionRate ?? this.completionRate,
+      cancellationRate: cancellationRate ?? this.cancellationRate,
+      averageRating: averageRating ?? this.averageRating,
+      totalReviews: totalReviews ?? this.totalReviews,
+      trustLevel: trustLevel ?? this.trustLevel,
+      visibilityScore: visibilityScore ?? this.visibilityScore,
+      vendorServices: vendorServices ?? this.vendorServices,
+    );
+  }
+}
+
+enum VisibilityScore {
+  $Low,
+  $Medium,
+  $High;
+
+  String get label => name.replaceAll(r'$', '');
+
+  static VisibilityScore parse(String str) =>
+      values.singleWhere((e) => e.label == str);
+
+  Color get bgColor {
+    switch (this) {
+      case $Low:
+        return const Color(0xFFE0F7FA); // Light teal
+      case $Medium:
+        return const Color(0xFFFFF3E0); // Light orange
+      case $High:
+        return const Color(0xFFFFEBEE); // Light red
+    }
+  }
+
+  Color get fgColor {
+    switch (this) {
+      case $Low:
+        return const Color(0xFF006064); // Dark teal
+      case $Medium:
+        return const Color(0xFFE65100); // Deep orange
+      case $High:
+        return const Color(0xFFB71C1C); // Dark red
+    }
   }
 }

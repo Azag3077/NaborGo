@@ -71,13 +71,10 @@ abstract class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
-  static Future<List<VendorUserService>> getVendorUserServices() async {
-    const path = '$vendorServicesEndpoint/me';
-    final response = await DioClient.dio.get(path);
+  static Future<VendorUser> getVendorUser() async {
+    final response = await DioClient.dio.get('/vendors/me');
 
-    return (response.data as List)
-        .map((json) => VendorUserService.fromJson(json))
-        .toList();
+    return VendorUser.fromJson(response.data);
   }
 
   static Future<ApiResponse<bool>> updateAvailability(
@@ -86,6 +83,20 @@ abstract class ServicesController {
   ) async {
     final path = '$vendorServicesEndpoint/$id/availability';
     final data = {'isActive': isActive};
+    try {
+      await DioClient.dio.put(path, data: data);
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> updateDescription(
+    String id,
+    String description,
+  ) async {
+    final path = '$vendorServicesEndpoint/$id/description';
+    final data = {'description': description};
     try {
       await DioClient.dio.put(path, data: data);
       return ApiResponse(data: true);
@@ -104,6 +115,25 @@ abstract class ServicesController {
       vendorReviewsEndpoint,
       queryParameters: {
         'VendorServiceId': id,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+      },
+    );
+
+    return PaginatedResponse.fromJson(response.data, Review.fromJson);
+  }
+
+  static Future<PaginatedResponse<Review>> getHelperReviews({
+    required String id,
+    String? searchTerm,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+    final response = await DioClient.dio.get(
+      '/helper/reviews',
+      queryParameters: {
+        'UserId': id,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,

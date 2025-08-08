@@ -18,8 +18,6 @@ import 'buttons.dart';
 
 final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
 
-final _commentStateProvider = StateProvider.autoDispose<String>((_) => '');
-
 final _selectedDateStateProvider =
     StateProvider.autoDispose<DateTime?>((_) => null);
 
@@ -131,13 +129,48 @@ class _TimePickerSheetContent extends StatelessWidget {
   }
 }
 
-class BookADateBottomSheet extends ConsumerWidget {
+class BookADateBottomSheet extends ConsumerStatefulWidget {
   const BookADateBottomSheet({
     super.key,
+    this.data,
     required this.onConfirmOrder,
   });
 
-  final Function(DateTime?, String, List<String>) onConfirmOrder;
+  final Function(DateTime?, String?, List<String>) onConfirmOrder;
+  final (DateTime?, String?, List<String>)? data;
+
+  @override
+  ConsumerState<BookADateBottomSheet> createState() =>
+      _BookADateBottomSheetState();
+}
+
+class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
+  final _commentController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _commentController.text = widget.data?.$2 ?? '';
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final startDate = widget.data?.$1;
+      final imagesUrl = widget.data?.$3;
+      ref.read(_isNowProvider.notifier).state = startDate == null;
+      ref.read(_selectedDateStateProvider.notifier).state = startDate;
+      ref.read(postRequestPageProvider.notifier).addImages(imagesUrl);
+
+      if (startDate != null) {
+        final startTime = TimeOfDay.fromDateTime(startDate);
+        ref.read(_selectedTimeStateProvider.notifier).state = startTime;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
 
   Future<void> _onPickDate(WidgetRef ref) async {
     final datetime = ref.read(_selectedDateStateProvider);
@@ -167,7 +200,10 @@ class BookADateBottomSheet extends ConsumerWidget {
   }
 
   Future<void> _onContinue(WidgetRef ref) async {
-    final comment = ref.read(_commentStateProvider);
+    String? comment;
+    final text = _commentController.text.trim();
+    if (text.isNotEmpty) comment = text;
+    
     final selectedDatetime = ref.read(_selectedDateStateProvider);
     final time = ref.read(_selectedTimeStateProvider);
 
@@ -177,7 +213,7 @@ class BookADateBottomSheet extends ConsumerWidget {
     );
 
     final state = ref.read(postRequestPageProvider);
-    onConfirmOrder(datetime, comment, state.filePaths.toList());
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList());
   }
 
   Widget _buildTabButton({
@@ -218,7 +254,7 @@ class BookADateBottomSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isNow = ref.watch(_isNowProvider);
     final selectedDate = ref.watch(_selectedDateStateProvider);
     final selectedTime = ref.watch(_selectedTimeStateProvider);
@@ -228,7 +264,8 @@ class BookADateBottomSheet extends ConsumerWidget {
 
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
-      title: 'When do you need this service?',
+      title:
+          widget.data == null ? 'When do you need this service?' : 'Edit Order',
       titleStyle: Theme.of(context).textTheme.titleSmall,
       titlePadding: EdgeInsets.only(top: 0.0.h),
       contentPadding: EdgeInsets.symmetric(horizontal: 18.0.w),
@@ -261,8 +298,7 @@ class BookADateBottomSheet extends ConsumerWidget {
             radius: 12.0.r,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
-            onChanged: (value) =>
-                ref.read(_commentStateProvider.notifier).state = value,
+            controller: _commentController,
           ),
           16.0.verticalSpace,
           SelectionOutlinedButton<AttachMode>(
@@ -429,20 +465,19 @@ class SuccessfulBottomSheet extends ConsumerWidget {
               onPressed: () => pop(context, 0),
             ),
             16.0.verticalSpace,
-
             if (showBackButton)
-            OutlinedButton(
-              onPressed: () => pop(context, 1),
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 12.0.h),
-                foregroundColor: epicBlue,
-                side: BorderSide(color: epicBlue, width: 1.4.w),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0.r),
+              OutlinedButton(
+                onPressed: () => pop(context, 1),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 12.0.h),
+                  foregroundColor: epicBlue,
+                  side: BorderSide(color: epicBlue, width: 1.4.w),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
                 ),
+                child: const Center(child: Text('Back to home')),
               ),
-              child: const Center(child: Text('Back to home')),
-            ),
           ],
         ),
       ),

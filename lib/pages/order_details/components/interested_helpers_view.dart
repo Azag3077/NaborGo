@@ -104,7 +104,7 @@ class InterestedHelpersView extends StatelessWidget {
                 isAccepting: isAccepting,
                 onIgnore: () => onIgnoreOffer(id),
                 onAccept: () => onAcceptOffer(id),
-                onOfferProfile: () {},
+                onOfferProfile: () => onOfferProfile(interestedHelper),
               );
             })
 
@@ -264,45 +264,49 @@ class _InterestedHelperCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         /// Header: User image + name + duration
-        Row(
-          spacing: 8.0.w,
-          children: <Widget>[
-            ProfileImage(imageUrl: interestedHelper.photoFileUri),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    interestedHelper.name,
-                    style: Work4MeTextStyle.userName,
-                  ),
-                  Row(
-                    spacing: 3.0.w,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        interestedHelper.createdOn.timeAgo1(),
-                        style: Work4MeTextStyle.distanceTimeAgo,
-                      ),
-                      SizedBox.square(
-                        dimension: 3.0.w,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            shape: const CircleBorder(),
-                            color: Colors.grey.shade600,
+        GestureDetector(
+          onTap: onOfferProfile,
+          child: Row(
+            spacing: 8.0.w,
+            children: <Widget>[
+              ProfileImage(imageUrl: interestedHelper.photoFileUri),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      interestedHelper.name,
+                      style: Work4MeTextStyle.userName,
+                    ),
+                    Row(
+                      spacing: 3.0.w,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          interestedHelper.createdOn.timeAgo1(),
+                          style: Work4MeTextStyle.distanceTimeAgo,
+                        ),
+                        SizedBox.square(
+                          dimension: 3.0.w,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              shape: const CircleBorder(),
+                              color: Colors.grey.shade600,
+                            ),
                           ),
                         ),
-                      ),
-                      Text(
-                        interestedHelper.distanceAwayInMetres.formatDistance(),
-                        style: Work4MeTextStyle.distanceTimeAgo,
-                      ),
-                    ],
-                  ),
-                ],
+                        Text(
+                          interestedHelper.distanceAwayInMetres
+                              .formatDistance(),
+                          style: Work4MeTextStyle.distanceTimeAgo,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         12.0.verticalSpace,
 
@@ -356,7 +360,7 @@ class _InterestedHelperCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Text(
-                  interestedHelper.address,
+                  interestedHelper.neighborhood,
                   style: Work4MeTextStyle.distanceTimeAgo
                       .copyWith(fontSize: 14.0.spMin),
                 ), // Fixme;;

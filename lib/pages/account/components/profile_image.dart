@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/color_constants.dart';
+import '../../../routers/app_routes.dart';
 import '../../../screens/chat/components/profile_image.dart';
 import '../../../screens/image_viewer/page.dart';
 
@@ -54,24 +55,7 @@ class UserProfileImage extends StatelessWidget {
 
   void _onView(BuildContext context) {
     if (imageUrl.isEmpty) return;
-
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierColor: Colors.transparent,
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return PhotoPreviewPage(
-            imageUrls: [imageUrl],
-            initialIndex: 0,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 500),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
-    );
+    navigateWithFade(context, PhotoPreviewPage(imageUrls: [imageUrl]));
   }
 
   @override

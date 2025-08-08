@@ -32,14 +32,12 @@ class TitleLabelTexts extends StatelessWidget {
               ),
             ),
             if (title == null)
-              Center(
-                child: SizedBox.square(
-                  dimension: 10.0.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.6.w,
-                    color: epicBlue,
-                    backgroundColor: epicBlueSecondary,
-                  ),
+              SizedBox.square(
+                dimension: 10.0.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.6.w,
+                  color: epicBlue,
+                  backgroundColor: epicBlueSecondary,
                 ),
               ),
           ],

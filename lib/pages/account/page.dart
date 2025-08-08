@@ -10,7 +10,6 @@ import '../../constants/text_constants.dart';
 import '../../utils/providers.dart';
 import '../unauthenticated/page.dart';
 import 'components/account_title_text.dart';
-import 'components/availability_layout.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
 
@@ -101,9 +100,6 @@ class AccountScreen extends ConsumerWidget {
             leadingIconData: Icons.headset_mic,
             titleText: 'Contact support',
           ),
-
-          if (userProfile.roleNames.first.isVendor)
-            const VendorAvailabilityLayout(),
 
           if (isSignedIn) ...[
             const AccountTitleText('Edit Profile'),

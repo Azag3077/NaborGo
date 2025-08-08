@@ -15,11 +15,12 @@ import '../../../utils/toast.dart';
 import '../../dispute/page.dart';
 import '../../help_feed/community/provider.dart';
 import '../../help_feed/my_post/provider.dart';
+import '../../helper_profile_preview/page.dart';
 import '../../issue_report/page.dart';
-import '../../rate_vendor/page.dart';
 import '../../order_details/components/modals.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
+import '../../rate_vendor/page.dart';
 
 final customerPostOrderDetailsStateProvider =
     NotifierProviderFamily<_Notifier, _State, int>(_Notifier.new);
@@ -103,7 +104,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
         );
   }
 
-  void onOfferProfile(BuildContext context, InterestedHelper offer) {}
+  void onOfferProfile(BuildContext context, InterestedHelper offer) =>
+      pushNamed(context, HelperProfilePreviewPage.routeName, arguments: offer);
 
   Future<void> onIgnoreOffer(BuildContext context, int offerId) async {
     final userId = ref.read(userProfileProvider)!.id;

@@ -11,7 +11,7 @@ const deviceTokens = '/device-tokens';
 const refreshTokensEndpoint = '/refresh-tokens';
 const servicesEndpoint = '/services';
 const vendorServicesEndpoint = '/vendor-services';
-const vendorReviewsEndpoint = '/reviews';
+const vendorReviewsEndpoint = '/vendor-service/reviews';
 const coordinatesEndpoint = '/users/me/coordinates';
 const changePasswordEndpoint = '/users/me/change-password';
 

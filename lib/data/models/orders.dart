@@ -139,6 +139,8 @@ class CustomerOrderDetails {
     required this.status,
     required this.order,
     this.startAgreed,
+    this.startedDate,
+    this.startDate,
     this.dispute,
     this.serviceName,
   });
@@ -151,6 +153,8 @@ class CustomerOrderDetails {
   final String reference;
   final DateTime? acceptedDate;
   final DateTime? completedDate;
+  final DateTime? startedDate;
+  final DateTime? startDate;
   final List<String> fileUris;
   final num? price;
   final bool priceAgreed;
@@ -164,7 +168,8 @@ class CustomerOrderDetails {
   final RegularOrderStatus status;
   final RegularOrder? order;
 
-  factory CustomerOrderDetails.fromJson(Map<String, dynamic> json, bool hasExtra) {
+  factory CustomerOrderDetails.fromJson(
+      Map<String, dynamic> json, bool hasExtra) {
     return CustomerOrderDetails(
       serviceName: json['serviceName'],
       requestMessage: json['requestMessage'],
@@ -184,6 +189,8 @@ class CustomerOrderDetails {
       startAgreementReinitiated: json['startAgreementReinitiated'],
       acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
       completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+      startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
+      startDate: DateTime.tryParse('${json['startDate']}Z')?.toUtc(),
       fileUris: (json['fileUris'] as List).cast<String>(),
       status: RegularOrderStatus.parse(json['status']),
       order: hasExtra ? RegularOrder.fromJson(json) : null,
@@ -199,6 +206,8 @@ class CustomerOrderDetails {
     String? reference,
     DateTime? acceptedDate,
     DateTime? completedDate,
+    DateTime? startedDate,
+    DateTime? startDate,
     List<String>? fileUris,
     num? price,
     bool? priceAgreed,
@@ -236,6 +245,8 @@ class CustomerOrderDetails {
       status: status ?? this.status,
       hasReviewed: hasReviewed ?? this.hasReviewed,
       order: order ?? this.order,
+      startedDate: startedDate ?? this.startedDate,
+      startDate: startDate ?? this.startDate,
     );
   }
 
@@ -261,6 +272,8 @@ class CustomerOrderDetails {
       cancelledByCurrentUser: details.cancelledByCurrentUser,
       status: details.status,
       order: details.order,
+      startedDate: details.startedDate,
+      startDate: details.startDate,
     );
   }
 }
@@ -313,9 +326,9 @@ class VendorOrderDetails {
   final RegularOrder? order;
 
   factory VendorOrderDetails.fromJson(
-      Map<String, dynamic> json,
-      bool hasExtra,
-      ) {
+    Map<String, dynamic> json,
+    bool hasExtra,
+  ) {
     return VendorOrderDetails(
       reference: json['reference'],
       serviceName: json['serviceName'],
@@ -328,7 +341,7 @@ class VendorOrderDetails {
       paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
       startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
       vendorMovementDeadline:
-      DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toUtc(),
+          DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toUtc(),
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -336,7 +349,7 @@ class VendorOrderDetails {
       startAgreementReinitiated: json['startAgreementReinitiated'],
       cancelledByCurrentUser: json['cancelledByCurrentUser'],
       dispute:
-      json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
+          json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
       fileUris: List<String>.from(json['fileUris']),
       amount: json['amount'],
       order: hasExtra ? RegularOrder.fromJson(json) : null,
@@ -377,18 +390,18 @@ class VendorOrderDetails {
       price: price ?? this.price,
       priceAgreed: priceAgreed ?? this.priceAgreed,
       priceLastProposedByCurrentUser:
-      priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+          priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
       startAgreed: startAgreed ?? this.startAgreed,
       startAgreementReinitiated:
-      startAgreementReinitiated ?? this.startAgreementReinitiated,
+          startAgreementReinitiated ?? this.startAgreementReinitiated,
       cancelledByCurrentUser:
-      cancelledByCurrentUser ?? this.cancelledByCurrentUser,
+          cancelledByCurrentUser ?? this.cancelledByCurrentUser,
       dispute: dispute ?? this.dispute,
       fileUris: fileUris ?? this.fileUris,
       paymentDate: paymentDate ?? this.paymentDate,
       startedDate: startedDate ?? this.startedDate,
       vendorMovementDeadline:
-      vendorMovementDeadline ?? this.vendorMovementDeadline,
+          vendorMovementDeadline ?? this.vendorMovementDeadline,
       vendorWillBeLate: vendorWillBeLate ?? this.vendorWillBeLate,
       amount: amount ?? this.amount,
       order: order ?? this.order,
@@ -397,11 +410,12 @@ class VendorOrderDetails {
 }
 
 class Dispute {
-  const Dispute(
-      {required this.status,
-      required this.createdById,
-      this.outcome,
-      this.adminNotes});
+  const Dispute({
+    required this.status,
+    required this.createdById,
+    this.outcome,
+    this.adminNotes,
+  });
 
   final DisputeStatus status;
   final String createdById;

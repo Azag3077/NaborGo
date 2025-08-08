@@ -97,7 +97,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                         mainNotifier.showCallUserModal(context, username),
                   ),
                   TaskDescriptionLayout(
-                    title: details?.requestMessage ?? 'No description',
+                    title: details?.requestMessage ??
+                        (isLoading ? null : 'No description'),
                   ),
                   TaskDateAndTimeLayout(order.createdOn),
                   TaskLocationLayout(
@@ -113,7 +114,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       imagesUrl: details!.fileUris,
                       imageGridIsExpanded: mainState.imageGridIsExpanded,
                       toggleImageGridExpansion:
-                      mainNotifier.toggleImageGridExpansion,
+                          mainNotifier.toggleImageGridExpansion,
                     ),
                   // InterestedHelpersLayout(
                   //   isLoading: false,

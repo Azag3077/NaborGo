@@ -25,7 +25,6 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   Future<VendorProfile> build(String arg) async {
     ref.onCancel(_onCancel);
     ref.onResume(_onResume);
-    _getUserCurrentPosition();
     return await ServicesController.getVendorProfile(arg);
   }
 
@@ -53,6 +52,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   void onViewOnMap(String address) => openAddressOnMap(address);
 
   Future<void> onRequest(BuildContext context) async {
+    _getUserCurrentPosition();
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'order this service')) return;
 
@@ -92,7 +92,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
   Future<void> _handleRequest(
     BuildContext context,
     DateTime? scheduledDate,
-    String comment,
+    String? comment,
     List<String> filePaths,
   ) async {
     showSpinnerDialog(context, canPop: false);

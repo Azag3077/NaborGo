@@ -64,29 +64,28 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                     ),
                     // if (!mainState.isSilentlyReloading)
                     // if (!isLoading)
-                      CustomerOrderStatusLayout(
-                        details: details,
-                        username: username.split(' ').first,
-                        currentUserId: currentUserId,
-                        isAccepting: mainState.isAccepting,
-                        isCanceling: mainState.isCanceling,
-                        isConfirmingProgress: mainState.isConfirmingProgress,
-                        isReportingNotStarted: mainState.isReportingNotStarted,
-                        onAcceptPrice: () =>
-                            pageNotifier.onAcceptOrderPrice(context),
-                        onCancelOrder: () =>
-                            pageNotifier.onCancelOrder(context),
-                        onProposePrice: () =>
-                            pageNotifier.onSetOrderPrice(context, price),
-                        onChatUser: () => mainNotifier.enterUserChatPage(
-                            context, username, profileImage, false),
-                        onViewDisputeThread: () =>
-                            mainNotifier.enterDisputeThreadPage(context, false),
-                        onConfirmInProgress: () =>
-                            pageNotifier.onConfirmInProgress(context),
-                        onServiceHasStarted: () =>
-                            pageNotifier.onServiceHasStarted(context),
-                      ),
+                    CustomerOrderStatusLayout(
+                      details: details,
+                      username: username.split(' ').first,
+                      currentUserId: currentUserId,
+                      isAccepting: mainState.isAccepting,
+                      isCanceling: mainState.isCanceling,
+                      isConfirmingProgress: mainState.isConfirmingProgress,
+                      isReportingNotStarted: mainState.isReportingNotStarted,
+                      onAcceptPrice: () =>
+                          pageNotifier.onAcceptOrderPrice(context),
+                      onCancelOrder: () => pageNotifier.onCancelOrder(context),
+                      onProposePrice: () =>
+                          pageNotifier.onSetOrderPrice(context, price),
+                      onChatUser: () => mainNotifier.enterUserChatPage(
+                          context, username, profileImage, false),
+                      onViewDisputeThread: () =>
+                          mainNotifier.enterDisputeThreadPage(context, false),
+                      onConfirmInProgress: () =>
+                          pageNotifier.onConfirmInProgress(context),
+                      onServiceHasStarted: () =>
+                          pageNotifier.onServiceHasStarted(context),
+                    ),
                     PosterProfileAndContactLayout(
                       userType: 'Vendor',
                       imageUrl: profileImage,
@@ -104,7 +103,8 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                           mainNotifier.showCallUserModal(context, username),
                     ),
                     TaskDescriptionLayout(
-                      title: details?.requestMessage ?? 'No description',
+                      title: details?.requestMessage ??
+                          (isLoading ? null : 'No description'),
                       onEdit: status.isPending || status.isCreated
                           ? () => pageNotifier.onEditOrder(context)
                           : null,

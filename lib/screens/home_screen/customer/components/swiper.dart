@@ -62,6 +62,7 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
   void _startAutoScroll() => _timer = Timer.periodic(_swipeDuration, _callback);
 
   void _callback(_) {
+    if (!mounted) return;
     _index++;
     _controller.animateToPage(
       _index,

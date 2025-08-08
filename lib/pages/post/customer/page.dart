@@ -162,7 +162,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           onRefresh = () => ref.refresh(provider(postId).future);
 
           isLoading = asyncValue.isLoading;
-          address = asyncValue.valueOrNull?.address ?? address;
+          address = asyncValue.valueOrNull?.neighborhood ?? address;
           interestedHelpers = asyncValue.valueOrNull?.interestedHelpers;
           expandBottomSheet = state.expandBottomSheet;
           showInterestedHelpers = true;

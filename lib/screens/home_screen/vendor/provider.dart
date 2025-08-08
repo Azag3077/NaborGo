@@ -6,6 +6,7 @@ import '../../../data/models/statistics.dart';
 import '../../../data/network/api_services/documents.dart';
 import '../../../data/network/api_services/statistics.dart';
 import '../../../pages/account/page.dart';
+import '../../../pages/current_vendor_profile/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/kyc/page.dart';
 import '../../../routers/app_routes.dart';
@@ -26,7 +27,14 @@ class _Provider {
     }
   }
 
-  void onProfile(BuildContext context) =>
+  void onProfile(BuildContext context) {
+    final routeName = _ref.read(userProfileProvider)!.isGuest
+        ? AccountScreen.routeName
+        : CurrentVendorProfilePage.routeName;
+    pushNamed(context, routeName);
+  }
+
+  void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);
 
   void onAnnouncement(BuildContext context, Document? doc) =>

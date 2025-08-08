@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
 import '../../../../components/webview.dart';
+import '../../../../core/extensions/list.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
@@ -17,6 +18,7 @@ import '../../../../utils/toast.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/customer/provider.dart';
 import '../../../rate_vendor/page.dart';
+import '../../../vendor_profile/components/bottom_sheet.dart';
 import '../../providers.dart';
 import 'abs_provider.dart';
 
@@ -88,7 +90,70 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     }
   }
 
-  void onEditOrder(BuildContext context) {}
+  Future<void> onEditOrder(BuildContext context) async {
+    await showModalBottomSheet(
+      context: context,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 800),
+        reverseDuration: const Duration(milliseconds: 400),
+      ),
+      isScrollControlled: true,
+      builder: (_) => BookADateBottomSheet(
+        data: (
+          state.value!.startDate,
+          state.value!.requestMessage,
+          state.value!.fileUris,
+        ),
+        onConfirmOrder: (selectedDate, text, filePaths) =>
+            _handleRequest(context, selectedDate, text, filePaths),
+      ),
+    );
+  }
+
+  Future<void> _handleRequest(
+    BuildContext context,
+    DateTime? scheduledDate,
+    String? comment,
+    List<String> filePaths,
+  ) async {
+    String? comment_;
+    DateTime? scheduledDate_;
+    List<String>? filePaths_;
+
+    final v = state.value!;
+    if (comment != v.requestMessage) comment_ = comment;
+    if (scheduledDate != v.startDate) scheduledDate_ = scheduledDate;
+    if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
+
+    if (comment_ == null && scheduledDate_ == null && filePaths_ == null) {
+      return showToast('No changes made');
+    }
+
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.updateOrder(
+      id: arg.orderId,
+      comment: comment_,
+      scheduledDate: scheduledDate_,
+      filePaths: filePaths_,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) return showToast(response.error!.message);
+    pop(context);
+
+    showToast('Update was successful');
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      fileUris: filePaths,
+      requestMessage: comment,
+      startDate: scheduledDate,
+    );
+    state = AsyncData(value);
+  }
 
   Future<void> onMakePayment(BuildContext context) async {
     showSpinnerDialog(context);
@@ -167,7 +232,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onWhereIsMyVendor(
-      BuildContext context, String vendorName) async {
+    BuildContext context,
+    String vendorName,
+  ) async {
     await showModalBottomSheet(
       context: context,
       showDragHandle: true,

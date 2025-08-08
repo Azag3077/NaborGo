@@ -227,7 +227,7 @@ class _ServicePickerState extends State<ServicePicker> {
             CustomTextFormField(
               labelIcon: Icons.text_snippet,
               label: 'Description',
-              hintText: 'Leave a brief message about this service...',
+              hintText: 'Describe you service to attract customers...',
               onChanged: widget.onDescriptionChanged,
               controller: _controller,
               textCapitalization: TextCapitalization.sentences,
@@ -258,7 +258,7 @@ class _ServicePickerState extends State<ServicePicker> {
                   color: Colors.amberAccent.shade700,
                   size: 14.0.sp,
                 ),
-                label: const Text('Improve with AI'),
+                label: const Text('Tap to improve with AI'),
               ),
             ),
           ],

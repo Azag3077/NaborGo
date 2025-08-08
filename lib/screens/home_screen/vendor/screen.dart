@@ -65,7 +65,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
         toolbarHeight: 72.0.h,
         firstname: userProfile.firstName,
         imageUrl: userProfile.photoFileUri,
-        onProfile: () => notifier.onProfile(context),
+        onProfile: () => mainNotifier.onProfile(context),
       ),
       body: Builder(
         builder: (BuildContext context) {

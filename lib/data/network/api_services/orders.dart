@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/extensions/string.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
-import '../../models/orders.dart';
 import '../../models/order_pending_action.dart';
+import '../../models/orders.dart';
 import '../../models/orders/cancel_order.dart';
 import '../../utils.dart';
 import '../api_response.dart';
@@ -14,7 +15,7 @@ abstract class OrdersController {
   static Future<ApiResponse<(String, RegularOrder)>> create({
     required String id,
     DateTime? scheduledDate,
-    required String comment,
+    required String? comment,
     required double latitude,
     required double longitude,
     required List<String> filePaths,
@@ -24,7 +25,7 @@ abstract class OrdersController {
       'Latitude': latitude,
       'Longitude': longitude,
       if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
-      if (comment.isNotEmpty) 'RequestMessage': comment,
+      if (comment?.isNotEmpty ?? false) 'RequestMessage': comment,
     };
 
     final formData = FormData.fromMap(rawMap);
@@ -47,6 +48,44 @@ abstract class OrdersController {
       final details = RegularOrder.fromPartialJson(response.data);
       final result = (reference, details);
       return ApiResponse(data: result);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse> updateOrder({
+    required String id,
+    String? comment,
+    DateTime? scheduledDate,
+    List<String>? filePaths,
+  }) async {
+    final rawMap = {
+      'Id': id,
+      if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
+      if (comment?.isNotEmpty ?? false) 'RequestMessage': comment,
+    };
+    final formData = FormData.fromMap(rawMap);
+
+    for (String path in filePaths ?? []) {
+      if (path.isUrl) {
+        formData.fields.add(MapEntry('CurrentFileUris', path));
+      } else {
+        final file = await multipartFile(path);
+        formData.files.add(MapEntry('NewFiles', file));
+      }
+    }
+
+    try {
+      await DioClient.dio.put(
+        orderEndpoint,
+        data: formData,
+        options: Options(extra: {
+          'rawMap': rawMap,
+          'files': {'Files': filePaths},
+        }),
+      );
+
+      return ApiResponse();
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

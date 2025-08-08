@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/animated_widgets.dart';
 import '../../components/app_buttons.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
@@ -13,7 +12,6 @@ import '../../data/models/offer.dart';
 import '../../data/models/orders.dart';
 import '../../utils/providers.dart';
 import '../order_details/components/interested_helpers_view.dart';
-import '../order_details/components/shared_detail_layout.dart';
 import '../order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../post_and_regular_order_details/components/progress_indicator.dart';
 import '../post_and_regular_order_details/layouts/layouts.dart';
@@ -196,27 +194,27 @@ class MainDetailsPage extends ConsumerWidget {
                   //     !status.isAvailable &&
                   //         !status.isPending &&
                   //         !status.isLost)
-                    PosterProfileAndContactLayout(
-                      userType: isCurrentUserCustomer
-                          ? 'Helping Neighbor'
-                          : 'Poster Details',
-                      imageUrl: profileImage,
-                      username: username,
-                      showStatus: !isLoading,
-                      showContactIcons: onChatUser != null &&
-                          onChatUser != null &&
-                          !status.isPending &&
-                          !status.isAvailable &&
-                          !status.isLost &&
-                          dispute == null,
-                      status: status,
-                      statusDateChanged: createdOn,
-                      chatCount: unreadChatCount,
-                      // TODO: Replace with real value
-                      averageRating: averageRating,
-                      onChatUser: onChatUser,
-                      onCallUser: onCallUser,
-                    ),
+                  PosterProfileAndContactLayout(
+                    userType: isCurrentUserCustomer
+                        ? 'Helping Neighbor'
+                        : 'Poster Details',
+                    imageUrl: profileImage,
+                    username: username,
+                    showStatus: !isLoading,
+                    showContactIcons: onChatUser != null &&
+                        onChatUser != null &&
+                        !status.isPending &&
+                        !status.isAvailable &&
+                        !status.isLost &&
+                        dispute == null,
+                    status: status,
+                    statusDateChanged: createdOn,
+                    chatCount: unreadChatCount,
+                    // TODO: Replace with real value
+                    averageRating: averageRating,
+                    onChatUser: onChatUser,
+                    onCallUser: onCallUser,
+                  ),
                   // ProfileAndContactRow(
                   //   orderId: orderId,
                   //   userType: isCurrentUserCustomer
@@ -306,47 +304,48 @@ class MainDetailsPage extends ConsumerWidget {
                     // onOpenMaps: () => mainNotifier
                     //     .openUserAddressOnMap(details!.customerAddress),
                   ),
-                  if (!status.isPending && !status.isAvailable) PriceLayout(price),
+                  if (!status.isPending && !status.isAvailable)
+                    PriceLayout(price),
 
                   (imageUrls != null && imageUrls!.isNotEmpty)
-                    ? AttachedImagesLayout(
-                        imagesUrl: imageUrls!,
-                        imageGridIsExpanded: imageGridIsExpanded,
-                        toggleImageGridExpansion: toggleImageGridExpansion,
-                      )
-                    : !isCurrentUserCustomer
-                        ? Padding(
-                            padding: EdgeInsets.only(top: 16.0.h, bottom: 20.0.h),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 24.0.h),
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12.0.r),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const Icon(
-                                    Icons.image_not_supported_outlined,
-                                    size: 40.0,
-                                    color: Color(0xFF9E9E9E),
-                                  ),
-                                  8.0.verticalSpace,
-                                  Text(
-                                    'No media attached for this help request.',
-                                    style: TextStyle(
-                                      fontSize: 14.0.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF7E7E7E),
+                      ? AttachedImagesLayout(
+                          imagesUrl: imageUrls!,
+                          imageGridIsExpanded: imageGridIsExpanded,
+                          toggleImageGridExpansion: toggleImageGridExpansion,
+                        )
+                      : !isCurrentUserCustomer
+                          ? Padding(
+                              padding:
+                                  EdgeInsets.only(top: 16.0.h, bottom: 20.0.h),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical: 24.0.h),
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade200,
+                                  borderRadius: BorderRadius.circular(12.0.r),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.image_not_supported_outlined,
+                                      size: 40.0,
+                                      color: Color(0xFF9E9E9E),
                                     ),
-                                  ),
-                                ],
+                                    8.0.verticalSpace,
+                                    Text(
+                                      'No media attached for this help request.',
+                                      style: TextStyle(
+                                        fontSize: 14.0.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFF7E7E7E),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-
+                            )
+                          : const SizedBox.shrink(),
 
                   /// 📋 Request Details
                   // SharedDetailLayout(

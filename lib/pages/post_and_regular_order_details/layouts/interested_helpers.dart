@@ -356,7 +356,7 @@ class _InterestedHelperCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Text(
-                  interestedHelper.address,
+                  interestedHelper.neighborhood,
                   style: Work4MeTextStyle.distanceTimeAgo
                       .copyWith(fontSize: 14.0.spMin),
                 ), // Fixme;;
