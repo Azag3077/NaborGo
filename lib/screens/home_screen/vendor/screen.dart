@@ -13,6 +13,7 @@ import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
+import '../customer/components/pending_action_banner.dart';
 import '../customer/components/sticky_header_delegate.dart';
 import '../customer/provider.dart';
 import 'components/announcement_container.dart';
@@ -53,7 +54,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     final userProfile = ref.watch(userProfileProvider)!;
     final mainNotifier = ref.read(vendorHomePageProvider);
     final notifier = ref.read(customerHomePageProvider);
-
+    final pendingActionAsync = ref.watch(vendorPendingActionsProvider);
     final docAsync = ref.watch(vendorDocumentFutureProvider);
     final statAsync = ref.watch(vendorStatisticsFutureProvider);
     final commAsync = ref.watch(communityTabProvider);
@@ -69,7 +70,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
       ),
       body: Builder(
         builder: (BuildContext context) {
-          final asyncValues = [docAsync, statAsync, commAsync];
+          final asyncValues = [pendingActionAsync, docAsync, statAsync, commAsync];
           final anyIsLoading = asyncValues.any((e) => e.isLoading);
           final allHasValue = asyncValues.every((e) => e.hasValue);
           final anyHasError = asyncValues.any((e) => e.hasError);
@@ -95,6 +96,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             return const CustomerHomeLoadingShimmer();
           }
 
+          final pendingAction = pendingActionAsync.value;
           final doc = docAsync.value;
           final stat = statAsync.value!;
           final feeds = commAsync.value!;
@@ -108,6 +110,21 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             slivers: <Widget>[
               SliverToBoxAdapter(child: 16.0.verticalSpace),
 
+              // Pending action
+              if (pendingAction != null)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: StickyHeaderDelegate(
+                    child: PendingActionBanner(
+                      currentUserId: userProfile.id,
+                      order: pendingAction,
+                      onViewOrder: () =>
+                          mainNotifier.onViewOrder(context, pendingAction),
+                      onCancelOrder: () =>
+                          mainNotifier.onCancelOrder(context, pendingAction.id),
+                    ),
+                  ),
+                ),
               /// Announcement, MyOrders, MyEarnings, & MyActivities widget
               SliverToBoxAdapter(
                 child: Padding(

@@ -219,7 +219,7 @@ abstract class OrdersController {
     /// returning null if user is not authenticated.
     if (DioClient.tokens?.access == null) return null;
 
-    const path = '$customerOrderEndpoint/pending-action';
+    const path = '$orderEndpoint/me/pending-action';
     final response = await DioClient.dio.get(path);
 
     if (response.data is! Map) return null;
