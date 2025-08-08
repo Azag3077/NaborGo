@@ -2,16 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/documents.dart';
+import '../../../data/models/order_pending_action.dart';
 import '../../../data/models/statistics.dart';
 import '../../../data/network/api_services/documents.dart';
+import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/api_services/statistics.dart';
 import '../../../pages/account/page.dart';
 import '../../../pages/current_vendor_profile/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/kyc/page.dart';
+import '../../../pages/order_details/regular/components/modals.dart';
+import '../../../pages/order_details/regular/customer/provider.dart';
+import '../../../pages/post_and_regular_order_details/page.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/providers.dart';
+import '../../../utils/toast.dart';
 import '../../navigation_bar_screen/provider.dart';
+import '../pending_action_seen_storage.dart';
 
 class _Provider {
   _Provider(this._ref);
@@ -34,6 +41,81 @@ class _Provider {
     pushNamed(context, routeName);
   }
 
+  void onViewOrder(BuildContext context, OrderPendingAction order) async {
+    final currentUserId = _ref.read(userProfileProvider)!.id;
+    final isCurrentUserCustomer = order.customerUserId == currentUserId;
+    if (order.postId != null) {
+      pushNamed(
+        context,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          // partialDetails: orderDetails.toJson(),
+          postId: order.postId,
+          isRegularOrder: false,
+          isOwnedByCurrentUser: isCurrentUserCustomer,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+    } else {
+      pushNamed(
+        context,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          // partialDetails: orderDetails.toJson(),
+          postId: order.id,
+          isRegularOrder: true,
+          isOwnedByCurrentUser: isCurrentUserCustomer,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+    }
+
+    await PendingActionSeenStorage.markSeen(order.id, order.status);
+    _ref.invalidate(vendorPendingActionsProvider);
+  }
+
+  Future<void> onCancelOrder(BuildContext context, String orderId) async {
+    final notifier = ValueNotifier<bool>(false);
+
+    await showModalBottomSheet<bool?>(
+      context: context,
+      enableDrag: false,
+      showDragHandle: true,
+      builder: (_) => CancelAlertModal(
+          message:
+              'Are you sure?',
+          pryActBtnText: 'Cancel',
+          notifier: notifier,
+          callback: _cancelOrder,
+          id: orderId),
+    );
+
+    notifier.dispose();
+  }
+
+  Future<void> _cancelOrder(BuildContext context, [String? orderId]) async {
+    if (orderId == null) return;
+    _updateLoadingButton(LoadableButton.serviceNotStarted, true, orderId);
+    final response = await OrdersController.cancelOrderPrice(orderId);
+    _updateLoadingButton(LoadableButton.cancel, false, orderId);
+
+    if (!context.mounted) return;
+
+    if (response.hasError) return showToast(response.error!.message);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Order canceled successfully!')),
+    );
+  }
+
+  void _updateLoadingButton(LoadableButton btn, bool append, String orderId) =>
+      _ref.read(loadingStateProvider(orderId).notifier).update((loadingButtons) {
+        if (append) return {...loadingButtons, btn};
+
+        loadingButtons.remove(btn);
+        return {...loadingButtons};
+      });
+  
   void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);
 
@@ -68,6 +150,9 @@ final vendorDocumentFutureProvider = FutureProvider<Document?>((ref) async {
 
   return await DocumentsService.getDocuments();
 });
+
+final vendorPendingActionsProvider = FutureProvider<OrderPendingAction?>(
+    (ref) async => await OrdersController.getPendingAction());
 
 final vendorStatisticsFutureProvider = FutureProvider<VendorStatistics>(
     (_) async => await VendorStatisticsService.getVendorStatistics());
