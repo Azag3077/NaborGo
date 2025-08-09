@@ -202,7 +202,7 @@ class PostOrderOffers {
 
   factory PostOrderOffers.fromJson(Map<String, dynamic> json) {
     return PostOrderOffers(
-      neighborhood: json['address'],
+      neighborhood: json['neighborhood'],
       interestedHelpers: (json['offers'] as List?)
           ?.map((x) => InterestedHelper.fromJson(x))
           .toList(),

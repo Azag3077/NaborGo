@@ -148,17 +148,9 @@ class _NaborGoState extends ConsumerState<NaborGo> {
       final postId = int.tryParse(id);
       if (postId == null) return;
 
-      pushNamed(
-        ctx,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: postId,
-          isRegularOrder: false,
-          isOwnedByCurrentUser: false, //We cannot determine this at this point. 
-          //We should determine it inside the post component. if userId == currentUserId
-          routedFrom: PostOrderDetailsRoutedFrom.notification,
-        ),
-      );
+      final page = AzagDeep(postId);
+      final route = MaterialPageRoute(builder: (_) => page);
+      Navigator.push(ctx, route);
     } else if (uri.host == 'order') {
       pushNamed(
         ctx,

@@ -137,7 +137,7 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                         actionCallback: notifier.onRetry,
                       ),
                     )
-                  else if (async.value!.data.isEmpty)
+                  else if (async.valueOrNull?.data.isEmpty ?? false)
                     Container(
                       margin: EdgeInsets.all(16.0.w),
                       padding: EdgeInsets.symmetric(
