@@ -89,6 +89,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
     showModalBottomSheet(
       context: context,
       enableDrag: true,
+      
       useSafeArea: true,
       showDragHandle: false,
       isScrollControlled: true,

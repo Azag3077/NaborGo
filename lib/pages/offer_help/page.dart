@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
-import '../../constants/color_constants.dart';
 import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
@@ -124,7 +123,6 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           fontSize: 20.0.spMin,
                         ),
                       ),
-                      4.0.verticalSpace,
                       Text(
                         'Propose a fair price',
                         style: TextStyle(
