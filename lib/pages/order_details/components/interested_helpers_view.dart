@@ -257,148 +257,249 @@ class _InterestedHelperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rating = interestedHelper.averageRating;
-    final review = interestedHelper.reviewCount;
+    final double? rating = interestedHelper.averageRating;
+    final int? review = interestedHelper.reviewCount;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        /// Header: User image + name + duration
-        GestureDetector(
-          onTap: onOfferProfile,
-          child: Row(
-            spacing: 8.0.w,
-            children: <Widget>[
-              ProfileImage(imageUrl: interestedHelper.photoFileUri),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      interestedHelper.name,
-                      style: Work4MeTextStyle.userName,
-                    ),
-                    Row(
-                      spacing: 3.0.w,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          interestedHelper.createdOn.timeAgo1(),
-                          style: Work4MeTextStyle.distanceTimeAgo,
-                        ),
-                        SizedBox.square(
-                          dimension: 3.0.w,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              shape: const CircleBorder(),
-                              color: Colors.grey.shade600,
+    return Card(
+      margin: EdgeInsets.only(bottom: 12.0.h),
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(14.0.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // HEADER: avatar + name + price badge
+            GestureDetector(
+              onTap: onOfferProfile,
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 44.0,
+                    height: 44.0,
+                    child: ProfileImage(imageUrl: interestedHelper.photoFileUri),
+                  ),
+                  10.0.horizontalSpace,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                interestedHelper.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Work4MeTextStyle.userName,
+                              ),
                             ),
-                          ),
+                            8.0.horizontalSpace,
+                            _PriceBadge(
+                              text: interestedHelper.price.toPrice(),
+                              style: PriceBadgeStyle.gradient,
+                            ),
+                          ],
                         ),
-                        Text(
-                          interestedHelper.distanceAwayInMetres
-                              .formatDistance(),
-                          style: Work4MeTextStyle.distanceTimeAgo,
+                        6.0.verticalSpace,
+
+                        // META: all details in one wrap
+                        Wrap(
+                          spacing: 12.0.w,
+                          runSpacing: 4.0.h,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (rating != null && review != null)
+                              _MetaItem(
+                                icon: Icons.star_rounded,
+                                text:
+                                    '$rating (${review.abbr})',
+                              ),
+                            _MetaItem(
+                              icon: Icons.task_alt_rounded,
+                              text: 'Times helped: ${interestedHelper.completedJobCount}',
+                            ),
+                            _MetaItem(
+                              icon: Icons.place_rounded,
+                              text: interestedHelper.neighborhood,
+                            ),
+                            _MetaItem(
+                              icon: Icons.social_distance_rounded,
+                              text: interestedHelper.distanceAwayInMetres.formatDistance(),
+                            ),
+                            _MetaItem(
+                              icon: Icons.access_time_rounded,
+                              text: interestedHelper.createdOn.timeAgo1(),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
+
+            if (interestedHelper.response != null) ...[
+              10.0.verticalSpace,
+              ReadMoreText(
+                interestedHelper.response!,
+                maxLines: 2,
+                triggerMode: ReadMoreTriggerMode.wholeText,
+                style: Work4MeTextStyle.postTitle,
               ),
             ],
-          ),
-        ),
-        12.0.verticalSpace,
 
-        /// Description
-        if (interestedHelper.response != null) ...[
-          ReadMoreText(
-            interestedHelper.response!,
-            maxLines: 2,
-            triggerMode: ReadMoreTriggerMode.wholeText,
-            style: Work4MeTextStyle.postTitle,
-          ),
-          12.0.verticalSpace,
-        ],
+            12.0.verticalSpace,
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Padding(
-                  padding: EdgeInsets.only(left: 2.0.w),
-                  child: Text(
-                    'Jobs completed: '
-                    '${interestedHelper.completedJobCount}',
-                    style: Work4MeTextStyle.postContent,
-                  ),
+            // ACTIONS
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                AppButton.outlinedPrimary(
+                  onPressed: isAccepting ? null : onIgnore,
+                  isLoading: isIgnoring,
+                  text: 'Ignore',
                 ),
-                if (rating != null)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        Icons.star,
-                        color: const Color(0xFFFED360),
-                        size: 20.0.sp,
-                      ),
-                      Text(
-                        '$rating (${review!.abbr} '
-                        'review${review > 1 ? 's' : ''})',
-                        style: const TextStyle(
-                          fontSize: 14.0,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Text(
-                  interestedHelper.neighborhood,
-                  style: Work4MeTextStyle.distanceTimeAgo
-                      .copyWith(fontSize: 14.0.spMin),
-                ), // Fixme;;
-                Text(
-                  interestedHelper.price.toPrice(),
-                  style: Work4MeTextStyle.postTitle,
-                )
+                10.0.horizontalSpace,
+                AppButton.filled(
+                  onPressed: isIgnoring ? null : onAccept,
+                  isLoading: isAccepting,
+                  text: 'Accept',
+                ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
 
-        8.0.verticalSpace,
+class _MetaItem extends StatelessWidget {
+  const _MetaItem({
+    required this.icon,
+    required this.text,
+  });
 
-        /// Accept Button
-        Row(
-          spacing: 14.0.w,
-          children: <Widget>[
-            Expanded(
-              child: AppButton.outlinedPrimary(
-                onPressed: isAccepting ? null : onIgnore,
-                isLoading: isIgnoring,
-                text: 'Ignore',
-              ),
-            ),
-            Expanded(
-              child: AppButton.filled(
-                onPressed: isIgnoring ? null : onAccept,
-                isLoading: isAccepting,
-                text: 'Accept',
-              ),
-            ),
-          ],
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = Colors.grey.shade600;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14.0.sp, color: color),
+        4.0.horizontalSpace,
+        Text(
+          text,
+          style: Work4MeTextStyle.distanceTimeAgo.copyWith(
+            fontSize: 12.0.spMin,
+            color: color,
+          ),
+          overflow: TextOverflow.ellipsis,
         ),
-
-        SizedBox(height: 8.0.h),
-        Divider(height: 1.0.h),
       ],
+    );
+  }
+}
+
+// Price badge styles
+enum PriceBadgeStyle { gradient, solid, outline }
+
+class _PriceBadge extends StatelessWidget {
+  const _PriceBadge({
+    required this.text,
+    this.style = PriceBadgeStyle.gradient,
+    this.showDealDot = false,
+  });
+
+  final String text;
+  final PriceBadgeStyle style;
+  final bool showDealDot;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+
+    final Color primary = const Color(0xFF2563EB);
+    final Color accent = const Color(0xFF16A34A);
+    final Color outline = theme.colorScheme.outline;
+
+    BoxDecoration decoration;
+
+    switch (style) {
+      case PriceBadgeStyle.gradient:
+        decoration = BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              primary.withValues(alpha:  isDark ? 0.95 : 1.0),
+              accent.withValues(alpha: isDark ? 0.90 : 0.95),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(8.0.r),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: .18),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        );
+        break;
+      case PriceBadgeStyle.solid:
+        decoration = BoxDecoration(
+          color: primary.withValues(alpha: isDark ? 0.9 : 0.95),
+          borderRadius: BorderRadius.circular(8.0.r),
+        );
+        break;
+      case PriceBadgeStyle.outline:
+        decoration = BoxDecoration(
+          color: isDark ? Colors.white10 : Colors.white,
+          borderRadius: BorderRadius.circular(8.0.r),
+          border: Border.all(color: primary.withValues(alpha: 0.4)),
+        );
+        break;
+    }
+
+    TextStyle textStyle = Work4MeTextStyle.postTitle.copyWith(
+      fontSize: 12.5.spMin,
+      fontWeight: FontWeight.w700,
+      color: style == PriceBadgeStyle.outline ? primary : Colors.white,
+      height: 1.15,
+    );
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
+      decoration: decoration,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showDealDot) ...[
+            Container(
+              width: 6.0.w,
+              height: 6.0.w,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .9),
+                shape: BoxShape.circle,
+              ),
+            ),
+            6.0.horizontalSpace,
+          ],
+          Text(text, style: textStyle),
+        ],
+      ),
     );
   }
 }

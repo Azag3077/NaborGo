@@ -151,7 +151,7 @@ class PostOrderDetails {
     required this.createdOn,
     required this.fileUris,
     required this.status,
-    this.customerAddress,
+    this.neighborhood,
     this.interestedHelpers,
     this.extraDetails,
   });
@@ -162,7 +162,7 @@ class PostOrderDetails {
   final DateTime createdOn;
   final List<String> fileUris;
   final RegularOrderStatus status;
-  final String? customerAddress;
+  final String? neighborhood;
   final List<InterestedHelper>? interestedHelpers;
   final VendorPostDetails? extraDetails;
 
@@ -173,7 +173,7 @@ class PostOrderDetails {
     DateTime? createdOn,
     List<String>? fileUris,
     RegularOrderStatus? status,
-    String? customerAddress,
+    String? neighborhood,
     List<InterestedHelper>? interestedHelpers,
     VendorPostDetails? extraDetails,
   }) {
@@ -184,7 +184,7 @@ class PostOrderDetails {
       createdOn: createdOn ?? this.createdOn,
       fileUris: fileUris ?? this.fileUris,
       status: status ?? this.status,
-      customerAddress: customerAddress ?? this.customerAddress,
+      neighborhood: neighborhood ?? this.neighborhood,
       interestedHelpers: interestedHelpers ?? this.interestedHelpers,
       extraDetails: extraDetails ?? this.extraDetails,
     );
@@ -202,7 +202,7 @@ class PostOrderOffers {
 
   factory PostOrderOffers.fromJson(Map<String, dynamic> json) {
     return PostOrderOffers(
-      neighborhood: json['address'],
+      neighborhood: json['neighborhood'],
       interestedHelpers: (json['offers'] as List?)
           ?.map((x) => InterestedHelper.fromJson(x))
           .toList(),
