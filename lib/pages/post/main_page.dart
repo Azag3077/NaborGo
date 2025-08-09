@@ -314,7 +314,7 @@ class MainDetailsPage extends ConsumerWidget {
                         imageGridIsExpanded: imageGridIsExpanded,
                         toggleImageGridExpansion: toggleImageGridExpansion,
                       )
-                    : !isCurrentUserCustomer && (status.isPending || status.isAvailable)
+                    : !isCurrentUserCustomer && (status.isPending || status.isAvailable) || status.isCompleted
                         ? Padding(
                             padding: EdgeInsets.only(top: 16.0.h, bottom: 20.0.h),
                             child: Container(
