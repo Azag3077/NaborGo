@@ -257,69 +257,84 @@ class _InterestedHelperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-
-    final double radius = 14.0.r;
-    final double gap = 10.0.w;
-
     final double? rating = interestedHelper.averageRating;
     final int? review = interestedHelper.reviewCount;
 
     return Card(
-      elevation: 1.5,
-      margin: EdgeInsets.only(bottom: 14.0.h),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      margin: EdgeInsets.only(bottom: 12.0.h),
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0.r),
+      ),
       child: Padding(
-        padding: EdgeInsets.all(12.0.w),
+        padding: EdgeInsets.all(14.0.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Header
+          children: [
+            // HEADER: avatar + name + price badge
             GestureDetector(
               onTap: onOfferProfile,
               behavior: HitTestBehavior.opaque,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  ProfileImage(imageUrl: interestedHelper.photoFileUri),
-                  gap.horizontalSpace,
+                children: [
+                  SizedBox(
+                    width: 44.0,
+                    height: 44.0,
+                    child: ProfileImage(imageUrl: interestedHelper.photoFileUri),
+                  ),
+                  10.0.horizontalSpace,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
+                      children: [
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: <Widget>[
-                            Expanded(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
                               child: Text(
                                 interestedHelper.name,
-                                style: Work4MeTextStyle.userName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                style: Work4MeTextStyle.userName,
                               ),
                             ),
-                            Text(
-                              interestedHelper.price.toPrice(),
-                              style: Work4MeTextStyle.postTitle,
+                            8.0.horizontalSpace,
+                            _PriceBadge(
+                              text: interestedHelper.price.toPrice(),
+                              style: PriceBadgeStyle.gradient,
                             ),
                           ],
                         ),
                         6.0.verticalSpace,
+
+                        // META: all details in one wrap
                         Wrap(
-                          spacing: 10.0.w,
-                          runSpacing: 2.0.h,
+                          spacing: 12.0.w,
+                          runSpacing: 4.0.h,
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            Text(
-                              interestedHelper.createdOn.timeAgo1(),
-                              style: Work4MeTextStyle.distanceTimeAgo,
+                          children: [
+                            if (rating != null && review != null)
+                              _MetaItem(
+                                icon: Icons.star_rounded,
+                                text:
+                                    '$rating (${review.abbr})',
+                              ),
+                            _MetaItem(
+                              icon: Icons.task_alt_rounded,
+                              text: 'Times helped: ${interestedHelper.completedJobCount}',
                             ),
-                            _Dot(),
-                            Text(
-                              interestedHelper.distanceAwayInMetres.formatDistance(),
-                              style: Work4MeTextStyle.distanceTimeAgo,
+                            _MetaItem(
+                              icon: Icons.place_rounded,
+                              text: interestedHelper.neighborhood,
+                            ),
+                            _MetaItem(
+                              icon: Icons.social_distance_rounded,
+                              text: interestedHelper.distanceAwayInMetres.formatDistance(),
+                            ),
+                            _MetaItem(
+                              icon: Icons.access_time_rounded,
+                              text: interestedHelper.createdOn.timeAgo1(),
                             ),
                           ],
                         ),
@@ -330,7 +345,7 @@ class _InterestedHelperCard extends StatelessWidget {
               ),
             ),
 
-            if (interestedHelper.response != null) ...<Widget>[
+            if (interestedHelper.response != null) ...[
               10.0.verticalSpace,
               ReadMoreText(
                 interestedHelper.response!,
@@ -340,54 +355,18 @@ class _InterestedHelperCard extends StatelessWidget {
               ),
             ],
 
-            10.0.verticalSpace,
-
-            // Rating + Jobs + Location pill (modern)
-            Wrap(
-              spacing: 8.0.w,
-              runSpacing: 8.0.h,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: <Widget>[
-                if (rating != null && review != null)
-                  _Chip(
-                    leading: const Icon(Icons.star, size: 16, color: Color(0xFFFED360)),
-                    label: Text(
-                      '$rating (${review.abbr} review${review > 1 ? 's' : ''})',
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                _Chip(
-                  label: Text(
-                    'Times helped: ${interestedHelper.completedJobCount}',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                _LocationPill(
-                  label: interestedHelper.neighborhood,
-                  trailing: Text(
-                    interestedHelper.distanceAwayInMetres.formatDistance(),
-                    style: TextStyle(
-                      fontSize: 12.0.spMin,
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
             12.0.verticalSpace,
 
-            // Actions: compact, right-aligned
+            // ACTIONS
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
-              children: <Widget>[
+              children: [
                 AppButton.outlinedPrimary(
                   onPressed: isAccepting ? null : onIgnore,
                   isLoading: isIgnoring,
                   text: 'Ignore',
                 ),
-                12.0.horizontalSpace,
+                10.0.horizontalSpace,
                 AppButton.filled(
                   onPressed: isIgnoring ? null : onAccept,
                   isLoading: isAccepting,
@@ -402,84 +381,124 @@ class _InterestedHelperCard extends StatelessWidget {
   }
 }
 
-class _Dot extends StatelessWidget {
+class _MetaItem extends StatelessWidget {
+  const _MetaItem({
+    required this.icon,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String text;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 4.0.w,
-      height: 4.0.w,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: Colors.grey.shade500, shape: BoxShape.circle),
-      ),
+    final Color color = Colors.grey.shade600;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14.0.sp, color: color),
+        4.0.horizontalSpace,
+        Text(
+          text,
+          style: Work4MeTextStyle.distanceTimeAgo.copyWith(
+            fontSize: 12.0.spMin,
+            color: color,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({this.leading, required this.label});
-  final Widget? leading;
-  final Widget label;
+// Price badge styles
+enum PriceBadgeStyle { gradient, solid, outline }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 6.0.h),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (leading != null) ...<Widget>[leading!, 6.0.horizontalSpace],
-          label,
-        ],
-      ),
-    );
-  }
-}
+class _PriceBadge extends StatelessWidget {
+  const _PriceBadge({
+    required this.text,
+    this.style = PriceBadgeStyle.gradient,
+    this.showDealDot = false,
+  });
 
-class _LocationPill extends StatelessWidget {
-  const _LocationPill({required this.label, this.trailing});
-  final String label;
-  final Widget? trailing;
+  final String text;
+  final PriceBadgeStyle style;
+  final bool showDealDot;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
 
-    return Tooltip(
-      message: label,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: 240.0.w), // keep pill compact
-        padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
-        decoration: BoxDecoration(
-          color: scheme.primary.withValues(alpha:0.08),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: scheme.primary.withValues(alpha: .18)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.place_rounded, size: 16),
-            6.0.horizontalSpace,
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 12.5.spMin,
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+    final Color primary = const Color(0xFF2563EB);
+    final Color accent = const Color(0xFF16A34A);
+    final Color outline = theme.colorScheme.outline;
+
+    BoxDecoration decoration;
+
+    switch (style) {
+      case PriceBadgeStyle.gradient:
+        decoration = BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              primary.withValues(alpha:  isDark ? 0.95 : 1.0),
+              accent.withValues(alpha: isDark ? 0.90 : 0.95),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(8.0.r),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: .18),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        );
+        break;
+      case PriceBadgeStyle.solid:
+        decoration = BoxDecoration(
+          color: primary.withValues(alpha: isDark ? 0.9 : 0.95),
+          borderRadius: BorderRadius.circular(8.0.r),
+        );
+        break;
+      case PriceBadgeStyle.outline:
+        decoration = BoxDecoration(
+          color: isDark ? Colors.white10 : Colors.white,
+          borderRadius: BorderRadius.circular(8.0.r),
+          border: Border.all(color: primary.withValues(alpha: 0.4)),
+        );
+        break;
+    }
+
+    TextStyle textStyle = Work4MeTextStyle.postTitle.copyWith(
+      fontSize: 12.5.spMin,
+      fontWeight: FontWeight.w700,
+      color: style == PriceBadgeStyle.outline ? primary : Colors.white,
+      height: 1.15,
+    );
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
+      decoration: decoration,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showDealDot) ...[
+            Container(
+              width: 6.0.w,
+              height: 6.0.w,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .9),
+                shape: BoxShape.circle,
               ),
             ),
-            if (trailing != null) ...<Widget>[8.0.horizontalSpace, trailing!],
+            6.0.horizontalSpace,
           ],
-        ),
+          Text(text, style: textStyle),
+        ],
       ),
     );
   }
