@@ -257,148 +257,230 @@ class _InterestedHelperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rating = interestedHelper.averageRating;
-    final review = interestedHelper.reviewCount;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        /// Header: User image + name + duration
-        GestureDetector(
-          onTap: onOfferProfile,
-          child: Row(
-            spacing: 8.0.w,
-            children: <Widget>[
-              ProfileImage(imageUrl: interestedHelper.photoFileUri),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      interestedHelper.name,
-                      style: Work4MeTextStyle.userName,
-                    ),
-                    Row(
-                      spacing: 3.0.w,
-                      mainAxisSize: MainAxisSize.min,
+    final double radius = 14.0.r;
+    final double gap = 10.0.w;
+
+    final double? rating = interestedHelper.averageRating;
+    final int? review = interestedHelper.reviewCount;
+
+    return Card(
+      elevation: 1.5,
+      margin: EdgeInsets.only(bottom: 14.0.h),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      child: Padding(
+        padding: EdgeInsets.all(12.0.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Header
+            GestureDetector(
+              onTap: onOfferProfile,
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ProfileImage(imageUrl: interestedHelper.photoFileUri),
+                  gap.horizontalSpace,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          interestedHelper.createdOn.timeAgo1(),
-                          style: Work4MeTextStyle.distanceTimeAgo,
-                        ),
-                        SizedBox.square(
-                          dimension: 3.0.w,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              shape: const CircleBorder(),
-                              color: Colors.grey.shade600,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                interestedHelper.name,
+                                style: Work4MeTextStyle.userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
+                            Text(
+                              interestedHelper.price.toPrice(),
+                              style: Work4MeTextStyle.postTitle,
+                            ),
+                          ],
                         ),
-                        Text(
-                          interestedHelper.distanceAwayInMetres
-                              .formatDistance(),
-                          style: Work4MeTextStyle.distanceTimeAgo,
+                        6.0.verticalSpace,
+                        Wrap(
+                          spacing: 10.0.w,
+                          runSpacing: 2.0.h,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            Text(
+                              interestedHelper.createdOn.timeAgo1(),
+                              style: Work4MeTextStyle.distanceTimeAgo,
+                            ),
+                            _Dot(),
+                            Text(
+                              interestedHelper.distanceAwayInMetres.formatDistance(),
+                              style: Work4MeTextStyle.distanceTimeAgo,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
+
+            if (interestedHelper.response != null) ...<Widget>[
+              10.0.verticalSpace,
+              ReadMoreText(
+                interestedHelper.response!,
+                maxLines: 2,
+                triggerMode: ReadMoreTriggerMode.wholeText,
+                style: Work4MeTextStyle.postTitle,
               ),
             ],
-          ),
-        ),
-        12.0.verticalSpace,
 
-        /// Description
-        if (interestedHelper.response != null) ...[
-          ReadMoreText(
-            interestedHelper.response!,
-            maxLines: 2,
-            triggerMode: ReadMoreTriggerMode.wholeText,
-            style: Work4MeTextStyle.postTitle,
-          ),
-          12.0.verticalSpace,
-        ],
+            10.0.verticalSpace,
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // Rating + Jobs + Location pill (modern)
+            Wrap(
+              spacing: 8.0.w,
+              runSpacing: 8.0.h,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                Padding(
-                  padding: EdgeInsets.only(left: 2.0.w),
-                  child: Text(
-                    'Jobs completed: '
-                    '${interestedHelper.completedJobCount}',
-                    style: Work4MeTextStyle.postContent,
+                if (rating != null && review != null)
+                  _Chip(
+                    leading: const Icon(Icons.star, size: 16, color: Color(0xFFFED360)),
+                    label: Text(
+                      '$rating (${review.abbr} review${review > 1 ? 's' : ''})',
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                _Chip(
+                  label: Text(
+                    'Times helped: ${interestedHelper.completedJobCount}',
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ),
-                if (rating != null)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        Icons.star,
-                        color: const Color(0xFFFED360),
-                        size: 20.0.sp,
-                      ),
-                      Text(
-                        '$rating (${review!.abbr} '
-                        'review${review > 1 ? 's' : ''})',
-                        style: const TextStyle(
-                          fontSize: 14.0,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                _LocationPill(
+                  label: interestedHelper.neighborhood,
+                  trailing: Text(
+                    interestedHelper.distanceAwayInMetres.formatDistance(),
+                    style: TextStyle(
+                      fontSize: 12.0.spMin,
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
+                ),
               ],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+
+            12.0.verticalSpace,
+
+            // Actions: compact, right-aligned
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                Text(
-                  interestedHelper.neighborhood,
-                  style: Work4MeTextStyle.distanceTimeAgo
-                      .copyWith(fontSize: 14.0.spMin),
-                ), // Fixme;;
-                Text(
-                  interestedHelper.price.toPrice(),
-                  style: Work4MeTextStyle.postTitle,
-                )
+                AppButton.outlinedPrimary(
+                  onPressed: isAccepting ? null : onIgnore,
+                  isLoading: isIgnoring,
+                  text: 'Ignore',
+                ),
+                12.0.horizontalSpace,
+                AppButton.filled(
+                  onPressed: isIgnoring ? null : onAccept,
+                  isLoading: isAccepting,
+                  text: 'Accept',
+                ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
 
-        8.0.verticalSpace,
+class _Dot extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 4.0.w,
+      height: 4.0.w,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Colors.grey.shade500, shape: BoxShape.circle),
+      ),
+    );
+  }
+}
 
-        /// Accept Button
-        Row(
-          spacing: 14.0.w,
+class _Chip extends StatelessWidget {
+  const _Chip({this.leading, required this.label});
+  final Widget? leading;
+  final Widget label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 6.0.h),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (leading != null) ...<Widget>[leading!, 6.0.horizontalSpace],
+          label,
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationPill extends StatelessWidget {
+  const _LocationPill({required this.label, this.trailing});
+  final String label;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+
+    return Tooltip(
+      message: label,
+      child: Container(
+        constraints: BoxConstraints(maxWidth: 240.0.w), // keep pill compact
+        padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha:0.08),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: scheme.primary.withValues(alpha: .18)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Expanded(
-              child: AppButton.outlinedPrimary(
-                onPressed: isAccepting ? null : onIgnore,
-                isLoading: isIgnoring,
-                text: 'Ignore',
+            const Icon(Icons.place_rounded, size: 16),
+            6.0.horizontalSpace,
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: TextStyle(
+                  fontSize: 12.5.spMin,
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            Expanded(
-              child: AppButton.filled(
-                onPressed: isIgnoring ? null : onAccept,
-                isLoading: isAccepting,
-                text: 'Accept',
-              ),
-            ),
+            if (trailing != null) ...<Widget>[8.0.horizontalSpace, trailing!],
           ],
         ),
-
-        SizedBox(height: 8.0.h),
-        Divider(height: 1.0.h),
-      ],
+      ),
     );
   }
 }
