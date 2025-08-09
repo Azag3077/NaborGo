@@ -113,7 +113,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
               children: <Widget>[
                 SizedBox(height: 16.0.h),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                  padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 2.0.w),
                   child: Column(
                     children: <Widget>[
                       Text(

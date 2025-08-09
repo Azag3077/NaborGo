@@ -65,9 +65,9 @@ class _Notifier extends AutoDisposeNotifier<int> {
   }) async {
     showModalBottomSheet(
       context: context,
-      enableDrag: false,
+      enableDrag: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       isScrollControlled: true,
       builder: (_) => PostRequestPage(
         id: id,
@@ -89,7 +89,7 @@ class _Notifier extends AutoDisposeNotifier<int> {
     showModalBottomSheet(
       context: context,
       enableDrag: true,
-      
+
       useSafeArea: true,
       showDragHandle: false,
       isScrollControlled: true,
