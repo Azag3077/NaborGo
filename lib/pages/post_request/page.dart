@@ -73,24 +73,33 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(postRequestPageProvider);
     final notifier = ref.read(postRequestPageProvider.notifier);
-
+    const Color surfaceVariant = Color(0xFFF7F8FA);
+    const Color surface = Colors.white;
     return SafeArea(
       child: PopScope<bool>(
         canPop: !state.hasChanged,
         onPopInvokedWithResult: (didPop, result) =>
             notifier.onPopInvokedWithResult(context, didPop, result),
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
+        child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: surfaceVariant,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20.0.r),
+                topRight: Radius.circular(20.0.r),
+              ),
+            ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                widget.id == null ? 'Post a request' : 'Update request',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20.0.spMin,
+              SizedBox(height: 16.0.h),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 8.0.w),
+                child: Text(
+                  widget.id == null ? 'Post a request' : 'Update request',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20.0.spMin,
+                  ),
                 ),
               ),
               Flexible(
@@ -98,109 +107,155 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                   padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                   child: Form(
                     key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: <Widget>[
-                        16.0.verticalSpace,
-                        CustomTextFormField(
-                          label: 'What help do you need today?',
-                          hintText:
-                              'Ex. Need a ladder for an hour. Who has one?',
-                          validator: Validator.validateName,
-                          controller: _titleController,
-                          onChanged: notifier.updateTitle,
-                          textCapitalization: TextCapitalization.sentences,
-                          maxLength: 250,
-                          maxLines: 4,
-                          minLines: 1,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: surface,
+                          borderRadius: BorderRadius.circular(16.0.r),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: .03),
+                              blurRadius: 12.0,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                        CustomTextFormField(
-                          labelText: 'Add details (optional)',
-                          hintText:
-                              'Describe your request-your neighbors are ready to help',
-                          controller: _descriptionController,
-                          textCapitalization: TextCapitalization.sentences,
-                          maxLines: 4,
-                          maxLength: 400,
-                          onChanged: notifier.updateDescription,
-                        ),
-                        SelectionOutlinedButton<AttachMode>(
-                          prefixIcon: const Icon(
-                            Icons.attach_file,
-                            color: Color(0XFF717171),
+                        padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.max,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          16.0.verticalSpace,
+                      
+                          // Title with icon
+                          const _SectionTitle(
+                            icon: Icons.help_outline,
+                            title: 'What help do you need today?',
                           ),
-                          hintText: 'Attach images (Optional)',
-                          itemBuilder: (item) {
-                            return Row(
-                              spacing: 8.0.w,
-                              children: <Widget>[
-                                Icon(
-                                  item.isCamera
-                                      ? Icons.camera_alt_outlined
-                                      : Icons.image_outlined,
-                                  color: Colors.blueGrey.shade600,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    item.text,
-                                    style: TextStyle(
-                                      color: Colors.blueGrey.shade600,
+                          8.0.verticalSpace,
+                          CustomTextFormField(
+                            hintText: 'Ex. Need a ladder for an hour. Who has one?',
+                            validator: Validator.validateName,
+                            controller: _titleController,
+                            onChanged: notifier.updateTitle,
+                            textCapitalization: TextCapitalization.sentences,
+                            maxLength: 250,
+                            maxLines: 4,
+                            minLines: 1,
+                          ),
+                      
+                          2.0.verticalSpace,
+                      
+                          // Description with icon
+                          const _SectionTitle(
+                            icon: Icons.sticky_note_2_outlined,
+                            title: 'Add details (Optional)',
+                          ),
+                          8.0.verticalSpace,
+                          CustomTextFormField(
+                            hintText:
+                                'Describe your request — your neighbors are ready to help',
+                            controller: _descriptionController,
+                            textCapitalization: TextCapitalization.sentences,
+                            maxLines: 4,
+                            maxLength: 400,
+                            onChanged: notifier.updateDescription,
+                          ),
+                      
+                          2.0.verticalSpace,
+                      
+                          // Attachments with icon
+                          const _SectionTitle(
+                            icon: Icons.attach_file,
+                            title: 'Attachments (Optional)',
+                          ),
+                          8.0.verticalSpace,
+                          SelectionOutlinedButton<AttachMode>(
+                            prefixIcon: const Icon(
+                              Icons.attach_file,
+                              color: Color(0XFF717171),
+                            ),
+                            hintText: 'Attach images',
+                            itemBuilder: (item) {
+                              return Row(
+                                spacing: 8.0.w,
+                                children: <Widget>[
+                                  Icon(
+                                    item.isCamera
+                                        ? Icons.camera_alt_outlined
+                                        : Icons.image_outlined,
+                                    color: Colors.blueGrey.shade600,
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      item.text,
+                                      style: TextStyle(
+                                        color: Colors.blueGrey.shade600,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              );
+                            },
+                            items: AttachMode.values,
+                            onSelected: (mode) {
+                              if (mode.isCamera) {
+                                return notifier.takePicture().ignore();
+                              }
+                              notifier.openFilePicker();
+                            },
+                          ),
+                          ...state.filePaths.map((path) {
+                            return FileDetailsContainer(
+                              image: path,
+                              onRemoveImage: (img) => notifier.removeImage(img),
                             );
-                          },
-                          items: AttachMode.values,
-                          onSelected: (mode) {
-                            if (mode.isCamera) {
-                              return notifier.takePicture().ignore();
-                            }
-                            notifier.openFilePicker();
-                          },
-                        ),
-                        ...state.filePaths.map((path) {
-                          return FileDetailsContainer(
-                            image: path,
-                            onRemoveImage: (img) => notifier.removeImage(img),
-                          );
-                        }),
-                      ],
+                          }),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-              24.0.verticalSpace,
+              12.0.verticalSpace,
               Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 0),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: borderColor,
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                      offset: const Offset(0, 3),
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 400.w,
+                      minWidth: 280.w,
                     ),
-                  ],
+                    child: Material(
+                      elevation: 2,
+                      borderRadius: BorderRadius.circular(40.0),
+                      clipBehavior: Clip.antiAlias,
+                      child: AppButton.filled(
+                        onPressed: !state.hasChanged || state.isEmpty
+                            ? null
+                            : () => notifier.onPostRequest(
+                                  context: context,
+                                  formKey: _formKey,
+                                  postId: widget.id,
+                                  title: _titleController.text.trim(),
+                                  description: _descriptionController.text.trim(),
+                                ),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 18.0.h,
+                          horizontal: 48.0.w,
+                        ),
+                        text: widget.id == null
+                            ? 'Request Help'
+                            : 'Update request',
+                      ),
+                    ),
+                  ),
                 ),
-                padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
-                child: AppButton.filled(
-                  onPressed: !state.hasChanged || state.isEmpty
-                      ? null
-                      : () => notifier.onPostRequest(
-                            context: context,
-                            formKey: _formKey,
-                            postId: widget.id,
-                            title: _titleController.text.trim(),
-                            description: _descriptionController.text.trim(),
-                          ),
-                  padding: EdgeInsets.symmetric(vertical: 14.0.h),
-                  text:
-                      widget.id == null ? 'Ask my neigbhors' : 'Update request',
-                ),
-              ).animateBaseButton(),
+              ),
+            ).animateBaseButton(),
+
             ],
           ),
         ),
@@ -208,3 +263,29 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
     );
   }
 }
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 18.0.sp, color: Colors.blueGrey.shade700),
+        6.0.horizontalSpace,
+        Text(
+          title,
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Colors.blueGrey.shade800,
+            fontSize: 13.5.sp,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
