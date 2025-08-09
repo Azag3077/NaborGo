@@ -64,7 +64,18 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
   }
 
   void _controllerListener() {
-    // Reserved for future “hasChanged” tracking
+    // Rebuild so chips reflect typed value as a dynamic suggestion
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  int? _parseAmount(String input) {
+    final String digitsOnly = input.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digitsOnly.isEmpty) {
+      return null;
+    }
+    return int.tryParse(digitsOnly);
   }
 
   @override
@@ -72,9 +83,16 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
     final state = ref.watch(offerHelpPageProvider);
     final notifier = ref.read(offerHelpPageProvider.notifier);
 
-    // Softer canvas for the sheet content
-    final Color surface = Colors.white;
-    final Color surfaceVariant = const Color(0xFFF7F8FA);
+    const Color surface = Colors.white;
+    const Color surfaceVariant = Color(0xFFF7F8FA);
+
+    final TextStyle helperStyle = TextStyle(
+      color: Colors.blueGrey.shade600,
+      fontSize: 11.5.sp,
+      height: 1.2,
+    );
+
+    final int? typedAmount = _parseAmount(_priceController.text);
 
     return SafeArea(
       child: PopScope<bool>(
@@ -82,9 +100,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
         onPopInvokedWithResult: (didPop, result) =>
             notifier.onPopInvokedWithResult(context, didPop, result),
         child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: surfaceVariant,
@@ -96,10 +112,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                // Extra top padding since handle is gone
                 SizedBox(height: 16.0.h),
-
-                // Header
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0.w),
                   child: Column(
@@ -113,7 +126,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                       ),
                       4.0.verticalSpace,
                       Text(
-                        'Propose a fair price and add a short note.',
+                        'Propose a fair price',
                         style: TextStyle(
                           color: Colors.blueGrey.shade600,
                           fontSize: 12.5.sp,
@@ -125,7 +138,6 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                   ),
                 ),
 
-                // Content card
                 Flexible(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
@@ -137,18 +149,13 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           borderRadius: BorderRadius.circular(16.0.r),
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.03),
+                              color: Colors.black.withValues(alpha: .03),
                               blurRadius: 12.0,
                               offset: const Offset(0, 2),
                             ),
                           ],
                         ),
-                        padding: EdgeInsets.fromLTRB(
-                          12.0.w,
-                          12.0.h,
-                          12.0.w,
-                          12.0.h,
-                        ),
+                        padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -161,28 +168,21 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                               6.0.verticalSpace,
                               Row(
                                 children: <Widget>[
-                                  Icon(
-                                    Icons.attach_file,
-                                    size: 18.0.sp,
-                                    color: Colors.blueGrey.shade600,
-                                  ),
+                                  Icon(Icons.attach_file, size: 18.0.sp, color: Colors.blueGrey.shade600),
                                   6.0.horizontalSpace,
                                   Text(
                                     '${state.filePaths.length} image${state.filePaths.length == 1 ? '' : 's'} attached',
-                                    style: TextStyle(
-                                      color: Colors.blueGrey.shade700,
-                                      fontSize: 12.5.sp,
-                                    ),
+                                    style: TextStyle(color: Colors.blueGrey.shade700, fontSize: 12.5.sp),
                                   ),
                                 ],
                               ),
                               10.0.verticalSpace,
                             ],
 
-                            // Price
+                            // Amount
                             const _SectionTitle(
-                              icon: Icons.sell_outlined,
-                              title: 'Price',
+                              icon: Icons.payments_outlined,
+                              title: 'Amount',
                             ),
                             8.0.verticalSpace,
                             CustomTextFormField(
@@ -192,69 +192,67 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                                 child: const Center(child: Text('₦')),
                               ),
                               keyboardType: TextInputType.number,
-                              inputFormatters: const <NumberInputFormatter>[
-                                NumberInputFormatter()
-                              ],
+                              inputFormatters: const <NumberInputFormatter>[NumberInputFormatter()],
                               validator: Validator.validateName,
                               onChanged: notifier.updatePrice,
                               controller: _priceController,
                             ),
+                            // Helper text under the amount input
+                            Text('Tap a suggestion or enter any amount.', style: helperStyle),
+
+                            14.0.verticalSpace,
+
+                            const _SectionTitle(icon: Icons.sell_outlined, title: 'Suggested prices'),
+                            8.0.verticalSpace,
                             _PricePresetChips(
                               presets: _pricePresets,
+                              currentValue: typedAmount,
                               onSelected: (int value) {
                                 _priceController.text = value.toString();
                                 notifier.updatePrice(value.toString());
+                                setState(() {}); // reflect selection immediately
                               },
                             ),
 
                             16.0.verticalSpace,
 
-                            // Note
+                            // Note (Optional)
                             const _SectionTitle(
                               icon: Icons.sticky_note_2_outlined,
                               title: 'Note to requester (Optional)',
                             ),
                             8.0.verticalSpace,
                             CustomTextFormField(
-                              labelText: 'Message',
-                              hintText:
-                                  'Describe what you can do or any requirements',
+                              labelText: 'Short note (Optional)',
+                              hintText: 'Describe how you can help or any requirements',
                               onChanged: notifier.updateDescription,
-                              textCapitalization:
-                                  TextCapitalization.sentences,
+                              textCapitalization: TextCapitalization.sentences,
                               maxLength: 400,
-                              maxLines: 4,
+                              maxLines: 3,
                               controller: _responseController,
                             ),
+                            Text('Leave blank if you have nothing to add.', style: helperStyle),
+
+                            12.0.verticalSpace,
 
                             // Attach
-                            const _SectionTitle(
-                              icon: Icons.attach_file,
-                              title: 'Attachments (Optional)',
-                            ),
+                            const _SectionTitle(icon: Icons.attach_file, title: 'Attachments (Optional)'),
                             8.0.verticalSpace,
                             SelectionOutlinedButton<AttachMode>(
-                              prefixIcon: const Icon(
-                                Icons.attach_file,
-                                color: Color(0XFF717171),
-                              ),
+                              prefixIcon: const Icon(Icons.attach_file, color: Color(0XFF717171)),
                               hintText: 'Attach images',
                               itemBuilder: (AttachMode item) {
                                 return Row(
                                   spacing: 8.0.w,
                                   children: <Widget>[
                                     Icon(
-                                      item.isCamera
-                                          ? Icons.camera_alt_outlined
-                                          : Icons.image_outlined,
+                                      item.isCamera ? Icons.camera_alt_outlined : Icons.image_outlined,
                                       color: Colors.blueGrey.shade600,
                                     ),
                                     Flexible(
                                       child: Text(
                                         item.text,
-                                        style: TextStyle(
-                                          color: Colors.blueGrey.shade600,
-                                        ),
+                                        style: TextStyle(color: Colors.blueGrey.shade600),
                                       ),
                                     ),
                                   ],
@@ -272,8 +270,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             ...state.filePaths.map((String path) {
                               return FileDetailsContainer(
                                 image: path,
-                                onRemoveImage: (String img) =>
-                                    notifier.removeImage(img),
+                                onRemoveImage: (String img) => notifier.removeImage(img),
                               );
                             }),
 
@@ -288,15 +285,14 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                 // Bottom action with elongated CTA
                 Container(
                   width: double.infinity,
-                  padding:
-                      EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+                  padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
                   child: SafeArea(
                     top: false,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: 400.w,
-                          minWidth: 280.w,
+                          maxWidth: 400.w,  // elongated on larger devices
+                          minWidth: 280.w,  // still elongated on small devices
                         ),
                         child: Material(
                           elevation: 2,
@@ -315,8 +311,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                               vertical: 18.0.h,
                               horizontal: 48.0.w,
                             ),
-                            text:
-                                '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
+                            text: '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
                           ),
                         ),
                       ),
@@ -357,47 +352,45 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _PricePresetChips extends StatefulWidget {
+class _PricePresetChips extends StatelessWidget {
   const _PricePresetChips({
     required this.presets,
+    required this.currentValue,
     required this.onSelected,
   });
 
   final List<int> presets;
+  final int? currentValue;
   final void Function(int value) onSelected;
 
   @override
-  State<_PricePresetChips> createState() => _PricePresetChipsState();
-}
-
-class _PricePresetChipsState extends State<_PricePresetChips> {
-  int? _selected;
-
-  @override
   Widget build(BuildContext context) {
+    final Set<int> values = <int>{...presets};
+    if (currentValue != null && currentValue! > 0) {
+      values.add(currentValue!);
+    }
+
+    final List<int> display = values.toList()..sort();
+
     return Wrap(
       spacing: 8.0.w,
       runSpacing: 6.0.h,
-      children: widget.presets.map((int v) {
-        final bool isSelected = _selected == v;
+      children: display.map((int v) {
+        final bool isSelected = currentValue == v;
         return ChoiceChip(
           label: Text('₦$v'),
           selected: isSelected,
-          onSelected: (bool sel) {
-            setState(() => _selected = sel ? v : null);
-            if (sel) {
-              widget.onSelected(v);
-            }
-          },
+          onSelected: (_) => onSelected(v),
           labelStyle: TextStyle(
             fontWeight: FontWeight.w600,
-            color: isSelected
-                ? Colors.white
-                : Colors.blueGrey.shade800,
+            color: isSelected ? Colors.white : Colors.blueGrey.shade800,
           ),
-          selectedColor:
-              const Color(0xFF2E7D32), // primary-ish when selected
-          backgroundColor: const Color(0xFFEFF3F7),
+          backgroundColor: Colors.transparent,
+          selectedColor: Colors.blueGrey.shade800,
+          side: BorderSide(
+            color: isSelected ? Colors.blueGrey.shade800 : Colors.blueGrey.shade200,
+            width: 1,
+          ),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         );
       }).toList(),
