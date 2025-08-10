@@ -89,7 +89,7 @@ class OrderCard extends StatelessWidget {
     // Fully opaque surface + very soft status tint overlay (subtle)
     final Color surface = const Color(0xFFFCFDFE); // almost-white, opaque
     final List<Color> tint = <Color>[
-      accent.withOpacity(0.06),
+      accent.withOpacity(0.15),
       epicBlue.withOpacity(0.04),
     ];
 
