@@ -9,8 +9,8 @@ import '../../core/services/fcm_helper.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
-import '../../routers/app_routes.dart';
 import '../../pages/orders/customer/provider.dart';
+import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../contact_support/page.dart';
 import '../edit_profile/page.dart';
@@ -158,8 +158,10 @@ class _ProfileNotifier extends Notifier<_State> {
   }
 
   Future<void> onLogout(BuildContext context) async {
-    final result = await showModalBottomSheet<bool?>(
-        context: context, builder: (_) => const LogoutBottomSheetContent());
+    final result = await showDialog<bool?>(
+      context: context,
+      builder: (_) => const LogoutBottomSheetContent(),
+    );
 
     if (!context.mounted || result != true) return;
 

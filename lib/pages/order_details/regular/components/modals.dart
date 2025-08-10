@@ -173,7 +173,7 @@ class ProposePriceDialog extends StatelessWidget {
                       hintText: '0.0',
                       validator: (value) => Validator.amount(value,
                           minValue: 1000, prevValue: price),
-                      inputFormatters: [NumberInputFormatter()],
+                      inputFormatters: const [NumberInputFormatter()],
                       keyboardType: TextInputType.number,
                       margin: EdgeInsets.zero,
                       onChanged: (value) => _text = value,
@@ -238,59 +238,56 @@ class CancelAlertModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ValueListenableBuilder<bool>(
-        valueListenable: notifier ?? ValueNotifier<bool>(false),
-        builder: (context, isLoading, __) {
-          return PopScope(
-            canPop: !isLoading,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    title ?? 'Cancel this order?',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 20.0.spMin,
-                    ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: notifier ?? ValueNotifier<bool>(false),
+      builder: (context, isLoading, __) {
+        return PopScope(
+          canPop: !isLoading,
+          child: AlertDialog(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                12.0.verticalSpace,
+                Text(
+                  title ?? 'Cancel this order?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20.0.spMin,
                   ),
-                  18.0.verticalSpace,
-                  Text(
-                    message ?? 'Are you sure you want to continue?',
-                    style: TextStyle(
-                      fontSize: 14.0.spMin,
-                      fontWeight: FontWeight.w500,
-                    ),
+                ),
+                18.0.verticalSpace,
+                Text(
+                  message ?? 'Are you sure you want to continue?',
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w500,
                   ),
-                  16.0.verticalSpace,
-                  Row(
-                    spacing: 16.0.w,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: AppButton.plain(
-                          onPressed: isLoading ? null : () => pop(context),
-                          text: secActBtnText ?? 'Dismiss',
-                        ),
+                ),
+                16.0.verticalSpace,
+                Row(
+                  spacing: 16.0.w,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Expanded(
+                      child: AppButton.plain(
+                        onPressed: isLoading ? null : () => pop(context),
+                        text: secActBtnText ?? 'Dismiss',
                       ),
-                      Expanded(
-                        child: AppButton.filledError(
-                          onPressed: () => _onCancel(context),
-                          isLoading: isLoading,
-                          text: pryActBtnText ?? 'Cancel',
-                        ),
+                    ),
+                    Expanded(
+                      child: AppButton.filledError(
+                        onPressed: () => _onCancel(context),
+                        isLoading: isLoading,
+                        text: pryActBtnText ?? 'Cancel',
                       ),
-                    ],
-                  ),
-                  24.0.verticalSpace,
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

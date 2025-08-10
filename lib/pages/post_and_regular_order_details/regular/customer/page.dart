@@ -102,6 +102,11 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       onCallUser: () =>
                           mainNotifier.showCallUserModal(context, username),
                     ),
+                    if (status.isCompleted && !(details?.hasReviewed ?? false))
+                      ReviewLayout(
+                        onReviewOrder: () =>
+                            pageNotifier.onReviewOrder(context),
+                      ),
                     TaskDescriptionLayout(
                       title: details?.requestMessage ??
                           (isLoading ? null : 'No description'),
@@ -148,7 +153,6 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
           onMakePayment: () => pageNotifier.onMakePayment(context),
           onWhereIsMyVendor: () =>
               pageNotifier.onWhereIsMyVendor(context, username),
-          onReviewOrder: () => pageNotifier.onReviewOrder(context),
         ),
       ),
     );

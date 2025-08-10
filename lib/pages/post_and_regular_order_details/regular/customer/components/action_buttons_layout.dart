@@ -16,14 +16,12 @@ class CustomerActionButtonsLayout extends StatelessWidget {
     required this.isLoading,
     required this.onMakePayment,
     required this.onWhereIsMyVendor,
-    required this.onReviewOrder,
   });
 
   final bool isLoading;
   final CustomerOrderDetails? details;
   final VoidCallback onMakePayment;
   final VoidCallback onWhereIsMyVendor;
-  final VoidCallback onReviewOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -87,11 +85,6 @@ class CustomerActionButtonsLayout extends StatelessWidget {
             .scaleXY(delay: 500.ms, curve: Curves.easeOut);
 
       case RegularOrderStatus.$Completed:
-        if (!details.hasReviewed) {
-          text = 'Review order';
-          callback = onReviewOrder;
-        }
-
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
     }

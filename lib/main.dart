@@ -103,36 +103,6 @@ class _NaborGoState extends ConsumerState<NaborGo> {
         (message) => FCMHelper.foregroundMessagingHandler(ref, message));
   }
 
-  void _handleDeepLink1(Uri? uri) {
-      if (uri == null) return;
-
-      // Example: myapp:posts/123
-      final segments = uri.pathSegments;
-      if (segments.isEmpty) return;
-
-      final id = int.tryParse(segments[0]);
-      if (id == null) return;
-
-      final ctx = navigatorKey.currentContext;
-      if (ctx == null || !ctx.mounted) return;
-
-      /// FIXME: We could search for the object by the specified [id] in
-      /// FIXME: any of the states it could be but there's no guarantee
-      /// FIXME: we would get a result or the latest. Best approach is
-      /// FIXME: to send the object instead of the id, or retain the
-      /// FIXME: id and provide an endpoint for getting the object.
-      pushNamed(
-        ctx,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: id,
-          isRegularOrder: false,
-          isOwnedByCurrentUser: false, // TODO:: Get real value
-          routedFrom: PostOrderDetailsRoutedFrom.notification,
-        ),
-      );
-  }
-
   void _handleDeepLink(Uri? uri) {
     if (uri == null) return;
 
@@ -141,16 +111,25 @@ class _NaborGoState extends ConsumerState<NaborGo> {
 
     final segments = uri.pathSegments;
     if (segments.isEmpty) return;
-     // 'posts' or 'orders'
-    final id = segments[0];         // Could be int (post) or string (UUID for orders)
+    // 'posts' or 'orders'
+    final id = segments[0]; // Could be int (post) or string (UUID for orders)
 
     if (uri.host == 'item') {
       final postId = int.tryParse(id);
       if (postId == null) return;
 
-      final page = AzagDeep(postId);
-      final route = MaterialPageRoute(builder: (_) => page);
-      Navigator.push(ctx, route);
+      pushNamed(
+        ctx,
+        OrderDetailsPageBuilder.routeName,
+        arguments: OrderDetailsPageBuilderArgs(
+          postId: postId,
+          isRegularOrder: true, // UNKNOWN AT THIS POINT
+          isOwnedByCurrentUser: true, // UNKNOWN AT THIS POINT
+          isSharedPost: true,
+          routedFrom: PostOrderDetailsRoutedFrom.notification,
+        ),
+      );
+
     } else if (uri.host == 'order') {
       pushNamed(
         ctx,
@@ -184,54 +163,60 @@ class _NaborGoState extends ConsumerState<NaborGo> {
           title: 'NaborGo',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
-            primaryColor: epicBlue,
-            useMaterial3: true,
-            fontFamily: 'Inter',
-            // fontFamily: GoogleFonts.aBeeZee().fontFamily,
-            // fontFamily: GoogleFonts.().fontFamily,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: epicBlue,
-              primary: epicBlue,
-            ),
-            scaffoldBackgroundColor: const Color(0xFFFAFAFA),
-            appBarTheme: AppBarTheme(
-              centerTitle: true,
-              backgroundColor: Colors.white,
-              titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                color: black1,
-                fontSize: 24.0.spMin,
-                fontWeight: FontWeight.bold,
+              primaryColor: epicBlue,
+              useMaterial3: true,
+              fontFamily: 'Inter',
+              // fontFamily: GoogleFonts.aBeeZee().fontFamily,
+              // fontFamily: GoogleFonts.().fontFamily,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: epicBlue,
+                primary: epicBlue,
               ),
-            ),
-            fontFamilyFallback: const ['Roboto', 'sans-serif'],
-            navigationBarTheme: NavigationBarThemeData(
-              indicatorColor: Colors.red,
-              labelTextStyle:
-                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return Work4MeTextStyle.caption1Regular
-                      .copyWith(color: epicBlue);
-                }
-                return const TextStyle();
-              }),
-            ),
-            textTheme: TextTheme(
-              bodyMedium: TextStyle(
-                color: body2Regular,
-                fontSize: 16.spMin,
+              scaffoldBackgroundColor: const Color(0xFFFAFAFA),
+              appBarTheme: AppBarTheme(
+                centerTitle: true,
+                backgroundColor: Colors.white,
+                titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                  color: black1,
+                  fontSize: 24.0.spMin,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            tabBarTheme: TabBarThemeData(
-              labelColor: epicBlue,
-              indicatorColor: epicBlue,
-              unselectedLabelColor: unselectedLabelColor,
-              labelStyle:
-                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.spMin),
-            ),
-            bottomSheetTheme: const BottomSheetThemeData(
-              backgroundColor: Colors.white,
-            ),
-          ),
+              fontFamilyFallback: const ['Roboto', 'sans-serif'],
+              navigationBarTheme: NavigationBarThemeData(
+                indicatorColor: Colors.red,
+                labelTextStyle:
+                    WidgetStateProperty.resolveWith<TextStyle?>((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return Work4MeTextStyle.caption1Regular
+                        .copyWith(color: epicBlue);
+                  }
+                  return const TextStyle();
+                }),
+              ),
+              textTheme: TextTheme(
+                bodyMedium: TextStyle(
+                  color: body2Regular,
+                  fontSize: 16.spMin,
+                ),
+              ),
+              tabBarTheme: TabBarThemeData(
+                labelColor: epicBlue,
+                indicatorColor: epicBlue,
+                unselectedLabelColor: unselectedLabelColor,
+                labelStyle: Work4MeTextStyle.caption2Medium
+                    .copyWith(fontSize: 14.spMin),
+              ),
+              bottomSheetTheme: const BottomSheetThemeData(
+                backgroundColor: Colors.white,
+              ),
+              dialogTheme: DialogTheme(
+                insetPadding: EdgeInsets.symmetric(horizontal: 32.0.w),
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.0.r),
+                ),
+              )),
           routes: appRoutes,
           navigatorKey: navigatorKey,
           navigatorObservers: [routeObserver],

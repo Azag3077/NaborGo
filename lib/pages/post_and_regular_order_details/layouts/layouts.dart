@@ -6,4 +6,5 @@ export 'interested_helpers.dart';
 export 'location.dart';
 export 'poster_profile_and_contact_buttons.dart';
 export 'price.dart';
+export 'review.dart';
 export 'service_and_reference.dart';

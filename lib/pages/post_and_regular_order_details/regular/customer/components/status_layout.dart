@@ -344,6 +344,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
           ),
         );
       case RegularOrderStatus.$Completed:
+        if (!details.hasReviewed) return const SizedBox.shrink();
         body = const Text('This order has been completed successfully');
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:

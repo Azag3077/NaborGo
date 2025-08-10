@@ -63,7 +63,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   ) async {
     if (didPop) return;
 
-    final canPop = await showModalBottomSheet<bool>(
+    final canPop = await showDialog<bool>(
       context: context,
       builder: (_) {
         return const ConfirmActionBottomSheetContent(

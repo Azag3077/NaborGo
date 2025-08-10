@@ -1,94 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/animated_widgets.dart';
+import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
-import '../components/title_text.dart';
 
-class TaskDescriptionLayout extends StatelessWidget {
-  const TaskDescriptionLayout({
+class ReviewLayout extends StatelessWidget {
+  const ReviewLayout({
     super.key,
-    this.title,
-    this.content,
-    this.onEdit,
+    required this.onReviewOrder,
   });
 
-  final String? title;
-  final String? content;
-  final VoidCallback? onEdit;
+  final VoidCallback onReviewOrder;
 
   @override
   Widget build(BuildContext context) {
-    final noContent = title == null && content == null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Row(
-              spacing: 8.0.w,
-              children: <Widget>[
-                const TitleText('Job Notes'),
-                if (noContent)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 8.0.h),
-                    child: SizedBox.square(
-                      dimension: 10.0.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.6.w,
-                        color: epicBlue,
-                        backgroundColor: epicBlueSecondary,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (onEdit != null)
-              IconButton(
-                onPressed: onEdit,
-                style: IconButton.styleFrom(
-                  backgroundColor: tileColor,
-                  foregroundColor: epicBlue,
-                  minimumSize: Size.zero,
-                  iconSize: 16.0.sp,
-                ),
-                icon: const Icon(Icons.edit_outlined),
-              )
-            else
-              35.0.verticalSpace,
-          ],
-        ),
-        CustomAnimatedSwitcher(
-          value: !noContent,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: EdgeInsets.all(12.0.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0.r),
+        color: epicBlueSecondary,
+      ),
+      child: Column(
+        spacing: 4.0.h,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              if (content != null) ...[
-                Text(
-                  title ?? '',
+              Icon(
+                Icons.star_rounded,
+                size: 26.0.spMin,
+                color: Colors.amber.shade700,
+              ),
+              Flexible(
+                child: Text(
+                  'Loved the service? Let others know.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14.0.spMin,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16.0.spMin,
+                    fontWeight: FontWeight.w600,
                   ),
-                ),
-                4.0.verticalSpace,
-              ],
-              Text(
-                content ?? title ?? '',
-                style: TextStyle(
-                  fontSize: 14.0.spMin,
-                  fontWeight: FontWeight.normal,
                 ),
               ),
             ],
           ),
-        ),
-        8.0.verticalSpace,
-        const Divider(),
-      ],
+          AppButton.outlinedPrimary(
+            text: 'Review Order',
+            onPressed: onReviewOrder,
+          ),
+          Text(
+            'Your review helps neighbors '
+            'find the best helper.',
+            style: TextStyle(
+              fontSize: 13.0.spMin,
+              fontWeight: FontWeight.w500,
+              color: Colors.grey.shade700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
