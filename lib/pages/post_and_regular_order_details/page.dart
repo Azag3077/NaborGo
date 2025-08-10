@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/network_error_widget.dart';
 import '../../data/enums.dart';
+import '../../data/models/feed.dart';
 import '../../data/models/orders.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../utils/providers.dart';
 import '../post/customer/page.dart';
 import '../post/vendor/page.dart';
 import 'regular/page.dart';
@@ -23,6 +25,7 @@ class OrderDetailsPageBuilderArgs {
     required this.isRegularOrder,
     required this.isOwnedByCurrentUser,
     required this.routedFrom,
+    this.isSharedPost = false,
     this.orderTab, // Required only if routeFrom is myOrders
     this.order,
   });
@@ -30,6 +33,7 @@ class OrderDetailsPageBuilderArgs {
   final dynamic postId;
   final bool isRegularOrder;
   final bool isOwnedByCurrentUser;
+  final bool isSharedPost;
   final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
   final RegularOrder? order;
@@ -43,6 +47,8 @@ class OrderDetailsPageBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (pageArgs.isSharedPost) return AzagDeep(pageArgs.postId);
+
     if (pageArgs.isRegularOrder) {
       return RegularOrderDetailsPage(
         orderId: pageArgs.postId,
@@ -82,7 +88,7 @@ class AzagDeep extends ConsumerStatefulWidget {
 class _AzagDeepState extends ConsumerState<AzagDeep> {
   @override
   Widget build(BuildContext context) {
-    final provider = postBelongsToCurrentUserFutureProvider(widget.postId);
+    final provider = sharedPostDetailsFutureProvider(widget.postId);
     final async = ref.watch(provider);
     return async.when(
       loading: () => Scaffold(
@@ -104,20 +110,19 @@ class _AzagDeepState extends ConsumerState<AzagDeep> {
           ),
         );
       },
-      data: (data) {
-        final postBelongsToCurrentUser = data.$1;
-        final status = data.$2;
-
+      data: (details) {
         // These are rendering post details.
-        if (postBelongsToCurrentUser) {
+        final user = ref.watch(userProfileProvider);
+        if (details.userId == user?.id) {
           return CustomerPostDetailsPage(
-            object: status,
+            object: details,
             postId: widget.postId,
             routedFrom: PostOrderDetailsRoutedFrom.id,
           );
         }
 
         return VendorPostDetailsPage(
+          object: details,
           postId: widget.postId,
           routedFrom: PostOrderDetailsRoutedFrom.id,
         );
@@ -126,6 +131,5 @@ class _AzagDeepState extends ConsumerState<AzagDeep> {
   }
 }
 
-final postBelongsToCurrentUserFutureProvider =
-    FutureProvider.family<(bool, RegularOrderStatus), int>((_, postId) async =>
-        await FeedController.checkIfPostBelongsToCurrentUser(postId));
+final sharedPostDetailsFutureProvider = FutureProvider.family<PostDetails, int>(
+    (_, postId) async => await FeedController.getSharedPostDetails(postId));

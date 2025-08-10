@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/extensions/string.dart';
-import '../../enums.dart';
 import '../../models/feed.dart';
 import '../../models/vendor_service.dart';
 import '../api_response.dart';
@@ -212,12 +211,8 @@ abstract class FeedController {
     }
   }
 
-  static Future<(bool, RegularOrderStatus)> checkIfPostBelongsToCurrentUser(
-      int id) async {
-    final response = await DioClient.dio.get('/posts/$id/owner');
-    final data = response.data;
-    final isOwner = data['isOwner'] as bool;
-    final status = RegularOrderStatus.parse(data['state']);
-    return (isOwner, status);
+  static Future<PostDetails> getSharedPostDetails(int id) async {
+    final response = await DioClient.dio.get('/sharable/posts/$id');
+    return PostDetails.fromJson(response.data);
   }
 }

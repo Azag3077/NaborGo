@@ -132,10 +132,8 @@ class OrderDetailsPageNotifier
 
     DateTime? result;
 
-    await showModalBottomSheet<bool?>(
+    await showDialog<bool?>(
       context: context,
-      enableDrag: false,
-      showDragHandle: true,
       builder: (_) => CancelAlertModal(
         message: message,
         notifier: notifier,

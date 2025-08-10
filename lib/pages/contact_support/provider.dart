@@ -65,9 +65,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   ) async {
     if (didPop) return;
 
-    final canPop = await showModalBottomSheet<bool>(
+    final canPop = await showDialog<bool>(
       context: context,
-      useSafeArea: true,
       builder: (_) {
         return const ConfirmActionBottomSheetContent(
           icon: ImageAssetNames.trashCan,

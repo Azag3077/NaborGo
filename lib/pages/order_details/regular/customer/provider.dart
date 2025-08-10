@@ -135,10 +135,8 @@ class _Notifier extends FamilyAsyncNotifier<RegularOrder, OrderDetailsRequest> {
   Future<void> onCancelOrder(BuildContext context, [String? message]) async {
     final notifier = ValueNotifier<bool>(false);
 
-    await showModalBottomSheet<bool?>(
+    await showDialog<bool?>(
       context: context,
-      enableDrag: false,
-      showDragHandle: true,
       builder: (_) => CancelAlertModal(
           message: message, notifier: notifier, callback: _cancelOrder),
     );

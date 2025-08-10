@@ -77,10 +77,8 @@ class _Provider {
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
     final notifier = ValueNotifier<bool>(false);
 
-    await showModalBottomSheet<bool?>(
+    await showDialog<bool?>(
       context: context,
-      enableDrag: false,
-      showDragHandle: true,
       builder: (_) => CancelAlertModal(
           message:
               'Are you sure?',

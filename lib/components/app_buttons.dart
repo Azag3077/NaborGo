@@ -51,7 +51,8 @@ class AppButton {
       text: text,
       onPressed: onPressed,
       isLoading: isLoading,
-      backgroundColor: pryRed,
+      backgroundColor: backgroundColor ?? pryRed,
+      foregroundColor: foregroundColor,
       disabledBackgroundColor: secRed,
       mainAxisSize: mainAxisSize,
     );

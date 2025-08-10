@@ -56,9 +56,8 @@ abstract class VendorRegularOrderNotifier<State,
   }
 
   Future<bool?> declineOrder(BuildContext context) async {
-    final didDecline = await showModalBottomSheet<bool?>(
+    final didDecline = await showDialog<bool?>(
       context: context,
-      showDragHandle: true,
       builder: (_) => const CancelAlertModal(
         title: 'Decline this order?',
         pryActBtnText: 'Yes, decline',
@@ -107,9 +106,8 @@ abstract class VendorRegularOrderNotifier<State,
   }
 
   Future<bool?> acceptOrderPrice(BuildContext context, String userType) async {
-    final didAccept = await showModalBottomSheet<bool?>(
+    final didAccept = await showDialog<bool?>(
       context: context,
-      showDragHandle: true,
       builder: (_) => CancelAlertModal(
         title: 'Accept this price?',
         message: 'Are you sure you agree with the price set by the $userType?',

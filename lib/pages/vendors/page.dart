@@ -6,7 +6,6 @@ import '../../components/network_error_widget.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/models/service.dart';
-import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../utils/paginated_provider.dart';
 import 'components/cards.dart';
 import 'provider.dart';
@@ -26,7 +25,63 @@ class VendorsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text('${service.name} service')),
       body: stateAsyncValue.when(
-        loading: () => const ServiceLoadingListView(length: 6),
+        loading: () {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 32.0.w),
+              child: Column(
+                spacing: 8.0.h,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      SizedBox.square(
+                        dimension: 88.0.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 6.0.w,
+                          backgroundColor: tileColor.withValues(alpha: .8),
+                          strokeCap: StrokeCap.round,
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.all(12.0.w),
+                        decoration: ShapeDecoration(
+                          shape: const CircleBorder(),
+                          color: tileColor.withValues(alpha: .5),
+                          // color: Theme.of(context).colorScheme.primaryContainer,
+                        ),
+                        child: Icon(
+                          size: 48.0.spMin,
+                          Icons.pin_drop_rounded,
+                          color: Colors.orange.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  2.0.verticalSpace,
+                  Text(
+                    'Looking for ${service.name} service',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16.0.spMin,
+                    ),
+                  ),
+                  Text(
+                    'We are searching for nearby ${service.name} service for you...',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.0.spMin,
+                      fontWeight: FontWeight.w300,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                  88.0.verticalSpace,
+                ],
+              ),
+            ),
+          );
+        },
         error: (Object error, StackTrace stackTrace) {
           return NetworkErrorWidget(
             error: error,

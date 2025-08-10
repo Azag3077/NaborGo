@@ -82,7 +82,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     int postId,
     bool shouldPopPage,
   ) async {
-    final canDelete = await showModalBottomSheet<bool?>(
+    final canDelete = await showDialog<bool?>(
       context: context,
       builder: (context) {
         return const ConfirmActionBottomSheetContent(
