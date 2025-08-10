@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/extensions/string.dart';
+import '../../enums.dart';
 import '../../models/feed.dart';
 import '../../models/vendor_service.dart';
 import '../api_response.dart';
@@ -70,6 +71,7 @@ abstract class FeedController {
 
   static Future<ApiResponse<PostDetails>> getById({
     required int id,
+    required String userId,
     required double latitude,
     required double longitude,
   }) async {
@@ -79,7 +81,7 @@ abstract class FeedController {
         'latitude': latitude,
         'longitude': longitude,
       });
-      return ApiResponse(data: PostDetails.fromJson(response.data));
+      return ApiResponse(data: PostDetails.fromJson(response.data, userId));
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -208,5 +210,14 @@ abstract class FeedController {
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
+  }
+
+  static Future<(bool, RegularOrderStatus)> checkIfPostBelongsToCurrentUser(
+      int id) async {
+    final response = await DioClient.dio.get('/posts/$id/owner');
+    final data = response.data;
+    final isOwner = data['isOwner'] as bool;
+    final status = RegularOrderStatus.parse(data['state']);
+    return (isOwner, status);
   }
 }

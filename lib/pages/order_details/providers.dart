@@ -6,9 +6,9 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../components/bottom_sheet_layout.dart';
 import '../../data/enums.dart';
-import '../../data/models/orders.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
+import '../../data/models/orders.dart';
 import '../../data/network/api_services/customer_offer.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../data/network/api_services/orders.dart';
@@ -76,12 +76,14 @@ final customerPostOrderDetailsFutureProvider =
 });
 
 final vendorPostDetailsByIdFutureProvider =
-    FutureProvider.family<PostDetails, int>((_, postId) async {
+    FutureProvider.family<PostDetails, int>((ref, postId) async {
   Position? pos = await Geolocator.getLastKnownPosition();
   pos ??= await Geolocator.getCurrentPosition();
 
+  final user = ref.watch(userProfileProvider);
   final result = await FeedController.getById(
     id: postId,
+    userId: user?.id ?? '',
     latitude: pos.latitude,
     longitude: pos.longitude,
   );

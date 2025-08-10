@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/network_error_widget.dart';
 import '../../data/enums.dart';
 import '../../data/models/orders.dart';
+import '../../data/network/api_services/feed.dart';
 import '../post/customer/page.dart';
 import '../post/vendor/page.dart';
 import 'regular/page.dart';
@@ -66,3 +69,63 @@ class OrderDetailsPageBuilder extends StatelessWidget {
     );
   }
 }
+
+class AzagDeep extends ConsumerStatefulWidget {
+  const AzagDeep(this.postId, {super.key});
+
+  final int postId;
+
+  @override
+  ConsumerState<AzagDeep> createState() => _AzagDeepState();
+}
+
+class _AzagDeepState extends ConsumerState<AzagDeep> {
+  @override
+  Widget build(BuildContext context) {
+    final provider = postBelongsToCurrentUserFutureProvider(widget.postId);
+    final async = ref.watch(provider);
+    return async.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Order Details')),
+        body: Center(
+          child: CircularProgressIndicator(
+            strokeCap: StrokeCap.round,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          ),
+        ),
+      ),
+      error: (error, stackTrace) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Order Details')),
+          body: NetworkErrorWidget(
+            error: error,
+            stackTrace: stackTrace,
+            actionCallback: () => ref.refresh(provider.future),
+          ),
+        );
+      },
+      data: (data) {
+        final postBelongsToCurrentUser = data.$1;
+        final status = data.$2;
+
+        // These are rendering post details.
+        if (postBelongsToCurrentUser) {
+          return CustomerPostDetailsPage(
+            object: status,
+            postId: widget.postId,
+            routedFrom: PostOrderDetailsRoutedFrom.id,
+          );
+        }
+
+        return VendorPostDetailsPage(
+          postId: widget.postId,
+          routedFrom: PostOrderDetailsRoutedFrom.id,
+        );
+      },
+    );
+  }
+}
+
+final postBelongsToCurrentUserFutureProvider =
+    FutureProvider.family<(bool, RegularOrderStatus), int>((_, postId) async =>
+        await FeedController.checkIfPostBelongsToCurrentUser(postId));
