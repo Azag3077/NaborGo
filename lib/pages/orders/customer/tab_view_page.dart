@@ -18,7 +18,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
   const CustomerOrderTabBarView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(final BuildContext context, final WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
 
     if (userProfile.isGuest) {
@@ -32,14 +32,14 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 7),
-      error: (Object error, StackTrace stackTrace) {
+      error: (final Object error, final StackTrace stackTrace) {
         return NetworkErrorWidget(
           error: error,
           stackTrace: stackTrace,
           actionCallback: notifier.onRetry,
         );
       },
-      data: (state) {
+      data: (final state) {
         if (state.data.isEmpty) {
           return Center(
             child: Padding(
@@ -47,16 +47,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               child: Column(
                 children: <Widget>[
                   const SizedBox(height: 64.0),
-                  Icon(
-                    Icons.calendar_month,
-                    color: epicBlue,
-                    size: 96.0,
-                  ),
+                  Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
                   SizedBox(height: 8.0.h),
-                  const Text(
-                    'Your booking history is empty',
-                    textAlign: TextAlign.center,
-                  ),
+                  const Text('Your booking history is empty', textAlign: TextAlign.center),
                   SizedBox(height: 16.0.h),
                   FilledButton(
                     onPressed: () => notifier.onRequestVendor(context),
@@ -67,11 +60,11 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                       ),
                     ),
                     child: Row(
-                      spacing: 8.0.w,
                       mainAxisSize: MainAxisSize.min,
-                      children: const <Widget>[
-                        Icon(Icons.add),
-                        Text('Request a vendor now'),
+                      children: <Widget>[
+                        const Icon(Icons.add),
+                        SizedBox(width: 8.0.w),
+                        const Text('Request a vendor now'),
                       ],
                     ),
                   ),
@@ -81,16 +74,14 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           );
         }
 
-        // --- Group orders ---
-        final requiresAttention = <RegularOrder>[];
-        final inProgress = <RegularOrder>[];
-        final completedCancelled = <RegularOrder>[];
+        // --- Group orders (your original logic) ---
+        final List<RegularOrder> requiresAttention = <RegularOrder>[];
+        final List<RegularOrder> inProgress = <RegularOrder>[];
+        final List<RegularOrder> completedCancelled = <RegularOrder>[];
 
-        for (final order in state.data) {
-          final bool isCompleted =
-              order.status == RegularOrderStatus.$Completed;
-          final bool isCancelled =
-              order.status == RegularOrderStatus.$Cancelled;
+        for (final RegularOrder order in state.data) {
+          final bool isCompleted = order.status == RegularOrderStatus.$Completed;
+          final bool isCancelled = order.status == RegularOrderStatus.$Cancelled;
           final bool needsAttention = order.onHold ||
               order.status == RegularOrderStatus.$AwaitingPayment ||
               order.status == RegularOrderStatus.$Created;
@@ -104,16 +95,15 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           }
         }
 
-        // Merge into one list with section markers
-        final displayList = <_SectionOrOrder>[
+        final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
           if (requiresAttention.isNotEmpty)
-            _SectionOrOrder.header('Requires Attention'),
+            _SectionOrOrder.header('Requires Attention (${requiresAttention.length})'),
           ...requiresAttention.map(_SectionOrOrder.order),
           if (inProgress.isNotEmpty)
-            _SectionOrOrder.header('In Progress'),
+            _SectionOrOrder.header('In Progress (${inProgress.length})'),
           ...inProgress.map(_SectionOrOrder.order),
           if (completedCancelled.isNotEmpty)
-            _SectionOrOrder.header('Completed / Cancelled'),
+            _SectionOrOrder.header('Completed / Cancelled (${completedCancelled.length})'),
           ...completedCancelled.map(_SectionOrOrder.order),
         ];
 
@@ -122,24 +112,24 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           onFetch: notifier.onFetch,
           data: displayList,
           totalCount: state.totalCount,
-          padding:
-              EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 48.0.h),
-          itemBuilder: (_, int index) {
-            final item = displayList[index];
+          padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 48.0.h),
+          itemBuilder: (_, final int index) {
+            final _SectionOrOrder item = displayList[index];
             if (item.isHeader) {
               return Padding(
-                padding: EdgeInsets.only(
-                    top: 16.0.h, bottom: 8.0.h),
+                padding: EdgeInsets.only(top: 18.0.h, bottom: 8.0.h),
                 child: Text(
                   item.header!,
                   style: Work4MeTextStyle.body2SemiBold.copyWith(
                     fontSize: 16.0.sp,
                     color: Colors.black87,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               );
             }
-            final order = item.order!;
+
+            final RegularOrder order = item.order!;
             return OrderCard(
               name: order.otherPartyName,
               price: order.price,
@@ -147,11 +137,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               datetime: order.statusDateChanged,
               status: order.status,
               isOnHold: order.onHold,
-              isCurrentUserCustomer:
-                  order.isCurrentUserCustomer,
+              isCurrentUserCustomer: order.isCurrentUserCustomer,
               isRegularPostOrder: order.postId == null,
-              onPressed: () =>
-                  notifier.onPressed(context, order),
+              onPressed: () => notifier.onPressed(context, order),
               // onChat: () => notifier.onChat(context, order),
             );
           },
@@ -161,13 +149,12 @@ class CustomerOrderTabBarView extends ConsumerWidget {
   }
 }
 
-/// Helper model for mixed list of headers and orders
 class _SectionOrOrder {
+  _SectionOrOrder.header(this.header) : order = null;
+  _SectionOrOrder.order(this.order) : header = null;
+
   final String? header;
   final RegularOrder? order;
 
   bool get isHeader => header != null;
-
-  _SectionOrOrder.header(this.header) : order = null;
-  _SectionOrOrder.order(this.order) : header = null;
 }
