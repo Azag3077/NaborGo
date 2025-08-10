@@ -67,7 +67,7 @@ class ChatHub {
     _isConnecting = true;
     try {
       await _connection.start();
-      _registerHandlers(); // Ensure handlers are registered after first connect
+      _registerHandlers();
     } catch (e) {
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
