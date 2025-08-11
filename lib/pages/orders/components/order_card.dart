@@ -6,7 +6,11 @@ import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/enums.dart';
 
-/// Polished, solid background OrderCard (no logic changes)
+/// Toggle this to switch the "Requires Attention" background style.
+/// true  => subtle pastel gradient
+/// false => clean solid fill with light shadow
+const bool useSubtleFade = true;
+
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
@@ -33,6 +37,8 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onChat;
 
+  // ---------------- Helpers (no business logic changes) ----------------
+
   String _formatShort(final DateTime? dt) {
     if (dt == null) return 'UNKNOWN';
     const List<String> months = <String>[
@@ -56,7 +62,7 @@ class OrderCard extends StatelessWidget {
       case RegularOrderStatus.$Cancelled:
         return const Color(0xFF9AA1A9); // gray
       default:
-        return const Color(0xFFFFA940); // orange
+        return const Color(0xFFFFA940); // orange (awaiting action)
     }
   }
 
@@ -75,18 +81,37 @@ class OrderCard extends StatelessWidget {
         return Icons.hourglass_bottom_rounded;
     }
   }
-  
+
+  bool get _requiresAttention {
+    // same definition you had earlier
+    if (isOnHold) return true;
+    return status == RegularOrderStatus.$Created ||
+           status == RegularOrderStatus.$AwaitingPayment ||
+           status == RegularOrderStatus.$PendingStartConfirmation;
+  }
+
+  // ------------------------------- UI ---------------------------------
+
   @override
   Widget build(final BuildContext context) {
     final Color accent = _statusColor();
     final String counterpartyLabel = isCurrentUserCustomer ? 'Vendor' : 'Customer';
     final String counterpartyName = name.split(' ').first;
 
-    // Fully opaque surface + very soft status tint overlay (subtle)
-    const Color surface = Color(0xFFFCFDFE); // almost-white, opaque
-    final List<Color> tint = <Color>[
-      accent.withValues(alpha: 0.4),
-      epicBlue.withValues(alpha: 0.2),
+    // Base card surface
+    const Color surface = Color(0xFFFCFDFE);
+
+    // Your regular soft tint (non-attention)
+    final List<Color> regularTint = <Color>[
+      accent.withValues(alpha: 0.40),
+      epicBlue.withValues(alpha: 0.20),
+    ];
+
+    // Attention palette (peachy, non-ATM look)
+    const Color attentionSolid = Color(0xFFFFE5E0);
+    const attentionGradient = <Color>[
+      Color(0xFFFFF3CD), // pale warm yellow
+      Color(0xFFD0E2FF), // soft powder blue
     ];
 
     return Padding(
@@ -96,11 +121,9 @@ class OrderCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18.0.r),
         child: Container(
           decoration: BoxDecoration(
-            color: surface, // solid base
+            color: surface,
             borderRadius: BorderRadius.circular(18.0.r),
-            border: Border(
-              left: BorderSide(color: accent, width: 5.0.w),
-            ),
+            border: Border(left: BorderSide(color: accent, width: 5.0.w)),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.06),
@@ -111,32 +134,46 @@ class OrderCard extends StatelessWidget {
           ),
           child: Stack(
             children: <Widget>[
+              // ---------- Background styling layer ----------
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: tint,
-                      ),
+                      // If this card requires attention, switch to the chosen style
+                      gradient: _requiresAttention
+                          ? (useSubtleFade
+                              ? const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: attentionGradient,
+                                )
+                              : null)
+                          // Otherwise, keep your normal soft tint
+                          : LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: regularTint,
+                            ),
+                      color: _requiresAttention && !useSubtleFade
+                          ? attentionSolid
+                          : null,
                     ),
                   ),
                 ),
               ),
 
-              // Content
+              // ----------------- Content -------------------
               Padding(
                 padding: EdgeInsets.fromLTRB(14.0.w, 14.0.h, 14.0.w, 12.0.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    // Top: icon + title (left) | price (right)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Expanded(
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: <Widget>[
                               _RoundIcon(
                                 icon: isRegularPostOrder
@@ -160,40 +197,17 @@ class OrderCard extends StatelessWidget {
                             ],
                           ),
                         ),
-
-                        if (!status.isCancelled) ...<Widget>[
-                          SizedBox(width: 8.0.w),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: <Widget>[
-                              _PricePill(
-                                text: price == null ? 'Set price' : price!.toPrice(),
-                                emphasis: price != null,
-                              ),
-                              SizedBox(height: 6.0.h),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const Icon(Icons.schedule_rounded, size: 14.0, color: Color(0xFF6F767D)),
-                                  SizedBox(width: 4.0.w),
-                                  Text(
-                                    _formatShort(datetime),
-                                    style: TextStyle(
-                                      fontSize: 11.5.spMin,
-                                      color: const Color(0xFF6F767D),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                        if (!status.isCancelled)
+                          _PricePill(
+                            text: price == null ? 'Set price' : price!.toPrice(),
+                            emphasis: price != null,
                           ),
-                        ],
                       ],
                     ),
 
                     SizedBox(height: 10.0.h),
 
+                    // Middle: avatar + counterparty (left) | date (right)
                     Row(
                       children: <Widget>[
                         _AvatarInitials(name: counterpartyName, color: accent),
@@ -204,10 +218,21 @@ class OrderCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13.0.spMin,
+                              fontSize: 13.5.spMin,
                               color: const Color(0xFF3E4348),
                               fontWeight: FontWeight.w600,
                             ),
+                          ),
+                        ),
+                        const Icon(Icons.schedule_rounded,
+                            size: 14.0, color: Color(0xFF6F767D)),
+                        SizedBox(width: 4.0.w),
+                        Text(
+                          _formatShort(datetime),
+                          style: TextStyle(
+                            fontSize: 12.0.spMin,
+                            color: const Color(0xFF6F767D),
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -215,6 +240,7 @@ class OrderCard extends StatelessWidget {
 
                     SizedBox(height: 12.0.h),
 
+                    // Bottom: status chip + actions
                     Row(
                       children: <Widget>[
                         _StatusChip(
@@ -230,11 +256,8 @@ class OrderCard extends StatelessWidget {
                             tooltip: 'Chat',
                           ),
                         SizedBox(width: 6.0.w),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: const Color(0xFF8A8F94),
-                          size: 22.0.spMin,
-                        ),
+                        Icon(Icons.chevron_right_rounded,
+                            color: const Color(0xFF8A8F94), size: 22.0.spMin),
                       ],
                     ),
                   ],
@@ -247,6 +270,8 @@ class OrderCard extends StatelessWidget {
     );
   }
 }
+
+// ----------------------- UI atoms (unchanged API) -----------------------
 
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon({required this.icon, required this.bg, required this.fg});

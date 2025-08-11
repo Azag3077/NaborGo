@@ -140,7 +140,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
             if (item.isHeader) {
               return Padding(
-                padding: EdgeInsets.only(top: 18.0.h, bottom: 8.0.h),
+                padding: EdgeInsets.only(top: 15.0.h, bottom: 3.0.h),
                 child: Text(
                   item.header!,
                   style: Work4MeTextStyle.body2SemiBold.copyWith(
