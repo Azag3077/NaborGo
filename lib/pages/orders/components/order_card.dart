@@ -37,7 +37,7 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onChat;
 
-  // ---------------- Helpers (no business logic changes) ----------------
+  // ---------------- Helpers ----------------
 
   String _formatShort(final DateTime? dt) {
     if (dt == null) return 'UNKNOWN';
@@ -83,14 +83,13 @@ class OrderCard extends StatelessWidget {
   }
 
   bool get _requiresAttention {
-    // same definition you had earlier
     if (isOnHold) return true;
     return status == RegularOrderStatus.$Created ||
-           status == RegularOrderStatus.$AwaitingPayment ||
-           status == RegularOrderStatus.$PendingStartConfirmation;
+        status == RegularOrderStatus.$AwaitingPayment ||
+        status == RegularOrderStatus.$PendingStartConfirmation;
   }
 
-  // ------------------------------- UI ---------------------------------
+  // ---------------- UI ----------------
 
   @override
   Widget build(final BuildContext context) {
@@ -101,28 +100,31 @@ class OrderCard extends StatelessWidget {
     // Base card surface
     const Color surface = Color(0xFFFCFDFE);
 
-    // Your regular soft tint (non-attention)
+    // Normal soft tint (non-attention)
     final List<Color> regularTint = <Color>[
       accent.withValues(alpha: 0.40),
       epicBlue.withValues(alpha: 0.20),
     ];
 
-    // Attention palette (peachy, non-ATM look)
+    // Attention palette (soft, not "ATM" shiny)
     const Color attentionSolid = Color(0xFFFFE5E0);
-    const attentionGradient = <Color>[
-      Color(0xFFFFF3CD), // pale warm yellow
-      Color(0xFFD0E2FF), // soft powder blue
+    const List<Color> attentionGradient = <Color>[
+      Color(0xFFFFF3CD), // pale warm yellow (attention)
+      Color(0xFFD0E2FF), // very soft powder blue (calming hint)
     ];
+
+    // ORIGINAL: same radius on all corners
+    final BorderRadius cardRadius = BorderRadius.circular(18.0.r);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 6.0.h),
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(18.0.r),
+        borderRadius: cardRadius,
         child: Container(
           decoration: BoxDecoration(
             color: surface,
-            borderRadius: BorderRadius.circular(18.0.r),
+            borderRadius: cardRadius, // ← left side radius restored
             border: Border(left: BorderSide(color: accent, width: 5.0.w)),
             boxShadow: <BoxShadow>[
               BoxShadow(
@@ -134,12 +136,11 @@ class OrderCard extends StatelessWidget {
           ),
           child: Stack(
             children: <Widget>[
-              // ---------- Background styling layer ----------
+              // Background layer (match the same radius)
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      // If this card requires attention, switch to the chosen style
                       gradient: _requiresAttention
                           ? (useSubtleFade
                               ? const LinearGradient(
@@ -148,7 +149,6 @@ class OrderCard extends StatelessWidget {
                                   colors: attentionGradient,
                                 )
                               : null)
-                          // Otherwise, keep your normal soft tint
                           : LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -157,18 +157,19 @@ class OrderCard extends StatelessWidget {
                       color: _requiresAttention && !useSubtleFade
                           ? attentionSolid
                           : null,
+                      borderRadius: cardRadius, // ← keep same as container
                     ),
                   ),
                 ),
               ),
 
-              // ----------------- Content -------------------
+              // Content
               Padding(
                 padding: EdgeInsets.fromLTRB(14.0.w, 14.0.h, 14.0.w, 12.0.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // Top: icon + title (left) | price (right)
+                    // Title + Price
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -207,7 +208,7 @@ class OrderCard extends StatelessWidget {
 
                     SizedBox(height: 10.0.h),
 
-                    // Middle: avatar + counterparty (left) | date (right)
+                    // Vendor/Customer + Date (same row)
                     Row(
                       children: <Widget>[
                         _AvatarInitials(name: counterpartyName, color: accent),
@@ -240,7 +241,7 @@ class OrderCard extends StatelessWidget {
 
                     SizedBox(height: 12.0.h),
 
-                    // Bottom: status chip + actions
+                    // Status + Actions
                     Row(
                       children: <Widget>[
                         _StatusChip(
@@ -271,7 +272,7 @@ class OrderCard extends StatelessWidget {
   }
 }
 
-// ----------------------- UI atoms (unchanged API) -----------------------
+// ---------------- UI atoms ----------------
 
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon({required this.icon, required this.bg, required this.fg});
