@@ -59,7 +59,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
     final role = ref.watch(userProfileProvider)!.roleNames.first;
-    final initialIndex = ref.watch(orderTabInitialIndexProvider);
 
     final screens = role.isCurrentUserCustomer
         ? <Widget>[
@@ -67,9 +66,8 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             const SearchScreen(),
             const Placeholder(),
             const HelpFeedPage(3),
-            OrdersPage(
-              isCustomer: true,
-              initialIndex: initialIndex,
+            const OrdersPage(
+              isCustomer: true
             ),
           ]
         : <Widget>[
@@ -77,9 +75,8 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             const SearchScreen(),
             const HelpFeedPage(2),
             const WalletPage(),
-            OrdersPage(
-              isCustomer: false,
-              initialIndex: initialIndex,
+            const OrdersPage(
+              isCustomer: false
             ),
           ];
 

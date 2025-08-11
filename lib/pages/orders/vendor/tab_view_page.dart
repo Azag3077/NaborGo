@@ -13,9 +13,7 @@ import '../components/order_card.dart';
 import 'provider.dart';
 
 class VendorOrderTabBarView extends ConsumerWidget {
-  const VendorOrderTabBarView(this.status, {super.key});
-
-  final OrderTab status;
+  const VendorOrderTabBarView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +23,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
       return const UnAuthenticatedPage('view your orders and activities.');
     }
 
-    final provider = vendorOrdersFutureNotifierProvider(status);
+    final provider = vendorOrdersFutureNotifierProvider(OrderTab.$All);
     final stateAsyncValue = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
 
@@ -77,7 +75,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
             final order = state.data.elementAt(index);
 
             return OrderCard(
-              imageUrl: order.otherPartyPhotoFileUri,
+              //imageUrl: order.otherPartyPhotoFileUri,
               name: order.otherPartyName,
               price: order.price,
               serviceAction: order.serviceAction,
