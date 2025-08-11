@@ -61,6 +61,11 @@ enum FeedStatus {
   }
 }
 
+enum OrderSortMode {
+  defaultOrder,
+  updatedNewest,
+}
+
 enum RegularOrderStatus {
   $Created,
   $Accepted,

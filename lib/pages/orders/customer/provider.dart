@@ -149,3 +149,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
   void onRequestVendor(BuildContext context) =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(0);
 }
+
+final StateProvider<OrderSortMode> customerOrderSortModeProvider =
+    StateProvider<OrderSortMode>((final Ref ref) => OrderSortMode.defaultOrder);

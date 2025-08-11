@@ -33,8 +33,6 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onChat;
 
-  // --- Helpers (no business logic added) -------------------------------------
-
   String _formatShort(final DateTime? dt) {
     if (dt == null) return 'UNKNOWN';
     const List<String> months = <String>[
@@ -77,9 +75,7 @@ class OrderCard extends StatelessWidget {
         return Icons.hourglass_bottom_rounded;
     }
   }
-
-  // --- UI --------------------------------------------------------------------
-
+  
   @override
   Widget build(final BuildContext context) {
     final Color accent = _statusColor();
@@ -87,10 +83,10 @@ class OrderCard extends StatelessWidget {
     final String counterpartyName = name.split(' ').first;
 
     // Fully opaque surface + very soft status tint overlay (subtle)
-    final Color surface = const Color(0xFFFCFDFE); // almost-white, opaque
+    const Color surface = Color(0xFFFCFDFE); // almost-white, opaque
     final List<Color> tint = <Color>[
-      accent.withOpacity(0.4),
-      epicBlue.withOpacity(0.2),
+      accent.withValues(alpha: 0.4),
+      epicBlue.withValues(alpha: 0.2),
     ];
 
     return Padding(
@@ -107,7 +103,7 @@ class OrderCard extends StatelessWidget {
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 18.0,
                 offset: const Offset(0, 8),
               ),
@@ -115,7 +111,6 @@ class OrderCard extends StatelessWidget {
           ),
           child: Stack(
             children: <Widget>[
-              // Subtle status‑aware tint overlay (kept very light)
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
@@ -136,11 +131,9 @@ class OrderCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // Title + Price/Date meta
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        // Leading icon + title
                         Expanded(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -149,7 +142,7 @@ class OrderCard extends StatelessWidget {
                                 icon: isRegularPostOrder
                                     ? Icons.handshake_rounded
                                     : Icons.build_rounded,
-                                bg: accent.withOpacity(0.12),
+                                bg: accent.withValues(alpha: 0.12),
                                 fg: accent,
                               ),
                               SizedBox(width: 8.0.w),
@@ -168,7 +161,6 @@ class OrderCard extends StatelessWidget {
                           ),
                         ),
 
-                        // Price pill + date (skip when cancelled)
                         if (!status.isCancelled) ...<Widget>[
                           SizedBox(width: 8.0.w),
                           Column(
@@ -202,7 +194,6 @@ class OrderCard extends StatelessWidget {
 
                     SizedBox(height: 10.0.h),
 
-                    // Counterparty
                     Row(
                       children: <Widget>[
                         _AvatarInitials(name: counterpartyName, color: accent),
@@ -224,7 +215,6 @@ class OrderCard extends StatelessWidget {
 
                     SizedBox(height: 12.0.h),
 
-                    // Status + actions
                     Row(
                       children: <Widget>[
                         _StatusChip(
@@ -257,8 +247,6 @@ class OrderCard extends StatelessWidget {
     );
   }
 }
-
-// ---- Small UI atoms ---------------------------------------------------------
 
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon({required this.icon, required this.bg, required this.fg});
@@ -294,13 +282,13 @@ class _PricePill extends StatelessWidget {
         color: emphasis ? const Color(0xFFEAF2FF) : const Color(0xFFEFF2F6),
         borderRadius: BorderRadius.circular(999.r),
         border: Border.all(
-          color: emphasis ? epicBlue.withOpacity(0.30) : const Color(0xFFD7DCE2),
+          color: emphasis ? epicBlue.withValues(alpha: 0.30) : const Color(0xFFD7DCE2),
           width: 1.0,
         ),
         boxShadow: <BoxShadow>[
           if (emphasis)
             BoxShadow(
-              color: epicBlue.withOpacity(0.12),
+              color: epicBlue.withValues(alpha: 0.12),
               blurRadius: 12.0,
               offset: const Offset(0, 4),
             ),
@@ -334,7 +322,7 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999.r),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: color.withOpacity(0.28),
+            color: color.withValues(alpha: 0.28),
             blurRadius: 14.0,
             offset: const Offset(0, 6),
           ),
@@ -381,7 +369,7 @@ class _CircleAction extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 10.0,
                 offset: const Offset(0, 4),
               ),
@@ -407,9 +395,9 @@ class _AvatarInitials extends StatelessWidget {
       height: 22.0.w,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         shape: BoxShape.circle,
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Text(
         initial,
