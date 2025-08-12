@@ -17,7 +17,6 @@ class ActionButton extends StatelessWidget {
     required this.isCurrentUserCustomer,
     this.onMakePayment,
     this.onMarkAsComplete,
-    this.onReviewOrder,
     this.onPostOffer,
   });
 
@@ -26,7 +25,6 @@ class ActionButton extends StatelessWidget {
   final RegularOrderStatus? status;
   final VoidCallback? onMakePayment;
   final VoidCallback? onMarkAsComplete;
-  final VoidCallback? onReviewOrder;
   final VoidCallback? onPostOffer;
 
   @override
@@ -81,9 +79,6 @@ class ActionButton extends StatelessWidget {
               .scaleXY(delay: 500.ms, curve: Curves.easeOut);
 
         case RegularOrderStatus.$Completed:
-          text = 'Review order';
-          callback = onReviewOrder;
-
         case RegularOrderStatus.$Lost:
         default:
           return const SizedBox.shrink();
