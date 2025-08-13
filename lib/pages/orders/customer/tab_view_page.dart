@@ -19,7 +19,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
   @override
   Widget build(final BuildContext context, final WidgetRef ref) {
-    final userProfile = ref.watch(userProfileProvider)!;
+    final dynamic userProfile = ref.watch(userProfileProvider)!;
 
     if (userProfile.isGuest) {
       return const UnAuthenticatedPage('view your orders and activities.');
@@ -78,24 +78,41 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
         // --- Group orders ---
         final List<RegularOrder> requiresAttention = <RegularOrder>[];
-        final List<RegularOrder> inProgress = <RegularOrder>[];
+        final List<RegularOrder> active = <RegularOrder>[];
         final List<RegularOrder> completedCancelled = <RegularOrder>[];
 
         for (final RegularOrder order in state.data) {
-          final bool isCompleted = order.status == RegularOrderStatus.$Completed;
-          final bool isCancelled = order.status == RegularOrderStatus.$Cancelled;
-          final bool needsAttention = order.onHold ||
+          final bool isCompleted =
+              order.status == RegularOrderStatus.$Completed;
+          final bool isCancelled =
+              order.status == RegularOrderStatus.$Cancelled ||
+              order.status == RegularOrderStatus.$Rejected;
+
+          // Base "needs attention" (customer view)
+          bool needsAttention = order.onHold ||
               order.status == RegularOrderStatus.$AwaitingPayment ||
-              order.status == RegularOrderStatus.$Created;
+              order.status == RegularOrderStatus.$PendingStartConfirmation;
+
+          final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
+          final bool isRegular = order.postId == null;
+          if (isAccepted && isRegular) {
+            final bool hasPrice = order.price != null;
+            // Customer needs attention when vendor proposed a price and price exists
+            // (price != null AND priceProposedByCurrentUser == false)
+            if (hasPrice && !order.priceLastProposedByCurrentUser && order.isCurrentUserCustomer) {
+              needsAttention = true;
+            }
+          }
 
           if (needsAttention) {
             requiresAttention.add(order);
           } else if (!isCompleted && !isCancelled) {
-            inProgress.add(order);
+            active.add(order);
           } else {
             completedCancelled.add(order);
           }
         }
+
         if (sortMode == OrderSortMode.updatedNewest) {
           int cmp(final RegularOrder a, final RegularOrder b) {
             final DateTime aDt = a.statusDateChanged;
@@ -103,18 +120,18 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             return bDt.compareTo(aDt); // newest first
           }
           requiresAttention.sort(cmp);
-          inProgress.sort(cmp);
+          active.sort(cmp);
           completedCancelled.sort(cmp);
         }
 
         final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
           _SectionOrOrder.header('__sort__'),
           if (requiresAttention.isNotEmpty)
-            _SectionOrOrder.header('Requires Attention'),
+            _SectionOrOrder.header('Requires Attention (Active)'),
           ...requiresAttention.map(_SectionOrOrder.order),
-          if (inProgress.isNotEmpty)
-            _SectionOrOrder.header('In Progress'),
-          ...inProgress.map(_SectionOrOrder.order),
+          if (active.isNotEmpty)
+            _SectionOrOrder.header('Active'),
+          ...active.map(_SectionOrOrder.order),
           if (completedCancelled.isNotEmpty)
             _SectionOrOrder.header('Completed / Cancelled'),
           ...completedCancelled.map(_SectionOrOrder.order),
@@ -162,7 +179,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               isOnHold: order.onHold,
               isCurrentUserCustomer: order.isCurrentUserCustomer,
               isRegularPostOrder: order.postId == null,
-              onPressed: () => notifier.onPressed(context, order)
+              isAttention: requiresAttention.contains(order),
+              onPressed: () => notifier.onPressed(context, order),
             );
           },
         );

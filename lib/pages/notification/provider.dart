@@ -56,12 +56,13 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           otherPartyName: '',
           otherPartyPhotoFileUri: null,
           serviceAction: '',
+          priceLastProposedByCurrentUser: false,
           createdOn: DateTime.now(),
           statusDateChanged: DateTime.now(),
           status: RegularOrderStatus.$Created,
           postId: null,
           isCurrentUserCustomer: true,
-          onHold: true,
+          onHold: true
         );
         pushNamed(
           context,

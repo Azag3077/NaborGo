@@ -11,6 +11,19 @@ import '../../../data/enums.dart';
 /// false => clean solid fill with light shadow
 const bool useSubtleFade = true;
 
+/// Visual bundle so styling decisions live in one place.
+class _CardVisuals {
+  const _CardVisuals({
+    required this.accent,
+    required this.gradient,
+    required this.solidFill,
+  });
+
+  final Color accent;
+  final Gradient? gradient;
+  final Color? solidFill;
+}
+
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
@@ -24,6 +37,7 @@ class OrderCard extends StatelessWidget {
     required this.isRegularPostOrder,
     this.onPressed,
     this.onChat,
+    this.isAttention = false,
   });
 
   final String name;
@@ -36,16 +50,18 @@ class OrderCard extends StatelessWidget {
   final bool isRegularPostOrder;
   final VoidCallback? onPressed;
   final VoidCallback? onChat;
+  final bool isAttention;
 
-  // ---------------- Helpers ----------------
+  // ---------------- Helpers (logic centralized) ----------------
+
+  static const List<String> _months = <String>[
+    'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
+  ];
 
   String _formatShort(final DateTime? dt) {
     if (dt == null) return 'UNKNOWN';
-    const List<String> months = <String>[
-      'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
-    ];
     final int mIndex = (dt.month - 1).clamp(0, 11);
-    final String month = months[mIndex];
+    final String month = _months[mIndex];
     final int hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final String minute = dt.minute.toString().padLeft(2, '0');
     final String ampm = dt.hour >= 12 ? 'PM' : 'AM';
@@ -66,7 +82,32 @@ class OrderCard extends StatelessWidget {
     }
   }
 
-  String _statusText() => isOnHold ? 'On Hold' : status.text;
+  String _statusText() {
+    if (isOnHold) return 'On hold';
+
+    switch (status) {
+      case RegularOrderStatus.$Created:
+        return isCurrentUserCustomer
+            ? 'Waiting for Vendor to Accept'
+            : 'New order — Accept to proceed';
+      case RegularOrderStatus.$Accepted:
+        return 'Accepted';
+      case RegularOrderStatus.$Completed:
+        return 'Completed';
+      case RegularOrderStatus.$Cancelled:
+        return 'Cancelled';
+      case RegularOrderStatus.$AwaitingPayment:
+        return isCurrentUserCustomer
+            ? 'Please Make Payment'
+            : 'Awaiting Customer Payment';
+      case RegularOrderStatus.$PendingStartConfirmation:
+        return isCurrentUserCustomer
+            ? 'Vendor marked as started — confirm now'
+            : 'Awaiting customer confirmation.';
+      default:
+        return status.text;
+    }
+  }
 
   IconData _statusIcon() {
     if (isOnHold) return Icons.pause_circle_filled_rounded;
@@ -82,38 +123,60 @@ class OrderCard extends StatelessWidget {
     }
   }
 
-  bool get _requiresAttention {
-    if (isOnHold) return true;
-    return status == RegularOrderStatus.$Created ||
-        status == RegularOrderStatus.$AwaitingPayment ||
-        status == RegularOrderStatus.$PendingStartConfirmation;
+  /// Single source of truth for whether the **warning background** should appear.
+  /// We intentionally do NOT derive from status here; the parent decides attention.
+  bool get _isAttentionBg => isAttention;
+
+  /// Compute all visuals (accent, gradient, solid fill) from a single place.
+  _CardVisuals _computeVisuals() {
+    // Base card surface tints
+    const Color attentionSolid = Color(0xFFFFE5E0);
+    const List<Color> attentionGradientColors = <Color>[
+      Color(0xFFFFF3CD), // pale warm yellow
+      Color(0xFFD0E2FF), // soft blue
+    ];
+
+    // Neutral, cool wash when NOT attention (prevents yellow bleed)
+    final List<Color> neutralTint = <Color>[
+      epicBlue.withValues(alpha: 0.10),
+      const Color(0xFFEFF2F6),
+    ];
+
+    // Accent color (left border, icons, chip) — warning orange when attention
+    final Color baseAccent = _statusColor();
+    final Color accent = _isAttentionBg ? const Color(0xFFFFA940) : baseAccent;
+
+    // Background choice
+    final Gradient? gradient = _isAttentionBg
+        ? (useSubtleFade
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: attentionGradientColors,
+              )
+            : null)
+        : LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: neutralTint,
+          );
+
+    final Color? solidFill = _isAttentionBg && !useSubtleFade ? attentionSolid : null;
+
+    return _CardVisuals(accent: accent, gradient: gradient, solidFill: solidFill);
   }
 
   // ---------------- UI ----------------
 
   @override
   Widget build(final BuildContext context) {
-    final Color accent = _statusColor();
+    final _CardVisuals visuals = _computeVisuals();
+
     final String counterpartyLabel = isCurrentUserCustomer ? 'Vendor' : 'Customer';
     final String counterpartyName = name.split(' ').first;
 
     // Base card surface
     const Color surface = Color(0xFFFCFDFE);
-
-    // Normal soft tint (non-attention)
-    final List<Color> regularTint = <Color>[
-      accent.withValues(alpha: 0.40),
-      epicBlue.withValues(alpha: 0.20),
-    ];
-
-    // Attention palette (soft, not "ATM" shiny)
-    const Color attentionSolid = Color(0xFFFFE5E0);
-    const List<Color> attentionGradient = <Color>[
-      Color(0xFFFFF3CD), // pale warm yellow (attention)
-      Color(0xFFD0E2FF), // very soft powder blue (calming hint)
-    ];
-
-    // ORIGINAL: same radius on all corners
     final BorderRadius cardRadius = BorderRadius.circular(18.0.r);
 
     return Padding(
@@ -124,8 +187,8 @@ class OrderCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: surface,
-            borderRadius: cardRadius, // ← left side radius restored
-            border: Border(left: BorderSide(color: accent, width: 5.0.w)),
+            borderRadius: cardRadius,
+            border: Border(left: BorderSide(color: visuals.accent, width: 5.0.w)),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.06),
@@ -141,23 +204,9 @@ class OrderCard extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: _requiresAttention
-                          ? (useSubtleFade
-                              ? const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: attentionGradient,
-                                )
-                              : null)
-                          : LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: regularTint,
-                            ),
-                      color: _requiresAttention && !useSubtleFade
-                          ? attentionSolid
-                          : null,
-                      borderRadius: cardRadius, // ← keep same as container
+                      gradient: visuals.gradient,
+                      color: visuals.solidFill,
+                      borderRadius: cardRadius,
                     ),
                   ),
                 ),
@@ -180,8 +229,8 @@ class OrderCard extends StatelessWidget {
                                 icon: isRegularPostOrder
                                     ? Icons.handshake_rounded
                                     : Icons.build_rounded,
-                                bg: accent.withValues(alpha: 0.12),
-                                fg: accent,
+                                bg: visuals.accent.withValues(alpha: 0.12),
+                                fg: visuals.accent,
                               ),
                               SizedBox(width: 8.0.w),
                               Expanded(
@@ -211,7 +260,7 @@ class OrderCard extends StatelessWidget {
                     // Vendor/Customer + Date (same row)
                     Row(
                       children: <Widget>[
-                        _AvatarInitials(name: counterpartyName, color: accent),
+                        _AvatarInitials(name: counterpartyName, color: visuals.accent),
                         SizedBox(width: 8.0.w),
                         Expanded(
                           child: Text(
@@ -246,8 +295,8 @@ class OrderCard extends StatelessWidget {
                       children: <Widget>[
                         _StatusChip(
                           text: _statusText(),
-                          color: accent,
-                          icon: _statusIcon(),
+                          color: visuals.accent,
+                          icon: _isAttentionBg ? Icons.priority_high_rounded : _statusIcon(),
                         ),
                         const Spacer(),
                         if (onChat != null)
@@ -257,8 +306,11 @@ class OrderCard extends StatelessWidget {
                             tooltip: 'Chat',
                           ),
                         SizedBox(width: 6.0.w),
-                        Icon(Icons.chevron_right_rounded,
-                            color: const Color(0xFF8A8F94), size: 22.0.spMin),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: const Color(0xFF8A8F94),
+                          size: 22.0.spMin,
+                        ),
                       ],
                     ),
                   ],
