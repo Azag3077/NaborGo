@@ -113,11 +113,23 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           }
         }
 
-        if (sortMode == OrderSortMode.updatedNewest) {
+        /* if (sortMode == OrderSortMode.updatedNewest) {
           int cmp(final RegularOrder a, final RegularOrder b) {
             final DateTime aDt = a.statusDateChanged;
             final DateTime bDt = b.statusDateChanged;
             return bDt.compareTo(aDt); // newest first
+          }
+          requiresAttention.sort(cmp);
+          active.sort(cmp);
+          completedCancelled.sort(cmp);
+        } */
+        if (sortMode == OrderSortMode.newest) {
+          // If your backend is now sorting, you can comment this out.
+          // Keeping it is harmless; removing it avoids redundant work.
+          int cmp(final RegularOrder a, final RegularOrder b) {
+            final DateTime aDt = a.statusDateChanged;
+            final DateTime bDt = b.statusDateChanged;
+            return bDt.compareTo(aDt);
           }
           requiresAttention.sort(cmp);
           active.sort(cmp);
@@ -250,11 +262,11 @@ class _SortBar extends StatelessWidget {
                   subColor: subColor,
                 ),
                 _menuItem(
-                  value: OrderSortMode.updatedNewest,
+                  value: OrderSortMode.newest,
                   title: 'Updated (Newest)',
                   subtitle: 'Latest activity at the top',
                   icon: Icons.history_rounded,
-                  isSelected: mode == OrderSortMode.updatedNewest,
+                  isSelected: mode == OrderSortMode.newest,
                   textColor: textColor,
                   subColor: subColor,
                 ),

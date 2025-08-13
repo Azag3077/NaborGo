@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/extensions/string.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
+import '../../enums.dart';
 import '../../models/order_pending_action.dart';
 import '../../models/orders.dart';
 import '../../models/orders/cancel_order.dart';
@@ -157,11 +158,13 @@ abstract class OrdersController {
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
+    int? sortMode
   }) async {
     final response = await DioClient.dio.get(
       customerOrderEndpoint,
       queryParameters: {
         'OrderStatus': status,
+         'SortMode': sortMode,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
@@ -170,6 +173,36 @@ abstract class OrdersController {
 
     return PaginatedResponse.fromJson(response.data, RegularOrder.fromJson);
   }
+
+  // OrdersController.getCustomerOrders
+
+static Future<PaginatedResponse<RegularOrder>> getCustomerOrders1({
+  String? status,
+  String? searchTerm,
+  int? pageNumber,
+  int? pageSize,
+  OrderSortMode? sortMode,
+  }) async {
+    String? mapSortMode(final OrderSortMode? m) {
+      if (m == null) return null;
+      return m == OrderSortMode.newest ? 'UpdatedNewest' : 'Default';
+    }
+
+    final Response<dynamic> response = await DioClient.dio.get(
+      customerOrderEndpoint,
+      queryParameters: <String, dynamic>{
+        'OrderStatus': status,
+        'SearchTerm': searchTerm,
+        'PageNumber': pageNumber ?? 0,
+        'PageSize': pageSize,
+        // NEW: only send when present
+        'SortMode': sortMode,
+      }..removeWhere((final String _, final dynamic v) => v == null),
+    );
+
+    return PaginatedResponse.fromJson(response.data, RegularOrder.fromJson);
+  }
+
 
   static Future<PaginatedResponse<RegularOrder>> getVendorOrders({
     String? status,
