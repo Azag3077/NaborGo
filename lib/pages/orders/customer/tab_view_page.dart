@@ -76,7 +76,83 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           );
         }
 
-        // --- Group orders ---
+        // --- Helper: single source of truth for "requires attention" ---
+        bool requiresAttentionFor(final RegularOrder order) {
+          // Base attention states (customer view)
+          bool attention = order.onHold ||
+              order.status == RegularOrderStatus.$AwaitingPayment ||
+              order.status == RegularOrderStatus.$PendingStartConfirmation;
+
+          // Accepted + Regular (not from post):
+          // If vendor proposed a price (price != null & not proposed by current user) and user is customer,
+          // customer needs to respond => attention.
+          final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
+          final bool isRegular = order.postId == null;
+          if (isAccepted && isRegular) {
+            final bool hasPrice = order.price != null;
+            if (hasPrice &&
+                !order.priceLastProposedByCurrentUser &&
+                order.isCurrentUserCustomer) {
+              attention = true;
+            }
+          }
+          return attention;
+        }
+
+        // Sorting helper
+        int updatedNewest(final RegularOrder a, final RegularOrder b) =>
+            b.statusDateChanged.compareTo(a.statusDateChanged);
+
+        // ----------------------------
+        // Mode A: Updated (Newest) — flat unified list
+        // ----------------------------
+        if (sortMode == OrderSortMode.newest) {
+          final List<RegularOrder> flat = <RegularOrder>[...state.data];
+
+          final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
+            _SectionOrOrder.header('__sort__'),
+            ...flat.map(_SectionOrOrder.order),
+          ];
+
+          return PaginatedScrollView(
+            onRefresh: notifier.onRefresh,
+            onFetch: notifier.onFetch,
+            data: displayList,
+            totalCount: state.totalCount,
+            padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+            itemBuilder: (_, final int index) {
+              final _SectionOrOrder item = displayList[index];
+
+              if (item.isHeader && item.header == '__sort__') {
+                return _SortBar(
+                  mode: sortMode,
+                  onChanged: (final OrderSortMode value) =>
+                      ref.read(customerOrderSortModeProvider.notifier).state = value,
+                );
+              }
+
+              final RegularOrder order = item.order!;
+              final bool isAttention = requiresAttentionFor(order);
+
+              return OrderCard(
+                name: order.otherPartyName,
+                price: order.price,
+                serviceAction: order.serviceAction,
+                datetime: order.statusDateChanged,
+                status: order.status,
+                isOnHold: order.onHold,
+                isCurrentUserCustomer: order.isCurrentUserCustomer,
+                isRegularPostOrder: order.postId == null,
+                isAttention: isAttention,
+                onPressed: () => notifier.onPressed(context, order),
+              );
+            },
+          );
+        }
+
+        // ----------------------------
+        // Mode B: Default — grouped sections (existing behavior)
+        // ----------------------------
         final List<RegularOrder> requiresAttention = <RegularOrder>[];
         final List<RegularOrder> active = <RegularOrder>[];
         final List<RegularOrder> completedCancelled = <RegularOrder>[];
@@ -88,23 +164,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               order.status == RegularOrderStatus.$Cancelled ||
               order.status == RegularOrderStatus.$Rejected;
 
-          // Base "needs attention" (customer view)
-          bool needsAttention = order.onHold ||
-              order.status == RegularOrderStatus.$AwaitingPayment ||
-              order.status == RegularOrderStatus.$PendingStartConfirmation;
+          final bool attention = requiresAttentionFor(order);
 
-          final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
-          final bool isRegular = order.postId == null;
-          if (isAccepted && isRegular) {
-            final bool hasPrice = order.price != null;
-            // Customer needs attention when vendor proposed a price and price exists
-            // (price != null AND priceProposedByCurrentUser == false)
-            if (hasPrice && !order.priceLastProposedByCurrentUser && order.isCurrentUserCustomer) {
-              needsAttention = true;
-            }
-          }
-
-          if (needsAttention) {
+          if (attention) {
             requiresAttention.add(order);
           } else if (!isCompleted && !isCancelled) {
             active.add(order);
@@ -113,28 +175,10 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           }
         }
 
-        /* if (sortMode == OrderSortMode.updatedNewest) {
-          int cmp(final RegularOrder a, final RegularOrder b) {
-            final DateTime aDt = a.statusDateChanged;
-            final DateTime bDt = b.statusDateChanged;
-            return bDt.compareTo(aDt); // newest first
-          }
-          requiresAttention.sort(cmp);
-          active.sort(cmp);
-          completedCancelled.sort(cmp);
-        } */
-        if (sortMode == OrderSortMode.newest) {
-          // If your backend is now sorting, you can comment this out.
-          // Keeping it is harmless; removing it avoids redundant work.
-          int cmp(final RegularOrder a, final RegularOrder b) {
-            final DateTime aDt = a.statusDateChanged;
-            final DateTime bDt = b.statusDateChanged;
-            return bDt.compareTo(aDt);
-          }
-          requiresAttention.sort(cmp);
-          active.sort(cmp);
-          completedCancelled.sort(cmp);
-        }
+        // keep your existing “by date inside block” behavior
+        requiresAttention.sort(updatedNewest);
+        active.sort(updatedNewest);
+        completedCancelled.sort(updatedNewest);
 
         final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
           _SectionOrOrder.header('__sort__'),
@@ -158,7 +202,6 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           itemBuilder: (_, final int index) {
             final _SectionOrOrder item = displayList[index];
 
-            // Render the sort bar at the very top
             if (item.isHeader && item.header == '__sort__') {
               return _SortBar(
                 mode: sortMode,
@@ -182,6 +225,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             }
 
             final RegularOrder order = item.order!;
+            final bool isAttention = requiresAttentionFor(order);
+
             return OrderCard(
               name: order.otherPartyName,
               price: order.price,
@@ -191,7 +236,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               isOnHold: order.onHold,
               isCurrentUserCustomer: order.isCurrentUserCustomer,
               isRegularPostOrder: order.postId == null,
-              isAttention: requiresAttention.contains(order),
+              isAttention: isAttention,
               onPressed: () => notifier.onPressed(context, order),
             );
           },
@@ -233,8 +278,6 @@ class _SortBar extends StatelessWidget {
           Text('Sort by',
               style: TextStyle(fontWeight: FontWeight.w700, color: textColor)),
           const Spacer(),
-
-          // Styled dropdown pill (PopupMenuButton)
           Material(
             color: pillBg,
             elevation: isDark ? 0 : 1,
