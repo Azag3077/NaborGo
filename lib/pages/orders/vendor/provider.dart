@@ -17,16 +17,21 @@ final vendorOrdersFutureNotifierProvider = AsyncNotifierProviderFamily<
 class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
   final _sizePerPage = 20;
 
+  OrderSortMode get _sortMode => ref.watch(vendorOrderSortModeProvider);
+
   @override
   Future<PaginatedResponse<RegularOrder>> fetchData({
     required int page,
     required String search,
     required CancelToken cancelToken,
   }) async {
+    final int sortParam = _sortMode == OrderSortMode.defaultOrder ? 1 : 2;
+
     return await OrdersController.getVendorOrders(
       status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
+      sortMode: sortParam,
     );
   }
 
@@ -128,3 +133,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
     );
   }
 }
+
+final StateProvider<OrderSortMode> vendorOrderSortModeProvider =
+    StateProvider<OrderSortMode>((final Ref ref) => OrderSortMode.defaultOrder);
