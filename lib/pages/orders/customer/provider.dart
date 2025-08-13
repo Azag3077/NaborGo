@@ -15,8 +15,11 @@ import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.d
 final customerOrdersPageProvider = AsyncNotifierProviderFamily<_Notifier,
     PaginatedResponse<RegularOrder>, OrderTab>(_Notifier.new);
 
+
 class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
   final _sizePerPage = 20;
+
+  OrderSortMode get _sortMode => ref.watch(customerOrderSortModeProvider);
 
   @override
   Future<PaginatedResponse<RegularOrder>> fetchData({
@@ -24,12 +27,18 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
     required String search,
     required CancelToken cancelToken,
   }) async {
+    // read current sort mode
+    final int sortParam = _sortMode == OrderSortMode.defaultOrder ? 1 : 2;
+
     return await OrdersController.getCustomerOrders(
       status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
+      // NEW: forward sort mode
+      sortMode: sortParam,
     );
   }
+
 
   void updateSingle(RegularOrder orderDetails) {
     if (!state.hasValue) return;

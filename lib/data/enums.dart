@@ -63,7 +63,7 @@ enum FeedStatus {
 
 enum OrderSortMode {
   defaultOrder,
-  updatedNewest,
+  newest,
 }
 
 enum RegularOrderStatus {
