@@ -6,6 +6,7 @@ class RegularOrder {
     required this.id,
     required this.otherPartyName,
     required this.otherPartyPhotoFileUri,
+    required this.priceLastProposedByCurrentUser,
     this.price,
     required this.serviceAction,
     required this.createdOn,
@@ -20,6 +21,7 @@ class RegularOrder {
   final String otherPartyName;
   final String? otherPartyPhotoFileUri;
   final num? price;
+  final bool priceLastProposedByCurrentUser;
   final String serviceAction;
   final DateTime createdOn;
   final DateTime statusDateChanged;
@@ -34,6 +36,7 @@ class RegularOrder {
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
       price: json['price'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       serviceAction: json['serviceAction'],
       createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal(),
       statusDateChanged:
@@ -51,6 +54,7 @@ class RegularOrder {
       id: json['id'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
 
       /// Not available at this point
       price: json['price'],
@@ -77,6 +81,7 @@ class RegularOrder {
     String? vendorName,
     String? vendorPhotoFileUri,
     num? price,
+    bool? priceLastProposedByCurrentUser,
     String? serviceAction,
     DateTime? createdOn,
     DateTime? statusDateChanged,
@@ -90,6 +95,7 @@ class RegularOrder {
       id: id ?? this.id,
       otherPartyName: vendorName ?? otherPartyName,
       price: price ?? this.price,
+      priceLastProposedByCurrentUser: priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
       otherPartyPhotoFileUri: vendorPhotoFileUri ?? otherPartyPhotoFileUri,
       serviceAction: serviceAction ?? this.serviceAction,
       createdOn: createdOn ?? this.createdOn,
