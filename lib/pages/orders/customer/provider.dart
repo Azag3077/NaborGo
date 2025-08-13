@@ -34,7 +34,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
       status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
-      // NEW: forward sort mode
       sortMode: sortParam,
     );
   }
