@@ -174,7 +174,7 @@ class FCMHelper {
 
     overlayState.insert(overlayEntry);
 
-    Future.delayed(const Duration(seconds: 6), () {
+    Future.delayed(const Duration(seconds: 4), () {
       if (overlayEntry.mounted) {
         overlayEntry.remove();
       }

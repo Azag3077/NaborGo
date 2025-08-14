@@ -34,10 +34,11 @@ class OrderCard extends StatelessWidget {
     required this.isOnHold,
     required this.isCurrentUserCustomer,
     required this.price,
-    required this.isRegularPostOrder,
+    required this.isRegularOrder,
     this.onPressed,
     this.onChat,
     this.isAttention = false,
+    this.priceLastProposedByCurrentUser, // NEW (optional)
   });
 
   final String name;
@@ -47,10 +48,14 @@ class OrderCard extends StatelessWidget {
   final bool isOnHold;
   final bool isCurrentUserCustomer;
   final num? price;
-  final bool isRegularPostOrder;
+  final bool isRegularOrder;
   final VoidCallback? onPressed;
   final VoidCallback? onChat;
   final bool isAttention;
+
+  /// Whether the **last** price proposal was made by the **current** user.
+  /// When null, we assume unknown and fall back to generic labels.
+  final bool? priceLastProposedByCurrentUser; // NEW
 
   // ---------------- Helpers (logic centralized) ----------------
 
@@ -85,13 +90,30 @@ class OrderCard extends StatelessWidget {
   String _statusText() {
     if (isOnHold) return 'On hold';
 
+    final bool hasPrice = price != null;
+    final bool? lastByMe = priceLastProposedByCurrentUser;
+    final bool lastByOther = lastByMe == false;
+
+    if (isRegularOrder && hasPrice && lastByOther) {
+      if (!isCurrentUserCustomer) {
+        return 'Customer proposed ${price!.toPrice()}';
+      } else {
+        return 'Vendor proposed ${price!.toPrice()}';
+      }
+    } else if (isRegularOrder && hasPrice && lastByMe == true) {
+      return isCurrentUserCustomer
+          ? 'Waiting for vendor’s reply'
+          : 'Waiting for customer’s reply';
+    }
+
+    // Status-specific messages
     switch (status) {
+      case RegularOrderStatus.$Accepted:
+        return 'Accepted';
       case RegularOrderStatus.$Created:
         return isCurrentUserCustomer
             ? 'Waiting for Vendor to Accept'
             : 'New order — Accept to proceed';
-      case RegularOrderStatus.$Accepted:
-        return 'Accepted';
       case RegularOrderStatus.$Completed:
         return 'Completed';
       case RegularOrderStatus.$Cancelled:
@@ -124,7 +146,6 @@ class OrderCard extends StatelessWidget {
   }
 
   /// Single source of truth for whether the **warning background** should appear.
-  /// We intentionally do NOT derive from status here; the parent decides attention.
   bool get _isAttentionBg => isAttention;
 
   /// Compute all visuals (accent, gradient, solid fill) from a single place.
@@ -142,7 +163,7 @@ class OrderCard extends StatelessWidget {
       const Color(0xFFEFF2F6),
     ];
 
-    // Accent color (left border, icons, chip) — warning orange when attention
+    // Accent color — warning orange when attention
     final Color baseAccent = _statusColor();
     final Color accent = _isAttentionBg ? const Color(0xFFFFA940) : baseAccent;
 
@@ -226,7 +247,7 @@ class OrderCard extends StatelessWidget {
                           child: Row(
                             children: <Widget>[
                               _RoundIcon(
-                                icon: isRegularPostOrder
+                                icon: isRegularOrder
                                     ? Icons.handshake_rounded
                                     : Icons.build_rounded,
                                 bg: visuals.accent.withValues(alpha: 0.12),
