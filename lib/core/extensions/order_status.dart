@@ -17,4 +17,39 @@ extension RegularOrderStatusIconExtension on RegularOrderStatus {
         return Icons.hourglass_bottom_rounded;
     }
   }
+
+  String displayText({required bool isCurrentUserCustomer, bool isOnHold = false}) {
+    //if (isOnHold) return 'On Hold';
+
+    switch (this) {
+      case RegularOrderStatus.$Created:
+        return 'Pending';
+      case RegularOrderStatus.$Accepted:
+        return 'Accepted';
+      case RegularOrderStatus.$PendingStartConfirmation:
+        return isCurrentUserCustomer
+            ? 'Waiting for vendor to confirm start'
+            : 'Waiting for your confirmation';
+      case RegularOrderStatus.$Started:
+        return 'In progress';
+      case RegularOrderStatus.$AwaitingPayment:
+        return isCurrentUserCustomer
+            ? 'Please complete payment'
+            : 'Waiting for customer payment';
+      case RegularOrderStatus.$Completed:
+        return 'Completed';
+      case RegularOrderStatus.$Rejected:
+        return 'Rejected';
+      case RegularOrderStatus.$Cancelled:
+        return 'Cancelled';
+      case RegularOrderStatus.$Available:
+        return 'Available';
+      case RegularOrderStatus.$Pending:
+        return 'Pending';
+      case RegularOrderStatus.$Active:
+        return 'Active';
+      case RegularOrderStatus.$Lost:
+        return 'Lost';
+    }
+  }
 }

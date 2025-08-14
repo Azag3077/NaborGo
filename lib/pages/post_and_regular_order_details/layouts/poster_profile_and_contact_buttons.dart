@@ -23,6 +23,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
     required this.status,
     required this.statusDateChanged,
     required this.isOnHold,
+    required this.isCurrentUserCustomer,
     this.distance,
     required this.chatCount,
     this.onChatUser,
@@ -37,6 +38,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
   final bool showContactIcons;
   final RegularOrderStatus status;
   final bool isOnHold;
+  final bool isCurrentUserCustomer;
   final DateTime statusDateChanged;
   final num? distance;
   final int? chatCount;
@@ -122,7 +124,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                               BoxShadow(
                                 color: status.bgColor.withValues(alpha: 0.28),
                                 blurRadius: 14.0,
-                                offset: const Offset(0, 6),
+                                offset: const Offset(0, 3),
                               ),
                             ],
                           ),
@@ -132,11 +134,14 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                               Icon(
                                 status.toStatusIcon(isOnHold: isOnHold),
                                 color: status.fgColor,
-                                size: 14.0.sp,
+                                size: 12.0.sp,
                               ),
                               4.0.horizontalSpace,
                               Text(
-                                status.text,
+                                status.displayText(
+                                  isCurrentUserCustomer: isCurrentUserCustomer,
+                                  isOnHold: isOnHold,
+                                ),
                                 style: TextStyle(
                                   color: status.fgColor,
                                   fontSize: 11.0.spMin,
