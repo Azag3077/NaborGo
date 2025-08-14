@@ -93,6 +93,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       showStatus: !isLoading,
                       showContactIcons: !isOnHold,
                       status: status,
+                      isCurrentUserCustomer: order.isCurrentUserCustomer,
                       isOnHold: isOnHold,
                       statusDateChanged: statusDateChanged,
                       chatCount: unreadChatCount,

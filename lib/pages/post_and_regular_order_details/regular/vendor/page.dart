@@ -87,6 +87,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     status: status,
                     isOnHold: isOnHold,
                     statusDateChanged: statusDateChanged,
+                    isCurrentUserCustomer: order.isCurrentUserCustomer,
                     chatCount: unreadChatCount,
                     // TODO: Replace with real value
                     averageRating: 2.3,

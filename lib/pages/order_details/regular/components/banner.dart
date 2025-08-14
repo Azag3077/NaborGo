@@ -64,8 +64,6 @@ class StatusBanner extends StatelessWidget {
     /// TODO: Remove cast.
     final details = orderDetails as CustomerOrderDetails;
 
-    if (details == null) return const SizedBox.shrink();
-
     switch (details.status) {
       case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
