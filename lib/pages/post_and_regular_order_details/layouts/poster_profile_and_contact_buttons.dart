@@ -9,6 +9,7 @@ import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../components/badge.dart';
+import '../../../core/extensions/order_status.dart';
 
 class PosterProfileAndContactLayout extends StatelessWidget {
   const PosterProfileAndContactLayout({
@@ -21,6 +22,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
     required this.showContactIcons,
     required this.status,
     required this.statusDateChanged,
+    required this.isOnHold,
     this.distance,
     required this.chatCount,
     this.onChatUser,
@@ -34,6 +36,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
   final bool showStatus;
   final bool showContactIcons;
   final RegularOrderStatus status;
+  final bool isOnHold;
   final DateTime statusDateChanged;
   final num? distance;
   final int? chatCount;
@@ -111,18 +114,38 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                           ),
                         ),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 2.0.h,
-                            horizontal: 8.0.w,
+                          padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 5.0.h),
+                          decoration: BoxDecoration(
+                            color: status.bgColor,
+                            borderRadius: BorderRadius.circular(999.0.r),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: status.bgColor.withValues(alpha: 0.28),
+                                blurRadius: 14.0,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
-                          color: status.bgColor,
-                          child: Text(
-                            status.text,
-                            style: TextStyle(
-                              color: status.fgColor,
-                              fontWeight: FontWeight.normal,
-                              fontSize: 11.0.spMin,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                status.toStatusIcon(isOnHold: isOnHold),
+                                color: status.fgColor,
+                                size: 14.0.sp,
+                              ),
+                              4.0.horizontalSpace,
+                              Text(
+                                status.text,
+                                style: TextStyle(
+                                  color: status.fgColor,
+                                  fontSize: 11.0.spMin,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.2,
+                                  height: 1.05,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

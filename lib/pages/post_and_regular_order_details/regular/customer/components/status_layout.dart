@@ -6,6 +6,7 @@ import '../../../../../../components/app_buttons.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
+import '../../../../../components/price.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
@@ -113,10 +114,10 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                   _BoldTextSpan(username),
                   const TextSpan(
                       text: ' has agreed to your proposed price of '),
-                  _BoldTextSpan(details.price!.toPrice()),
+                  PricePillSpan(details.price!.toPrice()),
                 ] else ...[
                   const TextSpan(text: 'You have agreed to the price of '),
-                  _BoldTextSpan(details.price!.toPrice()),
+                  PricePillSpan(details.price!.toPrice()),
                   const TextSpan(text: ' set by the '),
                   _BoldTextSpan(username),
                 ],
@@ -140,8 +141,8 @@ class CustomerOrderStatusLayout extends StatelessWidget {
             TextSpan(
               children: <InlineSpan>[
                 const TextSpan(text: 'You have proposed a new price of '),
-                _BoldTextSpan(details.price!.toPrice()),
-                const TextSpan(text: '. Waiting for '),
+                PricePillSpan(details.price!.toPrice()),
+                const TextSpan(text: 'Waiting for '),
                 _BoldTextSpan(username),
                 const TextSpan(text: ' to accept.'),
               ],
@@ -161,8 +162,8 @@ class CustomerOrderStatusLayout extends StatelessWidget {
               children: <InlineSpan>[
                 _BoldTextSpan(username),
                 const TextSpan(text: ' set your price to '),
-                _BoldTextSpan(details.price!.toPrice()),
-                const TextSpan(text: '. Do you accept it?'),
+                PricePillSpan(details.price!.toPrice()),
+                const TextSpan(text: 'Do you accept it?'),
               ],
             ),
           );
