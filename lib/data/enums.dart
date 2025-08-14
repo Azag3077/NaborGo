@@ -132,25 +132,23 @@ enum RegularOrderStatus {
   }
 
   Color get fgColor {
-    switch (this) {
-      case $Available:
-      case $Active:
-      case $Pending:
-      case $Created:
-        return const Color(0xFFE0F7FA);
-      case $Accepted:
-        return Colors.white;
-      case $PendingStartConfirmation:
-      case $Started:
-      case $AwaitingPayment:
-        return const Color(0xFFFFF3E0);
-      case $Completed:
-        return const Color(0xFFE3F2FD);
-      case $Rejected:
-      case $Cancelled:
-      case $Lost:
-        return const Color(0xFFFFEBEE);
-    }
+  switch (this) {
+    case $Created:
+    case $Active:
+    case $Pending:
+    case $Available:
+    case $Accepted:
+    case $PendingStartConfirmation:
+    case $Started:
+    case $AwaitingPayment:
+    case $Completed:
+    case $Rejected:
+    case $Cancelled:
+    case $Lost:
+      return Colors.white; // all pills have white text
+  }
+
+
 
     // switch (this) {
     //   case RegularOrderStatus.$Available:
@@ -170,26 +168,28 @@ enum RegularOrderStatus {
   }
 
   Color get bgColor {
-    switch (this) {
-      case $Created:
-      case $Active:
-      case $Pending:
-      case $Available:
-        return const Color(0xFF006064);
-      case $Accepted:
-        return const Color(0xFFDADBE0);
-      case $PendingStartConfirmation:
-        return const Color(0xFF2E7D32);
-      case $Started:
-      case $AwaitingPayment:
-        return const Color(0xFFEF6C00);
-      case $Completed:
-        return const Color(0xFF1565C0);
-      case $Rejected:
-      case $Cancelled:
-      case $Lost:
-        return const Color(0xFFB71C1C);
-    }
+  switch (this) {
+    case $Created:
+    case $Active:
+    case $Pending:
+    case $Available:
+      return const Color(0xFF006064); // Teal
+    case $Accepted:
+      return const Color(0xFF1E63F0); // Blue
+    case $PendingStartConfirmation:
+      return const Color(0xFF2E7D32); // Green
+    case $Started:
+    case $AwaitingPayment:
+      return const Color(0xFFEF6C00); // Orange
+    case $Completed:
+      return const Color(0xFF1AAE6F); // Deep Blue
+    case $Rejected:
+    case $Cancelled:
+    case $Lost:
+      return const Color(0xFFB71C1C); // Red
+  }
+
+
     // switch (this) {
     //   case RegularOrderStatus.$Available:
     //     return const Color(0xFF006064);

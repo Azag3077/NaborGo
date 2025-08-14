@@ -202,6 +202,7 @@ class MainDetailsPage extends ConsumerWidget {
                         !status.isLost &&
                         dispute == null,
                     status: status,
+                    isOnHold: dispute != null,
                     statusDateChanged: createdOn,
                     chatCount: unreadChatCount,
                     // TODO: Replace with real value

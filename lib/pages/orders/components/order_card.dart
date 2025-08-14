@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/num.dart';
+import '../../../core/extensions/order_status.dart';
 import '../../../data/enums.dart';
 
 /// Toggle this to switch the "Requires Attention" background style.
@@ -93,14 +94,14 @@ class OrderCard extends StatelessWidget {
     final bool hasPrice = price != null;
     final bool? lastByMe = priceLastProposedByCurrentUser;
     final bool lastByOther = lastByMe == false;
-
-    if (isRegularOrder && hasPrice && lastByOther) {
+    
+    if (isRegularOrder && hasPrice && lastByOther && status == RegularOrderStatus.$Accepted) {
       if (!isCurrentUserCustomer) {
         return 'Customer proposed ${price!.toPrice()}';
       } else {
         return 'Vendor proposed ${price!.toPrice()}';
       }
-    } else if (isRegularOrder && hasPrice && lastByMe == true) {
+    } else if (isRegularOrder && hasPrice && lastByMe == true && status == RegularOrderStatus.$Accepted) {
       return isCurrentUserCustomer
           ? 'Waiting for vendor’s reply'
           : 'Waiting for customer’s reply';
@@ -128,20 +129,6 @@ class OrderCard extends StatelessWidget {
             : 'Awaiting customer confirmation.';
       default:
         return status.text;
-    }
-  }
-
-  IconData _statusIcon() {
-    if (isOnHold) return Icons.pause_circle_filled_rounded;
-    switch (status) {
-      case RegularOrderStatus.$Accepted:
-        return Icons.check_circle_rounded;
-      case RegularOrderStatus.$Completed:
-        return Icons.verified_rounded;
-      case RegularOrderStatus.$Cancelled:
-        return Icons.cancel_rounded;
-      default:
-        return Icons.hourglass_bottom_rounded;
     }
   }
 
@@ -317,7 +304,7 @@ class OrderCard extends StatelessWidget {
                         _StatusChip(
                           text: _statusText(),
                           color: visuals.accent,
-                          icon: _isAttentionBg ? Icons.priority_high_rounded : _statusIcon(),
+                          icon: _isAttentionBg ? Icons.priority_high_rounded : status.toStatusIcon(isOnHold: isOnHold),
                         ),
                         const Spacer(),
                         if (onChat != null)

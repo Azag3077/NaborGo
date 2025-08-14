@@ -85,6 +85,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     showStatus: !isLoading,
                     showContactIcons: !isOnHold,
                     status: status,
+                    isOnHold: isOnHold,
                     statusDateChanged: statusDateChanged,
                     chatCount: unreadChatCount,
                     // TODO: Replace with real value
