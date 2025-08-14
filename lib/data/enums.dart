@@ -132,39 +132,21 @@ enum RegularOrderStatus {
   }
 
   Color get fgColor {
-  switch (this) {
-    case $Created:
-    case $Active:
-    case $Pending:
-    case $Available:
-    case $Accepted:
-    case $PendingStartConfirmation:
-    case $Started:
-    case $AwaitingPayment:
-    case $Completed:
-    case $Rejected:
-    case $Cancelled:
-    case $Lost:
-      return Colors.white; // all pills have white text
-  }
-
-
-
-    // switch (this) {
-    //   case RegularOrderStatus.$Available:
-    //     return const Color(0xFFE0F7FA);
-    //   case RegularOrderStatus.$Pending:
-    //     return Colors.grey.shade700;
-    //   case RegularOrderStatus.$Accepted:
-    //   case RegularOrderStatus.$Active:
-    //     return Colors.white;
-    //   case RegularOrderStatus.$AwaitingPayment:
-    //     return const Color(0xFFFFF3E0);
-    //   case RegularOrderStatus.$Completed:
-    //     return const Color(0xFFE3F2FD);
-    //   case RegularOrderStatus.$Lost:
-    //     return const Color(0xFFFFEBEE);
-    // }
+    switch (this) {
+      case $Created:
+      case $Active:
+      case $Pending:
+      case $Available:
+      case $Accepted:
+      case $PendingStartConfirmation:
+      case $Started:
+      case $AwaitingPayment:
+      case $Completed:
+      case $Rejected:
+      case $Cancelled:
+      case $Lost:
+        return Colors.white; // all pills have white text
+    }
   }
 
   Color get bgColor {
