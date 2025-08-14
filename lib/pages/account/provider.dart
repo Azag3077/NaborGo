@@ -13,6 +13,7 @@ import '../../pages/orders/customer/provider.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../contact_support/page.dart';
+import '../current_vendor_profile/provider.dart';
 import '../edit_profile/page.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
@@ -20,6 +21,7 @@ import '../help_feed/my_responses/provider.dart';
 import '../login/page.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
+import '../wallet/provider.dart';
 import 'components/dialog.dart';
 
 class _State {
@@ -173,6 +175,15 @@ class _ProfileNotifier extends Notifier<_State> {
     }
     if (ref.exists(myResponseTabProvider)) {
       ref.read(myResponseTabProvider.notifier).flagForResetOnResume();
+    }
+    if (ref.exists(walletPageProvider)) {
+      ref.read(walletPageProvider.notifier).flagForResetOnResume();
+    }
+    if (ref.exists(walletPageProvider)) {
+      ref.read(walletPageProvider.notifier).flagForResetOnResume();
+    }
+    if (ref.exists(currentVendorProfilePageProvider)) {
+      ref.invalidate(currentVendorProfilePageProvider);
     }
 
     for (var tab in OrderTab.values) {
