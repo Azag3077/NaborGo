@@ -91,8 +91,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           if (isAccepted && isRegular) {
             final bool hasPrice = order.price != null;
             if (hasPrice &&
-                !order.priceLastProposedByCurrentUser &&
-                order.isCurrentUserCustomer) {
+                !order.priceLastProposedByCurrentUser) {
               attention = true;
             }
           }
@@ -142,8 +141,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                 status: order.status,
                 isOnHold: order.onHold,
                 isCurrentUserCustomer: order.isCurrentUserCustomer,
-                isRegularPostOrder: order.postId == null,
+                isRegularOrder: order.postId == null,
                 isAttention: isAttention,
+                priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
                 onPressed: () => notifier.onPressed(context, order),
               );
             },
@@ -235,8 +235,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               status: order.status,
               isOnHold: order.onHold,
               isCurrentUserCustomer: order.isCurrentUserCustomer,
-              isRegularPostOrder: order.postId == null,
+              isRegularOrder: order.postId == null,
               isAttention: isAttention,
+              priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
               onPressed: () => notifier.onPressed(context, order),
             );
           },
