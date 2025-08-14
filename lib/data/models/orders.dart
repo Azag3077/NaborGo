@@ -54,7 +54,7 @@ class RegularOrder {
       id: json['id'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
-      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
+      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'] ?? false,
 
       /// Not available at this point
       price: json['price'],
