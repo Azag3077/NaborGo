@@ -28,8 +28,8 @@ extension RegularOrderStatusIconExtension on RegularOrderStatus {
         return 'Accepted';
       case RegularOrderStatus.$PendingStartConfirmation:
         return isCurrentUserCustomer
-            ? 'Waiting for vendor to confirm start'
-            : 'Waiting for your confirmation';
+            ? 'Confirm start'
+            : 'Awaiting customer';
       case RegularOrderStatus.$Started:
         return 'In progress';
       case RegularOrderStatus.$AwaitingPayment:

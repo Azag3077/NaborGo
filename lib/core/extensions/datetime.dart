@@ -51,7 +51,7 @@ extension DatetimeUtils on DateTime {
     }
   }
 
-  String timeAgo1() {
+  String timeAgo() {
     final now = DateTime.now().toUtc();
     final difference = now.difference(this);
 

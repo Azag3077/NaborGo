@@ -156,7 +156,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       ),
                       Flexible(
                         child: Text(
-                          '${statusDateChanged.timeAgo1()}${distance != null ? ' | ${distance!.formatDistance()}' : ''}',
+                          '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
                           style: TextStyle(
                             fontSize: 12.0.spMin,
                             fontWeight: FontWeight.w400,

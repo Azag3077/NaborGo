@@ -281,7 +281,7 @@ class _InterestedHelperCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        interestedHelper.createdOn.timeAgo1(),
+                        interestedHelper.createdOn.timeAgo(),
                         style: Work4MeTextStyle.distanceTimeAgo,
                       ),
                       SizedBox.square(

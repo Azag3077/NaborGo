@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
 import '../../../../components/app_buttons.dart';
+import '../../../../components/price.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
@@ -159,7 +160,7 @@ class StatusBanner extends StatelessWidget {
               children: <InlineSpan>[
                 _buildBoldTextSpan(username),
                 const TextSpan(text: ' set your price to '),
-                _buildBoldTextSpan(details.price!.toPrice()),
+                PricePillSpan(details.price!.toPrice()),
                 const TextSpan(text: '. Do you accept it?'),
               ],
             ),

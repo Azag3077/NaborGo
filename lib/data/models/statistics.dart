@@ -10,12 +10,13 @@ class VendorStatistics {
   final List<StatisticsActivity> activities;
 
   factory VendorStatistics.fromJson(Map<String, dynamic> json) {
-    return VendorStatistics(
-      counts: StatisticsCount.fromJson(json['counts']),
-      earnings: StatisticsEarnings.fromJson(json['earnings']),
-      activities: List.from(json['activities'])
-          .map((e) => StatisticsActivity.fromJson(e))
-          .toList(),
+  return VendorStatistics(
+    counts: StatisticsCount.fromJson(json['counts']),
+    earnings: StatisticsEarnings.fromJson(json['earnings']),
+    activities: (json['activities'] as List<dynamic>?)
+            ?.map((e) => StatisticsActivity.fromJson(e))
+            .toList() 
+        ?? [],
     );
   }
 }

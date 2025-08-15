@@ -334,7 +334,7 @@ class _InterestedHelperCard extends StatelessWidget {
                             ),
                             _MetaItem(
                               icon: Icons.access_time_rounded,
-                              text: interestedHelper.createdOn.timeAgo1(),
+                              text: interestedHelper.createdOn.timeAgo(),
                             ),
                           ],
                         ),
