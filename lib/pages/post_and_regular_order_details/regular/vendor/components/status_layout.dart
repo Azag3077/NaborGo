@@ -249,7 +249,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
           body = Text.rich(
             TextSpan(
               children: <InlineSpan>[
-                _BoldTextSpan(
+                TextSpan(text: 
                   'Waiting for customer to '
                   '${details.startAgreementReinitiated ? 're-' : ''}confirm '
                   'this order as started.',
