@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../data/enums.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../../utils/providers.dart';
 import '../../../components/network_error_widget.dart';
@@ -19,30 +18,22 @@ class RegularOrderDetailsPage extends ConsumerWidget {
   const RegularOrderDetailsPage({
     super.key,
     required this.orderId,
-    required this.orderTab,
     required this.order,
   });
 
   final String orderId;
-  final OrderTab? orderTab;
   final RegularOrder? order;
 
-  OrderTab? _findOrderTab(WidgetRef ref) {
+  RegularOrder? _findOrder(WidgetRef ref) {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
-    for (var tab in OrderTab.values) {
-      final provider = userRole.isVendor
-          ? vendorOrdersFutureNotifierProvider(tab)
-          : customerOrdersPageProvider(tab);
-      if (!ref.exists(provider)) continue;
+    final provider = userRole.isVendor
+        ? vendorOrdersFutureNotifierProvider
+        : customerOrdersPageProvider;
+    if (!ref.exists(provider)) return null;
 
-      final data = ref.read(provider).value?.data;
-      final exists = data?.map((e) => e.id).contains(orderId);
-
-      if (exists ?? false) return tab;
-    }
-
-    return null;
+    final data = ref.read(provider).value?.data;
+    return data?.where((e) => e.id == orderId).firstOrNull;
   }
 
   @override
@@ -51,21 +42,17 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     final currentUser = ref.read(userProfileProvider)!;
     final userRole = currentUser.roleNames.first;
 
-    RegularOrder? order = this.order;
+    RegularOrder? order = this.order ?? _findOrder(ref);
     bool fetchFull = false;
 
     if (order == null) {
-      final orderTab = this.orderTab ?? _findOrderTab(ref);
-
-      if (orderTab == null) {
-        fetchFull = true;
-      } else {
-        final ordersProvider = userRole.isVendor
-            ? vendorOrdersFutureNotifierProvider(orderTab)
-            : customerOrdersPageProvider(orderTab);
-        final data = ref.read(ordersProvider).value!.data;
-        order = data.singleWhere((e) => e.id == orderId);
-      }
+      fetchFull = true;
+    } else {
+      final ordersProvider = userRole.isVendor
+          ? vendorOrdersFutureNotifierProvider
+          : customerOrdersPageProvider;
+      final data = ref.read(ordersProvider).value!.data;
+      order = data.singleWhere((e) => e.id == orderId);
     }
 
     final arg = RegularOrderProviderArg(
@@ -122,8 +109,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
         details: details as VendorOrderDetails?,
         isLoading: async.isLoading,
         currentUserId: currentUser.id,
-        unreadChatCount:
-            ref.watch(unreadOrderChatCountProvider)[orderId],
+        unreadChatCount: ref.watch(unreadOrderChatCountProvider)[orderId],
         mainState: ref.watch(mainProvider),
         mainNotifier: ref.read(mainProvider.notifier),
         pageNotifier: pageNotifier,

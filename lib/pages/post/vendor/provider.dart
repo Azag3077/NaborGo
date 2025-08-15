@@ -85,24 +85,18 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final value = prevValue.copyWith(dispute: dispute);
     ref.read(mainPageProvider.notifier).updateState(value);
 
-    /// Find and update orderDetails (if exists)
-    /// from the 'ALL' and 'Active' tab.
-    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
-      if (ref.exists(customerOrdersPageProvider(tab))) {
-        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
-        notifier.updateDispute(orderId, dispute);
-      }
-      if (ref.exists(vendorOrdersFutureNotifierProvider(tab))) {
-        final notifier =
-            ref.read(vendorOrdersFutureNotifierProvider(tab).notifier);
-        // notifier.updateDispute(orderId, dispute);
-      }
+    if (ref.exists(customerOrdersPageProvider)) {
+      final notifier = ref.read(customerOrdersPageProvider.notifier);
+      notifier.updateDispute(orderId, dispute);
+    }
+    if (ref.exists(vendorOrdersFutureNotifierProvider)) {
+      final notifier = ref.read(vendorOrdersFutureNotifierProvider.notifier);
+      // notifier.updateDispute(orderId, dispute);
     }
   }
 
   Future<void> onMarkAsComplete(
     BuildContext context,
-    OrderTab orderTab,
     String? orderId,
   ) async {
     if (orderId == null) return;
@@ -118,8 +112,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     const status = RegularOrderStatus.$AwaitingPayment;
     final notifier1 = ref.read(communityTabProvider.notifier);
     final notifier2 = ref.read(myResponseTabProvider.notifier);
-    final cOrderListProvider = customerOrdersPageProvider(orderTab);
-    final vOrderListProvider = vendorOrdersFutureNotifierProvider(orderTab);
+    final cOrderListProvider = customerOrdersPageProvider;
+    final vOrderListProvider = vendorOrdersFutureNotifierProvider;
     notifier1.updateStatus(arg, status);
     notifier2.updateStatus(arg, status);
     ref.read(cOrderListProvider.notifier).updateStatus(orderId, status);
@@ -127,16 +121,13 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
-    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
-      if (ref.exists(customerOrdersPageProvider(tab))) {
-        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
-        notifier.updateStatus(orderId, status);
-      }
-      if (ref.exists(vendorOrdersFutureNotifierProvider(tab))) {
-        final notifier =
-            ref.read(vendorOrdersFutureNotifierProvider(tab).notifier);
-        notifier.updateStatus(orderId, status);
-      }
+    if (ref.exists(customerOrdersPageProvider)) {
+      final notifier = ref.read(customerOrdersPageProvider.notifier);
+      notifier.updateStatus(orderId, status);
+    }
+    if (ref.exists(vendorOrdersFutureNotifierProvider)) {
+      final notifier = ref.read(vendorOrdersFutureNotifierProvider.notifier);
+      notifier.updateStatus(orderId, status);
     }
 
     final mainPageProvider = customerPostDetailsFutureProvider(arg);

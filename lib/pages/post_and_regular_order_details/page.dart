@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/network_error_widget.dart';
-import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/orders.dart';
 import '../../data/network/api_services/feed.dart';
@@ -26,7 +25,6 @@ class OrderDetailsPageBuilderArgs {
     required this.isOwnedByCurrentUser,
     required this.routedFrom,
     this.isSharedPost = false,
-    this.orderTab, // Required only if routeFrom is myOrders
     this.order,
   });
 
@@ -34,7 +32,6 @@ class OrderDetailsPageBuilderArgs {
   final bool isRegularOrder;
   final bool isOwnedByCurrentUser;
   final bool isSharedPost;
-  final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
   final RegularOrder? order;
 }
@@ -52,7 +49,6 @@ class OrderDetailsPageBuilder extends StatelessWidget {
     if (pageArgs.isRegularOrder) {
       return RegularOrderDetailsPage(
         orderId: pageArgs.postId,
-        orderTab: pageArgs.orderTab,
         order: pageArgs.order,
       );
     }
@@ -62,7 +58,6 @@ class OrderDetailsPageBuilder extends StatelessWidget {
       return CustomerPostDetailsPage(
         postId: pageArgs.postId,
         routedFrom: pageArgs.routedFrom,
-        orderTab: pageArgs.orderTab,
         object: pageArgs.order,
       );
     }
@@ -70,7 +65,6 @@ class OrderDetailsPageBuilder extends StatelessWidget {
     return VendorPostDetailsPage(
       postId: pageArgs.postId,
       routedFrom: pageArgs.routedFrom,
-      orderTab: pageArgs.orderTab,
       object: pageArgs.order,
     );
   }

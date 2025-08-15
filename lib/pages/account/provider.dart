@@ -6,7 +6,6 @@ import '../../../utils/providers.dart';
 import '../../components/in_app_web_view.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/fcm_helper.dart';
-import '../../data/enums.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../pages/orders/customer/provider.dart';
@@ -186,10 +185,8 @@ class _ProfileNotifier extends Notifier<_State> {
       ref.invalidate(currentVendorProfilePageProvider);
     }
 
-    for (var tab in OrderTab.values) {
-      final provider = customerOrdersPageProvider(tab);
-      if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
-    }
+    final provider = customerOrdersPageProvider;
+    if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
 
     pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();

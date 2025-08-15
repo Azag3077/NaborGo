@@ -21,12 +21,10 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     super.key,
     required this.postId,
     required this.routedFrom,
-    this.orderTab,
     this.object,
   });
 
   final int postId;
-  final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
   final Object? object;
 
@@ -84,7 +82,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
             : state.imageGridIsExpanded;
 
       case PostOrderDetailsRoutedFrom.myOrders:
-        final item = notifier.getPostOrderFromOrderTabView(orderTab!);
+        final item = notifier.getPostOrderFromOrderTabView();
         username = item.otherPartyName;
         profileImage = item.otherPartyPhotoFileUri;
         price = item.price;

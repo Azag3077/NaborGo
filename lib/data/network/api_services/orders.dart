@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import '../../../core/extensions/string.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../screens/chat/chat_screen_args.dart';
-import '../../enums.dart';
 import '../../models/order_pending_action.dart';
 import '../../models/orders.dart';
 import '../../models/orders/cancel_order.dart';
@@ -153,18 +152,15 @@ abstract class OrdersController {
     }
   }
 
-  static Future<PaginatedResponse<RegularOrder>> getCustomerOrders({
-    String? status,
-    String? searchTerm,
-    int? pageNumber,
-    int? pageSize,
-    int? sortMode
-  }) async {
+  static Future<PaginatedResponse<RegularOrder>> getCustomerOrders(
+      {String? searchTerm,
+      int? pageNumber,
+      int? pageSize,
+      int? sortMode}) async {
     final response = await DioClient.dio.get(
       customerOrderEndpoint,
       queryParameters: {
-        'OrderStatus': status,
-         'SortMode': sortMode,
+        'SortMode': sortMode,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
         'PageSize': pageSize,
@@ -174,18 +170,15 @@ abstract class OrdersController {
     return PaginatedResponse.fromJson(response.data, RegularOrder.fromJson);
   }
 
-
   static Future<PaginatedResponse<RegularOrder>> getVendorOrders({
-    String? status,
     String? searchTerm,
     int? pageNumber,
     int? pageSize,
-    int? sortMode
+    int? sortMode,
   }) async {
     final response = await DioClient.dio.get(
       vendorOrderEndpoint,
       queryParameters: {
-        'OrderStatus': status,
         'SortMode': sortMode,
         'SearchTerm': searchTerm,
         'PageNumber': pageNumber ?? 0,
