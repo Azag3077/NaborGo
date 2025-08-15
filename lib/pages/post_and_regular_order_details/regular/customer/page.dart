@@ -104,7 +104,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       onCallUser: () =>
                           mainNotifier.showCallUserModal(context, username),
                     ),
-                    if (status.isCompleted && !(details?.hasReviewed ?? false))
+                    if (status.isCompleted && !(details?.hasReviewed ?? true))
                       ReviewLayout(
                         onReviewOrder: () =>
                             pageNotifier.onReviewOrder(context),

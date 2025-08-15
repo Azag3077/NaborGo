@@ -213,7 +213,7 @@ class MainDetailsPage extends ConsumerWidget {
                   ),
                   if (isCurrentUserCustomer &&
                       status.isCompleted &&
-                      !(hasReviewed ?? false))
+                      !(hasReviewed ?? true))
                     ReviewLayout(
                       onReviewOrder: onReviewOrder!,
                     ),

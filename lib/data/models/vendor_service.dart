@@ -104,9 +104,9 @@ class VendorUser {
   });
 
   final int ordersCompleted;
-  final double completionRate;
-  final double cancellationRate;
-  final double averageRating;
+  final num completionRate;
+  final num cancellationRate;
+  final num? averageRating;
   final int totalReviews;
   final String trustLevel;
   final VisibilityScore visibilityScore;
