@@ -52,21 +52,11 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     );
     state = AsyncData(value);
 
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in OrderTab.values) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
 
-      if (tab.isAll || tab.isCancelled) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.orderId, value.status);
-        notifier.updateStatusDateChanged(arg.orderId, statusDateChanged);
-      } else {
-        /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.orderId);
-      }
+      notifier.updateStatus(arg.orderId, value.status);
+      notifier.updateStatusDateChanged(arg.orderId, statusDateChanged);
     }
   }
 
@@ -82,20 +72,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     );
     state = AsyncData(value);
 
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in OrderTab.values) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab.isAll || tab.isCancelled) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.orderId, value.status);
-      } else {
-        /// Remove order from every other possible tabs if exits.
-        notifier.removeSingle(arg.orderId);
-      }
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, value.status);
     }
   }
 
@@ -110,12 +89,8 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     );
     state = AsyncData(value);
 
-    /// Find and update orderDetails (if exists)
-    /// from the 'ALL' and 'Active' tab.
-    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatus(arg.orderId, value.status);
     }
   }
@@ -144,17 +119,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     );
     state = AsyncData(value);
 
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in OrderTab.values) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab.isAll || tab.isActive) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updatePrice(arg.orderId, setPriceResult);
-      }
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updatePrice(arg.orderId, setPriceResult);
     }
   }
 
@@ -168,17 +135,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     final value = state.value!.copyWith(status: status);
     state = AsyncData(value);
 
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in OrderTab.values) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab.isAll || tab.isActive) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.orderId, status);
-      }
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, status);
     }
   }
 
@@ -192,17 +151,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     final value = state.value!.copyWith(status: status);
     state = AsyncData(value);
 
-    /// Find and remove orderDetails (if exists) from all the tabs but 'ALL'.
-    /// In 'Cancelled' tab, replace with the update orderDetails instead.
-    for (var tab in OrderTab.values) {
-      final provider = _stateProvider(tab);
-      if (!ref.exists(provider)) continue;
-      final notifier = ref.read(provider.notifier);
-
-      if (tab.isAll || tab.isActive) {
-        /// Update order in the 'All' and 'Cancelled' tab if exits.
-        notifier.updateStatus(arg.orderId, status);
-      }
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, status);
     }
   }
 
@@ -219,13 +170,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     final value = state.value!.copyWith(dispute: dispute);
     state = AsyncData(value);
 
-    /// Find and update orderDetails (if exists)
-    /// from the 'ALL' and 'Active' tab.
-    for (var tab in [OrderTab.$All, OrderTab.$Active]) {
-      if (ref.exists(_stateProvider(tab))) {
-        final notifier = ref.read(_stateProvider(tab).notifier);
-        notifier.updateOnHold(arg.orderId, true);
-      }
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateOnHold(arg.orderId, true);
     }
   }
 }

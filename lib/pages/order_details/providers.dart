@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../components/bottom_sheet_layout.dart';
-import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
 import '../../data/models/orders.dart';
@@ -113,12 +112,12 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     return data.singleWhere((e) => e.postId == arg);
   }
 
-  RegularOrder getPostOrderFromOrderTabView(OrderTab tab) {
+  RegularOrder getPostOrderFromOrderTabView() {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     final provider = userRole.isVendor
-        ? vendorOrdersFutureNotifierProvider(tab)
-        : customerOrdersPageProvider(tab);
+        ? vendorOrdersFutureNotifierProvider
+        : customerOrdersPageProvider;
     final d = ref.read(provider).value!.data;
     return d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);
   }

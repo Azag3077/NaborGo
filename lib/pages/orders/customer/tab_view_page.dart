@@ -25,10 +25,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
       return const UnAuthenticatedPage('view your orders and activities.');
     }
 
-    final AsyncValue<dynamic> stateAsyncValue =
-        ref.watch(customerOrdersPageProvider(OrderTab.$All));
-    final dynamic notifier =
-        ref.read(customerOrdersPageProvider(OrderTab.$All).notifier);
+    final stateAsyncValue = ref.watch(customerOrdersPageProvider);
+    final notifier = ref.read(customerOrdersPageProvider.notifier);
 
     final OrderSortMode sortMode = ref.watch(customerOrderSortModeProvider);
 
@@ -51,7 +49,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                   const SizedBox(height: 64.0),
                   Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
                   SizedBox(height: 8.0.h),
-                  const Text('Your booking history is empty', textAlign: TextAlign.center),
+                  const Text('Your booking history is empty',
+                      textAlign: TextAlign.center),
                   SizedBox(height: 16.0.h),
                   FilledButton(
                     onPressed: () => notifier.onRequestVendor(context),
@@ -90,8 +89,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           final bool isRegular = order.postId == null;
           if (isAccepted && isRegular) {
             final bool hasPrice = order.price != null;
-            if (hasPrice &&
-                !order.priceLastProposedByCurrentUser) {
+            if (hasPrice && !order.priceLastProposedByCurrentUser) {
               attention = true;
             }
           }
@@ -125,8 +123,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               if (item.isHeader && item.header == '__sort__') {
                 return _SortBar(
                   mode: sortMode,
-                  onChanged: (final OrderSortMode value) =>
-                      ref.read(customerOrderSortModeProvider.notifier).state = value,
+                  onChanged: (final OrderSortMode value) => ref
+                      .read(customerOrderSortModeProvider.notifier)
+                      .state = value,
                 );
               }
 
@@ -143,7 +142,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                 isCurrentUserCustomer: order.isCurrentUserCustomer,
                 isRegularOrder: order.postId == null,
                 isAttention: isAttention,
-                priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
+                priceLastProposedByCurrentUser:
+                    order.priceLastProposedByCurrentUser,
                 onPressed: () => notifier.onPressed(context, order),
               );
             },
@@ -162,7 +162,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               order.status == RegularOrderStatus.$Completed;
           final bool isCancelled =
               order.status == RegularOrderStatus.$Cancelled ||
-              order.status == RegularOrderStatus.$Rejected;
+                  order.status == RegularOrderStatus.$Rejected;
 
           final bool attention = requiresAttentionFor(order);
 
@@ -185,8 +185,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           if (requiresAttention.isNotEmpty)
             _SectionOrOrder.header('Requires Attention (Active)'),
           ...requiresAttention.map(_SectionOrOrder.order),
-          if (active.isNotEmpty)
-            _SectionOrOrder.header('Active'),
+          if (active.isNotEmpty) _SectionOrOrder.header('Active'),
           ...active.map(_SectionOrOrder.order),
           if (completedCancelled.isNotEmpty)
             _SectionOrOrder.header('Completed / Cancelled'),
@@ -205,8 +204,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             if (item.isHeader && item.header == '__sort__') {
               return _SortBar(
                 mode: sortMode,
-                onChanged: (final OrderSortMode value) =>
-                    ref.read(customerOrderSortModeProvider.notifier).state = value,
+                onChanged: (final OrderSortMode value) => ref
+                    .read(customerOrderSortModeProvider.notifier)
+                    .state = value,
               );
             }
 
@@ -237,7 +237,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               isCurrentUserCustomer: order.isCurrentUserCustomer,
               isRegularOrder: order.postId == null,
               isAttention: isAttention,
-              priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
+              priceLastProposedByCurrentUser:
+                  order.priceLastProposedByCurrentUser,
               onPressed: () => notifier.onPressed(context, order),
             );
           },
@@ -256,8 +257,9 @@ class _SortBar extends StatelessWidget {
   String get _label =>
       mode == OrderSortMode.defaultOrder ? 'Default' : 'Updated (Newest)';
 
-  IconData get _labelIcon =>
-      mode == OrderSortMode.defaultOrder ? Icons.tune_rounded : Icons.history_rounded;
+  IconData get _labelIcon => mode == OrderSortMode.defaultOrder
+      ? Icons.tune_rounded
+      : Icons.history_rounded;
 
   @override
   Widget build(final BuildContext context) {
@@ -266,9 +268,12 @@ class _SortBar extends StatelessWidget {
 
     // Pill visuals
     final Color pillBg = isDark ? const Color(0xFF2B2F33) : Colors.white;
-    final Color pillBorder = isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
-    final Color textColor = isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
-    final Color subColor = isDark ? const Color(0xFFAAB0B6) : const Color(0xFF61666B);
+    final Color pillBorder =
+        isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
+    final Color textColor =
+        isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
+    final Color subColor =
+        isDark ? const Color(0xFFAAB0B6) : const Color(0xFF61666B);
 
     return Padding(
       padding: EdgeInsets.only(bottom: 4.0.h),
@@ -295,7 +300,8 @@ class _SortBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.0.r),
               ),
               constraints: const BoxConstraints(minWidth: 220),
-              itemBuilder: (final BuildContext ctx) => <PopupMenuEntry<OrderSortMode>>[
+              itemBuilder: (final BuildContext ctx) =>
+                  <PopupMenuEntry<OrderSortMode>>[
                 _menuItem(
                   value: OrderSortMode.defaultOrder,
                   title: 'Default',
@@ -316,7 +322,8 @@ class _SortBar extends StatelessWidget {
                 ),
               ],
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
+                padding:
+                    EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -396,6 +403,7 @@ class _SortBar extends StatelessWidget {
 
 class _SectionOrOrder {
   _SectionOrOrder.header(this.header) : order = null;
+
   _SectionOrOrder.order(this.order) : header = null;
 
   final String? header;

@@ -25,7 +25,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
       return const UnAuthenticatedPage('view your orders and activities.');
     }
 
-    final provider = vendorOrdersFutureNotifierProvider(OrderTab.$All);
+    final provider = vendorOrdersFutureNotifierProvider;
     final stateAsyncValue = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
 

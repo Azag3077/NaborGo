@@ -5,10 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/orders.dart';
 import '../../../data/models/offer.dart';
-import '../../post_and_regular_order_details/page.dart';
+import '../../../data/models/orders.dart';
 import '../../order_details/providers.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../main_page.dart';
 import 'provider.dart';
 
@@ -17,12 +17,10 @@ class VendorPostDetailsPage extends ConsumerWidget {
     super.key,
     required this.postId,
     required this.routedFrom,
-    this.orderTab,
     this.object,
   });
 
   final int postId;
-  final OrderTab? orderTab;
   final PostOrderDetailsRoutedFrom routedFrom;
   final Object? object;
 
@@ -75,7 +73,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         status = item.status;
 
       case PostOrderDetailsRoutedFrom.myOrders:
-        final item = notifier.getPostOrderFromOrderTabView(orderTab!);
+        final item = notifier.getPostOrderFromOrderTabView();
         username = item.otherPartyName;
         profileImage = item.otherPartyPhotoFileUri;
         price = item.price;
@@ -184,7 +182,8 @@ class VendorPostDetailsPage extends ConsumerWidget {
       distance: distance,
       status: status,
       title: title,
-      orderId: orderId, // Will be null if still a post yet to become an order.
+      orderId: orderId,
+      // Will be null if still a post yet to become an order.
       content: content,
       address: address,
       averageRating: averageRating,
@@ -200,8 +199,9 @@ class VendorPostDetailsPage extends ConsumerWidget {
       isLoadingSilently: state.isLoadingSilently,
       onPostOffer: () => notifier.onPostOffer(context),
       onReportIssue: () => notifier.onReportIssue(context, orderId!),
-      onViewDisputeThread: () => notifier.onViewDisputeThread(context, orderId!),
-      onMarkAsComplete: () => notifier.onMarkAsComplete(context, orderTab!, orderId),
+      onViewDisputeThread: () =>
+          notifier.onViewDisputeThread(context, orderId!),
+      onMarkAsComplete: () => notifier.onMarkAsComplete(context, orderId),
       imageGridIsExpanded: state.imageGridIsExpanded,
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>

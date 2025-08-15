@@ -11,10 +11,10 @@ import '../../../providers/pagination.dart';
 import '../../../routers/router.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 
-final vendorOrdersFutureNotifierProvider = AsyncNotifierProviderFamily<
-    _Notifier, PaginatedResponse<RegularOrder>, OrderTab>(_Notifier.new);
+final vendorOrdersFutureNotifierProvider = AsyncNotifierProvider<
+    _Notifier, PaginatedResponse<RegularOrder>>(_Notifier.new);
 
-class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
+class _Notifier extends PaginatedAsyncNotifier<RegularOrder> {
   final _sizePerPage = 20;
 
   OrderSortMode get _sortMode => ref.watch(vendorOrderSortModeProvider);
@@ -28,7 +28,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
     final int sortParam = _sortMode == OrderSortMode.defaultOrder ? 1 : 2;
 
     return await OrdersController.getVendorOrders(
-      status: arg.isAll ? null : arg.label,
       pageSize: _sizePerPage,
       pageNumber: page,
       sortMode: sortParam,
@@ -128,7 +127,6 @@ class _Notifier extends PaginatedFamilyAsyncNotifier<RegularOrder, OrderTab> {
         isRegularOrder: details.postId == null,
         isOwnedByCurrentUser: false,
         routedFrom: PostOrderDetailsRoutedFrom.myOrders,
-        orderTab: arg,
       ),
     );
   }
