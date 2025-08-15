@@ -9,6 +9,7 @@ import '../../../../core/extensions/num.dart';
 import '../../../../data/enums.dart';
 import '../../../../screens/chat/components/profile_image.dart';
 import '../../../components/badge.dart';
+import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/order_status.dart';
 
 class PosterProfileAndContactLayout extends StatelessWidget {
@@ -116,7 +117,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                           ),
                         ),
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 5.0.h),
+                          padding: EdgeInsets.symmetric(horizontal: 5.0.w, vertical: 5.0.h),
                           decoration: BoxDecoration(
                             color: status.bgColor,
                             borderRadius: BorderRadius.circular(999.0.r),
@@ -157,12 +158,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       Flexible(
                         child: Text(
                           '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
-                          style: TextStyle(
-                            fontSize: 12.0.spMin,
-                            fontWeight: FontWeight.w400,
-                            height: 1,
-                            color: const Color(0xFF848484),
-                          ),
+                          style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
                         ),
                       ),
                     ],
