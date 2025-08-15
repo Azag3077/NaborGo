@@ -126,7 +126,7 @@ class OrderCard extends StatelessWidget {
       case RegularOrderStatus.$PendingStartConfirmation:
         return isCurrentUserCustomer
             ? 'Vendor marked as started — confirm now'
-            : 'Awaiting customer confirmation.';
+            : 'Awaiting customer confirmation';
       default:
         return status.text;
     }
