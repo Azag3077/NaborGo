@@ -294,15 +294,14 @@ class _InterestedHelperCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 interestedHelper.name,
-                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Work4MeTextStyle.userName,
                               ),
                             ),
-                            8.0.horizontalSpace,
+                            const Spacer(),
                             _PriceBadge(
                               text: interestedHelper.price.toPrice(),
-                              style: PriceBadgeStyle.gradient,
+                              style: PriceBadgeStyle.outline,
                             ),
                           ],
                         ),
@@ -433,7 +432,6 @@ class _PriceBadge extends StatelessWidget {
 
     final Color primary = const Color(0xFF2563EB);
     final Color accent = const Color(0xFF16A34A);
-    final Color outline = theme.colorScheme.outline;
 
     BoxDecoration decoration;
 
@@ -452,7 +450,7 @@ class _PriceBadge extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: primary.withValues(alpha: .18),
-              blurRadius: 6,
+              blurRadius: 16,
               offset: const Offset(0, 3),
             ),
           ],
@@ -467,7 +465,7 @@ class _PriceBadge extends StatelessWidget {
       case PriceBadgeStyle.outline:
         decoration = BoxDecoration(
           color: isDark ? Colors.white10 : Colors.white,
-          borderRadius: BorderRadius.circular(8.0.r),
+          borderRadius: BorderRadius.circular(15.0.r),
           border: Border.all(color: primary.withValues(alpha: 0.4)),
         );
         break;
