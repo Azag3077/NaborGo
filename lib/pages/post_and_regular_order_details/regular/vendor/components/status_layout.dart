@@ -6,6 +6,7 @@ import '../../../../../../components/app_buttons.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
+import '../../../../../components/price.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
@@ -170,7 +171,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
               children: <InlineSpan>[
                 _BoldTextSpan(username),
                 const TextSpan(text: ' set your price to '),
-                _BoldTextSpan(details.price!.toPrice()),
+                PricePillSpan(details.price!.toPrice()),
                 const TextSpan(text: '. Do you accept it?'),
               ],
             ),
@@ -251,13 +252,9 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 _BoldTextSpan(
                   'Waiting for customer to '
                   '${details.startAgreementReinitiated ? 're-' : ''}confirm '
-                  'this order as In-Progress.',
+                  'this order as started.',
                 ),
                 const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-                const TextSpan(
-                  text: 'We are waiting for customer to '
-                      'confirm that the job as started.',
-                ),
               ],
             ),
           );
