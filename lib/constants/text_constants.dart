@@ -100,7 +100,7 @@ class Work4MeText {
 
 // *****************  Home Screen Texts ************************
   static const homeWelcome = 'Hello, Welcome  🎉';
-  static const searchService = 'Search service';
+  static const searchService = 'Find a service...';
   static const quickRequests = 'Quick Requests';
   static const service1 = 'Laundry';
   static const service2 = 'Cleaning';
