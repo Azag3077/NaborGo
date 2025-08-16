@@ -81,8 +81,10 @@ class _MyEarningsCard extends StatelessWidget {
         ),
         child: Center(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center, // Center horizontally
+            mainAxisAlignment: MainAxisAlignment.center,   // Center vertically
             children: <Widget>[
+              // Earnings label (e.g. "This year")
               Text(
                 label,
                 style: TextStyle(
@@ -90,8 +92,10 @@ class _MyEarningsCard extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              SizedBox(height: 4.0.h), // spacing between label and value
+              // Earnings value (show dash if 0)
               Text(
-                price.toPrice(),
+                price == 0 ? '—' : price.toPrice(),
                 style: TextStyle(
                   fontSize: 18.0.spMin,
                   fontWeight: FontWeight.bold,
