@@ -149,9 +149,9 @@ class VendorOrderStatusLayout extends StatelessWidget {
           body = Text.rich(
             TextSpan(
               children: <InlineSpan>[
-                const TextSpan(text: 'You have proposed a new price of '),
-                _BoldTextSpan(details.price!.toPrice()),
-                const TextSpan(text: '. Waiting for '),
+                const TextSpan(text: 'You proposed a new price of '),
+                PricePillSpan(details.price!.toPrice()),
+                const TextSpan(text: 'Waiting for '),
                 _BoldTextSpan(username),
                 const TextSpan(text: ' to accept.'),
               ],
