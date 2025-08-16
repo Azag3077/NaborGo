@@ -7,47 +7,47 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../chat/components/profile_image.dart';
 
-class CustomerHomeAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
+/// A rounded, colored customer header with greeting and a search area that
+/// visually sits on the same background.
+class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomerHomeAppBar({
     super.key,
     required this.onBellIcon,
     this.firstname,
     this.imageUrl,
-    this.extraChildren = const [],
+    this.extraChildren = const <Widget>[],
     this.toolbarHeight,
-    this.onProfileImage,
-    this.onProfileName,
     this.onProfile,
+    this.onProfileName,
+    this.notificationCount = 0,
   });
 
   final double? toolbarHeight;
   final String? firstname;
   final String? imageUrl;
   final List<Widget> extraChildren;
-  final VoidCallback? onProfileImage;
+  final VoidCallback? onProfile;
   final VoidCallback? onProfileName;
   final VoidCallback onBellIcon;
-  final VoidCallback? onProfile;
+  final int notificationCount;
 
   @override
-  Size get preferredSize => Size.fromHeight(toolbarHeight ?? kToolbarHeight);
+  Size get preferredSize =>
+      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 60.h);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      //elevation: 4,
-      //shadowColor: Colors.black12,
+      backgroundColor: sectionColor,
+      elevation: 0,
+      centerTitle: false,
+      toolbarHeight: toolbarHeight ?? 92.0.h,
       surfaceTintColor: Colors.transparent,
-      /* shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(16.0),
-        ),
-      ), */
+
       title: GestureDetector(
         onTap: onProfile,
         child: Row(
-          spacing: 6.0.w,
+          spacing: 10.0.w,
           children: <Widget>[
             Hero(
               tag: 'UserProfileImageFromHomeToAccountPage',
@@ -59,24 +59,38 @@ class CustomerHomeAppBar extends StatelessWidget
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Row(
-                    spacing: 4.0.w,
+                    spacing: 6.0.w,
                     children: <Widget>[
                       Text(
-                        'Hey,',
-                        style: Work4MeTextStyle.homeHeader,
+                        'Hi',
+                        style: Work4MeTextStyle.homeHeader.copyWith(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      Text(
-                        firstname ?? 'User',
-                        style: Work4MeTextStyle.homeHeader
-                            .copyWith(color: epicBlue),
+                      GestureDetector(
+                        onTap: onProfileName,
+                        child: Text(
+                          (firstname?.isNotEmpty ?? false) ? firstname! : 'User',
+                          style: Work4MeTextStyle.homeHeader.copyWith(
+                            color: epicBlue,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
+                      Text('👋', style: TextStyle(fontSize: 16.0.spMin)),
                     ],
                   ),
                   Text(
                     'What service do you need?',
-                    style: Work4MeTextStyle.homeHeader,
+                    style: Work4MeTextStyle.homeHeader.copyWith(
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14.0.spMin,
+                    ),
                   ),
                 ],
               ),
@@ -85,22 +99,69 @@ class CustomerHomeAppBar extends StatelessWidget
         ),
       ),
       actions: <Widget>[
-        IconButton(
-          onPressed: onBellIcon,
-          icon: SvgPicture.asset(Work4MeSvgAssets.bell),
-          style: IconButton.styleFrom(
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        Padding(
+          padding: EdgeInsets.only(right: 8.0.w),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              IconButton(
+                onPressed: onBellIcon,
+                icon: SvgPicture.asset(
+                  Work4MeSvgAssets.bell,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.black87,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+              if (notificationCount > 0)
+                Positioned(
+                  right: 2.w,
+                  top: 2.h,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(color: Colors.white, width: 1.2),
+                    ),
+                    child: Text(
+                      notificationCount > 99 ? '99+' : '$notificationCount',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
-        8.0.horizontalSpace,
       ],
+
       bottom: PreferredSize(
-        preferredSize: Size.zero,
+        preferredSize: Size.fromHeight(64.h),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 12.0.h),
           child: Column(
-            children: extraChildren,
+            children: extraChildren.map((child) {
+              return Container(
+                decoration: BoxDecoration(
+                  color: Colors.white, // search input background
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    )
+                  ],
+                ),
+                child: child,
+              );
+            }).toList(),
           ),
         ),
       ),

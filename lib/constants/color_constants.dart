@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+//Color sectionColor = const Color(0xFFDAD2CC);
+Color sectionColor = const Color(0xFFF7EFE9);
+//Color sectionColor = const Color(0xFFF4E9E1);
 Color black1 = const Color(0xFF101010);
 Color black2 = const Color(0xFF1D1D1E);
 Color blackText = const Color(0xff000000);

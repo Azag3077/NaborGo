@@ -44,6 +44,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final postNotifier = ref.read(communityTabProvider.notifier);
 
     return Scaffold(
+      // Keep default page background so services/posts/borders are not affected.
       appBar: CustomerHomeAppBar(
         toolbarHeight: 98.0.h,
         firstname: userProfile?.firstName,
@@ -56,10 +57,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
             suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
             canRequestFocus: false,
-            borderColor: epicBlue,
-            radius: 8.0.r,
             onTap: mainNotifier.onSearchService,
             margin: EdgeInsets.zero,
+            radius: 12.0,
+            borderColor: Colors.grey.shade300,
           ),
           8.0.verticalSpace,
         ],
@@ -76,18 +77,16 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               return e.error != null && e.stackTrace != null;
             });
 
-            return NetworkErrorWidget(
-              error: asyncValue.error!,
-              stackTrace: asyncValue.stackTrace!,
-              actionCallback: () => mainNotifier.refreshState(true),
+            return Container(
+              color: sectionColor, // keep loading/error visually with top band
+              child: NetworkErrorWidget(
+                error: asyncValue.error!,
+                stackTrace: asyncValue.stackTrace!,
+                actionCallback: () => mainNotifier.refreshState(true),
+              ),
             );
           }
 
-          /// Show loading state only if any async value is still loading.
-          /// But hide if loading and all the async have been previously
-          /// loaded and all have values.
-          /// Finally, if any is loading and all don't have values any at
-          /// least one of the async has error, show the loading state.
           if (anyIsLoading && !allHasValue || anyHasError) {
             return const CustomerHomeLoadingShimmer();
           }
@@ -96,14 +95,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           final categories = catAsync.value!;
           final feeds = commAsync.value!;
 
-          const limit = 8;
-          final len = categories.services.length;
-          final end = len == limit ? limit : min(limit - 1, len);
+          const int limit = 8;
+          final int len = categories.services.length;
+          final int end = len == limit ? limit : min(limit - 1, len);
           final sublist = categories.services.sublist(0, end);
           final sublist1 = sublist.sublist(0, min(4, sublist.length));
           sublist.removeRange(0, min(4, sublist.length));
 
-          final showMoreButton = len > limit;
+          final bool showMoreButton = len > limit;
 
           return PaginatedScrollView(
             data: feeds.data,
@@ -112,23 +111,26 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             onRefresh: mainNotifier.refreshState,
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
-              SliverToBoxAdapter(child: 12.0.verticalSpace),
-
-              // Pending action
+              // ====== SECTION BAND (pending action on sectionColor) ======
               if (pendingAction != null)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: StickyHeaderDelegate(
-                    child: PendingActionBanner(
-                      currentUserId: userProfile!.id,
-                      order: pendingAction,
-                      onViewOrder: () =>
-                          mainNotifier.onViewOrder(context, pendingAction),
-                      onCancelOrder: () =>
-                          mainNotifier.onCancelOrder(context, pendingAction.id),
+                    child: Container(
+                      color: sectionColor, // paint ONLY this band
+                      child: PendingActionBanner(
+                        currentUserId: userProfile!.id,
+                        order: pendingAction,
+                        onViewOrder: () =>
+                            mainNotifier.onViewOrder(context, pendingAction),
+                        onCancelOrder: () =>
+                            mainNotifier.onCancelOrder(context, pendingAction.id),
+                      ),
                     ),
                   ),
                 ),
+
+              // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
               SwiperView(
                 children: List.generate(3, (_) {
                   return Container(
@@ -184,6 +186,15 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   );
                 }),
               ),
+
+              SliverToBoxAdapter(
+                child: ColoredBox(
+                  color: sectionColor,
+                  child: SizedBox(height: 12.0.h),
+                ),
+              ),
+
+              // ====== From here down: unaffected (no band color) ======
 
               /// Services and View more row
               SliverPersistentHeader(
@@ -247,6 +258,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ),
               ),
 
+              // Feed list filter bar (unchanged)
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.0.w),
@@ -262,24 +274,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   ),
                   child: Row(
                     spacing: 8.0.w,
-                    // children: <Widget>[
-                    //   Expanded(
-                    //     child: AppButton.plain(
-                    //       text: 'Nearest',
-                    //       backgroundColor: filterIndex == 0 ? epicBlue : null,
-                    //       foregroundColor: filterIndex == 0 ? Colors.white : null,
-                    //       onPressed: () => postNotifier.onFilterTabSwitch(0),
-                    //     ),
-                    //   ),
-                    //   Expanded(
-                    //     child: AppButton.plain(
-                    //       text: 'Newest',
-                    //       backgroundColor: filterIndex == 1 ? epicBlue : null,
-                    //       foregroundColor: filterIndex == 1 ? Colors.white : null,
-                    //       onPressed: () => postNotifier.onFilterTabSwitch(1),
-                    //     ),
-                    //   ),
-                    // ],
                   ),
                 ),
               ),
@@ -347,7 +341,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   content: details.content,
                   createdOn: details.createdOn,
                   fileUris: details.fileUris,
-                  onPressed: () => postNotifier.onPressed(context, details),
+                  onPressed: () =>
+                      postNotifier.onPressed(context, details),
                   onThreeDot: () =>
                       postNotifier.onMoreOption(context, details, true, false),
                   onShare: () =>
@@ -357,7 +352,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
               return ViewerTaskDetailsCard(
                 taskDetails: details,
-                onPressed: () => postNotifier.onPressed(context, details),
+                onPressed: () =>
+                    postNotifier.onPressed(context, details),
                 onThreeDot: () =>
                     postNotifier.onMoreOption(context, details, false, false),
                 onShare: () =>

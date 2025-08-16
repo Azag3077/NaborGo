@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../constants/color_constants.dart';
 import '../../../../main.dart';
 
 class SwiperView extends StatefulWidget {
@@ -86,30 +87,33 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: SizedBox(
-        height: 90.0.h,
-        child: GestureDetector(
-          onPanDown: (_) => _updatePageSnapping(false),
-          onPanCancel: () => _updatePageSnapping(true),
-          onHorizontalDragUpdate: _updateControllerPosition,
-          onHorizontalDragStart: (details) => _updatePageSnapping(false),
-          onHorizontalDragEnd: (details) => _updatePageSnapping(true),
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _pageSnappingValueNotifier,
-            builder: (context, pageSnapping, _) {
-              return PageView.builder(
-                controller: _controller,
-                pageSnapping: pageSnapping,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (BuildContext context, int i) {
-                  final index = i % widget.children.length;
-                  return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                    child: widget.children.elementAt(index),
-                  );
-                },
-              );
-            },
+      child: ColoredBox(
+        color: sectionColor,
+        child: SizedBox(
+          height: 90.0.h,
+          child: GestureDetector(
+            onPanDown: (_) => _updatePageSnapping(false),
+            onPanCancel: () => _updatePageSnapping(true),
+            onHorizontalDragUpdate: _updateControllerPosition,
+            onHorizontalDragStart: (details) => _updatePageSnapping(false),
+            onHorizontalDragEnd: (details) => _updatePageSnapping(true),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _pageSnappingValueNotifier,
+              builder: (context, pageSnapping, _) {
+                return PageView.builder(
+                  controller: _controller,
+                  pageSnapping: pageSnapping,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (BuildContext context, int i) {
+                    final index = i % widget.children.length;
+                    return Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                      child: widget.children.elementAt(index),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
