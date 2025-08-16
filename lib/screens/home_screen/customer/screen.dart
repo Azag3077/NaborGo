@@ -108,7 +108,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             totalCount: feeds.totalCount,
             onFetch: postNotifier.onFetch,
             onRefresh: mainNotifier.refreshState,
-            padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
+            padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 6.h),
             slivers: <Widget>[
               // ====== SECTION BAND (pending action on sectionColor) ======
               if (pendingAction != null)
