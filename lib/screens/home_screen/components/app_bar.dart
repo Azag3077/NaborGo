@@ -33,7 +33,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
 
   @override
   Size get preferredSize =>
-      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 60.h);
+      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 40.h);
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +82,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
                         ),
                       ),
                       Text('👋', style: TextStyle(fontSize: 16.0.spMin)),
+                      //Text('👋🏽', style: TextStyle(fontSize: 16.0.spMin)),
                     ],
                   ),
                   Text(
@@ -144,7 +145,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(64.h),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 12.0.h),
+          padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
           child: Column(
             children: extraChildren.map((child) {
               return Container(

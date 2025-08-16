@@ -44,7 +44,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final postNotifier = ref.read(communityTabProvider.notifier);
 
     return Scaffold(
-      // Keep default page background so services/posts/borders are not affected.
       appBar: CustomerHomeAppBar(
         toolbarHeight: 98.0.h,
         firstname: userProfile?.firstName,
@@ -78,7 +77,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             });
 
             return Container(
-              color: sectionColor, // keep loading/error visually with top band
+              color: sectionColor,
               child: NetworkErrorWidget(
                 error: asyncValue.error!,
                 stackTrace: asyncValue.stackTrace!,
