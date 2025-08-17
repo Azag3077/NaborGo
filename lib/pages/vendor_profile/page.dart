@@ -76,7 +76,15 @@ class VendorProfilePage extends ConsumerWidget {
     final reviewData = reviewAsyncValue.value!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vendor Profile')),
+      appBar: AppBar(
+        title: _AppBarTitle(
+          name: 'Murtala Muh',
+          serviceAction: profile.serviceAction!,
+          rating: service.rating,
+          totalReviews: service.totalReviewCount,
+          isVerified: true, // 👈 verified check beside name
+        ),
+      ),
       body: Column(
         children: <Widget>[
           CustomAnimatedSwitcher(
@@ -115,7 +123,6 @@ class VendorProfilePage extends ConsumerWidget {
                             target: isComplete ? 1 : null,
                             callback: () => profileNotifier.onRequest(context),
                           ),
-
                         ImageLoader1(
                           service.photoUri,
                           height: 180.0.h,
@@ -124,36 +131,21 @@ class VendorProfilePage extends ConsumerWidget {
                           radius: 12.0.r,
                         ),
                         8.0.verticalSpace,
-                        Text(
-                          profile.name,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 24.0.spMin,
-                            height: 1.2,
-                          ),
+
+                        // ===== Service chip + rating pill (outside image)
+                        Row(
+                          children: <Widget>[
+                            _ServiceChip(text: profile.serviceAction!),
+                            8.0.horizontalSpace,
+                            if (service.rating != null)
+                              _RatingPill(
+                                rating: service.rating!,
+                                totalReviews: service.totalReviewCount,
+                              ),
+                          ],
                         ),
-                        6.0.verticalSpace,
-                        if (service.rating != null)
-                          Row(
-                            children: <Widget>[
-                              Icon(
-                                Icons.star,
-                                color: starColor,
-                                size: 20.0.sp,
-                              ),
-                              Text(
-                                '${service.rating} '
-                                '(${service.totalReviewCount} '
-                                'review${service.totalReviewCount > 1 ? 's' : ''})',
-                                style: TextStyle(
-                                  fontSize: 12.0.spMin,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF101010),
-                                ),
-                              ),
-                            ],
-                          ),
-                        2.0.verticalSpace,
+
+                        12.0.verticalSpace,
                         Row(
                           children: <Widget>[
                             Expanded(
@@ -216,8 +208,6 @@ class VendorProfilePage extends ConsumerWidget {
                           ),
                         ),
                         16.0.verticalSpace,
-
-                        ///
                         Text(
                           'Media',
                           style: TextStyle(
@@ -229,7 +219,6 @@ class VendorProfilePage extends ConsumerWidget {
                         4.0.verticalSpace,
                         ImageGallery(profile.medias),
                         16.0.verticalSpace,
-
                         Text(
                           'Reviews',
                           style: TextStyle(
@@ -240,43 +229,44 @@ class VendorProfilePage extends ConsumerWidget {
                         ),
                         4.0.verticalSpace,
                         if (reviewData.data.isEmpty)
-                        Container(
-                          margin: EdgeInsets.only(top: 8.0.h),
-                          padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 28.0.h),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(14.0.r),
-                            border: Border.all(color: Colors.grey.shade300),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.rate_review_outlined,
-                                size: 40.0.spMin,
-                                color: Colors.grey.shade600,
-                              ),
-                              16.0.verticalSpace,
-                              Text(
-                                'No reviews yet',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16.0.spMin,
+                          Container(
+                            margin: EdgeInsets.only(top: 8.0.h),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 20.0.w, vertical: 28.0.h),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(14.0.r),
+                              border: Border.all(color: Colors.grey.shade300),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.rate_review_outlined,
+                                  size: 40.0.spMin,
+                                  color: Colors.grey.shade600,
                                 ),
-                              ),
-                              8.0.verticalSpace,
-                              Text(
-                                'Be the first to book this vendor and leave a review.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13.0.spMin,
-                                  color: Colors.grey.shade700,
-                                  height: 1.4,
+                                16.0.verticalSpace,
+                                Text(
+                                  'No reviews yet',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16.0.spMin,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                8.0.verticalSpace,
+                                Text(
+                                  'Be the first to book this vendor and leave a review.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13.0.spMin,
+                                    color: Colors.grey.shade700,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -345,3 +335,204 @@ class VendorProfilePage extends ConsumerWidget {
     );
   }
 }
+
+class _AppBarTitle extends StatelessWidget {
+  const _AppBarTitle({
+    required this.name,
+    required this.serviceAction,
+    required this.rating,
+    required this.totalReviews,
+    this.isVerified = false,
+  });
+
+  final String name;
+  final String serviceAction;
+  final double? rating;
+  final int? totalReviews;
+  final bool isVerified;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: 4.0.w, right: 8.0.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16.5.spMin,
+                  height: 1.1,
+                ),
+              ),
+              if (isVerified) ...[
+                6.0.horizontalSpace,
+                Icon(
+                  Icons.check_circle,
+                  size: 16.0.sp,
+                  color: epicBlue,
+                ),
+              ],
+            ],
+          ),
+          2.0.verticalSpace,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                serviceAction,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.0.spMin,
+                  color: Colors.grey.shade700,
+                  height: 1.1,
+                ),
+              ),
+              if (rating != null) ...<Widget>[
+                8.0.horizontalSpace,
+                Icon(Icons.star, size: 14.0.sp, color: starColor),
+                2.0.horizontalSpace,
+                Text(
+                  rating!.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontSize: 12.0.spMin,
+                    color: Colors.grey.shade800,
+                    fontWeight: FontWeight.w600,
+                    height: 1.1,
+                  ),
+                ),
+                if ((totalReviews ?? 0) > 0) ...<Widget>[
+                  4.0.horizontalSpace,
+                  Text(
+                    '(${totalReviews})',
+                    style: TextStyle(
+                      fontSize: 11.0.spMin,
+                      color: Colors.grey.shade600,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+/// Modern service chip with icon and bold color
+class _ServiceChip extends StatelessWidget {
+  const _ServiceChip({required this.text, this.icon});
+
+  final String text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
+      decoration: BoxDecoration(
+        color: epicBlue.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(16.0.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14.0.sp, color: epicBlue),
+            6.0.horizontalSpace,
+          ],
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 13.0.spMin,
+              fontWeight: FontWeight.w600,
+              color: epicBlue,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sleeker rating pill with star and review count
+/// Sleeker rating pill with star and full review text
+/// Modern rating pill with better design
+class _RatingPill extends StatelessWidget {
+  const _RatingPill({
+    required this.rating,
+    this.totalReviews,
+  });
+
+  final double rating;
+  final int? totalReviews;
+
+  @override
+  Widget build(BuildContext context) {
+    final int count = totalReviews ?? 0;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.yellow.shade100,
+            Colors.yellow.shade200,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20.0.r),
+        border: Border.all(
+          color: Colors.orange.shade200,
+          width: 0.8,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.star_rounded,
+            size: 16.0.sp,
+            color: Colors.orange.shade700,
+          ),
+          4.0.horizontalSpace,
+          Text(
+            rating.toStringAsFixed(1),
+            style: TextStyle(
+              fontSize: 13.5.spMin,
+              fontWeight: FontWeight.w700,
+              color: Colors.black87,
+            ),
+          ),
+          if (count > 0) ...[
+            6.0.horizontalSpace,
+            Text(
+              '($count ${count == 1 ? 'review' : 'reviews'})',
+              style: TextStyle(
+                fontSize: 12.0.spMin,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+

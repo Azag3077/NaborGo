@@ -4,9 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/models/notification.dart';
 
-/// A single notification item in the list.
-/// Shows an icon, title, optional message, and read/unread state.
-/// Entire tile is tappable (navigates via [onTap]).
 class NotificationListTile extends StatelessWidget {
   const NotificationListTile({
     super.key,
@@ -24,8 +21,8 @@ class NotificationListTile extends StatelessWidget {
     // Visual tokens
     final Color bg = isRead ? Colors.white : tileColor;
     final Color iconBg = isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB);
-    final Color textPrimary = const Color(0xFF0E0E0E);
-    final Color textSecondary = const Color(0xFF848484);
+    const Color textPrimary = Color(0xFF0E0E0E);
+    const Color textSecondary = Color(0xFF848484);
 
     return Material(
       color: Colors.transparent,
