@@ -4,6 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/models/notification.dart';
 
+/// A single notification item in the list.
+/// Shows an icon, title, optional message, and read/unread state.
+/// Entire tile is tappable (navigates via [onTap]).
 class NotificationListTile extends StatelessWidget {
   const NotificationListTile({
     super.key,
@@ -15,50 +18,104 @@ class NotificationListTile extends StatelessWidget {
   final Notification notification;
 
   @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      tileColor: notification.isRead ? Colors.white : tileColor,
-      leading: Container(
-        padding: EdgeInsets.all(8.0.sp),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: notification.isRead
-              ? const Color(0xFFEDEDED)
-              : const Color(0xFFB1CEFB),
-        ),
-        child: Icon(
-          Icons.notifications_outlined,
-          color: const Color(0xFF464646),
-          size: 20.0.sp,
-        ),
-      ),
-      horizontalTitleGap: 8.0.w,
-      title: Text(
-        notification.title,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 16.0.spMin,
-          fontWeight: FontWeight.w500,
-          color: const Color(0xFF0E0E0E),
-        ),
-      ),
-      subtitle:
-          (notification.message != null && notification.message!.isNotEmpty)
-              ? Text(
-                  notification.message!,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.0.spMin,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF848484),
+  Widget build(final BuildContext context) {
+    final bool isRead = notification.isRead;
+
+    // Visual tokens
+    final Color bg = isRead ? Colors.white : tileColor;
+    final Color iconBg = isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB);
+    final Color textPrimary = const Color(0xFF0E0E0E);
+    final Color textSecondary = const Color(0xFF848484);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12.0.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 10.0.h),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(12.0.r),
+            border: Border.all(
+              color: isRead ? const Color(0xFFEAEAEA) : const Color(0xFFD9E8FF),
+              width: isRead ? 0.7 : 1.2,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Leading icon + unread dot
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Container(
+                    width: 40.0.w,
+                    height: 40.0.w,
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.notifications_outlined,
+                      color: const Color(0xFF464646),
+                      size: 20.0.sp,
+                    ),
                   ),
-                )
-              : null,
-      contentPadding: EdgeInsets.only(left: 16.0.w, right: 4.0.w),
-      trailing: IconButton(
-        onPressed: () {},
-        icon: const Icon(Icons.more_vert),
+                  if (!isRead)
+                    Positioned(
+                      right: -2,
+                      top: -2,
+                      child: Container(
+                        width: 10.0.w,
+                        height: 10.0.w,
+                        decoration: BoxDecoration(
+                          color: epicBlue,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              10.0.horizontalSpace,
+
+              // Title + message
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      notification.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.0.spMin,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary,
+                        height: 1.2,
+                      ),
+                    ),
+                    4.0.verticalSpace,
+                    if (notification.message != null &&
+                        notification.message!.isNotEmpty)
+                      Text(
+                        notification.message!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5.spMin,
+                          fontWeight: FontWeight.w400,
+                          color: textSecondary,
+                          height: 1.25,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
