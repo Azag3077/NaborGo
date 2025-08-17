@@ -6,88 +6,6 @@ import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../data/models/review.dart';
 
-// class ReviewView extends ConsumerWidget {
-//   const ReviewView(this.id, {super.key});
-//
-//   final String id;
-//
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final stateAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
-//     final _ = ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
-//
-//     return stateAsyncValue.when(
-//       loading: () => const Center(child: CircularProgressIndicator()),
-//       error: (Object error, StackTrace stackTrace) {
-//         return SizedBox(
-//           height: 200.0.h,
-//           child: FutureErrorWidget(
-//             error: error,
-//             stackTrace: stackTrace,
-//             actionCallback: () =>
-//                 ref.invalidate(vendorReviewsFutureNotifierProvider),
-//           ),
-//         );
-//       },
-//       data: (data) {
-//         if (data.isEmpty) {
-//           return Center(
-//             child: Padding(
-//               padding: EdgeInsets.all(16.0.sp),
-//               child: Column(
-//                 children: <Widget>[
-//                   SizedBox(height: 16.0.h),
-//                   Icon(
-//                     Icons.blinds_closed,
-//                     color: Colors.grey.shade300,
-//                     size: 72.0,
-//                   ),
-//                   const Text('No reviews yet'),
-//                 ],
-//               ),
-//             ),
-//           );
-//         }
-//
-//         final isRefreshing = stateAsyncValue.isRefreshing;
-//
-//         return CustomScrollView(
-//           shrinkWrap: true,
-//           physics: const NeverScrollableScrollPhysics(),
-//           slivers: <Widget>[
-//             SliverList(
-//               delegate: SliverChildBuilderDelegate(
-//                 childCount: data.length + (isRefreshing ? 1 : 0),
-//                 (context, index) {
-//                   if (index == data.length && isRefreshing) {
-//                     return Padding(
-//                       padding: EdgeInsets.symmetric(vertical: 16.0.h),
-//                       child: Center(
-//                         child: CircularProgressIndicator(
-//                           strokeWidth: 3.0.w,
-//                           strokeCap: StrokeCap.round,
-//                           backgroundColor: epicBlueSecondary,
-//                           color: epicBlue,
-//                         ),
-//                       ),
-//                     );
-//                   }
-//
-//                   final review = data.elementAt(index);
-//                   return ReviewCard(
-//                     index: index,
-//                     review: review,
-//                   );
-//                 },
-//               ),
-//             )
-//           ],
-//         );
-//       },
-//     );
-//   }
-// }
-
 class ReviewCard extends StatelessWidget {
   const ReviewCard({
     super.key,
@@ -99,7 +17,7 @@ class ReviewCard extends StatelessWidget {
   final Review review;
 
   Widget _buildProfileImage() {
-    final int colorIndex = this.index % Colors.primaries.length;
+    final int colorIndex = index % Colors.primaries.length;
 
     return CircleAvatar(
       radius: 18.0,
@@ -132,8 +50,8 @@ class ReviewCard extends StatelessWidget {
           Icons.star,
           size: 14.sp,
           color: review.rating >= i + 1
-              ? const Color(0xFFFED360)
-              : starHintColor,
+              ? const Color(0xFFF9B400) // richer gold
+              : Colors.grey.shade300, 
         ),
       ),
     );
@@ -160,61 +78,79 @@ class ReviewCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 12.0.h),
       margin: EdgeInsets.only(bottom: 16.0.h),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Header row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _buildProfileImage(),
-              SizedBox(width: 10.0.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          _buildProfileImage(),
+          SizedBox(width: 10.0.w),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            review.fullname,
-                            style: Work4MeTextStyle.body2SemiBold,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                    Expanded(
+                      child: Text(
+                        review.fullname,
+                        style: Work4MeTextStyle.body2SemiBold.copyWith(
+                          color: Colors.black87,
                         ),
-                        Text(
-                          _formatDate(),
-                          style: TextStyle(
-                            fontSize: 11.0.spMin,
-                            color: Colors.grey.shade500,
-                          ),
-                        ),
-                      ],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    SizedBox(height: 4.0.h),
-                    _buildStars(),
+                    Text(
+                      _formatDate(),
+                      style: TextStyle(
+                        fontSize: 11.0.spMin,
+                        color: Colors.grey.shade500,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
+                SizedBox(height: 4.0.h),
+                _buildStars(),
 
-          // Comment
-          if (review.comment.isNotEmpty) ...[
-            SizedBox(height: 10.0.h),
-            Text(
-              review.comment,
-              style: TextStyle(
-                fontSize: 14.0.spMin,
-                color: const Color(0xFF464646),
-                height: 1.35,
-              ),
+                if (review.comment.isNotEmpty) ...[
+                  SizedBox(height: 8.0.h),
+
+                  Container(
+                    margin: EdgeInsets.only(left: 6.0.w),
+                    padding: EdgeInsets.only(left: 8.0.w),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                          color: Colors.grey.shade300,
+                          width: 2.0,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      review.comment,
+                      style: TextStyle(
+                        fontSize: 14.0.spMin,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey.shade800,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
