@@ -10,6 +10,8 @@ import '../../core/extensions/num.dart';
 import '../../data/enums.dart';
 import '../../data/models/offer.dart';
 import '../../data/models/orders.dart';
+import '../../utils/providers.dart';
+import '../order_details/components/animated_status_banner_wrapper.dart';
 import '../order_details/components/interested_helpers_view.dart';
 import '../order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../post_and_regular_order_details/components/progress_indicator.dart';
@@ -65,6 +67,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.imageGridIsExpanded = true,
     required this.onViewDisputeThread,
     required this.toggleImageGridExpansion,
+    required this.onOpenMaps,
   });
 
   final String? profileImage;
@@ -85,6 +88,7 @@ class MainDetailsPage extends ConsumerWidget {
   final List<String>? imageUrls; // Not in response and order
   final bool imageGridIsExpanded;
   final VoidCallback toggleImageGridExpansion;
+  final VoidCallback onOpenMaps;
   final VoidCallback onViewDisputeThread;
 
   /// For customers with pending status
@@ -116,6 +120,7 @@ class MainDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadChatCounts = ref.watch(unreadOrderChatCountProvider);
+    final currentUserId = ref.watch(userProfileProvider)?.id;
     final unreadChatCount = unreadChatCounts[orderId] ?? 0;
 
     return Scaffold(
@@ -147,47 +152,15 @@ class MainDetailsPage extends ConsumerWidget {
                       reference: reference,
                     ),
 
-                  // if (!isSilentlyReloading)
-                  // if (orderId != null)
-                  //   VendorRegularOrderStatusBanner(
-                  //     orderId: orderId!,
-                  //     details: extraDetails!,
-                  //     username: username,
-                  //     status: status,
-                  //     currentUserId: currentUserId,
-                  //     // isAccepting: isAccepting,
-                  //     // isCanceling: isCanceling,
-                  //     // isConfirmingProgress: isConfirmingProgress,
-                  //     // isReportingNotStarted: isReportingNotStarted,
-                  //     isAccepting: false,
-                  //     isCanceling: false,
-                  //     isConfirmingProgress: false,
-                  //     isReportingNotStarted: false,
-                  //     // onAcceptPrice: () => notifier.onAcceptPrice(context),
-                  //     // onCancelOrder: () => notifier.onCancelOrder(context),
-                  //     // onProposePrice: () => notifier.onProposePrice(context),
-                  //     // onChatUser: () => notifier.onChatUser(context),
-                  //     onAcceptPrice: () {},
-                  //     onAcceptOrder: () {},
-                  //     onCancelOrder: () {},
-                  //     onProposePrice: () {},
-                  //     onChatUser: () {},
-                  //     // onViewDisputeThread: () =>
-                  //     //     notifier.onViewDisputeThread(context),
-                  //     onViewDisputeThread: () {},
-                  //     // onConfirmInProgress: () =>
-                  //     //     notifier.onConfirmInProgress(context),
-                  //     onConfirmInProgress: () {},
-                  //     // onServiceHasStarted: () =>
-                  //     //     notifier.onServiceHasStarted(context),
-                  //     onServiceHasStarted: () {},
-                  //   ),
+                  if (status.isStarted)
+                    DisputeContainer(
+                      dispute: dispute,
+                      username: username,
+                      currentUserId: currentUserId,
+                      onViewDisputeThread: onViewDisputeThread,
+                      onChatUser: onChatUser,
+                    ),
 
-                  // /// 📋 Profile & Contact Row
-                  // if (!isCurrentUserCustomer ||
-                  //     !status.isAvailable &&
-                  //         !status.isPending &&
-                  //         !status.isLost)
                   PosterProfileAndContactLayout(
                     userType: isCurrentUserCustomer
                         ? 'Helping Neighbor'
@@ -279,9 +252,7 @@ class MainDetailsPage extends ConsumerWidget {
                     title:
                         isCurrentUserCustomer ? 'My Location' : 'Job Location',
                     address: address,
-                    onOpenMaps: () {},
-                    // onOpenMaps: () => mainNotifier
-                    //     .openUserAddressOnMap(details!.customerAddress),
+                    onOpenMaps: onOpenMaps,
                   ),
                   if (!status.isPending && !status.isAvailable)
                     PriceLayout(price),
@@ -328,71 +299,8 @@ class MainDetailsPage extends ConsumerWidget {
                             )
                           : const SizedBox.shrink(),
 
-                  /// 📋 Request Details
-                  // SharedDetailLayout(
-                  //   username: username,
-                  //   currentUserId: currentUserId,
-                  //   title: title,
-                  //   content: content,
-                  //   address: address,
-                  //   createdOn: createdOn,
-                  //   fileUris: imageUrls ?? [],
-                  //   dispute: dispute,
-                  //   isLoading: isLoading,
-                  //   isCurrentUserCustomer: isCurrentUserCustomer,
-                  //   status: status,
-                  //   imageGridIsExpanded: imageGridIsExpanded,
-                  //   onViewDisputeThread: onViewDisputeThread,
-                  //   toggleImageGridExpansion: toggleImageGridExpansion,
-                  //   onEdit:
-                  //       status.isPending || status.isAvailable ? onEdit : null,
-                  // ),
-
                   ///
                   if (!status.isPending && !status.isAvailable) ...[
-                    // 8.0.verticalSpace,
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: <Widget>[
-                    //     Text(
-                    //       'Total cost',
-                    //       style: TextStyle(
-                    //         fontWeight: FontWeight.w500,
-                    //         fontSize: 16.0.spMin,
-                    //         color: const Color(0xFF222222),
-                    //       ),
-                    //     ),
-                    //     CustomAnimatedSwitcher(
-                    //       value: price != null,
-                    //       axis: Axis.horizontal,
-                    //       placeholder: Padding(
-                    //         padding: EdgeInsets.symmetric(
-                    //           horizontal: 8.0.w,
-                    //           vertical: 2.0.h,
-                    //         ),
-                    //         child: SizedBox.square(
-                    //           dimension: 14.0.w,
-                    //           child: CircularProgressIndicator(
-                    //             color: epicBlue,
-                    //             strokeWidth: 2.0.w,
-                    //             strokeCap: StrokeCap.round,
-                    //             backgroundColor: epicBlueSecondary,
-                    //           ),
-                    //         ),
-                    //       ),
-                    //       child: Text(
-                    //         price?.toPrice() ?? '',
-                    //         style: TextStyle(
-                    //           fontWeight: FontWeight.w500,
-                    //           fontSize: 16.0.spMin,
-                    //           color: const Color(0xFF222222),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
-                    // 8.0.verticalSpace,
-                    // const Divider(),
                     32.0.verticalSpace,
                     if (status.isAccepted && isCurrentUserCustomer)
                       Container(
@@ -440,23 +348,24 @@ class MainDetailsPage extends ConsumerWidget {
                       onOfferProfile: onOfferProfile!,
                     ),
 
-                  if ((status.isAccepted || status.isAwaitingPayment) &&
-                      dispute == null) ...[
-                    32.0.verticalSpace,
-                    Center(
-                      child: Text(
-                        'Having issue with this order?',
-                        style: Theme.of(context).textTheme.titleSmall,
+                  if (extraDetails != null)
+                    if ((status.isAccepted || status.isAwaitingPayment) &&
+                        dispute == null) ...[
+                      32.0.verticalSpace,
+                      Center(
+                        child: Text(
+                          'Having issue with this order?',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
-                    ),
-                    8.0.verticalSpace,
-                    Center(
-                      child: AppButton.outlinedPrimary(
-                        text: 'Report a Problem',
-                        onPressed: onReportIssue,
+                      8.0.verticalSpace,
+                      Center(
+                        child: AppButton.outlinedPrimary(
+                          text: 'Report a Problem',
+                          onPressed: onReportIssue,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
                 ],
               ),
             ),
@@ -475,4 +384,91 @@ class MainDetailsPage extends ConsumerWidget {
           : null,
     );
   }
+}
+
+class DisputeContainer extends StatelessWidget {
+  const DisputeContainer({
+    super.key,
+    this.dispute,
+    required this.username,
+    required this.currentUserId,
+    required this.onViewDisputeThread,
+    required this.onChatUser,
+  });
+
+  final String username;
+  final Dispute? dispute;
+  final String? currentUserId;
+  final VoidCallback? onChatUser;
+  final VoidCallback onViewDisputeThread;
+
+  @override
+  Widget build(BuildContext context) {
+    late final Text body;
+    Color color = epicBlue;
+    Color? bgColor;
+    Widget base = .0.verticalSpace;
+    IconData? icon;
+
+    if (dispute != null) {
+      color = Colors.amber;
+      icon = Icons.warning;
+      body = Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            _BoldTextSpan('The job is on hold.'),
+            const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+            TextSpan(
+              text: currentUserId == dispute!.createdById
+                  ? 'You reported an issue with this order. An admin will join the chat shortly to help resolve it.'
+                  : 'This order has a reported issue. An admin is being notified to assist in resolution.',
+            ),
+          ],
+        ),
+      );
+
+      base = AppButton.outlinedPrimary(
+        onPressed: onViewDisputeThread,
+        text: 'View Dispute Thread',
+      );
+    } else {
+      color = const Color(0xFF30734B);
+      bgColor = const Color(0xFFDAF5E1);
+      icon = Icons.play_circle;
+      body = Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            _BoldTextSpan('Your job is now in progress.'),
+            const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+            _BoldTextSpan(username),
+            const TextSpan(text: ' started cleaning at 135 pm'),
+          ],
+        ),
+      );
+
+      base = AppButton.outlinedPrimary(
+        onPressed: onChatUser,
+        text: 'Chat with $username',
+      );
+    }
+
+    return AnimatedStatusBannerWrapper(
+      icon: icon,
+      color: color,
+      bgColor: bgColor,
+      body: body,
+      action: base,
+    );
+  }
+}
+
+class _BoldTextSpan extends WidgetSpan {
+  _BoldTextSpan(String text)
+      : super(
+          alignment: PlaceholderAlignment.middle,
+          child: Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        );
 }

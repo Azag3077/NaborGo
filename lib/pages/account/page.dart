@@ -7,6 +7,7 @@ import '../../components/custom_switch.dart';
 import '../../components/list_tile.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
+import '../../core/services/app_version.dart';
 import '../../utils/providers.dart';
 import '../unauthenticated/page.dart';
 import 'components/account_title_text.dart';
@@ -23,6 +24,7 @@ class AccountScreen extends ConsumerWidget {
     final userProfile = ref.watch(userProfileProvider)!;
     final state = ref.watch(profileNotifierProvider);
     final notifier = ref.read(profileNotifierProvider.notifier);
+    final appInfo = ref.watch(appInfoFutureProvider).valueOrNull;
 
     final isSignedIn = !userProfile.isGuest;
 
@@ -147,6 +149,18 @@ class AccountScreen extends ConsumerWidget {
               titleText: 'Logout',
               textColor: pryRed,
             ),
+            if (appInfo != null) ...[
+              SizedBox(height: 12.0.h),
+              Row(
+                spacing: 4.0.w,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  const Text('App version'),
+                  Text(appInfo.version),
+                ],
+              ),
+              // Text(appInfo.buildNumber),
+            ],
             SizedBox(height: 64.0.h),
           ],
         ],
@@ -154,3 +168,6 @@ class AccountScreen extends ConsumerWidget {
     );
   }
 }
+
+final appInfoFutureProvider =
+    FutureProvider<AppInfo>((_) async => await AppInfo.get());

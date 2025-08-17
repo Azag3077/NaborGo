@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
-import '../../constants/color_constants.dart';
 import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
@@ -73,21 +72,25 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(postRequestPageProvider);
     final notifier = ref.read(postRequestPageProvider.notifier);
-    const Color surfaceVariant = Color(0xFFF7F8FA);
-    const Color surface = Colors.white;
+    const surfaceVariant = Color(0xFFF7F8FA);
+    const surface = Colors.white;
+
     return SafeArea(
       child: PopScope<bool>(
         canPop: !state.hasChanged,
         onPopInvokedWithResult: (didPop, result) =>
             notifier.onPopInvokedWithResult(context, didPop, result),
-        child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: surfaceVariant,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(20.0.r),
-                topRight: Radius.circular(20.0.r),
-              ),
+        child: Container(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          decoration: BoxDecoration(
+            color: surfaceVariant,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20.0.r),
+              topRight: Radius.circular(20.0.r),
             ),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -103,29 +106,29 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                 ),
               ),
               Flexible(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                  child: Form(
-                    key: _formKey,
-                    child: Container(
-                      decoration: BoxDecoration(
-                          color: surface,
-                          borderRadius: BorderRadius.circular(16.0.r),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .03),
-                              blurRadius: 12.0,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
+                child: Container(
+                  margin: EdgeInsets.symmetric(horizontal: 16.0.w),
+                  padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.circular(16.0.r),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .03),
+                        blurRadius: 12.0,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: SingleChildScrollView(
+                    child: Form(
+                      key: _formKey,
                       child: Column(
                         mainAxisSize: MainAxisSize.max,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           16.0.verticalSpace,
-                      
+
                           // Title with icon
                           const _SectionTitle(
                             icon: Icons.help_outline,
@@ -133,7 +136,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           ),
                           8.0.verticalSpace,
                           CustomTextFormField(
-                            hintText: 'Ex. Need a ladder for an hour. Who has one?',
+                            hintText: 'Ex. Need a ladder '
+                                'for an hour. Who has one?',
                             validator: Validator.validateName,
                             controller: _titleController,
                             onChanged: notifier.updateTitle,
@@ -142,9 +146,9 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             maxLines: 4,
                             minLines: 1,
                           ),
-                      
+
                           2.0.verticalSpace,
-                      
+
                           // Description with icon
                           const _SectionTitle(
                             icon: Icons.sticky_note_2_outlined,
@@ -152,17 +156,17 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           ),
                           8.0.verticalSpace,
                           CustomTextFormField(
-                            hintText:
-                                'Describe your request — your neighbors are ready to help',
+                            hintText: 'Describe your request — '
+                                'your neighbors are ready to help',
                             controller: _descriptionController,
                             textCapitalization: TextCapitalization.sentences,
                             maxLines: 4,
                             maxLength: 400,
                             onChanged: notifier.updateDescription,
                           ),
-                      
+
                           2.0.verticalSpace,
-                      
+
                           // Attachments with icon
                           const _SectionTitle(
                             icon: Icons.attach_file,
@@ -218,44 +222,44 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               ),
               12.0.verticalSpace,
               Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
-              child: SafeArea(
-                top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: 400.w,
-                      minWidth: 280.w,
-                    ),
-                    child: Material(
-                      elevation: 2,
-                      borderRadius: BorderRadius.circular(40.0),
-                      clipBehavior: Clip.antiAlias,
-                      child: AppButton.filled(
-                        onPressed: !state.hasChanged || state.isEmpty
-                            ? null
-                            : () => notifier.onPostRequest(
-                                  context: context,
-                                  formKey: _formKey,
-                                  postId: widget.id,
-                                  title: _titleController.text.trim(),
-                                  description: _descriptionController.text.trim(),
-                                ),
-                        padding: EdgeInsets.symmetric(
-                          vertical: 18.0.h,
-                          horizontal: 48.0.w,
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 400.w,
+                        minWidth: 280.w,
+                      ),
+                      child: Material(
+                        elevation: 2,
+                        borderRadius: BorderRadius.circular(40.0),
+                        clipBehavior: Clip.antiAlias,
+                        child: AppButton.filled(
+                          onPressed: !state.hasChanged || state.isEmpty
+                              ? null
+                              : () => notifier.onPostRequest(
+                                    context: context,
+                                    formKey: _formKey,
+                                    postId: widget.id,
+                                    title: _titleController.text.trim(),
+                                    description:
+                                        _descriptionController.text.trim(),
+                                  ),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 18.0.h,
+                            horizontal: 48.0.w,
+                          ),
+                          text: widget.id == null
+                              ? 'Request Help'
+                              : 'Update request',
                         ),
-                        text: widget.id == null
-                            ? 'Request Help'
-                            : 'Update request',
                       ),
                     ),
                   ),
                 ),
-              ),
-            ).animateBaseButton(),
-
+              ).animateBaseButton(),
             ],
           ),
         ),
@@ -288,4 +292,3 @@ class _SectionTitle extends StatelessWidget {
     );
   }
 }
-

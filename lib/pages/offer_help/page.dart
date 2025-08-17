@@ -98,226 +98,245 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
         canPop: state.canPop,
         onPopInvokedWithResult: (didPop, result) =>
             notifier.onPopInvokedWithResult(context, didPop, result),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: surfaceVariant,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(20.0.r),
-                topRight: Radius.circular(20.0.r),
-              ),
+        child: Container(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          decoration: BoxDecoration(
+            color: surfaceVariant,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20.0.r),
+              topRight: Radius.circular(20.0.r),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SizedBox(height: 16.0.h),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 2.0.w),
-                  child: Column(
-                    children: <Widget>[
-                      Text(
-                        '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 20.0.spMin,
-                        ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SizedBox(height: 16.0.h),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 2.0.w),
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20.0.spMin,
                       ),
-                      Text(
-                        'Propose a fair price',
-                        style: TextStyle(
-                          color: Colors.blueGrey.shade600,
-                          fontSize: 12.5.sp,
-                        ),
-                        textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      'Propose a fair price',
+                      style: TextStyle(
+                        color: Colors.blueGrey.shade600,
+                        fontSize: 12.5.sp,
                       ),
-                      4.0.verticalSpace,
+                      textAlign: TextAlign.center,
+                    ),
+                    4.0.verticalSpace,
+                  ],
+                ),
+              ),
+
+              Flexible(
+                child: Container(
+                  margin: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
+                  padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.circular(16.0.r),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .03),
+                        blurRadius: 12.0,
+                        offset: const Offset(0, 2),
+                      ),
                     ],
                   ),
-                ),
-
-                Flexible(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
                     child: Form(
                       key: _formKey,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: surface,
-                          borderRadius: BorderRadius.circular(16.0.r),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .03),
-                              blurRadius: 12.0,
-                              offset: const Offset(0, 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          // Media summary (if any)
+                          if (state.filePaths.isNotEmpty) ...<Widget>[
+                            const _SectionTitle(
+                              icon: Icons.photo_library_outlined,
+                              title: 'Attachments',
                             ),
+                            6.0.verticalSpace,
+                            Row(
+                              children: <Widget>[
+                                Icon(Icons.attach_file,
+                                    size: 18.0.sp,
+                                    color: Colors.blueGrey.shade600),
+                                6.0.horizontalSpace,
+                                Text(
+                                  '${state.filePaths.length} image${state.filePaths.length == 1 ? '' : 's'} attached',
+                                  style: TextStyle(
+                                      color: Colors.blueGrey.shade700,
+                                      fontSize: 12.5.sp),
+                                ),
+                              ],
+                            ),
+                            10.0.verticalSpace,
                           ],
-                        ),
-                        padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            // Media summary (if any)
-                            if (state.filePaths.isNotEmpty) ...<Widget>[
-                              const _SectionTitle(
-                                icon: Icons.photo_library_outlined,
-                                title: 'Attachments',
-                              ),
-                              6.0.verticalSpace,
-                              Row(
+
+                          // Amount
+                          const _SectionTitle(
+                            icon: Icons.payments_outlined,
+                            title: 'Amount',
+                          ),
+                          8.0.verticalSpace,
+                          CustomTextFormField(
+                            hintText: 'Enter your price',
+                            prefixIcon: SizedBox(
+                              width: 40.0.w,
+                              child: const Center(child: Text('₦')),
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: const <NumberInputFormatter>[
+                              NumberInputFormatter()
+                            ],
+                            validator: Validator.validateName,
+                            onChanged: notifier.updatePrice,
+                            controller: _priceController,
+                          ),
+                          // Helper text under the amount input
+                          Text('Tap a suggestion or enter any amount.',
+                              style: helperStyle),
+
+                          14.0.verticalSpace,
+
+                          const _SectionTitle(
+                              icon: Icons.sell_outlined,
+                              title: 'Suggested prices'),
+                          8.0.verticalSpace,
+                          _PricePresetChips(
+                            presets: _pricePresets,
+                            currentValue: typedAmount,
+                            onSelected: (int value) {
+                              _priceController.text = value.toString();
+                              notifier.updatePrice(value.toString());
+                              setState(() {}); // reflect selection immediately
+                            },
+                          ),
+
+                          16.0.verticalSpace,
+
+                          // Note (Optional)
+                          const _SectionTitle(
+                            icon: Icons.sticky_note_2_outlined,
+                            title: 'Note to requester (Optional)',
+                          ),
+                          8.0.verticalSpace,
+                          CustomTextFormField(
+                            labelText: 'Short note (Optional)',
+                            hintText:
+                                'Describe how you can help or any requirements',
+                            onChanged: notifier.updateDescription,
+                            textCapitalization: TextCapitalization.sentences,
+                            maxLength: 400,
+                            maxLines: 3,
+                            controller: _responseController,
+                          ),
+                          Text('Leave blank if you have nothing to add.',
+                              style: helperStyle),
+
+                          12.0.verticalSpace,
+
+                          // Attach
+                          const _SectionTitle(
+                              icon: Icons.attach_file,
+                              title: 'Attachments (Optional)'),
+                          8.0.verticalSpace,
+                          SelectionOutlinedButton<AttachMode>(
+                            prefixIcon: const Icon(Icons.attach_file,
+                                color: Color(0XFF717171)),
+                            hintText: 'Attach images',
+                            itemBuilder: (AttachMode item) {
+                              return Row(
+                                spacing: 8.0.w,
                                 children: <Widget>[
-                                  Icon(Icons.attach_file, size: 18.0.sp, color: Colors.blueGrey.shade600),
-                                  6.0.horizontalSpace,
-                                  Text(
-                                    '${state.filePaths.length} image${state.filePaths.length == 1 ? '' : 's'} attached',
-                                    style: TextStyle(color: Colors.blueGrey.shade700, fontSize: 12.5.sp),
+                                  Icon(
+                                    item.isCamera
+                                        ? Icons.camera_alt_outlined
+                                        : Icons.image_outlined,
+                                    color: Colors.blueGrey.shade600,
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      item.text,
+                                      style: TextStyle(
+                                          color: Colors.blueGrey.shade600),
+                                    ),
                                   ),
                                 ],
-                              ),
-                              10.0.verticalSpace,
-                            ],
-
-                            // Amount
-                            const _SectionTitle(
-                              icon: Icons.payments_outlined,
-                              title: 'Amount',
-                            ),
-                            8.0.verticalSpace,
-                            CustomTextFormField(
-                              hintText: 'Enter your price',
-                              prefixIcon: SizedBox(
-                                width: 40.0.w,
-                                child: const Center(child: Text('₦')),
-                              ),
-                              keyboardType: TextInputType.number,
-                              inputFormatters: const <NumberInputFormatter>[NumberInputFormatter()],
-                              validator: Validator.validateName,
-                              onChanged: notifier.updatePrice,
-                              controller: _priceController,
-                            ),
-                            // Helper text under the amount input
-                            Text('Tap a suggestion or enter any amount.', style: helperStyle),
-
-                            14.0.verticalSpace,
-
-                            const _SectionTitle(icon: Icons.sell_outlined, title: 'Suggested prices'),
-                            8.0.verticalSpace,
-                            _PricePresetChips(
-                              presets: _pricePresets,
-                              currentValue: typedAmount,
-                              onSelected: (int value) {
-                                _priceController.text = value.toString();
-                                notifier.updatePrice(value.toString());
-                                setState(() {}); // reflect selection immediately
-                              },
-                            ),
-
-                            16.0.verticalSpace,
-
-                            // Note (Optional)
-                            const _SectionTitle(
-                              icon: Icons.sticky_note_2_outlined,
-                              title: 'Note to requester (Optional)',
-                            ),
-                            8.0.verticalSpace,
-                            CustomTextFormField(
-                              labelText: 'Short note (Optional)',
-                              hintText: 'Describe how you can help or any requirements',
-                              onChanged: notifier.updateDescription,
-                              textCapitalization: TextCapitalization.sentences,
-                              maxLength: 400,
-                              maxLines: 3,
-                              controller: _responseController,
-                            ),
-                            Text('Leave blank if you have nothing to add.', style: helperStyle),
-
-                            12.0.verticalSpace,
-
-                            // Attach
-                            const _SectionTitle(icon: Icons.attach_file, title: 'Attachments (Optional)'),
-                            8.0.verticalSpace,
-                            SelectionOutlinedButton<AttachMode>(
-                              prefixIcon: const Icon(Icons.attach_file, color: Color(0XFF717171)),
-                              hintText: 'Attach images',
-                              itemBuilder: (AttachMode item) {
-                                return Row(
-                                  spacing: 8.0.w,
-                                  children: <Widget>[
-                                    Icon(
-                                      item.isCamera ? Icons.camera_alt_outlined : Icons.image_outlined,
-                                      color: Colors.blueGrey.shade600,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        item.text,
-                                        style: TextStyle(color: Colors.blueGrey.shade600),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                              items: AttachMode.values,
-                              onSelected: (AttachMode mode) {
-                                if (mode.isCamera) {
-                                  return notifier.takePicture().ignore();
-                                }
-                                notifier.openFilePicker();
-                              },
-                            ),
-
-                            ...state.filePaths.map((String path) {
-                              return FileDetailsContainer(
-                                image: path,
-                                onRemoveImage: (String img) => notifier.removeImage(img),
                               );
-                            }),
+                            },
+                            items: AttachMode.values,
+                            onSelected: (AttachMode mode) {
+                              if (mode.isCamera) {
+                                return notifier.takePicture().ignore();
+                              }
+                              notifier.openFilePicker();
+                            },
+                          ),
 
-                            8.0.verticalSpace,
-                          ],
+                          ...state.filePaths.map((String path) {
+                            return FileDetailsContainer(
+                              image: path,
+                              onRemoveImage: (String img) =>
+                                  notifier.removeImage(img),
+                            );
+                          }),
+
+                          8.0.verticalSpace,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Bottom action with elongated CTA
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 400.w, // elongated on larger devices
+                        minWidth: 280.w, // still elongated on small devices
+                      ),
+                      child: Material(
+                        elevation: 2,
+                        borderRadius: BorderRadius.circular(40.0),
+                        clipBehavior: Clip.antiAlias,
+                        child: AppButton.filled(
+                          onPressed: !state.canPost
+                              ? null
+                              : () => notifier.onPostRequest(
+                                    context,
+                                    _formKey,
+                                    widget.postId,
+                                    widget.pageIsActive,
+                                  ),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 18.0.h,
+                            horizontal: 48.0.w,
+                          ),
+                          text:
+                              '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
                         ),
                       ),
                     ),
                   ),
                 ),
-
-                // Bottom action with elongated CTA
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
-                  child: SafeArea(
-                    top: false,
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 400.w,  // elongated on larger devices
-                          minWidth: 280.w,  // still elongated on small devices
-                        ),
-                        child: Material(
-                          elevation: 2,
-                          borderRadius: BorderRadius.circular(40.0),
-                          clipBehavior: Clip.antiAlias,
-                          child: AppButton.filled(
-                            onPressed: !state.canPost
-                                ? null
-                                : () => notifier.onPostRequest(
-                                      context,
-                                      _formKey,
-                                      widget.postId,
-                                      widget.pageIsActive,
-                                    ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: 18.0.h,
-                              horizontal: 48.0.w,
-                            ),
-                            text: '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ).animateBaseButton(),
-              ],
-            ),
+              ).animateBaseButton(),
+            ],
           ),
         ),
       ),
@@ -386,7 +405,9 @@ class _PricePresetChips extends StatelessWidget {
           backgroundColor: Colors.transparent,
           selectedColor: Colors.blueGrey.shade800,
           side: BorderSide(
-            color: isSelected ? Colors.blueGrey.shade800 : Colors.blueGrey.shade200,
+            color: isSelected
+                ? Colors.blueGrey.shade800
+                : Colors.blueGrey.shade200,
             width: 1,
           ),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -106,7 +106,7 @@ class VendorUser {
   final int ordersCompleted;
   final num completionRate;
   final num cancellationRate;
-  final num? averageRating;
+  final num averageRating;
   final int totalReviews;
   final String trustLevel;
   final VisibilityScore visibilityScore;
@@ -117,7 +117,7 @@ class VendorUser {
       ordersCompleted: json['ordersCompleted'],
       completionRate: json['completionRate'],
       cancellationRate: json['cancellationRate'],
-      averageRating: json['averageRating'],
+      averageRating: json['averageRating'] ?? 0,
       totalReviews: json['totalReviews'],
       trustLevel: json['trustLevel'],
       visibilityScore: VisibilityScore.parse(json['visibilityScore']),

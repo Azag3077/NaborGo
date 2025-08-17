@@ -160,4 +160,6 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
       },
     );
   }
+
+  void openUserAddressOnMap(String address) => openAddressOnMap(address);
 }
