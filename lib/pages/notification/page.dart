@@ -10,6 +10,7 @@ import '../../utils/paginated_provider.dart';
 import 'components/list_tile.dart';
 import 'provider.dart';
 
+/// Notifications page showing a paginated list of [NotificationListTile].
 class NotificationPage extends ConsumerWidget {
   const NotificationPage({super.key});
 
@@ -40,20 +41,21 @@ class NotificationPage extends ConsumerWidget {
               child: Padding(
                 padding: EdgeInsets.all(16.0.sp),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const SizedBox(height: 64.0),
                     Icon(
-                      Icons.blinds_closed,
+                      Icons.notifications_none,
                       color: Colors.grey.shade300,
                       size: 96.0,
                     ),
+                    12.0.verticalSpace,
                     Text(
-                      'Nothing found',
+                      'No notifications yet',
                       style: Work4MeTextStyle.subHeadLine,
                     ),
+                    6.0.verticalSpace,
                     const Text(
-                      'We found no near by vendor for this service. '
-                      'Please check back later.',
+                      'When there’s something new, it’ll show up here.',
                       textAlign: TextAlign.center,
                     ),
                   ],
