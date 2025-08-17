@@ -99,50 +99,79 @@ class ReviewCard extends StatelessWidget {
   final Review review;
 
   Widget _buildProfileImage() {
-    final index = this.index % Colors.primaries.length;
+    final int colorIndex = this.index % Colors.primaries.length;
 
     return CircleAvatar(
-      backgroundColor: Colors.primaries.elementAt(index),
+      radius: 18.0,
+      backgroundColor: Colors.primaries.elementAt(colorIndex).shade400,
       child: review.profilePic != null
-          ? ImageLoader(
-              review.profilePic!,
-              clipBehavior: Clip.hardEdge,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
+          ? ClipOval(
+              child: ImageLoader(
+                review.profilePic!,
+                fit: BoxFit.cover,
+                width: 36.0,
+                height: 36.0,
               ),
             )
-          : FittedBox(
-              child: Padding(
-                padding: EdgeInsets.all(8.0.sp),
-                child: Text(
-                  review.fullname.substring(0, 1).toUpperCase(),
-                  style: Work4MeTextStyle.h6Medium.copyWith(color: whiteText),
-                ),
-              ),
+          : Text(
+              (review.fullname.isNotEmpty
+                      ? review.fullname.substring(0, 1)
+                      : '?')
+                  .toUpperCase(),
+              style: Work4MeTextStyle.h6Medium.copyWith(color: whiteText),
             ),
     );
+  }
+
+  Widget _buildStars() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        5,
+        (i) => Icon(
+          Icons.star,
+          size: 14.sp,
+          color: review.rating >= i + 1
+              ? const Color(0xFFFED360)
+              : starHintColor,
+        ),
+      ),
+    );
+  }
+
+  String _formatDate() {
+    final DateTime now = DateTime.now();
+    final Duration diff = now.difference(review.createdOn);
+
+    if (diff.inDays >= 1) {
+      return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
+    } else if (diff.inHours >= 1) {
+      return '${diff.inHours}h ago';
+    } else if (diff.inMinutes >= 1) {
+      return '${diff.inMinutes}m ago';
+    } else {
+      return 'just now';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.0.w,
-        vertical: 8.0.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 12.0.h),
       margin: EdgeInsets.only(bottom: 16.0.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.0),
         color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          // Header row
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              SizedBox(width: 8.0.w),
               _buildProfileImage(),
-              SizedBox(width: 8.0.w),
+              SizedBox(width: 10.0.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,45 +182,39 @@ class ReviewCard extends StatelessWidget {
                           child: Text(
                             review.fullname,
                             style: Work4MeTextStyle.body2SemiBold,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        ...List.generate(
-                          5,
-                          (index) => Icon(
-                            Icons.star,
-                            size: 16.sp,
-                            color: review.rating >= index + 1
-                                ? const Color(0xFFFED360)
-                                : starHintColor,
+                        Text(
+                          _formatDate(),
+                          style: TextStyle(
+                            fontSize: 11.0.spMin,
+                            color: Colors.grey.shade500,
                           ),
                         ),
                       ],
                     ),
-                    Text(
-                      '2 days ago',
-                      style: TextStyle(
-                        height: 1.0,
-                        fontSize: 12.0.spMin,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.grey.shade400,
-                      ),
-                    ),
+                    SizedBox(height: 4.0.h),
+                    _buildStars(),
                   ],
                 ),
-              )
+              ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(
+
+          // Comment
+          if (review.comment.isNotEmpty) ...[
+            SizedBox(height: 10.0.h),
+            Text(
               review.comment,
               style: TextStyle(
                 fontSize: 14.0.spMin,
-                fontWeight: FontWeight.w400,
                 color: const Color(0xFF464646),
+                height: 1.35,
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

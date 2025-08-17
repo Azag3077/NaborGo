@@ -74,11 +74,14 @@ class VendorProfilePage extends ConsumerWidget {
 
     final profile = profileAsyncValue.value!;
     final reviewData = reviewAsyncValue.value!;
+    final displayName = profile.name.trim().isNotEmpty == true 
+      ? profile.name.trim() 
+      : '${profile.vendor.user.firstName} ${profile.vendor.user.lastName}'.trim();
 
     return Scaffold(
       appBar: AppBar(
         title: _AppBarTitle(
-          name: 'Murtala Muh',
+          name: displayName,
           serviceAction: profile.serviceAction!,
           rating: service.rating,
           totalReviews: service.totalReviewCount,
