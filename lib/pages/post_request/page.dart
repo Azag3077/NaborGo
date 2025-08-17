@@ -107,8 +107,8 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               ),
               Flexible(
                 child: Container(
-                  clipBehavior: Clip.hardEdge,
                   margin: EdgeInsets.symmetric(horizontal: 16.0.w),
+                  padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
                   decoration: BoxDecoration(
                     color: surface,
                     borderRadius: BorderRadius.circular(16.0.r),
@@ -120,7 +120,6 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                       ),
                     ],
                   ),
-                  padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
                   child: SingleChildScrollView(
                     child: Form(
                       key: _formKey,
