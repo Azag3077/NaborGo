@@ -416,7 +416,7 @@ class _AppBarTitle extends StatelessWidget {
                 if ((totalReviews ?? 0) > 0) ...<Widget>[
                   4.0.horizontalSpace,
                   Text(
-                    '(${totalReviews})',
+                    '($totalReviews)',
                     style: TextStyle(
                       fontSize: 11.0.spMin,
                       color: Colors.grey.shade600,
@@ -428,34 +428,6 @@ class _AppBarTitle extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-/// Modern service chip with icon and bold color
-/// Stronger, modern service pill (e.g. Cleaning)
-class _ServiceChip1 extends StatelessWidget {
-  const _ServiceChip1({
-    required this.text,
-  });
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.0.w, vertical: 6.0.h),
-      decoration: BoxDecoration(
-        color: Colors.black87,
-        borderRadius: BorderRadius.circular(20.0.r),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 13.0.spMin,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
       ),
     );
   }
@@ -476,10 +448,10 @@ class _ServiceChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
       decoration: BoxDecoration(
-        color: epicBlue.withOpacity(0.1),
+        color: epicBlue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20.0.r),
         border: Border.all(
-          color: epicBlue.withOpacity(0.3),
+          color: epicBlue.withValues(alpha: 0.3),
           width: 0.8,
         ),
       ),
@@ -508,11 +480,6 @@ class _ServiceChip extends StatelessWidget {
   }
 }
 
-
-
-/// Sleeker rating pill with star and review count
-/// Sleeker rating pill with star and full review text
-/// Modern rating pill with better design
 class _RatingPill extends StatelessWidget {
   const _RatingPill({
     required this.rating,
@@ -542,7 +509,7 @@ class _RatingPill extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
