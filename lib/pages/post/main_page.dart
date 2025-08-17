@@ -152,13 +152,14 @@ class MainDetailsPage extends ConsumerWidget {
                       reference: reference,
                     ),
 
-                  DisputeContainer(
-                    dispute: dispute,
-                    username: username,
-                    currentUserId: currentUserId,
-                    onViewDisputeThread: onViewDisputeThread,
-                    onChatUser: onChatUser,
-                  ),
+                  if (status.isStarted)
+                    DisputeContainer(
+                      dispute: dispute,
+                      username: username,
+                      currentUserId: currentUserId,
+                      onViewDisputeThread: onViewDisputeThread,
+                      onChatUser: onChatUser,
+                    ),
 
                   PosterProfileAndContactLayout(
                     userType: isCurrentUserCustomer
@@ -388,18 +389,18 @@ class MainDetailsPage extends ConsumerWidget {
 class DisputeContainer extends StatelessWidget {
   const DisputeContainer({
     super.key,
+    this.dispute,
     required this.username,
     required this.currentUserId,
-    this.dispute,
     required this.onViewDisputeThread,
     required this.onChatUser,
   });
 
   final String username;
-  final String? currentUserId;
   final Dispute? dispute;
-  final VoidCallback onViewDisputeThread;
+  final String? currentUserId;
   final VoidCallback? onChatUser;
+  final VoidCallback onViewDisputeThread;
 
   @override
   Widget build(BuildContext context) {
