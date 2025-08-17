@@ -302,6 +302,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onReportIssue: () => notifier.onReportIssue(context, orderId!),
       onMakePayment: () => notifier.onMakePayment(context),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!),
+      onOpenMaps: () => notifier.openUserAddressOnMap(address!),
       onViewDisputeThread: () =>
           notifier.onViewDisputeThread(context, orderId!),
       onEdit: () => notifier.onEdit(context),
