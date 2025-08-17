@@ -82,7 +82,7 @@ class VendorProfilePage extends ConsumerWidget {
           serviceAction: profile.serviceAction!,
           rating: service.rating,
           totalReviews: service.totalReviewCount,
-          isVerified: true, // 👈 verified check beside name
+          isVerified: true,
         ),
       ),
       body: Column(
@@ -128,7 +128,8 @@ class VendorProfilePage extends ConsumerWidget {
                           height: 180.0.h,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          radius: 12.0.r,
+                          radius: 16.0.r,
+                          rounded: true,
                         ),
                         8.0.verticalSpace,
 
@@ -429,8 +430,40 @@ class _AppBarTitle extends StatelessWidget {
   }
 }
 /// Modern service chip with icon and bold color
+/// Stronger, modern service pill (e.g. Cleaning)
+class _ServiceChip1 extends StatelessWidget {
+  const _ServiceChip1({
+    required this.text,
+  });
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.0.w, vertical: 6.0.h),
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(20.0.r),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13.0.spMin,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Modern service pill (e.g. Cleaning)
 class _ServiceChip extends StatelessWidget {
-  const _ServiceChip({required this.text, this.icon});
+  const _ServiceChip({
+    required this.text,
+    this.icon,
+  });
 
   final String text;
   final IconData? icon;
@@ -440,14 +473,22 @@ class _ServiceChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 6.0.h),
       decoration: BoxDecoration(
-        color: epicBlue.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(16.0.r),
+        color: epicBlue.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20.0.r),
+        border: Border.all(
+          color: epicBlue.withOpacity(0.3),
+          width: 0.8,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14.0.sp, color: epicBlue),
+            Icon(
+              icon,
+              size: 14.0.sp,
+              color: epicBlue,
+            ),
             6.0.horizontalSpace,
           ],
           Text(
@@ -463,6 +504,8 @@ class _ServiceChip extends StatelessWidget {
     );
   }
 }
+
+
 
 /// Sleeker rating pill with star and review count
 /// Sleeker rating pill with star and full review text
@@ -535,4 +578,3 @@ class _RatingPill extends StatelessWidget {
     );
   }
 }
-
