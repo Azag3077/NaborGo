@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../core/extensions/string.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
@@ -93,8 +94,10 @@ abstract class OrdersController {
 
   static Future<ApiResponse<DateTime>> acceptOrder(String id) async {
     try {
-      final response = await DioClient.dio.put('$orderEndpoint/$id/accept');
-
+      final position = await Geolocator.getCurrentPosition();
+      final data = {'latitude': position.latitude, 'longitude': position.longitude};
+      final response = await DioClient.dio.put('$orderEndpoint/$id/accept', data: data);
+      
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
       return ApiResponse<DateTime>(data: result);
