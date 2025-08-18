@@ -144,10 +144,12 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ] else if (_isWarning) ...[
+                    ]else if (_isWarning) ...[
                       SizedBox(height: 6.h),
                       Text(
-                        'Vendor may be delayed. You can cancel or message them.',
+                        isCustomer
+                            ? 'Vendor may be delayed. You can cancel or message them.'
+                            : 'You may be delayed. Please keep the customer informed and provide an updated ETA.',
                         style: Work4MeTextStyle.body3Regular.copyWith(
                           fontSize: 12.spMin,
                           color: Colors.orange.shade800,
