@@ -111,13 +111,13 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             slivers: <Widget>[
               SliverToBoxAdapter(child: 16.0.verticalSpace),
               // Pending action
-              if (pendingAction == null)
+              if (pendingAction != null)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: StickyHeaderDelegate(
                     child: PendingActionBanner(
                       currentUserId: userProfile.id,
-                      order: pendingAction!,
+                      order: pendingAction,
                       onViewOrder: () => mainNotifier.onViewOrder(context, pendingAction),
                       onCancelOrder: () => mainNotifier.onCancelOrder(context, pendingAction.id),
                     ),
@@ -259,17 +259,17 @@ class VendorNoOrdersBanner extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              epicBlue.withOpacity(0.08),
-              epicBlue.withOpacity(0.03),
+              epicBlue.withValues(alpha: 0.08),
+              epicBlue.withValues(alpha: 0.03),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: epicBlue.withOpacity(0.18)),
+          border: Border.all(color: epicBlue.withValues(alpha: 0.18)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -288,7 +288,7 @@ class VendorNoOrdersBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -319,7 +319,7 @@ class VendorNoOrdersBanner extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: epicBlue.withOpacity(0.22)),
+                        border: Border.all(color: epicBlue.withValues(alpha: 0.22)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -339,7 +339,7 @@ class VendorNoOrdersBanner extends StatelessWidget {
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      'No new orders right now',
+                      'You have no new orders',
                       style: Work4MeTextStyle.body2SemiBold.copyWith(
                         fontSize: 16.spMin,
                       ),
@@ -348,7 +348,7 @@ class VendorNoOrdersBanner extends StatelessWidget {
                     Text(
                       'We’ll notify you the moment a customer requests your help.',
                       style: Work4MeTextStyle.body3Regular.copyWith(
-                        color: Colors.black.withOpacity(0.72),
+                        color: Colors.black.withValues(alpha: 0.72),
                         height: 1.25,
                         fontSize: 13.spMin,
                       ),
