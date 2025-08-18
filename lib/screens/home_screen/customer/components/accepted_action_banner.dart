@@ -135,10 +135,12 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
                     if (_isLate) ...[
                       SizedBox(height: 6.h),
                       Text(
-                        'The vendor did not arrive on time. You may cancel this order or get a new vendor.',
+                        isCustomer
+                            ? 'The vendor did not arrive on time. You may cancel this order or get a new vendor.'
+                            : 'You’re past the expected arrival time. Please update the customer and head over immediately.',
                         style: Work4MeTextStyle.body3Regular.copyWith(
                           fontSize: 13.spMin,
-                          color: Colors.red.shade700,
+                          color: Colors.orange.shade800,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -185,23 +187,28 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
   }
 
   String _getTitle(bool isAgreed, bool byMe) {
-    if (_isLate) return '⚠️ Vendor is Late';
-    if (_isWarning) return '⚠️ Vendor May Be Late';
+    if (_isLate) {
+      return isCustomer ? '⚠️ Vendor is Late' : '⚠️ You’re Running Late';
+    }
+    if (_isWarning) {
+      return isCustomer ? '⚠️ Vendor May Be Late' : '⚠️ Possible Delay';
+    }
 
     if (widget.order.postId != null) {
       return isCustomer ? '🙌 Help In Progress' : 'Active Help Request';
     }
 
     if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
-      return '✅ Vendor Accepted';
+      return isCustomer ? '✅ Vendor Accepted' : '✅ You Accepted';
     }
 
     if (isAgreed) return '✅ Price Agreed';
 
     if (byMe) {
-      return '⏳ Waiting for Vendor Response';
+      // "byMe" means the current user (vendor or customer) made the last move.
+      return isCustomer ? '⏳ Waiting for Vendor Response' : '⏳ Waiting for Customer';
     } else {
-      return '💬 Vendor Proposed New Price';
+      return isCustomer ? '💬 Vendor Proposed New Price' : '💬 You Proposed New Price';
     }
   }
 
