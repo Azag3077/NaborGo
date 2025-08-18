@@ -6,6 +6,7 @@ import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
+import '../../../constants/text_style_constants.dart';
 import '../../../main.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
@@ -109,22 +110,22 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
             slivers: <Widget>[
               SliverToBoxAdapter(child: 16.0.verticalSpace),
-
               // Pending action
-              if (pendingAction != null)
+              if (pendingAction == null)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: StickyHeaderDelegate(
                     child: PendingActionBanner(
                       currentUserId: userProfile.id,
-                      order: pendingAction,
-                      onViewOrder: () =>
-                          mainNotifier.onViewOrder(context, pendingAction),
-                      onCancelOrder: () =>
-                          mainNotifier.onCancelOrder(context, pendingAction.id),
+                      order: pendingAction!,
+                      onViewOrder: () => mainNotifier.onViewOrder(context, pendingAction),
+                      onCancelOrder: () => mainNotifier.onCancelOrder(context, pendingAction.id),
                     ),
                   ),
-                ),
+                )
+              else
+                const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
+
               /// Announcement, MyOrders, MyEarnings, & MyActivities widget
               SliverToBoxAdapter(
                 child: Padding(
@@ -242,6 +243,122 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             },
           );
         },
+      ),
+    );
+  }
+}
+class VendorNoOrdersBanner extends StatelessWidget {
+  const VendorNoOrdersBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              epicBlue.withOpacity(0.08),
+              epicBlue.withOpacity(0.03),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: epicBlue.withOpacity(0.18)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+          child: Row(
+            children: [
+              // Illustration / icon block
+              Container(
+                width: 56.w,
+                height: 56.w,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Image.asset(
+                    ImageAssetNames.emptyFeed, // keep your empty-state illustration
+                    width: 32.w,
+                    height: 32.w,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+              SizedBox(width: 14.w),
+              // Texts
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // tiny pill
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 3.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: epicBlue.withOpacity(0.22)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.inbox_outlined, size: 14.sp, color: epicBlue),
+                          SizedBox(width: 6.w),
+                          Text(
+                            'All caught up',
+                            style: Work4MeTextStyle.caption2Regular.copyWith(
+                              color: epicBlue,
+                              fontWeight: FontWeight.w600,
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'No new orders right now',
+                      style: Work4MeTextStyle.body2SemiBold.copyWith(
+                        fontSize: 16.spMin,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      'We’ll notify you the moment a customer requests your help.',
+                      style: Work4MeTextStyle.body3Regular.copyWith(
+                        color: Colors.black.withOpacity(0.72),
+                        height: 1.25,
+                        fontSize: 13.spMin,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
