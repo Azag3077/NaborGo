@@ -205,6 +205,15 @@ abstract class OrdersController {
     return CustomerOrderDetails.fromJson(response.data, fetchFull);
   }
 
+  static Future<VendorOrderDetails> getVendorOrderDetails(
+    String id,
+    bool fetchFull)
+     async {
+    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
+
+    return VendorOrderDetails.fromJson(response.data, fetchFull);
+  }
+
   static Future<RegularOrder> getFullOrderDetails(
     OrderDetailsRequest request,
   ) async {
@@ -329,15 +338,6 @@ abstract class OrdersController {
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
-  }
-
-  static Future<VendorOrderDetails> getVendorOrderDetails(
-    String id,
-    bool fetchFull,
-  ) async {
-    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
-
-    return VendorOrderDetails.fromJson(response.data, fetchFull);
   }
 
   static Future<(String, int)> trackVendor(String id) async {

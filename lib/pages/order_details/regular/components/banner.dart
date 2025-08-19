@@ -115,7 +115,7 @@ class StatusBanner extends StatelessWidget {
                   _buildBoldTextSpan(details.price!.toPrice()),
                 ] else ...[
                   const TextSpan(text: 'You have agreed to the price of '),
-                  _buildBoldTextSpan(details.price!.toPrice()),
+                  PricePillSpan(details.price!.toPrice()),
                   const TextSpan(text: ' set by the '),
                   _buildBoldTextSpan(username),
                 ],

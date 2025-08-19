@@ -123,10 +123,10 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   const TextSpan(
                     text: ' has agreed to your proposed price of ',
                   ),
-                  _BoldTextSpan(details.price!.toPrice()),
+                  PricePillSpan(details.price!.toPrice()),
                 ] else ...[
                   const TextSpan(text: 'You have agreed to the price of '),
-                  _BoldTextSpan(details.price!.toPrice()),
+                  PricePillSpan(details.price!.toPrice()),
                   const TextSpan(text: ' set by '),
                   _BoldTextSpan(username),
                 ],
