@@ -150,7 +150,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
             children: extraChildren.map((child) {
               return Container(
                 decoration: BoxDecoration(
-                  color: Colors.white, // search input background
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(12.r),
                   boxShadow: const [
                     BoxShadow(
@@ -191,63 +191,91 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProfile;
 
   @override
-  Size get preferredSize => Size.fromHeight(toolbarHeight ?? kToolbarHeight);
+  Size get preferredSize =>
+      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + (extraChildren.isEmpty ? 0 : 60.h));
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       surfaceTintColor: Colors.transparent,
       backgroundColor: epicBlue,
+      elevation: 0,
       centerTitle: false,
+      automaticallyImplyLeading: false,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(6.0.r),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.0.r)),
       ),
-      title: GestureDetector(
-        onTap: onProfile,
-        child: Column(
-          spacing: 4.0.h,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Hey, $firstname!',
-              style: Work4MeTextStyle.homeHeader.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 20.0.spMin,
-              ),
-            ),
-            Text(
-              'Explore available jobs',
-              style: Work4MeTextStyle.homeHeader.copyWith(
-                color: Colors.white,
-                fontSize: 16.0.spMin,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: <Widget>[
-        GestureDetector(
-          onTap: onProfile,
-          child: Hero(
-            tag: 'UserProfileImageFromHomeToAccountPage',
-            child: ProfileImage(
-              imageUrl: imageUrl,
-              dimension: 40.0.w,
+      titleSpacing: 16.0.w,
+      title: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Greeting
+                Text(
+                  'Hey, $firstname 👋',
+                  //'Hey, $firstname 👋🏽',
+                  style: Work4MeTextStyle.homeHeader.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20.0.spMin,
+                  ),
+                ),
+                4.0.verticalSpace,
+                // Subtitle
+                Row(
+                  children: [
+                    const Icon(Icons.work_outline, size: 16, color: Colors.white70),
+                    6.0.horizontalSpace,
+                    Text(
+                      'Check new requests',
+                      style: Work4MeTextStyle.homeHeader.copyWith(
+                        color: Colors.white70,
+                        fontSize: 14.0.spMin,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ),
-        8.0.horizontalSpace,
-      ],
+          GestureDetector(
+            onTap: onProfileImage ?? onProfile,
+            child: Hero(
+              tag: 'UserProfileImageFromHomeToAccountPage',
+              child: ProfileImage(
+                imageUrl: imageUrl,
+                dimension: 42.0.w,
+              ),
+            ),
+          ),
+        ],
+      ),
       bottom: PreferredSize(
-        preferredSize: Size.zero,
+        preferredSize: Size.fromHeight(extraChildren.isEmpty ? 0 : 60.h),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
           child: Column(
-            children: extraChildren,
+            children: extraChildren.map((child) {
+              return Container(
+                margin: EdgeInsets.only(bottom: 8.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    )
+                  ],
+                ),
+                child: child,
+              );
+            }).toList(),
           ),
         ),
       ),

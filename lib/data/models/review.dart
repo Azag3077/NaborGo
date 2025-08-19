@@ -23,6 +23,7 @@ class Review {
     this.profilePic,
     required this.comment,
     required this.rating,
+    required this.createdOn
   });
 
   final String firstname;
@@ -30,6 +31,7 @@ class Review {
   final String? profilePic;
   final String comment;
   final int rating;
+  final DateTime createdOn;
 
   String get fullname => '$firstname $lastname';
 
@@ -39,6 +41,7 @@ class Review {
       lastname: json['lastName'],
       comment: json['comment'],
       rating: json['rating'],
+      createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal()
     );
   }
 }
