@@ -29,18 +29,18 @@ class VendorServiceCard extends StatelessWidget {
       elevation: 0,
       color: const Color(0xFFF1F0F1),
       onPressed: onPressed,
-      padding: EdgeInsets.all(8.0.sp),
+      padding: EdgeInsets.all(10.0.w),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8.0.r),
+        borderRadius: BorderRadius.circular(12.0.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
+        children: [
           // Vendor image
           ImageLoader1(
             vendorService.photoUri,
             dimension: 80.0.w,
-            radius: 8.0.r,
+            radius: 12.0.r,
             fit: BoxFit.cover,
           ),
           SizedBox(width: 12.0.w),
@@ -49,8 +49,8 @@ class VendorServiceCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Top row: name + ETA
+              children: [
+                // Name + ETA in one row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -59,38 +59,50 @@ class VendorServiceCard extends StatelessWidget {
                         vendorService.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Work4MeTextStyle.body2SemiBold
+                        style: Work4MeTextStyle.body2SemiBold,
                       ),
                     ),
-                    if (etaText != null)
+                    if (etaText != null && etaText.isNotEmpty) ...[
+                      SizedBox(width: 8.0.w),
                       Container(
-                        margin: EdgeInsets.only(left: 8.0.w),
                         padding: EdgeInsets.symmetric(
-                            horizontal: 10.0.w, vertical: 4.0.h),
+                          horizontal: 8.w,
+                          vertical: 4.h
+                        ),
                         decoration: BoxDecoration(
                           color: epicBlueSecondary,
                           borderRadius: BorderRadius.circular(999.r),
                         ),
-                        child: Text(
-                          etaText,
-                          style: Work4MeTextStyle.caption1Regular.copyWith(
-                            color: epicBlue,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.time,
+                                size: 12.sp, color: epicBlue),
+                            SizedBox(width: 4.w),
+                            Text(
+                              etaText,
+                              style: Work4MeTextStyle.caption1Regular.copyWith(
+                                color: epicBlue,
+                              ),
+                            ),
+                          ],
                         ),
-                      )
-                    else
+                      ),
+                    ] else ...[
+                      SizedBox(width: 8.0.w),
                       Text(
                         'Recently active',
                         style: Work4MeTextStyle.caption1Regular.copyWith(
                           color: Colors.grey.shade600,
                         ),
                       ),
+                    ],
                   ],
                 ),
 
-                12.verticalSpace,
+                SizedBox(height: 8.h),
 
-                // Bottom row: jobs/new + rating
+                // Jobs + Rating row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -102,41 +114,48 @@ class VendorServiceCard extends StatelessWidget {
                         style: Work4MeTextStyle.caption2Regular,
                       ),
                     ),
-                    if (rating != null)
+                    if (rating != null) ...[
                       Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 10.0.w, vertical: 4.0.h),
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.amber.withValues(alpha: .15),
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              CupertinoIcons.star_fill,
-                              color: Colors.amber.shade400,
-                              size: 16.0.sp,
-                            ),
-                            SizedBox(width: 4.0.w),
+                          children: [
+                            Icon(CupertinoIcons.star_fill,
+                                color: Colors.amber.shade400, size: 14.sp),
+                            SizedBox(width: 4.w),
                             Text(
                               reviewCount > 0
                                   ? '${rating.toStringAsFixed(1)} ($reviewCount)'
                                   : rating.toStringAsFixed(1),
-                              style: Work4MeTextStyle.body2SemiBold.copyWith(
-                                fontSize: 13.spMin,
+                              style: Work4MeTextStyle.caption1Regular.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
-                      )
-                    else if (reviewCount <= 0)
+                      ),
+                    ] else if (reviewCount > 0) ...[
+                      Text(
+                        '($reviewCount reviews)',
+                        style: Work4MeTextStyle.caption2Regular.copyWith(
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ] else ...[
                       Text(
                         'No reviews yet',
                         style: Work4MeTextStyle.caption2Regular.copyWith(
                           color: Colors.grey.shade600,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ],
