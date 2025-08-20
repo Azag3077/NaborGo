@@ -107,7 +107,7 @@ class VendorServiceCard extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                             horizontal: 10.0.w, vertical: 4.0.h),
                         decoration: BoxDecoration(
-                          color: Colors.amber.withOpacity(.15),
+                          color: Colors.amber.withValues(alpha: .15),
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Row(
