@@ -20,6 +20,11 @@ class VendorServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int jobs = vendorService.completedJobCount;
+    final double? rating = vendorService.rating;
+    final int reviewCount = vendorService.totalReviewCount;
+    final String? etaText = vendorService.minutesToArrive?.toFormattedString();
+
     return MaterialButton(
       elevation: 0,
       color: const Color(0xFFF1F0F1),
@@ -31,6 +36,7 @@ class VendorServiceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          // Vendor image
           ImageLoader1(
             vendorService.photoUri,
             dimension: 80.0.w,
@@ -38,57 +44,103 @@ class VendorServiceCard extends StatelessWidget {
             fit: BoxFit.cover,
           ),
           SizedBox(width: 12.0.w),
+
+          // Content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  vendorService.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Work4MeTextStyle.body2SemiBold.copyWith(height: 1.2),
-                ),
-                if (vendorService.completedJobCount > 0) ...[
-                  16.verticalSpace,
-                  Text(
-                    '${vendorService.completedJobCount} '
-                    'Job${vendorService.completedJobCount > 1 ? 's' : ''} '
-                    'completed.',
-                    style: Work4MeTextStyle.caption2Regular,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              if (vendorService.minutesToArrive != null)
-                Text(
-                  vendorService.minutesToArrive!.toFormattedString(),
-                  style: Work4MeTextStyle.caption1Regular.copyWith(
-                    color: epicBlue,
-                  ),
-                ),
-              16.verticalSpace,
-              if (vendorService.rating != null)
+                // Top row: name + ETA
                 Row(
-                  children: <Widget>[
-                    Icon(
-                      CupertinoIcons.star_fill,
-                      color: Colors.amber.shade400,
-                      size: 18.0.sp,
-                    ),
-                    SizedBox(width: 6.0.w),
-                    Text(
-                      vendorService.rating.toString(),
-                      style: Work4MeTextStyle.body2SemiBold.copyWith(
-                        fontSize: 13.spMin,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        vendorService.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Work4MeTextStyle.body2SemiBold
                       ),
                     ),
+                    if (etaText != null)
+                      Container(
+                        margin: EdgeInsets.only(left: 8.0.w),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10.0.w, vertical: 4.0.h),
+                        decoration: BoxDecoration(
+                          color: epicBlueSecondary,
+                          borderRadius: BorderRadius.circular(999.r),
+                        ),
+                        child: Text(
+                          etaText,
+                          style: Work4MeTextStyle.caption1Regular.copyWith(
+                            color: epicBlue,
+                          ),
+                        ),
+                      )
+                    else
+                      Text(
+                        'Recently active',
+                        style: Work4MeTextStyle.caption1Regular.copyWith(
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
                   ],
                 ),
-            ],
+
+                12.verticalSpace,
+
+                // Bottom row: jobs/new + rating
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        jobs > 0
+                            ? '$jobs ${jobs == 1 ? 'job' : 'jobs'} completed'
+                            : 'New on NaborGo',
+                        style: Work4MeTextStyle.caption2Regular,
+                      ),
+                    ),
+                    if (rating != null)
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10.0.w, vertical: 4.0.h),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withOpacity(.15),
+                          borderRadius: BorderRadius.circular(999.r),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              CupertinoIcons.star_fill,
+                              color: Colors.amber.shade400,
+                              size: 16.0.sp,
+                            ),
+                            SizedBox(width: 4.0.w),
+                            Text(
+                              reviewCount > 0
+                                  ? '${rating.toStringAsFixed(1)} ($reviewCount)'
+                                  : rating.toStringAsFixed(1),
+                              style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                fontSize: 13.spMin,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (reviewCount <= 0)
+                      Text(
+                        'No reviews yet',
+                        style: Work4MeTextStyle.caption2Regular.copyWith(
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
