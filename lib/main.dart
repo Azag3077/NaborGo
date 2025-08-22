@@ -123,13 +123,14 @@ class _NaborGoState extends ConsumerState<NaborGo> {
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
           postId: postId,
-          isRegularOrder: true, // UNKNOWN AT THIS POINT
-          isOwnedByCurrentUser: true, // UNKNOWN AT THIS POINT
+          isRegularOrder: true,
+          // UNKNOWN AT THIS POINT
+          isOwnedByCurrentUser: true,
+          // UNKNOWN AT THIS POINT
           isSharedPost: true,
           routedFrom: PostOrderDetailsRoutedFrom.notification,
         ),
       );
-
     } else if (uri.host == 'order') {
       pushNamed(
         ctx,
@@ -163,60 +164,61 @@ class _NaborGoState extends ConsumerState<NaborGo> {
           title: 'NaborGo',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
-              primaryColor: epicBlue,
-              useMaterial3: true,
-              fontFamily: 'Inter',
-              // fontFamily: GoogleFonts.aBeeZee().fontFamily,
-              // fontFamily: GoogleFonts.().fontFamily,
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: epicBlue,
-                primary: epicBlue,
+            primaryColor: epicBlue,
+            useMaterial3: true,
+            fontFamily: 'Inter',
+            // fontFamily: GoogleFonts.aBeeZee().fontFamily,
+            // fontFamily: GoogleFonts.().fontFamily,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: epicBlue,
+              primary: epicBlue,
+            ),
+            scaffoldBackgroundColor: const Color(0xFFFAFAFA),
+            appBarTheme: AppBarTheme(
+              centerTitle: true,
+              backgroundColor: Colors.white,
+              titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                color: black1,
+                fontSize: 24.0.spMin,
+                fontWeight: FontWeight.bold,
               ),
-              scaffoldBackgroundColor: const Color(0xFFFAFAFA),
-              appBarTheme: AppBarTheme(
-                centerTitle: true,
-                backgroundColor: Colors.white,
-                titleTextStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                  color: black1,
-                  fontSize: 24.0.spMin,
-                  fontWeight: FontWeight.bold,
-                ),
+            ),
+            fontFamilyFallback: const ['Roboto', 'sans-serif'],
+            navigationBarTheme: NavigationBarThemeData(
+              indicatorColor: Colors.red,
+              labelTextStyle:
+                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return Work4MeTextStyle.caption1Regular
+                      .copyWith(color: epicBlue);
+                }
+                return const TextStyle();
+              }),
+            ),
+            textTheme: TextTheme(
+              bodyMedium: TextStyle(
+                color: body2Regular,
+                fontSize: 16.spMin,
               ),
-              fontFamilyFallback: const ['Roboto', 'sans-serif'],
-              navigationBarTheme: NavigationBarThemeData(
-                indicatorColor: Colors.red,
-                labelTextStyle:
-                    WidgetStateProperty.resolveWith<TextStyle?>((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return Work4MeTextStyle.caption1Regular
-                        .copyWith(color: epicBlue);
-                  }
-                  return const TextStyle();
-                }),
+            ),
+            tabBarTheme: TabBarThemeData(
+              labelColor: epicBlue,
+              indicatorColor: epicBlue,
+              unselectedLabelColor: unselectedLabelColor,
+              labelStyle:
+                  Work4MeTextStyle.caption2Medium.copyWith(fontSize: 14.spMin),
+            ),
+            bottomSheetTheme: const BottomSheetThemeData(
+              backgroundColor: Colors.white,
+            ),
+            dialogTheme: DialogThemeData(
+              insetPadding: EdgeInsets.symmetric(horizontal: 32.0.w),
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.0.r),
               ),
-              textTheme: TextTheme(
-                bodyMedium: TextStyle(
-                  color: body2Regular,
-                  fontSize: 16.spMin,
-                ),
-              ),
-              tabBarTheme: TabBarThemeData(
-                labelColor: epicBlue,
-                indicatorColor: epicBlue,
-                unselectedLabelColor: unselectedLabelColor,
-                labelStyle: Work4MeTextStyle.caption2Medium
-                    .copyWith(fontSize: 14.spMin),
-              ),
-              bottomSheetTheme: const BottomSheetThemeData(
-                backgroundColor: Colors.white,
-              ),
-              dialogTheme: DialogTheme(
-                insetPadding: EdgeInsets.symmetric(horizontal: 32.0.w),
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.0.r),
-                ),
-              )),
+            ),
+          ),
           routes: appRoutes,
           navigatorKey: navigatorKey,
           navigatorObservers: [routeObserver],
