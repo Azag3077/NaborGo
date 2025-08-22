@@ -14,6 +14,7 @@ import '../../routers/app_routes.dart';
 import '../../utils/toast.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
+import '../post/customer/provider.dart';
 import '../post_and_regular_order_details/page.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import 'components/bottom_sheet.dart';
@@ -117,7 +118,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final lst = [...state.filePaths, ...result.map((e) => e.path)];
 
     if (lst.length > _maxMediaLength) {
-      showToast('Can not upload more than $_maxMediaLength media');
+      showSnackBar('Can not upload more than $_maxMediaLength media');
     }
 
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
@@ -143,7 +144,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   bool _canPickMoreMedia() {
     if (state.filePaths.length < _maxMediaLength) return true;
 
-    showToast('Can not upload more than $_maxMediaLength media');
+    showSnackBar('Can not upload more than $_maxMediaLength media');
     return false;
   }
 
@@ -194,13 +195,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (suggestedVendorsResponse.hasError) {
       pop(context);
-      return showToast(suggestedVendorsResponse.error!.message);
+      return showSnackBar(
+        suggestedVendorsResponse.error!.message,
+        SnackBarType.error,
+      );
     }
 
     final suggestedVendors = suggestedVendorsResponse.data;
     // Cleaner
     if (suggestedVendors != null) {
-      pop(context);  // Removes the spinner
+      pop(context); // Removes the spinner
       return showModalBottomSheet(
         context: context,
         showDragHandle: true,
@@ -215,8 +219,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
             postId: postId,
             title: title,
           ),
-          onVendor: (vendor) =>
-              pushNamed(context, VendorProfilePage.routeName, arguments: vendor),
+          onVendor: (vendor) => pushNamed(context, VendorProfilePage.routeName,
+              arguments: vendor),
         ),
       );
     }
@@ -254,7 +258,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
 
     pop(context);
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (ref.exists(communityTabProvider)) {
       ref.read(communityTabProvider.notifier).onRefresh();
@@ -267,7 +276,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (postId == null) return _handleSuccess(context, result.data!);
 
     pop(context);
-    showToast('Your post was updated successfully');
+    showSnackBar(
+      'Your post was updated successfully',
+      SnackBarType.success,
+    );
     if (ref.exists(communityTabProvider)) {
       final notifier = ref.read(communityTabProvider.notifier);
       notifier.updateEditedValue(
@@ -277,6 +289,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         fileUris: state.filePaths.toList(),
       );
     }
+
+    final provider = customerPostOrderDetailsStateProvider(postId);
+    // if (ref.exists(provider)) {
+    //   final notifier = ref.read(provider.notifier);
+    //   notifier.updateEditedValue(
+    //     postId: postId,
+    //     title: title,
+    //     description: description,
+    //     fileUris: state.filePaths.toList(),
+    //   );
+    // }
   }
 
   Future<void> _handleSuccess(BuildContext context, (int, String) data) async {
@@ -313,16 +336,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
 
-  // Future _showSuggestedVendorsBottomSheet(
-  //   BuildContext context,
-  //   SuggestedVendors suggestedVendors,
-  // ) async {
-  //   return await showModalBottomSheet(
-  //     context: context,
-  //     showDragHandle: true,
-  //     isScrollControlled: true,
-  //     sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
-  //     builder: (_) => SuggestedVendorsBottomSheetContent(suggestedVendors,),
-  //   );
-  // }
+// Future _showSuggestedVendorsBottomSheet(
+//   BuildContext context,
+//   SuggestedVendors suggestedVendors,
+// ) async {
+//   return await showModalBottomSheet(
+//     context: context,
+//     showDragHandle: true,
+//     isScrollControlled: true,
+//     sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
+//     builder: (_) => SuggestedVendorsBottomSheetContent(suggestedVendors,),
+//   );
+// }
 }

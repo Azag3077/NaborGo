@@ -105,7 +105,12 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final result = await OrdersController.completeOrder(arg.toString(), true);
     if (!context.mounted) return;
     pop(context);
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     /// The request was success. Now update the state (status and statusDateChanged).
     /// TODO:: Implement [statusDateChanged]

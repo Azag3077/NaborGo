@@ -34,8 +34,11 @@ class _Notifier extends AutoDisposeNotifier<String> {
     pop(context);
 
     if (response.hasError) {
-      return showToast('There was a problem uploading your document. '
-          'Please try again in some minutes.');
+      return showSnackBar(
+        'There was a problem uploading your document. '
+        'Please try again in some minutes.',
+        SnackBarType.error,
+      );
     }
 
     return _handleSuccess(context);

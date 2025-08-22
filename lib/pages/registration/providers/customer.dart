@@ -51,7 +51,10 @@ class _Provider {
     pop(context);
 
     if (response.hasError) {
-      return showToast(response.error!.message);
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
     }
 
     if (response.hasData) {

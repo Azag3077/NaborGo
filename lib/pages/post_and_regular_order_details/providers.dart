@@ -125,9 +125,9 @@ class OrderDetailsPageNotifier
   }
 
   Future<DateTime?> cancelOrder(
-      BuildContext context, [
-        String? message,
-      ]) async {
+    BuildContext context, [
+    String? message,
+  ]) async {
     final notifier = ValueNotifier<bool>(false);
 
     DateTime? result;
@@ -154,14 +154,17 @@ class OrderDetailsPageNotifier
     if (!context.mounted) return null;
 
     if (response.hasError) {
-      showToast(response.error!.message);
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
       return null;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
+    showSnackBar(
+      'Order canceled successfully!',
+      SnackBarType.success,
     );
-
     pop(context);
     return response.data!.statusDateChanged;
   }
@@ -200,7 +203,7 @@ class OrderDetailsPageNotifier
           secButtonText: 'Dial Number',
           onPryButton: () {
             pop(context);
-            showToast('Feature coming soon');
+            showSnackBar('Feature coming soon');
           },
           onSecButton: () {
             pop(context);

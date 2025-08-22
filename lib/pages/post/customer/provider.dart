@@ -96,13 +96,17 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   void onEdit(BuildContext context) {
     final details = getPostDetailsFromCommunity;
 
-    ref.read(navigationScreenProvider.notifier).showPostBottomSheet(
-          context,
-          id: details.id,
-          title: details.title,
-          content: details.content,
-          fileUris: details.fileUris,
-        );
+    final notifier = ref.read(navigationScreenProvider.notifier);
+    notifier.showPostBottomSheet(
+      context,
+      id: details.id,
+      title: details.title,
+      content: details.content,
+      fileUris: details.fileUris,
+    );
+  }
+
+  void azag() {
   }
 
   void onOfferProfile(BuildContext context, InterestedHelper offer) =>
@@ -135,14 +139,19 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final result = await CustomerOfferController.ignoreCustomerOffer(offerId);
     state = state.copyWith(clearOffer: true);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     ref.invalidate(postOffersFutureProvider(arg));
   }
 
   Future<void> onAcceptOffer(BuildContext context, int offerId) async {
     if (state.isAcceptingOffer == true) {
-      return showToast('You can\' accepting another offer');
+      return showSnackBar('You can\'t accepting another offer');
     }
 
     final canAccept = await showModalBottomSheet<bool?>(
@@ -157,12 +166,18 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final result = await CustomerOfferController.acceptCustomerOffer(offerId);
     state = state.copyWith(clearOffer: true);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Request accepted!')),
+    showSnackBar(
+      'Request accepted!',
+      SnackBarType.success,
     );
 
     const status = RegularOrderStatus.$Accepted;
@@ -208,7 +223,12 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     final queryParams = await pushNamed(
       context,
@@ -223,10 +243,15 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       uniqueReference: queryParams['tx_ref'],
     );
 
-    if (result.hasError) return showToast(result1.error!.message);
+    if (result.hasError) {
+      return showSnackBar(result1.error!.message, SnackBarType.error);
+    }
 
     ref.read(myPostTabProvider.notifier).onRefresh();
-    showToast(result1.data!.status.label);
+    showSnackBar(
+      result1.data!.status.label,
+      SnackBarType.success,
+    );
     const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
   }

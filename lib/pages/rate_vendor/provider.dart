@@ -37,7 +37,12 @@ class _Notifier extends AutoDisposeNotifier<int> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     pop(context, true);
   }

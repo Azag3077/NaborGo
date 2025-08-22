@@ -38,7 +38,10 @@ class ChatHubNotifier extends StateNotifier<void> {
     });
 
     _chatHub.setOnDisconnected((error) {
-      showToast('Connection lost. Reconnecting...');
+      showSnackBar(
+        'Connection lost. Reconnecting...',
+        SnackBarType.error,
+      );
     });
 
     await _chatHub.connect();

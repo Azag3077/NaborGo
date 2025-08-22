@@ -73,7 +73,7 @@ class _Notifier extends Notifier<_State> {
     }
 
     if (!provider.isEmail && user == null) {
-      return showToast('Unable to sign up with ${provider.name}');
+      return showSnackBar('Unable to sign up with ${provider.name}');
     }
 
     final token = await user?.getIdToken();

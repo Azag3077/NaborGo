@@ -106,7 +106,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final lst = [...state.filePaths, ...result.map((e) => e.path)];
 
     if (lst.length > _maxMediaLength) {
-      showToast('Can not upload more than $_maxMediaLength media');
+      showSnackBar('Can not upload more than $_maxMediaLength media');
     }
 
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
@@ -130,7 +130,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   bool _canPickMoreMedia() {
     if (state.filePaths.length < _maxMediaLength) return true;
 
-    showToast('Can not upload more than $_maxMediaLength media');
+    showSnackBar('Can not upload more than $_maxMediaLength media');
     return false;
   }
 
@@ -148,11 +148,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     GlobalKey<FormState> formKey,
   ) async {
     if (!formKey.currentState!.validate()) return;
-    if (state.type == null) return showToast('Please select an issue type');
+    if (state.type == null) return showSnackBar('Please select an issue type');
 
     if (state.description.isEmpty && state.filePaths.isEmpty) {
-      return showToast(
-          'Please provide either a description or photo(s) of your issue.');
+      return showSnackBar(
+        'Please provide either a description or photo(s) of your issue.',
+      );
     }
 
     showSpinnerDialog(context);
@@ -175,7 +176,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     pop(context, true);
   }

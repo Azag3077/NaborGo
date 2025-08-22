@@ -29,6 +29,6 @@ void openAddressOnMap(String address) async {
   try {
     await launchUrl(mapUri);
   } catch (e) {
-    showToast('Could not launch map');
+    showSnackBar('Could not launch map');
   }
 }

@@ -111,9 +111,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     pop(context);
-    showToast('Message sent successfully');
+    showSnackBar(
+      'Message sent successfully',
+      SnackBarType.success,
+    );
   }
 }

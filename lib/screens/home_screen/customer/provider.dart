@@ -81,10 +81,16 @@ class _Provider {
 
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
+    showSnackBar(
+      'Order canceled successfully!',
+      SnackBarType.success,
     );
     pushNamed(context, VendorsPage.routeName,
         arguments: response.data!.service);

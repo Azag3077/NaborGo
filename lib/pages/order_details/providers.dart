@@ -103,7 +103,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
   }
 
   UserFeed get getPostDetailsFromMyPost {
-    final data = ref.read(myPostTabProvider).value!.data;
+    final data = ref.watch(myPostTabProvider).value!.data;
     return data.singleWhere((e) => e.id == arg);
   }
 
@@ -150,7 +150,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
           secButtonText: 'Dial Number',
           onPryButton: () {
             pop(context);
-            showToast('Feature coming soon');
+            showSnackBar('Feature coming soon');
           },
           onSecButton: () {
             pop(context);

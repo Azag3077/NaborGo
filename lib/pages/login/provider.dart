@@ -115,7 +115,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (!context.mounted) return;
 
     if (response.hasError) {
-      return showToast(response.error!.message);
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
     }
 
     if (response.hasData) {
@@ -242,7 +245,12 @@ class LoginStateNotifier extends StateNotifier<_State> {
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (response.hasData) return _handleSuccess(context, response.data!);
   }
@@ -257,7 +265,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (!context.mounted) return;
 
     if (response.hasError) {
-      return showToast(response.error!.message);
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
     }
 
     if (response.hasData) {
@@ -305,7 +316,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
 
     if (user == null) {
-      return showToast('Unable to sign up with ${provider.name}');
+      return showSnackBar(
+        'Unable to sign up with ${provider.name}',
+        SnackBarType.error,
+      );
     }
 
     final token = await user.getIdToken();

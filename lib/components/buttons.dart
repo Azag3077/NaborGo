@@ -62,7 +62,7 @@ class CustomFilledButton extends StatelessWidget {
 
   void _onTap() {
     if (disabledToastMessage != null) {
-      showToast(disabledToastMessage!);
+      showSnackBar(disabledToastMessage!);
     }
     onTap?.call();
   }

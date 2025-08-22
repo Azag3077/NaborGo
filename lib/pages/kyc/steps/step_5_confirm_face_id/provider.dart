@@ -29,8 +29,11 @@ class _Provider {
     pop(context);
 
     if (response.hasError) {
-      return showToast('There was a problem uploading your document. '
-          'Please try again in some minutes.');
+      return showSnackBar(
+        'There was a problem uploading your document. '
+        'Please try again in some minutes.',
+        SnackBarType.error,
+      );
     }
 
     pushNamed(context, KycStep6BvnPage.routeName);

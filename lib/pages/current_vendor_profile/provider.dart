@@ -40,7 +40,10 @@ class _Notifier extends AsyncNotifier<VendorUser> {
         await ServicesController.updateDescription(id, description);
 
     if (response.hasError) return false;
-    showToast('Service description updated successfully');
+    showSnackBar(
+      'Service description updated successfully',
+      SnackBarType.success,
+    );
 
     final data = state.value!.vendorServices;
     final service = data.singleWhere((e) => e.id == id);
@@ -57,7 +60,10 @@ class _Notifier extends AsyncNotifier<VendorUser> {
 
     if (response.hasError) {
       _toggleAvailability(id);
-      showToast('Unable to update availability for this service');
+      showSnackBar(
+        'Unable to update availability for this service',
+        SnackBarType.error,
+      );
     }
   }
 

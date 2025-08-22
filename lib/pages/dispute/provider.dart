@@ -115,8 +115,12 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected(
-        (error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected((error) {
+      showSnackBar(
+        'Connection lost. Reconnecting...',
+        SnackBarType.error,
+      );
+    });
 
     chatHub.onReceiveMessage((message) async {
       final newMessage = MessageData.fromJson(message);
@@ -280,7 +284,10 @@ class ChatNotifier extends StateNotifier<_State> {
       try {
         await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
       } catch (e) {
-        showToast('Failed to send message');
+        showSnackBar(
+          'Failed to send message',
+          SnackBarType.error,
+        );
         return;
       }
 
@@ -319,7 +326,7 @@ class ChatNotifier extends StateNotifier<_State> {
 
   Future<void> startAudioRecord() async {
     if (!await audioController.checkPermission()) {
-      showToast('Audio permission not granted');
+      showSnackBar('Audio permission not granted');
       return;
     }
     await audioController.record();

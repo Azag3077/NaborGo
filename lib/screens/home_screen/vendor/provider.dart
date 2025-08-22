@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/documents.dart';
 import '../../../data/models/order_pending_action.dart';
-import '../../../data/models/orders.dart';
 import '../../../data/models/statistics.dart';
 import '../../../data/network/api_services/documents.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -98,10 +97,16 @@ class _Provider {
 
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
+    showSnackBar(
+      'Order canceled successfully!',
+      SnackBarType.success,
     );
   }
 

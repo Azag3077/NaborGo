@@ -69,7 +69,12 @@ class _Notifier extends StateNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) showToast(response.error!.message);
+    if (response.hasError) {
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (response.hasData) {
       return _handleSuccess(context, response.data!);
@@ -79,7 +84,10 @@ class _Notifier extends StateNotifier<_State> {
   void _handleSuccess(BuildContext context, UserProfile user) {
     _ref.read(userProfileProvider.notifier).state = user;
 
-    showToast('Password change successfully');
+    showSnackBar(
+      'Password change successfully',
+      SnackBarType.success,
+    );
     pop(context);
   }
 

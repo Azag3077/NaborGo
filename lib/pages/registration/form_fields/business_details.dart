@@ -168,7 +168,7 @@ class _ServicePickerState extends State<ServicePicker> {
 
   void _onImproveWithAI() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return showToast('Please provide a description');
+    if (text.isEmpty) return showSnackBar('Please provide a description');
 
     _isImproving = true;
     _isImproving = false;

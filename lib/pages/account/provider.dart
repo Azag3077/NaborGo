@@ -102,7 +102,12 @@ class _ProfileNotifier extends Notifier<_State> {
 
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast('Error updating profile picture');
+    if (response.hasError) {
+      return showSnackBar(
+        'Error updating profile picture',
+        SnackBarType.error,
+      );
+    }
 
     ref.read(userProfileProvider.notifier).update((userProfile) {
       return userProfile!.copyWith(photoFileUri: response.data);

@@ -88,7 +88,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(isResending: false);
 
     // TODO: Implement shared error message info.
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     startTimer();
   }
@@ -117,7 +122,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     state = state.copyWith(isLoading: false);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     _timer?.cancel();
 
