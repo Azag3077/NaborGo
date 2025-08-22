@@ -148,7 +148,7 @@ class MainDetailsPage extends ConsumerWidget {
                       !status.isPending &&
                       !status.isLost)
                     ServiceAndReferenceLayout(
-                      service: title,
+                      service: 'Post request',
                       reference: reference,
                     ),
 
