@@ -31,7 +31,6 @@ class RegularOrder {
   final bool onHold;
 
   factory RegularOrder.fromJson(Map<String, dynamic> json) {
-    print(['AZAG23', json]);
     return RegularOrder(
       id: json['id'] ?? '',
       otherPartyName: json['otherPartyName'],
