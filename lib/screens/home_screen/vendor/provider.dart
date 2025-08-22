@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/documents.dart';
 import '../../../data/models/order_pending_action.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/models/statistics.dart';
 import '../../../data/network/api_services/documents.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -61,7 +62,6 @@ class _Provider {
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
-          // partialDetails: orderDetails.toJson(),
           postId: order.id,
           isRegularOrder: true,
           isOwnedByCurrentUser: isCurrentUserCustomer,
@@ -80,8 +80,7 @@ class _Provider {
     await showDialog<bool?>(
       context: context,
       builder: (_) => CancelAlertModal(
-          message:
-              'Are you sure?',
+          message: 'Are you sure?',
           pryActBtnText: 'Cancel',
           notifier: notifier,
           callback: _cancelOrder,
@@ -107,13 +106,15 @@ class _Provider {
   }
 
   void _updateLoadingButton(LoadableButton btn, bool append, String orderId) =>
-      _ref.read(loadingStateProvider(orderId).notifier).update((loadingButtons) {
+      _ref
+          .read(loadingStateProvider(orderId).notifier)
+          .update((loadingButtons) {
         if (append) return {...loadingButtons, btn};
 
         loadingButtons.remove(btn);
         return {...loadingButtons};
       });
-  
+
   void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);
 

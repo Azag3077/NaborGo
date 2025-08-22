@@ -60,10 +60,12 @@ class RegularOrderDetailsPage extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Order Details')),
           body: Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 1.6.w,
-              strokeCap: StrokeCap.round,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 88.0.h),
+              child: CircularProgressIndicator(
+                strokeCap: StrokeCap.round,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              ),
             ),
           ),
         );
