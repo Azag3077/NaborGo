@@ -11,7 +11,7 @@ import '../../constants/asset_path.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../post/customer/provider.dart';

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:url_launcher/url_launcher.dart';
 
-import 'toast.dart';
+import 'snack_bar.dart';
 
 void dialContact(String phoneNumber) async {
   final Uri phoneUri = Uri(

@@ -12,7 +12,7 @@ import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../reset_password/page.dart';
 import '../select_user_type/screen.dart';
 import 'components/bottom_sheets.dart';

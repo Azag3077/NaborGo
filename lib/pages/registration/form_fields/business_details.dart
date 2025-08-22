@@ -10,7 +10,7 @@ import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../data/models/service.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../vendor_profile/components/media_picker.dart';
 import '../components/services_bottom_sheet.dart';
 import '../providers/base.dart';

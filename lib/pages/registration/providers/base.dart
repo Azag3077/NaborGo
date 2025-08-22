@@ -8,7 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import 'customer.dart';
 
 class _State {

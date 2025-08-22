@@ -7,7 +7,7 @@ import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/router.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 
 final contactSupportPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);

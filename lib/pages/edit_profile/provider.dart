@@ -7,7 +7,7 @@ import '../../data/models/user.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../verify_otp/page.dart';
 
 class CustomerEditProfileNotifier extends StateNotifier<bool> {

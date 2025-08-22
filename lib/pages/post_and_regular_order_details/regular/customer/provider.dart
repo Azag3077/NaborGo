@@ -14,7 +14,7 @@ import '../../../../data/network/constants.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/home_screen/customer/notifier.dart';
 import '../../../../utils/providers.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/customer/provider.dart';
 import '../../../rate_vendor/page.dart';

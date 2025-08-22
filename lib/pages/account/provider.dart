@@ -10,7 +10,7 @@ import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../pages/orders/customer/provider.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../contact_support/page.dart';
 import '../current_vendor_profile/provider.dart';
 import '../edit_profile/page.dart';

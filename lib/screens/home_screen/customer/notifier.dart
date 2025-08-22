@@ -4,7 +4,7 @@ import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../pages/post_and_regular_order_details/regular/customer/provider.dart';
 import '../../../pages/post_and_regular_order_details/regular/vendor/provider.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
 import 'provider.dart';

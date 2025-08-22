@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
 

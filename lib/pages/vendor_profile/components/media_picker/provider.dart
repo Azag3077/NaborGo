@@ -9,7 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/extensions/string.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../screens/image_viewer/page.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 
 Future<int> _getNetworkImageSizeInBytes(String imageUrl) async {
   if (imageUrl.isNotUrl) return await File(imageUrl).length();

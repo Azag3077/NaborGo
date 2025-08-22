@@ -11,7 +11,7 @@ import '../../../pages/orders/vendor/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../dispute/page.dart';
 import '../../help_feed/community/provider.dart';
 import '../../help_feed/my_responses/provider.dart';

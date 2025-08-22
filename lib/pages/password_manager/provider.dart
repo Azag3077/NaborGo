@@ -6,7 +6,7 @@ import '../../data/models/user.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 
 class _State {
   _State({

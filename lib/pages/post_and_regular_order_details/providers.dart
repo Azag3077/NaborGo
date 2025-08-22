@@ -7,7 +7,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/dail_contact.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../dispute/page.dart';
 import '../issue_report/page.dart';
 import '../order_details/regular/components/modals.dart';

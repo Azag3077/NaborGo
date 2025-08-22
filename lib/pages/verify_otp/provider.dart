@@ -7,7 +7,7 @@ import '../../data/network/api_response.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/api_services/verification_codes.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 
 final verifyOtpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);

@@ -11,7 +11,7 @@ import '../../data/network/constants.dart';
 import '../../providers/pagination.dart';
 import '../../routers/router.dart';
 import '../../screens/navigation_bar_screen/provider.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import 'community/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'my_post/provider.dart';
