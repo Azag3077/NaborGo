@@ -92,31 +92,43 @@ class VendorsPage extends ConsumerWidget {
         data: (data) {
           if (data.isEmpty) {
             return Center(
-              child: Padding(
-                padding: EdgeInsets.all(16.0.sp),
-                child: Column(
-                  children: <Widget>[
-                    const SizedBox(height: 64.0),
-                    Icon(
-                      Icons.blinds_closed,
-                      color: Colors.grey.shade300,
-                      size: 96.0,
-                    ),
-                    Text(
-                      'Nothing found',
-                      style: Work4MeTextStyle.subHeadLine,
-                    ),
-                    const Text(
-                      'We found no near by vendor for this service. '
-                      'Please check back later.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 480.0.w),
+                child: Padding(
+                  padding: EdgeInsets.all(16.0.sp),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.max,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        Icons.blinds_closed,
+                        color: Colors.grey.shade300,
+                        size: 96.0,
+                      ),
+                      SizedBox(height: 16.0.h),
+                      Text(
+                        'Nothing found',
+                        style: Work4MeTextStyle.subHeadLine,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8.0.h),
+                      const Text(
+                        'We found no near by vendor for this service. '
+                        'Please check back later.',
+                        textAlign: TextAlign.center,
+                      ),
+                      TextButton(
+                        onPressed: () => notifier.onRefresh(true),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           }
-
+          
           final ptrId = 'vendors-screen-$id';
           final isRefreshing = stateAsyncValue.isRefreshing;
           final isPullToRefresh = ref.watch(didPullToRefreshProvider(ptrId));
