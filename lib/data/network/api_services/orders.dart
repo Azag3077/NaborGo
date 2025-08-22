@@ -95,9 +95,13 @@ abstract class OrdersController {
   static Future<ApiResponse<DateTime>> acceptOrder(String id) async {
     try {
       final position = await Geolocator.getCurrentPosition();
-      final data = {'latitude': position.latitude, 'longitude': position.longitude};
-      final response = await DioClient.dio.put('$orderEndpoint/$id/accept', data: data);
-      
+      final data = {
+        'latitude': position.latitude,
+        'longitude': position.longitude
+      };
+      final response =
+          await DioClient.dio.put('$orderEndpoint/$id/accept', data: data);
+
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
       return ApiResponse<DateTime>(data: result);
@@ -207,9 +211,11 @@ abstract class OrdersController {
 
   static Future<VendorOrderDetails> getVendorOrderDetails(
     String id,
-    bool fetchFull)
-     async {
-    final response = await DioClient.dio.get('$vendorOrderEndpoint/$id');
+    bool fetchFull,
+  ) async {
+    var path = '$vendorOrderEndpoint/$id';
+    if (fetchFull) path = '$path/full';
+    final response = await DioClient.dio.get(path);
 
     return VendorOrderDetails.fromJson(response.data, fetchFull);
   }

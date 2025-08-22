@@ -31,8 +31,9 @@ class RegularOrder {
   final bool onHold;
 
   factory RegularOrder.fromJson(Map<String, dynamic> json) {
+    print(['AZAG23', json]);
     return RegularOrder(
-      id: json['id'],
+      id: json['id'] ?? '',
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
       price: json['price'],
@@ -44,7 +45,7 @@ class RegularOrder {
       status: RegularOrderStatus.parse(json['status']),
       postId: json['postId'],
       isCurrentUserCustomer: json['isCurrentUserCustomer'] ?? false,
-      onHold: json['onHold'],
+      onHold: json['onHold'] ?? false,
     );
   }
 
@@ -328,7 +329,7 @@ class VendorOrderDetails {
   final Dispute? dispute;
   final List<String> fileUris;
   final DateTime? paymentDate;
-  final num amount;
+  final num? amount;
   final RegularOrder? order;
 
   factory VendorOrderDetails.fromJson(

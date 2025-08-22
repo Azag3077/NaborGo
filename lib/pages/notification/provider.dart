@@ -4,8 +4,8 @@ import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
-import '../../data/models/orders.dart';
 import '../../data/models/notification.dart';
+import '../../data/models/orders.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/notifications.dart';
 import '../../routers/router.dart';
@@ -39,12 +39,12 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     if (!notification.isRead) {
       state.value![index] = notification.markAsRead();
-      await NotificationsController.markAsRead(notification.id);
+
+      // Do not await this.
+      NotificationsController.markAsRead(notification.id);
     }
 
     state = AsyncData([...state.value!]);
-
-    print(notification.screenIdentifier);
 
     if (!context.mounted) return;
 
@@ -62,13 +62,12 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
           status: RegularOrderStatus.$Created,
           postId: null,
           isCurrentUserCustomer: true,
-          onHold: true
+          onHold: true,
         );
         pushNamed(
           context,
           OrderDetailsPageBuilder.routeName,
           arguments: OrderDetailsPageBuilderArgs(
-            // partialDetails: orderDetails.toJson(),
             postId: orderDetails.id,
             isRegularOrder: true,
             isOwnedByCurrentUser: orderDetails.isCurrentUserCustomer,
@@ -78,14 +77,31 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
       }
 
       if (notification.screenIdentifier == 'OrderChat') {
-        await pushNamed(
+        pushNamed(
           context,
           ChatScreen.routeName,
           arguments: ChatScreenArgs(
-              username: '',
-              isRegularOrder: false,
-              orderId: notification.entityId!,
-              photoFileUri: ''),
+            username: '',
+            isRegularOrder: false,
+            orderId: notification.entityId!,
+            photoFileUri: '',
+          ),
+        );
+      }
+
+      if (notification.screenIdentifier == 'PostDetails') {
+        pushNamed(
+          context,
+          OrderDetailsPageBuilder.routeName,
+          arguments: OrderDetailsPageBuilderArgs(
+            postId: int.parse(notification.entityId!),
+            isRegularOrder: true,
+            // UNKNOWN AT THIS POINT
+            isOwnedByCurrentUser: true,
+            // UNKNOWN AT THIS POINT
+            isSharedPost: true,
+            routedFrom: PostOrderDetailsRoutedFrom.notification,
+          ),
         );
       }
     }

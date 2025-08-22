@@ -43,22 +43,12 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     final userRole = currentUser.roleNames.first;
 
     RegularOrder? order = this.order ?? _findOrder(ref);
-    bool fetchFull = false;
-
-    if (order == null) {
-      fetchFull = true;
-    } else {
-      final ordersProvider = userRole.isVendor
-          ? vendorOrdersFutureNotifierProvider
-          : customerOrdersPageProvider;
-      final data = ref.read(ordersProvider).value!.data;
-      order = data.singleWhere((e) => e.id == orderId);
-    }
 
     final arg = RegularOrderProviderArg(
       orderId: orderId,
-      fetchFull: fetchFull,
+      fetchFull: order == null,
     );
+
     final pageProvider = userRole.isVendor
         ? vendorRegularOrderDetailsAsyncNotifierProvider(arg)
         : customerRegularOrderDetailsAsyncNotifierProvider(arg);
@@ -70,10 +60,12 @@ class RegularOrderDetailsPage extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Order Details')),
           body: Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 1.6.w,
-              strokeCap: StrokeCap.round,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 88.0.h),
+              child: CircularProgressIndicator(
+                strokeCap: StrokeCap.round,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              ),
             ),
           ),
         );
