@@ -89,10 +89,6 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       final notifier = ref.read(customerOrdersPageProvider.notifier);
       notifier.updateDispute(orderId, dispute);
     }
-    if (ref.exists(vendorOrdersFutureNotifierProvider)) {
-      final notifier = ref.read(vendorOrdersFutureNotifierProvider.notifier);
-      // notifier.updateDispute(orderId, dispute);
-    }
   }
 
   Future<void> onMarkAsComplete(

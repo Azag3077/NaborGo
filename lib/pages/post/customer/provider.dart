@@ -10,7 +10,6 @@ import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/storage/storage.dart';
 import '../../../routers/router.dart';
 import '../../../screens/navigation_bar_screen/provider.dart';
-import '../../../utils/dail_contact.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../dispute/page.dart';
@@ -261,6 +260,4 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   void onViewDisputeThread(BuildContext context, String orderId) =>
       pushNamed(context, DisputePage.routeName, arguments: (orderId, true));
-
-  void openUserAddressOnMap(String address) => openAddressOnMap(address);
 }

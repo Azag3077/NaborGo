@@ -14,7 +14,6 @@ import '../../routers/app_routes.dart';
 import '../../utils/snack_bar.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
-import '../post/customer/provider.dart';
 import '../post_and_regular_order_details/page.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import 'components/bottom_sheet.dart';
@@ -289,17 +288,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         fileUris: state.filePaths.toList(),
       );
     }
-
-    final provider = customerPostOrderDetailsStateProvider(postId);
-    // if (ref.exists(provider)) {
-    //   final notifier = ref.read(provider.notifier);
-    //   notifier.updateEditedValue(
-    //     postId: postId,
-    //     title: title,
-    //     description: description,
-    //     fileUris: state.filePaths.toList(),
-    //   );
-    // }
   }
 
   Future<void> _handleSuccess(BuildContext context, (int, String) data) async {

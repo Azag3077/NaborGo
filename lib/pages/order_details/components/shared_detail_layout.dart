@@ -158,7 +158,6 @@ class SharedDetailLayout extends ConsumerWidget {
       case RegularOrderStatus.$Created:
         // TODO: Handle this case.
         return const SizedBox.shrink();
-        throw UnimplementedError();
       case RegularOrderStatus.$PendingStartConfirmation:
         // TODO: Handle this case.
         throw UnimplementedError();

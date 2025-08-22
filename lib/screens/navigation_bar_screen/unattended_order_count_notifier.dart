@@ -31,7 +31,7 @@ class UnattendedOrderCountNotifier extends StateNotifier<UnattendedOrderCountSta
   Future<void> loadFromStorage() async {
     final userId = await _secureStorage.read(key: userIdKey);
     if (userId == null) return;
-    final raw = await _secureStorage.read(key: _unseenOrdersKey + userId!);
+    final raw = await _secureStorage.read(key: _unseenOrdersKey + userId);
     final unseen = raw == null ? <String>[] : raw.split(',');
     state = state.copyWith(unseenOrderIds: unseen.toSet(), count: unseen.length);
   }
