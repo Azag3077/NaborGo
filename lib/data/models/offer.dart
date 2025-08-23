@@ -210,11 +210,11 @@ class PostOrderOffers {
   }
 
   PostOrderOffers copyWith({
-    String? address,
+    String? neighborhood,
     List<InterestedHelper>? interestedHelpers,
   }) {
     return PostOrderOffers(
-      neighborhood: address ?? this.neighborhood,
+      neighborhood: neighborhood ?? this.neighborhood,
       interestedHelpers: interestedHelpers ?? this.interestedHelpers,
     );
   }

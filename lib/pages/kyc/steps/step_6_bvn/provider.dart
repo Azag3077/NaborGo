@@ -8,7 +8,7 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../vendor_profile/components/bottom_sheet.dart';
 
 final kycStep6BvnPageProvider =
@@ -34,8 +34,11 @@ class _Notifier extends AutoDisposeNotifier<String> {
     pop(context);
 
     if (response.hasError) {
-      return showToast('There was a problem uploading your document. '
-          'Please try again in some minutes.');
+      return showSnackBar(
+        'There was a problem uploading your document. '
+        'Please try again in some minutes.',
+        SnackBarType.error,
+      );
     }
 
     return _handleSuccess(context);

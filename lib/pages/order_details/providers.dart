@@ -18,7 +18,7 @@ import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../help_feed/my_responses/provider.dart';
@@ -103,7 +103,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
   }
 
   UserFeed get getPostDetailsFromMyPost {
-    final data = ref.read(myPostTabProvider).value!.data;
+    final data = ref.watch(myPostTabProvider).value!.data;
     return data.singleWhere((e) => e.id == arg);
   }
 
@@ -150,7 +150,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
           secButtonText: 'Dial Number',
           onPryButton: () {
             pop(context);
-            showToast('Feature coming soon');
+            showSnackBar('Feature coming soon');
           },
           onSecButton: () {
             pop(context);

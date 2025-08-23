@@ -10,7 +10,7 @@ import '../../constants/asset_path.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../account/provider.dart';
 import '../help_feed/community/provider.dart';
 import '../order_details/providers.dart';
@@ -94,7 +94,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final lst = [...state.filePaths, ...result.map((e) => e.path)];
 
     if (lst.length > _maxMediaLength) {
-      showToast('Can not upload more than $_maxMediaLength media');
+      showSnackBar('Can not upload more than $_maxMediaLength media');
     }
 
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
@@ -118,7 +118,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   bool _canPickMoreMedia() {
     if (state.filePaths.length < _maxMediaLength) return true;
 
-    showToast('Can not upload more than $_maxMediaLength media');
+    showSnackBar('Can not upload more than $_maxMediaLength media');
     return false;
   }
 
@@ -152,7 +152,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     const status = RegularOrderStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);

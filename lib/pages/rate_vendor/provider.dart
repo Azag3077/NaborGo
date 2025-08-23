@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../components/spinner.dart';
 import '../../data/network/api_services/services.dart';
 import '../../routers/router.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 
 final rateVendorPageProvider =
     AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);
@@ -37,7 +37,12 @@ class _Notifier extends AutoDisposeNotifier<int> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     pop(context, true);
   }

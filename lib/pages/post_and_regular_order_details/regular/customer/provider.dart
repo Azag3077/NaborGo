@@ -14,7 +14,7 @@ import '../../../../data/network/constants.dart';
 import '../../../../routers/router.dart';
 import '../../../../screens/home_screen/customer/notifier.dart';
 import '../../../../utils/providers.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/customer/provider.dart';
 import '../../../rate_vendor/page.dart';
@@ -115,7 +115,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
 
     if (comment_ == null && scheduledDate_ == null && filePaths_ == null) {
-      return showToast('No changes made');
+      return showSnackBar('No changes made');
     }
 
     showSpinnerDialog(context, canPop: false);
@@ -130,10 +130,18 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
     pop(context);
 
-    showToast('Update was successful');
+    showSnackBar(
+      'Update was successful',
+      SnackBarType.success,
+    );
 
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(
@@ -152,7 +160,12 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     final queryParams = await pushNamed(
       context,
@@ -172,19 +185,26 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     final data = response.data!;
 
     if (!data.status.isSuccessful) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Your transaction is ${data.status.label}')),
+      showSnackBar(
+        'Your transaction is ${data.status.label}',
+        SnackBarType.success,
       );
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Price proposed successfully!')),
+    showSnackBar(
+      'Price proposed successfully!',
+      SnackBarType.success,
     );
 
     /// Update the state of the orderDetails tied to this page.
@@ -207,8 +227,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     );
 
     if (result == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Review sent successfully')),
+      showSnackBar(
+        'Review sent successfully',
+        SnackBarType.success,
       );
 
       /// Update the state of the orderDetails tied to this page.
@@ -243,12 +264,18 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.confirmInProgress, false);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Confirmation was success')),
+    showSnackBar(
+      'Confirmation was success',
+      SnackBarType.success,
     );
 
     /// Update the state of the orderDetails tied to this page.
@@ -271,7 +298,12 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     _mainNotifier.updateLoadingButton(
         BtnLoadingStates.serviceNotStarted, false);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(startAgreed: false);

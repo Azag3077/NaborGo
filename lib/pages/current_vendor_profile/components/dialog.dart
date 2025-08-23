@@ -7,7 +7,7 @@ import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../routers/router.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 
 final _canPopProvider = StateProvider.autoDispose((_) => true);
 final _isLoadingProvider = StateProvider.autoDispose((_) => false);
@@ -53,7 +53,7 @@ class _EditServiceDescriptionDialogState
 
   void _onImproveWithAI() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return showToast('Please provide a description');
+    if (text.isEmpty) return showSnackBar('Please provide a description');
 
     _isImproving = true;
     _isImproving = false;

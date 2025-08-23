@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
-import '../utils/toast.dart';
+import '../utils/snack_bar.dart';
 
 class CustomOutlinedButton extends StatelessWidget {
   const CustomOutlinedButton({
@@ -62,7 +62,7 @@ class CustomFilledButton extends StatelessWidget {
 
   void _onTap() {
     if (disabledToastMessage != null) {
-      showToast(disabledToastMessage!);
+      showSnackBar(disabledToastMessage!);
     }
     onTap?.call();
   }

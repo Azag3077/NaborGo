@@ -10,7 +10,7 @@ import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../post_and_regular_order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
@@ -110,7 +110,12 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (response.hasData) return _handleSuccess(context, response.data!);
   }

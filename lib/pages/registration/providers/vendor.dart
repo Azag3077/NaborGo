@@ -11,7 +11,7 @@ import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../routers/router.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../kyc/page.dart';
 import '../../login/page.dart';
 import '../form_fields/business_details.dart';
@@ -150,7 +150,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onTapLocalGovernment(BuildContext context) async {
     if (state.state == null) {
-      return showToast('Please select a state first');
+      return showSnackBar('Please select a state first');
     }
 
     final city = await showModalBottomSheet<City?>(
@@ -203,7 +203,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (response.hasData) return _handleSuccess(context, response.data!);
   }

@@ -11,7 +11,7 @@ import '../../data/network/constants.dart';
 import '../../providers/pagination.dart';
 import '../../routers/router.dart';
 import '../../screens/navigation_bar_screen/provider.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import 'community/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'my_post/provider.dart';
@@ -103,7 +103,12 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
 
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
     if (shouldPopPage) pop(context);
 
     if (ref.exists(myPostTabProvider)) {
@@ -130,7 +135,12 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     if (!context.mounted) return;
     pop(context);
 
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     onRefresh();
   }

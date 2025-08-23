@@ -7,7 +7,7 @@ import '../../data/models/user.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../verify_otp/page.dart';
 
 class CustomerEditProfileNotifier extends StateNotifier<bool> {
@@ -38,7 +38,12 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
     if (!context.mounted) return;
     pop(context);
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     final user = await pushNamed(
       context,
@@ -50,7 +55,10 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
     );
 
     final name = _text.isEmail ? 'Email' : 'Phone number';
-    showToast('$name change successfully');
+    showSnackBar(
+      '$name change successfully',
+      SnackBarType.success,
+    );
 
     if (!context.mounted || user is! UserProfile) return;
 

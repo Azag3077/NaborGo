@@ -8,7 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import 'customer.dart';
 
 class _State {
@@ -166,7 +166,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
 
-    if (response.data != true) return showToast('Invalid code');
+    if (response.data != true) {
+      return showSnackBar(
+        'Invalid code',
+        SnackBarType.error,
+      );
+    }
 
     _timer?.cancel();
     onPhoneCodeChanged('');
@@ -209,7 +214,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
 
-    if (response.data != true) return showToast(response.error!.message);
+    if (response.data != true) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     if (navigate) _updateIndex(1);
     _startTimer();

@@ -15,7 +15,7 @@ import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../pages/post_and_regular_order_details/page.dart';
 import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../pending_action_seen_storage.dart';
@@ -81,10 +81,16 @@ class _Provider {
 
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast(response.error!.message);
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order canceled successfully!')),
+    showSnackBar(
+      'Order canceled successfully!',
+      SnackBarType.success,
     );
     pushNamed(context, VendorsPage.routeName,
         arguments: response.data!.service);

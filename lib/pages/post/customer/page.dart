@@ -10,6 +10,8 @@ import '../../../data/models/orders.dart';
 import '../../../data/models/feed.dart';
 import '../../../data/models/offer.dart';
 import '../../../utils/providers.dart';
+import '../../help_feed/community/provider.dart';
+import '../../help_feed/my_post/provider.dart';
 import '../../post_and_regular_order_details/page.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
@@ -59,7 +61,10 @@ class CustomerPostDetailsPage extends ConsumerWidget {
 
     switch (routedFrom) {
       case PostOrderDetailsRoutedFrom.community:
-        final item = notifier.getPostDetailsFromCommunity;
+        final data = ref.watch(communityTabProvider).value!.data;
+        // return data.singleWhere((e) => e.id == arg);
+        // final item = notifier.getPostDetailsFromCommunity;
+        final item = data.singleWhere((e) => e.id == postId);
         title = item.title;
         content = item.content;
         username = item.customerName;
@@ -70,7 +75,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
 
       case PostOrderDetailsRoutedFrom.myOrMyPostResponse:
         final userprofile = ref.watch(userProfileProvider)!;
-        final item = notifier.getPostDetailsFromMyPost;
+        final data = ref.watch(myPostTabProvider).value!.data;
+        final item = data.singleWhere((e) => e.id == postId);
         username = userprofile.fullName;
         title = item.title;
         content = item.content;

@@ -11,7 +11,7 @@ import '../../../pages/orders/vendor/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../dispute/page.dart';
 import '../../help_feed/community/provider.dart';
 import '../../help_feed/my_responses/provider.dart';
@@ -89,10 +89,6 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       final notifier = ref.read(customerOrdersPageProvider.notifier);
       notifier.updateDispute(orderId, dispute);
     }
-    if (ref.exists(vendorOrdersFutureNotifierProvider)) {
-      final notifier = ref.read(vendorOrdersFutureNotifierProvider.notifier);
-      // notifier.updateDispute(orderId, dispute);
-    }
   }
 
   Future<void> onMarkAsComplete(
@@ -105,7 +101,12 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final result = await OrdersController.completeOrder(arg.toString(), true);
     if (!context.mounted) return;
     pop(context);
-    if (result.hasError) return showToast(result.error!.message);
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
 
     /// The request was success. Now update the state (status and statusDateChanged).
     /// TODO:: Implement [statusDateChanged]

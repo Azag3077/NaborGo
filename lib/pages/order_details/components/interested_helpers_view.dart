@@ -281,7 +281,8 @@ class _InterestedHelperCard extends StatelessWidget {
                   SizedBox(
                     width: 44.0,
                     height: 44.0,
-                    child: ProfileImage(imageUrl: interestedHelper.photoFileUri),
+                    child:
+                        ProfileImage(imageUrl: interestedHelper.photoFileUri),
                   ),
                   10.0.horizontalSpace,
                   Expanded(
@@ -316,12 +317,12 @@ class _InterestedHelperCard extends StatelessWidget {
                             if (rating != null && review != null)
                               _MetaItem(
                                 icon: Icons.star_rounded,
-                                text:
-                                    '$rating (${review.abbr})',
+                                text: '$rating (${review.abbr})',
                               ),
                             _MetaItem(
                               icon: Icons.task_alt_rounded,
-                              text: 'Times helped: ${interestedHelper.completedJobCount}',
+                              text:
+                                  'Times helped: ${interestedHelper.completedJobCount}',
                             ),
                             _MetaItem(
                               icon: Icons.place_rounded,
@@ -329,7 +330,8 @@ class _InterestedHelperCard extends StatelessWidget {
                             ),
                             _MetaItem(
                               icon: Icons.social_distance_rounded,
-                              text: interestedHelper.distanceAwayInMetres.formatDistance(),
+                              text: interestedHelper.distanceAwayInMetres
+                                  .formatDistance(),
                             ),
                             _MetaItem(
                               icon: Icons.access_time_rounded,
@@ -430,8 +432,8 @@ class _PriceBadge extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
 
-    final Color primary = const Color(0xFF2563EB);
-    final Color accent = const Color(0xFF16A34A);
+    const primary = Color(0xFF2563EB);
+    const accent = Color(0xFF16A34A);
 
     BoxDecoration decoration;
 
@@ -442,7 +444,7 @@ class _PriceBadge extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              primary.withValues(alpha:  isDark ? 0.95 : 1.0),
+              primary.withValues(alpha: isDark ? 0.95 : 1.0),
               accent.withValues(alpha: isDark ? 0.90 : 0.95),
             ],
           ),

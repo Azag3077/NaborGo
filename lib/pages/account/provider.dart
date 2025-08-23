@@ -10,7 +10,7 @@ import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../pages/orders/customer/provider.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../contact_support/page.dart';
 import '../current_vendor_profile/provider.dart';
 import '../edit_profile/page.dart';
@@ -102,7 +102,12 @@ class _ProfileNotifier extends Notifier<_State> {
 
     if (!context.mounted) return;
 
-    if (response.hasError) return showToast('Error updating profile picture');
+    if (response.hasError) {
+      return showSnackBar(
+        'Error updating profile picture',
+        SnackBarType.error,
+      );
+    }
 
     ref.read(userProfileProvider.notifier).update((userProfile) {
       return userProfile!.copyWith(photoFileUri: response.data);

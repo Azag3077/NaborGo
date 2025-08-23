@@ -18,26 +18,25 @@ import '../../data/network/constants.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 import '../image_viewer/page.dart';
 import 'chat_hub.dart';
 import 'chat_screen_args.dart';
 
 class _State {
-  _State({
-    this.id,
-    this.message = '',
-    this.emojiShowing = false,
-    this.medias = const [],
-    this.attachments = const [],
-    this.recorderState,
-    this.elapsedDuration,
-    this.username,
-    this.photoFileUri,
-    this.isRegularOrder,
-    this.isLoading = false,
-    this.messages = const []
-  });
+  _State(
+      {this.id,
+      this.message = '',
+      this.emojiShowing = false,
+      this.medias = const [],
+      this.attachments = const [],
+      this.recorderState,
+      this.elapsedDuration,
+      this.username,
+      this.photoFileUri,
+      this.isRegularOrder,
+      this.isLoading = false,
+      this.messages = const []});
 
   final String? id;
   final String message;
@@ -51,34 +50,33 @@ class _State {
   final bool? isRegularOrder;
   final bool isLoading;
   final List<MessageData> messages;
-  _State copyWith({
-    String? id,
-    String? message,
-    bool? emojiShowing,
-    List<String>? medias,
-    List<String>? attachments,
-    RecorderState? recorderState,
-    Duration? elapsedDuration,
-    String? username,
-    String? photoFileUri,
-    bool? isRegularOrder,
-    bool? isLoading,
-    List<MessageData>? messages
-  }) {
+
+  _State copyWith(
+      {String? id,
+      String? message,
+      bool? emojiShowing,
+      List<String>? medias,
+      List<String>? attachments,
+      RecorderState? recorderState,
+      Duration? elapsedDuration,
+      String? username,
+      String? photoFileUri,
+      bool? isRegularOrder,
+      bool? isLoading,
+      List<MessageData>? messages}) {
     return _State(
-      id: id ?? this.id,
-      message: message ?? this.message,
-      emojiShowing: emojiShowing ?? this.emojiShowing,
-      medias: medias ?? this.medias,
-      attachments: attachments ?? this.attachments,
-      recorderState: recorderState ?? this.recorderState,
-      elapsedDuration: elapsedDuration ?? this.elapsedDuration,
-      username: username ?? this.username,
-      photoFileUri: photoFileUri ?? this.photoFileUri,
-      isRegularOrder: isRegularOrder ?? this.isRegularOrder,
-      isLoading: isLoading ?? this.isLoading,
-      messages: messages ?? this.messages
-    );
+        id: id ?? this.id,
+        message: message ?? this.message,
+        emojiShowing: emojiShowing ?? this.emojiShowing,
+        medias: medias ?? this.medias,
+        attachments: attachments ?? this.attachments,
+        recorderState: recorderState ?? this.recorderState,
+        elapsedDuration: elapsedDuration ?? this.elapsedDuration,
+        username: username ?? this.username,
+        photoFileUri: photoFileUri ?? this.photoFileUri,
+        isRegularOrder: isRegularOrder ?? this.isRegularOrder,
+        isLoading: isLoading ?? this.isLoading,
+        messages: messages ?? this.messages);
   }
 }
 
@@ -101,6 +99,7 @@ class ChatNotifier extends StateNotifier<_State> {
   final scrollController = ScrollController();
   final messageController = TextEditingController();
   final GlobalKey<AnimatedListState> listKey = GlobalKey<AnimatedListState>();
+
   //late ListModel<MessageData> list;
 
   final audioController = RecorderController()..bitRate = 16000;
@@ -136,24 +135,31 @@ class ChatNotifier extends StateNotifier<_State> {
     });
 
     Future<void> reconnectedHandler() async {
-      final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
+      final latestTimestamp =
+          state.messages.isNotEmpty ? state.messages.first.sentTime : null;
       await fetchExistingMessages(after: latestTimestamp);
     }
 
     chatHub.setOnReconnected(reconnectedHandler);
-    chatHub.setOnDisconnected(
-        (error) => showToast('Connection lost. Reconnecting...'));
+    chatHub.setOnDisconnected((error) {
+      showSnackBar(
+        'Connection lost. Reconnecting...',
+        SnackBarType.error,
+      );
+    });
 
     await chatHub.connect();
 
-    final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
+    final latestTimestamp =
+        state.messages.isNotEmpty ? state.messages.first.sentTime : null;
     await fetchExistingMessages(after: latestTimestamp);
 
     state = state.copyWith(isLoading: false);
   }
 
-  Future<void> _onResume() async{
-    final latestTimestamp = state.messages.isNotEmpty ? state.messages.first.sentTime : null;
+  Future<void> _onResume() async {
+    final latestTimestamp =
+        state.messages.isNotEmpty ? state.messages.first.sentTime : null;
     await fetchExistingMessages(after: latestTimestamp);
     _clearUnreadChatCount();
   }
@@ -229,7 +235,8 @@ class ChatNotifier extends StateNotifier<_State> {
 
   void onTapProfileImage(BuildContext context) {
     if (args.photoFileUri == null) return;
-    navigateWithFade(context, PhotoPreviewPage(imageUrls: [args.photoFileUri!]));
+    navigateWithFade(
+        context, PhotoPreviewPage(imageUrls: [args.photoFileUri!]));
   }
 
   void onCall() {}
@@ -318,7 +325,10 @@ class ChatNotifier extends StateNotifier<_State> {
       } catch (e) {
         localMessage.status = MessageStatus.failed;
         _pendingRetryMessages.add(localMessage);
-        showToast('Failed to send message. Will retry automatically.');
+        showSnackBar(
+          'Failed to send message. Will retry automatically.',
+          SnackBarType.error,
+        );
       }
     } else {
       await startAudioRecord();
@@ -399,10 +409,16 @@ class ChatNotifier extends StateNotifier<_State> {
       await chatHub.sendMessage(dto.toJson(), sendMessageHubMethod);
       message.status = MessageStatus.sent;
       state = state.copyWith();
-      showToast('Message resent successfully');
+      showSnackBar(
+        'Message resent successfully',
+        SnackBarType.success,
+      );
     } catch (e) {
       message.status = MessageStatus.failed;
-      showToast('Retry failed. Tap to try again.');
+      showSnackBar(
+        'Retry failed. Tap to try again.',
+        SnackBarType.error,
+      );
     }
   }
 
@@ -414,7 +430,7 @@ class ChatNotifier extends StateNotifier<_State> {
 
   Future<void> startAudioRecord() async {
     if (!await audioController.checkPermission()) {
-      showToast('Audio permission not granted');
+      showSnackBar('Audio permission not granted');
       return;
     }
     await audioController.record();

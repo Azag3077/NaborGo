@@ -10,7 +10,7 @@ import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../routers/router.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/snack_bar.dart';
 import '../../login/page.dart';
 import '../../select_signup_type/page.dart';
 import 'base.dart';
@@ -51,7 +51,10 @@ class _Provider {
     pop(context);
 
     if (response.hasError) {
-      return showToast(response.error!.message);
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
     }
 
     if (response.hasData) {

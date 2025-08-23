@@ -7,7 +7,7 @@ import '../../data/enums.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/toast.dart';
+import '../../utils/snack_bar.dart';
 
 final selectSignupTypeProvider =
     NotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -73,7 +73,7 @@ class _Notifier extends Notifier<_State> {
     }
 
     if (!provider.isEmail && user == null) {
-      return showToast('Unable to sign up with ${provider.name}');
+      return showSnackBar('Unable to sign up with ${provider.name}');
     }
 
     final token = await user?.getIdToken();

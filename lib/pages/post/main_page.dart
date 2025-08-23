@@ -148,18 +148,17 @@ class MainDetailsPage extends ConsumerWidget {
                       !status.isPending &&
                       !status.isLost)
                     ServiceAndReferenceLayout(
-                      service: title,
+                      service: 'Post request',
                       reference: reference,
                     ),
 
-                  if (status.isStarted)
-                    DisputeContainer(
-                      dispute: dispute,
-                      username: username,
-                      currentUserId: currentUserId,
-                      onViewDisputeThread: onViewDisputeThread,
-                      onChatUser: onChatUser,
-                    ),
+                  DisputeContainer(
+                    dispute: dispute,
+                    username: username,
+                    currentUserId: currentUserId,
+                    onViewDisputeThread: onViewDisputeThread,
+                    onChatUser: onChatUser,
+                  ),
 
                   PosterProfileAndContactLayout(
                     userType: isCurrentUserCustomer
@@ -176,6 +175,7 @@ class MainDetailsPage extends ConsumerWidget {
                         dispute == null,
                     status: status,
                     isOnHold: dispute != null,
+                    distance: distance,
                     isCurrentUserCustomer: isCurrentUserCustomer,
                     statusDateChanged: createdOn,
                     chatCount: unreadChatCount,
@@ -404,16 +404,12 @@ class DisputeContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    late final Text body;
-    Color color = epicBlue;
-    Color? bgColor;
-    Widget base = .0.verticalSpace;
-    IconData? icon;
+    if (dispute == null) return const SizedBox.shrink();
 
-    if (dispute != null) {
-      color = Colors.amber;
-      icon = Icons.warning;
-      body = Text.rich(
+    return AnimatedStatusBannerWrapper(
+      icon: Icons.warning,
+      color: Colors.amber,
+      body: Text.rich(
         TextSpan(
           children: <InlineSpan>[
             _BoldTextSpan('The job is on hold.'),
@@ -425,39 +421,11 @@ class DisputeContainer extends StatelessWidget {
             ),
           ],
         ),
-      );
-
-      base = AppButton.outlinedPrimary(
+      ),
+      action: AppButton.outlinedPrimary(
         onPressed: onViewDisputeThread,
         text: 'View Dispute Thread',
-      );
-    } else {
-      color = const Color(0xFF30734B);
-      bgColor = const Color(0xFFDAF5E1);
-      icon = Icons.play_circle;
-      body = Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            _BoldTextSpan('Your job is now in progress.'),
-            const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-            _BoldTextSpan(username),
-            const TextSpan(text: ' started cleaning at 135 pm'),
-          ],
-        ),
-      );
-
-      base = AppButton.outlinedPrimary(
-        onPressed: onChatUser,
-        text: 'Chat with $username',
-      );
-    }
-
-    return AnimatedStatusBannerWrapper(
-      icon: icon,
-      color: color,
-      bgColor: bgColor,
-      body: body,
-      action: base,
+      ),
     );
   }
 }

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
-import '../../../../utils/toast.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
 
@@ -46,7 +46,7 @@ abstract class VendorRegularOrderNotifier<State,
 
   void _stopSilentlyReloadingAnim() =>
       WidgetsBinding.instance.addPostFrameCallback(
-              (_) => _mainNotifier.updateSilentlyReloading(false));
+          (_) => _mainNotifier.updateSilentlyReloading(false));
 
   Future<void> updateState() async {
     _mainNotifier.updateSilentlyReloading(true);
@@ -75,12 +75,16 @@ abstract class VendorRegularOrderNotifier<State,
     if (!context.mounted) return null;
 
     if (response.hasError) {
-      showToast(response.error!.message);
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
       return false;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order declined successfully!')),
+    showSnackBar(
+      'Order declined successfully!',
+      SnackBarType.success,
     );
 
     return true;
@@ -93,12 +97,16 @@ abstract class VendorRegularOrderNotifier<State,
     if (!context.mounted) return null;
 
     if (response.hasError) {
-      showToast(response.error!.message);
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
       return null;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order accepted successfully!')),
+    showSnackBar(
+      'Order accepted successfully!',
+      SnackBarType.success,
     );
 
     return response.data;
@@ -126,12 +134,16 @@ abstract class VendorRegularOrderNotifier<State,
     if (!context.mounted) return null;
 
     if (response.hasError) {
-      showToast(response.error!.message);
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
       return false;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Price accepted successfully!')),
+    showSnackBar(
+      'Price accepted successfully!',
+      SnackBarType.success,
     );
     return true;
   }
@@ -177,12 +189,16 @@ abstract class VendorRegularOrderNotifier<State,
     if (!context.mounted) return null;
 
     if (response.hasError) {
-      showToast(response.error!.message);
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
       return null;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Price proposed successfully!')),
+    showSnackBar(
+      'Price proposed successfully!',
+      SnackBarType.success,
     );
 
     pop(context);
