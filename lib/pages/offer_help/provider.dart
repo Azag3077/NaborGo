@@ -147,6 +147,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       id: postId,
       response: state.description,
       price: state.price,
+      filePaths: state.filePaths.toList(),
     );
 
     if (!context.mounted) return;
