@@ -12,9 +12,13 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
+import '../../../core/services/ads_handler.dart';
+import '../../../data/models/ad.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
+import '../ad_skeleton.dart';
+import '../ad_provider.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
@@ -130,62 +134,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ),
 
               // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
-              SwiperView(
-                children: List.generate(3, (_) {
-                  return Container(
-                    padding: EdgeInsets.only(left: 18.0.w),
-                    decoration: BoxDecoration(
-                      color: epicBlue,
-                      borderRadius: BorderRadius.circular(16.0.r),
-                      image: const DecorationImage(
-                        image: AssetImage(ImageAssetNames.cash),
-                        alignment: Alignment.centerRight,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Earn',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: Colors.white,
-                            fontSize: 12.0.spMin,
-                            height: 1,
-                          ),
-                        ),
-                        Text(
-                          'Extra cash with',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontFamily: r'Georama',
-                            color: Colors.white,
-                            fontSize: 16.0.spMin,
-                            height: 1,
-                          ),
-                        ),
-                        Image.asset(
-                          Work4MeAssetsPath.logo,
-                          height: 32.0.h,
-                          color: Colors.white,
-                        ),
-                        Text(
-                          'Work with people and earn extra',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                            fontSize: 12.0.spMin,
-                            height: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ),
+              (() {
+                final AsyncValue<List<AdDto>> asyncAds = ref.watch(homeSwiperAdsProvider);
+                return asyncAds.when(
+                  loading: () => SliverToBoxAdapter(child: AdSkeleton(height: 140.0.h)),
+                  error:   (Object err, StackTrace st) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+                  data:    (List<AdDto> ads) {
+                    if (ads.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
 
+                    final List<Widget> children = ads
+                        .map((AdDto ad) => AdCard(ad: ad, onTap: () => handleAdTap(context, ad)))
+                        .toList(growable: false);
+
+                    return SwiperView(children: children);
+                  },
+                );
+              }()),
               SliverToBoxAdapter(
                 child: ColoredBox(
                   color: sectionColor,
