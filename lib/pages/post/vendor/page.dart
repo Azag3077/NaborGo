@@ -208,6 +208,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
           notifier.onChatUser(context, orderId!, username, profileImage),
       onCallUser: () => notifier.onCallUser(context, username),
       onOpenMaps: () => notifier.openUserAddressOnMap(address!),
+      onMoreOption: () => notifier.onMoreOption(context, offer),
       reference: reference?.split('-').first,
     );
   }

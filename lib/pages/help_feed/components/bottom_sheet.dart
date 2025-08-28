@@ -37,7 +37,7 @@ class _ListTile extends StatelessWidget {
         text,
         style: TextStyle(
           fontWeight: FontWeight.w500,
-          color: Colors.black.withValues(alpha: .7),
+          color: fgColor ?? Colors.black.withValues(alpha: .7),
           fontSize: 15.0.spMin,
         ),
       ),
@@ -49,9 +49,14 @@ class _ListTile extends StatelessWidget {
 }
 
 class PostMoreOptionsBottomSheetContent extends StatelessWidget {
-  const PostMoreOptionsBottomSheetContent(this.isOwner, {super.key});
+  const PostMoreOptionsBottomSheetContent({
+    super.key,
+    required this.isOwner,
+    required this.showEditOffer,
+  });
 
   final bool isOwner;
+  final bool showEditOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -59,15 +64,16 @@ class PostMoreOptionsBottomSheetContent extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _ListTile(
-            key: const ValueKey(PostAction.share),
-            icon: Transform.flip(
-              flipX: true,
-              child: const Icon(CupertinoIcons.reply, size: 20),
+          if (!showEditOffer)
+            _ListTile(
+              key: const ValueKey(PostAction.share),
+              icon: Transform.flip(
+                flipX: true,
+                child: const Icon(CupertinoIcons.reply, size: 20),
+              ),
+              text: 'Share post',
+              onTap: () => pop(context, PostAction.share),
             ),
-            text: 'Share post',
-            onTap: () => pop(context, PostAction.share),
-          ),
           if (isOwner) ...[
             _ListTile(
               key: const ValueKey(PostAction.edit),
@@ -82,13 +88,29 @@ class PostMoreOptionsBottomSheetContent extends StatelessWidget {
               fgColor: pryRed,
               onTap: () => pop(context, PostAction.delete),
             ),
-          ] else
+          ] else ...[
+            if (showEditOffer)
+              _ListTile(
+                key: const ValueKey(PostAction.edit),
+                iconData: Icons.drive_file_rename_outline,
+                text: 'Edit offer',
+                onTap: () => pop(context, PostAction.edit),
+              ),
             _ListTile(
               key: const ValueKey(PostAction.report),
               iconData: CupertinoIcons.exclamationmark_octagon,
               text: 'Report as spam',
               onTap: () => pop(context, PostAction.report),
             ),
+            if (showEditOffer)
+              _ListTile(
+                key: const ValueKey(PostAction.delete),
+                iconData: CupertinoIcons.trash,
+                text: 'Delete offer',
+                fgColor: pryRed,
+                onTap: () => pop(context, PostAction.delete),
+              ),
+          ],
           16.0.verticalSpace,
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/spinner.dart';
 import '../../../data/enums.dart';
+import '../../../data/models/offer.dart';
 import '../../../data/models/orders.dart';
 import '../../../data/network/api_services/dispute.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -135,5 +136,11 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final prevValue = ref.read(mainPageProvider).value!;
     final value = prevValue.copyWith(status: status);
     ref.read(mainPageProvider.notifier).updateState(value);
+  }
+
+  void onMoreOption(BuildContext context, Offer? offer) {
+    final details = offer ?? getPostDetailsFromCommunity;
+    final notifier = ref.read(communityTabProvider.notifier);
+    notifier.onMoreOption(context, details, false, true);
   }
 }

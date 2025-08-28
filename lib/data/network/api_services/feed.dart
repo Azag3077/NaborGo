@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/extensions/string.dart';
 import '../../models/feed.dart';
 import '../../models/vendor_service.dart';
+import '../../utils.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
 
@@ -113,8 +114,7 @@ abstract class FeedController {
       if (path.isUrl) {
         data.fields.add(MapEntry('CurrentFileUris', path));
       } else {
-        final filename = path.split('/').last;
-        final file = await MultipartFile.fromFile(path, filename: filename);
+        final file = await multipartFile(path);
         data.files.add(MapEntry(key, file));
       }
     }
@@ -168,6 +168,8 @@ abstract class FeedController {
     required int id,
     required String response,
     required String price,
+    required List<String> filePaths,
+    required bool edit,
   }) async {
     final data = FormData.fromMap({
       'PostId': id,
@@ -179,8 +181,25 @@ abstract class FeedController {
       data.fields.add(MapEntry('Response', response));
     }
 
+    final key = edit ? 'NewFiles' : 'Files';
+
+    for (String path in filePaths) {
+      if (path.isUrl) {
+        data.fields.add(MapEntry('CurrentFileUris', path));
+      } else {
+        final file = await multipartFile(path);
+        data.files.add(MapEntry(key, file));
+      }
+    }
+
     try {
-      final response = await DioClient.dio.post('/post-offers', data: data);
+      final response = await DioClient.dio.request(
+        '/post-offers',
+        data: data,
+        options: Options(
+          method: edit ? 'put' : 'post',
+        ),
+      );
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
