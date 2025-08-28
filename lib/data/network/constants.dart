@@ -1,6 +1,6 @@
 const apiKey = 1;
 const apiVersion = 1;
-const baseUrl = 'https://1bbed33cc0e0.ngrok-free.app/';
+const baseUrl = 'https://9671bef9b1d7.ngrok-free.app/';
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';
@@ -22,6 +22,7 @@ const vendorOrderEndpoint = '/vendor/orders';
 const vendorOrderMessagesEndpoint = '/vendor/order-messages';
 const postOrderMessagesEndpoint = '/post/order-messages';
 const generatePaymentLinkEndpoint = '/invoices/generate-link';
+const adsEndpoint = '/ads?placement=1';
 
 // ENDPOINT PATHS
 const orderMessagePath = 'order-message';

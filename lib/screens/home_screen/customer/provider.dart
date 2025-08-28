@@ -18,6 +18,7 @@ import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen_provider.dart';
+import '../ad_provider.dart';
 import '../pending_action_seen_storage.dart';
 import 'notifier.dart';
 
@@ -42,6 +43,7 @@ class _Provider {
   Future<void> refreshState([bool showLoadingState = false]) async {
     ref.invalidate(customerPendingActionsProvider);
     ref.invalidate(homeServicesFutureProvider);
+    ref.invalidate(homeSwiperAdsProvider);
 
     if (showLoadingState) {
       return await ref.read(communityTabProvider.notifier).onRetry();
