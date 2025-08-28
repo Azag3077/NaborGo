@@ -168,7 +168,6 @@ abstract class FeedController {
     required int id,
     required String response,
     required String price,
-    required List<String> filePaths,
     required bool edit,
   }) async {
     final data = FormData.fromMap({
@@ -179,17 +178,6 @@ abstract class FeedController {
 
     if (response.isNotEmpty) {
       data.fields.add(MapEntry('Response', response));
-    }
-
-    final key = edit ? 'NewFiles' : 'Files';
-
-    for (String path in filePaths) {
-      if (path.isUrl) {
-        data.fields.add(MapEntry('CurrentFileUris', path));
-      } else {
-        final file = await multipartFile(path);
-        data.files.add(MapEntry(key, file));
-      }
     }
 
     try {
