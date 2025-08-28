@@ -6,6 +6,7 @@ import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/models/feed.dart';
+import '../../data/models/offer.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../data/network/constants.dart';
 import '../../providers/pagination.dart';
@@ -19,34 +20,49 @@ import 'my_post/provider.dart';
 abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
   Future<void> onMoreOption(
     BuildContext context,
-    dynamic post,
+    dynamic details,
     bool isOwner,
-    bool shouldPopPage,
-  ) async {
+    bool shouldPopPage, {
+    bool showEditOffer = false,
+  }) async {
     final action = await showModalBottomSheet<PostAction?>(
       context: context,
-      useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => PostMoreOptionsBottomSheetContent(isOwner),
+      builder: (_) => PostMoreOptionsBottomSheetContent(
+        isOwner: isOwner,
+        showEditOffer: details is Offer,
+      ),
     );
 
     if (!context.mounted || action == null) return;
 
     switch (action) {
       case PostAction.share:
-        return onShare(context, post.id, post.title);
+        return onShare(context, details.id, details.title);
       case PostAction.edit:
-        return _onEdit(
+        if (isOwner) {
+          return _onEditPost(
+            context,
+            id: details.id,
+            title: details.title,
+            content: details.content,
+            fileUris: details.fileUris,
+          );
+        }
+
+        final offer = details as Offer;
+        return _onEditOffer(
           context,
-          id: post.id,
-          title: post.title,
-          content: post.content,
-          fileUris: post.fileUris,
+          id: details.id,
+          price: offer.price,
+          response: offer.response,
+          // fileUris: offer.fileUris,
+          fileUris: [],
         );
       case PostAction.delete:
-        return _onDelete(context, post.id, shouldPopPage);
+        return _onDelete(context, details.id, isOwner, shouldPopPage);
       case PostAction.report:
-        return _onReport(context, post);
+        return _onReport(context, details);
     }
   }
 
@@ -60,7 +76,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     );
   }
 
-  void _onEdit(
+  void _onEditPost(
     BuildContext context, {
     required int id,
     required String title,
@@ -77,17 +93,37 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     );
   }
 
+  void _onEditOffer(
+    BuildContext context, {
+    required int id,
+    required num price,
+    String? response,
+    List<String>? fileUris,
+  }) {
+    final notifier = ref.read(navigationScreenProvider.notifier);
+    notifier.showOfferBottomSheet(
+      context,
+      id,
+      true,
+      price: price.toString(),
+      response: response,
+      fileUris: fileUris,
+    );
+  }
+
   Future<void> _onDelete(
     BuildContext context,
     int postId,
+    bool isOwner,
     bool shouldPopPage,
   ) async {
+    final name = isOwner ? 'post' : 'offer';
     final canDelete = await showDialog<bool?>(
       context: context,
       builder: (context) {
-        return const ConfirmActionBottomSheetContent(
-          title: 'Delete this post?',
-          subtitle: 'Are you sure you want to delete this post?',
+        return ConfirmActionBottomSheetContent(
+          title: 'Delete this $name?',
+          subtitle: 'Are you sure you want to delete this $name?',
           icon: ImageAssetNames.trashCan,
           isError: true,
         );
@@ -122,7 +158,6 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
   Future<void> _onReport(BuildContext context, PostDetails post) async {
     final spamType = await showModalBottomSheet<int?>(
       context: context,
-      useSafeArea: true,
       showDragHandle: true,
       builder: (_) => const ReportAsSpamBottomSheetContent(),
     );

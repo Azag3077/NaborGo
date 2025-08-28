@@ -136,6 +136,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     GlobalKey<FormState> formKey,
     int postId,
     bool pageIsActive,
+    bool edit,
   ) async {
     final pNotifier = ref.read(profileNotifierProvider.notifier);
     if (pNotifier.isGuestUser(context, 'make an offer')) return;
@@ -147,6 +148,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       id: postId,
       response: state.description,
       price: state.price,
+      filePaths: state.filePaths.toList(),
+      edit: edit,
     );
 
     if (!context.mounted) return;

@@ -6,6 +6,7 @@ import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../core/extensions/animation.dart';
+import '../../core/extensions/num.dart';
 import '../../utils/validators.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import '../vendor_profile/components/buttons.dart';
@@ -195,9 +196,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                               child: const Center(child: Text('₦')),
                             ),
                             keyboardType: TextInputType.number,
-                            inputFormatters: const <NumberInputFormatter>[
-                              NumberInputFormatter()
-                            ],
+                            inputFormatters: const [NumberInputFormatter()],
                             validator: Validator.validateName,
                             onChanged: notifier.updatePrice,
                             controller: _priceController,
@@ -216,9 +215,8 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             presets: _pricePresets,
                             currentValue: typedAmount,
                             onSelected: (int value) {
-                              _priceController.text = value.toString();
+                              _priceController.text = value.delimit();
                               notifier.updatePrice(value.toString());
-                              setState(() {}); // reflect selection immediately
                             },
                           ),
 
@@ -323,13 +321,14 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                                     _formKey,
                                     widget.postId,
                                     widget.pageIsActive,
+                                    widget.price.isNotEmpty,
                                   ),
                           padding: EdgeInsets.symmetric(
                             vertical: 18.0.h,
                             horizontal: 48.0.w,
                           ),
-                          text:
-                              '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
+                          text: '${widget.price.isEmpty ? '' : 'Edit '}'
+                              'Offer help',
                         ),
                       ),
                     ),
@@ -395,7 +394,7 @@ class _PricePresetChips extends StatelessWidget {
       children: display.map((int v) {
         final bool isSelected = currentValue == v;
         return ChoiceChip(
-          label: Text('₦$v'),
+          label: Text(v.toPrice()),
           selected: isSelected,
           onSelected: (_) => onSelected(v),
           labelStyle: TextStyle(
@@ -410,6 +409,7 @@ class _PricePresetChips extends StatelessWidget {
                 : Colors.blueGrey.shade200,
             width: 1,
           ),
+          checkmarkColor: Colors.white,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         );
       }).toList(),

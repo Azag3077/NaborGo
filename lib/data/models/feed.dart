@@ -33,9 +33,14 @@ class PostDetails {
 
   factory PostDetails.fromJson(Map<String, dynamic> json, [String? userId]) {
     final hasSubmittedOffer = json['hasSubmittedOffer'];
-    final status = hasSubmittedOffer || userId == json['userId']
-        ? RegularOrderStatus.$Pending
-        : RegularOrderStatus.$Available;
+
+    final status = RegularOrderStatus.values.singleWhere(
+      (e) => e.label == json['state'],
+      orElse: () => hasSubmittedOffer || userId == json['userId']
+          ? RegularOrderStatus.$Pending
+          : RegularOrderStatus.$Available,
+    );
+
     return PostDetails(
       id: json['id'],
       userId: json['userId'],
@@ -85,7 +90,8 @@ class PostDetails {
   factory PostDetails.mapForAcceptedPostScreen(Map<String, dynamic> json) {
     return PostDetails(
       postId: int.tryParse(json['Id'].toString()) ?? 0,
-      id: int.tryParse(json['Id'].toString()) ?? 0, //TODO
+      id: int.tryParse(json['Id'].toString()) ?? 0,
+      //TODO
       userId: json['UserId'],
       title: json['Title'],
       content: json['Content'],
