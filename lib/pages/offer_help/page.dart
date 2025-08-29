@@ -3,13 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/app_buttons.dart';
-import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../core/extensions/animation.dart';
 import '../../core/extensions/num.dart';
 import '../../utils/validators.dart';
-import '../vendor_profile/components/bottom_sheet.dart';
-import '../vendor_profile/components/buttons.dart';
 import 'provider.dart';
 
 class OfferHelpPage extends ConsumerStatefulWidget {
@@ -17,16 +14,14 @@ class OfferHelpPage extends ConsumerStatefulWidget {
     super.key,
     required this.postId,
     required this.pageIsActive,
-    this.price = '',
+    this.price = 0,
     this.response = '',
-    this.fileUris = const <String>[],
   });
 
   final int postId;
-  final String price;
+  final num price;
   final String response;
   final bool pageIsActive;
-  final List<String> fileUris;
 
   @override
   ConsumerState<OfferHelpPage> createState() => _OfferHelpPageState();
@@ -43,15 +38,11 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _priceController.text = widget.price;
-      _responseController.text = widget.response;
-      final notifier = ref.read(offerHelpPageProvider.notifier);
-      notifier.addImages(widget.fileUris);
+    _priceController.text = widget.price.delimit();
+    _responseController.text = widget.response;
 
-      _priceController.addListener(_controllerListener);
-      _responseController.addListener(_controllerListener);
-    });
+    _priceController.addListener(_controllerListener);
+    _responseController.addListener(_controllerListener);
   }
 
   @override
@@ -119,7 +110,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                 child: Column(
                   children: <Widget>[
                     Text(
-                      '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
+                      '${widget.price == 0 ? '' : 'Edit '}Offer help',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 20.0.spMin,
@@ -141,7 +132,10 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
               Flexible(
                 child: Container(
                   margin: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
-                  padding: EdgeInsets.fromLTRB(12.0.w, 12.0.h, 12.0.w, 12.0.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.0.w,
+                    vertical: 20.0.h,
+                  ),
                   decoration: BoxDecoration(
                     color: surface,
                     borderRadius: BorderRadius.circular(16.0.r),
@@ -160,28 +154,6 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           // Media summary (if any)
-                          if (state.filePaths.isNotEmpty) ...<Widget>[
-                            const _SectionTitle(
-                              icon: Icons.photo_library_outlined,
-                              title: 'Attachments',
-                            ),
-                            6.0.verticalSpace,
-                            Row(
-                              children: <Widget>[
-                                Icon(Icons.attach_file,
-                                    size: 18.0.sp,
-                                    color: Colors.blueGrey.shade600),
-                                6.0.horizontalSpace,
-                                Text(
-                                  '${state.filePaths.length} image${state.filePaths.length == 1 ? '' : 's'} attached',
-                                  style: TextStyle(
-                                      color: Colors.blueGrey.shade700,
-                                      fontSize: 12.5.sp),
-                                ),
-                              ],
-                            ),
-                            10.0.verticalSpace,
-                          ],
 
                           // Amount
                           const _SectionTitle(
@@ -202,14 +174,17 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             controller: _priceController,
                           ),
                           // Helper text under the amount input
-                          Text('Tap a suggestion or enter any amount.',
-                              style: helperStyle),
+                          Text(
+                            'Tap a suggestion or enter any amount.',
+                            style: helperStyle,
+                          ),
 
                           14.0.verticalSpace,
 
                           const _SectionTitle(
-                              icon: Icons.sell_outlined,
-                              title: 'Suggested prices'),
+                            icon: Icons.sell_outlined,
+                            title: 'Suggested prices',
+                          ),
                           8.0.verticalSpace,
                           _PricePresetChips(
                             presets: _pricePresets,
@@ -230,66 +205,19 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           8.0.verticalSpace,
                           CustomTextFormField(
                             labelText: 'Short note (Optional)',
-                            hintText:
-                                'Describe how you can help or any requirements',
+                            hintText: 'Describe how you can '
+                                'help or any requirements',
                             onChanged: notifier.updateDescription,
                             textCapitalization: TextCapitalization.sentences,
                             maxLength: 400,
                             maxLines: 3,
                             controller: _responseController,
+                            margin: EdgeInsets.zero,
                           ),
-                          Text('Leave blank if you have nothing to add.',
-                              style: helperStyle),
-
-                          12.0.verticalSpace,
-
-                          // Attach
-                          const _SectionTitle(
-                              icon: Icons.attach_file,
-                              title: 'Attachments (Optional)'),
-                          8.0.verticalSpace,
-                          SelectionOutlinedButton<AttachMode>(
-                            prefixIcon: const Icon(Icons.attach_file,
-                                color: Color(0XFF717171)),
-                            hintText: 'Attach images',
-                            itemBuilder: (AttachMode item) {
-                              return Row(
-                                spacing: 8.0.w,
-                                children: <Widget>[
-                                  Icon(
-                                    item.isCamera
-                                        ? Icons.camera_alt_outlined
-                                        : Icons.image_outlined,
-                                    color: Colors.blueGrey.shade600,
-                                  ),
-                                  Flexible(
-                                    child: Text(
-                                      item.text,
-                                      style: TextStyle(
-                                          color: Colors.blueGrey.shade600),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                            items: AttachMode.values,
-                            onSelected: (AttachMode mode) {
-                              if (mode.isCamera) {
-                                return notifier.takePicture().ignore();
-                              }
-                              notifier.openFilePicker();
-                            },
+                          Text(
+                            'Leave blank if you have nothing to add.',
+                            style: helperStyle,
                           ),
-
-                          ...state.filePaths.map((String path) {
-                            return FileDetailsContainer(
-                              image: path,
-                              onRemoveImage: (String img) =>
-                                  notifier.removeImage(img),
-                            );
-                          }),
-
-                          8.0.verticalSpace,
                         ],
                       ),
                     ),
@@ -321,13 +249,13 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                                     _formKey,
                                     widget.postId,
                                     widget.pageIsActive,
-                                    widget.price.isNotEmpty,
+                                    widget.price != 0,
                                   ),
                           padding: EdgeInsets.symmetric(
                             vertical: 18.0.h,
                             horizontal: 48.0.w,
                           ),
-                          text: '${widget.price.isEmpty ? '' : 'Edit '}'
+                          text: '${widget.price == 0 ? '' : 'Edit '}'
                               'Offer help',
                         ),
                       ),

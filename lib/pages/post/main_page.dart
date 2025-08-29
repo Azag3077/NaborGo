@@ -123,6 +123,7 @@ class MainDetailsPage extends ConsumerWidget {
     final currentUserId = ref.watch(userProfileProvider)?.id;
     final unreadChatCount = unreadChatCounts[orderId] ?? 0;
 
+    print(extraDetails);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Order Details'),
@@ -223,7 +224,7 @@ class MainDetailsPage extends ConsumerWidget {
                                   style: Work4MeTextStyle.postFooterAction,
                                 ),
                               IconButton(
-                                onPressed: () {},
+                                onPressed: onMoreOption,
                                 icon: const Icon(Icons.more_horiz),
                                 style: IconButton.styleFrom(
                                   tapTargetSize:
@@ -348,31 +349,30 @@ class MainDetailsPage extends ConsumerWidget {
                       onOfferProfile: onOfferProfile!,
                     ),
 
-                  if (extraDetails != null)
-                    if ((status.isAccepted || status.isAwaitingPayment) &&
-                        dispute == null) ...[
-                      32.0.verticalSpace,
-                      Center(
-                        child: Text(
-                          'Having issue with this order?',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
+                  if ((status.isAccepted || status.isAwaitingPayment) &&
+                      dispute == null) ...[
+                    24.0.verticalSpace,
+                    Center(
+                      child: Text(
+                        'Having issue with this order?',
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      8.0.verticalSpace,
-                      Center(
-                        child: AppButton.outlinedPrimary(
-                          text: 'Report a Problem',
-                          onPressed: onReportIssue,
-                        ),
+                    ),
+                    8.0.verticalSpace,
+                    Center(
+                      child: AppButton.outlinedPrimary(
+                        text: 'Report a Problem',
+                        onPressed: onReportIssue,
                       ),
-                    ],
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: expandBottomSheet == null
+      bottomNavigationBar: expandBottomSheet == null && dispute == null
           ? ActionButton(
               isCurrentUserCustomer: isCurrentUserCustomer,
               status: status,

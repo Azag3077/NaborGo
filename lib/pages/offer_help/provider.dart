@@ -1,14 +1,12 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../main.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/snack_bar.dart';
 import '../account/provider.dart';
@@ -22,27 +20,22 @@ final offerHelpPageProvider =
 
 class _State {
   const _State({
-    this.filePaths = const {},
     this.price = '',
     this.description = '',
   });
 
-  final Set<String> filePaths;
   final String price;
   final String description;
 
-  bool get canPop =>
-      description.trim().isEmpty && price.isEmpty && filePaths.isEmpty;
+  bool get canPop => description.trim().isEmpty && price.isEmpty;
 
   bool get canPost => price.trim().isNotEmpty;
 
   _State copyWith({
-    Set<String>? filePaths,
     String? price,
     String? description,
   }) {
     return _State(
-      filePaths: filePaths ?? this.filePaths,
       price: price ?? this.price,
       description: description ?? this.description,
     );
@@ -50,9 +43,6 @@ class _State {
 }
 
 class _Notifier extends AutoDisposeNotifier<_State> {
-  bool _isPicking = false;
-  final _maxMediaLength = 5;
-
   @override
   _State build() => const _State();
 
@@ -84,53 +74,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void updateDescription(String value) =>
       state = state.copyWith(description: value);
 
-  Future<void> openFilePicker() async {
-    if (_isPicking || !_canPickMoreMedia()) return;
-
-    _isPicking = true;
-    final result = await ImagePicker().pickMultiImage();
-    _isPicking = false;
-
-    final lst = [...state.filePaths, ...result.map((e) => e.path)];
-
-    if (lst.length > _maxMediaLength) {
-      showSnackBar('Can not upload more than $_maxMediaLength media');
-    }
-
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
-    state = state.copyWith(filePaths: filePaths.toSet());
-  }
-
-  Future<void> takePicture() async {
-    if (_isPicking || !_canPickMoreMedia()) return;
-
-    _isPicking = true;
-    final result = await ImagePicker().pickImage(source: ImageSource.camera);
-    _isPicking = false;
-
-    if (result == null) return;
-
-    final lst = [...state.filePaths, result.path];
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
-    state = state.copyWith(filePaths: filePaths.toSet());
-  }
-
-  bool _canPickMoreMedia() {
-    if (state.filePaths.length < _maxMediaLength) return true;
-
-    showSnackBar('Can not upload more than $_maxMediaLength media');
-    return false;
-  }
-
-  void removeImage(String image) {
-    state.filePaths.remove(image);
-    state = state.copyWith(filePaths: {...state.filePaths});
-  }
-
-  void addImages(List<String>? images) {
-    state = state.copyWith(filePaths: images?.toSet());
-  }
-
   Future<void> onPostRequest(
     BuildContext context,
     GlobalKey<FormState> formKey,
@@ -147,8 +90,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final result = await FeedController.offerFeed(
       id: postId,
       response: state.description,
-      price: state.price,
-      filePaths: state.filePaths.toList(),
+      price: state.price.replaceAll(',', ''),
       edit: edit,
     );
 
@@ -162,39 +104,42 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       );
     }
 
-    const status = RegularOrderStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);
-    notifier.updateStatus(postId, status);
+
+    if (!edit) {
+      const status = RegularOrderStatus.$Pending;
+      notifier.updateStatus(postId, status);
+    }
+
     ref.invalidate(postAddressAndFilesFutureProvider(postId));
-    _handleSuccess(context, postId, pageIsActive);
+    pop(context);
+    _handleSuccess(postId, pageIsActive);
   }
 
-  Future<void> _handleSuccess(
-    BuildContext context,
-    int postId,
-    bool pageIsActive,
-  ) async {
+  Future<void> _handleSuccess(int postId, bool pageIsActive) async {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
       isScrollControlled: true,
-      barrierColor: Colors.transparent,
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
-      builder: (_) => SuccessfulBottomSheet(
+      builder: (_) => const SuccessfulBottomSheet(
         title: 'Offer Sent',
         actionButtonText: 'View your offer',
-        showBackButton: pageIsActive,
+        showBackButton: true,
       ),
     );
 
     if (!context.mounted || result is! int) return;
 
     if (result == 0) {
-      if (pageIsActive) return pop(context);
+      if (pageIsActive) return;
 
-      return pushReplacementNamed(
+      return pushNamed(
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
@@ -203,7 +148,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           isOwnedByCurrentUser: false,
           routedFrom: PostOrderDetailsRoutedFrom.community,
         ),
-      );
+      ).ignore();
     }
 
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);

@@ -168,7 +168,6 @@ abstract class FeedController {
     required int id,
     required String response,
     required String price,
-    required List<String> filePaths,
     required bool edit,
   }) async {
     final data = FormData.fromMap({
@@ -179,17 +178,6 @@ abstract class FeedController {
 
     if (response.isNotEmpty) {
       data.fields.add(MapEntry('Response', response));
-    }
-
-    final key = edit ? 'NewFiles' : 'Files';
-
-    for (String path in filePaths) {
-      if (path.isUrl) {
-        data.fields.add(MapEntry('CurrentFileUris', path));
-      } else {
-        final file = await multipartFile(path);
-        data.files.add(MapEntry(key, file));
-      }
     }
 
     try {
@@ -206,9 +194,13 @@ abstract class FeedController {
     }
   }
 
-  static Future<ApiResponse<bool>> deleteFeed(int id) async {
+  static Future<ApiResponse<bool>> deletePostOrOffer(
+    int id,
+    bool isPost,
+  ) async {
+    final path = isPost ? '/posts' : '/post-offers';
     try {
-      await DioClient.dio.delete('/posts', queryParameters: {'id': id});
+      await DioClient.dio.delete(path, queryParameters: {'id': id});
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
