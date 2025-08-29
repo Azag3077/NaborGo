@@ -223,7 +223,7 @@ class MainDetailsPage extends ConsumerWidget {
                                   style: Work4MeTextStyle.postFooterAction,
                                 ),
                               IconButton(
-                                onPressed: () {},
+                                onPressed: onMoreOption,
                                 icon: const Icon(Icons.more_horiz),
                                 style: IconButton.styleFrom(
                                   tapTargetSize:
