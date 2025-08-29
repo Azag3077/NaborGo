@@ -372,7 +372,7 @@ class MainDetailsPage extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: expandBottomSheet == null
+      bottomNavigationBar: expandBottomSheet == null && dispute == null
           ? ActionButton(
               isCurrentUserCustomer: isCurrentUserCustomer,
               status: status,
