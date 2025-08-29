@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
+import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/feed.dart';
@@ -13,6 +14,7 @@ import '../../providers/pagination.dart';
 import '../../routers/router.dart';
 import '../../screens/navigation_bar_screen/provider.dart';
 import '../../utils/snack_bar.dart';
+import '../order_details/providers.dart';
 import 'community/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'my_post/provider.dart';
@@ -24,6 +26,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     bool isOwner,
     bool shouldPopPage, {
     bool showEditOffer = false,
+    int? postId,
   }) async {
     final action = await showModalBottomSheet<PostAction?>(
       context: context,
@@ -53,14 +56,17 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
         final offer = details as Offer;
         return _onEditOffer(
           context,
-          id: details.id,
+          id: postId!,
           price: offer.price,
           response: offer.response,
-          // fileUris: offer.fileUris,
-          fileUris: [],
         );
       case PostAction.delete:
-        return _onDelete(context, details.id, isOwner, shouldPopPage);
+        return _onDelete(
+          context,
+          postId ?? details.id,
+          isOwner,
+          shouldPopPage,
+        );
       case PostAction.report:
         return _onReport(context, details);
     }
@@ -98,16 +104,14 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     required int id,
     required num price,
     String? response,
-    List<String>? fileUris,
   }) {
     final notifier = ref.read(navigationScreenProvider.notifier);
     notifier.showOfferBottomSheet(
       context,
       id,
       true,
-      price: price.toString(),
+      price: price,
       response: response,
-      fileUris: fileUris,
     );
   }
 
@@ -133,7 +137,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     if (canDelete != true || !context.mounted) return;
 
     showSpinnerDialog(context);
-    final result = await FeedController.deleteFeed(postId);
+    final result = await FeedController.deletePostOrOffer(postId, isOwner);
 
     if (!context.mounted) return;
 
@@ -145,13 +149,21 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
         SnackBarType.error,
       );
     }
-    if (shouldPopPage) pop(context);
 
-    if (ref.exists(myPostTabProvider)) {
-      ref.read(myPostTabProvider.notifier).removeSingle(postId);
-    }
-    if (ref.exists(communityTabProvider)) {
-      ref.read(communityTabProvider.notifier).removeSingle(postId);
+    if (isOwner) {
+      if (shouldPopPage) pop(context);
+
+      if (ref.exists(myPostTabProvider)) {
+        ref.read(myPostTabProvider.notifier).removeSingle(postId);
+      }
+      if (ref.exists(communityTabProvider)) {
+        ref.read(communityTabProvider.notifier).removeSingle(postId);
+      }
+    } else {
+      const status = RegularOrderStatus.$Available;
+      final notifier = ref.read(communityTabProvider.notifier);
+      notifier.updateStatus(postId, status);
+      ref.invalidate(postAddressAndFilesFutureProvider(postId));
     }
   }
 

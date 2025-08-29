@@ -14,16 +14,14 @@ class OfferHelpPage extends ConsumerStatefulWidget {
     super.key,
     required this.postId,
     required this.pageIsActive,
-    this.price = '',
+    this.price = 0,
     this.response = '',
-    this.fileUris = const <String>[],
   });
 
   final int postId;
-  final String price;
+  final num price;
   final String response;
   final bool pageIsActive;
-  final List<String> fileUris;
 
   @override
   ConsumerState<OfferHelpPage> createState() => _OfferHelpPageState();
@@ -40,13 +38,11 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _priceController.text = widget.price;
-      _responseController.text = widget.response;
+    _priceController.text = widget.price.delimit();
+    _responseController.text = widget.response;
 
-      _priceController.addListener(_controllerListener);
-      _responseController.addListener(_controllerListener);
-    });
+    _priceController.addListener(_controllerListener);
+    _responseController.addListener(_controllerListener);
   }
 
   @override
@@ -114,7 +110,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                 child: Column(
                   children: <Widget>[
                     Text(
-                      '${widget.price.isEmpty ? '' : 'Edit '}Offer help',
+                      '${widget.price == 0 ? '' : 'Edit '}Offer help',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 20.0.spMin,
@@ -253,13 +249,13 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                                     _formKey,
                                     widget.postId,
                                     widget.pageIsActive,
-                                    widget.price.isNotEmpty,
+                                    widget.price != 0,
                                   ),
                           padding: EdgeInsets.symmetric(
                             vertical: 18.0.h,
                             horizontal: 48.0.w,
                           ),
-                          text: '${widget.price.isEmpty ? '' : 'Edit '}'
+                          text: '${widget.price == 0 ? '' : 'Edit '}'
                               'Offer help',
                         ),
                       ),

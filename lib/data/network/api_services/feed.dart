@@ -194,9 +194,13 @@ abstract class FeedController {
     }
   }
 
-  static Future<ApiResponse<bool>> deleteFeed(int id) async {
+  static Future<ApiResponse<bool>> deletePostOrOffer(
+    int id,
+    bool isPost,
+  ) async {
+    final path = isPost ? '/posts' : '/post-offers';
     try {
-      await DioClient.dio.delete('/posts', queryParameters: {'id': id});
+      await DioClient.dio.delete(path, queryParameters: {'id': id});
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

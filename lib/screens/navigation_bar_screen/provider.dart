@@ -82,23 +82,19 @@ class _Notifier extends AutoDisposeNotifier<int> {
     BuildContext context,
     int id,
     bool pageIsActive, {
-    String? price,
+    num? price,
     String? response,
-    List<String>? fileUris,
   }) async {
     showModalBottomSheet(
       context: context,
       enableDrag: true,
-
-      useSafeArea: true,
       showDragHandle: false,
       isScrollControlled: true,
       builder: (_) => OfferHelpPage(
         postId: id,
+        price: price ?? 0,
         pageIsActive: pageIsActive,
-        price: price ?? '',
         response: response ?? '',
-        fileUris: fileUris ?? [],
       ),
     );
   }

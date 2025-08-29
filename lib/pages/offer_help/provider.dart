@@ -90,7 +90,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final result = await FeedController.offerFeed(
       id: postId,
       response: state.description,
-      price: state.price,
+      price: state.price.replaceAll(',', ''),
       edit: edit,
     );
 
@@ -104,9 +104,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       );
     }
 
-    const status = RegularOrderStatus.$Pending;
     final notifier = ref.read(communityTabProvider.notifier);
-    notifier.updateStatus(postId, status);
+
+    if (!edit) {
+      const status = RegularOrderStatus.$Pending;
+      notifier.updateStatus(postId, status);
+    }
+
     ref.invalidate(postAddressAndFilesFutureProvider(postId));
     pop(context);
     _handleSuccess(postId, pageIsActive);

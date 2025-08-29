@@ -138,9 +138,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     ref.read(mainPageProvider.notifier).updateState(value);
   }
 
-  void onMoreOption(BuildContext context, Offer? offer) {
-    final details = offer ?? getPostDetailsFromCommunity;
+  void onMoreOption(BuildContext context, Offer? offer, int postId) {
+    final details = (offer ?? getPostDetailsFromCommunity);
     final notifier = ref.read(communityTabProvider.notifier);
-    notifier.onMoreOption(context, details, false, true);
+    notifier.onMoreOption(context, details, false, true, postId: postId);
   }
 }
