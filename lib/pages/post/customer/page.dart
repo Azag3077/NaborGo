@@ -305,9 +305,9 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage),
       onCallUser: () => notifier.onCallUser(context, username),
-      onReportIssue: () => notifier.onReportIssue(context, orderId!),
+      onReportIssue: () => notifier.onReportIssue(context, orderId!, onRefresh),
       onMakePayment: () => notifier.onMakePayment(context),
-      onReviewOrder: () => notifier.onReviewOrder(context, orderId!),
+      onReviewOrder: () => notifier.onReviewOrder(context, orderId!, onRefresh),
       onOpenMaps: () => notifier.openUserAddressOnMap(address!),
       onViewDisputeThread: () =>
           notifier.onViewDisputeThread(context, orderId!),

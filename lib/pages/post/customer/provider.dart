@@ -5,6 +5,7 @@ import '../../../components/spinner.dart';
 import '../../../components/webview.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/offer.dart';
+import '../../../data/models/orders.dart';
 import '../../../data/network/api_services/customer_offer.dart';
 import '../../../data/network/api_services/orders.dart';
 import '../../../data/network/storage/storage.dart';
@@ -20,6 +21,7 @@ import '../../issue_report/page.dart';
 import '../../order_details/components/modals.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../../rate_vendor/page.dart';
 
 final customerPostOrderDetailsStateProvider =
@@ -82,6 +84,235 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     });
   }
 
+  // void azag() {
+  //   switch (routedFrom) {
+  //     case PostOrderDetailsRoutedFrom.community:
+  //       final data = ref.watch(communityTabProvider).value!.data;
+  //       // return data.singleWhere((e) => e.id == arg);
+  //       // final item = notifier.getPostDetailsFromCommunity;
+  //       final item = data.singleWhere((e) => e.id == postId);
+  //       title = item.title;
+  //       content = item.content;
+  //       username = item.customerName;
+  //       profileImage = item.customerPhotoFileUri;
+  //       createdOn = item.createdOn;
+  //       imageUrls = item.fileUris;
+  //       status = item.status;
+  //
+  //     case PostOrderDetailsRoutedFrom.myOrMyPostResponse:
+  //       final userprofile = ref.watch(userProfileProvider)!;
+  //       final data = ref.watch(myPostTabProvider).value!.data;
+  //       final item = data.singleWhere((e) => e.id == postId);
+  //       username = userprofile.fullName;
+  //       title = item.title;
+  //       content = item.content;
+  //       status = item.status;
+  //       createdOn = item.createdOn;
+  //       imageUrls = item.fileUris;
+  //       imageGridIsExpanded = item.offersCount > 0 && item.status.isPending
+  //           ? !state.imageGridIsExpanded
+  //           : state.imageGridIsExpanded;
+  //
+  //     case PostOrderDetailsRoutedFrom.myOrders:
+  //       final item = notifier.getPostOrderFromOrderTabView();
+  //       username = item.otherPartyName;
+  //       profileImage = item.otherPartyPhotoFileUri;
+  //       price = item.price;
+  //       title = item.serviceAction;
+  //       createdOn = item.createdOn;
+  //       status = item.status;
+  //     // dispute = item.extraDetails?.dispute;
+  //
+  //     case PostOrderDetailsRoutedFrom.notification:
+  //     case PostOrderDetailsRoutedFrom.id:
+  //       if (object == null) {
+  //         final provider = vendorPostDetailsByIdFutureProvider;
+  //         final asyncValue = ref.watch(provider(postId));
+  //         onRefresh = () => ref.refresh(provider(postId).future);
+  //
+  //         if (asyncValue.isLoading) {
+  //           return Scaffold(
+  //             appBar: AppBar(title: const Text('Task Details')),
+  //             body: Center(
+  //               child: CircularProgressIndicator(
+  //                 color: epicBlue,
+  //                 strokeCap: StrokeCap.round,
+  //                 backgroundColor:
+  //                     Theme.of(context).colorScheme.primaryContainer,
+  //               ),
+  //             ),
+  //           );
+  //         }
+  //
+  //         if (asyncValue.hasError) {
+  //           return Scaffold(
+  //             appBar: AppBar(title: const Text('Task Details')),
+  //             body: Padding(
+  //               padding: EdgeInsets.only(top: 100.0.h),
+  //               child: NetworkErrorWidget(
+  //                 error: asyncValue.error!,
+  //                 stackTrace: asyncValue.stackTrace!,
+  //                 actionCallback: onRefresh,
+  //               ),
+  //             ),
+  //           );
+  //         }
+  //
+  //         final details = asyncValue.value!;
+  //         isLoading = asyncValue.isLoading;
+  //         // id = details.id;
+  //         // userId = details.userId;
+  //         // postId = details.postId;
+  //         title = details.title;
+  //         content = details.content;
+  //         username = details.customerName;
+  //         profileImage = details.customerPhotoFileUri;
+  //         // distanceAwayInMetres = details.distanceAwayInMetres;
+  //         createdOn = details.createdOn;
+  //         imageUrls = details.fileUris;
+  //         // hasSubmittedOffer = details.hasSubmittedOffer;
+  //         status = details.status;
+  //       } else if (object is RegularOrder) {
+  //         final passed = object as RegularOrder;
+  //         final dto = OrderDetailsRequest(id: passed.id, isPost: true);
+  //
+  //         final asyncValue =
+  //             ref.watch(customerPostOrderDetailsFutureProvider(dto.id));
+  //         onRefresh = () => ref
+  //             .refresh(customerPostOrderDetailsFutureProvider(dto.id).future);
+  //
+  //         if (asyncValue.isLoading) {
+  //           return Scaffold(
+  //             appBar: AppBar(title: const Text('Order Details')),
+  //             body: Center(
+  //               child: CircularProgressIndicator(
+  //                 color: epicBlue,
+  //                 strokeCap: StrokeCap.round,
+  //                 backgroundColor:
+  //                     Theme.of(context).colorScheme.primaryContainer,
+  //               ),
+  //             ),
+  //           );
+  //         }
+  //
+  //         if (asyncValue.hasError) {
+  //           return Scaffold(
+  //             appBar: AppBar(title: const Text('Order Details')),
+  //             body: Padding(
+  //               padding: const EdgeInsets.only(top: 100.0),
+  //               child: NetworkErrorWidget(
+  //                 error: asyncValue.error!,
+  //                 stackTrace: asyncValue.stackTrace!,
+  //                 actionCallback: onRefresh,
+  //               ),
+  //             ),
+  //           );
+  //         }
+  //
+  //         final fetched = asyncValue.value!;
+  //         title = fetched.serviceAction;
+  //         status = fetched.status;
+  //         username = fetched.otherPartyName;
+  //         profileImage = fetched.otherPartyPhotoFileUri;
+  //         price = fetched.price;
+  //         createdOn = fetched.createdOn;
+  //         // dispute = fetched.extraDetails?.dispute;
+  //         // acceptedDate = fetched.extraDetails?.acceptedDate;
+  //         // hasReviewed = fetched.extraDetails?.hasReviewed;
+  //       } else {
+  //         final passed = object as PostDetails;
+  //         title = passed.title;
+  //         content = passed.content;
+  //         status = RegularOrderStatus.$Pending;
+  //         username = passed.customerName;
+  //         profileImage = passed.customerPhotoFileUri;
+  //         createdOn = passed.createdOn;
+  //         imageUrls = passed.fileUris;
+  //       }
+  //   }
+  //
+  //   switch (status) {
+  //     case RegularOrderStatus.$Available:
+  //     case RegularOrderStatus.$Pending:
+  //       if (status.isPending) {
+  //         ref.invalidate(postOffersFutureProvider(postId));
+  //       } else {
+  //         ref.invalidate(postAddressAndFilesFutureProvider(postId));
+  //       }
+  //
+  //     case RegularOrderStatus.$PendingStartConfirmation:
+  //     case RegularOrderStatus.$Started:
+  //     case RegularOrderStatus.$Rejected:
+  //     case RegularOrderStatus.$Cancelled:
+  //     case RegularOrderStatus.$Active:
+  //     case RegularOrderStatus.$Accepted:
+  //     case RegularOrderStatus.$AwaitingPayment:
+  //     case RegularOrderStatus.$Completed:
+  //     case RegularOrderStatus.$Created:
+  //       ref.invalidate(vendorPostDetailsFutureProvider(postId));
+  //
+  //     default:
+  //       break;
+  //   }
+  // }
+
+  void updateState({
+    required PostOrderDetailsRoutedFrom routedFrom,
+    required int postId,
+    required RegularOrderStatus status,
+    Object? object,
+  }) {
+    final provider = customerPostOrderDetailsStateProvider(postId);
+    final notifier = ref.read(provider.notifier);
+
+    switch (routedFrom) {
+      case PostOrderDetailsRoutedFrom.community:
+        ref.invalidate(communityTabProvider);
+
+      case PostOrderDetailsRoutedFrom.myOrMyPostResponse:
+        ref.invalidate(myPostTabProvider);
+
+      case PostOrderDetailsRoutedFrom.myOrders:
+      // final item = notifier.getPostOrderFromOrderTabView();
+      // return AzagDart(regularOrder: item);
+
+      case PostOrderDetailsRoutedFrom.notification:
+      case PostOrderDetailsRoutedFrom.id:
+        if (object == null) {
+          ref.invalidate(vendorPostDetailsByIdFutureProvider(postId));
+        } else if (object is RegularOrder) {
+          final dto = OrderDetailsRequest(id: object.id, isPost: true);
+          ref.invalidate(customerPostOrderDetailsFutureProvider(dto.id));
+        } else {
+          // return AzagDart(postDetails: object as PostDetails);
+        }
+    }
+
+    switch (status) {
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Pending:
+        if (status.isPending) {
+          ref.invalidate(postOffersFutureProvider(postId));
+        } else {
+          ref.invalidate(postAddressAndFilesFutureProvider(postId));
+        }
+
+      case RegularOrderStatus.$PendingStartConfirmation:
+      case RegularOrderStatus.$Started:
+      case RegularOrderStatus.$Rejected:
+      case RegularOrderStatus.$Cancelled:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Accepted:
+      case RegularOrderStatus.$AwaitingPayment:
+      case RegularOrderStatus.$Completed:
+      case RegularOrderStatus.$Created:
+        ref.invalidate(vendorPostDetailsFutureProvider(postId));
+
+      default:
+        break;
+    }
+  }
+
   void toggleExpandButton() =>
       state = state.copyWith(expandBottomSheet: !state.expandBottomSheet);
 
@@ -103,9 +334,6 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       content: details.content,
       fileUris: details.fileUris,
     );
-  }
-
-  void azag() {
   }
 
   void onOfferProfile(BuildContext context, InterestedHelper offer) =>
@@ -188,31 +416,15 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     }
   }
 
-  Future<void> onReportIssue(BuildContext context, String orderId) async {
+  Future<void> onReportIssue(
+    BuildContext context,
+    String orderId,
+    RefreshCallback refreshCallback,
+  ) async {
     final didReport = await pushNamed(context, IssueReportPage.routeName,
         arguments: OrderDetailsRequest(id: orderId, isPost: true));
 
-    /* if (didReport == true) {
-      /// Update the state of the orderDetails tied to this page.
-      final orderDetails = state.value!;
-      final extraDetails = orderDetails.extraDetails!;
-      final value = orderDetails.copyWith(
-        extraDetails: extraDetails.copyWith(
-          dispute: const Dispute(
-            status: DisputeStatus.$Pending,
-          ),
-        ),
-      );
-      state = AsyncData(value);
-
-      /// Find and update orderDetails (if exists)
-      /// from the 'ALL' and 'Active' tab.
-      for (var tab in [null, OrderTab.$Active]) {
-        if (!ref.exists(customerOrdersPageProvider(tab))) continue;
-        final notifier = ref.read(customerOrdersPageProvider(tab).notifier);
-        notifier.updateSingle(value);
-      }
-    } */
+    if (didReport == true) refreshCallback.call();
   }
 
   Future<void> onMakePayment(BuildContext context) async {
@@ -255,8 +467,26 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
   }
 
-  void onReviewOrder(BuildContext context, String orderId) =>
-      pushNamed(context, RateVendorPage.routeName, arguments: (orderId, false));
+  Future<void> onReviewOrder(
+    BuildContext context,
+    String orderId,
+    RefreshCallback refreshCallback,
+  ) async {
+    final result = await pushNamed(
+      context,
+      RateVendorPage.routeName,
+      arguments: (orderId, false),
+    );
+
+    if (result == true && context.mounted) {
+      showSnackBar(
+        'Review sent successfully',
+        SnackBarType.success,
+      );
+
+      refreshCallback.call();
+    }
+  }
 
   void onViewDisputeThread(BuildContext context, String orderId) =>
       pushNamed(context, DisputePage.routeName, arguments: (orderId, true));
