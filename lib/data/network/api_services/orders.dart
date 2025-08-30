@@ -99,8 +99,8 @@ abstract class OrdersController {
         'latitude': position.latitude,
         'longitude': position.longitude
       };
-      final response =
-          await DioClient.dio.put('$orderEndpoint/$id/accept', data: data);
+      final path = '$orderEndpoint/$id/accept';
+      final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
       final result = DateTime.parse(strDate).toUtc();
