@@ -115,7 +115,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final notifier1 = ref.read(communityTabProvider.notifier);
     final notifier2 = ref.read(myResponseTabProvider.notifier);
     final cOrderListProvider = customerOrdersPageProvider;
-    final vOrderListProvider = vendorOrdersFutureNotifierProvider;
+    final vOrderListProvider = vendorOrdersPageProvider;
     notifier1.updateStatus(arg, status);
     notifier2.updateStatus(arg, status);
     ref.read(cOrderListProvider.notifier).updateStatus(orderId, status);
@@ -127,8 +127,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       final notifier = ref.read(customerOrdersPageProvider.notifier);
       notifier.updateStatus(orderId, status);
     }
-    if (ref.exists(vendorOrdersFutureNotifierProvider)) {
-      final notifier = ref.read(vendorOrdersFutureNotifierProvider.notifier);
+    if (ref.exists(vendorOrdersPageProvider)) {
+      final notifier = ref.read(vendorOrdersPageProvider.notifier);
       notifier.updateStatus(orderId, status);
     }
 

@@ -20,7 +20,7 @@ final vendorRegularOrderDetailsAsyncNotifierProvider =
 
 class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     VendorOrderDetails, RegularOrderProviderArg> {
-  final _stateProvider = vendorOrdersFutureNotifierProvider;
+  final _stateProvider = vendorOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
       ref.read(orderDetailsPageStateProvider(arg.orderId).notifier);
 

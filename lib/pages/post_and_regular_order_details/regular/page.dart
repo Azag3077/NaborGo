@@ -28,7 +28,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     final provider = userRole.isVendor
-        ? vendorOrdersFutureNotifierProvider
+        ? vendorOrdersPageProvider
         : customerOrdersPageProvider;
     if (!ref.exists(provider)) return null;
 
