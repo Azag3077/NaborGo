@@ -142,15 +142,15 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            _Azag(
+                            _Card(
                               count: '${data.ordersCompleted}',
                               label: 'Orders\nCompleted',
                             ),
-                            _Azag(
+                            _Card(
                               count: '${data.completionRate}%',
                               label: 'Completion\nRate',
                             ),
-                            _Azag(
+                            _Card(
                               count: '${data.cancellationRate}%',
                               label: 'Cancellation\nCompleted',
                             ),
@@ -200,8 +200,8 @@ class CurrentVendorProfilePage extends ConsumerWidget {
   }
 }
 
-class _Azag extends StatelessWidget {
-  const _Azag({
+class _Card extends StatelessWidget {
+  const _Card({
     required this.count,
     required this.label,
   });
