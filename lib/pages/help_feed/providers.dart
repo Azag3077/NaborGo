@@ -55,10 +55,9 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
 
         final offer = details as Offer;
         return _onEditOffer(
-          context,
+          context: context,
           id: postId!,
-          price: offer.price,
-          response: offer.response,
+          offer: offer,
         );
       case PostAction.delete:
         return _onDelete(
@@ -99,20 +98,13 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     );
   }
 
-  void _onEditOffer(
-    BuildContext context, {
+  void _onEditOffer({
+    required BuildContext context,
     required int id,
-    required num price,
-    String? response,
+    required Offer offer,
   }) {
     final notifier = ref.read(navigationScreenProvider.notifier);
-    notifier.showOfferBottomSheet(
-      context,
-      id,
-      true,
-      price: price,
-      response: response,
-    );
+    notifier.showOfferBottomSheet(context, id, true, offer: offer);
   }
 
   Future<void> _onDelete(
