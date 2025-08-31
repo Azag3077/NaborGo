@@ -166,26 +166,22 @@ abstract class FeedController {
 
   static Future<ApiResponse<String>> offerFeed({
     required int id,
-    required String response,
-    required String price,
-    required bool edit,
+    required int? offerId,
+    required String? response,
+    required num? price,
   }) async {
     final data = FormData.fromMap({
-      'PostId': id,
-      'Response': response,
-      'Price': price,
+      if (offerId == null) 'PostId': id else 'Id': offerId,
+      if (price != null) 'Price': price,
+      if (response?.isNotEmpty ?? false) 'Response': response,
     });
-
-    if (response.isNotEmpty) {
-      data.fields.add(MapEntry('Response', response));
-    }
 
     try {
       final response = await DioClient.dio.request(
         '/post-offers',
         data: data,
         options: Options(
-          method: edit ? 'put' : 'post',
+          method: offerId == null ? 'post' : 'put',
         ),
       );
       return ApiResponse<String>(data: response.data);
