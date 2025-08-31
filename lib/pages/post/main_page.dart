@@ -123,7 +123,6 @@ class MainDetailsPage extends ConsumerWidget {
     final currentUserId = ref.watch(userProfileProvider)?.id;
     final unreadChatCount = unreadChatCounts[orderId] ?? 0;
 
-    print(extraDetails);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Order Details'),
