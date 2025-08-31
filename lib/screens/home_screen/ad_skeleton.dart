@@ -1,3 +1,4 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -25,7 +26,8 @@ class AdSkeleton extends StatelessWidget {
 }
 
 class AdCard extends StatelessWidget {
-  const AdCard({super.key,
+  const AdCard({
+    super.key,
     required this.ad,
     required this.onTap,
   });
@@ -45,7 +47,10 @@ class AdCard extends StatelessWidget {
           color: bg,
           borderRadius: BorderRadius.circular(16.0.r),
           image: DecorationImage(
-            image: NetworkImage(ad.imageUri),
+            image: ExtendedNetworkImageProvider(
+              ad.imageUri,
+              cache: true,
+            ),
             alignment: Alignment.centerRight,
             fit: BoxFit.contain,
           ),
