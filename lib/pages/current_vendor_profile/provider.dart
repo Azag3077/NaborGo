@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models/vendor_service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../../utils/snack_bar.dart';
+import '../../providers/base.dart';
 import '../../routers/app_routes.dart';
 import '../account/page.dart';
 import 'components/dialog.dart';
@@ -13,9 +14,9 @@ import 'components/dialog.dart';
 final currentVendorProfilePageProvider =
     AsyncNotifierProvider<_Notifier, VendorUser>(_Notifier.new);
 
-class _Notifier extends AsyncNotifier<VendorUser> {
+class _Notifier extends BaseAsyncNotifier<VendorUser> {
   @override
-  FutureOr<VendorUser> build() async =>
+  FutureOr<VendorUser> buildState() async =>
       await ServicesController.getVendorUser();
 
   void onAccount(BuildContext context) =>

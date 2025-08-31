@@ -116,7 +116,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
     final provider = userRole.isVendor
-        ? vendorOrdersFutureNotifierProvider
+        ? vendorOrdersPageProvider
         : customerOrdersPageProvider;
     final d = ref.read(provider).value!.data;
     return d.singleWhere((e) => arg is int && e.postId == arg || e.id == arg);

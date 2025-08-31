@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../utils/providers.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../core/services/geolocator_handler.dart';
+import '../../data/models/offer.dart';
 import '../../data/network/api_services/user.dart';
 import '../../pages/offer_help/page.dart';
 import '../../pages/post_request/page.dart';
@@ -82,19 +83,18 @@ class _Notifier extends AutoDisposeNotifier<int> {
     BuildContext context,
     int id,
     bool pageIsActive, {
-    num? price,
-    String? response,
+    Offer? offer,
   }) async {
     showModalBottomSheet(
       context: context,
       enableDrag: true,
+      useSafeArea: true,
       showDragHandle: false,
       isScrollControlled: true,
       builder: (_) => OfferHelpPage(
         postId: id,
-        price: price ?? 0,
+        offer: offer,
         pageIsActive: pageIsActive,
-        response: response ?? '',
       ),
     );
   }

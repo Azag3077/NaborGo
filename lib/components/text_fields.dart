@@ -150,7 +150,8 @@ class CustomTextFormField extends StatelessWidget {
                   isDense: true,
                   prefixIcon: prefixIcon,
                   suffixIcon: suffixIcon,
-                  prefixIconConstraints: BoxConstraints(minWidth: 48.0.w),
+                  prefixIconConstraints:
+                      prefixIconConstraints ?? BoxConstraints(minWidth: 48.0.w),
                   suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 16.sp,
@@ -557,87 +558,3 @@ class NumberInputFormatter1 extends TextInputFormatter {
     return result;
   }
 }
-
-// class NumberInputFormatter extends TextInputFormatter {
-//   const NumberInputFormatter({this.prefix = ''});
-//
-//   final String prefix;
-//
-//   @override
-//   TextEditingValue formatEditUpdate(
-//       TextEditingValue oldValue,
-//       TextEditingValue newValue,
-//       ) {
-//     String newText = newValue.text;
-//
-//     // Remove prefix and commas
-//     String rawText = newText.replaceFirst(prefix, '').replaceAll(',', '');
-//
-//     if (rawText.isEmpty) {
-//       return const TextEditingValue(text: '');
-//     }
-//
-//     // Allow only numbers and decimal
-//     final onlyNumbers = RegExp(r'^\d*\.?\d*$');
-//     if (!onlyNumbers.hasMatch(rawText)) {
-//       HapticFeedback.vibrate();
-//       return oldValue;
-//     }
-//
-//     // Format number with commas
-//     final parts = rawText.split('.');
-//     final intPart = parts[0];
-//     final decimalPart = parts.length > 1 ? '.${parts[1]}' : '';
-//     final formattedIntPart = _formatIntegerPart(intPart);
-//
-//     final formatted = '$prefix$formattedIntPart$decimalPart';
-//
-//     // Adjust cursor offset
-//     int selectionIndex = formatted.length;
-//
-//     int nonFormattedCursorPosition = newValue.selection.baseOffset - prefix.length;
-//     int commasBeforeCursor = _countCommas(formattedIntPart, nonFormattedCursorPosition);
-//
-//     selectionIndex = prefix.length + nonFormattedCursorPosition + commasBeforeCursor;
-//
-//     // Clamp the selectionIndex
-//     if (selectionIndex > formatted.length) {
-//       selectionIndex = formatted.length;
-//     }
-//
-//     return TextEditingValue(
-//       text: formatted,
-//       selection: TextSelection.collapsed(offset: selectionIndex),
-//     );
-//   }
-//
-//   String _formatIntegerPart(String number) {
-//     final buffer = StringBuffer();
-//     for (int i = 0; i < number.length; i++) {
-//       final reversedIndex = number.length - i - 1;
-//       buffer.write(number[reversedIndex]);
-//       if ((i + 1) % 3 == 0 && i + 1 != number.length) {
-//         buffer.write(',');
-//       }
-//     }
-//     return buffer.toString().split('').reversed.join('');
-//   }
-//
-//   int _countCommas(String formattedIntPart, int rawCursorIndex) {
-//     int digitsSeen = 0;
-//     int commas = 0;
-//
-//     for (int i = 0; i < formattedIntPart.length; i++) {
-//       if (formattedIntPart[i] == ',') {
-//         commas++;
-//       } else {
-//         digitsSeen++;
-//         if (digitsSeen >= rawCursorIndex) {
-//           break;
-//         }
-//       }
-//     }
-//
-//     return commas;
-//   }
-// }

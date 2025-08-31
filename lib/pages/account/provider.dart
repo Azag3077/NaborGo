@@ -18,6 +18,7 @@ import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../help_feed/my_responses/provider.dart';
 import '../login/page.dart';
+import '../orders/vendor/provider.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
 import '../wallet/provider.dart';
@@ -187,11 +188,16 @@ class _ProfileNotifier extends Notifier<_State> {
       ref.read(walletPageProvider.notifier).flagForResetOnResume();
     }
     if (ref.exists(currentVendorProfilePageProvider)) {
-      ref.invalidate(currentVendorProfilePageProvider);
+      ref.read(currentVendorProfilePageProvider.notifier).invalidate();
     }
 
-    final provider = customerOrdersPageProvider;
-    if (ref.exists(provider)) ref.read(provider.notifier).onRefresh();
+    if (ref.exists(customerOrdersPageProvider)) {
+      ref.read(customerOrdersPageProvider.notifier).flagForResetOnResume();
+    }
+
+    if (ref.exists(vendorOrdersPageProvider)) {
+      ref.read(vendorOrdersPageProvider.notifier).flagForResetOnResume();
+    }
 
     pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     UserApiService.logout();

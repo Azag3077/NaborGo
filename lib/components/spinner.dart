@@ -3,9 +3,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../constants/asset_path.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_constants.dart';
 import '../constants/text_style_constants.dart';
+import 'dialog.dart';
 
 showSpinnerDialog(BuildContext context, {bool canPop = false}) {
   showAdaptiveDialog(
@@ -52,14 +54,31 @@ class SpinnerDialog extends StatelessWidget {
   const SpinnerDialog({
     super.key,
     this.canPop = true,
+    this.onCancel,
   });
 
   final bool canPop;
+  final VoidCallback? onCancel;
+
+  void _onPopInvokedWithResult(BuildContext context, bool didPop) async {
+    // if (didPop || onCancel == null) return;
+    if (didPop) return;
+
+    // onOpen?.call(true);
+    _showCancelDialog(context);
+    // didCancel = await _showCancelDialog(context);
+    // onOpen?.call(false);
+    //
+    // if (didCancel) onCancel.call();
+  }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: canPop,
+      // canPop: false,
+      onPopInvokedWithResult: (didPop, _) =>
+          _onPopInvokedWithResult(context, didPop),
       child: Center(
         child: Material(
           shape: RoundedRectangleBorder(
@@ -89,6 +108,22 @@ class SpinnerDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showCancelDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (_) {
+      return const ConfirmActionBottomSheetContent(
+        icon: ImageAssetNames.trashCan,
+        title: 'Discard',
+        subtitle: 'Are you sure you want to discard '
+            'your report? Changes made will be lost.',
+        isError: true,
+        pryBtnText: 'Yes, discard',
+      );
+    },
+  );
 }
 
 class SuccessDialog extends StatelessWidget {
