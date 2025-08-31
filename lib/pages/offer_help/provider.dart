@@ -5,6 +5,7 @@ import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/enums.dart';
+import '../../data/models/offer.dart';
 import '../../data/network/api_services/feed.dart';
 import '../../main.dart';
 import '../../routers/app_routes.dart';
@@ -27,9 +28,7 @@ class _State {
   final String price;
   final String description;
 
-  bool get canPop => description.trim().isEmpty && price.isEmpty;
-
-  bool get canPost => price.trim().isNotEmpty;
+  num get priceInNum => num.tryParse(price.replaceAll(',', '')) ?? 0;
 
   _State copyWith({
     String? price,
@@ -79,19 +78,29 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     GlobalKey<FormState> formKey,
     int postId,
     bool pageIsActive,
-    bool edit,
+    Offer? offer,
   ) async {
     final pNotifier = ref.read(profileNotifierProvider.notifier);
     if (pNotifier.isGuestUser(context, 'make an offer')) return;
 
     if (!formKey.currentState!.validate()) return;
 
+    num? price;
+    String? description;
+
+    if (state.priceInNum != offer?.price) {
+      price = state.priceInNum;
+    }
+    if (state.description != offer?.response) {
+      description = state.description.trim();
+    }
+
     showSpinnerDialog(context);
     final result = await FeedController.offerFeed(
       id: postId,
-      response: state.description,
-      price: state.price.replaceAll(',', ''),
-      edit: edit,
+      price: price,
+      response: description,
+      offerId: offer?.id,
     );
 
     if (!context.mounted) return;
@@ -106,14 +115,22 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     final notifier = ref.read(communityTabProvider.notifier);
 
-    if (!edit) {
+    if (offer == null) {
       const status = RegularOrderStatus.$Pending;
       notifier.updateStatus(postId, status);
     }
 
     ref.invalidate(postAddressAndFilesFutureProvider(postId));
     pop(context);
-    _handleSuccess(postId, pageIsActive);
+
+    if (offer == null) {
+      _handleSuccess(postId, pageIsActive);
+    } else {
+      showSnackBar(
+        'Your post offer was updated successfully.',
+        SnackBarType.success,
+      );
+    }
   }
 
   Future<void> _handleSuccess(int postId, bool pageIsActive) async {

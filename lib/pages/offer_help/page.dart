@@ -6,6 +6,7 @@ import '../../components/app_buttons.dart';
 import '../../components/text_fields.dart';
 import '../../core/extensions/animation.dart';
 import '../../core/extensions/num.dart';
+import '../../data/models/offer.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
 
@@ -14,13 +15,11 @@ class OfferHelpPage extends ConsumerStatefulWidget {
     super.key,
     required this.postId,
     required this.pageIsActive,
-    this.price = 0,
-    this.response = '',
+    this.offer,
   });
 
   final int postId;
-  final num price;
-  final String response;
+  final Offer? offer;
   final bool pageIsActive;
 
   @override
@@ -28,9 +27,9 @@ class OfferHelpPage extends ConsumerStatefulWidget {
 }
 
 class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
-  static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _priceController = TextEditingController();
-  final TextEditingController _responseController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _priceController = TextEditingController();
+  final _responseController = TextEditingController();
 
   // simple presets; tune values to your market
   static const List<int> _pricePresets = <int>[2000, 5000, 10000];
@@ -38,11 +37,21 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
   @override
   void initState() {
     super.initState();
-    _priceController.text = widget.price.delimit();
-    _responseController.text = widget.response;
+    final offer = widget.offer;
+
+    if (offer == null) return;
+
+    _priceController.text = offer.price.delimit();
+    _responseController.text = offer.response ?? '';
 
     _priceController.addListener(_controllerListener);
     _responseController.addListener(_controllerListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notifier = ref.read(offerHelpPageProvider.notifier);
+      notifier.updatePrice(_priceController.text);
+      notifier.updateDescription(_responseController.text);
+    });
   }
 
   @override
@@ -85,9 +94,15 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
 
     final int? typedAmount = _parseAmount(_priceController.text);
 
+    final price = state.priceInNum;
+    final oldPrice = widget.offer?.price ?? 0;
+    final response = state.description.trim();
+    final oldResponse = widget.offer?.response?.trim() ?? '';
+    final hasChanged = oldPrice != price || oldResponse != response;
+
     return SafeArea(
       child: PopScope<bool>(
-        canPop: state.canPop,
+        canPop: !hasChanged,
         onPopInvokedWithResult: (didPop, result) =>
             notifier.onPopInvokedWithResult(context, didPop, result),
         child: Container(
@@ -110,7 +125,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                 child: Column(
                   children: <Widget>[
                     Text(
-                      '${widget.price == 0 ? '' : 'Edit '}Offer help',
+                      '${widget.offer == null ? '' : 'Edit '}Offer help',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 20.0.spMin,
@@ -163,13 +178,19 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           8.0.verticalSpace,
                           CustomTextFormField(
                             hintText: 'Enter your price',
-                            prefixIcon: SizedBox(
-                              width: 40.0.w,
-                              child: const Center(child: Text('₦')),
+                            prefixIcon: Container(
+                              alignment: Alignment.centerRight,
+                              padding: EdgeInsets.only(right: 6.0.w),
+                              child: const Text('₦'),
+                            ),
+                            prefixIconConstraints: BoxConstraints(
+                              minWidth: 34.0.w,
+                              maxWidth: 34.0.w,
                             ),
                             keyboardType: TextInputType.number,
                             inputFormatters: const [NumberInputFormatter()],
-                            validator: Validator.validateName,
+                            validator: (value) =>
+                                Validator.amount(value, minValue: 1000),
                             onChanged: notifier.updatePrice,
                             controller: _priceController,
                           ),
@@ -229,35 +250,32 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
               Container(
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
-                child: SafeArea(
-                  top: false,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: 400.w, // elongated on larger devices
-                        minWidth: 280.w, // still elongated on small devices
-                      ),
-                      child: Material(
-                        elevation: 2,
-                        borderRadius: BorderRadius.circular(40.0),
-                        clipBehavior: Clip.antiAlias,
-                        child: AppButton.filled(
-                          onPressed: !state.canPost
-                              ? null
-                              : () => notifier.onPostRequest(
-                                    context,
-                                    _formKey,
-                                    widget.postId,
-                                    widget.pageIsActive,
-                                    widget.price != 0,
-                                  ),
-                          padding: EdgeInsets.symmetric(
-                            vertical: 18.0.h,
-                            horizontal: 48.0.w,
-                          ),
-                          text: '${widget.price == 0 ? '' : 'Edit '}'
-                              'Offer help',
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 400.w, // elongated on larger devices
+                      minWidth: 280.w, // still elongated on small devices
+                    ),
+                    child: Material(
+                      elevation: 2,
+                      borderRadius: BorderRadius.circular(40.0),
+                      clipBehavior: Clip.antiAlias,
+                      child: AppButton.filled(
+                        onPressed: state.priceInNum == 0 || !hasChanged
+                            ? null
+                            : () => notifier.onPostRequest(
+                                  context,
+                                  _formKey,
+                                  widget.postId,
+                                  widget.pageIsActive,
+                                  widget.offer,
+                                ),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 18.0.h,
+                          horizontal: 48.0.w,
                         ),
+                        text: '${widget.offer == null ? '' : 'Edit '}'
+                            'Offer help',
                       ),
                     ),
                   ),
