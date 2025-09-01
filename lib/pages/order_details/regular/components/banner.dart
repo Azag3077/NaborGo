@@ -333,12 +333,14 @@ class StatusBanner extends StatelessWidget {
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[
-              _buildBoldTextSpan('The vendor has marked this job as completed.'),
+              _buildBoldTextSpan(
+                'The vendor has marked this job as completed.',
+              ),
               const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
               const TextSpan(
-                  text: 'Please review the service and proceed '
-                      'with payment if everything is in order.',
-                  ),
+                text: 'Please review the service and proceed '
+                    'with payment if everything is in order.',
+              ),
             ],
           ),
         );
@@ -376,15 +378,13 @@ class StatusBanner extends StatelessWidget {
   }
 }
 
-final _shouldShowBannerStateProvider = FutureProvider.autoDispose<bool>(
-    (_) async => await Future.delayed(.5.seconds, () => true));
-
-class AnimatedAlertBanner extends ConsumerWidget {
+class AnimatedAlertBanner extends ConsumerStatefulWidget {
   const AnimatedAlertBanner({
     super.key,
     required this.child,
     this.onComplete,
     this.target,
+    this.delay,
     this.duration,
     this.borderRadius = BorderRadius.zero,
   });
@@ -392,25 +392,56 @@ class AnimatedAlertBanner extends ConsumerWidget {
   final Widget child;
   final VoidCallback? onComplete;
   final double? target;
+  final Duration? delay;
   final Duration? duration;
   final BorderRadius borderRadius;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final shouldShowBanner = ref.watch(_shouldShowBannerStateProvider).value;
+  ConsumerState<AnimatedAlertBanner> createState() =>
+      _AnimatedAlertBannerState();
+}
 
-    return CustomAnimatedSwitcher(
-      borderRadius: borderRadius,
-      duration: duration ?? 300.ms,
-      value: target != null || (shouldShowBanner ?? false),
-      child: child
-          .animate(
-            onComplete: (_) => onComplete?.call(),
-            onPlay: (con) => con.forward(from: 1),
-          )
-          .fadeIn(duration: 600.ms)
-          .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
-          .moveY(begin: 50, duration: 400.ms),
+class _AnimatedAlertBannerState extends ConsumerState<AnimatedAlertBanner> {
+  final _valueNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.delayed(widget.delay ?? 1.seconds, _updateValue);
+  }
+
+  void _updateValue() {
+    if (!mounted) return;
+
+    setState(() => _valueNotifier.value = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = widget.child;
+    final onComplete = widget.onComplete;
+    final target = widget.target;
+    final duration = widget.duration;
+    final borderRadius = widget.borderRadius;
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: _valueNotifier,
+      builder: (context, value, _) {
+        return CustomAnimatedSwitcher(
+          borderRadius: borderRadius,
+          duration: duration ?? 300.ms,
+          value: target != null || value,
+          child: child
+              .animate(
+                onComplete: (_) => onComplete?.call(),
+                onPlay: (con) => con.forward(from: 1),
+              )
+              .fadeIn(duration: 600.ms)
+              .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
+              .moveY(begin: 50, duration: 400.ms),
+        );
+      },
     );
   }
 }
