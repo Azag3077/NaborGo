@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../data/models/bank.dart';
+import '../data/models/order_pending_action.dart';
 import '../data/models/user.dart';
+import '../data/network/api_services/orders.dart';
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
@@ -27,3 +29,14 @@ final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
 });
 
 final selectedStateProvider = StateProvider<State?>((_) => null);
+
+final pendingActionsProvider =
+    FutureProvider.autoDispose<OrderPendingAction?>((_) async {
+  final sw = Stopwatch()..start();
+  final result = await OrdersController.getPendingAction();
+
+  final delay = const Duration(milliseconds: 1500) - sw.elapsed;
+  if (!delay.isNegative) await Future.delayed(delay);
+
+  return result;
+});
