@@ -82,6 +82,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
     final Color countdownColor = _isWarning ? Colors.orange.shade800 : epicBlue;
 
     return AnimatedAlertBanner(
+      delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
       borderRadius: BorderRadius.circular(16.0.r),
       child: Padding(
