@@ -39,6 +39,7 @@ class PendingActionBanner extends StatelessWidget {
     final String statusLabel = _statusLabel;
 
     return AnimatedAlertBanner(
+      delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
       borderRadius: BorderRadius.circular(16.0.r),
       child: Padding(

@@ -41,7 +41,7 @@ class _Provider {
   void onMoreQuickRequest() => _switchBottomNavTo(1);
 
   Future<void> refreshState([bool showLoadingState = false]) async {
-    ref.invalidate(customerPendingActionsProvider);
+    ref.invalidate(pendingActionsProvider);
     ref.invalidate(homeServicesFutureProvider);
     ref.invalidate(homeSwiperAdsProvider);
 
@@ -136,7 +136,7 @@ class _Provider {
     }
 
     await PendingActionSeenStorage.markSeen(order.id, order.status);
-    ref.invalidate(customerPendingActionsProvider);
+    ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onRetry() async {
@@ -162,9 +162,6 @@ final customerHomePageProvider = Provider((ref) => _Provider(ref));
 
 final homeServicesFutureProvider = FutureProvider<ServicesData>(
     (_) async => await ServicesController.getServices(pageSize: 9));
-
-final customerPendingActionsProvider = FutureProvider<OrderPendingAction?>(
-    (ref) async => await OrdersController.getPendingAction());
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');

@@ -88,12 +88,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     num? price;
     String? description;
 
-    if (state.priceInNum != offer?.price) {
-      price = state.priceInNum;
-    }
-    if (state.description != offer?.response) {
-      description = state.description.trim();
-    }
+    // if (state.priceInNum != offer?.price) {
+    price = state.priceInNum;
+    // }
+    // if (state.description != offer?.response) {
+    description = state.description.trim();
+    // }
 
     showSpinnerDialog(context);
     final result = await FeedController.offerFeed(

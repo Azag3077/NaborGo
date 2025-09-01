@@ -17,8 +17,8 @@ import '../../../data/models/ad.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../utils/providers.dart';
-import '../ad_skeleton.dart';
 import '../ad_provider.dart';
+import '../ad_skeleton.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
@@ -41,7 +41,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final userProfile = ref.watch(userProfileProvider);
     final mainNotifier = ref.read(customerHomePageProvider);
 
-    final pendingActionAsync = ref.watch(customerPendingActionsProvider);
+    final pendingActionAsync = ref.watch(pendingActionsProvider);
     final catAsync = ref.watch(homeServicesFutureProvider);
     final commAsync = ref.watch(communityTabProvider);
 
@@ -70,7 +70,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       ),
       body: Builder(
         builder: (BuildContext context) {
-          final asyncValues = [pendingActionAsync, catAsync, commAsync];
+          final asyncValues = [catAsync, commAsync];
           final anyIsLoading = asyncValues.any((e) => e.isLoading);
           final allHasValue = asyncValues.every((e) => e.hasValue);
           final anyHasError = asyncValues.any((e) => e.hasError);
@@ -94,7 +94,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             return const CustomerHomeLoadingShimmer();
           }
 
-          final pendingAction = pendingActionAsync.value;
+          final pendingAction = pendingActionAsync.valueOrNull;
           final categories = catAsync.value!;
           final feeds = commAsync.value!;
 
@@ -107,224 +107,237 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
           final bool showMoreButton = len > limit;
 
-          return PaginatedScrollView(
-            data: feeds.data,
-            totalCount: feeds.totalCount,
-            onFetch: postNotifier.onFetch,
-            onRefresh: mainNotifier.refreshState,
-            padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 6.h),
-            slivers: <Widget>[
+          return Column(
+            children: <Widget>[
               // ====== SECTION BAND (pending action on sectionColor) ======
               if (pendingAction != null)
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: StickyHeaderDelegate(
-                    child: Container(
-                      color: sectionColor, // paint ONLY this band
-                      child: PendingActionBanner(
-                        currentUserId: userProfile!.id,
-                        order: pendingAction,
-                        onViewOrder: () =>
-                            mainNotifier.onViewOrder(context, pendingAction),
-                        onCancelOrder: () =>
-                            mainNotifier.onCancelOrder(context, pendingAction.id),
+                Container(
+                  color: sectionColor, // paint ONLY this band
+                  child: PendingActionBanner(
+                    currentUserId: userProfile!.id,
+                    order: pendingAction,
+                    onViewOrder: () =>
+                        mainNotifier.onViewOrder(context, pendingAction),
+                    onCancelOrder: () =>
+                        mainNotifier.onCancelOrder(context, pendingAction.id),
+                  ),
+                ),
+
+              Expanded(
+                child: PaginatedScrollView(
+                  data: feeds.data,
+                  totalCount: feeds.totalCount,
+                  onFetch: postNotifier.onFetch,
+                  onRefresh: mainNotifier.refreshState,
+                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 6.h),
+                  slivers: <Widget>[
+                    // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
+                    (() {
+                      final AsyncValue<List<AdDto>> asyncAds =
+                          ref.watch(homeSwiperAdsProvider);
+                      return asyncAds.when(
+                        loading: () => SliverToBoxAdapter(
+                            child: AdSkeleton(height: 140.0.h)),
+                        error: (Object err, StackTrace st) =>
+                            const SliverToBoxAdapter(child: SizedBox.shrink()),
+                        data: (List<AdDto> ads) {
+                          if (ads.isEmpty) {
+                            return const SliverToBoxAdapter(
+                                child: SizedBox.shrink());
+                          }
+
+                          final List<Widget> children = ads
+                              .map((AdDto ad) => AdCard(
+                                  ad: ad,
+                                  onTap: () => handleAdTap(context, ad)))
+                              .toList(growable: false);
+
+                          return SwiperView(children: children);
+                        },
+                      );
+                    }()),
+                    SliverToBoxAdapter(
+                      child: ColoredBox(
+                        color: sectionColor,
+                        child: SizedBox(height: 12.0.h),
                       ),
                     ),
-                  ),
-                ),
 
-              // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
-              (() {
-                final AsyncValue<List<AdDto>> asyncAds = ref.watch(homeSwiperAdsProvider);
-                return asyncAds.when(
-                  loading: () => SliverToBoxAdapter(child: AdSkeleton(height: 140.0.h)),
-                  error:   (Object err, StackTrace st) => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                  data:    (List<AdDto> ads) {
-                    if (ads.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    // ====== From here down: unaffected (no band color) ======
 
-                    final List<Widget> children = ads
-                        .map((AdDto ad) => AdCard(ad: ad, onTap: () => handleAdTap(context, ad)))
-                        .toList(growable: false);
-
-                    return SwiperView(children: children);
-                  },
-                );
-              }()),
-              SliverToBoxAdapter(
-                child: ColoredBox(
-                  color: sectionColor,
-                  child: SizedBox(height: 12.0.h),
-                ),
-              ),
-
-              // ====== From here down: unaffected (no band color) ======
-
-              /// Services and View more row
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: StickyHeaderDelegate(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 8.0.h),
-                    child: InkWell(
-                      onTap: mainNotifier.onMoreQuickRequest,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text('Services',
-                              style: Work4MeTextStyle.body2SemiBold),
-                          Text(
-                            'View more',
-                            style: TextStyle(
-                              color: epicBlue,
-                              fontSize: 12.0.spMin,
+                    /// Services and View more row
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyHeaderDelegate(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              16.0.w, 16.0.h, 16.0.w, 8.0.h),
+                          child: InkWell(
+                            onTap: mainNotifier.onMoreQuickRequest,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text('Services',
+                                    style: Work4MeTextStyle.body2SemiBold),
+                                Text(
+                                  'View more',
+                                  style: TextStyle(
+                                    color: epicBlue,
+                                    fontSize: 12.0.spMin,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(child: 8.0.verticalSpace),
+                    SliverToBoxAdapter(child: 8.0.verticalSpace),
 
-              /// First 4 categories
-              SliverToBoxAdapter(
-                child: CategoriesGrid(
-                  categories: sublist1,
-                  onCategory: (service) =>
-                      mainNotifier.onQuickRequest(context, service),
-                ),
-              ),
-              SliverToBoxAdapter(child: 8.0.verticalSpace),
-
-              /// Remaining categories
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: StickyHeaderDelegate(
-                  child: CategoriesGrid(
-                    categories: sublist,
-                    onCategory: (service) =>
-                        mainNotifier.onQuickRequest(context, service),
-                    onMore:
-                        showMoreButton ? mainNotifier.onMoreQuickRequest : null,
-                  ),
-                ),
-              ),
-
-              /// Earn by helping widget
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: StickyHeaderDelegate(
-                  child: EarnByHelpingBanner(
-                    onExplore: mainNotifier.onExplore,
-                  ),
-                ),
-              ),
-
-              // Feed list filter bar (unchanged)
-              SliverToBoxAdapter(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.grey.shade200,
-                        spreadRadius: 2.32,
-                        blurRadius: 3,
+                    /// First 4 categories
+                    SliverToBoxAdapter(
+                      child: CategoriesGrid(
+                        categories: sublist1,
+                        onCategory: (service) =>
+                            mainNotifier.onQuickRequest(context, service),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    spacing: 8.0.w,
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(child: 6.0.verticalSpace),
+                    ),
+                    SliverToBoxAdapter(child: 8.0.verticalSpace),
 
-              if (feeds.data.isEmpty)
-                SliverToBoxAdapter(
-                  child: Center(
-                    child: Column(
-                      spacing: 8.0.h,
-                      children: <Widget>[
-                        24.verticalSpace,
-                        Image.asset(ImageAssetNames.emptyFeed),
-                        Text(
-                          'Your feed is empty',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 17.0.spMin,
-                          ),
+                    /// Remaining categories
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyHeaderDelegate(
+                        child: CategoriesGrid(
+                          categories: sublist,
+                          onCategory: (service) =>
+                              mainNotifier.onQuickRequest(context, service),
+                          onMore: showMoreButton
+                              ? mainNotifier.onMoreQuickRequest
+                              : null,
                         ),
-                        Text(
-                          'Find people’s post or create your own',
-                          style: TextStyle(
-                            fontWeight: FontWeight.normal,
-                            fontSize: 14.0.spMin,
-                          ),
+                      ),
+                    ),
+
+                    /// Earn by helping widget
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyHeaderDelegate(
+                        child: EarnByHelpingBanner(
+                          onExplore: mainNotifier.onExplore,
                         ),
-                        FilledButton(
-                          onPressed: () => mainNotifier.onPostFeed(context),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: epicBlue,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0.r),
+                      ),
+                    ),
+
+                    // Feed list filter bar (unchanged)
+                    SliverToBoxAdapter(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.grey.shade200,
+                              spreadRadius: 2.32,
+                              blurRadius: 3,
                             ),
-                          ),
-                          child: Row(
-                            spacing: 8.0.w,
-                            mainAxisSize: MainAxisSize.min,
+                          ],
+                        ),
+                        child: Row(
+                          spacing: 8.0.w,
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(child: 6.0.verticalSpace),
+
+                    if (feeds.data.isEmpty)
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: Column(
+                            spacing: 8.0.h,
                             children: <Widget>[
-                              Image.asset(
-                                ImageAssetNames.postEdit,
-                                width: 20.0.w,
+                              24.verticalSpace,
+                              Image.asset(ImageAssetNames.emptyFeed),
+                              Text(
+                                'Your feed is empty',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 17.0.spMin,
+                                ),
                               ),
-                              const Text('Post on your feed'),
+                              Text(
+                                'Find people’s post or create your own',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.normal,
+                                  fontSize: 14.0.spMin,
+                                ),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    mainNotifier.onPostFeed(context),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: epicBlue,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 40.0.w),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0.r),
+                                  ),
+                                ),
+                                child: Row(
+                                  spacing: 8.0.w,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Image.asset(
+                                      ImageAssetNames.postEdit,
+                                      width: 20.0.w,
+                                    ),
+                                    const Text('Post on your feed'),
+                                  ],
+                                ),
+                              ),
+                              24.verticalSpace,
                             ],
                           ),
                         ),
-                        24.verticalSpace,
-                      ],
-                    ),
-                  ),
-                )
+                      )
+                  ],
+                  itemBuilder: (context, int index) {
+                    final details = feeds.data.elementAt(index);
+                    final isUserFeed = details.userId == userProfile!.id;
+
+                    if (isUserFeed) {
+                      return OwnerTaskDetailsCard(
+                        username: userProfile.fullName,
+                        imageUrl: userProfile.photoFileUri,
+                        title: details.title,
+                        content: details.content,
+                        createdOn: details.createdOn,
+                        fileUris: details.fileUris,
+                        onPressed: () =>
+                            postNotifier.onPressed(context, details),
+                        onThreeDot: () => postNotifier.onMoreOption(
+                            context, details, true, false),
+                        onShare: () => postNotifier.onShare(
+                            context, details.id, details.title),
+                      );
+                    }
+
+                    return ViewerTaskDetailsCard(
+                      taskDetails: details,
+                      onPressed: () => postNotifier.onPressed(context, details),
+                      onThreeDot: () => postNotifier.onMoreOption(
+                          context, details, false, false),
+                      onShare: () => postNotifier.onShare(
+                          context, details.id, details.title),
+                      onOfferHelp: () =>
+                          postNotifier.onOfferHelp(context, details.id),
+                    );
+                  },
+                ),
+              ),
             ],
-            itemBuilder: (context, int index) {
-              final details = feeds.data.elementAt(index);
-              final isUserFeed = details.userId == userProfile!.id;
-
-              if (isUserFeed) {
-                return OwnerTaskDetailsCard(
-                  username: userProfile.fullName,
-                  imageUrl: userProfile.photoFileUri,
-                  title: details.title,
-                  content: details.content,
-                  createdOn: details.createdOn,
-                  fileUris: details.fileUris,
-                  onPressed: () =>
-                      postNotifier.onPressed(context, details),
-                  onThreeDot: () =>
-                      postNotifier.onMoreOption(context, details, true, false),
-                  onShare: () =>
-                      postNotifier.onShare(context, details.id, details.title),
-                );
-              }
-
-              return ViewerTaskDetailsCard(
-                taskDetails: details,
-                onPressed: () =>
-                    postNotifier.onPressed(context, details),
-                onThreeDot: () =>
-                    postNotifier.onMoreOption(context, details, false, false),
-                onShare: () =>
-                    postNotifier.onShare(context, details.id, details.title),
-                onOfferHelp: () =>
-                    postNotifier.onOfferHelp(context, details.id),
-              );
-            },
           );
         },
       ),

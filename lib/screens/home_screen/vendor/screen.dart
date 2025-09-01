@@ -55,7 +55,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     final userProfile = ref.watch(userProfileProvider)!;
     final mainNotifier = ref.read(vendorHomePageProvider);
     final notifier = ref.read(customerHomePageProvider);
-    final pendingActionAsync = ref.watch(vendorPendingActionsProvider);
+    final pendingActionAsync = ref.watch(pendingActionsProvider);
     final docAsync = ref.watch(vendorDocumentFutureProvider);
     final statAsync = ref.watch(vendorStatisticsFutureProvider);
     final commAsync = ref.watch(communityTabProvider);
@@ -71,7 +71,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
       ),
       body: Builder(
         builder: (BuildContext context) {
-          final asyncValues = [pendingActionAsync, docAsync, statAsync, commAsync];
+          final asyncValues = [docAsync, statAsync, commAsync];
           final anyIsLoading = asyncValues.any((e) => e.isLoading);
           final allHasValue = asyncValues.every((e) => e.hasValue);
           final anyHasError = asyncValues.any((e) => e.hasError);
@@ -97,156 +97,166 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             return const CustomerHomeLoadingShimmer();
           }
 
-          final pendingAction = pendingActionAsync.value;
+          final pendingAction = pendingActionAsync.valueOrNull;
           final doc = docAsync.value;
           final stat = statAsync.value!;
           final feeds = commAsync.value!;
 
-          return PaginatedScrollView(
-            data: feeds.data,
-            totalCount: feeds.totalCount,
-            onFetch: commNotifier.onFetch,
-            onRefresh: mainNotifier.refreshState,
-            padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
-            slivers: <Widget>[
-              SliverToBoxAdapter(child: 16.0.verticalSpace),
-              // Pending action
+          return Column(
+            children: <Widget>[
+              /// Pending action
               if (pendingAction != null)
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: StickyHeaderDelegate(
-                    child: PendingActionBanner(
-                      currentUserId: userProfile.id,
-                      order: pendingAction,
-                      onViewOrder: () => mainNotifier.onViewOrder(context, pendingAction),
-                      onCancelOrder: () => mainNotifier.onCancelOrder(context, pendingAction.id),
-                    ),
-                  ),
-                )
-              else
-                const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
-
-              /// Announcement, MyOrders, MyEarnings, & MyActivities widget
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (doc != null)
-                        AnnouncementContainer(
-                          doc: doc,
-                          onPressed: () =>
-                              mainNotifier.onAnnouncement(context, doc),
-                        ),
-
-                      /// My Orders
-                      MyOrdersView(
-                        counts: stat.counts,
-                        onCompleted: mainNotifier.onCompleted,
-                        onOngoing: mainNotifier.onOngoing,
-                        onPending: mainNotifier.onPending,
-                      ),
-                      14.0.verticalSpace,
-
-                      /// My Earnings
-                      MyEarningsView(
-                        earnings: stat.earnings,
-                        onThisYear: mainNotifier.onThisYear,
-                        onThisMonth: mainNotifier.onThisMonth,
-                        onThisWeek: mainNotifier.onThisWeek,
-                      ),
-                      14.0.verticalSpace,
-
-                      /// Other vendors activities
-                      MyActivitiesView(activities: stat.activities),
-                    ],
+                Padding(
+                  padding: EdgeInsets.only(top: 12.0.h),
+                  child: PendingActionBanner(
+                    currentUserId: userProfile.id,
+                    order: pendingAction,
+                    onViewOrder: () =>
+                        mainNotifier.onViewOrder(context, pendingAction),
+                    onCancelOrder: () =>
+                        mainNotifier.onCancelOrder(context, pendingAction.id),
                   ),
                 ),
-              ),
 
-              /// Earn by helping widget
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: StickyHeaderDelegate(
-                  child: EarnByHelpingBanner(
-                    onExplore: mainNotifier.onExplore,
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(child: 12.0.verticalSpace),
+              Expanded(
+                child: PaginatedScrollView(
+                  data: feeds.data,
+                  totalCount: feeds.totalCount,
+                  onFetch: commNotifier.onFetch,
+                  onRefresh: mainNotifier.refreshState,
+                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
+                  slivers: <Widget>[
+                    // Pending action
+                    if (pendingActionAsync.hasValue && pendingAction == null)
+                      const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
 
-              /// Feeds empty state
-              if (feeds.data.isEmpty)
-                SliverToBoxAdapter(
-                  child: Center(
-                    child: Column(
-                      spacing: 8.0.h,
-                      children: <Widget>[
-                        24.verticalSpace,
-                        Image.asset(ImageAssetNames.emptyFeed),
-                        Text(
-                          'Your feed is empty',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 17.0.spMin,
-                          ),
-                        ),
-                        Text(
-                          'Find people’s post or create your own',
-                          style: TextStyle(
-                            fontWeight: FontWeight.normal,
-                            fontSize: 14.0.spMin,
-                          ),
-                        ),
-                        FilledButton(
-                          onPressed: () => notifier.onPostFeed(context),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: epicBlue,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0.r),
-                            ),
-                          ),
-                          child: Row(
-                            spacing: 8.0.w,
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Image.asset(
-                                ImageAssetNames.postEdit,
-                                width: 20.0.w,
+                    /// Announcement, MyOrders, MyEarnings, & MyActivities widget
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (doc != null)
+                              AnnouncementContainer(
+                                doc: doc,
+                                onPressed: () =>
+                                    mainNotifier.onAnnouncement(context, doc),
                               ),
-                              const Text('Post on your feed'),
+
+                            /// My Orders
+                            MyOrdersView(
+                              counts: stat.counts,
+                              onCompleted: mainNotifier.onCompleted,
+                              onOngoing: mainNotifier.onOngoing,
+                              onPending: mainNotifier.onPending,
+                            ),
+                            14.0.verticalSpace,
+
+                            /// My Earnings
+                            MyEarningsView(
+                              earnings: stat.earnings,
+                              onThisYear: mainNotifier.onThisYear,
+                              onThisMonth: mainNotifier.onThisMonth,
+                              onThisWeek: mainNotifier.onThisWeek,
+                            ),
+                            14.0.verticalSpace,
+
+                            /// Other vendors activities
+                            MyActivitiesView(activities: stat.activities),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    /// Earn by helping widget
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyHeaderDelegate(
+                        child: EarnByHelpingBanner(
+                          onExplore: mainNotifier.onExplore,
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(child: 12.0.verticalSpace),
+
+                    /// Feeds empty state
+                    if (feeds.data.isEmpty)
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: Column(
+                            spacing: 8.0.h,
+                            children: <Widget>[
+                              24.verticalSpace,
+                              Image.asset(ImageAssetNames.emptyFeed),
+                              Text(
+                                'Your feed is empty',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 17.0.spMin,
+                                ),
+                              ),
+                              Text(
+                                'Find people’s post or create your own',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.normal,
+                                  fontSize: 14.0.spMin,
+                                ),
+                              ),
+                              FilledButton(
+                                onPressed: () => notifier.onPostFeed(context),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: epicBlue,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 40.0.w),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0.r),
+                                  ),
+                                ),
+                                child: Row(
+                                  spacing: 8.0.w,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Image.asset(
+                                      ImageAssetNames.postEdit,
+                                      width: 20.0.w,
+                                    ),
+                                    const Text('Post on your feed'),
+                                  ],
+                                ),
+                              ),
+                              24.verticalSpace,
                             ],
                           ),
                         ),
-                        24.verticalSpace,
-                      ],
-                    ),
-                  ),
-                )
-            ],
-            itemBuilder: (context, int index) {
-              final details = feeds.data.elementAt(index);
+                      )
+                  ],
+                  itemBuilder: (context, int index) {
+                    final details = feeds.data.elementAt(index);
 
-              return ViewerTaskDetailsCard(
-                taskDetails: details,
-                onPressed: () => commNotifier.onPressed(context, details),
-                onThreeDot: () =>
-                    commNotifier.onMoreOption(context, details, false, false),
-                onShare: () =>
-                    commNotifier.onShare(context, details.id, details.title),
-                onOfferHelp: () =>
-                    commNotifier.onOfferHelp(context, details.id),
-              );
-            },
+                    return ViewerTaskDetailsCard(
+                      taskDetails: details,
+                      onPressed: () => commNotifier.onPressed(context, details),
+                      onThreeDot: () => commNotifier.onMoreOption(
+                          context, details, false, false),
+                      onShare: () => commNotifier.onShare(
+                          context, details.id, details.title),
+                      onOfferHelp: () =>
+                          commNotifier.onOfferHelp(context, details.id),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 }
+
 class VendorNoOrdersBanner extends StatelessWidget {
   const VendorNoOrdersBanner({super.key});
 
@@ -296,7 +306,8 @@ class VendorNoOrdersBanner extends StatelessWidget {
                 ),
                 child: Center(
                   child: Image.asset(
-                    ImageAssetNames.emptyFeed, // keep your empty-state illustration
+                    ImageAssetNames.emptyFeed,
+                    // keep your empty-state illustration
                     width: 32.w,
                     height: 32.w,
                     fit: BoxFit.contain,
@@ -319,12 +330,14 @@ class VendorNoOrdersBanner extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: epicBlue.withValues(alpha: 0.22)),
+                        border:
+                            Border.all(color: epicBlue.withValues(alpha: 0.22)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.inbox_outlined, size: 14.sp, color: epicBlue),
+                          Icon(Icons.inbox_outlined,
+                              size: 14.sp, color: epicBlue),
                           SizedBox(width: 6.w),
                           Text(
                             'All caught up',
