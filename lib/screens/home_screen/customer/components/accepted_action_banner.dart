@@ -9,17 +9,18 @@ import '../../../../constants/text_style_constants.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
 
-/// AcceptedOrderBanner
-/// - Calm card with left accent stripe
-/// - Status chip (Late / Delay risk / ETA)
-/// - Countdown always visible when deadline exists
-/// - NEW: Pulse animation on the stripe when late
-/// - NEW: Shrinking progress bar until ETA (when not late)
+enum LateStripeEffect { pulse, shimmer, none }
+
 class AcceptedOrderBanner extends StatefulWidget {
   final OrderPendingAction order;
   final VoidCallback onViewOrder;
   final VoidCallback? onCancelOrder;
   final String currentUserId;
+
+  /// - pulse   : subtle width/opacity pulse when late
+  /// - shimmer : gentle moving highlight when late
+  /// - none    : static stripe
+  final LateStripeEffect lateStripeEffect;
 
   const AcceptedOrderBanner({
     super.key,
@@ -27,6 +28,7 @@ class AcceptedOrderBanner extends StatefulWidget {
     required this.currentUserId,
     required this.onViewOrder,
     this.onCancelOrder,
+    this.lateStripeEffect = LateStripeEffect.pulse,
   });
 
   @override
@@ -38,10 +40,12 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
   late final bool _isCustomer;
   Timer? _timer;
   Duration? _timeLeft;
-  int? _initialTimeLeftSec; // used for progress % (shrinks toward 0)
+  int? _initialTimeLeftSec;
 
-  // Pulse controller for the left stripe (active only when late)
-  late final AnimationController _pulseController;
+  // Animations
+  late final AnimationController _pulseController;    // stripe pulse/shimmer
+  late final AnimationController _shimmerController;  // stripe shimmer sweep
+  late final AnimationController _jitterController;   // hourglass micro-vibration
 
   bool get _hasDeadline => widget.order.vendorMovementDeadline != null;
 
@@ -61,7 +65,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
     if (_hasDeadline) {
       final DateTime now = DateTime.now().toLocal();
       _timeLeft = widget.order.vendorMovementDeadline!.difference(now);
-      // capture initial remaining secs for progress bar
       if (_timeLeft!.inSeconds > 0) {
         _initialTimeLeftSec = _timeLeft!.inSeconds;
       }
@@ -70,10 +73,19 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
 
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
-      lowerBound: 0.0,
-      upperBound: 1.0,
+      duration: const Duration(milliseconds: 1600),
     )..repeat(reverse: true);
+
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat();
+
+    // Softer micro-vibration for the hourglass icon when late (runs continuously; applied only when late)
+    _jitterController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
   }
 
   void _startCountdown() {
@@ -85,7 +97,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       final DateTime now = DateTime.now().toLocal();
       setState(() {
         _timeLeft = widget.order.vendorMovementDeadline!.difference(now);
-        // if initial wasn't captured for some reason, do it on first positive tick
         if (_initialTimeLeftSec == null && _timeLeft != null && _timeLeft!.inSeconds > 0) {
           _initialTimeLeftSec = _timeLeft!.inSeconds;
         }
@@ -97,6 +108,8 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
   void dispose() {
     _timer?.cancel();
     _pulseController.dispose();
+    _shimmerController.dispose();
+    _jitterController.dispose();
     super.dispose();
   }
 
@@ -107,7 +120,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
   }
 
   Color get _cardColor => Colors.white;
-
   Color get _countdownColor => _accentColor;
 
   @override
@@ -124,7 +136,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       final int remaining = math.max(0, _timeLeft!.inSeconds);
       final int total = _initialTimeLeftSec!;
       if (total <= 0) return 0.0;
-      // progress = completed portion from initial toward deadline (0..1)
       final double p = 1.0 - (remaining / total);
       return p.clamp(0.0, 1.0);
     }();
@@ -143,37 +154,13 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
               BoxShadow(
                 color: Colors.black.withOpacity(0.06),
                 blurRadius: 10,
-                spreadRadius: 0,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
           child: Row(
             children: <Widget>[
-              // LEFT STRIPE (pulses when late)
-              AnimatedBuilder(
-                animation: _pulseController,
-                builder: (context, child) {
-                  // base 5.w; if late, pulse width subtly between ~5 and ~7.5
-                  final double pulseFactor = _isLate
-                      ? (1.0 + 0.5 * (0.5 - math.cos(_pulseController.value * 2 * math.pi) / 2))
-                      : 1.0;
-                  final double stripeWidth = 5.w * pulseFactor;
-                  final double stripeOpacity = _isLate ? (0.85 + 0.15 * _pulseController.value) : 1.0;
-                  return Container(
-                    width: stripeWidth,
-                    height: 100.h,
-                    decoration: BoxDecoration(
-                      color: _accentColor.withOpacity(stripeOpacity),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(16.r),
-                        bottomLeft: Radius.circular(16.r),
-                      ),
-                    ),
-                  );
-                },
-              ),
-
+              _buildLeftStripe(),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
@@ -181,7 +168,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // Title + chip
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
@@ -200,13 +186,12 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                         ],
                       ),
 
-                      // Progress bar (only when not late)
                       if (showProgressBar) ...[
                         SizedBox(height: 8.h),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(999.r),
                           child: LinearProgressIndicator(
-                            value: progress, // 0..1
+                            value: progress,
                             minHeight: 5.h,
                             backgroundColor: _accentColor.withOpacity(0.12),
                             valueColor: AlwaysStoppedAnimation<Color>(_accentColor),
@@ -216,7 +201,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
 
                       SizedBox(height: 8.h),
 
-                      // Countdown / overdue line
                       if (_hasDeadline)
                         Row(
                           children: <Widget>[
@@ -248,7 +232,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
 
                       SizedBox(height: 10.h),
 
-                      // Actions
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: <Widget>[
@@ -275,6 +258,78 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // LEFT STRIPE
+  Widget _buildLeftStripe() {
+    final double baseWidth = 4.w;
+
+    if (_isLate) {
+      if (widget.lateStripeEffect == LateStripeEffect.shimmer) {
+        return AnimatedBuilder(
+          animation: _shimmerController,
+          builder: (context, child) {
+            final double t = _shimmerController.value; // 0..1
+            final Alignment begin = Alignment(-1.0 + 2.0 * t, 0);
+            final Alignment end = Alignment(0.0 + 2.0 * t, 0);
+            return Container(
+              width: baseWidth,
+              height: 102.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16.r),
+                  bottomLeft: Radius.circular(16.r),
+                ),
+                gradient: LinearGradient(
+                  begin: begin,
+                  end: end,
+                  colors: <Color>[
+                    _accentColor.withOpacity(0.25),
+                    _accentColor.withOpacity(0.95),
+                    _accentColor.withOpacity(0.25),
+                  ],
+                  stops: const <double>[0.1, 0.5, 0.9],
+                ),
+              ),
+            );
+          },
+        );
+      }
+
+      // Pulse (late)
+      return AnimatedBuilder(
+        animation: _pulseController,
+        builder: (context, child) {
+          final double wave = math.sin(_pulseController.value * 2 * math.pi);
+          final double stripeWidth = baseWidth * (1.0 + 0.25 * wave.abs());
+          final double opacity = 0.85 + 0.10 * wave.abs();
+          return Container(
+            width: stripeWidth,
+            height: 102.h,
+            decoration: BoxDecoration(
+              color: _accentColor.withOpacity(opacity),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(16.r),
+                bottomLeft: Radius.circular(16.r),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    // Not late: static
+    return Container(
+      width: baseWidth,
+      height: 102.h,
+      decoration: BoxDecoration(
+        color: _accentColor,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16.r),
+          bottomLeft: Radius.circular(16.r),
         ),
       ),
     );
@@ -329,7 +384,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999.r),
-        border: Border.all(color: fg.withOpacity(0.4)),
+        border: Border.all(color: fg.withOpacity(0.35)),
       ),
       child: Text(
         label,
@@ -342,17 +397,40 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
     );
   }
 
+  // Hourglass with micro-vibration when late.
   Widget _buildStatusIcon() {
+    final bool outlined = _isLate || _isWarning;
+
+    // Jitter parameters
+    const double jitterAmpPx = 1.5; // max ~1–1.5 px shift
+    final double jitterAmp = jitterAmpPx.w;
+
     return Container(
       width: 38.w,
       height: 38.w,
       decoration: BoxDecoration(
         color: _accentColor.withOpacity(0.08),
         shape: BoxShape.circle,
-        border: Border.all(color: _accentColor.withOpacity(0.45), width: 1.5),
+        border: outlined
+            ? Border.all(color: _accentColor.withOpacity(0.45), width: 1.3)
+            : null,
       ),
       child: Center(
-        child: Icon(Icons.hourglass_bottom, size: 18.w, color: _accentColor),
+        child: AnimatedBuilder(
+          animation: _jitterController,
+          builder: (context, child) {
+            // Only apply tiny vibration when late; else no offset.
+            final double t = _jitterController.value * 2 * math.pi;
+            final double dx = _isLate ? jitterAmp * math.sin(t) : 0.0;
+            // Slightly different phase & amplitude on Y for organic motion.
+            final double dy = _isLate ? jitterAmp * 0.6 * math.cos(t * 1.5) : 0.0;
+            return Transform.translate(
+              offset: Offset(dx, dy),
+              child: child,
+            );
+          },
+          child: Icon(Icons.hourglass_bottom, size: 18.w, color: _accentColor),
+        ),
       ),
     );
   }
