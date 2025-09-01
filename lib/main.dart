@@ -11,10 +11,10 @@ import 'constants/text_style_constants.dart';
 import 'core/navigation/route_observer.dart';
 import 'core/services/fcm_helper.dart';
 import 'data/network/dio_client.dart';
-import 'pages/post_and_regular_order_details/page.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
 import 'screens/home_screen/customer/provider.dart';
+import 'utils/deep_link.dart';
 
 class KeyboardService with WidgetsBindingObserver {
   KeyboardService._privateConstructor() {
@@ -103,57 +103,10 @@ class _NaborGoState extends ConsumerState<NaborGo> {
         (message) => FCMHelper.foregroundMessagingHandler(ref, message));
   }
 
-  void _handleDeepLink(Uri? uri) {
-    if (uri == null) return;
-
-    final ctx = navigatorKey.currentContext;
-    if (ctx == null || !ctx.mounted) return;
-
-    final segments = uri.pathSegments;
-    if (segments.isEmpty) return;
-    // 'posts' or 'orders'
-    final id = segments[0]; // Could be int (post) or string (UUID for orders)
-
-    if (uri.host == 'item') {
-      final postId = int.tryParse(id);
-      if (postId == null) return;
-
-      pushNamed(
-        ctx,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: postId,
-          isRegularOrder: true,
-          // UNKNOWN AT THIS POINT
-          isOwnedByCurrentUser: true,
-          // UNKNOWN AT THIS POINT
-          isSharedPost: true,
-          routedFrom: PostOrderDetailsRoutedFrom.notification,
-        ),
-      );
-    } else if (uri.host == 'order') {
-      pushNamed(
-        ctx,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: id,
-          isRegularOrder: true,
-          isOwnedByCurrentUser: true,
-          routedFrom: PostOrderDetailsRoutedFrom.notification,
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    // 1) Cold-start deep link
     ref.listen<AsyncValue<Uri?>>(
-        initialAppLinkProvider, (_, next) => next.whenData(_handleDeepLink));
-
-    // 2) In-app deep link
-    ref.listen<AsyncValue<Uri?>>(
-        appLinkStreamProvider, (_, next) => next.whenData(_handleDeepLink));
+        appLinkStreamProvider, (_, next) => next.whenData(handleDeepLink));
 
     return ScreenUtilInit(
       minTextAdapt: true,
