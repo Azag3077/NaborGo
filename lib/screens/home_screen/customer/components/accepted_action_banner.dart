@@ -8,6 +8,7 @@ import '../../../../constants/text_style_constants.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
 
+
 class AcceptedOrderBanner extends StatefulWidget {
   final OrderPendingAction order;
   final VoidCallback onViewOrder;
@@ -27,37 +28,41 @@ class AcceptedOrderBanner extends StatefulWidget {
 }
 
 class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
-  late final bool isCustomer;
+  late final bool _isCustomer;
   Timer? _timer;
   Duration? _timeLeft;
 
+  bool get _hasDeadline => widget.order.vendorMovementDeadline != null;
+
+  bool get _isLate {
+    if (!_hasDeadline) return false;
+    final DateTime now = DateTime.now().toLocal();
+    return now.isAfter(widget.order.vendorMovementDeadline!);
+  }
+
   bool get _isWarning => widget.order.vendorWillBeLate == true;
-  bool get _isLate =>
-      widget.order.vendorMovementDeadline != null &&
-      DateTime.now().toLocal().isAfter(widget.order.vendorMovementDeadline!);
 
   @override
   void initState() {
     super.initState();
-    isCustomer = widget.order.customerUserId == widget.currentUserId;
-
-    final deadline = widget.order.vendorMovementDeadline;
-    if (deadline != null) {
-      _timeLeft = deadline.difference(DateTime.now().toLocal());
+    _isCustomer = widget.order.customerUserId == widget.currentUserId;
+    if (_hasDeadline) {
+      _timeLeft =
+          widget.order.vendorMovementDeadline!.difference(DateTime.now().toLocal());
       _startCountdown();
     }
   }
 
   void _startCountdown() {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final now = DateTime.now().toLocal();
-      final deadline = widget.order.vendorMovementDeadline;
-
-      if (deadline == null) {
+      if (!_hasDeadline) {
         _timer?.cancel();
-      } else {
-        setState(() => _timeLeft = deadline.difference(now));
+        return;
       }
+      final DateTime now = DateTime.now().toLocal();
+      setState(() {
+        _timeLeft = widget.order.vendorMovementDeadline!.difference(now);
+      });
     });
   }
 
@@ -67,19 +72,24 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
     super.dispose();
   }
 
+  // Accent color: late -> error, warning -> amber, default -> epicBlue
+  Color get _accentColor {
+    if (_isLate) return Colors.red.shade600;
+    if (_isWarning) return Colors.orange.shade700;
+    return epicBlue;
+  }
+
+  // Subtle background always; we avoid painting the whole banner red/amber.
+  Color get _cardColor => Colors.white;
+
+  // Countdown text color: align with accent
+  Color get _countdownColor => _accentColor;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final bool isAgreed = widget.order.priceAgreed;
     final bool isLastNegotiatedByMe =
         widget.order.lastNegotiatedUserId == widget.currentUserId;
-
-    final Color? backgroundColor = _isLate
-        ? const Color(0xFFFFE5E5)
-        : _isWarning
-            ? const Color(0xFFFFF3CD)
-            : null;
-
-    final Color countdownColor = _isWarning ? Colors.orange.shade800 : epicBlue;
 
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
@@ -88,98 +98,116 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
         child: Container(
-          padding: EdgeInsets.all(10.w),
           decoration: BoxDecoration(
+            color: _cardColor,
             borderRadius: BorderRadius.circular(16.r),
-            color: backgroundColor,
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.grey.shade300,
-                blurRadius: 8,
-                spreadRadius: 1,
-                offset: const Offset(0, 2),
-              )
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 10,
+                spreadRadius: 0,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              _buildStatusIcon(),
-              SizedBox(width: 16.w),
+              // Left accent stripe
+              Container(
+                width: 5.w,
+                height: 92.h,
+                decoration: BoxDecoration(
+                  color: _accentColor,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16.r),
+                    bottomLeft: Radius.circular(16.r),
+                  ),
+                ),
+              ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      _getTitle(isAgreed, isLastNegotiatedByMe),
-                      style: Work4MeTextStyle.body2SemiBold,
-                    ),
-                    SizedBox(height: 8.h),
-                    if (_timeLeft != null && _timeLeft!.inSeconds > 0) ...[
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Title row: icon + title + status chip
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Icon(Icons.hourglass_bottom, size: 16, color: countdownColor),
-                          SizedBox(width: 6.w),
+                        children: <Widget>[
+                          _buildStatusIcon(),
+                          SizedBox(width: 10.w),
                           Expanded(
                             child: Text(
-                              'Estimated Arrival in ${_formatTime(_timeLeft!)}',
-                              style: Work4MeTextStyle.body3Regular.copyWith(
-                                fontSize: 12.spMin,
-                                color: countdownColor,
+                              _title(isAgreed, isLastNegotiatedByMe),
+                              style: Work4MeTextStyle.body2SemiBold,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          _buildStatusChip(),
+                        ],
+                      ),
+
+                      SizedBox(height: 8.h),
+
+                      // Countdown / overdue line (always visible when a deadline exists)
+                      if (_hasDeadline)
+                        Row(
+                          children: <Widget>[
+                            const Icon(Icons.hourglass_bottom, size: 16),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: Text(
+                                _countdownText(),
+                                style: Work4MeTextStyle.body3Regular.copyWith(
+                                  fontSize: 12.spMin,
+                                  color: _countdownColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
+                            ),
+                          ],
+                        ),
+
+                      // Supportive message (calmer tone)
+                      if (_isLate || _isWarning) ...[
+                        SizedBox(height: 6.h),
+                        Text(
+                          _supportiveMessage(),
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                            fontSize: 12.spMin,
+                            color: Colors.grey.shade800,
+                          ),
+                        ),
+                      ],
+
+                      SizedBox(height: 10.h),
+
+                      // Actions
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: <Widget>[
+                          if ((_isLate || _isWarning) &&
+                              widget.onCancelOrder != null) ...[
+                            CustomTextButton(
+                              text: 'Cancel',
+                              onPressed: widget.onCancelOrder!,
+                              textColor: Colors.red.shade600,
+                            ),
+                            SizedBox(width: 12.w),
+                          ],
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: 160.w),
+                            child: CustomFilledButton(
+                              text: 'View Order',
+                              onPressed: widget.onViewOrder,
                             ),
                           ),
                         ],
                       ),
                     ],
-                    if (_isLate) ...[
-                      SizedBox(height: 6.h),
-                      Text(
-                        isCustomer
-                            ? 'The vendor did not arrive on time. You may cancel this order or get a new vendor.'
-                            : 'You’re past the expected arrival time. Please update the customer and head over immediately.',
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
-                          color: Colors.orange.shade800,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ]else if (_isWarning) ...[
-                      SizedBox(height: 6.h),
-                      Text(
-                        isCustomer
-                            ? 'Vendor may be delayed. You can cancel or message them.'
-                            : 'You may be delayed. Please keep the customer informed and provide an updated ETA.',
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 12.spMin,
-                          color: Colors.orange.shade800,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 8.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if ((_isWarning || _isLate) && widget.onCancelOrder != null) ...[
-                          CustomTextButton(
-                            text: 'Cancel',
-                            onPressed: widget.onCancelOrder!,
-                            textColor: Colors.red
-                          ),
-                          SizedBox(width: 12.w),
-                        ],
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 150.w),
-                          child: CustomFilledButton(
-                            text: 'View Order',
-                            onPressed: widget.onViewOrder,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -189,94 +217,122 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner> {
     );
   }
 
-  String _getTitle(bool isAgreed, bool byMe) {
-    if (_isLate) {
-      return isCustomer ? '⚠️ Vendor is Late' : '⚠️ You’re Running Late';
-    }
+  /// Title logic with calmer strings; no shouting, consistent emojis.
+  String _title(final bool isAgreed, final bool byMe) {
+    if (_isLate) return _isCustomer ? 'Vendor is late' : 'You’re running late';
     if (_isWarning) {
-      return isCustomer ? '⚠️ Vendor May Be Late' : '⚠️ Possible Delay';
+      // Matches your preferred phrasing
+      return _isCustomer
+          ? 'We determined the vendor will be late'
+          : 'We determined you may be late';
     }
 
     if (widget.order.postId != null) {
-      return isCustomer ? '🙌 Help In Progress' : 'Active Help Request';
+      return _isCustomer ? 'Help in progress' : 'Active help request';
     }
 
     if (!isAgreed && widget.order.lastNegotiatedUserId == null) {
-      return isCustomer ? '✅ Vendor Accepted' : '✅ You Accepted';
+      return _isCustomer ? '✅ Vendor accepted' : '✅ You accepted';
     }
 
-    if (isAgreed) return '✅ Price Agreed';
+    if (isAgreed) return '✅ Price agreed';
 
     if (byMe) {
-      // "byMe" means the current user (vendor or customer) made the last move.
-      return isCustomer ? '⏳ Waiting for Vendor Response' : '⏳ Waiting for Customer';
+      return _isCustomer ? '⏳Waiting for vendor response' : '⏳Waiting for customer';
     } else {
-      return isCustomer ? '💬 Vendor Proposed New Price' : '💬 You Proposed New Price';
+      return _isCustomer ? '💬 Vendor proposed a new price' : '💬 You proposed a new price';
     }
   }
 
-  Widget _buildStatusIcon() {
-    if (_isWarning || _isLate) {
-      return _buildCircleIcon(
-        backgroundColor: const Color(0x33FF9800),
-        borderColor: const Color(0xFFFF9800),
-        icon: Icons.hourglass_bottom,
-        iconColor: const Color(0xFFFF9800),
-      );
+  /// Compact chip indicating the current state.
+  Widget _buildStatusChip() {
+    final Color fg;
+    final Color bg;
+    final String label;
+
+    if (_isLate) {
+      fg = Colors.red.shade700;
+      bg = Colors.red.shade50;
+      label = 'Late';
+    } else if (_isWarning) {
+      fg = Colors.orange.shade800;
+      bg = Colors.orange.shade50;
+      label = 'Delay risk';
+    } else {
+      fg = epicBlue;
+      bg = const Color(0x14517DA2);
+      label = 'ETA';
     }
 
-    return _buildCircleIcon(
-      backgroundColor: const Color(0x33517DA2),
-      borderColor: const Color(0xFF517DA2),
-      icon: Icons.hourglass_bottom,
-      iconColor: const Color(0xFF517DA2),
-    );
-  }
-
-  Widget _buildCircleIcon({
-    required Color backgroundColor,
-    required Color borderColor,
-    required IconData icon,
-    required Color iconColor,
-  }) {
     return Container(
-      width: 40.w,
-      height: 40.w,
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
+        color: bg,
+        borderRadius: BorderRadius.circular(999.r),
+        border: Border.all(color: fg.withOpacity(0.4)),
       ),
-      child: Container(
-        margin: EdgeInsets.all(4.0.w),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: borderColor,
-            width: 2.0.w,
-          ),
-        ),
-        child: Center(
-          child: Icon(
-            icon,
-            size: 18.w,
-            color: iconColor,
-          ),
+      child: Text(
+        label,
+        style: Work4MeTextStyle.body3Regular.copyWith(
+          fontSize: 11.spMin,
+          color: fg,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
 
-  String _formatTime(Duration duration) {
-    if (duration.isNegative || duration.inSeconds <= 0) return 'Time expired';
+  /// Icon: stays hourglass to match your design language.
+  Widget _buildStatusIcon() {
+    return Container(
+      width: 38.w,
+      height: 38.w,
+      decoration: BoxDecoration(
+        color: _accentColor.withOpacity(0.08),
+        shape: BoxShape.circle,
+        border: Border.all(color: _accentColor.withOpacity(0.45), width: 1.5),
+      ),
+      child: Center(
+        child: Icon(Icons.hourglass_bottom, size: 18.w, color: _accentColor),
+      ),
+    );
+  }
 
-    final int minutes = duration.inMinutes.remainder(60);
-    final int seconds = duration.inSeconds.remainder(60);
-    final int hours = duration.inHours;
+  /// Supportive (non-alarmist) copy blocks for warning/late.
+  String _supportiveMessage() {
+    if (_isLate) {
+      return _isCustomer
+          ? 'The vendor is past the expected arrival time. You can cancel the order or request a new vendor.'
+          : 'You’re past the expected arrival time. Update the customer and head over immediately.';
+    }
+    // Warning
+    return _isCustomer
+        ? 'We determined the vendor will be late. You may cancel or message the vendor for an updated ETA.'
+        : 'We determined you may be late. Please keep the customer informed and share an updated ETA.';
+  }
+
+  /// Countdown line text. Always visible when a deadline exists.
+  /// - If positive: "Estimated arrival in 05m 12s"
+  /// - If overdue:   "Late by 03m 04s"
+  String _countdownText() {
+    if (!_hasDeadline || _timeLeft == null) return 'No ETA available';
+    final Duration t = _timeLeft!;
+    final bool overdue = t.isNegative;
+    final Duration abs = Duration(seconds: t.inSeconds.abs());
+
+    final String hhmmss = _formatCompact(abs);
+    return overdue ? 'Late by $hhmmss' : 'Estimated arrival in $hhmmss';
+  }
+
+  /// 1h+ -> "01h 12m" else "05m 09s"
+  String _formatCompact(final Duration d) {
+    final int hours = d.inHours;
+    final int minutes = d.inMinutes.remainder(60);
+    final int seconds = d.inSeconds.remainder(60);
 
     if (hours > 0) {
       return '${hours.toString().padLeft(2, '0')}h ${minutes.toString().padLeft(2, '0')}m';
-    } else {
-      return '${minutes.toString().padLeft(2, '0')}m ${seconds.toString().padLeft(2, '0')}s';
     }
+    return '${minutes.toString().padLeft(2, '0')}m ${seconds.toString().padLeft(2, '0')}s';
   }
 }

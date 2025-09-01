@@ -203,7 +203,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     }
 
     showSnackBar(
-      'Price proposed successfully!',
+      'Payment successful!',
       SnackBarType.success,
     );
 
