@@ -353,77 +353,78 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   // STATUS VISUAL CONFIG
 
   _BannerConfig _resolveConfig(final RegularOrderStatus status, final bool isCustomer) {
-    switch (status) {
-      // 🔵 Switched to brand epicBlue (crisper than amber) + dynamic pill label
-      case RegularOrderStatus.$Pending:
-      case RegularOrderStatus.$Created:
-      case RegularOrderStatus.$Available:
-      case RegularOrderStatus.$Active:
-      case RegularOrderStatus.$Lost:
-        return _BannerConfig(
-          status: status,
-          color: epicBlue,                 // <— brighter, on-brand
-          icon: Icons.hourglass_bottom,    // matches Accepted banner language
-          pillLabel: isCustomer ? 'Pending' : 'New',
-        );
+  switch (status) {
+    // Awaiting vendor / New request → use people/inbox, not hourglass
+    case RegularOrderStatus.$Pending:
+    case RegularOrderStatus.$Created:
+    case RegularOrderStatus.$Available:
+    case RegularOrderStatus.$Active:
+    case RegularOrderStatus.$Lost:
+      return _BannerConfig(
+        status: status,
+        color: epicBlue,
+        icon: isCustomer ? Icons.person_search : Icons.inbox,
+        pillLabel: isCustomer ? 'Pending' : 'New',
+      );
 
-      case RegularOrderStatus.$PendingStartConfirmation:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFF4293AF),
-          icon: Icons.play_circle_fill,
-          pillLabel: 'Action needed',
-        );
+    case RegularOrderStatus.$PendingStartConfirmation:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFF4293AF),
+        icon: Icons.play_circle_fill,
+        pillLabel: 'Action needed',
+      );
 
-      case RegularOrderStatus.$Started:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFF4BAF8E),
-          icon: Icons.work,
-          pillLabel: 'In progress',
-        );
+    case RegularOrderStatus.$Started:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFF4BAF8E),
+        icon: Icons.work,
+        pillLabel: 'In progress',
+      );
 
-      case RegularOrderStatus.$AwaitingPayment:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFFFFC107),
-          icon: Icons.payment,
-          pillLabel: 'Awaiting payment',
-        );
+    case RegularOrderStatus.$AwaitingPayment:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFFFFC107),
+        icon: Icons.payment,
+        pillLabel: 'Awaiting payment',
+      );
 
-      case RegularOrderStatus.$Completed:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFF4CAF50),
-          icon: Icons.emoji_events,
-          pillLabel: 'Completed',
-        );
+    case RegularOrderStatus.$Completed:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFF4CAF50),
+        icon: Icons.emoji_events,
+        pillLabel: 'Completed',
+      );
 
-      case RegularOrderStatus.$Rejected:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFFF44336),
-          icon: Icons.close,
-          pillLabel: 'Rejected',
-        );
+    case RegularOrderStatus.$Rejected:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFFF44336),
+        icon: Icons.close,
+        pillLabel: 'Rejected',
+      );
 
-      case RegularOrderStatus.$Cancelled:
-        return _BannerConfig(
-          status: status,
-          color: const Color(0xFF9E9E9E),
-          icon: Icons.cancel,
-          pillLabel: 'Cancelled',
-        );
+    case RegularOrderStatus.$Cancelled:
+      return _BannerConfig(
+        status: status,
+        color: const Color(0xFF9E9E9E),
+        icon: Icons.cancel,
+        pillLabel: 'Cancelled',
+      );
 
-      default:
-        return _BannerConfig(
-          status: status,
-          color: epicBlue,
-          icon: Icons.info_outline,
-          pillLabel: 'Info',
-        );
-    }
+    default:
+      return _BannerConfig(
+        status: status,
+        color: epicBlue,
+        icon: Icons.info_outline,
+        pillLabel: 'Info',
+      );
   }
+}
+
 }
 
 class _BannerConfig {
