@@ -17,9 +17,12 @@ class AcceptedOrderBanner extends StatefulWidget {
   final VoidCallback? onCancelOrder;
   final String currentUserId;
 
-  /// - pulse   : subtle width/opacity pulse when late
-  /// - shimmer : gentle moving highlight when late
-  /// - none    : static stripe
+  /// Vendor-side extras
+  final VoidCallback? onUpdateEta;                 // Open ETA editor sheet
+  final VoidCallback? onQuickMsgRunningLate;       // Send "running late" quick message
+  final String? vendorEtaImportanceTextOverride;   // Custom hint copy if desired
+
+  /// Stripe animation when late
   final LateStripeEffect lateStripeEffect;
 
   const AcceptedOrderBanner({
@@ -28,6 +31,9 @@ class AcceptedOrderBanner extends StatefulWidget {
     required this.currentUserId,
     required this.onViewOrder,
     this.onCancelOrder,
+    this.onUpdateEta,
+    this.onQuickMsgRunningLate,
+    this.vendorEtaImportanceTextOverride,
     this.lateStripeEffect = LateStripeEffect.pulse,
   });
 
@@ -81,7 +87,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       duration: const Duration(milliseconds: 1800),
     )..repeat();
 
-    // Softer micro-vibration for the hourglass icon when late (runs continuously; applied only when late)
     _jitterController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -97,7 +102,9 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       final DateTime now = DateTime.now().toLocal();
       setState(() {
         _timeLeft = widget.order.vendorMovementDeadline!.difference(now);
-        if (_initialTimeLeftSec == null && _timeLeft != null && _timeLeft!.inSeconds > 0) {
+        if (_initialTimeLeftSec == null &&
+            _timeLeft != null &&
+            _timeLeft!.inSeconds > 0) {
           _initialTimeLeftSec = _timeLeft!.inSeconds;
         }
       });
@@ -140,6 +147,14 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       return p.clamp(0.0, 1.0);
     }();
 
+    // Minutes left (positive only)
+    final int minutesLeft = (_timeLeft != null && !_timeLeft!.isNegative)
+        ? _timeLeft!.inMinutes
+        : 0;
+
+    // Vendor-side "hurry" threshold
+    final bool isHurryWindow = !_isCustomer && !_isLate && minutesLeft <= 7 && minutesLeft >= 0;
+
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
@@ -168,6 +183,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
+                      // Title + chip
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
@@ -182,10 +198,11 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          _buildStatusChip(),
+                          _buildStatusChip(isHurryWindow: isHurryWindow),
                         ],
                       ),
 
+                      // Progress bar (only when not late)
                       if (showProgressBar) ...[
                         SizedBox(height: 8.h),
                         ClipRRect(
@@ -201,6 +218,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
 
                       SizedBox(height: 8.h),
 
+                      // Countdown / overdue line
                       if (_hasDeadline)
                         Row(
                           children: <Widget>[
@@ -219,6 +237,13 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                           ],
                         ),
 
+                      // Vendor-side ETA importance hint (teaches gently)
+                      if (!_isCustomer && _hasDeadline) ...[
+                        SizedBox(height: 6.h),
+                        _buildVendorEtaImportanceHint(minutesLeft: minutesLeft),
+                      ],
+
+                      // Warning/Late supportive message
                       if (_isLate || _isWarning) ...[
                         SizedBox(height: 6.h),
                         Text(
@@ -232,9 +257,30 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
 
                       SizedBox(height: 10.h),
 
+                      // Actions
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: <Widget>[
+                          // Vendor quick actions first (teach + enable)
+                          if (!_isCustomer) ...[
+                            if (widget.onUpdateEta != null) ...[
+                              CustomTextButton(
+                                text: 'Update ETA',
+                                onPressed: widget.onUpdateEta!,
+                                textColor: _accentColor,
+                              ),
+                              SizedBox(width: 8.w),
+                            ],
+                            if (widget.onQuickMsgRunningLate != null) ...[
+                              CustomTextButton(
+                                text: 'Running late',
+                                onPressed: widget.onQuickMsgRunningLate!,
+                                textColor: Colors.orange.shade800,
+                              ),
+                              SizedBox(width: 8.w),
+                            ],
+                          ],
+
                           if ((_isLate || _isWarning) && widget.onCancelOrder != null) ...[
                             CustomTextButton(
                               text: 'Cancel',
@@ -263,7 +309,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
     );
   }
 
-  // LEFT STRIPE
+  // LEFT STRIPE with pulse/shimmer when late
   Widget _buildLeftStripe() {
     final double baseWidth = 4.w;
 
@@ -277,7 +323,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
             final Alignment end = Alignment(0.0 + 2.0 * t, 0);
             return Container(
               width: baseWidth,
-              height: 102.h,
+              height: 108.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(16.r),
@@ -299,7 +345,6 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
         );
       }
 
-      // Pulse (late)
       return AnimatedBuilder(
         animation: _pulseController,
         builder: (context, child) {
@@ -308,7 +353,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
           final double opacity = 0.85 + 0.10 * wave.abs();
           return Container(
             width: stripeWidth,
-            height: 102.h,
+            height: 108.h,
             decoration: BoxDecoration(
               color: _accentColor.withOpacity(opacity),
               borderRadius: BorderRadius.only(
@@ -321,10 +366,9 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       );
     }
 
-    // Not late: static
     return Container(
       width: baseWidth,
-      height: 102.h,
+      height: 108.h,
       decoration: BoxDecoration(
         color: _accentColor,
         borderRadius: BorderRadius.only(
@@ -335,6 +379,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
     );
   }
 
+  // Title strings
   String _title(final bool isAgreed, final bool byMe) {
     if (_isLate) return _isCustomer ? 'Vendor is late' : 'You’re running late';
     if (_isWarning) {
@@ -360,10 +405,11 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
     }
   }
 
-  Widget _buildStatusChip() {
-    final Color fg;
-    final Color bg;
-    final String label;
+  // Status chip: Late / Delay risk / Hurry (vendor) / ETA
+  Widget _buildStatusChip({required final bool isHurryWindow}) {
+    Color fg;
+    Color bg;
+    String label;
 
     if (_isLate) {
       fg = Colors.red.shade700;
@@ -373,6 +419,10 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       fg = Colors.orange.shade800;
       bg = Colors.orange.shade50;
       label = 'Delay risk';
+    } else if (isHurryWindow) {
+      fg = Colors.orange.shade800;
+      bg = Colors.orange.shade50;
+      label = 'Hurry';
     } else {
       fg = epicBlue;
       bg = const Color(0x14517DA2);
@@ -401,8 +451,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
   Widget _buildStatusIcon() {
     final bool outlined = _isLate || _isWarning;
 
-    // Jitter parameters
-    const double jitterAmpPx = 1.5; // max ~1–1.5 px shift
+    const double jitterAmpPx = 1.5;
     final double jitterAmp = jitterAmpPx.w;
 
     return Container(
@@ -419,19 +468,53 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
         child: AnimatedBuilder(
           animation: _jitterController,
           builder: (context, child) {
-            // Only apply tiny vibration when late; else no offset.
             final double t = _jitterController.value * 2 * math.pi;
             final double dx = _isLate ? jitterAmp * math.sin(t) : 0.0;
-            // Slightly different phase & amplitude on Y for organic motion.
             final double dy = _isLate ? jitterAmp * 0.6 * math.cos(t * 1.5) : 0.0;
-            return Transform.translate(
-              offset: Offset(dx, dy),
-              child: child,
-            );
+            return Transform.translate(offset: Offset(dx, dy), child: child);
           },
           child: Icon(Icons.hourglass_bottom, size: 18.w, color: _accentColor),
         ),
       ),
+    );
+  }
+
+  // Vendor-side importance hint
+  Widget _buildVendorEtaImportanceHint({required final int minutesLeft}) {
+    // Compute the local "Arrive by HH:mm" string
+    final DateTime deadlineLocal =
+        widget.order.vendorMovementDeadline!.toLocal();
+    final String byTime = _formatTimeOfDay(deadlineLocal);
+
+    final String defaultText = minutesLeft > 0
+        ? 'Arrive by $byTime to keep a strong on-time record. If running late, update the customer.'
+        : 'If you’re running late, let the customer know.';
+
+    final String text =
+        widget.vendorEtaImportanceTextOverride ?? defaultText;
+
+    final bool urgent = minutesLeft <= 5 && minutesLeft >= 0;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(
+          urgent ? Icons.priority_high_rounded : Icons.info_outline_rounded,
+          size: 16,
+          color: urgent ? Colors.orange.shade800 : Colors.grey.shade700,
+        ),
+        SizedBox(width: 6.w),
+        Expanded(
+          child: Text(
+            text,
+            style: Work4MeTextStyle.body3Regular.copyWith(
+              fontSize: 12.spMin,
+              color: urgent ? Colors.orange.shade800 : Colors.grey.shade800,
+              fontWeight: urgent ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -463,5 +546,21 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       return '${hours.toString().padLeft(2, '0')}h ${minutes.toString().padLeft(2, '0')}m';
     }
     return '${minutes.toString().padLeft(2, '0')}m ${seconds.toString().padLeft(2, '0')}s';
+  }
+
+  String _formatTimeOfDay(final DateTime dt) {
+    final int hour24 = dt.hour;           // 0..23
+    final int minute = dt.minute;         // 0..59
+    final bool isPm = hour24 >= 12;
+
+    // Convert to 12-hour clock: 0 -> 12, 13..23 -> 1..11
+    final int hour12Raw = hour24 % 12;
+    final int hour12 = hour12Raw == 0 ? 12 : hour12Raw;
+
+    final String mm = minute.toString().padLeft(2, '0');
+    final String meridiem = isPm ? 'PM' : 'AM';
+
+    // e.g., 5:29PM, 12:05AM, 12:00PM
+    return '$hour12:$mm$meridiem';
   }
 }
