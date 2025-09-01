@@ -1,116 +1,156 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/buttons.dart';
 import '../../../../constants/text_style_constants.dart';
+import '../../../../constants/color_constants.dart'; // <— to use epicBlue
 import '../../../../data/enums.dart';
 import '../../../../data/models/order_pending_action.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
 import 'accepted_action_banner.dart';
 
-class PendingActionBanner extends StatelessWidget {
-  final OrderPendingAction order;
-  final String currentUserId;
-  final VoidCallback onViewOrder;
-  final VoidCallback onCancelOrder;
+enum BannerStripeEffect { shimmer, static_ }
 
+class PendingActionBanner extends StatefulWidget {
   const PendingActionBanner({
     super.key,
     required this.order,
     required this.currentUserId,
     required this.onViewOrder,
     required this.onCancelOrder,
+    this.onConfirmStart,
+    this.onMakePayment,
+    this.onRateVendor,
+    this.onRequestNewVendor,
+    this.stripeEffect = BannerStripeEffect.shimmer,
   });
+
+  final OrderPendingAction order;
+  final String currentUserId;
+  final VoidCallback onViewOrder;
+  final VoidCallback onCancelOrder;
+
+  // Optional CTAs (shown if provided)
+  final VoidCallback? onConfirmStart;
+  final VoidCallback? onMakePayment;
+  final VoidCallback? onRateVendor;
+  final VoidCallback? onRequestNewVendor;
+
+  final BannerStripeEffect stripeEffect;
 
   bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
   @override
-  Widget build(BuildContext context) {
-    if (order.status == RegularOrderStatus.$Accepted) {
+  State<PendingActionBanner> createState() => _PendingActionBannerState();
+}
+
+class _PendingActionBannerState extends State<PendingActionBanner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmerController;
+  bool get _isCustomer => widget.isCurrentUserCustomer;
+
+  bool get _isAttentionState {
+    final RegularOrderStatus s = widget.order.status;
+    return s == RegularOrderStatus.$PendingStartConfirmation ||
+           s == RegularOrderStatus.$AwaitingPayment;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _shimmerController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(final BuildContext context) {
+    if (widget.order.status == RegularOrderStatus.$Accepted) {
       return AcceptedOrderBanner(
-        order: order,
-        currentUserId: currentUserId,
-        onViewOrder: onViewOrder,
-        onCancelOrder: onCancelOrder,
+        order: widget.order,
+        currentUserId: widget.currentUserId,
+        onViewOrder: widget.onViewOrder,
+        onCancelOrder: widget.onCancelOrder,
       );
     }
 
-    final Color statusColor = _statusColor;
-    final String statusLabel = _statusLabel;
+    final _BannerConfig cfg = _resolveConfig(widget.order.status, _isCustomer);
 
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
       borderRadius: BorderRadius.circular(16.0.r),
       child: Padding(
-        // kept your original outer padding
         padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 14.0.h),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16.0.r),
-            border: Border.all(color: statusColor.withValues(alpha: 0.35), width: 1), // subtle status border
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04), // softer shadow than before
+                color: Colors.black.withOpacity(0.06),
                 blurRadius: 10,
-                spreadRadius: 0,
-                offset: const Offset(0, 2),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
-          padding: EdgeInsets.all(12.0.w), // slightly tighter than 10.w + internal spacers
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              _buildStatusIcon(), // unchanged API, but looks better with the border around the card
-              SizedBox(width: 14.w),
+              _buildLeftStripe(cfg.color),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    // Title row with status pill on the right
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            _titleText,
-                            style: Work4MeTextStyle.body2SemiBold.copyWith(
-                              fontSize: 15.spMin,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 12.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          _buildStatusIcon(cfg),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Text(
+                              _titleText(cfg.status),
+                              style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                fontSize: 15.spMin,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        SizedBox(width: 8.w),
-                        _StatusPill(
-                          label: statusLabel,
-                          color: statusColor,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      _descriptionText,
-                      style: Work4MeTextStyle.body3Regular.copyWith(
-                        fontSize: 13.spMin,
-                        color: Colors.grey.shade700,
-                        height: 1.25,
+                          SizedBox(width: 8.w),
+                          _StatusPill(label: cfg.pillLabel, color: cfg.color),
+                        ],
                       ),
-                    ),
-                    SizedBox(height: 10.h),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: 150.0.w),
-                        child: CustomFilledButton(
-                          text: 'View Order',
-                          onPressed: onViewOrder,
+                      SizedBox(height: 6.h),
+                      Text(
+                        _descriptionText(cfg.status),
+                        style: Work4MeTextStyle.body3Regular.copyWith(
+                          fontSize: 13.spMin,
+                          color: Colors.grey.shade700,
+                          height: 1.25,
                         ),
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 10.h),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          spacing: 8.w,
+                          runSpacing: 6.h,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: _buildActions(cfg.status),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -120,61 +160,189 @@ class PendingActionBanner extends StatelessWidget {
     );
   }
 
-  // ——— Texts ———
+  // VISUALS
 
-  String get _titleText {
-    switch (order.status) {
-      case RegularOrderStatus.$Lost:
-      case RegularOrderStatus.$Active:
+  Widget _buildLeftStripe(final Color color) {
+    final double width = 4.w;
+    final double height = 96.h;
+
+    if (_isAttentionState && widget.stripeEffect == BannerStripeEffect.shimmer) {
+      return AnimatedBuilder(
+        animation: _shimmerController,
+        builder: (context, child) {
+          final double t = _shimmerController.value;
+          final Alignment begin = Alignment(-1.0 + 2.0 * t, 0);
+          final Alignment end = Alignment(0.0 + 2.0 * t, 0);
+          return Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(16.r),
+                bottomLeft: Radius.circular(16.r),
+              ),
+              gradient: LinearGradient(
+                begin: begin,
+                end: end,
+                colors: <Color>[
+                  color.withOpacity(0.35), // ↑ a bit stronger so it “reads”
+                  color.withOpacity(1.00),
+                  color.withOpacity(0.35),
+                ],
+                stops: const <double>[0.1, 0.5, 0.9],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16.r),
+          bottomLeft: Radius.circular(16.r),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusIcon(final _BannerConfig cfg) {
+    return Container(
+      width: 38.w,
+      height: 38.w,
+      decoration: BoxDecoration(
+        color: cfg.color.withOpacity(0.10),
+        shape: BoxShape.circle,
+        border: Border.all(color: cfg.color.withOpacity(0.50), width: 1.2),
+      ),
+      child: Center(
+        child: Icon(cfg.icon, size: 18.w, color: cfg.color),
+      ),
+    );
+  }
+
+  // ACTIONS
+
+  List<Widget> _buildActions(final RegularOrderStatus status) {
+    final List<Widget> actions = <Widget>[];
+
+    actions.add(
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 150.0.w),
+        child: CustomFilledButton(
+          text: 'View Order',
+          onPressed: widget.onViewOrder,
+        ),
+      ),
+    );
+
+    if (_isCustomer) {
+      switch (status) {
+        case RegularOrderStatus.$PendingStartConfirmation:
+          if (widget.onConfirmStart != null) {
+            actions.insert(0, CustomTextButton(text: 'Confirm start', onPressed: widget.onConfirmStart!));
+          }
+          break;
+        case RegularOrderStatus.$AwaitingPayment:
+          if (widget.onMakePayment != null) {
+            actions.insert(0, CustomTextButton(text: 'Pay now', onPressed: widget.onMakePayment!));
+          }
+          break;
+        case RegularOrderStatus.$Completed:
+          if (widget.onRateVendor != null) {
+            actions.insert(0, CustomTextButton(text: 'Rate vendor', onPressed: widget.onRateVendor!));
+          }
+          break;
+        case RegularOrderStatus.$Rejected:
+        case RegularOrderStatus.$Cancelled:
+          if (widget.onRequestNewVendor != null) {
+            actions.insert(0, CustomTextButton(text: 'Request new vendor', onPressed: widget.onRequestNewVendor!));
+          }
+          break;
+        default:
+          break;
+      }
+    }
+
+    if (_isCustomer &&
+        (status == RegularOrderStatus.$Pending ||
+         status == RegularOrderStatus.$Available ||
+         status == RegularOrderStatus.$Created ||
+         status == RegularOrderStatus.$Active)) {
+      actions.insert(
+        0,
+        CustomTextButton(
+          text: 'Cancel',
+          onPressed: widget.onCancelOrder,
+          textColor: Colors.red.shade600,
+        ),
+      );
+    }
+
+    return actions;
+  }
+
+  // COPY
+
+  String _titleText(final RegularOrderStatus status) {
+    switch (status) {
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
-        return 'Awaiting Vendor';
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Lost:
+        return _isCustomer ? 'Awaiting vendor' : 'New request';
       case RegularOrderStatus.$PendingStartConfirmation:
-        return isCurrentUserCustomer ? 'Confirm Start' : 'Start Confirmation Pending';
+        return _isCustomer ? 'Confirm start' : 'Start confirmation pending';
       case RegularOrderStatus.$Started:
-        return 'Work In Progress';
+        return _isCustomer ? 'Work in progress' : 'You’re working';
       case RegularOrderStatus.$AwaitingPayment:
-        return 'Awaiting Payment';
+        return 'Awaiting payment';
       case RegularOrderStatus.$Completed:
-        return 'Order Completed';
+        return 'Order completed';
       case RegularOrderStatus.$Rejected:
-        return 'Order Rejected';
+        return _isCustomer ? 'Request rejected' : 'You rejected';
       case RegularOrderStatus.$Cancelled:
-        return 'Order Cancelled';
+        return 'Order cancelled';
       default:
         return '';
     }
   }
 
-  String get _descriptionText {
-    switch (order.status) {
-      case RegularOrderStatus.$Lost:
-      case RegularOrderStatus.$Active:
+  String _descriptionText(final RegularOrderStatus status) {
+    switch (status) {
       case RegularOrderStatus.$Pending:
-      case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Created:
-        return isCurrentUserCustomer
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Lost:
+        return _isCustomer
             ? 'Waiting for the vendor to accept your request.'
-            : 'You have a new request. Review and accept if suitable.';
+            : 'Review the details and accept if suitable.';
       case RegularOrderStatus.$PendingStartConfirmation:
-        return isCurrentUserCustomer
-            ? 'Vendor requested to start. Please confirm to begin.'
+        return _isCustomer
+            ? 'The vendor requested to start. Please confirm so they can begin.'
             : 'Waiting for customer to confirm start.';
       case RegularOrderStatus.$Started:
-        return isCurrentUserCustomer
+        return _isCustomer
             ? 'Your neighbor has started working on your request.'
-            : 'You have started the work. Stay on it!';
+            : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
-        return isCurrentUserCustomer
-            ? 'Work completed. Please make payment.'
+        return _isCustomer
+            ? 'Work is complete. Please proceed to payment.'
             : 'Waiting for customer to make payment.';
       case RegularOrderStatus.$Completed:
-        return 'Order fully completed. Thank you!';
+        return _isCustomer
+            ? 'All done. Thank you for using NaborGo!'
+            : 'Great job. This order is completed.';
       case RegularOrderStatus.$Rejected:
-        return isCurrentUserCustomer
-            ? 'Your request was rejected. Please request a new vendor.'
-            : 'You rejected the request.';
+        return _isCustomer
+            ? 'This vendor rejected the request. You can request a new vendor.'
+            : 'You rejected this request.';
       case RegularOrderStatus.$Cancelled:
         return 'This order was cancelled.';
       default:
@@ -182,166 +350,94 @@ class PendingActionBanner extends StatelessWidget {
     }
   }
 
-  // ——— Status colors & labels (used for border + pill) ———
+  // STATUS VISUAL CONFIG
 
-  Color get _statusColor {
-    switch (order.status) {
-      case RegularOrderStatus.$Lost:
-      case RegularOrderStatus.$Active:
+  _BannerConfig _resolveConfig(final RegularOrderStatus status, final bool isCustomer) {
+    switch (status) {
+      // 🔵 Switched to brand epicBlue (crisper than amber) + dynamic pill label
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
-        return const Color(0xFFFFA726); // amber
-      case RegularOrderStatus.$PendingStartConfirmation:
-        return const Color(0xFF4293AF);
-      case RegularOrderStatus.$Started:
-        return const Color(0xFF4BAF8E);
-      case RegularOrderStatus.$AwaitingPayment:
-        return const Color(0xFFFFC107);
-      case RegularOrderStatus.$Completed:
-        return const Color(0xFF4CAF50);
-      case RegularOrderStatus.$Rejected:
-        return const Color(0xFFF44336);
-      case RegularOrderStatus.$Cancelled:
-        return const Color(0xFF9E9E9E);
-      default:
-        return Colors.grey;
-    }
-  }
-
-  String get _statusLabel {
-    switch (order.status) {
-      case RegularOrderStatus.$Lost:
       case RegularOrderStatus.$Active:
-      case RegularOrderStatus.$Pending:
-      case RegularOrderStatus.$Created:
-      case RegularOrderStatus.$Available:
-        return 'Pending';
-      case RegularOrderStatus.$PendingStartConfirmation:
-        return 'Action Needed';
-      case RegularOrderStatus.$Started:
-        return 'In Progress';
-      case RegularOrderStatus.$AwaitingPayment:
-        return 'Awaiting Payment';
-      case RegularOrderStatus.$Completed:
-        return 'Completed';
-      case RegularOrderStatus.$Rejected:
-        return 'Rejected';
-      case RegularOrderStatus.$Cancelled:
-        return 'Cancelled';
-      default:
-        return '';
-    }
-  }
-
-  // ——— Icons (kept your helpers) ———
-
-  Widget _buildStatusIcon() {
-    switch (order.status) {
       case RegularOrderStatus.$Lost:
-      case RegularOrderStatus.$Active:
-      case RegularOrderStatus.$Pending:
-      case RegularOrderStatus.$Created:
-      case RegularOrderStatus.$Available:
-        return _buildPendingIcon();
+        return _BannerConfig(
+          status: status,
+          color: epicBlue,                 // <— brighter, on-brand
+          icon: Icons.hourglass_bottom,    // matches Accepted banner language
+          pillLabel: isCustomer ? 'Pending' : 'New',
+        );
+
       case RegularOrderStatus.$PendingStartConfirmation:
-        return _buildStartConfirmationIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF4293AF),
+          icon: Icons.play_circle_fill,
+          pillLabel: 'Action needed',
+        );
+
       case RegularOrderStatus.$Started:
-        return _buildStartedIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF4BAF8E),
+          icon: Icons.work,
+          pillLabel: 'In progress',
+        );
+
       case RegularOrderStatus.$AwaitingPayment:
-        return _buildPaymentIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFFFFC107),
+          icon: Icons.payment,
+          pillLabel: 'Awaiting payment',
+        );
+
       case RegularOrderStatus.$Completed:
-        return _buildCompletedIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF4CAF50),
+          icon: Icons.emoji_events,
+          pillLabel: 'Completed',
+        );
+
       case RegularOrderStatus.$Rejected:
-        return _buildRejectedIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFFF44336),
+          icon: Icons.close,
+          pillLabel: 'Rejected',
+        );
+
       case RegularOrderStatus.$Cancelled:
-        return _buildCancelledIcon();
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF9E9E9E),
+          icon: Icons.cancel,
+          pillLabel: 'Cancelled',
+        );
+
       default:
-        return const SizedBox.shrink();
+        return _BannerConfig(
+          status: status,
+          color: epicBlue,
+          icon: Icons.info_outline,
+          pillLabel: 'Info',
+        );
     }
   }
+}
 
-  Widget _buildCircleIcon({
-    required Color backgroundColor,
-    required Color borderColor,
-    required IconData icon,
-    required Color iconColor,
-  }) {
-    return Container(
-      width: 40.w,
-      height: 40.w,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-      ),
-      child: Container(
-        margin: EdgeInsets.all(4.0.w),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: borderColor,
-            width: 2.0.w,
-          ),
-        ),
-        child: Center(
-          child: Icon(
-            icon,
-            size: 18.w,
-            color: iconColor,
-          ),
-        ),
-      ),
-    );
-  }
+class _BannerConfig {
+  const _BannerConfig({
+    required this.status,
+    required this.color,
+    required this.icon,
+    required this.pillLabel,
+  });
 
-  Widget _buildPendingIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x33FFA726),
-        borderColor: const Color(0xFFFFA726),
-        icon: Icons.schedule,
-        iconColor: const Color(0xFFFFA726),
-      );
-
-  Widget _buildRejectedIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x33F44336),
-        borderColor: const Color(0xFFF44336),
-        icon: Icons.close,
-        iconColor: const Color(0xFFF44336),
-      );
-
-  Widget _buildStartConfirmationIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x334293AF),
-        borderColor: const Color(0xFF4293AF),
-        icon: Icons.play_circle_fill,
-        iconColor: const Color(0xFF4293AF),
-      );
-
-  Widget _buildStartedIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x334BAF8E),
-        borderColor: const Color(0xFF4BAF8E),
-        icon: Icons.work,
-        iconColor: const Color(0xFF4BAF8E),
-      );
-
-  Widget _buildPaymentIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x33FFC107),
-        borderColor: const Color(0xFFFFC107),
-        icon: Icons.payment,
-        iconColor: const Color(0xFFFFC107),
-      );
-
-  Widget _buildCompletedIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x334CAF50),
-        borderColor: const Color(0xFF4CAF50),
-        icon: Icons.emoji_events,
-        iconColor: const Color(0xFF4CAF50),
-      );
-
-  Widget _buildCancelledIcon() => _buildCircleIcon(
-        backgroundColor: const Color(0x339E9E9E),
-        borderColor: const Color(0xFF9E9E9E),
-        icon: Icons.cancel,
-        iconColor: const Color(0xFF9E9E9E),
-      );
+  final RegularOrderStatus status;
+  final Color color;
+  final IconData icon;
+  final String pillLabel;
 }
 
 class _StatusPill extends StatelessWidget {
@@ -354,22 +450,19 @@ class _StatusPill extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.w,
-        vertical: 4.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
+        border: Border.all(color: color.withOpacity(0.50), width: 1),
       ),
       child: Text(
         label,
         style: Work4MeTextStyle.caption2Regular.copyWith(
           color: color,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           fontSize: 11.spMin,
           height: 1,
         ),
