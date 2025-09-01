@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/user.dart';
@@ -5,6 +6,7 @@ import '../../data/network/api_services/auth.dart';
 import '../../data/network/dio_client.dart';
 import '../../main.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/deep_link.dart';
 import '../../utils/providers.dart';
 import '../login/page.dart';
 import '../onboarding/page.dart';
@@ -38,6 +40,7 @@ class _Provider {
     if (context == null || !context.mounted) return;
 
     pushReplacementNamed(context, routeName);
+    handleDeepLink(await AppLinks().getInitialLink());
   }
 
   // TODO:: Not in use for now
