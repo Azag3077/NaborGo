@@ -163,8 +163,16 @@ final customerHomePageProvider = Provider((ref) => _Provider(ref));
 final homeServicesFutureProvider = FutureProvider<ServicesData>(
     (_) async => await ServicesController.getServices(pageSize: 9));
 
-final customerPendingActionsProvider = FutureProvider<OrderPendingAction?>(
-    (ref) async => await OrdersController.getPendingAction());
+final customerPendingActionsProvider =
+    FutureProvider.autoDispose<OrderPendingAction?>((_) async {
+  final sw = Stopwatch()..start();
+  final result = await OrdersController.getPendingAction();
+
+  final delay = const Duration(milliseconds: 1500) - sw.elapsed;
+  if (!delay.isNegative) await Future.delayed(delay);
+
+  return result;
+});
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
