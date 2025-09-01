@@ -70,7 +70,7 @@ class _Provider {
     }
 
     await PendingActionSeenStorage.markSeen(order.id, order.status);
-    _ref.invalidate(vendorPendingActionsProvider);
+    _ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
@@ -154,9 +154,6 @@ final vendorDocumentFutureProvider = FutureProvider<Document?>((ref) async {
 
   return await DocumentsService.getDocuments();
 });
-
-final vendorPendingActionsProvider = FutureProvider<OrderPendingAction?>(
-    (ref) async => await OrdersController.getPendingAction());
 
 final vendorStatisticsFutureProvider = FutureProvider<VendorStatistics>(
     (_) async => await VendorStatisticsService.getVendorStatistics());
