@@ -42,23 +42,4 @@ class _Provider {
     pushReplacementNamed(context, routeName);
     handleDeepLink(await AppLinks().getInitialLink());
   }
-
-  // TODO:: Not in use for now
-  // ignore: unused_element
-  Future<void> _loginWithTokens() async {
-    final response = await AuthApiService.loginWithTokens();
-
-    final context = navigatorKey.currentContext;
-
-    if (context == null || !context.mounted) return;
-
-    if (response.hasError) {
-      return pushReplacementNamed(context, OnboardingScreen.routeName);
-    }
-
-    if (response.hasData) {
-      pushReplacementNamed(context, LoginScreen.routeName);
-      _ref.read(userProfileProvider.notifier).state = response.data!;
-    }
-  }
 }
