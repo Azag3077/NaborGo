@@ -354,6 +354,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   _BannerConfig _resolveConfig(final RegularOrderStatus status, final bool isCustomer) {
   switch (status) {
+    // Awaiting vendor / New request → use people/inbox, not hourglass
     case RegularOrderStatus.$Pending:
     case RegularOrderStatus.$Created:
     case RegularOrderStatus.$Available:
