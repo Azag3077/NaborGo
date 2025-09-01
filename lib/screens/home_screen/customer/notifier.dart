@@ -7,7 +7,6 @@ import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
-import 'provider.dart';
 
 class ChatHubNotifier extends StateNotifier<void> {
   final Ref ref;
@@ -34,7 +33,7 @@ class ChatHubNotifier extends StateNotifier<void> {
     });
 
     _chatHub.setOnReconnected(() {
-      ref.invalidate(customerPendingActionsProvider);
+      ref.invalidate(pendingActionsProvider);
     });
 
     _chatHub.setOnDisconnected((error) {
@@ -48,7 +47,7 @@ class ChatHubNotifier extends StateNotifier<void> {
   }
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
-    ref.invalidate(customerPendingActionsProvider);
+    ref.invalidate(pendingActionsProvider);
 
     final orderId = data['id'] as String?;
     final activeId = ref.read(activeOrderDetailsIdProvider);
