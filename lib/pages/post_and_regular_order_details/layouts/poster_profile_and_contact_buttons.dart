@@ -53,7 +53,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          userType,
+          // userType,
+          'My Request',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         Row(
@@ -108,14 +109,12 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                         axis: Axis.horizontal,
                         value: showStatus,
                         borderRadius: BorderRadius.circular(5.0.r),
-                        placeholder: Center(
-                          child: SizedBox.square(
-                            dimension: 10.0.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 1.6.w,
-                              color: epicBlue,
-                              backgroundColor: epicBlueSecondary,
-                            ),
+                        placeholder: SizedBox.square(
+                          dimension: 10.0.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.6.w,
+                            color: epicBlue,
+                            backgroundColor: epicBlueSecondary,
                           ),
                         ),
                         child: Container(

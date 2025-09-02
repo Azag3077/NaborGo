@@ -44,6 +44,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
   @override
   Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg) async {
+    print([arg.orderId, arg.fetchFull, !state.hasValue]);
     final result = await OrdersController.getCustomerOrderDetails(
         arg.orderId, arg.fetchFull && !state.hasValue, false);
 
