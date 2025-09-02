@@ -99,8 +99,10 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                         ),
                     ],
                   ),
-                  Row(
+                  Wrap(
                     spacing: 8.0.w,
+                    runSpacing: 4.0.h,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       CustomAnimatedSwitcher(
                         axis: Axis.horizontal,
@@ -155,11 +157,9 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Flexible(
-                        child: Text(
-                          '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
-                          style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
-                        ),
+                      Text(
+                        '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
+                        style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
                       ),
                     ],
                   ),
