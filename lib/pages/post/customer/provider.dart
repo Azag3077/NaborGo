@@ -21,6 +21,7 @@ import '../../issue_report/page.dart';
 import '../../order_details/components/modals.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
+import '../../orders/customer/provider.dart';
 import '../../post_and_regular_order_details/page.dart';
 import '../../rate_vendor/page.dart';
 
@@ -90,8 +91,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     required RegularOrderStatus status,
     Object? object,
   }) {
-    final provider = customerPostOrderDetailsStateProvider(postId);
-    final notifier = ref.read(provider.notifier);
+    // final provider = customerPostOrderDetailsStateProvider(postId);
+    // final notifier = ref.read(provider.notifier);
 
     switch (routedFrom) {
       case PostOrderDetailsRoutedFrom.community:
@@ -296,6 +297,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     );
     const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
+    ref.read(customerOrdersPageProvider.notifier).onRefresh();
     refreshCallback.call();
   }
 
