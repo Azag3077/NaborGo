@@ -43,7 +43,6 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     final userRole = currentUser.roleNames.first;
 
     RegularOrder? order = this.order ?? _findOrder(ref);
-
     final arg = RegularOrderProviderArg(
       orderId: orderId,
       fetchFull: order == null,

@@ -53,7 +53,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          userType,
+          // userType,
+          'My Request',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         Row(
@@ -99,21 +100,21 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                         ),
                     ],
                   ),
-                  Row(
+                  Wrap(
                     spacing: 8.0.w,
+                    runSpacing: 4.0.h,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       CustomAnimatedSwitcher(
                         axis: Axis.horizontal,
                         value: showStatus,
                         borderRadius: BorderRadius.circular(5.0.r),
-                        placeholder: Center(
-                          child: SizedBox.square(
-                            dimension: 10.0.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 1.6.w,
-                              color: epicBlue,
-                              backgroundColor: epicBlueSecondary,
-                            ),
+                        placeholder: SizedBox.square(
+                          dimension: 10.0.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.6.w,
+                            color: epicBlue,
+                            backgroundColor: epicBlueSecondary,
                           ),
                         ),
                         child: Container(
@@ -155,11 +156,9 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Flexible(
-                        child: Text(
-                          '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
-                          style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
-                        ),
+                      Text(
+                        '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
+                        style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
                       ),
                     ],
                   ),

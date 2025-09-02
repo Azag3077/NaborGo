@@ -303,36 +303,37 @@ class MainDetailsPage extends ConsumerWidget {
                   if (!status.isPending && !status.isAvailable) ...[
                     32.0.verticalSpace,
                     if (status.isAccepted && isCurrentUserCustomer)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.0.w,
-                          vertical: 8.0.h,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12.0.r),
-                          color: tileColor,
-                        ),
-                        child: Row(
-                          spacing: 4.0.w,
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              CupertinoIcons.check_mark_circled_solid,
-                              color: epicBlue,
-                              size: 18.0,
-                            ),
-                            Flexible(
-                              child: Text(
-                                '$username is currently helping you',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade700,
-                                  fontSize: 13.0.spMin,
+                      Center(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.0.w,
+                            vertical: 8.0.h,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12.0.r),
+                            color: tileColor,
+                          ),
+                          child: Row(
+                            spacing: 4.0.w,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                CupertinoIcons.check_mark_circled_solid,
+                                color: epicBlue,
+                                size: 18.0,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  '$username is currently helping you',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade700,
+                                    fontSize: 13.0.spMin,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                   ],

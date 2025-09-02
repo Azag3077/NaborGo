@@ -41,6 +41,7 @@ class RegularOrderProviderArg {
     return identical(this, other) ||
         other is RegularOrderProviderArg &&
             runtimeType == other.runtimeType &&
+            fetchFull == other.fetchFull &&
             orderId == other.orderId;
   }
 
