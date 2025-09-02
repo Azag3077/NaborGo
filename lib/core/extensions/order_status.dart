@@ -35,7 +35,7 @@ extension RegularOrderStatusIconExtension on RegularOrderStatus {
       case RegularOrderStatus.$AwaitingPayment:
         return isCurrentUserCustomer
             ? 'Please complete payment'
-            : 'Waiting for\ncustomer payment';
+            : 'Waiting for customer payment';
       case RegularOrderStatus.$Completed:
         return 'Completed';
       case RegularOrderStatus.$Rejected:
