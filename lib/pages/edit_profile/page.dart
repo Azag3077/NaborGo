@@ -75,7 +75,7 @@ class EditProfileScreen extends ConsumerWidget {
               CustomTextFormField(
                 enabled: false,
                 label: 'Current $label',
-                hintText: userProfile.email,
+                hintText: value,
               ),
             CustomTextFormField(
               label: fieldLabel,

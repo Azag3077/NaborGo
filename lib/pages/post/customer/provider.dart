@@ -255,7 +255,10 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     if (didReport == true) refreshCallback.call();
   }
 
-  Future<void> onMakePayment(BuildContext context) async {
+  Future<void> onMakePayment(
+    BuildContext context,
+    RefreshCallback refreshCallback,
+  ) async {
     showSpinnerDialog(context);
     final result = await OrdersController.generatePostOrderPaymentLink(arg);
 
@@ -293,6 +296,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     );
     const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
+    refreshCallback.call();
   }
 
   Future<void> onReviewOrder(

@@ -44,7 +44,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
     final statusDateChanged = order.statusDateChanged;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Order Details asas')),
+      appBar: AppBar(title: const Text('Order Details')),
       body: Column(
         children: <Widget>[
           SilentlyReloadingProgressIndicator(mainState.isSilentlyReloading),
