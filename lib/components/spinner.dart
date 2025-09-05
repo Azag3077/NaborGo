@@ -7,7 +7,12 @@ import '../constants/asset_path.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_constants.dart';
 import '../constants/text_style_constants.dart';
+import '../data/network/dio_client.dart';
+import '../main.dart';
+import '../routers/router.dart';
 import 'dialog.dart';
+
+bool isLoadingDialogVisible = false;
 
 showSpinnerDialog(BuildContext context, {bool canPop = false}) {
   showAdaptiveDialog(
@@ -50,35 +55,63 @@ showSuccessDialog({
   );
 }
 
-class SpinnerDialog extends StatelessWidget {
+class SpinnerDialog extends StatefulWidget {
   const SpinnerDialog({
     super.key,
     this.canPop = true,
-    this.onCancel,
   });
 
   final bool canPop;
-  final VoidCallback? onCancel;
 
-  void _onPopInvokedWithResult(BuildContext context, bool didPop) async {
-    // if (didPop || onCancel == null) return;
+  @override
+  State<SpinnerDialog> createState() => _SpinnerDialogState();
+}
+
+class _SpinnerDialogState extends State<SpinnerDialog> {
+  @override
+  void initState() {
+    super.initState();
+    isLoadingDialogVisible = true;
+  }
+
+  @override
+  void dispose() {
+    isLoadingDialogVisible = false;
+    super.dispose();
+  }
+
+  void _onPopInvokedWithResult(bool didPop) async {
     if (didPop) return;
 
-    // onOpen?.call(true);
-    _showCancelDialog(context);
-    // didCancel = await _showCancelDialog(context);
-    // onOpen?.call(false);
-    //
-    // if (didCancel) onCancel.call();
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
+    pop(context); // Pop the spinner
+    final didCancel = await _showCancelDialog(context);
+
+    if (!context.mounted) return;
+
+    /// User cancelled the request. Dismiss the alert dialog
+    print(['Azag 23232', didCancel, DioClient.cancelToken?.isCancelled, DioClient.cancelToken != null]);
+    if (didCancel == true) {
+      DioClient.cancelToken?.cancel();
+    }
+
+    /// User dismissed the alert dialog. Return the spinner dialog.
+    // else if (DioClient.cancelToken != null) {
+    else if (didCancel == false) {
+      showSpinnerDialog(
+        context,
+        canPop: widget.canPop,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: canPop,
-      // canPop: false,
-      onPopInvokedWithResult: (didPop, _) =>
-          _onPopInvokedWithResult(context, didPop),
+      canPop: widget.canPop,
+      onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop),
       child: Center(
         child: Material(
           shape: RoundedRectangleBorder(
@@ -110,17 +143,24 @@ class SpinnerDialog extends StatelessWidget {
   }
 }
 
-void _showCancelDialog(BuildContext context) {
-  showDialog(
+Future<bool?> _showCancelDialog(BuildContext context) async {
+  return await showDialog<bool?>(
     context: context,
     builder: (_) {
-      return const ConfirmActionBottomSheetContent(
-        icon: ImageAssetNames.trashCan,
-        title: 'Discard',
-        subtitle: 'Are you sure you want to discard '
-            'your report? Changes made will be lost.',
-        isError: true,
-        pryBtnText: 'Yes, discard',
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => pop(context, false),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          child: const ConfirmActionBottomSheetContent(
+            icon: ImageAssetNames.trashCan,
+            title: 'Discard Azag',
+            subtitle: 'Are you sure you want to discard '
+                'your report? Changes made will be lost.',
+            isError: true,
+            pryBtnText: 'Yes, discard',
+          ),
+        ),
       );
     },
   );

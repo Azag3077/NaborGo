@@ -14,23 +14,32 @@ class CustomInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
     }
 
-    if (options.method.toUpperCase() == 'POST' || options.method.toUpperCase() == 'PUT') {
+    if (options.method.toUpperCase() == 'POST' ||
+        options.method.toUpperCase() == 'PUT') {
       options.extra['idempotencyKey'] ??= const Uuid().v4();
       options.headers['Idempotency-Key'] = options.extra['idempotencyKey'];
     }
 
     options.extra['requestAttempt'] = options.extra['requestAttempt'] ?? 0;
 
+    options.cancelToken = DioClient.cancelToken = CancelToken();
+
     super.onRequest(options, handler);
   }
 
-  /* @override
+
+  @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     super.onResponse(response, handler);
-  } */
+    DioClient.cancelToken = null;
+  }
+
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    DioClient.cancelToken = null;
     final requestOptions = err.requestOptions;
     final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
     final bool isRetryable = _shouldRetry(err) && attempt < _retry;
