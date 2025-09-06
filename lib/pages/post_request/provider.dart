@@ -9,6 +9,7 @@ import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../main.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/snack_bar.dart';
@@ -180,6 +181,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context);
+    // return;
 
     _position ??= await _getUserCurrentPosition();
 
@@ -272,9 +274,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       ref.read(myPostTabProvider.notifier).onRefresh();
     }
 
-    if (postId == null) return _handleSuccess(context, result.data!);
-
     pop(context);
+    if (postId == null) {
+      if (showSpinner) pop(context);
+      return _handleSuccess(result.data!);
+    }
+
     showSnackBar(
       'Your post was updated successfully',
       SnackBarType.success,
@@ -290,12 +295,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
   }
 
-  Future<void> _handleSuccess(BuildContext context, (int, String) data) async {
+  Future<void> _handleSuccess((int, String) data) async {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
       isScrollControlled: true,
-      barrierColor: Colors.transparent,
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 600),
       ),
@@ -309,7 +316,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted || result is! int) return;
 
     if (result == 0) {
-      return pushReplacementNamed(
+      return pushNamed(
         context,
         OrderDetailsPageBuilder.routeName,
         arguments: OrderDetailsPageBuilderArgs(
@@ -318,7 +325,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
           isOwnedByCurrentUser: true,
           routedFrom: PostOrderDetailsRoutedFrom.community,
         ),
-      );
+      ).ignore();
     }
 
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);

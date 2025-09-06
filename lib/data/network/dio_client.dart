@@ -21,6 +21,7 @@ class DioClient {
   static Dio get dio => _dio;
 
   static Tokens? tokens;
+  static CancelToken? cancelToken;
   bool _isInitialized = false;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
