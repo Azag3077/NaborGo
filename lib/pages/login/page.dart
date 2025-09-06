@@ -64,6 +64,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           vertical: 24.0.h,
         ),
         children: <Widget>[
+          // --- Friendly header (hand first) ---
+          Padding(
+            padding: EdgeInsets.only(bottom: 12.0.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Hand first, then "Welcome back"
+                Text(
+                  '👋 Welcome back',
+                  style: TextStyle(
+                    fontSize: 22.0.spMin,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black87,
+                    letterSpacing: .2,
+                  ),
+                ),
+                4.0.verticalSpace,
+                Text(
+                  'Sign in to continue',
+                  style: TextStyle(
+                    fontSize: 13.0.spMin,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // ------------------------------------
+
           Form(
             key: notifier.formKey,
             child: AutofillGroup(
@@ -77,14 +107,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                     validator: (_) => Validator.validateEmailOrPhoneNumber(
-                        notifier.nameController.text),
+                      notifier.nameController.text,
+                    ),
                   ),
                   CustomTextFormField(
                     label: Work4MeText.password,
                     hintText: Work4MeText.passwordHint,
                     controller: notifier.passwordController,
                     validator: (_) => Validator.validateLoginPassword(
-                        notifier.passwordController.text),
+                      notifier.passwordController.text,
+                    ),
                     obscureText: state.passwordObscureText,
                     autofillHints: const [AutofillHints.password],
                     suffixIcon: IconButton(
