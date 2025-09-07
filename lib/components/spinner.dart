@@ -3,19 +3,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../constants/asset_path.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_constants.dart';
 import '../constants/text_style_constants.dart';
 import '../data/network/dio_client.dart';
 import '../main.dart';
 import '../routers/router.dart';
-import 'dialog.dart';
+import 'app_buttons.dart';
 
 bool isLoadingDialogVisible = false;
 
-showSpinnerDialog(BuildContext context, {bool canPop = false}) {
-  showAdaptiveDialog(
+showSpinnerDialog(BuildContext context, {bool canPop = false}) async {
+  isLoadingDialogVisible = true;
+  await showAdaptiveDialog(
     context: context,
     barrierColor: Colors.black12,
     builder: (BuildContext context) {
@@ -26,7 +26,69 @@ showSpinnerDialog(BuildContext context, {bool canPop = false}) {
       );
     },
   );
+
+  isLoadingDialogVisible = false;
 }
+
+// Future<void> showLoadingDialog({
+//   required BuildContext context,
+//   required Future<void> Function(bool Function() isCanceled) request,
+// }) async {
+//   bool _canceled = false;
+//
+//   void cancel() {
+//     _canceled = true;
+//     Navigator.of(context, rootNavigator: true).pop(); // close dialog
+//   }
+//
+//   // Show dialog with cancel button
+//   showDialog(
+//     context: context,
+//     barrierDismissible: false,
+//     builder: (_) {
+//       return AlertDialog(
+//         title: const Text("Loading..."),
+//         actions: [
+//           TextButton(
+//             onPressed: cancel,
+//             child: const Text("Cancel"),
+//           ),
+//         ],
+//       );
+//     },
+//   );
+//
+//   // Run request with `isCanceled` function
+//   try {
+//     await request(() => _canceled);
+//   } finally {
+//     if (!_canceled) {
+//       Navigator.of(context, rootNavigator: true).pop();
+//     }
+//   }
+// }
+//
+// showLoadingDialog1({
+//   required BuildContext context,
+//   bool canPop = false,
+//   required Future<Null> Function(bool isCanceled) request,
+// }) {
+//   showAdaptiveDialog(
+//     context: context,
+//     barrierColor: Colors.black12,
+//     builder: (BuildContext context) {
+//       return BlurryBackground(
+//         child: SpinnerDialog(
+//           canPop: canPop,
+//         ),
+//       );
+//     },
+//   );
+//
+//   request(false).whenComplete(() {
+//     if (context.mounted) pop(context);
+//   });
+// }
 
 showSuccessDialog({
   required BuildContext context,
@@ -55,30 +117,13 @@ showSuccessDialog({
   );
 }
 
-class SpinnerDialog extends StatefulWidget {
+class SpinnerDialog extends StatelessWidget {
   const SpinnerDialog({
     super.key,
     this.canPop = true,
   });
 
   final bool canPop;
-
-  @override
-  State<SpinnerDialog> createState() => _SpinnerDialogState();
-}
-
-class _SpinnerDialogState extends State<SpinnerDialog> {
-  @override
-  void initState() {
-    super.initState();
-    isLoadingDialogVisible = true;
-  }
-
-  @override
-  void dispose() {
-    isLoadingDialogVisible = false;
-    super.dispose();
-  }
 
   void _onPopInvokedWithResult(bool didPop) async {
     if (didPop) return;
@@ -92,7 +137,6 @@ class _SpinnerDialogState extends State<SpinnerDialog> {
     if (!context.mounted) return;
 
     /// User cancelled the request. Dismiss the alert dialog
-    print(['Azag 23232', didCancel, DioClient.cancelToken?.isCancelled, DioClient.cancelToken != null]);
     if (didCancel == true) {
       DioClient.cancelToken?.cancel();
     }
@@ -102,7 +146,7 @@ class _SpinnerDialogState extends State<SpinnerDialog> {
     else if (didCancel == false) {
       showSpinnerDialog(
         context,
-        canPop: widget.canPop,
+        canPop: canPop,
       );
     }
   }
@@ -110,7 +154,7 @@ class _SpinnerDialogState extends State<SpinnerDialog> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: widget.canPop,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop),
       child: Center(
         child: Material(
@@ -146,23 +190,8 @@ class _SpinnerDialogState extends State<SpinnerDialog> {
 Future<bool?> _showCancelDialog(BuildContext context) async {
   return await showDialog<bool?>(
     context: context,
-    builder: (_) {
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => pop(context, false),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          child: const ConfirmActionBottomSheetContent(
-            icon: ImageAssetNames.trashCan,
-            title: 'Discard Azag',
-            subtitle: 'Are you sure you want to discard '
-                'your report? Changes made will be lost.',
-            isError: true,
-            pryBtnText: 'Yes, discard',
-          ),
-        ),
-      );
-    },
+    barrierDismissible: true,
+    builder: (_) => Azag(),
   );
 }
 
@@ -275,6 +304,65 @@ class BlurryBackground extends StatelessWidget {
         ),
         child,
       ],
+    );
+  }
+}
+
+class Azag extends StatelessWidget {
+  const Azag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => pop(context, false),
+      child: Material(
+        color: Colors.transparent,
+        child: GestureDetector(
+          onTap: () {},
+          child: AlertDialog(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                12.0.verticalSpace,
+                Text(
+                  'Cancel this order?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20.0.spMin,
+                  ),
+                ),
+                18.0.verticalSpace,
+                Text(
+                  'Are you sure you want to continue?',
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                16.0.verticalSpace,
+                Row(
+                  spacing: 16.0.w,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Expanded(
+                      child: AppButton.plain(
+                        onPressed: () => pop(context, false),
+                        text: 'Dismiss',
+                      ),
+                    ),
+                    Expanded(
+                      child: AppButton.filledError(
+                        onPressed: () => pop(context, true),
+                        text: 'Cancel',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
