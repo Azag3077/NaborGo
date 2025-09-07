@@ -180,10 +180,23 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
+    // await showLoadingDialog(
+    //   context: context,
+    //   request: (isCanceled) async {
+    //     print('Azag 11111 ${isCanceled()}');
+    //     await Future.delayed(const Duration(seconds: 2));
+    //     print('Azag 22222 ${isCanceled()}');
+    //     await Future.delayed(const Duration(seconds: 2));
+    //     print('Azag 3333 ${isCanceled()}');
+    //   },
+    // );
+
     showSpinnerDialog(context);
     // return;
 
     _position ??= await _getUserCurrentPosition();
+
+    if (!isLoadingDialogVisible) return;
 
     final suggestedVendorsResponse = await FeedController.getSuggestedVendors(
       title: title,
@@ -193,6 +206,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     );
 
     if (!context.mounted) return;
+    if (!isLoadingDialogVisible) return;
 
     if (suggestedVendorsResponse.hasError) {
       pop(context);
