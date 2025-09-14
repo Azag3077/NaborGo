@@ -116,10 +116,10 @@ class ChatNotifier extends StateNotifier<_State> {
 
     chatHub.setOnReconnected(reconnectedHandler);
     chatHub.setOnDisconnected((error) {
-      showSnackBar(
+      /* showSnackBar(
         'Connection lost. Reconnecting...',
         SnackBarType.error,
-      );
+      ); */
     });
 
     chatHub.onReceiveMessage((message) async {
