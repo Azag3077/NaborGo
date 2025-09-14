@@ -43,9 +43,8 @@ extension RegularOrderStatusIconExtension on RegularOrderStatus {
       case RegularOrderStatus.$Cancelled:
         return 'Cancelled';
       case RegularOrderStatus.$Available:
-        return 'Available';
       case RegularOrderStatus.$Pending:
-        return 'Pending';
+        return 'Urgent';
       case RegularOrderStatus.$Active:
         return 'Active';
       case RegularOrderStatus.$Lost:
