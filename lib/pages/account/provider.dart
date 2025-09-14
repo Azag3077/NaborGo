@@ -173,30 +173,30 @@ class _ProfileNotifier extends Notifier<_State> {
     if (!context.mounted || result != true) return;
 
     if (ref.exists(communityTabProvider)) {
-      ref.read(communityTabProvider.notifier).flagForResetOnResume();
+      ref.read(communityTabProvider.notifier).invalidate();
     }
     if (ref.exists(myPostTabProvider)) {
-      ref.read(myPostTabProvider.notifier).flagForResetOnResume();
+      ref.read(myPostTabProvider.notifier).invalidate();
     }
     if (ref.exists(myResponseTabProvider)) {
-      ref.read(myResponseTabProvider.notifier).flagForResetOnResume();
+      ref.read(myResponseTabProvider.notifier).invalidate();
     }
     if (ref.exists(walletPageProvider)) {
-      ref.read(walletPageProvider.notifier).flagForResetOnResume();
+      ref.read(walletPageProvider.notifier).invalidate();
     }
     if (ref.exists(walletPageProvider)) {
-      ref.read(walletPageProvider.notifier).flagForResetOnResume();
+      ref.read(walletPageProvider.notifier).invalidate();
     }
     if (ref.exists(currentVendorProfilePageProvider)) {
       ref.read(currentVendorProfilePageProvider.notifier).invalidate();
     }
 
     if (ref.exists(customerOrdersPageProvider)) {
-      ref.read(customerOrdersPageProvider.notifier).flagForResetOnResume();
+      ref.read(customerOrdersPageProvider.notifier).invalidate();
     }
 
     if (ref.exists(vendorOrdersPageProvider)) {
-      ref.read(vendorOrdersPageProvider.notifier).flagForResetOnResume();
+      ref.read(vendorOrdersPageProvider.notifier).invalidate();
     }
 
     pushNamedAndRemoveUntil(context, LoginScreen.routeName);
