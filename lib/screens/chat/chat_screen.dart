@@ -85,7 +85,8 @@ class ChatScreen extends ConsumerWidget {
 
                     return ChatBox(
                       currentUserId: notifier.senderUserId,
-                      animation: const AlwaysStoppedAnimation(1), // No animation
+                      animation: const AlwaysStoppedAnimation(1),
+                      // No animation
                       item: message,
                       nextItem: nextMessage,
                       onTap: () {},
@@ -96,7 +97,7 @@ class ChatScreen extends ConsumerWidget {
                   },
                 );
 
-               /*  return AnimatedList(
+                /*  return AnimatedList(
                   key: notifier.listKey,
                   initialItemCount: notifier.list.length,
                   padding: EdgeInsets.all(16.0.sp),
@@ -119,7 +120,8 @@ class ChatScreen extends ConsumerWidget {
                     );
                   },
                 );
-               */}),
+               */
+              }),
             ),
             IgnorePointer(
               ignoring: state.isLoading,
@@ -157,7 +159,7 @@ class ChatScreen extends ConsumerWidget {
                       textEditingController: notifier.messageController,
                       scrollController: notifier.scrollController,
                       emojiShowing: state.emojiShowing,
-                      onPop: notifier.onEmoji
+                      onPop: () => notifier.onEmoji(false),
                     ),
                   ],
                 ),

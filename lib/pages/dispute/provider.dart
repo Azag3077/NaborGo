@@ -191,8 +191,8 @@ class ChatNotifier extends StateNotifier<_State> {
     }
   }
 
-  void onEmoji() {
-    state = state.copyWith(emojiShowing: !state.emojiShowing);
+  void onEmoji([bool? value]) {
+    state = state.copyWith(emojiShowing: value ?? !state.emojiShowing);
     if (state.emojiShowing) {
       focusNode.unfocus();
     } else {
