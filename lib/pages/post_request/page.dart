@@ -45,6 +45,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
 
       _titleController.addListener(_controllerListener);
       _descriptionController.addListener(_controllerListener);
+      _controllerListener();
     });
   }
 
