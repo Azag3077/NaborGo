@@ -3,7 +3,6 @@ import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -16,9 +15,9 @@ import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../screens/chat/chat_screen.dart';
+import '../../utils/snack_bar.dart';
 import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
-import 'notification_banner.dart';
 
 bool _isInitialized = false;
 late AndroidNotificationChannel _channel;
@@ -121,64 +120,13 @@ class FCMHelper {
     _showInAppNotification(ref, message);
   }
 
-  static void _showLocalNotification(RemoteMessage message) {
-    final notification = message.notification;
-    final android = message.notification?.android;
-
-    if (notification == null || android != null) return;
-
-    _flutterLocalNotificationsPlugin.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channel.id,
-          _channel.name,
-          channelDescription: _channel.description,
-          importance: _channel.importance,
-          priority: Priority.high,
-          icon: '@mipmap/launcher_icon',
-        ),
-      ),
-    );
-  }
-
   static void _showInAppNotification(WidgetRef ref, RemoteMessage message) {
-    final context = navigatorKey.currentContext;
-    if (context == null || !context.mounted) return;
-    final navigator = Navigator.of(context);
-
-    late final OverlayEntry overlayEntry;
-    final overlayState = navigator.overlay;
     final notification = message.notification!;
-
-    if (overlayState == null) return;
-
-    overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        top: MediaQuery.of(context).viewPadding.top + 10,
-        left: 18,
-        right: 18,
-        child: NotificationBanner(
-          title: notification.title ?? 'Notification',
-          body: notification.body ?? '',
-          onTap: () {
-            handleNotificationTap(ref, message);
-            overlayEntry.remove();
-          },
-          onClose: () => overlayEntry.remove(),
-        ),
-      ),
+    showCustomTopSnackBar(
+      title: notification.title ?? 'Notification',
+      body: notification.body ?? '',
+      onTap: () => handleNotificationTap(ref, message),
     );
-
-    overlayState.insert(overlayEntry);
-
-    Future.delayed(const Duration(seconds: 4), () {
-      if (overlayEntry.mounted) {
-        overlayEntry.remove();
-      }
-    });
   }
 
   static Future<void> handleNotificationTap(
