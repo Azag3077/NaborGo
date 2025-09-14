@@ -143,7 +143,10 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     }
 
     if (isOwner) {
-      if (shouldPopPage) pop(context);
+      if (shouldPopPage) {
+        pop(context);
+        await Future.delayed(const Duration(seconds: 1));
+      }
 
       if (ref.exists(myPostTabProvider)) {
         ref.read(myPostTabProvider.notifier).removeSingle(postId);
