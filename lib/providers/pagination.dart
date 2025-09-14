@@ -17,8 +17,6 @@ abstract class PaginatedAsyncNotifier<T>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
-  bool _isDisposed = false;
-  bool _shouldResetOnResume = false;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -26,35 +24,26 @@ abstract class PaginatedAsyncNotifier<T>
     required CancelToken cancelToken,
   });
 
-  void onResume() {
-    if (_shouldResetOnResume) {
-      _shouldResetOnResume = false;
-      _resetState();
-    } else if (state.valueOrNull?.data.isEmpty ?? true) {
-      Future.microtask(() => onRetry());
+  void _onCancel() {
+    if (_search.isNotEmpty) {
+      Future.microtask(onRefresh);
+      _search = '';
+    }
+
+    if (state.valueOrNull?.data.isEmpty ?? true) {
+      invalidate();
     }
   }
 
-  void onCancel() {
-    if (_search.isNotEmpty) {
-      Future.microtask(() => onRefresh());
-      _search = '';
-    }
+  void _onDispose() {
+    _cancelToken.cancel();
+    _debounce?.cancel();
   }
 
   @override
   FutureOr<PaginatedResponse<T>> buildState() async {
-    final link = ref.keepAlive();
-
-    ref.onDispose(() {
-      _isDisposed = true;
-      _cancelToken.cancel();
-      _debounce?.cancel();
-      link.close();
-    });
-
-    ref.onResume(onResume);
-    ref.onCancel(onCancel);
+    ref.onCancel(_onCancel);
+    ref.onDispose(_onDispose);
 
     return _build();
   }
@@ -75,19 +64,8 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   Future<void> onRetry() async {
-    if (_isDisposed) return;
     state = const AsyncLoading();
     await _fetchData(rebuild: true);
-  }
-
-  Future<bool?> _resetState() async {
-    if (_isDisposed) return null;
-    return await _fetchData(rebuild: true);
-  }
-
-  void flagForResetOnResume() {
-    state = const AsyncLoading();
-    _shouldResetOnResume = true;
   }
 
   Future<bool?> onRefresh() async => await _fetchData(rebuild: true);
