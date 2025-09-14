@@ -51,7 +51,12 @@ abstract class BaseAsyncNotifier<State> extends AsyncNotifier<State> {
     }
   }
 
-  void invalidate() => _shouldRebuildOnResume = true;
+  void invalidate() {
+    _shouldRebuildOnResume = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      state = AsyncLoading();
+    });
+  }
 }
 
 abstract class BaseFamilyAsyncNotifier<State, Arg>
