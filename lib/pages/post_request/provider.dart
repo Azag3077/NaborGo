@@ -344,17 +344,4 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
   }
-
-// Future _showSuggestedVendorsBottomSheet(
-//   BuildContext context,
-//   SuggestedVendors suggestedVendors,
-// ) async {
-//   return await showModalBottomSheet(
-//     context: context,
-//     showDragHandle: true,
-//     isScrollControlled: true,
-//     sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
-//     builder: (_) => SuggestedVendorsBottomSheetContent(suggestedVendors,),
-//   );
-// }
 }

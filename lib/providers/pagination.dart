@@ -1,14 +1,17 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/network/api_response.dart';
+import '../utils/snack_bar.dart';
+import 'base.dart';
 
 int initPage = 0;
 
 abstract class PaginatedAsyncNotifier<T>
-    extends AsyncNotifier<PaginatedResponse<T>> {
+    extends BaseAsyncNotifier<PaginatedResponse<T>> {
   int _page = initPage;
   bool _isFetching = false;
   String _search = '';
@@ -40,7 +43,7 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   @override
-  Future<PaginatedResponse<T>> build() async {
+  FutureOr<PaginatedResponse<T>> buildState() async {
     final link = ref.keepAlive();
 
     ref.onDispose(() {
@@ -121,8 +124,20 @@ abstract class PaginatedAsyncNotifier<T>
       if (e is DioException && CancelToken.isCancel(e)) {
         if (!rebuild) _page = initPage;
       } else {
-        state = AsyncValue.error(e, st);
         _page = initPage;
+        if (!state.hasValue) {
+          state = AsyncValue.error(e, st);
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final message = rebuild
+              ? 'There was an error updating this page.'
+              : 'There was an error fetching more data.';
+          showSnackBar(
+            '$message Pls refresh or try again later.',
+            SnackBarType.error,
+          );
+        });
       }
       return false;
     } finally {
