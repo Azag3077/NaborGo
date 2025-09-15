@@ -217,9 +217,9 @@ class ChatNotifier extends StateNotifier<_State> {
     state = state.copyWith(messages: updatedMessages);
   }
 
-  void onEmoji() {
+  void onEmoji([bool? value]) {
     focusNode.unfocus();
-    state = state.copyWith(emojiShowing: !state.emojiShowing);
+    state = state.copyWith(emojiShowing: value ?? !state.emojiShowing);
     Future.delayed(const Duration(milliseconds: 100), () {});
   }
 

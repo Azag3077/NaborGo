@@ -336,7 +336,7 @@ class DisputePage extends ConsumerWidget {
                         textEditingController: notifier.messageController,
                         scrollController: notifier.scrollController,
                         emojiShowing: state.emojiShowing,
-                        onPop: notifier.onEmoji,
+                        onPop: () => notifier.onEmoji(false),
                       ),
                     ],
                   ],
