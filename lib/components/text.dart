@@ -134,39 +134,58 @@ class PrivacyPolicyText extends StatelessWidget {
     String url = termsOfUseUrl,
     String title = 'Terms of Use',
   ]) =>
-      pushNamed(context, InAppWebViewPage.routeName,
-          arguments: InAppWebViewPageArgs(url: url, title: title));
+      pushNamed(
+        context,
+        InAppWebViewPage.routeName,
+        arguments: InAppWebViewPageArgs(url: url, title: title),
+      );
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 32.0.w,
-          vertical: 8.0.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 32.0.w, vertical: 6.0.h),
         child: TextButton(
           onPressed: () => _onPressed(context),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           child: Text.rich(
             TextSpan(
-              text: r'By using NaborGo, you agree to the',
+              text: 'By using NaborGo, you agree to the ',
+              style: Work4MeTextStyle.caption1Regular.copyWith(
+                fontSize: 10.0.spMin, // reduced font size
+                color: const Color(0xFF9CA3AF),
+              ),
               children: <InlineSpan>[
                 ClickableTextSpan(
                   text: 'Terms',
                   onTap: () => _onPressed(context),
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                    fontSize: 10.0.spMin, // reduced font size
+                    fontWeight: FontWeight.w600,
+                    color: epicBlue,
+                  ),
                 ),
-                const TextSpan(text: 'and'),
+                const TextSpan(text: ' and '),
                 ClickableTextSpan(
-                  text: 'Privacy Policy.',
+                  text: 'Privacy Policy',
                   onTap: () => _onPressed(
                     context,
                     privacyPolicyUrl,
                     'Privacy Policy',
                   ),
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                    fontSize: 10.0.spMin, // reduced font size
+                    fontWeight: FontWeight.w600,
+                    color: epicBlue,
+                  ),
                 ),
+                const TextSpan(text: '.'),
               ],
             ),
-            style: Work4MeTextStyle.caption1Regular,
             textAlign: TextAlign.center,
           ),
         ),
