@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<dict>
 	<key>CLIENT_ID</key>
-	<string>560488732660-e61nk629sf31ssbkvi4i2imlhe807tdg.apps.googleusercontent.com</string>
+	<string>560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.560488732660-e61nk629sf31ssbkvi4i2imlhe807tdg</string>
+	<string>com.googleusercontent.apps.560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>560488732660-hkl5c47qudg0o1euekhkq61rldovosjc.apps.googleusercontent.com</string>
+	<string>560488732660-2pi78bj1aquvc5jls6urbnucal85vcgs.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk</string>
 	<key>GCM_SENDER_ID</key>
@@ -15,7 +14,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.inchperfy.work4me</string>
+	<string>com.inperfy.naborgo</string>
 	<key>PROJECT_ID</key>
 	<string>work4me-56f81</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,17 +30,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:560488732660:ios:0b8d802eebb87a44f5cba1</string>
-	<key>FacebookAppID</key>
-	<string>1158131266010940</string>
-	<key>FacebookClientToken</key>
-	<string>6ec8290109ce77bb68e49b3ceb498241</string>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>fbapi</string>
-		<string>fb-messenger-share-api</string>
-		<string>fbauth2</string>
-		<string>fbshareextension</string>
-	</array>
+	<string>1:560488732660:ios:f85d6cee20fdc775f5cba1</string>
 </dict>
 </plist>
