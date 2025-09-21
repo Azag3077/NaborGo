@@ -166,10 +166,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
 
-    if (response.data != true) {
+    if (!response.hasError) {
+      if (response.data != true) {
       return showSnackBar(
         'Invalid code',
         SnackBarType.error,
+      );
+      }
+    } else {
+      return showSnackBar(
+      'There was an error verifying your code',
+      SnackBarType.error,
       );
     }
 
