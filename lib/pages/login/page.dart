@@ -59,9 +59,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
       body: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16.0.w,
-          vertical: 24.0.h,
+        padding: EdgeInsets.fromLTRB(
+          16.0.w,
+          24.0.h,
+          16.0.w,
+          24.0.h + MediaQuery.of(context).padding.bottom + 8.0.h,
         ),
         children: <Widget>[
           // --- Friendly header (hand first) ---
@@ -70,7 +72,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Hand first, then "Welcome back"
                 Text(
                   '👋 Welcome back',
                   style: TextStyle(
@@ -92,8 +93,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ],
             ),
           ),
-          // ------------------------------------
 
+          // --- Login form ---
           Form(
             key: notifier.formKey,
             child: AutofillGroup(
@@ -157,6 +158,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
+
           14.0.verticalSpace,
           CustomFilledButton(
             text: Work4MeText.login,
@@ -165,6 +167,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             disabledToastMessage: 'Please fill all required filled',
             onPressed: () => notifier.onLogin(context),
           ),
+
+          // --- Divider ---
           Padding(
             padding: EdgeInsets.symmetric(vertical: 24.0.h),
             child: Row(
@@ -182,6 +186,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ],
             ),
           ),
+
+          // --- Social buttons ---
           if (Platform.isIOS)
             SocialButton(
               text: 'Continue with Apple',
@@ -201,22 +207,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             isLoading: state.googleIsLoading,
             onPressed: () => notifier.handleSignIn(context, AuthType.google),
           ),
-          16.0.verticalSpace,
-          Text.rich(
-            textAlign: TextAlign.center,
-            TextSpan(
-              text: 'Don’t have an account?',
-              children: <InlineSpan>[
-                ClickableTextSpan(
-                  onTap: () => notifier.onSignUp(context, false),
-                  text: 'Sign Up',
+
+          // --- Footer CTA ---
+          Padding(
+            padding: EdgeInsets.only(top: 16.0.h),
+            child: Text.rich(
+              TextSpan(
+                text: 'New to NaborGo? ',
+                style: TextStyle(
+                  fontSize: 12.0.spMin,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF374151),
                 ),
-                const TextSpan(text: 'or'),
-                ClickableTextSpan(
-                  onTap: () => notifier.onSignUp(context, true),
-                  text: 'Continue as a guest',
-                ),
-              ],
+                children: <InlineSpan>[
+                  ClickableTextSpan(
+                    onTap: () => notifier.onSignUp(context, false),
+                    text: 'Create an account',
+                    style: TextStyle(
+                      fontSize: 12.0.spMin,
+                      fontWeight: FontWeight.w700,
+                      color: epicBlue,
+                    ),
+                  ),
+                  const TextSpan(text: '  ·  '),
+                  ClickableTextSpan(
+                    onTap: () => notifier.onSignUp(context, true),
+                    text: 'Continue as a guest',
+                    style: TextStyle(
+                      fontSize: 12.0.spMin,
+                      fontWeight: FontWeight.w700,
+                      color: epicBlue,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
