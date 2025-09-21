@@ -55,3 +55,8 @@ const orderStatusNotifierHub = 'orderStatusNotifierHub';
 const orderMessageChatHub = 'chathub/order-message';
 const orderDisputeMessageChatHub = 'chathub/order-dispute-message';
 const sendMessageHubMethod = 'SendMessage';
+
+
+class ErrorType {
+  static const validation = 'Validation';
+}

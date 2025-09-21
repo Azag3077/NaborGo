@@ -34,13 +34,16 @@ class AuthApiService {
         // if (phoneCode.isNotEmpty) 'PhoneVerificationCode': phoneCode,
       };
 
-      String endpoint = customersRegular;
+      String endpoint;
 
-      // if (token != null && provider != null) {
-      //   data.fields.add(MapEntry('accessToken', token));
-      //   data.fields.add(MapEntry('signInProvider', provider));
-      //   endpoint = customersFirebase;
-      // }
+      if (token != null && provider != null) {
+         data['accessToken'] = token;
+         data['signInProvider'] = provider;
+         endpoint = customersFirebase;
+      }
+      else{
+        endpoint = customersRegular;
+      }
 
       final response = await DioClient.dio.post(endpoint, data: data);
       _handleUserAndTokens(response);
@@ -49,8 +52,10 @@ class AuthApiService {
       return ApiResponse<UserProfile>(data: user);
     } on DioException catch (e) {
       ApiError error = e.error as ApiError;
-      if (e.type == DioExceptionType.badResponse) {
-        error = error.copyWith(title: 'User Already Registered');
+
+      // Preserve backend 'validation' error type. For other error types, show generic message.
+      if (error.errorType != ErrorType.validation) {
+        error = error.copyWith(message: 'There was an issue creating your account. Try again later.');
       }
 
       return ApiResponse(error: error);
@@ -120,12 +125,15 @@ class AuthApiService {
       }
     }
 
-    String endpoint = vendorsRegular;
+    String endpoint;
 
     if (token != null && provider != null) {
       formData.fields.add(MapEntry('accessToken', token));
       formData.fields.add(MapEntry('signInProvider', provider));
       endpoint = vendorsFirebase;
+    }
+    else{
+      endpoint = vendorsRegular;
     }
 
     try {

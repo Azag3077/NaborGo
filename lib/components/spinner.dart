@@ -325,7 +325,7 @@ class Azag extends StatelessWidget {
               children: <Widget>[
                 12.0.verticalSpace,
                 Text(
-                  'Cancel this order?',
+                  'Cancel this operation?',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 20.0.spMin,
