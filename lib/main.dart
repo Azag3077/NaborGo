@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -66,16 +67,30 @@ final routeObserver = TrackingRouteObserver();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: const FirebaseOptions(
+  FirebaseOptions firebaseOptions;
+  if (Platform.isAndroid) {
+    firebaseOptions = const FirebaseOptions(
       apiKey: r'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
       appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
       messagingSenderId: '560488732660',
       projectId: 'work4me-56f81',
       storageBucket: r'work4me-56f81.firebasestorage.app',
-    ),
-  );
+    );
+  } else if (Platform.isIOS) {
+    firebaseOptions = const FirebaseOptions(
+      apiKey: 'AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk',
+      appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
+      messagingSenderId: '560488732660',
+      projectId: 'work4me-56f81',
+      storageBucket: 'work4me-56f81.firebasestorage.app',
+      iosClientId: '560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6.apps.googleusercontent.com',
+      iosBundleId: 'com.inperfy.naborgo',
+    );
+  } else {
+    throw UnsupportedError('This platform is not supported');
+  }
+
+  await Firebase.initializeApp(options: firebaseOptions);
   await DioClient().initializeClient();
   await FCMHelper.setupListeners();
 
