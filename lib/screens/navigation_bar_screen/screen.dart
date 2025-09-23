@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/notification.dart';
 import '../../pages/help_feed/page.dart';
+import '../../pages/notification/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../pages/orders/page.dart';
 import '../../pages/wallet/page.dart';
@@ -73,7 +75,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             const HelpFeedPage(3),
             const Placeholder(),
             const OrdersPage(isCustomer: true),
-            const SearchScreen(),
+            const NotificationPage(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
