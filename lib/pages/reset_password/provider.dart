@@ -51,7 +51,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     // TODO:: The condition should trigger if the response from the request above succeeded
     if (true) {
       final notifier = ref.read(verifyOtpPageProvider.notifier);
-      await notifier.onSendVerification(state.email, true);
+      await notifier.onSendVerification(state.email, true, false);
 
       if (!context.mounted) return;
 
@@ -60,6 +60,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         VerifyOtpPage.routeName,
         arguments: VerifyOtpPageArgs(
           provider: state.email,
+          forNewUser: false ,
           onComplete: () => onComplete(context),
         ),
       ).ignore();

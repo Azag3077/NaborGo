@@ -67,8 +67,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   Future<void> onSendVerification(
     String provider,
-    bool isEmail, [
-    String? password,
+    bool isEmail,
+    bool forNewUser, [
+    String? password
   ]) async {
     state = state.copyWith(isResending: true);
 
@@ -77,6 +78,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       response = await _verificationController.create(
         userName: provider,
         isEmail: isEmail,
+        forNewUser: forNewUser
       );
     } else {
       response = await UserApiService.changeEmailOrPhoneNumber(
@@ -102,6 +104,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     String provider,
     String? password,
+    bool forNewUser,
     VoidCallback? onComplete,
   ) async {
     state = state.copyWith(isLoading: true);
@@ -111,6 +114,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       response = await _verificationController.validate(
         userName: provider,
         code: state.code,
+        forNewUser: forNewUser
       );
     } else {
       response = await UserApiService.verifyEmailOrPhoneNumber(
