@@ -11,6 +11,7 @@ import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/snack_bar.dart';
+import '../../orders/customer/provider.dart';
 import '../../post_and_regular_order_details/page.dart';
 import '../components/bottom_sheet.dart';
 import 'vendor_reviews_provider.dart';
@@ -145,6 +146,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
         showBackButton: true,
       ),
     );
+
+    ref.invalidate(customerOrdersPageProvider);
 
     if (!context.mounted || result is! int) return;
 
