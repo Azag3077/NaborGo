@@ -108,13 +108,13 @@ abstract class PaginatedAsyncNotifier<T>
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          final message = rebuild
-              ? 'There was an error updating this page.'
-              : 'There was an error fetching more data.';
-          showSnackBar(
-            '$message Pls refresh or try again later.',
-            SnackBarType.error,
-          );
+          if (!rebuild) {
+            showSnackBar(
+              'There was an error fetching more data. '
+              'Pls refresh or try again later.',
+              SnackBarType.error,
+            );
+          }
         });
       }
       return false;

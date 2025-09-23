@@ -1,15 +1,11 @@
 import 'dart:async';
-import 'dart:developer';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../constants/color_constants.dart';
-import '../constants/text_style_constants.dart';
-import '../data/network/api_response.dart';
+import '../pages/contact_support/page.dart';
+import '../routers/app_routes.dart';
 
 /// The only two error kinds we care about here:
 /// - internet: offline/timeout/network
@@ -393,14 +389,9 @@ class NetworkErrorWidget extends StatelessWidget {
 
     return FriendlyErrorView(
       data: FriendlyErrorData.from(info),
-      // details: stack.toString(),
-      // optional: remove in production if you want
       onRetry: actionCallback,
       retryLabel: 'Retry',
-      onSecondary: () {
-        // Optional: route to your help center or open mailto
-        // launchUrl(Uri.parse('mailto:support@nabor.go?subject=App%20issue'));
-      },
+      onSecondary: () => pushNamed(context, ContactSupportPage.routeName),
       secondaryLabel: 'Contact support',
     );
   }
