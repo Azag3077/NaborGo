@@ -294,25 +294,40 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final authService = FirebaseAuthService();
     User? user;
 
-    switch (provider) {
-      case AuthType.apple:
-        state = state.copyWith(appleIsLoading: true);
-        user = await authService.signInWithApple();
-        state = state.copyWith(appleIsLoading: false);
+    try {
+      switch (provider) {
+        case AuthType.apple:
+          state = state.copyWith(appleIsLoading: true);
+          user = await authService.signInWithApple();
+          state = state.copyWith(appleIsLoading: false);
 
-      case AuthType.facebook:
-        state = state.copyWith(facebookIsLoading: true);
-        user = await authService.signInWithFacebook();
-        state = state.copyWith(facebookIsLoading: false);
+        case AuthType.facebook:
+          state = state.copyWith(facebookIsLoading: true);
+          user = await authService.signInWithFacebook();
+          state = state.copyWith(facebookIsLoading: false);
 
-      case AuthType.google:
-        state = state.copyWith(googleIsLoading: true);
-        await authService.signOut();
-        user = await authService.signInWithGoogle();
-        state = state.copyWith(googleIsLoading: false);
+        case AuthType.google:
+          state = state.copyWith(googleIsLoading: true);
+          await authService.signOut();
+          user = await authService.signInWithGoogle();
+          state = state.copyWith(googleIsLoading: false);
 
-      case AuthType.email:
-      //   return _onContinueWithEmail(context);
+        case AuthType.email:
+        //   return _onContinueWithEmail(context);
+      }
+    } catch (e) {
+      showSnackBar(
+        'Unable to login with ${provider.name} at the'
+        'moment, pls login with email and password',
+        SnackBarType.error,
+      );
+
+      state = state.copyWith(
+        googleIsLoading: false,
+        appleIsLoading: false,
+        facebookIsLoading: false,
+      );
+      return;
     }
 
     if (user == null) {
