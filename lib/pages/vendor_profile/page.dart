@@ -74,9 +74,10 @@ class VendorProfilePage extends ConsumerWidget {
 
     final profile = profileAsyncValue.value!;
     final reviewData = reviewAsyncValue.value!;
-    final displayName = profile.name.trim().isNotEmpty == true 
-      ? profile.name.trim() 
-      : '${profile.vendor.user.firstName} ${profile.vendor.user.lastName}'.trim();
+    final displayName = profile.name.trim().isNotEmpty == true
+        ? profile.name.trim()
+        : '${profile.vendor.user.firstName} ${profile.vendor.user.lastName}'
+            .trim();
 
     return Scaffold(
       appBar: AppBar(
@@ -291,49 +292,50 @@ class VendorProfilePage extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SafeArea(
-            child: Container(
-              padding: EdgeInsets.all(16.0.sp),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: borderColor,
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: CustomFilledButton(
-                text: profileAsyncValue.value!.existingOrder == null
-                    ? 'Make a request'
-                    : 'View current request',
-                onPressed: () => profileNotifier.onRequest(context),
-              ),
-            )
-                .animate()
-                .fadeIn(duration: 800.ms, curve: Curves.easeOut)
-                .slideY(
-                  begin: 0.3,
-                  end: 0.0,
-                  duration: 800.ms,
-                  curve: Curves.easeOut,
-                )
-                .then()
-                .slideY(
-                  begin: 0.0,
-                  end: -0.02,
-                  duration: 200.ms,
-                  curve: Curves.easeOut,
-                )
-                .slideY(
-                  begin: -0.02,
-                  end: 0.0,
-                  duration: 150.ms,
-                  curve: Curves.easeIn,
+          if (!isLoading)
+            SafeArea(
+              child: Container(
+                padding: EdgeInsets.all(16.0.sp),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: borderColor,
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-          ),
+                child: CustomFilledButton(
+                  text: profileAsyncValue.value!.existingOrder == null
+                      ? 'Make a request'
+                      : 'View current request',
+                  onPressed: () => profileNotifier.onRequest(context),
+                ),
+              )
+                  .animate()
+                  .fadeIn(duration: 800.ms, curve: Curves.easeOut)
+                  .slideY(
+                    begin: 0.3,
+                    end: 0.0,
+                    duration: 800.ms,
+                    curve: Curves.easeOut,
+                  )
+                  .then()
+                  .slideY(
+                    begin: 0.0,
+                    end: -0.02,
+                    duration: 200.ms,
+                    curve: Curves.easeOut,
+                  )
+                  .slideY(
+                    begin: -0.02,
+                    end: 0.0,
+                    duration: 150.ms,
+                    curve: Curves.easeIn,
+                  ),
+            ),
         ],
       ),
     );
