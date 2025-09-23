@@ -110,6 +110,8 @@ class Work4MeSvgAssets {
   static const walletOutline = '$_bottomNavBar/wallet-outline.svg';
   static const orderFill = '$_bottomNavBar/order-fill.svg';
   static const orderOutline = '$_bottomNavBar/order-outline.svg';
+  static const notificationFill = '$_bottomNavBar/notification-fill.svg';
+  static const notificationOutline = '$_bottomNavBar/notification-outline.svg';
   static const grid = '$_bottomNavBar/grid.svg';
   static const groupsOutline = '$_bottomNavBar/groups-outline.svg';
   static const groupsFill = '$_bottomNavBar/groups-fill.svg';
