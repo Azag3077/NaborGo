@@ -7,6 +7,8 @@ import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../utils/paginated_provider.dart';
+import '../../utils/providers.dart';
+import '../unauthenticated/page.dart';
 import 'components/list_tile.dart';
 import 'provider.dart';
 
@@ -18,6 +20,14 @@ class NotificationPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userProfile = ref.watch(userProfileProvider)!;
+
+    if (userProfile.isGuest) {
+      return const Center(
+        child: UnAuthenticatedPage('view your orders and activities.'),
+      );
+    }
+
     final stateAsyncValue = ref.watch(notificationPageProvider(null));
     final notifier = ref.read(notificationPageProvider(null).notifier);
 

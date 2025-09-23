@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/notification.dart';
 import '../../pages/help_feed/page.dart';
+import '../../pages/notification/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../pages/orders/page.dart';
 import '../../pages/wallet/page.dart';
@@ -55,29 +57,32 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final badgeState = ref.watch(unattendedOrderCountProvider);
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
-    final role = ref.watch(userProfileProvider)!.roleNames.first;
+    final user = ref.watch(userProfileProvider)!;
+    final role = user.roleNames.first;
+
+    int? badgeCount;
+    final badgeState = ref.watch(unattendedOrderCountProvider);
+
+    if (!user.isGuest) {
+      badgeCount = badgeState.count;
+    }
 
     final screens = role.isCurrentUserCustomer
         ? <Widget>[
             const CustomerHomeScreen(),
-            const SearchScreen(),
-            const Placeholder(),
             const HelpFeedPage(3),
-            const OrdersPage(
-              isCustomer: true
-            ),
+            const Placeholder(),
+            const OrdersPage(isCustomer: true),
+            const NotificationPage(),
           ]
         : <Widget>[
             const VendorHomeScreen(),
             const SearchScreen(),
             const HelpFeedPage(2),
             const WalletPage(),
-            const OrdersPage(
-              isCustomer: false
-            ),
+            const OrdersPage(isCustomer: false),
           ];
 
     return PopScope(
@@ -156,23 +161,24 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 activeIcon: Work4MeSvgAssets.homeFill,
               ),
               CustomBottomNavBarItem(
-                label: 'Services',
-                icon: Work4MeSvgAssets.grid,
+                label: 'Community',
+                icon: Work4MeSvgAssets.groupsOutline,
+                activeIcon: Work4MeSvgAssets.groupsFill,
               ),
               const BottomNavigationBarItem(
                 icon: Icon(null),
                 label: 'Post',
               ),
               CustomBottomNavBarItem(
-                label: 'Community',
-                icon: Work4MeSvgAssets.groupsOutline,
-                activeIcon: Work4MeSvgAssets.groupsFill,
-              ),
-              CustomBottomNavBarItem(
                 label: 'Orders',
                 icon: Work4MeSvgAssets.orderOutline,
                 activeIcon: Work4MeSvgAssets.orderFill,
-                badge: badgeState.count,
+                badge: badgeCount,
+              ),
+              CustomBottomNavBarItem(
+                label: 'Notifications',
+                icon: Work4MeSvgAssets.notificationOutline,
+                activeIcon: Work4MeSvgAssets.notificationFill,
               ),
             ] else ...[
               CustomBottomNavBarItem(
@@ -200,7 +206,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 label: 'Orders',
                 icon: Work4MeSvgAssets.orderOutline,
                 activeIcon: Work4MeSvgAssets.orderFill,
-                badge: badgeState.count,
+                badge: badgeCount,
               ),
             ]
           ],
