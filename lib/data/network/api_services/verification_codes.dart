@@ -8,10 +8,12 @@ class VerificationCodesController {
   Future<ApiResponse<bool>> create({
     required String userName,
     required bool isEmail,
+    required bool forNewUser
   }) async {
     try {
+      var endpoint = forNewUser ? 'new-user' : 'existing-user';
       await DioClient.dio.post(
-        verificationCodes,
+        '$verificationCodes/$endpoint',
         data: {
           'userName': userName,
           'verificationType': isEmail ? 2 : 1,
@@ -26,10 +28,12 @@ class VerificationCodesController {
   Future<ApiResponse<bool>> validate({
     required String code,
     required String userName,
+    required bool forNewUser
   }) async {
     try {
+      var endpoint = forNewUser ? 'validate-new-user' : 'validate-existing-user';
       final response = await DioClient.dio.post(
-        '$verificationCodes/validate',
+        '$verificationCodes/$endpoint',
         data: {
           'code': code,
           'userName': userName,

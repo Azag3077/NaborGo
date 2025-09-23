@@ -51,6 +51,7 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
       arguments: VerifyOtpPageArgs(
         provider: _text,
         password: _password,
+        forNewUser: false
       ),
     );
 

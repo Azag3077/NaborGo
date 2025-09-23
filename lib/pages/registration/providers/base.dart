@@ -161,6 +161,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final response = await _verificationController.validate(
       userName: username,
       code: code,
+      forNewUser: true
     );
 
     state = state.copyWith(isLoading: false);
@@ -210,12 +211,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     bool isEmail, [
     bool navigate = false,
+    bool forNewUser = false
   ]) async {
     state = state.copyWith(isLoading: true);
 
     final response = await _verificationController.create(
       userName: isEmail ? state.email! : state.phone!,
       isEmail: isEmail,
+      forNewUser: forNewUser
     );
 
     state = state.copyWith(isLoading: false);

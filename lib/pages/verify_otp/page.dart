@@ -13,10 +13,12 @@ class VerifyOtpPageArgs {
     required this.provider,
     this.onComplete,
     this.password,
+    required this.forNewUser,
   });
 
   final String provider;
   final String? password;
+  final bool forNewUser;
   final VoidCallback? onComplete;
 }
 
@@ -57,11 +59,13 @@ class VerifyOtpPage extends ConsumerWidget {
                       context,
                       pageArgs.provider,
                       pageArgs.password,
+                      pageArgs.forNewUser,
                       pageArgs.onComplete,
                     ),
                     onSend: () => notifier.onSendVerification(
                       pageArgs.provider,
                       pageArgs.provider.isEmail,
+                      pageArgs.forNewUser,
                       pageArgs.password,
                     ),
                   ),
@@ -73,6 +77,7 @@ class VerifyOtpPage extends ConsumerWidget {
                       context,
                       pageArgs.provider,
                       pageArgs.password,
+                      pageArgs.forNewUser,
                       pageArgs.onComplete,
                     ),
                   ),
