@@ -1,11 +1,6 @@
-//package com.inchperfy.work4me
-//
-//import io.flutter.embedding.android.FlutterFragmentActivity
-//
-//class MainActivity: FlutterFragmentActivity()
-
-
 package com.inchperfy.work4me
+
+import io.flutter.embedding.android.FlutterFragmentActivity
 
 import android.content.pm.PackageInfo
 import android.os.Build
@@ -13,7 +8,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private val CHANNEL = "app_info"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
