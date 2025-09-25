@@ -23,8 +23,10 @@ import 'fcm_screen_handlers.dart';
 
 bool _isInitialized = false;
 
+// Android-only; created during setup on Android.
 late AndroidNotificationChannel _channel;
 
+// FIX: construct the plugin immediately to avoid LateInitializationError.
 final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
@@ -276,17 +278,6 @@ class FCMHelper {
         notifier.setCount(orderId, updatedCount);
       }
     }
-  }
-  
-  static Future<bool> _isCurrentUserNotification(RemoteMessage message) async {
-    final userId = await _secureStorage.read(key: userIdKey);
-
-    // A device might have been registered to multiple users.
-    // In this case, relying on device token is not enough.
-    // When userId in the storage is not the same as userId in the
-    // notification payload, we silently kill the notification.
-    // We only show if userId is not specificied in the notification payload
-    // meaning it's a public notification.
-    return message.data['userId'].isEmpty || message.data['userId'] == userId;
+    
   }
 }
