@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
-import '../../constants/text_style_constants.dart';
+import '../../components/text.dart';
 import '../../core/extensions/string.dart';
 import 'components/otp.dart';
 import 'provider.dart';
@@ -85,14 +85,7 @@ class VerifyOtpPage extends ConsumerWidget {
               ),
             ),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32.0.w),
-            child: Text(
-              'By using NaborGo, you agree to the Terms and Privacy Policy.',
-              style: Work4MeTextStyle.caption1Regular,
-              textAlign: TextAlign.center,
-            ),
-          ),
+          const PrivacyPolicyText(),
         ],
       ),
     );

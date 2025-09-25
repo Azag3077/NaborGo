@@ -13,15 +13,28 @@ import '../../utils/validators.dart';
 import '../registration/components/progress_bar.dart';
 import 'provider.dart';
 
-class PasswordManager extends ConsumerWidget {
-  const PasswordManager({super.key});
+class PasswordManager extends ConsumerStatefulWidget {
+  const PasswordManager({
+    super.key,
+    this.email,
+    this.code,
+  }) : _isReset = email != null;
+
+  final String? email;
+  final String? code;
+  final bool _isReset;
 
   static const routeName = 'password-manager';
 
-  static final _formKey = GlobalKey<FormState>();
+  @override
+  ConsumerState<PasswordManager> createState() => _PasswordManagerState();
+}
+
+class _PasswordManagerState extends ConsumerState<PasswordManager> {
+  final _formKey = GlobalKey<FormState>();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(passwordManagerNotifierProvider);
     final notifier = ref.read(passwordManagerNotifierProvider.notifier);
 
@@ -31,7 +44,8 @@ class PasswordManager extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: const Text(Work4MeText.passwordManager),
+        title:
+            Text(widget._isReset ? 'Create new password' : 'Password manager'),
       ),
       body: Form(
         key: _formKey,
@@ -41,32 +55,34 @@ class PasswordManager extends ConsumerWidget {
             //////////////////////////////////////////////////////////
             /// CHANGE PASSWORD PAGE
             /////////////////////////////////////////////////////////
-            CustomTextFormField(
-              label: Work4MeText.currentPassword,
-              hintText: Work4MeText.currentPasswordHintText,
-              obscureText: state.isSecureOldPassword,
-              onChanged: notifier.updatePassword,
-              textInputAction: TextInputAction.next,
-              validator: Validator.validateLoginPassword,
-              margin: EdgeInsets.zero,
-              suffixIcon: IconButton(
-                onPressed: notifier.toggleOldPasswordTextVisibility,
-                icon: state.isSecureOldPassword
-                    ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
-                    : SvgPicture.asset(Work4MeSvgAssets.eye),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => notifier.onForgotPassword(context),
-                child: Text(
-                  'Forgot password?',
-                  style: TextStyle(color: epicBlue),
+            if (!widget._isReset) ...[
+              CustomTextFormField(
+                label: Work4MeText.currentPassword,
+                hintText: Work4MeText.currentPasswordHintText,
+                obscureText: state.isSecureOldPassword,
+                onChanged: notifier.updatePassword,
+                textInputAction: TextInputAction.next,
+                validator: Validator.validateLoginPassword,
+                margin: EdgeInsets.zero,
+                suffixIcon: IconButton(
+                  onPressed: notifier.toggleOldPasswordTextVisibility,
+                  icon: state.isSecureOldPassword
+                      ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
+                      : SvgPicture.asset(Work4MeSvgAssets.eye),
                 ),
               ),
-            ),
-            SizedBox(height: 16.0.h),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => notifier.onForgotPassword(context),
+                  child: Text(
+                    'Forgot password?',
+                    style: TextStyle(color: epicBlue),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.0.h),
+            ],
             CustomTextFormField(
               label: Work4MeText.newPassword,
               hintText: Work4MeText.newPasswordHintText,
@@ -121,7 +137,8 @@ class PasswordManager extends ConsumerWidget {
           ),
           padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
           child: AppButton.filled(
-            onPressed: () => notifier.onSave(context, _formKey),
+            onPressed: () =>
+                notifier.onSave(context, _formKey, widget.email, widget.code),
             padding: EdgeInsets.symmetric(vertical: 14.0.h),
             text: 'Save',
           ),

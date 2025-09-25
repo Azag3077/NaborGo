@@ -14,6 +14,7 @@ const vendorServicesEndpoint = '/vendor-services';
 const vendorReviewsEndpoint = '/vendor-service/reviews';
 const coordinatesEndpoint = '/users/me/coordinates';
 const changePasswordEndpoint = '/users/me/change-password';
+const resetPasswordEndpoint = '/users/me/reset-password';
 
 // ORDER ENDPOINTS
 const orderEndpoint = '/orders';
