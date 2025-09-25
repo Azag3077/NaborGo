@@ -163,7 +163,9 @@ class MainDetailsPage extends ConsumerWidget {
                   PosterProfileAndContactLayout(
                     userType: isCurrentUserCustomer && !showInterestedHelpers
                         ? 'Helping Neighbor'
-                        : 'Poster Details',
+                        : showInterestedHelpers
+                            ? 'My Request'
+                            : 'Poster Details',
                     imageUrl: profileImage,
                     username: username,
                     showStatus: !isLoading,
