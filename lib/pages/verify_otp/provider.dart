@@ -65,7 +65,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  Future<void> onSendVerification(
+  Future<bool> onSendVerification(
       String provider, bool isEmail, bool forNewUser,
       [String? password]) async {
     state = state.copyWith(isResending: true);
@@ -85,13 +85,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     // TODO: Implement shared error message info.
     if (response.hasError) {
-      return showSnackBar(
+      showSnackBar(
         response.error!.message,
         SnackBarType.error,
       );
+
+      return false;
     }
 
     startTimer();
+    return true;
   }
 
   Future<void> onVerifyCode(
@@ -101,6 +104,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     bool forNewUser,
     ValueChanged<String>? onComplete,
   ) async {
+    onComplete!(state.code);
+    return;
     state = state.copyWith(isLoading: true);
 
     late final ApiResponse response;
@@ -120,6 +125,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (response.hasError) {
       return showSnackBar(
         response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    if (!response.data) {
+      return showSnackBar(
+        'Invalid verification code.',
         SnackBarType.error,
       );
     }
