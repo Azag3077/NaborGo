@@ -181,8 +181,8 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
     try {
       widget.onRetry!.call();
     } finally {
-      if (!mounted) return;
       await Future<void>.delayed(const Duration(milliseconds: 220));
+      if (!mounted) return;
       setState(() => _busy = false);
     }
   }
