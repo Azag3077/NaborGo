@@ -19,7 +19,7 @@ class VerifyOtpPageArgs {
   final String provider;
   final String? password;
   final bool forNewUser;
-  final VoidCallback? onComplete;
+  final ValueChanged<String>? onComplete;
 }
 
 class VerifyOtpPage extends ConsumerWidget {
