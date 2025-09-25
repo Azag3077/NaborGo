@@ -53,8 +53,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          // userType,
-          'My Request',
+          userType,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         Row(
@@ -118,7 +117,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                           ),
                         ),
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 5.0.w, vertical: 5.0.h),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 5.0.w, vertical: 5.0.h),
                           decoration: BoxDecoration(
                             color: status.bgColor,
                             borderRadius: BorderRadius.circular(999.0.r),
@@ -158,7 +158,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       ),
                       Text(
                         '${statusDateChanged.timeAgo()}${distance != null ? ' · ${distance!.formatDistance()}' : ''}',
-                        style: Work4MeTextStyle.distanceTimeAgo.copyWith(height: 1),
+                        style: Work4MeTextStyle.distanceTimeAgo
+                            .copyWith(height: 1),
                       ),
                     ],
                   ),
