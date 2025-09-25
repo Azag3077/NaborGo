@@ -65,21 +65,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(countdown: state.countdown - 1);
   }
 
-  Future<void> onSendVerification(
-    String provider,
-    bool isEmail,
-    bool forNewUser, [
-    String? password
-  ]) async {
+  Future<bool> onSendVerification(
+      String provider, bool isEmail, bool forNewUser,
+      [String? password]) async {
     state = state.copyWith(isResending: true);
 
     late final ApiResponse response;
     if (password == null) {
       response = await _verificationController.create(
-        userName: provider,
-        isEmail: isEmail,
-        forNewUser: forNewUser
-      );
+          userName: provider, isEmail: isEmail, forNewUser: forNewUser);
     } else {
       response = await UserApiService.changeEmailOrPhoneNumber(
         text: provider,
@@ -91,13 +85,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     // TODO: Implement shared error message info.
     if (response.hasError) {
-      return showSnackBar(
+      showSnackBar(
         response.error!.message,
         SnackBarType.error,
       );
+
+      return false;
     }
 
     startTimer();
+    return true;
   }
 
   Future<void> onVerifyCode(
@@ -105,17 +102,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     String provider,
     String? password,
     bool forNewUser,
-    VoidCallback? onComplete,
+    ValueChanged<String>? onComplete,
   ) async {
+    onComplete!(state.code);
+    return;
     state = state.copyWith(isLoading: true);
 
     late final ApiResponse response;
     if (password == null) {
       response = await _verificationController.validate(
-        userName: provider,
-        code: state.code,
-        forNewUser: forNewUser
-      );
+          userName: provider, code: state.code, forNewUser: forNewUser);
     } else {
       response = await UserApiService.verifyEmailOrPhoneNumber(
         text: provider,
@@ -133,13 +129,19 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       );
     }
 
+    if (!response.data) {
+      return showSnackBar(
+        'Invalid verification code.',
+        SnackBarType.error,
+      );
+    }
+
     _timer?.cancel();
 
-    onComplete?.call();
     if (onComplete == null) {
       pop(context, response.data);
     } else {
-      onComplete();
+      onComplete(state.code);
     }
   }
 }

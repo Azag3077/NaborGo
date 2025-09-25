@@ -181,9 +181,10 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
     try {
       widget.onRetry!.call();
     } finally {
-      if (!mounted) return;
       await Future<void>.delayed(const Duration(milliseconds: 220));
-      setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -301,7 +302,7 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
                   if (widget.details != null &&
                       widget.details!.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 6),
-                    Divider(color: scheme.outlineVariant.withOpacity(0.5)),
+                    Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
                     InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => setState(() => _showDetails = !_showDetails),
@@ -340,7 +341,7 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: scheme.surfaceVariant.withOpacity(0.55),
+                          color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: SingleChildScrollView(

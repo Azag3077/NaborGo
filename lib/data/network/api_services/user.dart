@@ -49,6 +49,32 @@ abstract class UserApiService {
     }
   }
 
+  static Future<ApiResponse<UserProfile>> resetPassword({
+    required String email,
+    required String emailVerificationCode,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await DioClient.dio.put(
+        resetPasswordEndpoint,
+        data: {
+          'email': email,
+          'emailVerificationCode': emailVerificationCode,
+          'newPassword': newPassword
+        },
+      );
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
+    } on DioException catch (err) {
+      ApiError error = err.error as ApiError;
+      if (err.type == DioExceptionType.badResponse) {
+        error = error.copyWith(title: 'User Not Found');
+      }
+
+      return ApiResponse(error: error);
+    }
+  }
+
   static Future<ApiResponse> changeEmailOrPhoneNumber({
     required String text,
     required String password,

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/spinner.dart';
 import '../../data/models/user.dart';
+import '../../data/network/api_response.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
+import '../reset_password/page.dart';
 
 class _State {
   _State({
@@ -53,18 +55,27 @@ class _Notifier extends StateNotifier<_State> {
   Future<void> onSave(
     BuildContext context,
     GlobalKey<FormState> formKey,
+    String? email,
+    String? code,
   ) async {
     if (!formKey.currentState!.validate()) return;
 
     showSpinnerDialog(context, canPop: false);
-    _handleChangePassword(context);
-  }
 
-  Future<void> _handleChangePassword(BuildContext context) async {
-    final response = await UserApiService.changePassword(
-      oldPassword: state.password,
-      newPassword: state.password1,
-    );
+    late final ApiResponse<UserProfile> response;
+
+    if (email == null) {
+      response = await UserApiService.changePassword(
+        oldPassword: state.password,
+        newPassword: state.password1,
+      );
+    } else {
+      response = await UserApiService.resetPassword(
+        email: email,
+        emailVerificationCode: code!,
+        newPassword: state.password1,
+      );
+    }
 
     if (!context.mounted) return;
     pop(context);
@@ -77,11 +88,15 @@ class _Notifier extends StateNotifier<_State> {
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!);
+      return _handleSuccess(context, response.data!, email != null);
     }
   }
 
-  void _handleSuccess(BuildContext context, UserProfile user) {
+  void _handleSuccess(
+    BuildContext context,
+    UserProfile user,
+    bool popAgain,
+  ) {
     _ref.read(userProfileProvider.notifier).state = user;
 
     showSnackBar(
@@ -89,9 +104,12 @@ class _Notifier extends StateNotifier<_State> {
       SnackBarType.success,
     );
     pop(context);
+
+    if (popAgain) pop(context);
   }
 
-  void onForgotPassword(BuildContext context) {}
+  void onForgotPassword(BuildContext context) =>
+      pushNamed(context, ResetPasswordScreen.routeName);
 
   void updatePassword(String value) =>
       state = state.copyWith(password: value.trim());

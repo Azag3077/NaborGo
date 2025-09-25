@@ -73,7 +73,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),
-  PasswordManager.routeName: (context) => const PasswordManager(),
+  PasswordManager.routeName: (context) {
+    final args = _getArgs<Map<String, String>?>(context);
+    final email = args?['email'];
+    final code = args?['code'];
+    return PasswordManager(code: code, email: email);
+  },
   VendorsPage.routeName: (context) => const VendorsPage(),
   VendorProfilePage.routeName: (context) => const VendorProfilePage(),
   RateVendorPage.routeName: (context) => RateVendorPage(),

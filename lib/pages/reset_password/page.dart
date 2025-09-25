@@ -37,13 +37,16 @@ class ResetPasswordScreen extends ConsumerWidget {
               'We will send a reset code to your email.',
             ),
             16.0.verticalSpace,
-            CustomTextFormField(
-              label: Work4MeText.email,
-              hintText: Work4MeText.emailHintText,
-              keyboardType: TextInputType.name,
-              textInputAction: TextInputAction.next,
-              validator: Validator.validateEmail,
-              onChanged: (value) => notifier.updateState(email: value),
+            AutofillGroup(
+              child: CustomTextFormField(
+                label: Work4MeText.email,
+                hintText: Work4MeText.emailHintText,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: Validator.validateEmail,
+                autofillHints: const [AutofillHints.email],
+                onChanged: (value) => notifier.updateState(email: value),
+              ),
             ),
             8.0.verticalSpace,
             CustomFilledButton(

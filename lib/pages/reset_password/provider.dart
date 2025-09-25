@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
-import '../../pages/login/page.dart';
+import '../../main.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/snack_bar.dart';
+import '../password_manager/page.dart';
 import '../verify_otp/page.dart';
 import '../verify_otp/provider.dart';
 
@@ -42,49 +42,37 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> onContinue(BuildContext context) async {
     updateState(isLoading: true);
 
-    // TODO:: Replace with API call for password reset
-    await Future.delayed(const Duration(seconds: 2));
-
+    final notifier = ref.read(verifyOtpPageProvider.notifier);
+    final didSend = await notifier.onSendVerification(state.email, true, false);
     updateState(isLoading: false);
+
     if (!context.mounted) return;
 
-    // TODO:: The condition should trigger if the response from the request above succeeded
-    if (true) {
-      final notifier = ref.read(verifyOtpPageProvider.notifier);
-      await notifier.onSendVerification(state.email, true, false);
-
-      if (!context.mounted) return;
-
-      return pushNamed(
-        context,
-        VerifyOtpPage.routeName,
-        arguments: VerifyOtpPageArgs(
-          provider: state.email,
-          forNewUser: false ,
-          onComplete: () => onComplete(context),
-        ),
-      ).ignore();
+    if (!didSend) {
+      return showSnackBar(
+        'Error sending verification code. Please try again',
+        SnackBarType.error,
+      );
     }
+
+    return pushReplacementNamed(
+      context,
+      VerifyOtpPage.routeName,
+      arguments: VerifyOtpPageArgs(
+        provider: state.email,
+        forNewUser: false,
+        onComplete: (code) => onComplete(context, code),
+      ),
+    ).ignore();
   }
 
-  void onComplete(BuildContext context) {
-    showSuccessDialog(
-      context: context,
-      image: ImageAssetNames.mail,
-      child: Text.rich(
-        TextSpan(
-          text: 'Password reset instructions sent to ',
-          style: const TextStyle(color: Color(0xFF27252E)),
-          children: <InlineSpan>[
-            TextSpan(
-              text: state.email,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            )
-          ],
-        ),
-      ),
-      buttonText: 'Back to Login',
-      buttonCallback: () => popUntil(context, LoginScreen.routeName),
-    );
+  void onComplete(BuildContext context, String code) {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
+    pushReplacementNamed(context, PasswordManager.routeName, arguments: {
+      'email': state.email,
+      'code': code,
+    });
   }
 }
