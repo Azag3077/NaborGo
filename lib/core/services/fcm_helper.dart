@@ -1,3 +1,4 @@
+// lib/core/services/fcm_helper.dart
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io' show Platform;
@@ -21,13 +22,15 @@ import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
 
 bool _isInitialized = false;
+
 late AndroidNotificationChannel _channel;
-late FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
+
+final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
 
 @pragma('vm:entry-point')
 Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
-  log('Message received in background: ${message.toMap()}');
-
+  log('📩 BG Message: ${message.toMap()}');
   await _setupNotifications();
   FCMHelper._maybeIncrementUnattendedCount(message.data);
 }
@@ -50,18 +53,19 @@ Future<void> _setupNotifications() async {
       options: const FirebaseOptions(
         apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
         appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',                 // e.g. 1:560488732660:ios:abcdef1234567890
-        messagingSenderId: '560488732660',          // same project sender ID
+        messagingSenderId: '560488732660',
         projectId: 'work4me-56f81',
         storageBucket: 'work4me-56f81.firebasestorage.app',
         iosBundleId: 'com.inperfy.naborgo',
         // Optional if provided by Firebase:
         // iosClientId: '<YOUR_IOS_CLIENT_ID>',
         // trackingId, databaseURL, measurementId are not required for FCM
+
+        // iosClientId: '<optional>',
       ),
     );
   }
 
-  _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   if (Platform.isAndroid) {
     _channel = const AndroidNotificationChannel(
@@ -76,6 +80,7 @@ Future<void> _setupNotifications() async {
             AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(_channel);
   } else {
+    // iOS initialization (no channels)
     const DarwinInitializationSettings iosInit = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -89,7 +94,7 @@ Future<void> _setupNotifications() async {
     await _flutterLocalNotificationsPlugin.initialize(initSettings);
   }
 
-  /// iOS: allow alert/badge/sound when app is in foreground
+  // iOS foreground presentation (safe to call on both platforms).
   await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
     alert: true,
     badge: true,
@@ -105,13 +110,11 @@ class FCMHelper {
   static const String _unseenOrderChatKey = 'unread_chat_counts';
 
   static Future<void> setupListeners() async {
-    /// LISTEN FOR NOTIFICATION IN BACKGROUND AND TERMINATED STATE.
+    // Background/terminated
     FirebaseMessaging.onBackgroundMessage(_customBackgroundMessagingHandler);
 
-    /// GET THE DEVICE TOKEN NEEDED FOR SENDING NOTIFICATION
+    // Token bootstrap + refresh
     _getToken();
-
-    /// LISTEN FOR DEVICE TOKEN REFRESH.
     FirebaseMessaging.instance.onTokenRefresh.listen(_sendTokenToServer);
   }
 
@@ -119,13 +122,12 @@ class FCMHelper {
       FirebaseMessaging.instance.getToken().then(_sendTokenToServer);
 
   static Future<void> requestPermission() async {
-    /// REQUEST PERMISSION TO SEND NOTIFICATION TO DEVICE.
     final NotificationSettings settings =
         await FirebaseMessaging.instance.requestPermission();
     log('[NOTIFICATION PERMISSION AUTHORIZATION STATUS]: ${settings.authorizationStatus}');
     _getToken();
 
-    // iOS: also request local notifications permissions for foreground banners
+    // iOS: also ask local notification permissions if you show your own banners
     if (Platform.isIOS) {
       await _flutterLocalNotificationsPlugin
           .resolvePlatformSpecificImplementation<
@@ -144,22 +146,21 @@ class FCMHelper {
     final result = await UserApiService.updateDeviceToken(token);
     if (result.hasData) return;
 
+    // retry after a short delay
     await Future.delayed(const Duration(seconds: 5));
     _sendTokenToServer(token);
   }
 
   static void foregroundMessagingHandler(WidgetRef ref, RemoteMessage message) {
-    log('Message received in foreground: ${message.toMap()}');
 
     _maybeIncrementUnattendedCount(message.data);
 
     if (message.notification == null) return;
 
-    /// Check if the current screen is not where we are about to navigate too.
+    // Avoid snack if already on the target chat screen
     final bool notShowSnackBar =
         message.data['screen'] == AppConstants.orderChat &&
             currentRouteName == ChatScreen.routeName;
-
     if (notShowSnackBar) return;
 
     _showInAppNotification(ref, message);
@@ -184,8 +185,6 @@ class FCMHelper {
     final Map<String, dynamic> data = message.data;
     final String? screen = data['screen'] as String?;
     final handler = (screen != null) ? screenHandlers[screen] : null;
-
-
     if (handler != null) {
       handler(ctx, data);
       final String? notificationId = data['notificationId'] as String?;
@@ -206,7 +205,6 @@ class FCMHelper {
     final ProviderContainer container = ProviderContainer();
     final notifier =
         container.read(notificationPageProvider(null).notifier);
-
     notifier.markAsReadById(notificationId);
   }
 
@@ -225,12 +223,12 @@ class FCMHelper {
     final dynamic orderId = screen == AppConstants.orderDetails
         ? parsedData['id']
         : parsedData['orderId'];
-
     if (orderId == null) return;
 
     final String? userId = await _secureStorage.read(key: userIdKey);
     if (userId == null) return;
 
+    // unseen orders
     final String? rawOrders =
         await _secureStorage.read(key: _unseenOrdersKey + userId);
     final List<String> unseenOrders = rawOrders == null
@@ -239,10 +237,13 @@ class FCMHelper {
 
     if (!unseenOrders.contains(orderId)) {
       unseenOrders.add(orderId);
-      final String joined = unseenOrders.join(',');
-      await _secureStorage.write(key: _unseenOrdersKey + userId, value: joined);
+      await _secureStorage.write(
+        key: _unseenOrdersKey + userId,
+        value: unseenOrders.join(','),
+      );
     }
 
+    // unseen chats per order
     if (screen == AppConstants.orderChat) {
       final String? rawChats =
           await _secureStorage.read(key: _unseenOrderChatKey + userId);
@@ -251,8 +252,7 @@ class FCMHelper {
           rawChats == null || rawChats.trim().isEmpty
               ? <String, int>{}
               : (jsonDecode(rawChats) as Map<String, dynamic>)
-                  .map((String key, dynamic value) =>
-                      MapEntry<String, int>(key, value as int));
+                  .map((String k, dynamic v) => MapEntry(k, v as int));
 
       final int updatedCount = (unseenChats[orderId] ?? 0) + 1;
       unseenChats[orderId] = updatedCount;
@@ -261,7 +261,8 @@ class FCMHelper {
         key: _unseenOrderChatKey + userId,
         value: jsonEncode(unseenChats),
       );
-            // For when notification is received when user is in the app, the context will not be null
+
+                  // For when notification is received when user is in the app, the context will not be null
       // If outside, the context will be null and this will not be called.
       // The storage will sync with the state on resume
 
@@ -275,9 +276,8 @@ class FCMHelper {
         notifier.setCount(orderId, updatedCount);
       }
     }
-    
   }
-
+  
   static Future<bool> _isCurrentUserNotification(RemoteMessage message) async {
     final userId = await _secureStorage.read(key: userIdKey);
 
@@ -289,5 +289,4 @@ class FCMHelper {
     // meaning it's a public notification.
     return message.data['userId'].isEmpty || message.data['userId'] == userId;
   }
-
 }
