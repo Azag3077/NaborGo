@@ -42,6 +42,7 @@ class CustomTextFormField extends StatelessWidget {
     this.labelIcon,
     this.focusNode,
     this.borderColor,
+    this.contentPadding,
     this.autofillHints = const <String>[],
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final FocusNode? focusNode;
@@ -61,6 +62,7 @@ class CustomTextFormField extends StatelessWidget {
   final Widget? suffixIcon;
   final Widget? prefixIcon;
   final BoxConstraints? prefixIconConstraints;
+  final EdgeInsets? contentPadding;
   final bool obscureText;
   final bool readOnly;
   final String obscuringCharacter;
@@ -153,7 +155,7 @@ class CustomTextFormField extends StatelessWidget {
                   prefixIconConstraints:
                       prefixIconConstraints ?? BoxConstraints(minWidth: 48.0.w),
                   suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-                  contentPadding: EdgeInsets.symmetric(
+                  contentPadding: contentPadding ?? EdgeInsets.symmetric(
                     horizontal: 16.sp,
                     vertical: 12.0.sp,
                   ),

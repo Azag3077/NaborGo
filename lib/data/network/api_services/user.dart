@@ -176,6 +176,22 @@ abstract class UserApiService {
     }
   }
 
+  static Future<ApiResponse<String>> improveWithAI({
+    required String text,
+    required String type,
+  }) async {
+    final data = {
+      'text': text,
+      'type': type,
+    };
+    try {
+      final response = await DioClient.dio.post('/improve-text', data: data);
+      return ApiResponse<String>(data: response.data);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<void> logout() async {
     await DioClient().clearToken();
     await DioClient.updateUser({});

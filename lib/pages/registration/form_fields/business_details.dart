@@ -10,6 +10,7 @@ import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../data/models/service.dart';
+import '../../../data/network/api_services/user.dart';
 import '../../../utils/snack_bar.dart';
 import '../../vendor_profile/components/media_picker.dart';
 import '../components/services_bottom_sheet.dart';
@@ -166,12 +167,20 @@ class _ServicePickerState extends State<ServicePicker> {
     }
   }
 
-  void _onImproveWithAI() {
+  Future<void> _onImproveWithAI() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return showSnackBar('Please provide a description');
 
     _isImproving = true;
+
+    final result =
+        await UserApiService.improveWithAI(text: text, type: 'VendorProfile');
+
     _isImproving = false;
+
+    if (!context.mounted || result.hasError) return;
+
+    _controller.text = result.data!;
   }
 
   Future<void> _onTapServiceType(BuildContext context) async {
