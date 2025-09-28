@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
+import '../../../data/network/api_services/user.dart';
 import '../../../routers/router.dart';
 import '../../../utils/snack_bar.dart';
 
@@ -51,12 +52,22 @@ class _EditServiceDescriptionDialogState
     ref.read(_canPopProvider.notifier).state = text == widget.description;
   }
 
-  void _onImproveWithAI() {
+  Future<void> _onImproveWithAI() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return showSnackBar('Please provide a description');
 
-    _isImproving = true;
-    _isImproving = false;
+    setState(() => _isImproving = true);
+
+    final result =
+        await UserApiService.improveWithAI(text: text, type: 'VendorProfile');
+
+    setState(() => _isImproving = false);
+
+    if (!context.mounted || result.hasError) return;
+
+    _controller.text = result.data!;
+
+    showSnackBar('Description improved successfully', SnackBarType.success);
   }
 
   Future<void> _onSave() async {
@@ -79,46 +90,63 @@ class _EditServiceDescriptionDialogState
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Stack(
-            alignment: Alignment.bottomRight,
-            children: <Widget>[
-              CustomTextFormField(
-                labelIcon: Icons.text_snippet,
-                label: 'Description',
-                hintText: 'Describe you service to attract customers...',
-                controller: _controller,
-                textCapitalization: TextCapitalization.sentences,
-                margin: EdgeInsets.zero,
-                maxLines: 4,
-              ),
-              Positioned(
-                right: 7.0.w,
-                bottom: -7.5.w,
-                child: FilledButton.icon(
-                  onPressed: _isImproving ? null : _onImproveWithAI,
-                  style: FilledButton.styleFrom(
-                    foregroundColor: epicBlue,
-                    backgroundColor:
-                        Color.alphaBlend(epicBlue.withAlpha(20), Colors.white),
-                    minimumSize: Size.zero,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.0.w,
-                      vertical: 4.0.h,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusDirectional.circular(4.0),
-                    ),
-                    textStyle: TextStyle(fontSize: 12.0.spMin),
-                  ),
-                  icon: Icon(
-                    CupertinoIcons.wand_stars,
-                    color: Colors.amberAccent.shade700,
-                    size: 14.0.sp,
-                  ),
-                  label: const Text('Tap to improve with AI'),
+          IgnorePointer(
+            ignoring: _isImproving,
+            child: Stack(
+              alignment: Alignment.bottomRight,
+              children: <Widget>[
+                CustomTextFormField(
+                  labelIcon: Icons.text_snippet,
+                  label: 'Description',
+                  hintText: 'Describe you service to attract customers...',
+                  controller: _controller,
+                  textCapitalization: TextCapitalization.sentences,
+                  margin: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 24.0),
+                  maxLines: 4,
                 ),
-              ),
-            ],
+                Positioned(
+                  right: 7.0.w,
+                  bottom: -7.5.w,
+                  child: _isImproving
+                      ? Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: 14.0,
+                            right: 4.0,
+                          ),
+                          child: SizedBox.square(
+                            dimension: 10.0.spMin,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.5.spMin,
+                            ),
+                          ),
+                        )
+                      : FilledButton.icon(
+                          onPressed: _isImproving ? null : _onImproveWithAI,
+                          style: FilledButton.styleFrom(
+                            foregroundColor: epicBlue,
+                            backgroundColor: Color.alphaBlend(
+                                epicBlue.withAlpha(20), Colors.white),
+                            minimumSize: Size.zero,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.0.w,
+                              vertical: 4.0.h,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusDirectional.circular(4.0),
+                            ),
+                            textStyle: TextStyle(fontSize: 12.0.spMin),
+                          ),
+                          icon: Icon(
+                            CupertinoIcons.wand_stars,
+                            color: Colors.amberAccent.shade700,
+                            size: 14.0.sp,
+                          ),
+                          label: const Text('Tap to improve with AI'),
+                        ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
