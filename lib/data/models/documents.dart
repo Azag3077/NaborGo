@@ -26,13 +26,16 @@ class Document {
 enum ApprovalStatus {
   $Created,
   $Approved,
-  $Rejected;
+  $Rejected,
+  $PreRejectedBySystem;
 
   bool get isCreated => this == $Created;
 
   bool get isApproved => this == $Approved;
 
   bool get isRejected => this == $Rejected;
+
+  bool get isPreRejectedBySystem => this == $PreRejectedBySystem;
 
   String get label => name.replaceFirst('\$', '');
 
