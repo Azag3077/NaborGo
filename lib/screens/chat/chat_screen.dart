@@ -48,7 +48,7 @@ class ChatScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(username!),
+                Text(username ?? ''),
                 SizedBox(height: 4.0.h),
                 Text(
                   'Active now',
