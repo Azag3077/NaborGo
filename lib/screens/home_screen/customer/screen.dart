@@ -167,7 +167,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
                     /// Services and View more row
                     SliverPersistentHeader(
-                      pinned: true,
+                      pinned: pendingAction == null,
                       delegate: StickyHeaderDelegate(
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
@@ -206,7 +206,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
                     /// Remaining categories
                     SliverPersistentHeader(
-                      pinned: true,
+                      pinned: pendingAction == null,
                       delegate: StickyHeaderDelegate(
                         child: CategoriesGrid(
                           categories: sublist,
@@ -228,27 +228,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                         ),
                       ),
                     ),
-
-                    // Feed list filter bar (unchanged)
-                    SliverToBoxAdapter(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.grey.shade200,
-                              spreadRadius: 2.32,
-                              blurRadius: 3,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          spacing: 8.0.w,
-                        ),
-                      ),
-                    ),
-                    SliverToBoxAdapter(child: 6.0.verticalSpace),
 
                     if (feeds.data.isEmpty)
                       SliverToBoxAdapter(

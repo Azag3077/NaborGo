@@ -92,6 +92,7 @@ class EarnByHelpingBanner extends StatelessWidget {
           ),
         ),
         const _Divider(),
+        3.0.verticalSpace,
       ],
     );
   }
