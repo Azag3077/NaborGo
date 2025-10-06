@@ -6,15 +6,15 @@ import '../../../components/application_error_widget.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
-import '../../../data/models/orders.dart';
 import '../../../data/models/feed.dart';
 import '../../../data/models/offer.dart';
+import '../../../data/models/orders.dart';
 import '../../../utils/providers.dart';
 import '../../help_feed/community/provider.dart';
 import '../../help_feed/my_post/provider.dart';
-import '../../post_and_regular_order_details/page.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
+import '../../post_and_regular_order_details/page.dart';
 import '../main_page.dart';
 import 'provider.dart';
 
@@ -95,7 +95,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         title = item.serviceAction;
         createdOn = item.createdOn;
         status = item.status;
-        // dispute = item.extraDetails?.dispute;
+      // dispute = item.extraDetails?.dispute;
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
@@ -111,7 +111,8 @@ class CustomerPostDetailsPage extends ConsumerWidget {
                 child: CircularProgressIndicator(
                   color: epicBlue,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
                 ),
               ),
             );
@@ -145,9 +146,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           imageUrls = details.fileUris;
           // hasSubmittedOffer = details.hasSubmittedOffer;
           status = details.status;
-
-        } else
-        if (object is RegularOrder) {
+        } else if (object is RegularOrder) {
           final passed = object as RegularOrder;
           final dto = OrderDetailsRequest(id: passed.id, isPost: true);
 
@@ -198,7 +197,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
           final passed = object as PostDetails;
           title = passed.title;
           content = passed.content;
-          status = RegularOrderStatus.$Pending;
+          status = passed.status;
           username = passed.customerName;
           profileImage = passed.customerPhotoFileUri;
           createdOn = passed.createdOn;

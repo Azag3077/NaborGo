@@ -125,5 +125,6 @@ class _AzagDeepState extends ConsumerState<AzagDeep> {
   }
 }
 
-final sharedPostDetailsFutureProvider = FutureProvider.family<PostDetails, int>(
-    (_, postId) async => await FeedController.getSharedPostDetails(postId));
+final sharedPostDetailsFutureProvider = FutureProvider.family
+    .autoDispose<PostDetails, int>(
+        (_, postId) async => await FeedController.getSharedPostDetails(postId));
