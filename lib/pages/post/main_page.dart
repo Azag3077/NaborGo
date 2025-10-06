@@ -61,6 +61,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.onReviewOrder,
     this.onReportIssue,
     this.onEdit,
+    this.statusMessage,
     this.onMoreOption,
     required this.onChatUser,
     required this.onCallUser,
@@ -77,6 +78,7 @@ class MainDetailsPage extends ConsumerWidget {
   final DateTime createdOn;
   final num? distance; // Not in response
   final RegularOrderStatus status;
+  final String? statusMessage;
   final String title;
   final bool? hasReviewed;
   final Offer? offer;
@@ -176,6 +178,7 @@ class MainDetailsPage extends ConsumerWidget {
                         !status.isLost &&
                         dispute == null,
                     status: status,
+                    statusMessage: statusMessage,
                     isOnHold: dispute != null,
                     distance: distance,
                     isCurrentUserCustomer: isCurrentUserCustomer,

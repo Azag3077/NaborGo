@@ -46,6 +46,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     List<String>? imageUrls;
     List<InterestedHelper>? interestedHelpers;
     num? price;
+    String? statusMessage;
     DateTime? acceptedDate;
     RefreshCallback onRefresh;
     bool isLoading;
@@ -223,6 +224,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
               : interestedHelpers.isEmpty
                   ? state.imageGridIsExpanded
                   : !state.imageGridIsExpanded;
+
+          final n = interestedHelpers?.length ?? 0;
+          statusMessage = n == 0
+              ? 'Waiting for offers'
+              : '$n offer${n > 1 ? 's' : ''} received';
         } else {
           final provider = postAddressAndFilesFutureProvider;
           final asyncValue = ref.watch(provider(postId));
@@ -293,6 +299,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onOfferProfile: (offer) => notifier.onOfferProfile(context, offer),
 
       price: price,
+      statusMessage: statusMessage,
       acceptedDate: acceptedDate,
       onRefresh: onRefresh,
       expandBottomSheet: expandBottomSheet,

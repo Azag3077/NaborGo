@@ -22,6 +22,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
     required this.showStatus,
     required this.showContactIcons,
     required this.status,
+    this.statusMessage,
     required this.statusDateChanged,
     required this.isOnHold,
     required this.isCurrentUserCustomer,
@@ -35,6 +36,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
   final String? imageUrl;
   final double? averageRating;
   final String username;
+  final String? statusMessage;
   final bool showStatus;
   final bool showContactIcons;
   final RegularOrderStatus status;
@@ -140,10 +142,12 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                               ),
                               4.0.horizontalSpace,
                               Text(
-                                status.displayText(
-                                  isCurrentUserCustomer: isCurrentUserCustomer,
-                                  isOnHold: isOnHold,
-                                ),
+                                statusMessage ??
+                                    status.displayText(
+                                      isCurrentUserCustomer:
+                                          isCurrentUserCustomer,
+                                      isOnHold: isOnHold,
+                                    ),
                                 style: TextStyle(
                                   color: status.fgColor,
                                   fontSize: 11.0.spMin,
