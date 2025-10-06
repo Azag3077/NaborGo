@@ -12,6 +12,8 @@ import 'search_screen_provider.dart';
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
+  static const routeName = 'search';
+
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }

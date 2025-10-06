@@ -17,6 +17,7 @@ import '../../../pages/vendors/page.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../navigation_bar_screen/provider.dart';
+import '../../search_screen/search_screen.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../ad_provider.dart';
 import '../pending_action_seen_storage.dart';
@@ -38,7 +39,8 @@ class _Provider {
     ref.read(searchServicesFutureNotifierProvider.notifier).focusSearchField();
   }
 
-  void onMoreQuickRequest() => _switchBottomNavTo(1);
+  void onMoreQuickRequest(BuildContext context) =>
+      pushNamed(context, SearchScreen.routeName);
 
   Future<void> refreshState([bool showLoadingState = false]) async {
     ref.invalidate(pendingActionsProvider);

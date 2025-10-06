@@ -95,12 +95,12 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   InAppWebViewPage.routeName: (context) => InAppWebViewPage(_getArgs(context)),
   HelperProfilePreviewPage.routeName: (context) =>
       HelperProfilePreviewPage(_getArgs(context)),
+  SearchScreen.routeName: (_) => const SearchScreen(),
 
   ///
   AppRoutes.otpVerification.routeName: (context) =>
       const OtpVerificationScreen(),
   AppRoutes.navigation.routeName: (context) => const NavigationScreen(),
-  AppRoutes.search.routeName: (context) => const SearchScreen(),
 };
 
 enum AppRoutes {
@@ -108,7 +108,6 @@ enum AppRoutes {
   navigation,
   bankAccountDetails,
   myServices,
-  search,
   ;
 
   String get routeName => '/${name.lowerCamelCaseToLowerSnakeCase}';

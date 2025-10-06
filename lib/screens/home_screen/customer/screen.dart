@@ -173,7 +173,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                           padding: EdgeInsets.fromLTRB(
                               16.0.w, 16.0.h, 16.0.w, 8.0.h),
                           child: InkWell(
-                            onTap: mainNotifier.onMoreQuickRequest,
+                            onTap: () =>
+                                mainNotifier.onMoreQuickRequest(context),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
@@ -213,7 +214,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                           onCategory: (service) =>
                               mainNotifier.onQuickRequest(context, service),
                           onMore: showMoreButton
-                              ? mainNotifier.onMoreQuickRequest
+                              ? () => mainNotifier.onMoreQuickRequest(context)
                               : null,
                         ),
                       ),
