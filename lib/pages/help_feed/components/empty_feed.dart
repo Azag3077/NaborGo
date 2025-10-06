@@ -9,9 +9,11 @@ class EmptyFeedPage extends StatelessWidget {
   const EmptyFeedPage({
     super.key,
     required this.onPostFeed,
+    required this.isCustomer,
   });
 
   final VoidCallback onPostFeed;
+  final bool isCustomer;
 
   @override
   Widget build(BuildContext context) {
@@ -34,42 +36,46 @@ class EmptyFeedPage extends StatelessWidget {
               .animate()
               .fadeIn(duration: 400.ms)
               .slideY(begin: 0.5, duration: 500.ms),
-          Text(
-            'Find people’s post or create your own',
-            style: TextStyle(
-              fontWeight: FontWeight.normal,
-              fontSize: 14.0.spMin,
-            ),
-          )
-              .animate()
-              .fadeIn(duration: 400.ms)
-              .slideY(begin: 0.5, duration: 500.ms),
-          FilledButton(
-            onPressed: onPostFeed,
-            style: FilledButton.styleFrom(
-              backgroundColor: epicBlue,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.0.r),
+
+          ///
+          if (isCustomer) ...[
+            Text(
+              'Find people’s post or create your own',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 14.0.spMin,
               ),
-            ),
-            child: Row(
-              spacing: 8.0.w,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Image.asset(
-                  ImageAssetNames.postEdit,
-                  width: 20.0.w,
+            )
+                .animate()
+                .fadeIn(duration: 400.ms)
+                .slideY(begin: 0.5, duration: 500.ms),
+            FilledButton(
+              onPressed: onPostFeed,
+              style: FilledButton.styleFrom(
+                backgroundColor: epicBlue,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.symmetric(horizontal: 40.0.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.0.r),
                 ),
-                const Text('Post on your feed'),
-              ],
-            ),
-          )
-              .animate()
-              .fadeIn(duration: 400.ms)
-              .slideY(begin: 0.5, duration: 500.ms),
-          100.verticalSpace,
+              ),
+              child: Row(
+                spacing: 8.0.w,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Image.asset(
+                    ImageAssetNames.postEdit,
+                    width: 20.0.w,
+                  ),
+                  const Text('Post on your feed'),
+                ],
+              ),
+            )
+                .animate()
+                .fadeIn(duration: 400.ms)
+                .slideY(begin: 0.5, duration: 500.ms),
+            100.verticalSpace,
+          ],
         ],
       ),
     );

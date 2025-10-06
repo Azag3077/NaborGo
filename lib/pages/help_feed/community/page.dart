@@ -27,14 +27,14 @@ class CommunityTab extends ConsumerStatefulWidget {
 class _CommunityTabState extends ConsumerState<CommunityTab> {
   @override
   Widget build(BuildContext context) {
-    final userProfile = ref.watch(userProfileProvider);
+    final userProfile = ref.watch(userProfileProvider)!;
     final stateAsyncValue = ref.watch(communityTabProvider);
     final notifier = ref.read(communityTabProvider.notifier);
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
 
     return Container(
-      color: const Color(0xFFF6F7FA), 
+      color: const Color(0xFFF6F7FA),
       child: stateAsyncValue.when(
         loading: () => const ServiceLoadingListView(length: 6),
         error: (Object error, StackTrace stackTrace) {
@@ -52,13 +52,15 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                 value: isSilentlyReloading,
                 child: LinearProgressIndicator(
                   color: epicBlue,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
                   minHeight: 2.0.h,
                 ),
               ),
               if (data.data.isEmpty)
                 EmptyFeedPage(
                   onPostFeed: () => notifier.onPostFeed(context),
+                  isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,
                 )
               else
                 Expanded(
@@ -72,8 +74,8 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                     separatorGap: 0,
                     itemBuilder: (context, int index) {
                       final details = data.data.elementAt(index);
-                      final isUserFeed = details.userId == userProfile!.id;
-      
+                      final isUserFeed = details.userId == userProfile.id;
+
                       if (isUserFeed) {
                         return OwnerTaskDetailsCard(
                           username: userProfile.fullName,
@@ -83,20 +85,20 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                           createdOn: details.createdOn,
                           fileUris: details.fileUris,
                           onPressed: () => notifier.onPressed(context, details),
-                          onThreeDot: () =>
-                              notifier.onMoreOption(context, details, true, false),
+                          onThreeDot: () => notifier.onMoreOption(
+                              context, details, true, false),
                           onShare: () => notifier.onShare(
                               context, details.id, details.title),
                         );
                       }
-      
+
                       return ViewerTaskDetailsCard(
                         taskDetails: details,
                         onPressed: () => notifier.onPressed(context, details),
-                        onThreeDot: () =>
-                            notifier.onMoreOption(context, details, false, false),
-                        onShare: () =>
-                            notifier.onShare(context, details.id, details.title),
+                        onThreeDot: () => notifier.onMoreOption(
+                            context, details, false, false),
+                        onShare: () => notifier.onShare(
+                            context, details.id, details.title),
                         onOfferHelp: () =>
                             notifier.onOfferHelp(context, details.id),
                       );

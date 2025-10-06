@@ -38,6 +38,7 @@ class MyPostTab extends ConsumerWidget {
         if (data.data.isEmpty) {
           return EmptyFeedPage(
             onPostFeed: () => notifier.onPostFeed(context),
+            isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,
           );
         }
 
@@ -62,7 +63,8 @@ class MyPostTab extends ConsumerWidget {
               status: details.status,
               offersCount: details.offersCount,
               onPressed: () => notifier.onPressed(context, details),
-              onThreeDot: () => notifier.onMoreOption(context, details, true, false),
+              onThreeDot: () =>
+                  notifier.onMoreOption(context, details, true, false),
               onShare: () =>
                   notifier.onShare(context, details.id, details.title),
             );

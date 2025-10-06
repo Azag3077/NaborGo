@@ -38,6 +38,7 @@ class MyResponseTab extends ConsumerWidget {
         if (data.data.isEmpty) {
           return EmptyFeedPage(
             onPostFeed: () => notifier.onPostFeed(context),
+            isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,
           );
         }
 
