@@ -9,7 +9,6 @@ import '../../../data/network/api_services/services.dart';
 import '../../../data/network/constants.dart';
 import '../../../pages/account/page.dart';
 import '../../../pages/help_feed/community/provider.dart';
-import '../../../pages/notification/page.dart';
 import '../../../pages/order_details/regular/components/modals.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
 import '../../../pages/post_and_regular_order_details/page.dart';
@@ -33,8 +32,8 @@ class _Provider {
   Future<void> onQuickRequest(BuildContext context, Service service) async =>
       pushNamed(context, VendorsPage.routeName, arguments: service);
 
-  Future<void> onSearchService() async {
-    _switchBottomNavTo(1);
+  Future<void> onSearchService(BuildContext context) async {
+    pushNamed(context, SearchScreen.routeName);
     await Future.delayed(const Duration(milliseconds: 700));
     ref.read(searchServicesFutureNotifierProvider.notifier).focusSearchField();
   }
@@ -58,7 +57,7 @@ class _Provider {
   void _switchBottomNavTo(int index) =>
       ref.read(navigationScreenProvider.notifier).updatePageIndex(index);
 
-  void onExplore() => _switchBottomNavTo(3);
+  void onExplore() => _switchBottomNavTo(1);
 
   Future<void> onCancelOrder(BuildContext context, String orderId) async {
     final notifier = ValueNotifier<bool>(false);
@@ -150,8 +149,7 @@ class _Provider {
     return ref.refresh(homeServicesFutureProvider);
   }
 
-  void onBellIcon(BuildContext context) =>
-      pushNamed(context, NotificationPage.routeName);
+  void onBellIcon(BuildContext context) => _switchBottomNavTo(4);
 
   void onProfile(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);

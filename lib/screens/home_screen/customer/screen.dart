@@ -60,7 +60,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             prefixIcon: SvgPicture.asset(Work4MeSvgAssets.search),
             suffixIcon: SvgPicture.asset(Work4MeSvgAssets.filter),
             canRequestFocus: false,
-            onTap: mainNotifier.onSearchService,
+            onTap: () => mainNotifier.onSearchService(context),
             margin: EdgeInsets.zero,
             radius: 12.0,
             borderColor: Colors.grey.shade300,

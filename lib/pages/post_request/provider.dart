@@ -9,10 +9,13 @@ import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
+import '../account/components/dialog.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../post_and_regular_order_details/page.dart';
@@ -27,6 +30,7 @@ class _State {
     this.isEmpty = true,
     this.hasChanged = false,
     this.isUrgent = false,
+    this.isImproving = false,
     this.title = '',
     this.description = '',
     this.filePaths = const {},
@@ -35,6 +39,7 @@ class _State {
   final bool isEmpty;
   final bool hasChanged;
   final bool isUrgent;
+  final bool isImproving;
   final String title;
   final String description;
   final Set<String> filePaths;
@@ -43,6 +48,7 @@ class _State {
     bool? isEmpty,
     bool? hasChanged,
     bool? isUrgent,
+    bool? isImproving,
     String? title,
     String? description,
     Set<String>? filePaths,
@@ -51,6 +57,7 @@ class _State {
       isEmpty: isEmpty ?? this.isEmpty,
       hasChanged: hasChanged ?? this.hasChanged,
       isUrgent: isUrgent ?? this.isUrgent,
+      isImproving: isImproving ?? this.isImproving,
       title: title ?? this.title,
       description: description ?? this.description,
       filePaths: filePaths ?? this.filePaths,
@@ -171,6 +178,25 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(filePaths: images?.toSet());
   }
 
+  Future<void> onImproveWithAI(
+    BuildContext context,
+    TextEditingController controller,
+  ) async {
+    final text = controller.text.trim();
+    if (text.isEmpty) return showSnackBar('Please provide a description');
+
+    state = state.copyWith(isImproving: true);
+    final result =
+        await UserApiService.improveWithAI(text: text, type: 'Generic');
+    state = state.copyWith(isImproving: false);
+
+    if (!context.mounted || result.hasError) return;
+
+    controller.text = result.data!;
+
+    showSnackBar('Description improved successfully', SnackBarType.success);
+  }
+
   Future<void> onPostRequest({
     required BuildContext context,
     required GlobalKey<FormState> formKey,
@@ -180,19 +206,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
-    // await showLoadingDialog(
-    //   context: context,
-    //   request: (isCanceled) async {
-    //     print('Azag 11111 ${isCanceled()}');
-    //     await Future.delayed(const Duration(seconds: 2));
-    //     print('Azag 22222 ${isCanceled()}');
-    //     await Future.delayed(const Duration(seconds: 2));
-    //     print('Azag 3333 ${isCanceled()}');
-    //   },
-    // );
-
     showSpinnerDialog(context);
-    // return;
 
     _position ??= await _getUserCurrentPosition();
 
@@ -218,7 +232,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     final suggestedVendors = suggestedVendorsResponse.data;
     // Cleaner
-    if (suggestedVendors != null) {
+    if (suggestedVendors != null && suggestedVendors.vendors.isNotEmpty) {
       pop(context); // Removes the spinner
       return showModalBottomSheet(
         context: context,
@@ -258,6 +272,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     required String title,
     required String description,
   }) async {
+    if (ref.read(userProfileProvider)!.isGuest) {
+      pop(context);
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => const GuestSignInDialog('make a post'),
+      );
+      return;
+    }
+
     if (showSpinner) showSpinnerDialog(context);
 
     final result = await FeedController.postFeed(

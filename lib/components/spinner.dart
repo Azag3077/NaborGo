@@ -6,10 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../constants/text_constants.dart';
 import '../constants/text_style_constants.dart';
-import '../data/network/dio_client.dart';
-import '../main.dart';
-import '../routers/router.dart';
-import 'app_buttons.dart';
 
 bool isLoadingDialogVisible = false;
 
@@ -125,37 +121,37 @@ class SpinnerDialog extends StatelessWidget {
 
   final bool canPop;
 
-  void _onPopInvokedWithResult(bool didPop) async {
-    if (didPop) return;
-
-    final context = navigatorKey.currentContext;
-    if (context == null || !context.mounted) return;
-
-    pop(context); // Pop the spinner
-    final didCancel = await _showCancelDialog(context);
-
-    if (!context.mounted) return;
-
-    /// User cancelled the request. Dismiss the alert dialog
-    if (didCancel == true) {
-      DioClient.cancelToken?.cancel();
-    }
-
-    /// User dismissed the alert dialog. Return the spinner dialog.
-    // else if (DioClient.cancelToken != null) {
-    else if (didCancel == false) {
-      showSpinnerDialog(
-        context,
-        canPop: canPop,
-      );
-    }
-  }
+  // void _onPopInvokedWithResult(bool didPop) async {
+  //   if (didPop) return;
+  //
+  //   final context = navigatorKey.currentContext;
+  //   if (context == null || !context.mounted) return;
+  //
+  //   pop(context); // Pop the spinner
+  //   final didCancel = await _showCancelDialog(context);
+  //
+  //   if (!context.mounted) return;
+  //
+  //   /// User cancelled the request. Dismiss the alert dialog
+  //   if (didCancel == true) {
+  //     DioClient.cancelToken?.cancel();
+  //   }
+  //
+  //   /// User dismissed the alert dialog. Return the spinner dialog.
+  //   // else if (DioClient.cancelToken != null) {
+  //   else if (didCancel == false) {
+  //     showSpinnerDialog(
+  //       context,
+  //       canPop: canPop,
+  //     );
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: canPop,
-      onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop),
+      // onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop),
       child: Center(
         child: Material(
           shape: RoundedRectangleBorder(
@@ -187,13 +183,13 @@ class SpinnerDialog extends StatelessWidget {
   }
 }
 
-Future<bool?> _showCancelDialog(BuildContext context) async {
-  return await showDialog<bool?>(
-    context: context,
-    barrierDismissible: true,
-    builder: (_) => Azag(),
-  );
-}
+// Future<bool?> _showCancelDialog(BuildContext context) async {
+//   return await showDialog<bool?>(
+//     context: context,
+//     barrierDismissible: true,
+//     builder: (_) => Azag(),
+//   );
+// }
 
 class SuccessDialog extends StatelessWidget {
   const SuccessDialog({
@@ -308,61 +304,61 @@ class BlurryBackground extends StatelessWidget {
   }
 }
 
-class Azag extends StatelessWidget {
-  const Azag({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => pop(context, false),
-      child: Material(
-        color: Colors.transparent,
-        child: GestureDetector(
-          onTap: () {},
-          child: AlertDialog(
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                12.0.verticalSpace,
-                Text(
-                  'Cancel this operation?',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20.0.spMin,
-                  ),
-                ),
-                18.0.verticalSpace,
-                Text(
-                  'Are you sure you want to continue?',
-                  style: TextStyle(
-                    fontSize: 14.0.spMin,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                16.0.verticalSpace,
-                Row(
-                  spacing: 16.0.w,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Expanded(
-                      child: AppButton.plain(
-                        onPressed: () => pop(context, false),
-                        text: 'Dismiss',
-                      ),
-                    ),
-                    Expanded(
-                      child: AppButton.filledError(
-                        onPressed: () => pop(context, true),
-                        text: 'Cancel',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// class Azag extends StatelessWidget {
+//   const Azag({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: () => pop(context, false),
+//       child: Material(
+//         color: Colors.transparent,
+//         child: GestureDetector(
+//           onTap: () {},
+//           child: AlertDialog(
+//             content: Column(
+//               mainAxisSize: MainAxisSize.min,
+//               children: <Widget>[
+//                 12.0.verticalSpace,
+//                 Text(
+//                   'Cancel this operation?',
+//                   style: TextStyle(
+//                     fontWeight: FontWeight.w600,
+//                     fontSize: 20.0.spMin,
+//                   ),
+//                 ),
+//                 18.0.verticalSpace,
+//                 Text(
+//                   'Are you sure you want to continue?',
+//                   style: TextStyle(
+//                     fontSize: 14.0.spMin,
+//                     fontWeight: FontWeight.w500,
+//                   ),
+//                 ),
+//                 16.0.verticalSpace,
+//                 Row(
+//                   spacing: 16.0.w,
+//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                   children: <Widget>[
+//                     Expanded(
+//                       child: AppButton.plain(
+//                         onPressed: () => pop(context, false),
+//                         text: 'Dismiss',
+//                       ),
+//                     ),
+//                     Expanded(
+//                       child: AppButton.filledError(
+//                         onPressed: () => pop(context, true),
+//                         text: 'Cancel',
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
