@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
+import '../../constants/color_constants.dart';
 import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
@@ -156,14 +158,76 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             title: 'Add details (Optional)',
                           ),
                           8.0.verticalSpace,
-                          CustomTextFormField(
-                            hintText: 'Describe your request — '
-                                'your neighbors are ready to help',
-                            controller: _descriptionController,
-                            textCapitalization: TextCapitalization.sentences,
-                            maxLines: 4,
-                            maxLength: 400,
-                            onChanged: notifier.updateDescription,
+
+                          IgnorePointer(
+                            ignoring: state.isImproving,
+                            child: Stack(
+                              alignment: Alignment.bottomRight,
+                              children: <Widget>[
+                                CustomTextFormField(
+                                  hintText: 'Describe your request — '
+                                      'your neighbors are ready to help',
+                                  controller: _descriptionController,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  margin: EdgeInsets.zero,
+                                  contentPadding: const EdgeInsets.fromLTRB(
+                                      16.0, 4.0, 16.0, 24.0),
+                                  onChanged: notifier.updateDescription,
+                                  maxLength: 400,
+                                  maxLines: 4,
+                                ),
+                                Positioned(
+                                  right: 7.0.w,
+                                  bottom: 15.5.w,
+                                  child: state.isImproving
+                                      ? Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 14.0,
+                                            right: 4.0,
+                                          ),
+                                          child: SizedBox.square(
+                                            dimension: 10.0.spMin,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 1.5.spMin,
+                                            ),
+                                          ),
+                                        )
+                                      : FilledButton.icon(
+                                          onPressed: state.isImproving
+                                              ? null
+                                              : () => notifier.onImproveWithAI(
+                                                  context,
+                                                  _descriptionController),
+                                          style: FilledButton.styleFrom(
+                                            foregroundColor: epicBlue,
+                                            backgroundColor: Color.alphaBlend(
+                                                epicBlue.withAlpha(20),
+                                                Colors.white),
+                                            minimumSize: Size.zero,
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 8.0.w,
+                                              vertical: 4.0.h,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadiusDirectional
+                                                      .circular(4.0),
+                                            ),
+                                            textStyle:
+                                                TextStyle(fontSize: 12.0.spMin),
+                                          ),
+                                          icon: Icon(
+                                            CupertinoIcons.wand_stars,
+                                            color: Colors.amberAccent.shade700,
+                                            size: 14.0.sp,
+                                          ),
+                                          label: const Text(
+                                              'Tap to improve with AI'),
+                                        ),
+                                ),
+                              ],
+                            ),
                           ),
 
                           2.0.verticalSpace,

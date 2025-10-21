@@ -9,6 +9,7 @@ import '../../components/dialog.dart';
 import '../../components/spinner.dart';
 import '../../constants/asset_path.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../data/network/api_services/user.dart';
 import '../../main.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
@@ -29,6 +30,7 @@ class _State {
     this.isEmpty = true,
     this.hasChanged = false,
     this.isUrgent = false,
+    this.isImproving = false,
     this.title = '',
     this.description = '',
     this.filePaths = const {},
@@ -37,6 +39,7 @@ class _State {
   final bool isEmpty;
   final bool hasChanged;
   final bool isUrgent;
+  final bool isImproving;
   final String title;
   final String description;
   final Set<String> filePaths;
@@ -45,6 +48,7 @@ class _State {
     bool? isEmpty,
     bool? hasChanged,
     bool? isUrgent,
+    bool? isImproving,
     String? title,
     String? description,
     Set<String>? filePaths,
@@ -53,6 +57,7 @@ class _State {
       isEmpty: isEmpty ?? this.isEmpty,
       hasChanged: hasChanged ?? this.hasChanged,
       isUrgent: isUrgent ?? this.isUrgent,
+      isImproving: isImproving ?? this.isImproving,
       title: title ?? this.title,
       description: description ?? this.description,
       filePaths: filePaths ?? this.filePaths,
@@ -171,6 +176,25 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void addImages(List<String>? images) {
     _initialImages = images?.toSet() ?? {};
     state = state.copyWith(filePaths: images?.toSet());
+  }
+
+  Future<void> onImproveWithAI(
+    BuildContext context,
+    TextEditingController controller,
+  ) async {
+    final text = controller.text.trim();
+    if (text.isEmpty) return showSnackBar('Please provide a description');
+
+    state = state.copyWith(isImproving: true);
+    final result =
+        await UserApiService.improveWithAI(text: text, type: 'Generic');
+    state = state.copyWith(isImproving: false);
+
+    if (!context.mounted || result.hasError) return;
+
+    controller.text = result.data!;
+
+    showSnackBar('Description improved successfully', SnackBarType.success);
   }
 
   Future<void> onPostRequest({
