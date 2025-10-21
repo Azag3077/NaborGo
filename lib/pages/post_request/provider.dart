@@ -12,7 +12,9 @@ import '../../data/network/api_services/feed.dart';
 import '../../main.dart';
 import '../../pages/vendor_profile/page.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
+import '../account/components/dialog.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
 import '../post_and_regular_order_details/page.dart';
@@ -180,19 +182,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
-    // await showLoadingDialog(
-    //   context: context,
-    //   request: (isCanceled) async {
-    //     print('Azag 11111 ${isCanceled()}');
-    //     await Future.delayed(const Duration(seconds: 2));
-    //     print('Azag 22222 ${isCanceled()}');
-    //     await Future.delayed(const Duration(seconds: 2));
-    //     print('Azag 3333 ${isCanceled()}');
-    //   },
-    // );
-
     showSpinnerDialog(context);
-    // return;
 
     _position ??= await _getUserCurrentPosition();
 
@@ -218,7 +208,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     final suggestedVendors = suggestedVendorsResponse.data;
     // Cleaner
-    if (suggestedVendors != null) {
+    if (suggestedVendors != null && suggestedVendors.vendors.isNotEmpty) {
       pop(context); // Removes the spinner
       return showModalBottomSheet(
         context: context,
@@ -258,6 +248,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     required String title,
     required String description,
   }) async {
+    if (ref.read(userProfileProvider)!.isGuest) {
+      pop(context);
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => const GuestSignInDialog('make a post'),
+      );
+      return;
+    }
+
     if (showSpinner) showSpinnerDialog(context);
 
     final result = await FeedController.postFeed(
