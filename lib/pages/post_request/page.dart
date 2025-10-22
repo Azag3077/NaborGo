@@ -1,14 +1,13 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
-import '../../components/text_fields.dart';
-import '../../constants/color_constants.dart';
+import '../../components/text_field_with_improve_with_ai.dart';
 import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
+import '../current_vendor_profile/components/dialog.dart';
 import '../vendor_profile/components/bottom_sheet.dart';
 import '../vendor_profile/components/buttons.dart';
 import 'provider.dart';
@@ -138,16 +137,16 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             title: 'What help do you need today?',
                           ),
                           8.0.verticalSpace,
-                          CustomTextFormField(
+                          TextFieldWithImproveWithAi(
+                            type: ImproveType.customerPost,
                             hintText: 'Ex. Need a ladder '
                                 'for an hour. Who has one?',
-                            validator: Validator.validateName,
                             controller: _titleController,
+                            validator: Validator.validateName,
                             onChanged: notifier.updateTitle,
-                            textCapitalization: TextCapitalization.sentences,
                             maxLength: 250,
                             maxLines: 4,
-                            minLines: 1,
+                            minLines: 3,
                           ),
 
                           2.0.verticalSpace,
@@ -159,77 +158,15 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           ),
                           8.0.verticalSpace,
 
-                          IgnorePointer(
-                            ignoring: state.isImproving,
-                            child: Stack(
-                              alignment: Alignment.bottomRight,
-                              children: <Widget>[
-                                CustomTextFormField(
-                                  hintText: 'Describe your request — '
-                                      'your neighbors are ready to help',
-                                  controller: _descriptionController,
-                                  textCapitalization:
-                                      TextCapitalization.sentences,
-                                  margin: EdgeInsets.zero,
-                                  contentPadding: const EdgeInsets.fromLTRB(
-                                      16.0, 4.0, 16.0, 24.0),
-                                  onChanged: notifier.updateDescription,
-                                  maxLength: 400,
-                                  maxLines: 4,
-                                ),
-                                Positioned(
-                                  right: 7.0.w,
-                                  bottom: 15.5.w,
-                                  child: state.isImproving
-                                      ? Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 14.0,
-                                            right: 4.0,
-                                          ),
-                                          child: SizedBox.square(
-                                            dimension: 10.0.spMin,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 1.5.spMin,
-                                            ),
-                                          ),
-                                        )
-                                      : FilledButton.icon(
-                                          onPressed: state.isImproving
-                                              ? null
-                                              : () => notifier.onImproveWithAI(
-                                                  context,
-                                                  _descriptionController),
-                                          style: FilledButton.styleFrom(
-                                            foregroundColor: epicBlue,
-                                            backgroundColor: Color.alphaBlend(
-                                                epicBlue.withAlpha(20),
-                                                Colors.white),
-                                            minimumSize: Size.zero,
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 8.0.w,
-                                              vertical: 4.0.h,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadiusDirectional
-                                                      .circular(4.0),
-                                            ),
-                                            textStyle:
-                                                TextStyle(fontSize: 12.0.spMin),
-                                          ),
-                                          icon: Icon(
-                                            CupertinoIcons.wand_stars,
-                                            color: Colors.amberAccent.shade700,
-                                            size: 14.0.sp,
-                                          ),
-                                          label: const Text(
-                                              'Tap to improve with AI'),
-                                        ),
-                                ),
-                              ],
-                            ),
+                          TextFieldWithImproveWithAi(
+                            type: ImproveType.customerPost,
+                            hintText: 'Describe your request — '
+                                'your neighbors are ready to help',
+                            controller: _descriptionController,
+                            onChanged: notifier.updateDescription,
+                            maxLength: 400,
+                            maxLines: 4,
                           ),
-
                           2.0.verticalSpace,
 
                           // Attachments with icon
@@ -302,16 +239,27 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                         borderRadius: BorderRadius.circular(40.0),
                         clipBehavior: Clip.antiAlias,
                         child: AppButton.filled(
-                          onPressed: !state.hasChanged || state.isEmpty
-                              ? null
-                              : () => notifier.onPostRequest(
-                                    context: context,
-                                    formKey: _formKey,
-                                    postId: widget.id,
-                                    title: _titleController.text.trim(),
-                                    description:
-                                        _descriptionController.text.trim(),
-                                  ),
+                          onPressed: () {
+
+                            showDialog(
+                              context: context,
+                              builder: (_) => EditServiceDescriptionDialog(
+                                description: 'service.description',
+                                onSave: (description) async => true,
+                              ),
+                            );
+                            return;
+                          },
+                          // onPressed: !state.hasChanged || state.isEmpty
+                          //     ? null
+                          //     : () => notifier.onPostRequest(
+                          //           context: context,
+                          //           formKey: _formKey,
+                          //           postId: widget.id,
+                          //           title: _titleController.text.trim(),
+                          //           description:
+                          //               _descriptionController.text.trim(),
+                          //         ),
                           padding: EdgeInsets.symmetric(
                             vertical: 18.0.h,
                             horizontal: 48.0.w,

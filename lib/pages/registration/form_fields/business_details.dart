@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,11 +6,10 @@ import '../../../../components/text_fields.dart';
 import '../../../../constants/text_constants.dart';
 import '../../../../utils/validators.dart';
 import '../../../components/app_buttons.dart';
+import '../../../components/text_field_with_improve_with_ai.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../data/models/service.dart';
-import '../../../data/network/api_services/user.dart';
-import '../../../utils/snack_bar.dart';
 import '../../vendor_profile/components/media_picker.dart';
 import '../components/services_bottom_sheet.dart';
 import '../providers/base.dart';
@@ -150,7 +148,6 @@ class ServicePicker extends StatefulWidget {
 
 class _ServicePickerState extends State<ServicePicker> {
   final _controller = TextEditingController();
-  bool _isImproving = false;
 
   @override
   void initState() {
@@ -165,22 +162,6 @@ class _ServicePickerState extends State<ServicePicker> {
     if (oldWidget.service?.description != description) {
       _controller.text = description ?? '';
     }
-  }
-
-  Future<void> _onImproveWithAI() async {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return showSnackBar('Please provide a description');
-
-    _isImproving = true;
-
-    final result =
-        await UserApiService.improveWithAI(text: text, type: 'VendorProfile');
-
-    _isImproving = false;
-
-    if (!context.mounted || result.hasError) return;
-
-    _controller.text = result.data!;
   }
 
   Future<void> _onTapServiceType(BuildContext context) async {
@@ -230,47 +211,13 @@ class _ServicePickerState extends State<ServicePicker> {
           validator: Validator.validateName,
           onPressed: () => _onTapServiceType(context),
         ),
-        Stack(
-          alignment: Alignment.bottomRight,
-          children: <Widget>[
-            CustomTextFormField(
-              labelIcon: Icons.text_snippet,
-              label: 'Description',
-              hintText: 'Describe you service to attract customers...',
-              onChanged: widget.onDescriptionChanged,
-              controller: _controller,
-              textCapitalization: TextCapitalization.sentences,
-              margin: EdgeInsets.zero,
-              maxLines: 4,
-            ),
-            Positioned(
-              right: 7.0.w,
-              bottom: -7.5.w,
-              child: FilledButton.icon(
-                onPressed: _isImproving ? null : _onImproveWithAI,
-                style: FilledButton.styleFrom(
-                  foregroundColor: epicBlue,
-                  backgroundColor:
-                      Color.alphaBlend(epicBlue.withAlpha(20), Colors.white),
-                  minimumSize: Size.zero,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8.0.w,
-                    vertical: 4.0.h,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusDirectional.circular(4.0),
-                  ),
-                  textStyle: TextStyle(fontSize: 12.0.spMin),
-                ),
-                icon: Icon(
-                  CupertinoIcons.wand_stars,
-                  color: Colors.amberAccent.shade700,
-                  size: 14.0.sp,
-                ),
-                label: const Text('Tap to improve with AI'),
-              ),
-            ),
-          ],
+        TextFieldWithImproveWithAi(
+          type: ImproveType.vendorProfile,
+          labelIcon: Icons.text_snippet,
+          label: 'Description',
+          hintText: 'Describe you service to attract customers...',
+          onChanged: widget.onDescriptionChanged,
+          controller: _controller,
         ),
         12.0.verticalSpace,
         MediaPickerButton(
