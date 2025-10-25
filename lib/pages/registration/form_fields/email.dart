@@ -88,7 +88,7 @@ class EmailView extends ConsumerWidget {
               onPressed:
                   email == null || email.isNotEmail || p1.length < 7 || p1 != p2
                       ? null
-                      : () => notifier.onSendVerification(context, true, true),
+                      : () => notifier.onSendVerification(context, true, true, true),
               isLoading: state.isLoading,
               mainAxisSize: MainAxisSize.max,
               padding: EdgeInsets.symmetric(vertical: 14.0.h),

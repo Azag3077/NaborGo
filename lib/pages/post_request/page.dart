@@ -239,7 +239,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                         borderRadius: BorderRadius.circular(40.0),
                         clipBehavior: Clip.antiAlias,
                         child: AppButton.filled(
-                          onPressed: () {
+                          /* onPressed: () {
 
                             showDialog(
                               context: context,
@@ -249,17 +249,17 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                               ),
                             );
                             return;
-                          },
-                          // onPressed: !state.hasChanged || state.isEmpty
-                          //     ? null
-                          //     : () => notifier.onPostRequest(
-                          //           context: context,
-                          //           formKey: _formKey,
-                          //           postId: widget.id,
-                          //           title: _titleController.text.trim(),
-                          //           description:
-                          //               _descriptionController.text.trim(),
-                          //         ),
+                          }, */
+                           onPressed: !state.hasChanged || state.isEmpty
+                               ? null
+                               : () => notifier.onPostRequest(
+                                     context: context,
+                                     formKey: _formKey,
+                                     postId: widget.id,
+                                     title: _titleController.text.trim(),
+                                     description:
+                                         _descriptionController.text.trim(),
+                                   ),
                           padding: EdgeInsets.symmetric(
                             vertical: 18.0.h,
                             horizontal: 48.0.w,
