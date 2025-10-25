@@ -1,10 +1,5 @@
-import 'dart:math';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../core/extensions/string.dart';
 
 class PasswordStrengthProgressBar extends StatelessWidget {
   const PasswordStrengthProgressBar(this.text, this.isMatch, {super.key});
@@ -12,109 +7,55 @@ class PasswordStrengthProgressBar extends StatelessWidget {
   final String text;
   final bool isMatch;
 
-  Widget _buildRow({required bool checked, required String text}) {
+  @override
+  Widget build(BuildContext context) {
+    final double strength = _score(text); // 0.0 - 1.0
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 2.0.h),
+      padding: EdgeInsets.only(top: 10.h),
       child: Row(
-        spacing: 8.0.w,
         children: <Widget>[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border:
-                  checked ? null : Border.all(color: const Color(0xFF9D9AA4)),
-            ),
-            child: Icon(
-              checked ? CupertinoIcons.checkmark_alt_circle_fill : null,
-              size: 18.0.sp,
-              color: const Color(0xFF498200),
+          // Strength bar
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6.r),
+              child: LinearProgressIndicator(
+                value: strength,
+                minHeight: 8.h,
+                backgroundColor:
+                    Theme.of(context).dividerColor.withOpacity(0.4),
+                color: _colorForStrength(scheme, strength),
+              ),
             ),
           ),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 14.0.spMin,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF676767),
-            ),
+          8.0.horizontalSpace,
+          // Match indicator
+          Icon(
+            isMatch ? Icons.check_circle : Icons.radio_button_unchecked,
+            size: 18.r,
+            color:
+                isMatch ? scheme.primary : Theme.of(context).dividerColor,
           ),
         ],
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final height = 8.0.h;
-            final initialValue = height / constraints.maxWidth;
+  static double _score(String password) {
+    if (password.isEmpty) return 0.0;
+    int score = 0;
+    if (password.length >= 8) score++;
+    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
+    if (RegExp(r'[0-9]').hasMatch(password)) score++;
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) score++;
+    return (score / 4).clamp(0, 1).toDouble();
+  }
 
-            final passes = <bool>[
-              text.length >= 8,
-              text.hasDigit,
-              text.hasSpecialCharacters,
-              text.hasUppercase,
-              text.hasLowercase,
-              isMatch,
-            ].where((e) => e);
-
-            const colors = <Color>[
-              Color(0xFF605D67),
-              Color(0xFFFF6B6B),
-              Color(0xFFFFA500),
-              Color(0xFFFFC107),
-              Color(0xFFCDDC39),
-              Color(0xFF4CAF50),
-              Color(0xFF498200),
-            ];
-
-            final length = colors.length - 1;
-            final value = max(initialValue, 1 / length * passes.length);
-
-            return TweenAnimationBuilder(
-              tween: Tween<double>(begin: initialValue, end: value),
-              duration: const Duration(milliseconds: 500),
-              builder: (_, double value, ___) {
-                return LinearProgressIndicator(
-                  value: value,
-                  minHeight: height,
-                  borderRadius: BorderRadius.circular(height / 2),
-                  backgroundColor: const Color(0xFFEDECEF),
-                  color: colors.elementAt(passes.length),
-                );
-              },
-            );
-          },
-        ),
-        14.0.verticalSpace,
-        _buildRow(
-          checked: text.length >= 8,
-          text: '8 Characters minimum',
-        ),
-        _buildRow(
-          checked: text.hasDigit,
-          text: 'a number',
-        ),
-        _buildRow(
-          checked: text.hasSpecialCharacters,
-          text: 'a symbol',
-        ),
-        _buildRow(
-          checked: text.hasUppercase,
-          text: 'an uppercase',
-        ),
-        _buildRow(
-          checked: text.hasLowercase,
-          text: 'a lower',
-        ),
-        _buildRow(
-          checked: isMatch,
-          text: 'is confirmed',
-        ),
-      ],
-    );
+  static Color _colorForStrength(ColorScheme scheme, double strength) {
+    if (strength < 0.25) return Colors.redAccent;
+    if (strength < 0.5) return Colors.orangeAccent;
+    if (strength < 0.75) return Colors.amber;
+    return scheme.primary;
   }
 }
