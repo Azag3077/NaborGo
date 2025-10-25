@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+// removed Riverpod import - this component now manages its own local state
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
@@ -14,9 +14,7 @@ enum ImproveType {
   generic,
 }
 
-final _isImprovingStateProvider = StateProvider.autoDispose<bool>((_) => false);
-
-class TextFieldWithImproveWithAi extends ConsumerStatefulWidget {
+class TextFieldWithImproveWithAi extends StatefulWidget {
   const TextFieldWithImproveWithAi({
     super.key,
     this.controller,
@@ -45,13 +43,16 @@ class TextFieldWithImproveWithAi extends ConsumerStatefulWidget {
   final ValueChanged<String>? onChanged;
 
   @override
-  ConsumerState<TextFieldWithImproveWithAi> createState() =>
+  State<TextFieldWithImproveWithAi> createState() =>
       _TextInputWithImproveWithAiState();
 }
 
 class _TextInputWithImproveWithAiState
-    extends ConsumerState<TextFieldWithImproveWithAi> {
+    extends State<TextFieldWithImproveWithAi> {
   late final TextEditingController _controller;
+  // Local improving state so each widget instance manages its own loading
+  // and doesn't affect other instances of this component.
+  bool _isImproving = false;
 
   @override
   void initState() {
@@ -72,14 +73,14 @@ class _TextInputWithImproveWithAiState
 
   Future<void> _onImproveWithAI() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return showSnackBar('Please provide a description');
+    if (text.isEmpty) return;
 
-    ref.read(_isImprovingStateProvider.notifier).state = true;
+    setState(() => _isImproving = true);
     final result = await UserApiService.improveWithAI(
       text: text,
       type: widget.type.name,
     );
-    ref.read(_isImprovingStateProvider.notifier).state = false;
+    if (mounted) setState(() => _isImproving = false);
 
     if (!context.mounted || result.hasError) return;
 
@@ -89,7 +90,7 @@ class _TextInputWithImproveWithAiState
 
   @override
   Widget build(BuildContext context) {
-    final isImproving = ref.watch(_isImprovingStateProvider);
+  final isImproving = _isImproving;
 
     return IgnorePointer(
       ignoring: isImproving,
