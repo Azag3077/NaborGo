@@ -71,9 +71,9 @@ void main() async {
   if (Platform.isAndroid) {
     firebaseOptions = const FirebaseOptions(
       apiKey: r'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
+      appId: '1:175301172459:android:e4b7f7930db113499632ae',
       messagingSenderId: '560488732660',
-      projectId: 'work4me-56f81',
+      projectId: 'naborgo-dev',
       storageBucket: r'work4me-56f81.firebasestorage.app',
     );
   } else if (Platform.isIOS) {
@@ -81,7 +81,7 @@ void main() async {
       apiKey: 'AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk',
       appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
       messagingSenderId: '560488732660',
-      projectId: 'work4me-56f81',
+      projectId: 'naborgo-dev',
       storageBucket: 'work4me-56f81.firebasestorage.app',
       iosClientId: '560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6.apps.googleusercontent.com',
       iosBundleId: 'com.inperfy.naborgo',

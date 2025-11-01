@@ -41,11 +41,11 @@ Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
         await Firebase.initializeApp(
           name: 'bg',
           options: const FirebaseOptions(
-            apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-            appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
-            messagingSenderId: '560488732660',
-            projectId: 'work4me-56f81',
-            storageBucket: 'work4me-56f81.firebasestorage.app',
+            apiKey: '',
+            appId: '1:175301172459:android:e4b7f7930db113499632ae',
+            messagingSenderId: '175301172459',
+            projectId: 'naborgo-dev',
+            storageBucket: '',
           ),
         );
       } else {
@@ -55,7 +55,7 @@ Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
             apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
             appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
             messagingSenderId: '560488732660',
-            projectId: 'work4me-56f81',
+            projectId: 'naborgo-dev',
             storageBucket: 'work4me-56f81.firebasestorage.app',
             iosBundleId: 'com.inperfy.naborgo',
           ),
