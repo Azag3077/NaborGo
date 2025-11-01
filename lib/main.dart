@@ -90,7 +90,15 @@ void main() async {
     throw UnsupportedError('This platform is not supported');
   }
 
-  await Firebase.initializeApp(options: firebaseOptions);
+  // Avoid duplicate initialization on hot restart or if another module initialized Firebase.
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: firebaseOptions);
+    }
+  } on FirebaseException catch (e) {
+    // If another path already initialized the default app, ignore duplicate.
+    if (e.code != 'duplicate-app') rethrow;
+  }
   await DioClient().initializeClient();
   await FCMHelper.setupListeners();
 

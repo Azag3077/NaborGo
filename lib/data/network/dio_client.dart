@@ -1,11 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http_cache_hive_store/http_cache_hive_store.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'constants.dart';
@@ -30,12 +27,25 @@ class DioClient {
   }
 
   Future<void> _init() async {
-    final dir = await getTemporaryDirectory();
-    final hiveDir = Directory('${dir.path}/dio_cache');
-    final cacheStore = HiveCacheStore(hiveDir.path);
+    // If you need HTTP caching later, re-enable HiveCacheStore init here.
+
+    // Determine effective base URL. In debug/profile, fall back to devBaseUrl
+    // so local runs don't require a define every time. In release, fail-fast.
+    String effectiveBaseUrl = baseUrl;
+    if (effectiveBaseUrl.isEmpty) {
+      if (kReleaseMode) {
+        throw StateError(
+          'BASE_URL is not defined. Provide it via --dart-define=BASE_URL=... ' 
+          'in your run/build command or IDE launch config.',
+        );
+      } else {
+        debugPrint('[DioClient] BASE_URL not provided. Using devBaseUrl for non-release build.');
+        effectiveBaseUrl = devBaseUrl;
+      }
+    }
 
     _dio.options = BaseOptions(
-        baseUrl: baseUrl,
+        baseUrl: effectiveBaseUrl,
         connectTimeout: const Duration(seconds: 8),
         receiveTimeout: const Duration(seconds: 20));
 

@@ -1,0 +1,57 @@
+name: Android Prod Deploy (Play)
+
+on:
+  push:
+    branches: [ production ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Decode & write keystore
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > $GITHUB_WORKSPACE/naborgo-upload.jks
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: Write Play Service Account JSON
+        run: echo '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}' > $GITHUB_WORKSPACE/play-cred.json
+
+      - name: Build app bundle (prodRelease)
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/naborgo-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          API_BASE_URL: https://api.naborgo.com
+          ENV_NAME: prod
+        run: |
+          flutter build appbundle \
+            --flavor prod \
+            --dart-define=API_BASE_URL=$API_BASE_URL \
+            --dart-define=ENV_NAME=$ENV_NAME
+
+      - name: Publish to Google Play (Internal)
+        working-directory: android
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ github.workspace }}/play-cred.json
+          PLAY_TRACK: ${{ secrets.PLAY_TRACK }}
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/naborgo-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew publishProdReleaseBundle

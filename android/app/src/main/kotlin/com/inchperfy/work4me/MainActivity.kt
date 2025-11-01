@@ -1,4 +1,4 @@
-package com.inchperfy.work4me
+package com.inchperfy.naborgo
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
