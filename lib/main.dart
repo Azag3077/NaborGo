@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+// 'dart:io' not required for Firebase auto-config; kept only if you need platform checks elsewhere
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -67,33 +67,11 @@ final routeObserver = TrackingRouteObserver();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  FirebaseOptions firebaseOptions;
-  if (Platform.isAndroid) {
-    firebaseOptions = const FirebaseOptions(
-      apiKey: r'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-      appId: '1:175301172459:android:e4b7f7930db113499632ae',
-      messagingSenderId: '560488732660',
-      projectId: 'naborgo-dev',
-      storageBucket: r'work4me-56f81.firebasestorage.app',
-    );
-  } else if (Platform.isIOS) {
-    firebaseOptions = const FirebaseOptions(
-      apiKey: 'AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk',
-      appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
-      messagingSenderId: '560488732660',
-      projectId: 'naborgo-dev',
-      storageBucket: 'work4me-56f81.firebasestorage.app',
-      iosClientId: '560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6.apps.googleusercontent.com',
-      iosBundleId: 'com.inperfy.naborgo',
-    );
-  } else {
-    throw UnsupportedError('This platform is not supported');
-  }
-
-  // Avoid duplicate initialization on hot restart or if another module initialized Firebase.
+  // Initialize Firebase using platform-provided configuration
+  // (google-services.json on Android, GoogleService-Info.plist on iOS).
   try {
     if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(options: firebaseOptions);
+      await Firebase.initializeApp();
     }
   } on FirebaseException catch (e) {
     // If another path already initialized the default app, ignore duplicate.

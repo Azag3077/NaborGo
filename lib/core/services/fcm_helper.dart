@@ -33,37 +33,14 @@ final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
 @pragma('vm:entry-point')
 Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
   log('📩 BG Message: ${message.toMap()}');
-  // Initialize Firebase in the background isolate with a distinct app name
-  final bool hasBgApp = Firebase.apps.any((a) => a.name == 'bg');
-  if (!hasBgApp) {
-    try {
-      if (Platform.isAndroid) {
-        await Firebase.initializeApp(
-          name: 'bg',
-          options: const FirebaseOptions(
-            apiKey: '',
-            appId: '1:175301172459:android:e4b7f7930db113499632ae',
-            messagingSenderId: '175301172459',
-            projectId: 'naborgo-dev',
-            storageBucket: '',
-          ),
-        );
-      } else {
-        await Firebase.initializeApp(
-          name: 'bg',
-          options: const FirebaseOptions(
-            apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-            appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
-            messagingSenderId: '560488732660',
-            projectId: 'naborgo-dev',
-            storageBucket: 'work4me-56f81.firebasestorage.app',
-            iosBundleId: 'com.inperfy.naborgo',
-          ),
-        );
-      }
-    } on FirebaseException catch (e) {
-      if (e.code != 'duplicate-app') rethrow;
+  // Initialize Firebase in the background isolate using the platform-provided config
+  // (picks up google-services.json / plist). Guard against duplicate-app errors.
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
     }
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
   }
   await _setupNotifications();
   FCMHelper._maybeIncrementUnattendedCount(message.data);
