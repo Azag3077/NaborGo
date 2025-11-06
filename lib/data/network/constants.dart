@@ -1,6 +1,19 @@
 const apiKey = 1;
 const apiVersion = 1;
-const baseUrl = 'https://api.dev.naborgo.com/';
+
+// Base URLs per environment
+// - Default (DEV) points to the dev API
+// - Override at build/run time with: --dart-define=BASE_URL=https://api.naborgo.com/
+const devBaseUrl = 'https://api.dev.naborgo.com/';
+const prodBaseUrl = 'https://api.naborgo.com/';
+
+// The actual baseUrl used by the app.
+// IMPORTANT: String.fromEnvironment returns an empty string when not defined.
+// We intentionally do NOT set a default to make missing config fail-fast.
+// Examples:
+//   flutter run --dart-define=BASE_URL=https://api.dev.naborgo.com/
+//   flutter run --release --dart-define=BASE_URL=https://api.naborgo.com/
+const baseUrl = String.fromEnvironment('BASE_URL');
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';

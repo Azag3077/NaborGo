@@ -1,4 +1,5 @@
 import '../enums.dart';
+import '../../utils/date_time_utils.dart';
 
 class OrderPendingAction {
   final String id;
@@ -35,9 +36,9 @@ class OrderPendingAction {
       priceAgreed: json['priceAgreed'],
       startAgreed: json['startAgreed'],
       startAgreementReinitiated: json['startAgreementReinitiated'],
-      vendorMovementDeadline: json['vendorMovementDeadline'] != null
-          ? DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toLocal()
-          : null,
+    vendorMovementDeadline: json['vendorMovementDeadline'] != null
+      ? parseUtcNullable(json['vendorMovementDeadline'])?.toLocal()
+      : null,
       vendorWillBeLate: json['vendorWillBeLate'],
     );
   }

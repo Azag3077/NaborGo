@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../utils/date_time_utils.dart';
 import '../enums.dart';
 
 class PostDetails {
@@ -32,7 +33,8 @@ class PostDetails {
   final RegularOrderStatus status;
 
   factory PostDetails.fromJson(Map<String, dynamic> json, [String? userId]) {
-    final hasSubmittedOffer = json['hasSubmittedOffer'];
+    // Defensive parsing: some fields may be missing or null from the API.
+    final bool hasSubmittedOffer = json['hasSubmittedOffer'] ?? false;
 
     final status = RegularOrderStatus.values.singleWhere(
       (e) => e.label == json['state'],
@@ -40,6 +42,31 @@ class PostDetails {
           ? RegularOrderStatus.$Pending
           : RegularOrderStatus.$Available,
     );
+
+    // createdOn: try to parse safely; fall back to current time if missing or
+    // unparseable to avoid throwing during JSON parsing.
+    DateTime createdOn;
+    try {
+      final raw = json['createdOn']?.toString();
+      if (raw == null || raw.isEmpty) {
+        createdOn = DateTime.now().toUtc();
+      } else {
+        // Some backends provide an ISO string with/without timezone. Adding 'Z'
+        // unconditionally can cause issues if the string already contains a
+        // timezone, so try parsing directly first and then fallback.
+        createdOn = DateTime.tryParse(raw) ?? DateTime.tryParse('${raw}Z') ?? DateTime.now().toUtc();
+        createdOn = createdOn.toUtc();
+      }
+    } catch (_) {
+      createdOn = DateTime.now().toUtc();
+    }
+
+    // fileUris: may be null or missing; default to empty list.
+    final List<String> fileUris = (json['fileUris'] as List<dynamic>?)
+            ?.map((e) => e?.toString() ?? '')
+            .where((s) => s.isNotEmpty)
+            .toList() ??
+        <String>[];
 
     return PostDetails(
       id: json['id'],
@@ -51,8 +78,8 @@ class PostDetails {
       distanceAwayInMetres: json['distanceAwayInMetres'],
       hasSubmittedOffer: hasSubmittedOffer,
       status: status,
-      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
-      fileUris: (json['fileUris'] as List).cast<String>(),
+      createdOn: createdOn,
+      fileUris: fileUris,
     );
   }
 
@@ -147,7 +174,7 @@ class UserFeed {
       title: json['title'],
       content: json['content'],
       status: RegularOrderStatus.parse(json['state']),
-      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
+      createdOn: parseUtcSafe(json['createdOn']),
       offersCount: json['offersCount'],
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
@@ -217,8 +244,8 @@ class FeedResponse {
       postTitle: json['postTitle'],
       postContent: json['postContent'],
       price: json['price'],
-      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
-      postCreatedOn: DateTime.parse('${json['postCreatedOn']}Z').toUtc(),
+      createdOn: parseUtcSafe(json['createdOn']),
+      postCreatedOn: parseUtcSafe(json['postCreatedOn']),
       status: RegularOrderStatus.parse(json['state']),
     );
   }

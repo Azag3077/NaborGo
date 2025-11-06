@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
+import '../../components/signing_dialog.dart';
 import '../../core/extensions/string.dart';
 import '../../core/services/authenticator.dart';
 import '../../data/enums.dart';
@@ -11,6 +12,7 @@ import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
+// signing dialog uses epicBlue via the shared component
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../reset_password/page.dart';
@@ -149,6 +151,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
       },
     );
   }
+
+  // Signing dialog is provided by shared component `showSigningDialog`.
 
   void _onLater(BuildContext context) => _gotoHomePage(context);
 
@@ -294,26 +298,40 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final authService = FirebaseAuthService();
     User? user;
 
+    bool _dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showSigningDialog(context, provider);
+          _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
+          break;
 
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showSigningDialog(context, provider);
+          _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
+          break;
 
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showSigningDialog(context, provider);
+          _dialogShown = true;
           await authService.signOut();
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
+          break;
 
         case AuthType.email:
         //   return _onContinueWithEmail(context);
+          break;
       }
     } catch (e) {
       showSnackBar(
@@ -328,13 +346,28 @@ class LoginStateNotifier extends StateNotifier<_State> {
         facebookIsLoading: false,
       );
       return;
+    } finally {
+      // Dismiss the blocking dialog if it was shown and ensure loading flags cleared
+      try {
+        if (_dialogShown) {
+          if (context.mounted) {
+            Navigator.of(context, rootNavigator: true).pop();
+          }
+        }
+      } catch (_) {}
+
+      state = state.copyWith(
+        googleIsLoading: false,
+        appleIsLoading: false,
+        facebookIsLoading: false,
+      );
     }
 
     if (user == null) {
-      return showSnackBar(
-        'Unable to sign up with ${provider.name}',
-        SnackBarType.error,
-      );
+      // User cancelled or dismissed the provider flow (e.g. closed the
+      // account picker). Do not show an error in this case — simply stop
+      // the flow silently so the user can try again.
+      return;
     }
 
     final token = await user.getIdToken();

@@ -11,6 +11,7 @@ import '../../utils.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
+import '../../../utils/date_time_utils.dart';
 
 abstract class OrdersController {
   static Future<ApiResponse<(String, RegularOrder)>> create({
@@ -103,7 +104,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
+  final result = parseUtcSafe(strDate);
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -141,7 +142,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.post(path);
 
       final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
+  final result = parseUtcSafe(strDate);
 
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
@@ -281,7 +282,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
-      final result = DateTime.parse(strDate).toUtc();
+  final result = parseUtcSafe(strDate);
 
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
@@ -428,6 +429,6 @@ class TxnResponse {
   factory TxnResponse.fromJson(Map<String, dynamic> json) {
     return TxnResponse(
         status: TxnStatus.parse(json['status']),
-        statusDateChanged: DateTime.parse(json['statusDateChanged']));
+  statusDateChanged: parseUtcSafe(json['statusDateChanged']));
   }
 }

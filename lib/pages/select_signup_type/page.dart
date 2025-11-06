@@ -67,18 +67,12 @@ class SelectSignupType extends ConsumerWidget {
             children: <Widget>[
               Align(
                 alignment: Alignment.centerLeft,
-                child: isLoading
-                    ? SizedBox(
-                        width: 20.0.w,
-                        height: 20.0.w,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Image.asset(
-                        asset,
-                        width: 20.0.w,
-                        height: 20.0.w,
-                        fit: BoxFit.contain,
-                      ),
+                child: Image.asset(
+                  asset,
+                  width: 20.0.w,
+                  height: 20.0.w,
+                  fit: BoxFit.contain,
+                ),
               ),
               Center(
                 child: Text(

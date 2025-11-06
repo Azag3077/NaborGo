@@ -3,10 +3,13 @@ import 'package:uuid/uuid.dart';
 
 import 'api_response.dart';
 import 'dio_client.dart';
+import '../../core/services/auth_redirect.dart';
+import '../../core/services/auth_manager.dart';
 
 class CustomInterceptor extends Interceptor {
   /// Retry request that Timed-out [_retry] more time.
   final _retry = 2;
+  static bool _hasRedirected = false;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -43,6 +46,22 @@ class CustomInterceptor extends Interceptor {
     final requestOptions = err.requestOptions;
     final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
     final bool isRetryable = _shouldRetry(err) && attempt < _retry;
+
+    // If the server says the user is unauthenticated, clear local auth
+    // storage and redirect to login once. We avoid importing UI code
+    // directly to prevent circular imports; `AuthRedirect` is a tiny
+    // helper set up at app startup to perform navigation.
+    final status = err.response?.statusCode;
+    if (status == 401 && !_hasRedirected) {
+      _hasRedirected = true;
+      try {
+        // Centralized cleanup
+        await AuthManager.clearLocalAuth();
+      } catch (_) {}
+
+      // Trigger UI navigation (no-op if not set).
+      AuthRedirect.trigger();
+    }
 
     if (isRetryable) {
       try {

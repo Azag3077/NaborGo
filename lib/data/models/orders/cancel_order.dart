@@ -1,4 +1,5 @@
 import '../service.dart';
+import '../../../utils/date_time_utils.dart';
 
 class OrderStatusDateArgs {
   final DateTime statusDateChanged;
@@ -11,7 +12,7 @@ class OrderStatusDateArgs {
 
   factory OrderStatusDateArgs.fromJson(Map<String, dynamic> json) {
     return OrderStatusDateArgs(
-      statusDateChanged: DateTime.parse(json['statusDateChanged']).toUtc(),
+  statusDateChanged: parseUtcSafe(json['statusDateChanged']),
       service: Service.fromJson(json['service']),
     );
   }

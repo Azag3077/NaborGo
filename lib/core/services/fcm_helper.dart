@@ -33,6 +33,15 @@ final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
 @pragma('vm:entry-point')
 Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
   log('📩 BG Message: ${message.toMap()}');
+  // Initialize Firebase in the background isolate using the platform-provided config
+  // (picks up google-services.json / plist). Guard against duplicate-app errors.
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
+  }
   await _setupNotifications();
   FCMHelper._maybeIncrementUnattendedCount(message.data);
 }
@@ -40,33 +49,6 @@ Future<void> _customBackgroundMessagingHandler(RemoteMessage message) async {
 Future<void> _setupNotifications() async {
   if (_isInitialized) return;
 
-  if (Platform.isAndroid) {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-        appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
-        messagingSenderId: '560488732660',
-        projectId: 'work4me-56f81',
-        storageBucket: 'work4me-56f81.firebasestorage.app',
-      ),
-    );
-  } else {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: 'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-        appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',                 // e.g. 1:560488732660:ios:abcdef1234567890
-        messagingSenderId: '560488732660',
-        projectId: 'work4me-56f81',
-        storageBucket: 'work4me-56f81.firebasestorage.app',
-        iosBundleId: 'com.inperfy.naborgo',
-        // Optional if provided by Firebase:
-        // iosClientId: '<YOUR_IOS_CLIENT_ID>',
-        // trackingId, databaseURL, measurementId are not required for FCM
-
-        // iosClientId: '<optional>',
-      ),
-    );
-  }
 
 
   if (Platform.isAndroid) {

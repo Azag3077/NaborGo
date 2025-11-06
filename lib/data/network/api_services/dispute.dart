@@ -1,6 +1,7 @@
 import '../../models/message.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
+import '../../../utils/date_time_utils.dart';
 
 abstract class DisputeController {
   static Future<DisputeResponse> getDisputeData({
@@ -51,7 +52,7 @@ class DisputeResponse {
   factory DisputeResponse.fromJson(Map<String, dynamic> json) {
     return DisputeResponse(
       description: json['description'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z'),
+  createdOn: parseUtcSafe(json['createdOn']),
       status: DisputeStatus.parse(json['status']),
       type: DisputeType.parse(json['type']),
       outcome: json['outcome'] == null
@@ -83,7 +84,7 @@ class DisputeMessage {
     return DisputeMessage(
       id: json['id'],
       message: json['message'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z'),
+  createdOn: parseUtcSafe(json['createdOn']),
       senderUserId: json['senderUserId'],
       fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );

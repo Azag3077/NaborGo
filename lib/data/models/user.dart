@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../enums.dart';
 import '../network/constants.dart';
+import '../../utils/date_time_utils.dart';
 
 class UserProfile {
   UserProfile({
@@ -45,7 +46,7 @@ class UserProfile {
       phoneNumber: json['phoneNumber'],
       photoFileUri: json['photoFileUri'],
       isDocumentVerified: json['isDocumentVerified'],
-      createdOn: DateTime.parse(json['createdOn']),
+  createdOn: parseUtcSafe(json['createdOn']),
       roleNames: roleNames.toList(),
     );
   }

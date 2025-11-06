@@ -211,7 +211,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     bool isEmail, [
     bool navigate = false,
-    bool forNewUser = false
+    bool forNewUser = true
   ]) async {
     state = state.copyWith(isLoading: true);
 

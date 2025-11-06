@@ -1,4 +1,5 @@
 import 'orders.dart';
+import '../../utils/date_time_utils.dart';
 
 class VendorProfile {
   VendorProfile({
@@ -92,7 +93,7 @@ class User {
       id: json['id'],
       firstName: json['firstName'],
       lastName: json['lastName'],
-      createdOn: DateTime.parse(json['createdOn']),
+  createdOn: parseUtcSafe(json['createdOn']),
     );
   }
 }

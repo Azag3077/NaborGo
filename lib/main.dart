@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+// 'dart:io' not required for Firebase auto-config; kept only if you need platform checks elsewhere
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -14,6 +14,9 @@ import 'core/services/fcm_helper.dart';
 import 'data/network/dio_client.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
+import 'core/services/auth_redirect.dart';
+import 'pages/login/page.dart';
+import 'utils/providers.dart';
 import 'screens/home_screen/customer/provider.dart';
 import 'utils/deep_link.dart';
 
@@ -67,30 +70,16 @@ final routeObserver = TrackingRouteObserver();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  FirebaseOptions firebaseOptions;
-  if (Platform.isAndroid) {
-    firebaseOptions = const FirebaseOptions(
-      apiKey: r'AIzaSyACfztZ3WUKaNotmupnhX3YZU5CPZlu-wM',
-      appId: '1:560488732660:android:27c406f01ad2bd19f5cba1',
-      messagingSenderId: '560488732660',
-      projectId: 'work4me-56f81',
-      storageBucket: r'work4me-56f81.firebasestorage.app',
-    );
-  } else if (Platform.isIOS) {
-    firebaseOptions = const FirebaseOptions(
-      apiKey: 'AIzaSyCmKA5qOB98koANmO2UMYm5Awt3kwkEkEk',
-      appId: '1:560488732660:ios:f85d6cee20fdc775f5cba1',
-      messagingSenderId: '560488732660',
-      projectId: 'work4me-56f81',
-      storageBucket: 'work4me-56f81.firebasestorage.app',
-      iosClientId: '560488732660-jhll32s91skslo3k4re4hi7j8eq5goi6.apps.googleusercontent.com',
-      iosBundleId: 'com.inperfy.naborgo',
-    );
-  } else {
-    throw UnsupportedError('This platform is not supported');
+  // Initialize Firebase using platform-provided configuration
+  // (google-services.json on Android, GoogleService-Info.plist on iOS).
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } on FirebaseException catch (e) {
+    // If another path already initialized the default app, ignore duplicate.
+    if (e.code != 'duplicate-app') rethrow;
   }
-
-  await Firebase.initializeApp(options: firebaseOptions);
   await DioClient().initializeClient();
   await FCMHelper.setupListeners();
 
@@ -116,6 +105,30 @@ class _NaborGoState extends ConsumerState<NaborGo> {
     /// LISTEN FOR NOTIFICATION IN FOREGROUND.
     FirebaseMessaging.onMessage.listen(
         (message) => FCMHelper.foregroundMessagingHandler(ref, message));
+
+    // Register a handler that lets non-UI code (eg the network layer)
+    // trigger a navigation to the login screen when authentication
+    // problems (401) are detected.
+    AuthRedirect.setHandler(() {
+      try {
+        // Clear in-memory user state if available
+        final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+        try {
+          container.read(userProfileProvider.notifier).state = null;
+        } catch (_) {}
+
+        // Try to disconnect any active chat hub to avoid stale connections
+        try {
+          final chatHubNotifier = container.read(chatHubProvider.notifier);
+          chatHubNotifier.hub.disconnect();
+        } catch (_) {}
+
+        navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          LoginScreen.routeName,
+          (route) => false,
+        );
+      } catch (_) {}
+    });
   }
 
   @override

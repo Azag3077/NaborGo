@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "788928547925",
+    "project_id": "naborgo-prod",
+    "storage_bucket": "naborgo-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788928547925:android:1c368a70aa2c0b223cd8dc",
+        "android_client_info": {
+          "package_name": "com.inchperfy.naborgo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "788928547925-nek1256jfl50vkieoui8pesh7q9bst8g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inchperfy.naborgo",
+            "certificate_hash": "1168b197a47336b5aee8fdcc57d2f4057e7ec50d"
+          }
+        },
+        {
+          "client_id": "788928547925-8nh6be78tjo71b7oa8pknc0bt9vt3abj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACWeqCPrykZQ5uMUdPfZcbcK3VhrppUV0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "788928547925-8nh6be78tjo71b7oa8pknc0bt9vt3abj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "788928547925-3arqhoupj8tol6jgvbg4obhknpb4m44j.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.inchperfy.naborgo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

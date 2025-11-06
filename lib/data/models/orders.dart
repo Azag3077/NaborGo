@@ -1,5 +1,6 @@
 import '../enums.dart';
 import '../network/api_services/dispute.dart';
+import '../../utils/date_time_utils.dart';
 
 class RegularOrder {
   const RegularOrder({
@@ -38,9 +39,8 @@ class RegularOrder {
       price: json['price'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       serviceAction: json['serviceAction'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal(),
-      statusDateChanged:
-          DateTime.parse(json['statusDateChanged'] + 'Z').toLocal(),
+    createdOn: parseUtcSafe(json['createdOn']).toLocal(),
+    statusDateChanged: parseUtcSafe(json['statusDateChanged']).toLocal(),
       status: RegularOrderStatus.parse(json['status']),
       postId: json['postId'],
       isCurrentUserCustomer: json['isCurrentUserCustomer'] ?? false,
@@ -49,7 +49,7 @@ class RegularOrder {
   }
 
   factory RegularOrder.fromPartialJson(Map<String, dynamic> json) {
-    final createdOn = DateTime.parse(json['createdOn'] + 'Z').toLocal();
+  final createdOn = parseUtcSafe(json['createdOn']).toLocal();
     return RegularOrder(
       id: json['id'],
       otherPartyName: json['otherPartyName'],
@@ -193,10 +193,10 @@ class CustomerOrderDetails {
       hasReviewed: json['hasReviewed'] ?? false,
       isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
-      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
-      startDate: DateTime.tryParse('${json['startDate']}Z')?.toUtc(),
+  acceptedDate: parseUtcNullable(json['acceptedDate']),
+  completedDate: parseUtcNullable(json['completedDate']),
+  startedDate: parseUtcNullable(json['startedDate']),
+  startDate: parseUtcNullable(json['startDate']),
       fileUris: (json['fileUris'] as List).cast<String>(),
       status: RegularOrderStatus.parse(json['status']),
       order: hasExtra ? RegularOrder.fromJson(json) : null,
@@ -342,12 +342,11 @@ class VendorOrderDetails {
       customerAddress: json['customerAddress'],
       vendorWillBeLate: json['vendorWillBeLate'],
       status: RegularOrderStatus.parse(json['status']),
-      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      paymentDate: DateTime.tryParse('${json['paymentDate']}Z')?.toUtc(),
-      startedDate: DateTime.tryParse('${json['startedDate']}Z')?.toUtc(),
-      vendorMovementDeadline:
-          DateTime.tryParse('${json['vendorMovementDeadline']}Z')?.toUtc(),
+    acceptedDate: parseUtcNullable(json['acceptedDate']),
+    completedDate: parseUtcNullable(json['completedDate']),
+    paymentDate: parseUtcNullable(json['paymentDate']),
+    startedDate: parseUtcNullable(json['startedDate']),
+    vendorMovementDeadline: parseUtcNullable(json['vendorMovementDeadline']),
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -356,7 +355,7 @@ class VendorOrderDetails {
       cancelledByCurrentUser: json['cancelledByCurrentUser'],
       dispute:
           json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
-      fileUris: List<String>.from(json['fileUris']),
+  fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
       amount: json['amount'],
       order: hasExtra ? RegularOrder.fromJson(json) : null,
     );
