@@ -388,8 +388,20 @@ class NetworkErrorWidget extends StatelessWidget {
       // requestId: 'ref.read(requestIdProvider)', // optional
     );
 
+   /*  // Compose a concise technical details string. We only show this in the
+    // collapsible "Technical details" area so users (or devs) can inspect the
+    // underlying error/stack when debugging. Keep it defensive in case
+    // stackTrace is null.
+    final StringBuffer _buf = StringBuffer();
+    _buf.writeln('Error: ${error.runtimeType}: ${error.toString()}');
+    _buf.writeln('');
+    _buf.writeln('Stack trace:');
+    _buf.writeln(stackTrace.toString());
+    final String details = _buf.toString(); */
+
     return FriendlyErrorView(
       data: FriendlyErrorData.from(info),
+      //details: details,
       onRetry: actionCallback,
       retryLabel: 'Retry',
       onSecondary: () => pushNamed(context, ContactSupportPage.routeName),

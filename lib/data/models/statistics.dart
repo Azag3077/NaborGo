@@ -1,3 +1,5 @@
+import '../../utils/date_time_utils.dart';
+
 class VendorStatistics {
   const VendorStatistics({
     required this.counts,
@@ -73,7 +75,7 @@ class StatisticsActivity {
   factory StatisticsActivity.fromJson(Map<String, dynamic> json) {
     return StatisticsActivity(
       vendorName: json['vendorName'],
-      completedDate: DateTime.parse(json['completedDate'] + 'Z').toUtc(),
+      completedDate: parseUtcSafe(json['completedDate']),
     );
   }
 }

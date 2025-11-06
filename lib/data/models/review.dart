@@ -1,3 +1,5 @@
+import '../../utils/date_time_utils.dart';
+
 class Reviews {
   const Reviews({
     this.totalCount = 0,
@@ -41,7 +43,7 @@ class Review {
       lastname: json['lastName'],
       comment: json['comment'],
       rating: json['rating'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toLocal()
+      createdOn: parseUtcSafe(json['createdOn']).toLocal()
     );
   }
 }

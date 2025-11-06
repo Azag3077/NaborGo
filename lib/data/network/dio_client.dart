@@ -7,6 +7,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'constants.dart';
 import 'interceptor.dart';
+import '../../utils/date_time_utils.dart';
 
 class DioClient {
   static final DioClient _instance = DioClient._internal();
@@ -156,7 +157,7 @@ class Tokens {
   final String refresh;
   final String expirationDate;
 
-  DateTime get datetime => DateTime.parse(expirationDate);
+  DateTime get datetime => parseUtcSafe(expirationDate);
 
   bool get hasExpired => datetime.isAfter(DateTime.now());
 }

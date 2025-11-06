@@ -1,5 +1,6 @@
 import '../enums.dart';
 import 'orders.dart';
+import '../../utils/date_time_utils.dart';
 
 class InterestedHelper {
   const InterestedHelper({
@@ -40,8 +41,8 @@ class InterestedHelper {
       userId: json['userId'],
       averageRating: (json['averageRating'] as num?)?.toDouble(),
       reviewCount: json['reviewCount'],
-      completedJobCount: json['completedJobCount'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
+  completedJobCount: json['completedJobCount'],
+  createdOn: parseUtcSafe(json['createdOn']),
       name: json['name'],
       photoFileUri: json['photoFileUri'],
     );
@@ -100,11 +101,10 @@ class AcceptedVendorProfile {
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
       vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       customerAddress: json['customerAddress'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
-      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
-      statusDateChanged:
-          DateTime.parse(json['statusDateChanged'] + 'Z').toUtc(),
+  createdOn: parseUtcSafe(json['createdOn']),
+  acceptedDate: parseUtcSafe(json['acceptedDate']),
+  completedDate: parseUtcNullable(json['completedDate']),
+    statusDateChanged: parseUtcSafe(json['statusDateChanged']),
       status: RegularOrderStatus.parse(json['status']),
       price: json['price'],
       reference: json['reference'],
@@ -136,9 +136,9 @@ class Minimal {
       id: json['id'],
       vendorAverageRating: json['vendorAverageRating'],
       customerAddress: json['customerAddress'],
-      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
+  acceptedDate: parseUtcSafe(json['acceptedDate']),
       content: json['content'],
-      fileUris: (json['fileUris'] as List).cast<String>(),
+  fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
   }
 }
@@ -268,15 +268,14 @@ class VendorPostDetails {
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
       vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       customerAddress: json['customerAddress'],
-      content: json['content'],
-      createdOn: DateTime.parse('${json['createdOn']}Z').toUtc(),
-      acceptedDate: DateTime.tryParse('${json['acceptedDate']}Z')?.toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+  content: json['content'],
+  createdOn: parseUtcSafe(json['createdOn']),
+  acceptedDate: parseUtcNullable(json['acceptedDate']),
+  completedDate: parseUtcNullable(json['completedDate']),
       status: RegularOrderStatus.parse(json['status']),
       price: json['price'],
       hasReviewed: json['hasReviewed'],
-      statusDateChanged:
-          DateTime.tryParse(json['statusDateChanged'] + 'Z')?.toUtc(),
+    statusDateChanged: parseUtcNullable(json['statusDateChanged']),
       reference: json['reference'],
       dispute:
           json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
@@ -325,7 +324,7 @@ class Offer {
       response: json['response'],
       price: json['price'],
       attachmentCount: json['attachmentCount'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
+      createdOn: parseUtcSafe(json['createdOn']),
     );
   }
 }
@@ -370,9 +369,9 @@ class AcceptedTaskDetails {
       customerPhotoFileUri: json['customerPhotoFileUri'],
       customerAverageRating: json['customerAverageRating'],
       customerAddress: json['customerAddress'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
-      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+  createdOn: parseUtcSafe(json['createdOn']),
+  acceptedDate: parseUtcSafe(json['acceptedDate']),
+  completedDate: parseUtcNullable(json['completedDate']),
       status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       price: json['price'],
@@ -424,16 +423,16 @@ class CustomerPostDetails {
       customerPhotoFileUri: json['customerPhotoFileUri'],
       customerAverageRating: json['customerAverageRating'],
       customerAddress: json['customerAddress'],
-      createdOn: DateTime.parse(json['createdOn'] + 'Z').toUtc(),
-      acceptedDate: DateTime.parse(json['acceptedDate'] + 'Z').toUtc(),
-      completedDate: DateTime.tryParse('${json['completedDate']}Z')?.toUtc(),
+  createdOn: parseUtcSafe(json['createdOn']),
+  acceptedDate: parseUtcSafe(json['acceptedDate']),
+  completedDate: parseUtcNullable(json['completedDate']),
       status: RegularOrderStatus.parse(json['status']),
       reference: json['reference'],
       price: json['price'],
       distanceAwayInMetres: json['distanceAwayInMetres'],
       dispute:
           json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
-      fileUris: List<String>.from(json['fileUris']),
+  fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
     );
   }
 

@@ -21,10 +21,29 @@ plugins {
  *    - ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
  */
 def keystoreProps = new Properties()
-def keystorePropsFile = rootProject.file("android/keystore/keystore.properties")
-if (keystorePropsFile.exists()) {
+
+// Look for keystore properties in a few likely places. Gradle's rootProject
+// may be the repo root or the `android/` folder depending on how it's invoked,
+// so check multiple candidate locations and use the first one that exists.
+def candidatePaths = [
+        "android/keystore/keystore.properties", // common when running from repo root
+        "keystore/keystore.properties",         // top-level keystore/ directory
+        "../keystore/keystore.properties"       // when rootProject is the android folder
+]
+def keystorePropsFile = null
+for (p in candidatePaths) {
+    def f = rootProject.file(p)
+    if (f.exists()) {
+        keystorePropsFile = f
+        println("Using keystore properties file: ${f}")
+        break
+    }
+}
+
+if (keystorePropsFile != null) {
     keystoreProps.load(new FileInputStream(keystorePropsFile))
 } else {
+    // Fallback to environment variables if no properties file was found
     keystoreProps.setProperty("storeFile",     System.getenv("ANDROID_KEYSTORE_PATH") ?: "")
     keystoreProps.setProperty("storePassword", System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: "")
     keystoreProps.setProperty("keyAlias",      System.getenv("ANDROID_KEY_ALIAS") ?: "")
