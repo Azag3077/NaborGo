@@ -150,6 +150,43 @@ class LoginStateNotifier extends StateNotifier<_State> {
     );
   }
 
+  // Show a small centered dialog with spinner and provider-specific text.
+  // Uses the root navigator so it appears above system UI overlays.
+  void _showSigningDialog(BuildContext context, AuthType provider) {
+    final String label = 'Signing in with ${provider.name}…';
+
+    showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Dialog(
+          insetPadding: EdgeInsets.all(24.0.r),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 20.0.w),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Semantics(
+                  label: label,
+                  child: const CircularProgressIndicator(),
+                ),
+                SizedBox(width: 16.0.w),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(fontSize: 14.0.spMin),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _onLater(BuildContext context) => _gotoHomePage(context);
 
   void _gotoHomePage(BuildContext context) {
@@ -294,26 +331,61 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final authService = FirebaseAuthService();
     User? user;
 
+    bool _dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const PopScope(
+              canPop: false,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+          _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
+          break;
 
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const PopScope(
+              canPop: false,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+          _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
+          break;
 
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
+          // show blocking progress dialog so user sees clear feedback
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const PopScope(
+              canPop: false,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+          _dialogShown = true;
           await authService.signOut();
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
+          break;
 
         case AuthType.email:
         //   return _onContinueWithEmail(context);
+          break;
       }
     } catch (e) {
       showSnackBar(
@@ -328,13 +400,28 @@ class LoginStateNotifier extends StateNotifier<_State> {
         facebookIsLoading: false,
       );
       return;
+    } finally {
+      // Dismiss the blocking dialog if it was shown and ensure loading flags cleared
+      try {
+        if (_dialogShown) {
+          if (context.mounted) {
+            Navigator.of(context, rootNavigator: true).pop();
+          }
+        }
+      } catch (_) {}
+
+      state = state.copyWith(
+        googleIsLoading: false,
+        appleIsLoading: false,
+        facebookIsLoading: false,
+      );
     }
 
     if (user == null) {
-      return showSnackBar(
-        'Unable to sign up with ${provider.name}',
-        SnackBarType.error,
-      );
+      // User cancelled or dismissed the provider flow (e.g. closed the
+      // account picker). Do not show an error in this case — simply stop
+      // the flow silently so the user can try again.
+      return;
     }
 
     final token = await user.getIdToken();

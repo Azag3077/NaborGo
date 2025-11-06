@@ -231,6 +231,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     required String asset,
     required bool isLoading,
     required VoidCallback onTap,
+    // show an inline spinner inside the button instead of using the
+    // blocking modal. We only enable this for Facebook to avoid double
+    // spinners from the native Facebook flow.
+    bool useInlineLoading = false,
   }) {
     return Padding(
       padding: EdgeInsets.only(bottom: 8.0.h),
@@ -250,7 +254,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             children: <Widget>[
               Align(
                 alignment: Alignment.centerLeft,
-                child: isLoading
+                child: useInlineLoading && isLoading
                     ? SizedBox(
                         width: 18.0.w,
                         height: 18.0.w,
@@ -525,12 +529,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               asset: ImageAssetNames.google,
               isLoading: state.googleIsLoading,
               onTap: () => notifier.handleSignIn(context, AuthType.google),
+              useInlineLoading: false,
             ),
             _socialRowButton(
               text: 'Continue with Facebook',
               asset: ImageAssetNames.facebook,
               isLoading: state.facebookIsLoading,
               onTap: () => notifier.handleSignIn(context, AuthType.facebook),
+              useInlineLoading: false,
             ),
             if (Platform.isIOS)
               _socialRowButton(
@@ -538,6 +544,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 asset: ImageAssetNames.apple,
                 isLoading: state.appleIsLoading,
                 onTap: () => notifier.handleSignIn(context, AuthType.apple),
+                useInlineLoading: false,
               ),
           ],
         ),
