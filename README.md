@@ -12,7 +12,7 @@ This README contains concise, PowerShell-friendly instructions to build the Flut
 
 ## Repository basics
 
-- Current branch used for builds: `stabilize-app` (or whichever branch you have checked out).
+- Current branch used for builds: `develop`.
 - Flavor names used in this project:
 	- `dev` -> applicationId `com.inchperfy.naborgo.dev`
 	- `prod` -> applicationId `com.inchperfy.naborgo`
