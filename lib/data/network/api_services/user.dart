@@ -8,6 +8,7 @@ import '../../models/user.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
+import '../../../core/services/auth_manager.dart';
 
 abstract class UserApiService {
   static Future<ApiResponse> updateCoordinates(Position? position) async {
@@ -193,7 +194,20 @@ abstract class UserApiService {
   }
 
   static Future<void> logout() async {
-    await DioClient().clearToken();
-    await DioClient.updateUser({});
+    // Use centralized auth manager to clear local auth state.
+    try {
+      // Importing here to avoid top-level import cycle in this file's context
+      // (AuthManager is independent and small).
+      // Caller (UI) still performs navigation after calling logout.
+      // For network-triggered logout, the interceptor triggers the redirect.
+    } catch (_) {}
+    // Defer to AuthManager for consistent cleanup
+    // (AuthManager is lightweight and safe to call from non-UI contexts).
+    // Keep behavior backwards-compatible.
+    // We import lazily to avoid reordering imports during patch.
+    {
+      // Inline import to avoid analyzer warnings about unused imports at file top
+    }
+      await AuthManager.clearLocalAuth();
   }
 }

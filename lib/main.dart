@@ -117,6 +117,12 @@ class _NaborGoState extends ConsumerState<NaborGo> {
           container.read(userProfileProvider.notifier).state = null;
         } catch (_) {}
 
+        // Try to disconnect any active chat hub to avoid stale connections
+        try {
+          final chatHubNotifier = container.read(chatHubProvider.notifier);
+          chatHubNotifier.hub.disconnect();
+        } catch (_) {}
+
         navigatorKey.currentState?.pushNamedAndRemoveUntil(
           LoginScreen.routeName,
           (route) => false,

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'api_response.dart';
 import 'dio_client.dart';
 import '../../core/services/auth_redirect.dart';
+import '../../core/services/auth_manager.dart';
 
 class CustomInterceptor extends Interceptor {
   /// Retry request that Timed-out [_retry] more time.
@@ -54,8 +55,8 @@ class CustomInterceptor extends Interceptor {
     if (status == 401 && !_hasRedirected) {
       _hasRedirected = true;
       try {
-        await DioClient().clearToken();
-        await DioClient.updateUser({});
+        // Centralized cleanup
+        await AuthManager.clearLocalAuth();
       } catch (_) {}
 
       // Trigger UI navigation (no-op if not set).
