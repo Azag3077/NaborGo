@@ -14,6 +14,9 @@ import 'core/services/fcm_helper.dart';
 import 'data/network/dio_client.dart';
 import 'providers/source_provider.dart';
 import 'routers/app_routes.dart';
+import 'core/services/auth_redirect.dart';
+import 'pages/login/page.dart';
+import 'utils/providers.dart';
 import 'screens/home_screen/customer/provider.dart';
 import 'utils/deep_link.dart';
 
@@ -102,6 +105,24 @@ class _NaborGoState extends ConsumerState<NaborGo> {
     /// LISTEN FOR NOTIFICATION IN FOREGROUND.
     FirebaseMessaging.onMessage.listen(
         (message) => FCMHelper.foregroundMessagingHandler(ref, message));
+
+    // Register a handler that lets non-UI code (eg the network layer)
+    // trigger a navigation to the login screen when authentication
+    // problems (401) are detected.
+    AuthRedirect.setHandler(() {
+      try {
+        // Clear in-memory user state if available
+        final container = ProviderScope.containerOf(navigatorKey.currentContext!, listen: false);
+        try {
+          container.read(userProfileProvider.notifier).state = null;
+        } catch (_) {}
+
+        navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          LoginScreen.routeName,
+          (route) => false,
+        );
+      } catch (_) {}
+    });
   }
 
   @override
