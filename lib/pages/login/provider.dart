@@ -337,14 +337,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const PopScope(
-              canPop: false,
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          );
+          _showSigningDialog(context, provider);
           _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
@@ -353,14 +346,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const PopScope(
-              canPop: false,
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          );
+          _showSigningDialog(context, provider);
           _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
@@ -369,14 +355,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const PopScope(
-              canPop: false,
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          );
+          _showSigningDialog(context, provider);
           _dialogShown = true;
           await authService.signOut();
           user = await authService.signInWithGoogle();
