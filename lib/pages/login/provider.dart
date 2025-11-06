@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/buttons.dart';
+import '../../components/signing_dialog.dart';
 import '../../core/extensions/string.dart';
 import '../../core/services/authenticator.dart';
 import '../../data/enums.dart';
@@ -11,6 +12,7 @@ import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
+// signing dialog uses epicBlue via the shared component
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../reset_password/page.dart';
@@ -150,42 +152,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     );
   }
 
-  // Show a small centered dialog with spinner and provider-specific text.
-  // Uses the root navigator so it appears above system UI overlays.
-  void _showSigningDialog(BuildContext context, AuthType provider) {
-    final String label = 'Signing in with ${provider.name}…';
-
-    showDialog<void>(
-      context: context,
-      useRootNavigator: true,
-      barrierDismissible: false,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: Dialog(
-          insetPadding: EdgeInsets.all(24.0.r),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 20.0.w),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Semantics(
-                  label: label,
-                  child: const CircularProgressIndicator(),
-                ),
-                SizedBox(width: 16.0.w),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 14.0.spMin),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // Signing dialog is provided by shared component `showSigningDialog`.
 
   void _onLater(BuildContext context) => _gotoHomePage(context);
 
@@ -337,7 +304,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          _showSigningDialog(context, provider);
+          showSigningDialog(context, provider);
           _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
@@ -346,7 +313,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          _showSigningDialog(context, provider);
+          showSigningDialog(context, provider);
           _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
@@ -355,7 +322,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          _showSigningDialog(context, provider);
+          showSigningDialog(context, provider);
           _dialogShown = true;
           await authService.signOut();
           user = await authService.signInWithGoogle();

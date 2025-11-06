@@ -1,13 +1,14 @@
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
+import '../../components/signing_dialog.dart';
 import '../../data/network/api_services/firebase.dart';
+// Shared signing dialog handles colors and sizing; keep provider lean.
 import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/snack_bar.dart';
 
 final selectSignupTypeProvider =
     NotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -40,6 +41,8 @@ class _Notifier extends Notifier<_State> {
   @override
   _State build() => const _State();
 
+  // Signing dialog moved to shared component `showSigningDialog`.
+
   void handleSignIn(
     BuildContext context,
     AuthType provider,
@@ -47,34 +50,56 @@ class _Notifier extends Notifier<_State> {
   ) async {
     final authService = FirebaseAuthService();
     User? user;
-
+    bool _dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
+          showSigningDialog(context, provider, action: 'Signing up');
+          _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
+          break;
 
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
+          showSigningDialog(context, provider, action: 'Signing up');
+          _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
+          break;
 
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
+          showSigningDialog(context, provider, action: 'Signing up');
+          _dialogShown = true;
           await authService.signOut();
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
+          break;
 
         case AuthType.email:
+          break;
       }
     } catch (e) {
       log(e.toString());
+    } finally {
+      try {
+        if (_dialogShown && context.mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
+      } catch (_) {}
+
+      // ensure flags cleared
+      state = state.copyWith(
+        appleIsLoading: false,
+        facebookIsLoading: false,
+        googleIsLoading: false,
+      );
     }
 
-    if (!provider.isEmail && user == null) {
-      return showSnackBar('Unable to sign up with ${provider.name}');
-    }
+    // If user cancelled (null), treat as no-op and return silently
+    if (!provider.isEmail && user == null) return;
 
     final token = await user?.getIdToken();
     if (!context.mounted) return;
