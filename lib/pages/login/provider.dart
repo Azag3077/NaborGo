@@ -14,6 +14,7 @@ import '../../data/network/api_services/firebase.dart';
 import '../../routers/app_routes.dart';
 // signing dialog uses epicBlue via the shared component
 import '../../utils/providers.dart';
+import '../../main.dart';
 import '../../utils/snack_bar.dart';
 import '../reset_password/page.dart';
 import '../select_user_type/screen.dart';
@@ -297,14 +298,14 @@ class LoginStateNotifier extends StateNotifier<_State> {
   void handleSignIn(BuildContext context, AuthType provider) async {
     final authService = FirebaseAuthService();
     User? user;
-
+    await authService.signOut();
     bool _dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showSigningDialog(context, provider);
+          showSigningDialog(navigatorKey.currentContext!, provider);
           _dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
@@ -313,7 +314,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.facebook:
           state = state.copyWith(facebookIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showSigningDialog(context, provider);
+          showSigningDialog(navigatorKey.currentContext!, provider);
           _dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
@@ -322,9 +323,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          showSigningDialog(context, provider);
+          
+          showSigningDialog(navigatorKey.currentContext!, provider);
           _dialogShown = true;
-          await authService.signOut();
+          
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
           break;
@@ -350,9 +352,9 @@ class LoginStateNotifier extends StateNotifier<_State> {
       // Dismiss the blocking dialog if it was shown and ensure loading flags cleared
       try {
         if (_dialogShown) {
-          if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-          }
+          // Dismiss using the global navigatorKey to avoid using the
+          // passed BuildContext across async gaps (avoids analyzer warning).
+          navigatorKey.currentState?.pop();
         }
       } catch (_) {}
 

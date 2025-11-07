@@ -44,64 +44,97 @@ class GeolocatorHandler with WidgetsBindingObserver {
     ValueChanged<Position?> callback, [
     bool canRecall = true,
   ]) async {
-    /// Check the location permission status.
-    LocationPermission permission = await Geolocator.checkPermission();
-    debugPrint('[Permission Check Result]: $permission');
+    try {
+      /// Check the location permission status.
+      LocationPermission permission = await Geolocator.checkPermission();
+      debugPrint('[Permission Check Result]: $permission');
 
-    /// Permission not granted yet, request for it.
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      debugPrint('[Permission Request Result]: $permission');
-    }
+      /// Permission not granted yet, request for it.
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        debugPrint('[Permission Request Result]: $permission');
+      }
 
-    /// Permission has been previously requested but denied forever.
-    if (permission == LocationPermission.deniedForever) {
-      final context = navigatorKey.currentContext;
-      if (context != null && context.mounted) {
-        /// Show a dialog that asks the user if they would
-        /// now like to grant the app this permission.
-        final userDecision = await _showPermissionDialog(context);
-        if (userDecision == true) {
-          /// Start monitoring lifecycle changes
-          _resumeCompleter = Completer<void>();
+      /// Permission has been previously requested but denied forever.
+      if (permission == LocationPermission.deniedForever) {
+        final context = navigatorKey.currentContext;
+        if (context != null && context.mounted) {
+          /// Show a dialog that asks the user if they would
+          /// now like to grant the app this permission.
+          final userDecision = await _showPermissionDialog(context);
+          if (userDecision == true) {
+            /// Start monitoring lifecycle changes
+            _resumeCompleter = Completer<void>();
 
-          await Geolocator.openAppSettings();
+            await Geolocator.openAppSettings();
 
-          /// Wait for user to return
-          await _resumeCompleter?.future;
+            /// Wait for user to return
+            await _resumeCompleter?.future;
 
-          /// Recheck permission
-          if (canRecall) {
-            return getPositionStream(callback, false);
+            /// Recheck permission
+            if (canRecall) {
+              return getPositionStream(callback, false);
+            }
           }
         }
       }
-    }
 
-    /// Permission has been granted. Start yielding.
-    if (permission == LocationPermission.whileInUse ||
-        permission == LocationPermission.always) {
-      return _getPositionStream(callback);
+      /// Permission has been granted. Start yielding.
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        return _getPositionStream(callback);
+      }
+    } catch (e, st) {
+      // Defensive: avoid bubbling platform/permission exceptions to the
+      // UI layer. When the system permission prompt is shown the
+      // underlying platform APIs can sometimes throw; swallow and
+      // log the error and return a null position so callers don't
+      // transition into a global error state.
+      debugPrint('[GeolocatorHandler] permission flow failed: $e');
+      debugPrint(st.toString());
+      // best-effort: notify app that we couldn't obtain a position
+      if (navigatorKey.currentContext != null) {
+        try {
+          callback(null);
+        } catch (_) {}
+      }
+      return;
     }
   }
 
   /// Start streaming user position updates
   Future<void> _getPositionStream(ValueChanged<Position?> callback) async {
     /// Temporarily yield the user's last known position.
-    debugPrint('Yielding the last known position.');
-    callback(await Geolocator.getLastKnownPosition());
+    try {
+      debugPrint('Yielding the last known position.');
+      final last = await Geolocator.getLastKnownPosition();
+      try {
+        callback(last);
+      } catch (_) {}
 
-    // _positionStreamSubscription = _positionStream1.listen(callback);
+      _positionStreamSubscription = _positionStream.listen((position) {
+        try {
+          final distance = _calculateDistance(position);
+          debugPrint('Yielding an updated position. [$distance]');
 
-    _positionStreamSubscription = _positionStream.listen((position) {
-      final distance = _calculateDistance(position);
-      debugPrint('Yielding an updated position. [$distance]');
-
-      if (distance == null || distance > 70) {
-        _position = position;
-        callback(_position);
-      }
-    });
+          if (distance == null || distance > 70) {
+            _position = position;
+            callback(_position);
+          }
+        } catch (e, st) {
+          debugPrint('[GeolocatorHandler] stream error: $e');
+          debugPrint(st.toString());
+        }
+      }, onError: (Object err) {
+        debugPrint('[GeolocatorHandler] position stream emitted error: $err');
+      });
+    } catch (e, st) {
+      debugPrint('[GeolocatorHandler] failed to start position stream: $e');
+      debugPrint(st.toString());
+      try {
+        callback(null);
+      } catch (_) {}
+    }
   }
 
   /// Show dialog to inform the user and navigate to app settings
