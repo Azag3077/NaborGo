@@ -133,7 +133,7 @@ class _PermissionGateState extends ConsumerState<PermissionGate>
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'We need your location to show nearby services and avoid errors. Please grant location access to continue.',
                 textAlign: TextAlign.center,
               ),

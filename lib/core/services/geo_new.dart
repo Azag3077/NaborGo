@@ -141,7 +141,7 @@ class NotificationHandler with WidgetsBindingObserver {
             title: const Text('Permission Required'),
             content: const Text(
               'This app needs location access to provide certain features, such as real-time navigation. '
-              'Please grant location access in the app settings.',
+              'Please grant location access in twhe app settings.',
             ),
             actions: <Widget>[
               CustomFilledButton(
