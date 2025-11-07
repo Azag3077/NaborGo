@@ -145,13 +145,6 @@ class _PermissionGateState extends ConsumerState<PermissionGate>
                     : const Text('Enable location'),
               ),
               const SizedBox(height: 8),
-              TextButton(
-                onPressed: () async {
-                  // If user wants to continue without granting, we keep them here.
-                  // Optionally we could allow limited access; for now do nothing.
-                },
-                child: const Text('Not now'),
-              )
             ],
           ),
         ),
