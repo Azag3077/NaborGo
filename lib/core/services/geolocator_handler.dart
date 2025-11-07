@@ -1,12 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../components/buttons.dart';
 import '../../../main.dart';
-import '../../../routers/router.dart';
 
 class GeolocatorHandler with WidgetsBindingObserver {
   GeolocatorHandler() {
@@ -57,26 +54,11 @@ class GeolocatorHandler with WidgetsBindingObserver {
 
       /// Permission has been previously requested but denied forever.
       if (permission == LocationPermission.deniedForever) {
-        final context = navigatorKey.currentContext;
-        if (context != null && context.mounted) {
-          /// Show a dialog that asks the user if they would
-          /// now like to grant the app this permission.
-          final userDecision = await _showPermissionDialog(context);
-          if (userDecision == true) {
-            /// Start monitoring lifecycle changes
-            _resumeCompleter = Completer<void>();
-
-            await Geolocator.openAppSettings();
-
-            /// Wait for user to return
-            await _resumeCompleter?.future;
-
-            /// Recheck permission
-            if (canRecall) {
-              return getPositionStream(callback, false);
-            }
-          }
-        }
+        // Permission permanently denied. Do not show a dialog here — the
+        // app-level permission overlay (PermissionGate) will prompt the
+        // user and guide them to app settings. Early return so we don't
+        // attempt to start the position stream and risk throwing.
+        return;
       }
 
       /// Permission has been granted. Start yielding.
@@ -137,35 +119,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
     }
   }
 
-  /// Show dialog to inform the user and navigate to app settings
-  Future<bool?> _showPermissionDialog(BuildContext context) {
-    return showDialog(
-      context: context,
-      builder: (ctx) {
-        return PopScope(
-          canPop: false,
-          child: AlertDialog(
-            title: const Text('Permission Required'),
-            content: const Text(
-              'This app needs location access to provide certain features, such as real-time navigation. '
-              'Please grant location access in the app settings.',
-            ),
-            actions: <Widget>[
-              CustomFilledButton(
-                text: 'Yes, Sign me up now',
-                onPressed: () => pop(ctx, true),
-              ),
-              SizedBox(height: 12.0.h),
-              CustomOutlinedButton(
-                text: 'No, do this later',
-                onPressed: () => pop(ctx, false),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  // When permission is permanently denied we rely on the app-level
+  // permission overlay to instruct the user. The dialog previously here
+  // was removed to avoid duplicate prompts.
 
   double? _calculateDistance(Position position) {
     if (_position == null) return null;

@@ -13,6 +13,7 @@ import '../../pages/wallet/page.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
+import '../../components/permission_gate.dart';
 import '../search_screen/search_screen.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
@@ -97,7 +98,9 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               child: child,
             );
           },
-          child: screens[currentPageIndex],
+          child: PermissionGate(
+            child: screens[currentPageIndex],
+          ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: role.isCurrentUserCustomer
