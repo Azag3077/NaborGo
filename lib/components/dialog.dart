@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../routers/app_routes.dart';
 import 'app_buttons.dart';
-import 'spinner.dart';
+// spinner removed (unused in this dialog)
 
 class ConfirmActionBottomSheetContent extends StatelessWidget {
   const ConfirmActionBottomSheetContent({
@@ -25,50 +25,64 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlurryBackground(
-      child: AlertDialog(
-        content: Column(
-          spacing: 24.0.h,
+    // Naborgo-styled confirm dialog: compact card with rounded avatar,
+    // clear title, supporting text and two actions (secondary text + primary).
+    return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.0.w),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 16.h),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Image.asset(icon),
+          children: [
+            // Icon avatar
+            Container(
+              width: 64.w,
+              height: 64.w,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                shape: BoxShape.circle,
+              ),
+              child: Center(child: Image.asset(icon, width: 36.w, height: 36.w)),
+            ),
+            SizedBox(height: 12.h),
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 18.0.spMin,
-                fontWeight: FontWeight.w500,
+                fontSize: 17.spMin,
+                fontWeight: FontWeight.w700,
                 color: const Color(0xFF0E0E0E),
               ),
             ),
+            SizedBox(height: 8.h),
             Text(
               subtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 16.0.spMin,
-                fontWeight: FontWeight.w500,
-                color: Colors.black.withValues(alpha: .65),
+                fontSize: 14.spMin,
+                color: Colors.black.withOpacity(0.68),
               ),
             ),
+            SizedBox(height: 18.h),
             Row(
-              spacing: 8.0.w,
-              children: <Widget>[
+              children: [
                 Expanded(
-                  child: AppButton.outlined(
+                  child: TextButton(
                     onPressed: () => pop(context, false),
-                    text: secBtnText,
-                    foregroundColor: Colors.grey.shade600,
+                    child: Text(secBtnText, style: TextStyle(color: Colors.grey.shade700)),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                    ),
                   ),
                 ),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: AppButton.filled(
-                    onPressed: () => pop(context, true),
                     text: pryBtnText,
-
+                    onPressed: () => pop(context, true),
                     backgroundColor: isError ? const Color(0xFFEB423F) : null,
-                    // foregroundColor: isError ? pryRed : epicBlue,
-                    // backgroundColor: const Color(0xFFEB423F),
-                    // foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
                   ),
                 ),
               ],
