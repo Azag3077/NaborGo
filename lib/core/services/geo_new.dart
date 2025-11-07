@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+// import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../components/buttons.dart';
-import '../../../main.dart';
-import '../../../routers/router.dart';
+// removed in-handler permission dialog; app-level PermissionGate handles prompting
 
 class NotificationHandler with WidgetsBindingObserver {
   NotificationHandler();
@@ -53,32 +51,12 @@ class NotificationHandler with WidgetsBindingObserver {
       debugPrint('[Permission Request Result]: $permission');
     }
 
-    /// Permission has been previously requested but denied forever.
+    // If permission has been permanently denied we do not show an
+    // inline dialog here. The global PermissionGate overlay will
+    // instruct the user to enable permissions (and open app settings).
+    // Return early to avoid attempting to start the position stream.
     if (permission == LocationPermission.deniedForever) {
-      final context = navigatorKey.currentContext;
-      if (context != null && context.mounted) {
-        /// Show a dialog that asks the user if they would
-        /// now like to grant the app this permission.
-        final userDecision = await _showPermissionDialog(context);
-        if (userDecision == true) {
-          /// Start monitoring lifecycle changes
-          _resumeCompleter = Completer<void>();
-          WidgetsBinding.instance.addObserver(this);
-
-          await Geolocator.openAppSettings();
-
-          /// Wait for user to return
-          await _resumeCompleter?.future;
-
-          // Remove the observer
-          WidgetsBinding.instance.removeObserver(this);
-
-          /// Recheck permission
-          if (canRecall) {
-            return getPositionStream(callback, false);
-          }
-        }
-      }
+      return;
     }
 
     /// Permission has been granted. Start yielding.
@@ -130,35 +108,8 @@ class NotificationHandler with WidgetsBindingObserver {
     }
   }
 
-  /// Show dialog to inform the user and navigate to app settings
-  Future<bool?> _showPermissionDialog(BuildContext context) {
-    return showDialog(
-      context: context,
-      builder: (ctx) {
-        return PopScope(
-          canPop: false,
-          child: AlertDialog(
-            title: const Text('Permission Required'),
-            content: const Text(
-              'This app needs location access to provide certain features, such as real-time navigation. '
-              'Please grant location access in twhe app settings.',
-            ),
-            actions: <Widget>[
-              CustomFilledButton(
-                text: 'Yes, Sign me up now',
-                onPressed: () => pop(ctx, true),
-              ),
-              SizedBox(height: 12.0.h),
-              CustomOutlinedButton(
-                text: 'No, do this later',
-                onPressed: () => pop(ctx, false),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  // _showPermissionDialog removed: permission UX is handled by app-level
+  // PermissionGate overlay so we avoid duplicate blocking dialogs here.
 
   double _calculateDistance(Position position) {
     return Geolocator.distanceBetween(
