@@ -15,8 +15,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
   // Stream subscription to hold the position stream reference
   StreamSubscription<Position>? _positionStreamSubscription;
 
+  // Lower the platform distance filter so we receive more frequent updates.
   final _positionStream = Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(distanceFilter: 100),
+    locationSettings: const LocationSettings(distanceFilter: 20),
   );
 
   Completer<void>? _resumeCompleter;
@@ -88,10 +89,23 @@ class GeolocatorHandler with WidgetsBindingObserver {
   Future<void> _getPositionStream(ValueChanged<Position?> callback) async {
     /// Temporarily yield the user's last known position.
     try {
-      debugPrint('Yielding the last known position.');
-      final last = await Geolocator.getLastKnownPosition();
+      // Try to get a fresh current position first so the server receives an
+      // up-to-date location immediately when permissions are granted.
+      debugPrint('Attempting to get current position.');
+      Position? current;
       try {
-        callback(last);
+        current = await Geolocator.getCurrentPosition(
+          timeLimit: const Duration(seconds: 6),
+        );
+      } catch (_) {
+        // Fall back to last known if current position couldn't be acquired
+        current = await Geolocator.getLastKnownPosition();
+      }
+
+      try {
+        // update local cache and notify caller
+        if (current != null) _position = current;
+        callback(current);
       } catch (_) {}
 
       _positionStreamSubscription = _positionStream.listen((position) {
@@ -99,7 +113,10 @@ class GeolocatorHandler with WidgetsBindingObserver {
           final distance = _calculateDistance(position);
           debugPrint('Yielding an updated position. [$distance]');
 
-          if (distance == null || distance > 70) {
+          // Only notify when we have no previous position, or when the
+          // user has moved a sensible distance. Lower threshold to 20m so
+          // updates are more frequent without being noisy.
+          if (distance == null || distance > 20) {
             _position = position;
             callback(_position);
           }
