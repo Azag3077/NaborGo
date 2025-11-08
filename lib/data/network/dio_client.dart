@@ -136,13 +136,22 @@ class DioClient {
       await _secureStorage.read(key: key);
 
   static Future<void> refreshToken() async {
-    await dio.post(
-      refreshTokensEndpoint,
-      data: {
-        'accessToken': tokens?.access,
-        'refreshToken': tokens?.refresh,
-      },
-    );
+    try {
+      final response = await dio.post(
+        refreshTokensEndpoint,
+        data: {
+          'accessToken': tokens?.access,
+          'refreshToken': tokens?.refresh,
+        },
+      );
+
+      if (response.data is Map && response.data['accessToken'] != null) {
+        await updateTokens(response.data as Map<String, dynamic>);
+      }
+    } on DioException {
+      // Let callers handle refresh failures (they may want to clear auth & redirect).
+      rethrow;
+    }
   }
 }
 
@@ -159,5 +168,5 @@ class Tokens {
 
   DateTime get datetime => parseUtcSafe(expirationDate);
 
-  bool get hasExpired => datetime.isAfter(DateTime.now());
+  bool get hasExpired => datetime.isBefore(DateTime.now());
 }
