@@ -8,6 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
+import '../../../main.dart';
 import '../../../utils/snack_bar.dart';
 import 'customer.dart';
 
@@ -192,7 +193,20 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       subtitle: '$provider successfully verified',
       buttonText: 'Next',
       buttonCallback: () {
-        pop(context);
+        // Dismiss the success dialog using the app-level navigator if
+        // available (safer when the original BuildContext may no longer
+        // be attached). Fall back to the provided context.
+        if (navigatorKey.currentState != null) {
+          try {
+            navigatorKey.currentState!.pop();
+          } catch (_) {
+            // ignore
+          }
+        } else {
+          try {
+            pop(context);
+          } catch (_) {}
+        }
 
         if (shouldRegister) {
           _registerCustomerUser(context);
@@ -237,7 +251,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void _startTimer() {
     _timer?.cancel();
-    state = state.copyWith(countdown: 30);
+    state = state.copyWith(countdown: 150);
     const duration = Duration(seconds: 1);
     _timer = Timer.periodic(duration, _timerCallback);
   }

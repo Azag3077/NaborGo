@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
+// asset constants unused after dialog icon removal
 import '../../data/enums.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/feed.dart';
@@ -56,7 +56,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       context: context,
       builder: (_) {
         return const ConfirmActionBottomSheetContent(
-          icon: ImageAssetNames.trashCan,
           title: 'Discard',
           subtitle: 'Are you sure you want to discard your offer request?',
           isError: true,

@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
+// asset constants unused after dialog icon removal
 import '../../data/network/api_services/user.dart';
 import '../../routers/router.dart';
 import '../../utils/snack_bar.dart';
@@ -69,7 +69,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       context: context,
       builder: (_) {
         return const ConfirmActionBottomSheetContent(
-          icon: ImageAssetNames.trashCan,
           title: 'Discard',
           subtitle:
               'Are you sure you want to discard your report? Changes made will be lost.',

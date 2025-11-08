@@ -92,7 +92,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       context: context,
       builder: (_) {
         return const ConfirmActionBottomSheetContent(
-          icon: ImageAssetNames.trashCan,
           title: 'Discard',
           subtitle: 'Are you sure you want to discard your post request?',
           isError: true,

@@ -4,7 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../components/dialog.dart';
 import '../../components/spinner.dart';
-import '../../constants/asset_path.dart';
+// asset icons removed from dialog; no longer need asset_path here
 import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
@@ -120,7 +120,6 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
         return ConfirmActionBottomSheetContent(
           title: 'Delete this $name?',
           subtitle: 'Are you sure you want to delete this $name?',
-          icon: ImageAssetNames.trashCan,
           isError: true,
         );
       },
