@@ -9,10 +9,9 @@ import '../../../data/enums.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../routers/router.dart';
+import '../../../routers/app_routes.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
-import '../../login/page.dart';
-import '../../select_signup_type/page.dart';
 import 'base.dart';
 
 final customerRegistrationProvider = Provider((ref) => _Provider(ref));
@@ -70,11 +69,10 @@ class _Provider {
       title: 'Your account was successfully created!',
       subtitle: 'Only one click to explore '
           'getting yor needed service provider.',
-      buttonText: 'Log In',
+      buttonText: 'Continue',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
-        LoginScreen.routeName,
-        until: SelectSignupType.routeName,
+        AppRoutes.navigation.routeName,
       ),
     );
   }

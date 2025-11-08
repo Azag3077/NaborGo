@@ -13,7 +13,6 @@ import '../../../routers/router.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../kyc/page.dart';
-import '../../login/page.dart';
 import '../form_fields/business_details.dart';
 import 'base.dart';
 
@@ -221,11 +220,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       title: 'Your account was successfully created!',
       subtitle: 'Only one click to explore '
           'getting yor needed service provider.',
-      buttonText: 'Log In',
+      buttonText: 'Continue',
       buttonCallback: () => pushNamedAndRemoveUntil(
         context,
         KycGetStartedPage.routeName,
-        until: LoginScreen.routeName,
       ),
     );
   }
