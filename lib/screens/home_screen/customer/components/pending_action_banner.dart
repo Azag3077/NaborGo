@@ -96,7 +96,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             borderRadius: BorderRadius.circular(16.0.r),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -185,9 +185,9 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                 begin: begin,
                 end: end,
                 colors: <Color>[
-                  color.withOpacity(0.35), // ↑ a bit stronger so it “reads”
-                  color.withOpacity(1.00),
-                  color.withOpacity(0.35),
+                  color.withValues(alpha: 0.35), // ↑ a bit stronger so it “reads”
+                  color.withValues(alpha: 1.00),
+                  color.withValues(alpha: 0.35),
                 ],
                 stops: const <double>[0.1, 0.5, 0.9],
               ),
@@ -215,9 +215,9 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       width: 38.w,
       height: 38.w,
       decoration: BoxDecoration(
-        color: cfg.color.withOpacity(0.10),
+        color: cfg.color.withValues(alpha: 0.10),
         shape: BoxShape.circle,
-        border: Border.all(color: cfg.color.withOpacity(0.50), width: 1.2),
+        border: Border.all(color: cfg.color.withValues(alpha: 0.50), width: 1.2),
       ),
       child: Center(
         child: Icon(cfg.icon, size: 18.w, color: cfg.color),

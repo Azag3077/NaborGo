@@ -167,7 +167,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
             borderRadius: BorderRadius.circular(16.r),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -210,7 +210,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                           child: LinearProgressIndicator(
                             value: progress,
                             minHeight: 5.h,
-                            backgroundColor: _accentColor.withOpacity(0.12),
+                            backgroundColor: _accentColor.withValues(alpha: 0.12),
                             valueColor: AlwaysStoppedAnimation<Color>(_accentColor),
                           ),
                         ),
@@ -332,10 +332,10 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                 gradient: LinearGradient(
                   begin: begin,
                   end: end,
-                  colors: <Color>[
-                    _accentColor.withOpacity(0.25),
-                    _accentColor.withOpacity(0.95),
-                    _accentColor.withOpacity(0.25),
+                    colors: <Color>[
+                    _accentColor.withValues(alpha: 0.25),
+                    _accentColor.withValues(alpha: 0.95),
+                    _accentColor.withValues(alpha: 0.25),
                   ],
                   stops: const <double>[0.1, 0.5, 0.9],
                 ),
@@ -351,11 +351,11 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
           final double wave = math.sin(_pulseController.value * 2 * math.pi);
           final double stripeWidth = baseWidth * (1.0 + 0.25 * wave.abs());
           final double opacity = 0.85 + 0.10 * wave.abs();
-          return Container(
+            return Container(
             width: stripeWidth,
             height: 108.h,
             decoration: BoxDecoration(
-              color: _accentColor.withOpacity(opacity),
+              color: _accentColor.withValues(alpha: opacity),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(16.r),
                 bottomLeft: Radius.circular(16.r),
@@ -458,11 +458,11 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
       width: 38.w,
       height: 38.w,
       decoration: BoxDecoration(
-        color: _accentColor.withOpacity(0.08),
+    color: _accentColor.withValues(alpha: 0.08),
         shape: BoxShape.circle,
-        border: outlined
-            ? Border.all(color: _accentColor.withOpacity(0.45), width: 1.3)
-            : null,
+    border: outlined
+      ? Border.all(color: _accentColor.withValues(alpha: 0.45), width: 1.3)
+      : null,
       ),
       child: Center(
         child: AnimatedBuilder(
