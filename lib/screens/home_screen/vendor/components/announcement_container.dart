@@ -6,23 +6,135 @@ import '../../../../constants/text_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 import '../../../../data/models/documents.dart';
 import '../../../../pages/order_details/regular/components/banner.dart';
+import '../../document_approval_seen_storage.dart';
 
-class AnnouncementContainer extends StatelessWidget {
+/// Announcement container now handles three cases:
+/// - Account approved (transient banner shown when recent or unseen)
+/// - Documents under review (all uploaded, status = Created)
+/// - Documents rejected (status = Rejected)
+class AnnouncementContainer extends StatefulWidget {
   const AnnouncementContainer({
     super.key,
     this.doc,
     required this.onPressed,
+    required this.userId,
   });
 
   final Document? doc;
   final VoidCallback onPressed;
+  final String userId;
+
+  @override
+  State<AnnouncementContainer> createState() => _AnnouncementContainerState();
+}
+
+class _AnnouncementContainerState extends State<AnnouncementContainer> {
+  bool _hasSeenApproval = false;
+  bool _checkedSeen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSeenFlag();
+  }
+
+  Future<void> _loadSeenFlag() async {
+    final seen = await DocumentApprovalSeenStorage.hasSeen(widget.userId);
+    if (mounted) {
+      setState(() {
+        _hasSeenApproval = seen;
+        _checkedSeen = true;
+      });
+    }
+  }
+
+  Future<void> _markSeen() async {
+    await DocumentApprovalSeenStorage.markSeen(widget.userId);
+    if (mounted) {
+      setState(() {
+        _hasSeenApproval = true;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final doc = widget.doc;
+
+    final bool allUploaded = (doc?.isIdDocUploaded == true) &&
+        (doc?.isPhotoFileUploaded == true) &&
+        (doc?.isBvnUploaded == true);
+
+    final bool isPending = allUploaded && (doc?.status.isCreated == true);
+    final bool isRejected = doc?.status.isRejected == true;
+    final bool isApproved = doc?.status.isApproved == true;
+
+    // If approved, show a transient approval banner only when unseen or
+    // the updatedOn timestamp is within the last 5 minutes.
+    if (isApproved && _checkedSeen) {
+      final updatedOn = doc?.updatedOn;
+      final bool recentlyUpdated = updatedOn != null &&
+          DateTime.now().difference(updatedOn).inMinutes < 5;
+
+      if (!_hasSeenApproval || recentlyUpdated) {
+        return AnimatedAlertBanner(
+          borderRadius: BorderRadius.circular(12.0.r),
+          child: MaterialButton(
+            onPressed: () async {
+              await _markSeen();
+            },
+            elevation: 0,
+            highlightElevation: 0,
+            color: announcementBGColor,
+            padding: EdgeInsets.symmetric(
+              horizontal: 12.0.w,
+              vertical: 8.0.h,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.0.r),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Account approved',
+                        style: Work4MeTextStyle.body2SemiBold,
+                      ),
+                      Text(
+                        'Your account has been approved. You can now access all features.',
+                        style: Work4MeTextStyle.caption2Regular,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.0.w),
+                Container(
+                  padding: EdgeInsets.all(6.0.sp),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: epicBlue,
+                  ),
+                  child: Icon(
+                    Icons.check_circle,
+                    color: Colors.white,
+                    size: 20.0.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    }
+
+    // Default pending/rejected/announcement behavior
     return AnimatedAlertBanner(
       borderRadius: BorderRadius.circular(12.0.r),
       child: MaterialButton(
-        onPressed: onPressed,
+        onPressed: widget.onPressed,
         elevation: 0,
         highlightElevation: 0,
         color: announcementBGColor,
@@ -40,11 +152,19 @@ class AnnouncementContainer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    Work4MeText.announcement,
+                    isRejected
+                        ? 'Documents rejected'
+                        : isPending
+                            ? 'Documents under review'
+                            : Work4MeText.announcement,
                     style: Work4MeTextStyle.body2SemiBold,
                   ),
                   Text(
-                    Work4MeText.announcementSubText,
+                    isRejected
+                        ? 'Some of your documents were rejected. Please re-upload them to continue.'
+                        : isPending
+                            ? 'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.'
+                            : Work4MeText.announcementSubText,
                     style: Work4MeTextStyle.caption2Regular,
                   ),
                 ],

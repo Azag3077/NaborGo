@@ -140,6 +140,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                             if (doc != null)
                               AnnouncementContainer(
                                 doc: doc,
+                                userId: userProfile.id,
                                 onPressed: () =>
                                     mainNotifier.onAnnouncement(context, doc),
                               ),
