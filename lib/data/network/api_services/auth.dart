@@ -27,11 +27,7 @@ class AuthApiService {
         'email': email,
         'phoneNumber': phoneNumber,
         'password': password,
-        'emailVerificationCode': emailCode,
-        'PhoneVerificationCode': phoneCode,
-
-        /// Send this fields only if their values are available
-        // if (phoneCode.isNotEmpty) 'PhoneVerificationCode': phoneCode,
+        // Verification codes intentionally not sent in payload
       };
 
       String endpoint;
@@ -84,7 +80,7 @@ class AuthApiService {
     final formData = FormData.fromMap({
       'Email': email,
       'Password': password,
-      'EmailVerificationCode': emailCode,
+      // Verification codes intentionally not sent in payload
       'VendorName': vendorName,
       'Address': address,
       'City': city,
@@ -94,9 +90,6 @@ class AuthApiService {
       'FirstName': firstname,
       'LastName': lastname,
       'PhoneNumber': phoneNumber,
-
-      /// Send this fields only if their values are available
-      if (phoneCode.isNotEmpty) 'PhoneVerificationCode': phoneCode,
       if (photoFile != null)
         'PhotoFile': await MultipartFile.fromFile(
           photoFile,
