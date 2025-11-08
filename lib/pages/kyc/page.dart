@@ -20,6 +20,12 @@ class KycGetStartedPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(kycGetStartedPageProvider);
 
+    final bool allUploaded = (document?.isIdDocUploaded == true) &&
+        (document?.isPhotoFileUploaded == true) &&
+        (document?.isBvnUploaded == true);
+
+    final bool isPending = allUploaded && (document?.status.isCreated == true);
+
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
@@ -75,11 +81,28 @@ class KycGetStartedPage extends ConsumerWidget {
             isCompleted: document?.isBvnUploaded,
           ),
           48.0.verticalSpace,
-          AppButton.filled(
-            text: 'Continue',
-            padding: EdgeInsets.symmetric(vertical: 14.0.h),
-            onPressed: () => notifier.onContinue(context, document),
-          ),
+          if (isPending)
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 12.0.w),
+              decoration: BoxDecoration(
+                color: announcementBGColor,
+                borderRadius: BorderRadius.circular(8.0.r),
+              ),
+              child: Text(
+                'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.',
+                style: TextStyle(
+                  fontSize: 14.0.spMin,
+                  height: 1.4,
+                ),
+              ),
+            )
+          else
+            AppButton.filled(
+              text: 'Continue',
+              padding: EdgeInsets.symmetric(vertical: 14.0.h),
+              onPressed: () => notifier.onContinue(context, document),
+            ),
         ],
       ),
       bottomNavigationBar: const PrivacyPolicyText(),
