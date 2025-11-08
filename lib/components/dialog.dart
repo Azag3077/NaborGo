@@ -53,7 +53,7 @@ class ConfirmActionBottomSheetContent extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.spMin,
-                color: Colors.black.withOpacity(0.66),
+                color: Colors.black.withValues(alpha: 0.66),
                 height: 1.25,
               ),
             ),

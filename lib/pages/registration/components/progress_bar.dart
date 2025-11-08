@@ -23,8 +23,8 @@ class PasswordStrengthProgressBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: strength,
                 minHeight: 8.h,
-                backgroundColor:
-                    Theme.of(context).dividerColor.withOpacity(0.4),
+        backgroundColor:
+          Theme.of(context).dividerColor.withValues(alpha: 0.4),
                 color: _colorForStrength(scheme, strength),
               ),
             ),

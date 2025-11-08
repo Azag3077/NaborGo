@@ -100,7 +100,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         title: 'Verify your phone number',
         widget: VerifyCodeView(
           isEmail: false,
-          canSkip: true,
+          // Do not allow skipping verification
+          canSkip: false,
           shouldRegister: args.role.isCurrentUserCustomer,
         ),
       ),
