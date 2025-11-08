@@ -3,6 +3,9 @@ import 'package:uuid/uuid.dart';
 
 import 'api_response.dart';
 import 'dio_client.dart';
+import 'api_services/auth.dart';
+import 'constants.dart';
+import 'package:flutter/foundation.dart';
 import '../../core/services/auth_redirect.dart';
 import '../../core/services/auth_manager.dart';
 
@@ -47,18 +50,100 @@ class CustomInterceptor extends Interceptor {
     final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
     final bool isRetryable = _shouldRetry(err) && attempt < _retry;
 
-    // If the server says the user is unauthenticated, clear local auth
-    // storage and redirect to login once. We avoid importing UI code
-    // directly to prevent circular imports; `AuthRedirect` is a tiny
-    // helper set up at app startup to perform navigation.
+    // If the server says the user is unauthenticated, attempt a token
+    // refresh first (unless this request was the refresh endpoint). If
+    // refresh fails, perform centralized cleanup and redirect to login.
     final status = err.response?.statusCode;
     if (status == 401 && !_hasRedirected) {
+      // Avoid attempting to refresh when the failing request *is* the
+      // refresh endpoint itself to prevent loops.
+      final isRefreshRequest = requestOptions.path == refreshTokensEndpoint;
+
+      if (!isRefreshRequest) {
+        debugPrint('[Interceptor] Received 401 for ${requestOptions.path}. Attempting token refresh...');
+        // First try the lightweight client-level refresh which updates tokens
+        // directly from the refresh endpoint. This reduces dependency on
+        // higher-level API behavior and keeps the flow simple.
+        try {
+          await DioClient.refreshToken();
+
+          if (DioClient.tokens != null) {
+            debugPrint('[Interceptor] Refresh succeeded; retrying original request with new token.');
+            requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
+
+            final retryResponse = await DioClient.dio.request(
+              requestOptions.path,
+              data: requestOptions.data,
+              queryParameters: requestOptions.queryParameters,
+              cancelToken: requestOptions.cancelToken,
+              options: Options(
+                method: requestOptions.method,
+                headers: requestOptions.headers,
+                responseType: requestOptions.responseType,
+                contentType: requestOptions.contentType,
+                extra: {
+                  ...requestOptions.extra,
+                  'requestAttempt': attempt + 1,
+                },
+                followRedirects: requestOptions.followRedirects,
+                validateStatus: requestOptions.validateStatus,
+                receiveDataWhenStatusError:
+                    requestOptions.receiveDataWhenStatusError,
+                sendTimeout: requestOptions.sendTimeout,
+                receiveTimeout: requestOptions.receiveTimeout,
+              ),
+            );
+
+            return handler.resolve(retryResponse);
+          }
+        } catch (e) {
+          debugPrint('[Interceptor] DioClient.refreshToken failed: $e');
+          // Fall back to higher-level API flow which also returns user data
+          // and handles specific backend error messages.
+          try {
+            final refreshResp = await AuthApiService.loginWithTokens();
+            if (refreshResp.error == null && DioClient.tokens != null) {
+              debugPrint('[Interceptor] AuthApiService.loginWithTokens succeeded; retrying request.');
+              requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
+
+              final retryResponse = await DioClient.dio.request(
+                requestOptions.path,
+                data: requestOptions.data,
+                queryParameters: requestOptions.queryParameters,
+                cancelToken: requestOptions.cancelToken,
+                options: Options(
+                  method: requestOptions.method,
+                  headers: requestOptions.headers,
+                  responseType: requestOptions.responseType,
+                  contentType: requestOptions.contentType,
+                  extra: {
+                    ...requestOptions.extra,
+                    'requestAttempt': attempt + 1,
+                  },
+                  followRedirects: requestOptions.followRedirects,
+                  validateStatus: requestOptions.validateStatus,
+                  receiveDataWhenStatusError:
+                      requestOptions.receiveDataWhenStatusError,
+                  sendTimeout: requestOptions.sendTimeout,
+                  receiveTimeout: requestOptions.receiveTimeout,
+                ),
+              );
+
+              return handler.resolve(retryResponse);
+            }
+          } catch (e2) {
+            debugPrint('[Interceptor] AuthApiService.loginWithTokens also failed: $e2');
+          }
+        }
+      }
+
       _hasRedirected = true;
       try {
         // Centralized cleanup
         await AuthManager.clearLocalAuth();
       } catch (_) {}
 
+      debugPrint('[Interceptor] Redirecting to login after failed refresh.');
       // Trigger UI navigation (no-op if not set).
       AuthRedirect.trigger();
     }
