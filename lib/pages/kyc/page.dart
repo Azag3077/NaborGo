@@ -67,11 +67,12 @@ class KycGetStartedPage extends ConsumerWidget {
                 'picture on the identification document.',
             isCompleted: document?.isPhotoFileUploaded,
           ),
-          const _ListTile(
+          _ListTile(
             leadingImage: ImageAssetNames.idCard,
             title: 'BVN',
             subtitle: 'Verify your identity using your '
                 'Bank Verification Number.',
+            isCompleted: document?.isBvnUploaded,
           ),
           48.0.verticalSpace,
           AppButton.filled(
