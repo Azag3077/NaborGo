@@ -9,6 +9,7 @@ import '../../../components/app_buttons.dart';
 import '../../../components/text_field_with_improve_with_ai.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
+import '../../../../utils/providers.dart';
 import '../../../data/models/service.dart';
 import '../../vendor_profile/components/media_picker.dart';
 import '../components/services_bottom_sheet.dart';
@@ -23,6 +24,7 @@ class FormFieldsPage extends ConsumerWidget {
     final state = ref.watch(vendorRegistrationProvider);
     final vendorNotifier = ref.read(vendorRegistrationProvider.notifier);
     final notifier = ref.read(registrationPageProvider.notifier);
+  final statesAsync = ref.watch(statesFutureProvider);
 
     final disableActionButton = state.businessName.isEmpty ||
         state.services.toList().any((s) => s.name == null) ||
@@ -31,6 +33,7 @@ class FormFieldsPage extends ConsumerWidget {
         state.state == null;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F9FC),
       body: ListView(
         padding: EdgeInsets.symmetric(
           horizontal: 16.0.w,
@@ -53,6 +56,20 @@ class FormFieldsPage extends ConsumerWidget {
             hintText: Work4MeText.stateHintText,
             text: state.state,
             validator: Validator.validateName,
+            leading: statesAsync.when(
+              data: (_) => null,
+              loading: () => SizedBox.square(
+                dimension: 20.0.w,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 2.0.w),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.0.w,
+                    color: epicBlue,
+                  ),
+                ),
+              ),
+              error: (_, __) => null,
+            ),
             onPressed: () => vendorNotifier.onTapState(context),
           ),
           ChevronButton(
@@ -61,7 +78,23 @@ class FormFieldsPage extends ConsumerWidget {
             hintText: Work4MeText.cityHintText,
             text: state.city,
             validator: Validator.validateName,
-            onPressed: () => vendorNotifier.onTapLocalGovernment(context),
+            onPressed: state.state == null
+                ? null
+                : () => vendorNotifier.onTapLocalGovernment(context),
+            leading: ref.watch(citiesFutureProvider).when(
+              data: (_) => null,
+              loading: () => SizedBox.square(
+                dimension: 20.0.w,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 2.0.w),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.0.w,
+                    color: epicBlue,
+                  ),
+                ),
+              ),
+              error: (_, __) => null,
+            ),
           ),
           CustomTextFormField(
             labelIcon: Icons.place,
@@ -75,27 +108,35 @@ class FormFieldsPage extends ConsumerWidget {
             autofillHints: const [AutofillHints.addressCityAndState],
           ),
           const Divider(),
+
+          // Services list - each service is rendered as a separate card for clarity
           ...state.services.asMap().entries.map((entry) {
-            return ServicePicker(
-              count: entry.key + 1,
-              service: entry.value,
-              onServiceSelected: (id, name) => vendorNotifier.updateService(
-                  index: entry.key, id: id, name: name),
-              onDescriptionChanged: (value) => vendorNotifier.updateService(
-                  index: entry.key, description: value),
-              onRemoveField: state.services.length == 1
-                  ? null
-                  : () => vendorNotifier.removeService(entry.key),
-            );
-          }),
-          if (state.services.length < 2)
-            TextButton.icon(
-              onPressed: vendorNotifier.addService,
-              style: TextButton.styleFrom(
-                foregroundColor: epicBlue,
+            return Padding(
+              padding: EdgeInsets.only(top: 12.0.h),
+              child: ServicePicker(
+                count: entry.key + 1,
+                service: entry.value,
+                onServiceSelected: (id, name) => vendorNotifier.updateService(
+                    index: entry.key, id: id, name: name),
+                onDescriptionChanged: (value) => vendorNotifier.updateService(
+                    index: entry.key, description: value),
+                onRemoveField: state.services.length == 1
+                    ? null
+                    : () => vendorNotifier.removeService(entry.key),
               ),
-              icon: Icon(Icons.add, color: epicBlue),
-              label: const Text('Add another service'),
+            );
+          }).toList(),
+          if (state.services.length < 2)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: vendorNotifier.addService,
+                style: TextButton.styleFrom(
+                  foregroundColor: epicBlue,
+                ),
+                icon: Icon(Icons.add, color: epicBlue),
+                label: const Text('Add another service'),
+              ),
             ),
         ],
       ),
