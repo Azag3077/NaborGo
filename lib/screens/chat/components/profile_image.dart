@@ -50,6 +50,7 @@ class ProfileImage extends StatelessWidget {
             dimension: _dimension,
             rounded: true,
             fit: BoxFit.cover,
+            onTap: onTap,
           ),
           if (isActive != null)
             Positioned(

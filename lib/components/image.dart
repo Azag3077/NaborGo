@@ -71,12 +71,14 @@ class ThrottledExtendedImage extends StatefulWidget {
     this.fit = BoxFit.cover,
     this.width,
     this.height,
+    this.onTap,
   });
 
   final String url;
   final BoxFit? fit;
   final double? width;
   final double? height;
+  final VoidCallback? onTap;
 
   @override
   State<ThrottledExtendedImage> createState() => _ThrottledExtendedImageState();
@@ -126,17 +128,26 @@ class _ThrottledExtendedImageState extends State<ThrottledExtendedImage> {
                 return IgnorePointer(child: _ImagePlaceHolder());
 
               case LoadState.completed:
-                return ExtendedRawImage(
-                  image: state.extendedImageInfo?.image,
-                  height: widget.height,
-                  width: widget.width,
-                  fit: widget.fit,
+                return GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: widget.onTap,
+                  child: ExtendedRawImage(
+                    image: state.extendedImageInfo?.image,
+                    height: widget.height,
+                    width: widget.width,
+                    fit: widget.fit,
+                  ),
                 );
               case LoadState.failed:
                 return ColoredBox(
                   color: Colors.grey.shade200,
                   child: InkWell(
-                    onTap: state.reLoadImage,
+                    onTap: () {
+                      // Try reload first
+                      state.reLoadImage();
+                      // Also forward tap to parent (e.g., open profile)
+                      if (widget.onTap != null) widget.onTap!();
+                    },
                     child: Center(
                       child: FittedBox(
                         child: Padding(
@@ -209,6 +220,7 @@ class ImageLoader1 extends StatelessWidget {
     this.dimension,
     this.radius = 0.0,
     this.rounded = false,
+    this.onTap,
   });
 
   final String image;
@@ -218,6 +230,7 @@ class ImageLoader1 extends StatelessWidget {
   final double? dimension;
   final double radius;
   final bool rounded;
+  final VoidCallback? onTap;
 
   double get _radius {
     if (rounded) {
@@ -243,6 +256,7 @@ class ImageLoader1 extends StatelessWidget {
               fit: fit,
               width: _width,
               height: _height,
+              onTap: onTap,
             )
           : Uri.encodeFull(image).pathIsAsset
               ? Image.asset(
