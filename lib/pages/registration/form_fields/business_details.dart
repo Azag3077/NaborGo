@@ -26,11 +26,17 @@ class FormFieldsPage extends ConsumerWidget {
     final notifier = ref.read(registrationPageProvider.notifier);
   final statesAsync = ref.watch(statesFutureProvider);
 
-    final disableActionButton = state.businessName.isEmpty ||
-        state.services.toList().any((s) => s.name == null) ||
-        state.businessAddress.isEmpty ||
-        state.city == null ||
-        state.state == null;
+  // Require a minimum number of media files across all services.
+  final totalMediaCount = state.services.fold<int>(
+    0, (sum, s) => sum + (s.images.length));
+  const minRequiredMedia = 3;
+
+  final disableActionButton = state.businessName.isEmpty ||
+    state.services.toList().any((s) => s.name == null) ||
+    state.businessAddress.isEmpty ||
+    state.city == null ||
+    state.state == null ||
+    totalMediaCount < minRequiredMedia;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -111,9 +117,13 @@ class FormFieldsPage extends ConsumerWidget {
 
           // Services list - each service is rendered as a separate card for clarity
           ...state.services.asMap().entries.map((entry) {
+            // Use a stable key per service so Flutter doesn't reuse stateful
+            // widgets across list changes which can cause pickerId mixups.
+            final stableId = entry.value.uid;
             return Padding(
               padding: EdgeInsets.only(top: 12.0.h),
               child: ServicePicker(
+                key: ValueKey(stableId),
                 count: entry.key + 1,
                 service: entry.value,
                 onServiceSelected: (id, name) => vendorNotifier.updateService(
@@ -123,6 +133,8 @@ class FormFieldsPage extends ConsumerWidget {
                 onRemoveField: state.services.length == 1
                     ? null
                     : () => vendorNotifier.removeService(entry.key),
+        onMediaChanged: (images) => vendorNotifier.updateService(
+          index: entry.key, images: images),
               ),
             );
           }).toList(),
@@ -136,6 +148,20 @@ class FormFieldsPage extends ConsumerWidget {
                 ),
                 icon: Icon(Icons.add, color: epicBlue),
                 label: const Text('Add another service'),
+              ),
+            ),
+          // Validation hint: require at least `minRequiredMedia` files across
+          // all services. Show current progress so user knows what's missing.
+          if (totalMediaCount < minRequiredMedia)
+            Padding(
+              padding: EdgeInsets.only(top: 12.0.h, left: 4.0.w, right: 4.0.w),
+              child: Text(
+                'Please attach at least $minRequiredMedia media files (${totalMediaCount}/$minRequiredMedia)',
+                style: TextStyle(
+                  color: Colors.red.shade700,
+                  fontSize: 13.0.spMin,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
         ],
@@ -175,10 +201,12 @@ class ServicePicker extends StatefulWidget {
     required this.count,
     required this.onDescriptionChanged,
     required this.onServiceSelected,
+    this.onMediaChanged,
   });
 
   final int count;
   final SelectedService? service;
+  final ValueChanged<Set<String>>? onMediaChanged;
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
   final Function(int id, String name) onServiceSelected;
@@ -262,6 +290,11 @@ class _ServicePickerState extends State<ServicePicker> {
         ),
         12.0.verticalSpace,
         MediaPickerButton(
+          pickerId: 'service-${widget.service?.uid ?? widget.count}',
+          onChanged: widget.onMediaChanged,
+          // Preserve previously-selected images so the picker shows them
+          // when the user returns to this screen.
+          initialImages: widget.service?.images ?? {},
           child: Row(
             spacing: 8.0.w,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -289,25 +322,29 @@ class _ServicePickerState extends State<ServicePicker> {
 }
 
 class SelectedService {
-  const SelectedService({
+  SelectedService({
+    required this.uid,
     this.id,
     this.name,
     this.description,
     this.images = const {},
   });
 
+  final String uid;
   final int? id;
   final String? name;
   final String? description;
   final Set<String> images;
 
   SelectedService copyWith({
+    String? uid,
     int? id,
     String? name,
     String? description,
     Set<String>? images,
   }) {
     return SelectedService(
+      uid: uid ?? this.uid,
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,

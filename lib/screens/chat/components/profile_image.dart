@@ -22,8 +22,10 @@ class ProfileImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget content;
+
     if (imageUrl == null || imageUrl!.isEmpty) {
-      return SizedBox.square(
+      content = SizedBox.square(
         dimension: _dimension,
         child: Container(
           padding: const EdgeInsets.all(4.0),
@@ -40,11 +42,8 @@ class ProfileImage extends StatelessWidget {
           ),
         ),
       );
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
+    } else {
+      content = Stack(
         children: <Widget>[
           ImageLoader1(
             imageUrl!,
@@ -74,7 +73,12 @@ class ProfileImage extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: content,
     );
   }
 }

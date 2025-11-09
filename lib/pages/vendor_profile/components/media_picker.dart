@@ -11,6 +11,7 @@ import 'media_picker/provider.dart';
 class MediaPickerButton extends ConsumerStatefulWidget {
   const MediaPickerButton({
     super.key,
+    required this.pickerId,
     this.child,
     this.offset,
     this.onChanged,
@@ -21,6 +22,7 @@ class MediaPickerButton extends ConsumerStatefulWidget {
 
   final Widget? child;
   final Offset? offset;
+  final String pickerId;
   final int maxLength;
   final bool displayImage;
   final Set<String> initialImages;
@@ -35,29 +37,32 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(mediaPickerStateProvider.notifier);
+      final notifier = ref.read(mediaPickerStateProvider(widget.pickerId).notifier);
       notifier.initialize(widget.initialImages, widget.maxLength);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(mediaPickerStateProvider);
-    final notifier = ref.read(mediaPickerStateProvider.notifier);
+  final state = ref.watch(mediaPickerStateProvider(widget.pickerId));
+  final notifier = ref.read(mediaPickerStateProvider(widget.pickerId).notifier);
+
+  final filePaths = state.filePaths;
+  final isOpened = state.isOpened;
 
     return PopupMenuButton<int>(
-      onOpened: notifier.onOpened,
-      onCanceled: notifier.onCanceled,
-      offset: widget.offset ??
-          Offset(
-              0,
-              -170.0.h -
-                  (state.filePaths.isEmpty ? 0 : 12.0.h) - // The divider height
-                  (state.filePaths.length *
-                      (42.0.w + // The image height
-                          12.0.h + // The top and bottom padding
-                          12.0.h // The gap between each button
-                      ))),
+  onOpened: () => notifier.onOpened(),
+  onCanceled: () => notifier.onCanceled(),
+    offset: widget.offset ??
+      Offset(
+        0,
+        -170.0.h -
+          (filePaths.isEmpty ? 0 : 12.0.h) - // The divider height
+          (filePaths.length *
+            (42.0.w + // The image height
+              12.0.h + // The top and bottom padding
+              12.0.h // The gap between each button
+            ))),
       position: PopupMenuPosition.under,
       color: Colors.white,
       itemBuilder: (BuildContext context) {
@@ -91,12 +96,12 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
           },
         ).toList();
       },
-      child: Container(
+            child: Container(
         padding: const EdgeInsets.all(12.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6.0.r),
           border: Border.all(
-            color: state.isOpened ? epicBlue : Colors.grey.shade300,
+                    color: isOpened ? epicBlue : Colors.grey.shade300,
             width: 1.5.h,
           ),
         ),
@@ -123,7 +128,7 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
                     ),
                     const SizedBox(width: 8.0),
                     AnimatedRotation(
-                      turns: state.isOpened ? 0.0 : .25,
+                      turns: isOpened ? 0.0 : .25,
                       duration: 300.ms,
                       child: Icon(
                         Icons.expand_less,
@@ -133,21 +138,31 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
                   ],
                 ),
             if (widget.displayImage) ...[
-              if (state.filePaths.isNotEmpty)
+              if (filePaths.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 0.0.h),
                   child: Divider(
                     height: 0,
                     thickness: 1.2.h,
-                    color: state.isOpened ? epicBlue : Colors.grey.shade300,
+                    color: isOpened ? epicBlue : Colors.grey.shade300,
                   ),
                 ),
-              ...state.filePaths.map((path) {
+              ...filePaths.map((path) {
                 return _MediaDetailsContainer(
                   key: ValueKey(path),
                   image: path,
                   onTapImage: () => notifier.previewImage(context, path),
-                  onRemoveImage: () => notifier.removeImage(path),
+                  onRemoveImage: () {
+                    // Update local picker state
+
+                    notifier.removeImage(path);
+
+                    // Compute updated set and notify parent if provided so
+                    // the outer form can persist the change (and re-evaluate
+                    // validation such as disabling Continue).
+                    final updated = filePaths.where((p) => p != path).toSet();
+                    if (widget.onChanged != null) widget.onChanged!(updated);
+                  },
                 );
               }),
             ],

@@ -30,11 +30,12 @@ class Document {
 
 enum ApprovalStatus {
   $Created,
+  $PreApprovedBySystem,
   $Approved,
   $Rejected,
   $PreRejectedBySystem;
 
-  bool get isCreated => this == $Created;
+  bool get isCreated => this == $Created || this == $PreApprovedBySystem || this == $PreRejectedBySystem;
 
   bool get isApproved => this == $Approved;
 

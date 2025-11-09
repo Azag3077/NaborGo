@@ -25,7 +25,7 @@ class _State {
     this.state,
     this.city,
     this.businessAddress = '',
-    this.services = const [SelectedService()],
+    this.services = const [],
     this.bank,
     this.accountNumber = '',
   });
@@ -62,7 +62,14 @@ class _State {
 
 class _Notifier extends AutoDisposeNotifier<_State> {
   @override
-  _State build() => const _State();
+  _State build() {
+    // Ensure we have at least one service with a stable uid when the
+    // registration flow starts.
+    final initialService = SelectedService(
+      uid: DateTime.now().microsecondsSinceEpoch.toString(),
+    );
+    return _State(services: [initialService]);
+  }
 
   void onBusinessNameChanged(String value) =>
       state = state.copyWith(businessName: value.trim());
@@ -80,6 +87,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     String? description,
     Set<String>? images,
   }) {
+    if (images != null) {
+      debugPrint('vendor.updateService index=$index images=${images.length}');
+    }
     final services = List.from(state.services);
     final service = state.services.elementAt(index);
     services[index] = service.copyWith(
@@ -91,8 +101,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(services: [...services]);
   }
 
-  void addService() => state =
-      state.copyWith(services: [...state.services, const SelectedService()]);
+  void addService() {
+    final newService = SelectedService(uid: DateTime.now().microsecondsSinceEpoch.toString());
+    state = state.copyWith(services: [...state.services, newService]);
+  }
 
   void removeService(int index) {
     final services = state.services;
