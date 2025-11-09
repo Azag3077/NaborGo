@@ -45,6 +45,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
       surfaceTintColor: Colors.transparent,
 
       title: GestureDetector(
+        behavior: HitTestBehavior.translucent,
         onTap: onProfile,
         child: Row(
           spacing: 10.0.w,
@@ -53,7 +54,8 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
               tag: 'UserProfileImageFromHomeToAccountPage',
               child: ProfileImage(
                 imageUrl: imageUrl,
-                dimension: 40.0.w,
+                  dimension: 40.0.w,
+                  onTap: onProfile,
               ),
             ),
             Expanded(
@@ -243,12 +245,14 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           GestureDetector(
+            behavior: HitTestBehavior.translucent,
             onTap: onProfileImage ?? onProfile,
             child: Hero(
               tag: 'UserProfileImageFromHomeToAccountPage',
               child: ProfileImage(
                 imageUrl: imageUrl,
                 dimension: 42.0.w,
+                onTap: onProfileImage ?? onProfile,
               ),
             ),
           ),
