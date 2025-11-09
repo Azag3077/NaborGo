@@ -14,7 +14,6 @@ import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
 import '../../components/permission_gate.dart';
-import '../search_screen/search_screen.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
 import 'unattended_order_count_notifier.dart';
@@ -80,10 +79,10 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
           ]
         : <Widget>[
             const VendorHomeScreen(),
-            const SearchScreen(),
             const HelpFeedPage(2),
             const WalletPage(),
             const OrdersPage(isCustomer: false),
+            const NotificationPage(),
           ];
 
     return PopScope(
@@ -190,15 +189,9 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 activeIcon: Work4MeSvgAssets.homeFill,
               ),
               CustomBottomNavBarItem(
-                label: 'Chats',
-                icon: Work4MeSvgAssets.chatOutline,
-                activeIcon: Work4MeSvgAssets.chatFill,
-              ),
-              CustomBottomNavBarItem(
                 label: 'Community',
                 icon: Work4MeSvgAssets.groupsOutline,
                 activeIcon: Work4MeSvgAssets.groupsFill,
-                // dimension: 28.0.w,
               ),
               CustomBottomNavBarItem(
                 label: 'Earnings',
@@ -210,6 +203,11 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 icon: Work4MeSvgAssets.orderOutline,
                 activeIcon: Work4MeSvgAssets.orderFill,
                 badge: badgeCount,
+              ),
+              CustomBottomNavBarItem(
+                label: 'Notifications',
+                icon: Work4MeSvgAssets.notificationOutline,
+                activeIcon: Work4MeSvgAssets.notificationFill,
               ),
             ]
           ],
