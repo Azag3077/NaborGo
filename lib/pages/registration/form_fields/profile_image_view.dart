@@ -37,7 +37,9 @@ class ProfileImageView extends ConsumerWidget {
               tag: profilePhoto ?? '',
               child: ProfileImage(
                 imageUrl: profilePhoto,
-                dimension: 164.0.w,
+                // Increase displayed/capture area so users get a larger preview
+                // and tap target when setting their profile photo.
+                dimension: 220.0.w,
                 onTap: () => _onPreviewImage(context),
               ),
             ),
@@ -68,12 +70,6 @@ class ProfileImageView extends ConsumerWidget {
               ),
               onChanged: (value) => notifier.updateProfilePhoto(value.last),
             ),
-          ),
-          36.0.verticalSpace,
-          AppButton.text(
-            text: 'Skip for now',
-            foregroundColor: Colors.grey.shade600,
-            onPressed: notifier.moveToNext,
           ),
           18.0.verticalSpace,
           AppButton.filled(

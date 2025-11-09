@@ -26,11 +26,15 @@ class FormFieldsPage extends ConsumerWidget {
     final notifier = ref.read(registrationPageProvider.notifier);
   final statesAsync = ref.watch(statesFutureProvider);
 
-    final disableActionButton = state.businessName.isEmpty ||
-        state.services.toList().any((s) => s.name == null) ||
-        state.businessAddress.isEmpty ||
-        state.city == null ||
-        state.state == null;
+  final hasNoMedia = state.services.isEmpty ||
+    state.services.every((s) => s.images.isEmpty);
+
+  final disableActionButton = state.businessName.isEmpty ||
+    state.services.toList().any((s) => s.name == null) ||
+    state.businessAddress.isEmpty ||
+    state.city == null ||
+    state.state == null ||
+    hasNoMedia;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -123,6 +127,8 @@ class FormFieldsPage extends ConsumerWidget {
                 onRemoveField: state.services.length == 1
                     ? null
                     : () => vendorNotifier.removeService(entry.key),
+        onMediaChanged: (images) => vendorNotifier.updateService(
+          index: entry.key, images: images),
               ),
             );
           }).toList(),
@@ -175,10 +181,12 @@ class ServicePicker extends StatefulWidget {
     required this.count,
     required this.onDescriptionChanged,
     required this.onServiceSelected,
+    this.onMediaChanged,
   });
 
   final int count;
   final SelectedService? service;
+  final ValueChanged<Set<String>>? onMediaChanged;
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
   final Function(int id, String name) onServiceSelected;
@@ -262,6 +270,10 @@ class _ServicePickerState extends State<ServicePicker> {
         ),
         12.0.verticalSpace,
         MediaPickerButton(
+          onChanged: widget.onMediaChanged,
+          // Preserve previously-selected images so the picker shows them
+          // when the user returns to this screen.
+          initialImages: widget.service?.images ?? {},
           child: Row(
             spacing: 8.0.w,
             mainAxisAlignment: MainAxisAlignment.center,

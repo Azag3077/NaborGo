@@ -100,10 +100,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       showSnackBar('Can not upload more than $_maxMediaLength media');
     }
 
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
+  final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
 
-    if (onChanged != null) return onChanged.call(filePaths.toSet());
-    state = state.copyWith(filePaths: filePaths.toSet());
+  // Always update local preview state so the picker shows selected items.
+  state = state.copyWith(filePaths: filePaths.toSet());
+
+  // Notify parent if it provided a callback.
+  if (onChanged != null) onChanged.call(filePaths.toSet());
   }
 
   Future<void> _takePicture(ValueChanged<Set<String>>? onChanged) async {
@@ -113,13 +116,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final result = await ImagePicker().pickImage(source: ImageSource.camera);
     _isPicking = false;
 
-    if (result == null) return;
+  if (result == null) return;
 
-    final lst = [...state.filePaths, result.path];
-    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
+  final lst = [...state.filePaths, result.path];
+  final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
 
-    if (onChanged != null) return onChanged.call(filePaths.toSet());
-    state = state.copyWith(filePaths: filePaths.toSet());
+  // Update local preview state first, then notify parent.
+  state = state.copyWith(filePaths: filePaths.toSet());
+  if (onChanged != null) onChanged.call(filePaths.toSet());
   }
 
   bool _canPickMoreMedia() {

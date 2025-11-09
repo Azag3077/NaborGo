@@ -147,7 +147,16 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
                   key: ValueKey(path),
                   image: path,
                   onTapImage: () => notifier.previewImage(context, path),
-                  onRemoveImage: () => notifier.removeImage(path),
+                  onRemoveImage: () {
+                    // Update local picker state
+                    notifier.removeImage(path);
+
+                    // Compute updated set and notify parent if provided so
+                    // the outer form can persist the change (and re-evaluate
+                    // validation such as disabling Continue).
+                    final updated = state.filePaths.where((p) => p != path).toSet();
+                    if (widget.onChanged != null) widget.onChanged!(updated);
+                  },
                 );
               }),
             ],
