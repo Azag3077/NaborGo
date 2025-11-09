@@ -164,7 +164,7 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
                         ? 'Some of your documents were rejected. Please re-upload them to continue.'
                         : isPending
                             ? 'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.'
-                            : Work4MeText.announcementSubText,
+                            : '',
                     style: Work4MeTextStyle.caption2Regular,
                   ),
                 ],

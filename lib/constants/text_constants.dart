@@ -116,8 +116,7 @@ class Work4MeText {
   static const startsFrom = 'Starts from';
   static const updateProfile = 'Update Profile';
   static const announcement = 'Announcement';
-  static const announcementSubText =
-      'Please complete your profile to start enjoying this service.';
+  // announcementSubText removed — do not use this fallback; keep 'announcement' only
   static const noOrder = 'No order placed yet.';
   static const noOrderSubText = 'Please update your profile to receive orders.';
   static const acceptOrder = 'Accept Order';
