@@ -38,47 +38,57 @@ Future<int> _getNetworkImageSizeInBytes(String imageUrl) async {
 final mediaHeaderFutureProvider = FutureProvider.family<int, String>(
     (_, url) => _getNetworkImageSizeInBytes(url));
 
-final mediaPickerStateProvider =
-    AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
+final mediaPickerStateProvider = AutoDisposeNotifierProvider.family<
+  _Notifier, _State, String>(_Notifier.new);
 
 class _State {
   const _State({
-    this.isOpened = false,
     this.filePaths = const {},
+    this.isOpened = false,
   });
 
   final Set<String> filePaths;
   final bool isOpened;
 
   _State copyWith({
-    bool? isOpened,
     Set<String>? filePaths,
+    bool? isOpened,
   }) {
     return _State(
-      isOpened: isOpened ?? this.isOpened,
       filePaths: filePaths ?? this.filePaths,
+      isOpened: isOpened ?? this.isOpened,
     );
   }
 }
 
-class _Notifier extends AutoDisposeNotifier<_State> {
+class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
   bool _isPicking = false;
   int _maxMediaLength = 6;
+  late final String _id;
 
   @override
-  _State build() => const _State();
-
-  void initialize(Set<String>? images, int maxLength) {
-    state = state.copyWith(filePaths: images);
-    _maxMediaLength = maxLength;
+  _State build(String id) {
+    _id = id;
+    return const _State();
   }
 
-  void onOpened() => state = state.copyWith(isOpened: true);
+  void initialize(Set<String>? images, int maxLength) {
+    state = state.copyWith(filePaths: images ?? {});
+    _maxMediaLength = maxLength;
+    // Debug: log initialization for this family instance
+  debugPrint('mediaPicker[$_id] initialize: images=${(images ?? {}).length}, max=$_maxMediaLength');
+  }
 
-  void onCanceled() => state = state.copyWith(isOpened: false);
+  void onOpened() {
+    state = state.copyWith(isOpened: true);
+  }
 
-  void onSelected(int key, ValueChanged<Set<String>>? onChanged) =>
-      key == 0 ? _takePicture(onChanged) : _openFilePicker(onChanged);
+  void onCanceled() {
+    state = state.copyWith(isOpened: false);
+  }
+
+  void onSelected(int key, ValueChanged<Set<String>>? onChanged) async =>
+      key == 0 ? await _takePicture(onChanged) : await _openFilePicker(onChanged);
 
   Future<void> _openFilePicker(ValueChanged<Set<String>>? onChanged) async {
     if (_isPicking || !_canPickMoreMedia()) return;
@@ -94,7 +104,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
     _isPicking = false;
 
-    final lst = [...state.filePaths, ...result.map((e) => e.path)];
+    final current = state.filePaths;
+    final lst = [...current, ...result.map((e) => e.path)];
 
     if (lst.length > _maxMediaLength) {
       showSnackBar('Can not upload more than $_maxMediaLength media');
@@ -105,37 +116,46 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   // Always update local preview state so the picker shows selected items.
   state = state.copyWith(filePaths: filePaths.toSet());
 
-  // Notify parent if it provided a callback.
-  if (onChanged != null) onChanged.call(filePaths.toSet());
+    // Notify parent if it provided a callback.
+    if (onChanged != null) {
+      debugPrint('mediaPicker notify parent: files=${filePaths.length}');
+      onChanged.call(filePaths.toSet());
+    }
   }
 
   Future<void> _takePicture(ValueChanged<Set<String>>? onChanged) async {
     if (_isPicking || !_canPickMoreMedia()) return;
-
     _isPicking = true;
     final result = await ImagePicker().pickImage(source: ImageSource.camera);
     _isPicking = false;
 
-  if (result == null) return;
+    if (result == null) return;
 
-  final lst = [...state.filePaths, result.path];
-  final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
+    final current = state.filePaths;
+    final lst = [...current, result.path];
+    final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
 
-  // Update local preview state first, then notify parent.
-  state = state.copyWith(filePaths: filePaths.toSet());
-  if (onChanged != null) onChanged.call(filePaths.toSet());
+    // Update local preview state first, then notify parent.
+    state = state.copyWith(filePaths: filePaths.toSet());
+    if (onChanged != null) {
+      debugPrint('mediaPicker takePicture notify parent: files=${filePaths.length}');
+      onChanged.call(filePaths.toSet());
+    }
   }
 
   bool _canPickMoreMedia() {
-    if (state.filePaths.length < _maxMediaLength) return true;
+    final current = state.filePaths;
+    if (current.length < _maxMediaLength) return true;
 
     showSnackBar('Can not upload more than $_maxMediaLength media');
     return false;
   }
 
   void removeImage(String image) {
-    state.filePaths.remove(image);
-    state = state.copyWith(filePaths: {...state.filePaths});
+    final set = {...state.filePaths};
+    set.remove(image);
+    state = state.copyWith(filePaths: set);
+    debugPrint('mediaPicker removeImage: remaining=${set.length}');
   }
 
   void previewImage(BuildContext context, String image) =>

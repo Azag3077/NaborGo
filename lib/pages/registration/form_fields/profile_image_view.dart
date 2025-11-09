@@ -47,8 +47,10 @@ class ProfileImageView extends ConsumerWidget {
           18.0.verticalSpace,
           Center(
             child: MediaPickerButton(
+              pickerId: 'profile-photo',
               maxLength: 1,
               offset: Offset(0, 4.0.h),
+              initialImages: profilePhoto != null ? {profilePhoto} : {},
               child: Row(
                 spacing: 4.0.w,
                 mainAxisSize: MainAxisSize.min,
