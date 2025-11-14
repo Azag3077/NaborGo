@@ -34,12 +34,12 @@ class CategoriesGrid extends StatelessWidget {
       children: <Widget>[
         ...categories.map(
           (service) {
-            return QuickRequestCard(
+              return QuickRequestCard(
               key: ValueKey<int>(service.id),
               id: service.id,
               iconUrl: service.iconUrl,
               color: service.iconBgColor,
-              text: service.name,
+              text: service.agentNoun,
               onPressed: () => onCategory(service),
             );
           },

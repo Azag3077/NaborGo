@@ -100,7 +100,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   id: service.id,
                                   iconUrl: service.iconUrl,
                                   color: service.iconBgColor,
-                                  text: service.name,
+                                  text: service.agentNoun,
                                   onPressed: () =>
                                       notifier.onQuickRequest(context, service),
                                 );
