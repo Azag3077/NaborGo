@@ -15,7 +15,7 @@ class CustomCacheManager extends CacheManager {
       : super(
           Config(
             'sevenDayCache',
-            stalePeriod: const Duration(days: 10),
+            stalePeriod: const Duration(days: 2),
             maxNrOfCacheObjects: 100,
           ),
         );
@@ -47,71 +47,6 @@ class _ImagePlaceHolder extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class ImageAzag extends StatelessWidget {
-  const ImageAzag(
-    this.url, {
-    super.key,
-    this.height,
-    this.width,
-    this.fit,
-  });
-
-  final String url;
-  final double? height;
-  final double? width;
-  final BoxFit? fit;
-
-  @override
-  Widget build(BuildContext context) {
-    return ExtendedImage.network(
-      url,
-      width: width,
-      height: height,
-      cache: true,
-      loadStateChanged: (ExtendedImageState state) {
-        switch (state.extendedImageLoadState) {
-          case LoadState.loading:
-            return _ImagePlaceHolder();
-
-          case LoadState.completed:
-            return ExtendedRawImage(
-              image: state.extendedImageInfo?.image,
-              height: height,
-              width: width,
-              fit: fit,
-            );
-          case LoadState.failed:
-            return GestureDetector(
-              onTap: state.reLoadImage,
-              child: Center(
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      spacing: 8.0,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(
-                          Icons.error,
-                          size: 30.0,
-                          color: Colors.red.shade200,
-                        ),
-                        const Text(
-                          'Failed to load image\nClick to reload',
-                          textAlign: TextAlign.center,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-        }
-      },
     );
   }
 }
@@ -195,12 +130,12 @@ class CachedSvgImage extends ConsumerWidget {
       data: (file) {
         return SvgPicture.file(
           file,
-          width: width,
-          height: height,
-          colorFilter: iconColor == null
-              ? null
-              : ColorFilter.mode(iconColor!, BlendMode.srcIn),
-        );
+            width: width,
+            height: height,
+            colorFilter: iconColor == null
+                ? null
+                : ColorFilter.mode(iconColor!, BlendMode.srcIn),
+          );
       },
     );
   }
