@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/vendor_service.dart';
 import '../../../data/network/api_services/services.dart';
+import '../../screens/home_screen/vendor/provider.dart';
 import '../../../utils/snack_bar.dart';
 import '../../providers/base.dart';
 import '../../routers/app_routes.dart';
+import '../../screens/home_screen/customer/provider.dart' show homeServicesFutureProvider;
 import '../account/page.dart';
 import 'components/dialog.dart';
 
@@ -52,6 +54,15 @@ class _Notifier extends BaseAsyncNotifier<VendorUser> {
     data[index] = service.copyWith(description: description);
     state = AsyncData(state.value!.copyWith(vendorServices: data));
 
+    // Ensure vendor home (and other dependents) reflect the updated service
+    // by refreshing vendor-related state.
+    try {
+      ref.read(vendorHomePageProvider).refreshState(false);
+      // Also invalidate the customer home services so customer home reflects
+      // the latest services list (Find a service & Home should be in sync).
+      ref.invalidate(homeServicesFutureProvider);
+    } catch (_) {}
+
     return true;
   }
 
@@ -65,7 +76,16 @@ class _Notifier extends BaseAsyncNotifier<VendorUser> {
         'Unable to update availability for this service',
         SnackBarType.error,
       );
+      return;
     }
+
+    // After successful availability update, refresh vendor home so the
+    // displayed services/metrics are up-to-date.
+    try {
+      ref.read(vendorHomePageProvider).refreshState(false);
+      // Ensure customer home services are refreshed too.
+      ref.invalidate(homeServicesFutureProvider);
+    } catch (_) {}
   }
 
   bool _toggleAvailability(String id) {

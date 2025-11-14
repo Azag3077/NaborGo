@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 class Service {
   final int id;
   final String name;
+  final String agentNoun;
   final String description;
   final String iconUrl;
   final Color iconBgColor;
@@ -12,6 +13,7 @@ class Service {
   Service({
     required this.id,
     required this.name,
+    required this.agentNoun,
     required this.description,
     required this.iconUrl,
     required this.iconBgColor,
@@ -21,6 +23,7 @@ class Service {
     return Service(
       id: json['id'],
       name: json['name'],
+      agentNoun: json['agentNoun'] ?? json['name'],
       description: json['description'] ?? '',
       iconUrl: json['iconUrl'] ?? '',
       iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xff5fffff)
