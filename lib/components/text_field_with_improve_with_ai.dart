@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 // removed Riverpod import - this component now manages its own local state
@@ -5,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
 import '../data/network/api_services/user.dart';
-import '../utils/snack_bar.dart';
 import 'text_fields.dart';
 
 enum ImproveType {
@@ -53,6 +53,7 @@ class _TextInputWithImproveWithAiState
   // Local improving state so each widget instance manages its own loading
   // and doesn't affect other instances of this component.
   bool _isImproving = false;
+  CancelToken? _cancelToken;
 
   @override
   void initState() {
@@ -64,6 +65,9 @@ class _TextInputWithImproveWithAiState
 
   @override
   void dispose() {
+    // Cancel any ongoing AI improvement request
+    _cancelToken?.cancel('Widget disposed');
+    
     if (widget.controller == null) {
       _controller.dispose();
     }
@@ -75,10 +79,15 @@ class _TextInputWithImproveWithAiState
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
+    // Cancel any previous request
+    _cancelToken?.cancel('New request started');
+    _cancelToken = CancelToken();
+
     setState(() => _isImproving = true);
     final result = await UserApiService.improveWithAI(
       text: text,
       type: widget.type.name,
+      cancelToken: _cancelToken,
     );
     if (mounted) setState(() => _isImproving = false);
 
@@ -90,68 +99,78 @@ class _TextInputWithImproveWithAiState
 
   @override
   Widget build(BuildContext context) {
-  final isImproving = _isImproving;
+    final isImproving = _isImproving;
 
-    return IgnorePointer(
-      ignoring: isImproving,
-      child: Stack(
-        alignment: Alignment.bottomRight,
-        children: <Widget>[
-          CustomTextFormField(
-            hintText: widget.hintText,
-            labelIcon: widget.labelIcon,
-            label: widget.label,
-            controller: _controller,
-            margin: EdgeInsets.zero,
-            textCapitalization: TextCapitalization.sentences,
-            contentPadding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 24.0),
-            onChanged: widget.onChanged,
-            maxLength: widget.maxLength,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
-            validator: widget.validator,
-          ),
-          Positioned(
-            right: 7.0.w,
-            bottom: widget.maxLength == null ? -6.5.w : 15.5.w,
-            child: isImproving
-                ? Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 14.0,
-                      right: 4.0,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 10.0.spMin,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.5.spMin,
+    return PopScope(
+      canPop: !isImproving,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && isImproving) {
+          // Cancel the ongoing AI improvement request
+          _cancelToken?.cancel('User pressed back button');
+          setState(() => _isImproving = false);
+        }
+      },
+      child: IgnorePointer(
+        ignoring: isImproving,
+        child: Stack(
+          alignment: Alignment.bottomRight,
+          children: <Widget>[
+            CustomTextFormField(
+              hintText: widget.hintText,
+              labelIcon: widget.labelIcon,
+              label: widget.label,
+              controller: _controller,
+              margin: EdgeInsets.zero,
+              textCapitalization: TextCapitalization.sentences,
+              contentPadding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 24.0),
+              onChanged: widget.onChanged,
+              maxLength: widget.maxLength,
+              maxLines: widget.maxLines,
+              minLines: widget.minLines,
+              validator: widget.validator,
+            ),
+            Positioned(
+              right: 7.0.w,
+              bottom: widget.maxLength == null ? -6.5.w : 15.5.w,
+              child: isImproving
+                  ? Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: 14.0,
+                        right: 4.0,
                       ),
-                    ),
-                  )
-                : FilledButton.icon(
-                    onPressed: isImproving ? null : _onImproveWithAI,
-                    style: FilledButton.styleFrom(
-                      foregroundColor: epicBlue,
-                      backgroundColor: Color.alphaBlend(
-                          epicBlue.withAlpha(20), Colors.white),
-                      minimumSize: Size.zero,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.0.w,
-                        vertical: 4.0.h,
+                      child: SizedBox.square(
+                        dimension: 10.0.spMin,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.5.spMin,
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadiusDirectional.circular(4.0),
+                    )
+                  : FilledButton.icon(
+                      onPressed: isImproving ? null : _onImproveWithAI,
+                      style: FilledButton.styleFrom(
+                        foregroundColor: epicBlue,
+                        backgroundColor: Color.alphaBlend(
+                            epicBlue.withAlpha(20), Colors.white),
+                        minimumSize: Size.zero,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.0.w,
+                          vertical: 4.0.h,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusDirectional.circular(4.0),
+                        ),
+                        textStyle: TextStyle(fontSize: 12.0.spMin),
                       ),
-                      textStyle: TextStyle(fontSize: 12.0.spMin),
+                      icon: Icon(
+                        CupertinoIcons.wand_stars,
+                        color: Colors.amberAccent.shade700,
+                        size: 14.0.sp,
+                      ),
+                      label: const Text('Tap to improve with AI'),
                     ),
-                    icon: Icon(
-                      CupertinoIcons.wand_stars,
-                      color: Colors.amberAccent.shade700,
-                      size: 14.0.sp,
-                    ),
-                    label: const Text('Tap to improve with AI'),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

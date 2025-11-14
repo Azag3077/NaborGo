@@ -109,9 +109,38 @@ class CustomInterceptor extends Interceptor {
           debugPrint('[Interceptor] Refresh succeeded; retrying original request with new token.');
           requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
 
+          dynamic retryData = requestOptions.data;
+
+          // ✅ Rebuild FormData for 401 retry (same logic as timeout retry)
+          if (requestOptions.data is FormData &&
+              requestOptions.extra.containsKey('rawMap') &&
+              requestOptions.extra.containsKey('files')) {
+            final rawMap =
+                Map<String, dynamic>.from(requestOptions.extra['rawMap']);
+            final filesMap =
+                Map<String, dynamic>.from(requestOptions.extra['files']);
+
+            final rebuiltFormData = FormData.fromMap(rawMap);
+
+            for (final entry in filesMap.entries) {
+              final key = entry.key;
+              final paths = List<String>.from(entry.value);
+
+              for (final path in paths) {
+                final file = await MultipartFile.fromFile(
+                  path,
+                  filename: path.split('/').last,
+                );
+                rebuiltFormData.files.add(MapEntry(key, file));
+              }
+            }
+
+            retryData = rebuiltFormData;
+          }
+
           final retryResponse = await DioClient.dio.request(
             requestOptions.path,
-            data: requestOptions.data,
+            data: retryData,
             queryParameters: requestOptions.queryParameters,
             cancelToken: requestOptions.cancelToken,
             options: Options(

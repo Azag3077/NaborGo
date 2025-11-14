@@ -165,12 +165,25 @@ abstract class UserApiService {
   static Future<ApiResponse<String>> updateProfileImage(String filePath) async {
     const path = '/users/me/photo';
     final filename = filePath.split('/').last;
-    final formData = FormData.fromMap({
-      'PhotoFile': await MultipartFile.fromFile(filePath, filename: filename),
-    });
+    
+    // Empty rawMap since we only have a file field
+    final rawMap = <String, dynamic>{};
+    final formData = FormData.fromMap(rawMap);
+    
+    // Add the file to FormData
+    formData.files.add(
+      MapEntry('PhotoFile', await MultipartFile.fromFile(filePath, filename: filename)),
+    );
 
     try {
-      final response = await DioClient.dio.put(path, data: formData);
+      final response = await DioClient.dio.put(
+        path,
+        data: formData,
+        options: Options(extra: {
+          'rawMap': rawMap,
+          'files': {'PhotoFile': [filePath]},
+        }),
+      );
       return ApiResponse<String>(data: response.data['photoFileUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -180,15 +193,30 @@ abstract class UserApiService {
   static Future<ApiResponse<String>> improveWithAI({
     required String text,
     required String type,
+    CancelToken? cancelToken,
   }) async {
     final data = {
       'text': text,
       'type': type,
     };
     try {
-      final response = await DioClient.dio.post('/improve-text', data: data);
+      final response = await DioClient.dio.post(
+        '/improve-text',
+        data: data,
+        cancelToken: cancelToken,
+      );
       return ApiResponse<String>(data: response.data);
     } on DioException catch (e) {
+      // If the request was cancelled, return an error response
+      if (e.type == DioExceptionType.cancel) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Cancelled',
+            message: 'Request was cancelled',
+            type: DioExceptionType.cancel,
+          ),
+        );
+      }
       return ApiResponse(error: e.error as ApiError);
     }
   }
