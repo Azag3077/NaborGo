@@ -4,7 +4,7 @@ const apiVersion = 1;
 // Base URLs per environment
 // - Default (DEV) points to the dev API
 // - Override at build/run time with: --dart-define=BASE_URL=https://api.naborgo.com/
-const devBaseUrl = 'https://api.dev.naborgo.com/';
+const devBaseUrl = 'https://af39578a3481.ngrok-free.app/';
 const prodBaseUrl = 'https://api.naborgo.com/';
 
 // The actual baseUrl used by the app.

@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../pages/orders/customer/provider.dart';
+import '../../../pages/orders/vendor/provider.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../pages/post_and_regular_order_details/regular/customer/provider.dart';
 import '../../../pages/post_and_regular_order_details/regular/vendor/provider.dart';
 import '../../../utils/providers.dart';
-import '../../../utils/snack_bar.dart';
 import '../../chat/chat_hub.dart';
 import '../../navigation_bar_screen/unattended_order_count_notifier.dart';
+import '../vendor/provider.dart';
 
 class ChatHubNotifier extends StateNotifier<void> {
   final Ref ref;
@@ -49,10 +51,16 @@ class ChatHubNotifier extends StateNotifier<void> {
   void _onOrderStatusChanged(Map<String, dynamic> data) {
     ref.invalidate(pendingActionsProvider);
 
+    // Invalidate order lists to refresh them
+    ref.invalidate(customerOrdersPageProvider);
+    ref.invalidate(vendorOrdersPageProvider);
+
+    // Invalidate vendor dashboard statistics
+    ref.invalidate(vendorStatisticsFutureProvider);
+
     final orderId = data['id'] as String?;
     final activeId = ref.read(activeOrderDetailsIdProvider);
-    if (activeId != orderId) return;
-
+    
     final currentUser = ref.read(userProfileProvider)!;
 
     /// It's a RegularOrder
@@ -60,10 +68,16 @@ class ChatHubNotifier extends StateNotifier<void> {
       final arg = RegularOrderProviderArg(orderId: orderId!);
       if (currentUser.roleNames.first.isVendor) {
         final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
-        ref.read(provider.notifier).updateState();
+        // Only update if user is currently viewing this order
+        if (activeId == orderId) {
+          ref.read(provider.notifier).updateState();
+        }
       } else {
         final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
-        ref.read(provider.notifier).updateState();
+        // Only update if user is currently viewing this order
+        if (activeId == orderId) {
+          ref.read(provider.notifier).updateState();
+        }
       }
     }
 

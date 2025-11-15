@@ -10,6 +10,7 @@ import '../../../constants/text_style_constants.dart';
 import '../../../main.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
+import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
@@ -111,6 +112,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                   child: PendingActionBanner(
                     currentUserId: userProfile.id,
                     order: pendingAction,
+                    activeOrderId: ref.watch(activeOrderDetailsIdProvider),
                     onViewOrder: () =>
                         mainNotifier.onViewOrder(context, pendingAction),
                     onCancelOrder: () =>

@@ -23,6 +23,7 @@ class PendingActionBanner extends StatefulWidget {
     this.onRateVendor,
     this.onRequestNewVendor,
     this.stripeEffect = BannerStripeEffect.shimmer,
+    this.activeOrderId,
   });
 
   final OrderPendingAction order;
@@ -37,6 +38,10 @@ class PendingActionBanner extends StatefulWidget {
   final VoidCallback? onRequestNewVendor;
 
   final BannerStripeEffect stripeEffect;
+  
+  /// The order ID that the user is currently viewing (if any).
+  /// If this matches order.id, the "View Order" button will be hidden.
+  final String? activeOrderId;
 
   bool get isCurrentUserCustomer => order.customerUserId == currentUserId;
 
@@ -229,15 +234,19 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   List<Widget> _buildActions(final RegularOrderStatus status) {
     final List<Widget> actions = <Widget>[];
 
-    actions.add(
-      ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 150.0.w),
-        child: CustomFilledButton(
-          text: 'View Order',
-          onPressed: widget.onViewOrder,
+    // Only show "View Order" button if user is not currently on that order page
+    final bool isViewingThisOrder = widget.activeOrderId == widget.order.id;
+    if (!isViewingThisOrder) {
+      actions.add(
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 150.0.w),
+          child: CustomFilledButton(
+            text: 'View Order',
+            onPressed: widget.onViewOrder,
+          ),
         ),
-      ),
-    );
+      );
+    }
 
     if (_isCustomer) {
       switch (status) {

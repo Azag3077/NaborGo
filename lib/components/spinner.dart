@@ -9,7 +9,7 @@ import '../constants/text_style_constants.dart';
 
 bool isLoadingDialogVisible = false;
 
-showSpinnerDialog(BuildContext context, {bool canPop = false}) async {
+showSpinnerDialog(BuildContext context, {bool canPop = true}) async {
   isLoadingDialogVisible = true;
   try {
     await showAdaptiveDialog(
