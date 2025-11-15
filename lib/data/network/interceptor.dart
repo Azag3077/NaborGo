@@ -1,21 +1,63 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'api_response.dart';
 import 'dio_client.dart';
-import 'api_services/auth.dart';
 import 'constants.dart';
-import 'package:flutter/foundation.dart';
 import '../../core/services/auth_redirect.dart';
 import '../../core/services/auth_manager.dart';
+import '../../main.dart';
 
 class CustomInterceptor extends Interceptor {
   /// Retry request that Timed-out [_retry] more time.
   final _retry = 2;
-  static bool _hasRedirected = false;
-  // Holds an ongoing refresh future so concurrent 401 handlers can await
-  // the same refresh attempt instead of starting multiple refreshes.
-  static Future<void>? _ongoingRefresh;
+  static bool _isRefreshing = false;
+  static bool _hasFailedRefresh = false;
+  
+  /// Reset auth flags - call this after successful login
+  static void resetAuthFlags() {
+    _isRefreshing = false;
+    _hasFailedRefresh = false;
+    debugPrint('[Interceptor] Auth flags reset');
+  }
+  
+  /// Close any open loading dialogs to prevent stuck UI
+  void _closeLoadingDialogs() {
+    try {
+      final context = navigatorKey.currentContext;
+      if (context != null && context.mounted) {
+        // Check if there's a dialog showing
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context, rootNavigator: true).pop();
+          debugPrint('[Interceptor] Closed loading dialog');
+        }
+      }
+    } catch (e) {
+      debugPrint('[Interceptor] Error closing dialog: $e');
+    }
+  }
+  
+  /// Logout user and clear all auth data
+  Future<void> _performLogout() async {
+    if (_hasFailedRefresh) {
+      debugPrint('[Interceptor] Already logged out, skipping');
+      return;
+    }
+    
+    _hasFailedRefresh = true;
+    _closeLoadingDialogs();
+    
+    try {
+      await AuthManager.clearLocalAuth();
+    } catch (e) {
+      debugPrint('[Interceptor] Error clearing auth: $e');
+    }
+    
+    debugPrint('[Interceptor] Redirecting to login');
+    AuthRedirect.trigger();
+  }
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -53,79 +95,103 @@ class CustomInterceptor extends Interceptor {
     final int attempt = requestOptions.extra['requestAttempt'] ?? 0;
     final bool isRetryable = _shouldRetry(err) && attempt < _retry;
 
-    // If the server says the user is unauthenticated, attempt a token
-    // refresh first (unless this request was the refresh endpoint). If
-    // refresh fails, perform centralized cleanup and redirect to login.
+    // Handle 401 Unauthorized - token refresh or logout
     final status = err.response?.statusCode;
-    // Attempt refresh on 401 regardless of previous redirects. Previously
-    // the `_hasRedirected` guard prevented refresh attempts in some cases
-    // (stale flag), causing users to be logged out without trying to refresh.
-    // We now always attempt refresh for non-refresh requests. The `_hasRedirected`
-    // flag is only used to prevent multiple redirect actions after refresh
-    // fails.
     if (status == 401) {
-      // Avoid attempting to refresh when the failing request *is* the
-      // refresh endpoint itself to prevent loops.
       final isRefreshRequest = requestOptions.path == refreshTokensEndpoint;
-
-      if (!isRefreshRequest) {
-        debugPrint('[Interceptor] Received 401 for ${requestOptions.path}. Attempting token refresh...');
-
-        // Ensure only one refresh attempt is in-flight. Other handlers will
-        // await the same future and then retry their requests.
-        _ongoingRefresh ??= (() async {
-          try {
-            await DioClient.refreshToken();
-            // If refresh was skipped (token not expired), try loginWithTokens
-            // which handles the case where token is valid but 401 occurred for other reasons
-            if (DioClient.tokens != null && !DioClient.tokens!.hasExpired) {
-              debugPrint('[Interceptor] Token not expired but got 401. Trying loginWithTokens for validation...');
-              try {
-                await AuthApiService.loginWithTokens();
-              } catch (e) {
-                debugPrint('[Interceptor] AuthApiService.loginWithTokens failed: $e');
-              }
-            }
-          } catch (e) {
-            debugPrint('[Interceptor] DioClient.refreshToken failed: $e');
-            // Only try fallback if token was actually expired or refresh failed for network reasons
-            try {
-              await AuthApiService.loginWithTokens();
-            } catch (e2) {
-              debugPrint('[Interceptor] AuthApiService.loginWithTokens also failed: $e2');
-            }
-          }
-        })();
-
-        try {
-          await _ongoingRefresh;
-        } finally {
-          // Clear the ongoing refresh so future 401s can trigger new attempts
-          _ongoingRefresh = null;
-        }
-
-        // If tokens were refreshed, retry the original request.
-        if (DioClient.tokens != null) {
-          debugPrint('[Interceptor] Refresh succeeded; retrying original request with new token.');
+      
+      // If already failed refresh, just logout immediately
+      if (_hasFailedRefresh) {
+        debugPrint('[Interceptor] Already failed refresh, passing error through');
+        final error = _buildApiError(err);
+        return handler.next(err.copyWith(error: error));
+      }
+      
+      // Don't try to refresh if this IS the refresh endpoint failing
+      if (isRefreshRequest) {
+        debugPrint('[Interceptor] Refresh endpoint failed, logging out');
+        await _performLogout();
+        final error = _buildApiError(err);
+        return handler.next(err.copyWith(error: error));
+      }
+      
+      // Prevent concurrent refresh attempts
+      if (_isRefreshing) {
+        debugPrint('[Interceptor] Refresh already in progress, waiting...');
+        await Future.delayed(const Duration(milliseconds: 100));
+        
+        // Check if refresh succeeded
+        if (DioClient.tokens != null && !_hasFailedRefresh) {
+          debugPrint('[Interceptor] Refresh completed, retrying request');
           requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
+          
+          try {
+            // Rebuild FormData if needed
+            dynamic retryData = requestOptions.data;
+            if (requestOptions.data is FormData &&
+                requestOptions.extra.containsKey('rawMap') &&
+                requestOptions.extra.containsKey('files')) {
+              final rawMap = Map<String, dynamic>.from(requestOptions.extra['rawMap']);
+              final filesMap = Map<String, dynamic>.from(requestOptions.extra['files']);
+              final rebuiltFormData = FormData.fromMap(rawMap);
 
+              for (final entry in filesMap.entries) {
+                final key = entry.key;
+                final paths = List<String>.from(entry.value);
+                for (final path in paths) {
+                  final file = await MultipartFile.fromFile(
+                    path,
+                    filename: path.split('/').last,
+                  );
+                  rebuiltFormData.files.add(MapEntry(key, file));
+                }
+              }
+              retryData = rebuiltFormData;
+            }
+            
+            final retryResponse = await DioClient.dio.request(
+              requestOptions.path,
+              data: retryData,
+              queryParameters: requestOptions.queryParameters,
+              options: Options(
+                method: requestOptions.method,
+                headers: requestOptions.headers,
+              ),
+            );
+            return handler.resolve(retryResponse);
+          } catch (e) {
+            debugPrint('[Interceptor] Retry after refresh failed: $e');
+          }
+        }
+        
+        final error = _buildApiError(err);
+        return handler.next(err.copyWith(error: error));
+      }
+      
+      // Attempt token refresh
+      _isRefreshing = true;
+      debugPrint('[Interceptor] 401 on ${requestOptions.path}, attempting refresh');
+      
+      try {
+        await DioClient.refreshToken();
+        
+        // Refresh succeeded
+        if (DioClient.tokens != null) {
+          debugPrint('[Interceptor] Refresh succeeded, retrying original request');
+          requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
+          
+          // Rebuild FormData if needed
           dynamic retryData = requestOptions.data;
-
-          // ✅ Rebuild FormData for 401 retry (same logic as timeout retry)
           if (requestOptions.data is FormData &&
               requestOptions.extra.containsKey('rawMap') &&
               requestOptions.extra.containsKey('files')) {
-            final rawMap =
-                Map<String, dynamic>.from(requestOptions.extra['rawMap']);
-            final filesMap =
-                Map<String, dynamic>.from(requestOptions.extra['files']);
-
+            final rawMap = Map<String, dynamic>.from(requestOptions.extra['rawMap']);
+            final filesMap = Map<String, dynamic>.from(requestOptions.extra['files']);
             final rebuiltFormData = FormData.fromMap(rawMap);
 
             for (final entry in filesMap.entries) {
               final key = entry.key;
               final paths = List<String>.from(entry.value);
-
               for (final path in paths) {
                 final file = await MultipartFile.fromFile(
                   path,
@@ -134,49 +200,29 @@ class CustomInterceptor extends Interceptor {
                 rebuiltFormData.files.add(MapEntry(key, file));
               }
             }
-
             retryData = rebuiltFormData;
           }
-
+          
           final retryResponse = await DioClient.dio.request(
             requestOptions.path,
             data: retryData,
             queryParameters: requestOptions.queryParameters,
-            cancelToken: requestOptions.cancelToken,
             options: Options(
               method: requestOptions.method,
               headers: requestOptions.headers,
-              responseType: requestOptions.responseType,
-              contentType: requestOptions.contentType,
-              extra: {
-                ...requestOptions.extra,
-                'requestAttempt': attempt + 1,
-              },
-              followRedirects: requestOptions.followRedirects,
-              validateStatus: requestOptions.validateStatus,
-              receiveDataWhenStatusError:
-                  requestOptions.receiveDataWhenStatusError,
-              sendTimeout: requestOptions.sendTimeout,
-              receiveTimeout: requestOptions.receiveTimeout,
             ),
           );
-
+          
+          _isRefreshing = false;
           return handler.resolve(retryResponse);
         }
+      } catch (e) {
+        debugPrint('[Interceptor] Refresh failed: $e');
+        _isRefreshing = false;
+        await _performLogout();
       }
-      // If we reach here it means refresh attempts failed. Ensure we only
-      // perform the redirect/cleanup once.
-      if (!_hasRedirected) {
-        _hasRedirected = true;
-        try {
-          // Centralized cleanup
-          await AuthManager.clearLocalAuth();
-        } catch (_) {}
-
-        debugPrint('[Interceptor] Redirecting to login after failed refresh.');
-        // Trigger UI navigation (no-op if not set).
-        AuthRedirect.trigger();
-      }
+      
+      _isRefreshing = false;
     }
 
     if (isRetryable) {
@@ -237,6 +283,9 @@ class CustomInterceptor extends Interceptor {
       } on DioException catch (e) {
         ApiResponse(error: e.error as ApiError);
         err = e;
+        // Close any loading dialogs after all retries exhausted
+        debugPrint('[Interceptor] All retries exhausted, closing dialogs');
+        _closeLoadingDialogs();
       }
     }
 

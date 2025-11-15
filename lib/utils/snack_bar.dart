@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import r'package:top_snackbar_flutter/custom_snack_bar.dart';
 import r'package:top_snackbar_flutter/top_snack_bar.dart';
 
 import '../constants/color_constants.dart';
@@ -20,18 +19,102 @@ void showSnackBar(
 
   switch (type) {
     case SnackBarType.info:
-      child = CustomSnackBar.info(message: message);
+      child = _NaborgoSnackBar(
+        message: message,
+        icon: Icons.info_outline,
+        backgroundColor: epicBlue,
+        iconBackgroundColor: tileIconBgColor,
+      );
     case SnackBarType.success:
-      child = CustomSnackBar.success(message: message);
+      child = _NaborgoSnackBar(
+        message: message,
+        icon: Icons.check_circle_outline,
+        backgroundColor: greenColor,
+        iconBackgroundColor: greenColorPrimary,
+      );
     case SnackBarType.error:
-      child = CustomSnackBar.error(message: message);
+      child = _NaborgoSnackBar(
+        message: message,
+        icon: Icons.error_outline,
+        backgroundColor: pryRed,
+        iconBackgroundColor: secRed,
+      );
   }
 
   showTopSnackBar(
     overlay,
     child,
     snackBarPosition: SnackBarPosition.bottom,
+    dismissType: DismissType.onSwipe,
+    displayDuration: const Duration(seconds: 3),
   );
+}
+
+class _NaborgoSnackBar extends StatelessWidget {
+  final String message;
+  final IconData icon;
+  final Color backgroundColor;
+  final Color iconBackgroundColor;
+
+  const _NaborgoSnackBar({
+    required this.message,
+    required this.icon,
+    required this.backgroundColor,
+    required this.iconBackgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: backgroundColor.withOpacity(0.15),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(14.w),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.r),
+                decoration: BoxDecoration(
+                  color: iconBackgroundColor,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(
+                  icon,
+                  color: backgroundColor,
+                  size: 22.r,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    color: black2,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 void showCustomTopSnackBar({
@@ -45,71 +128,124 @@ void showCustomTopSnackBar({
 
   showTopSnackBar(
     overlay,
-    Material(
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          CustomSnackBar.success(
-            message: '',
-            backgroundColor: epicBlue,
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.0.w),
-            child: Row(
-              spacing: 8.0.w,
-              children: <Widget>[
-                const Icon(
-                  Icons.notifications,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.0.spMin,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        body,
-                        style: TextStyle(
-                          fontSize: 14.0.spMin,
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    _NaborgoNotificationSnackBar(
+      title: title,
+      body: body,
+      onTap: onTap,
+    ),
+    snackBarPosition: SnackBarPosition.top,
+    dismissType: DismissType.onSwipe,
+    displayDuration: const Duration(seconds: 4),
+  );
+}
 
-                ///
-                if (onTap != null)
-                  FilledButton(
-                    onPressed: () {
-                      onTap();
-                    },
-                    style: FilledButton.styleFrom(
-                      minimumSize: Size.zero,
-                      textStyle: TextStyle(fontSize: 12.0.spMin),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 9.0.w,
-                        vertical: 6.0.h,
-                      ),
-                      backgroundColor: Colors.white12,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text('View'),
-                  ),
-              ],
-            ),
+class _NaborgoNotificationSnackBar extends StatelessWidget {
+  final String title;
+  final String body;
+  final VoidCallback? onTap;
+
+  const _NaborgoNotificationSnackBar({
+    required this.title,
+    required this.body,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: epicBlue.withOpacity(0.15),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-    ),
-  );
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(14.w),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.r),
+                decoration: BoxDecoration(
+                  color: tileColor,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(
+                  Icons.notifications_outlined,
+                  color: epicBlue,
+                  size: 22.r,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: black2,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      body,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: body2Regular,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                SizedBox(width: 8.w),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(8.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: epicBlueSecondary,
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Text(
+                        'View',
+                        style: TextStyle(
+                          color: epicBlue,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

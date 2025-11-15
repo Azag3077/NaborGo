@@ -11,19 +11,22 @@ bool isLoadingDialogVisible = false;
 
 showSpinnerDialog(BuildContext context, {bool canPop = false}) async {
   isLoadingDialogVisible = true;
-  await showAdaptiveDialog(
-    context: context,
-    barrierColor: Colors.black12,
-    builder: (BuildContext context) {
-      return BlurryBackground(
-        child: SpinnerDialog(
-          canPop: canPop,
-        ),
-      );
-    },
-  );
-
-  isLoadingDialogVisible = false;
+  try {
+    await showAdaptiveDialog(
+      context: context,
+      barrierColor: Colors.black12,
+      builder: (BuildContext context) {
+        return BlurryBackground(
+          child: SpinnerDialog(
+            canPop: canPop,
+          ),
+        );
+      },
+    );
+  } finally {
+    // Ensure flag is always reset even if dialog is dismissed unexpectedly
+    isLoadingDialogVisible = false;
+  }
 }
 
 // Future<void> showLoadingDialog({

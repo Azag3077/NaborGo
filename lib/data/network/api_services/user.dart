@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../core/extensions/string.dart';
 import '../../models/user.dart';
+import '../../utils.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
@@ -164,16 +165,14 @@ abstract class UserApiService {
 
   static Future<ApiResponse<String>> updateProfileImage(String filePath) async {
     const path = '/users/me/photo';
-    final filename = filePath.split('/').last;
     
     // Empty rawMap since we only have a file field
     final rawMap = <String, dynamic>{};
     final formData = FormData.fromMap(rawMap);
     
-    // Add the file to FormData
-    formData.files.add(
-      MapEntry('PhotoFile', await MultipartFile.fromFile(filePath, filename: filename)),
-    );
+    // Add the file to FormData with automatic compression
+    final file = await multipartFile(filePath);
+    formData.files.add(MapEntry('PhotoFile', file));
 
     try {
       final response = await DioClient.dio.put(
