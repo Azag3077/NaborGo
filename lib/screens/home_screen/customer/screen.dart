@@ -16,6 +16,7 @@ import '../../../core/services/ads_handler.dart';
 import '../../../data/models/ad.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
+import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../utils/providers.dart';
 import '../ad_provider.dart';
 import '../ad_skeleton.dart';
@@ -116,6 +117,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   child: PendingActionBanner(
                     currentUserId: userProfile!.id,
                     order: pendingAction,
+                    activeOrderId: ref.watch(activeOrderDetailsIdProvider),
                     onViewOrder: () =>
                         mainNotifier.onViewOrder(context, pendingAction),
                     onCancelOrder: () =>

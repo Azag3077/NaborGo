@@ -132,9 +132,10 @@ class Minimal {
   final List<String> fileUris;
 
   factory Minimal.fromJson(Map<String, dynamic> json) {
+    final vendorRating = json['vendorAverageRating'];
     return Minimal(
       id: json['id'],
-      vendorAverageRating: json['vendorAverageRating'],
+      vendorAverageRating: vendorRating == null ? null : (vendorRating as num).toDouble(),
       customerAddress: json['customerAddress'],
   acceptedDate: parseUtcSafe(json['acceptedDate']),
       content: json['content'],
@@ -363,11 +364,12 @@ class AcceptedTaskDetails {
   final List<String> fileUris;
 
   factory AcceptedTaskDetails.fromJson(Map<String, dynamic> json) {
+    final customerRating = json['customerAverageRating'];
     return AcceptedTaskDetails(
       id: json['id'],
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
-      customerAverageRating: json['customerAverageRating'],
+      customerAverageRating: customerRating == null ? null : (customerRating as num).toDouble(),
       customerAddress: json['customerAddress'],
   createdOn: parseUtcSafe(json['createdOn']),
   acceptedDate: parseUtcSafe(json['acceptedDate']),
@@ -417,11 +419,12 @@ class CustomerPostDetails {
   final List<String> fileUris;
 
   factory CustomerPostDetails.fromJson(Map<String, dynamic> json) {
+    final customerRating = json['customerAverageRating'];
     return CustomerPostDetails(
       id: json['id'],
       customerName: json['customerName'],
       customerPhotoFileUri: json['customerPhotoFileUri'],
-      customerAverageRating: json['customerAverageRating'],
+      customerAverageRating: customerRating == null ? null : (customerRating as num).toDouble(),
       customerAddress: json['customerAddress'],
   createdOn: parseUtcSafe(json['createdOn']),
   acceptedDate: parseUtcSafe(json['acceptedDate']),
