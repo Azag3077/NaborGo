@@ -10,6 +10,8 @@ import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/vendor_service.dart';
+import '../../routers/router.dart';
+import '../../screens/image_viewer/page.dart';
 import '../order_details/components/gallery.dart';
 import 'components/animated_banner.dart';
 import 'components/review_view.dart';
@@ -127,13 +129,21 @@ class VendorProfilePage extends ConsumerWidget {
                             target: isComplete ? 1 : null,
                             callback: () => profileNotifier.onRequest(context),
                           ),
-                        ImageLoader1(
-                          service.photoUri,
-                          height: 180.0.h,
-                          width: double.infinity,
-                          fit: BoxFit.contain,
-                          radius: 16.0.r,
-                          rounded: true,
+                        GestureDetector(
+                          onTap: () {
+                            navigateWithFade(
+                              context,
+                              PhotoPreviewPage(imageUrls: [service.photoUri]),
+                            );
+                          },
+                          child: ImageLoader1(
+                            service.photoUri,
+                            height: 180.0.h,
+                            width: double.infinity,
+                            fit: BoxFit.contain,
+                            radius: 16.0.r,
+                            rounded: true,
+                          ),
                         ),
                         8.0.verticalSpace,
 
