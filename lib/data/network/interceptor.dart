@@ -76,10 +76,10 @@ class CustomInterceptor extends Interceptor {
         _ongoingRefresh ??= (() async {
           try {
             await DioClient.refreshToken();
-            // If client-level refresh didn't populate tokens, try the
-            // higher-level API refresh as a fallback.
-            if (DioClient.tokens == null) {
-              debugPrint('[Interceptor] Client refresh did not return tokens; trying AuthApiService.loginWithTokens');
+            // If refresh was skipped (token not expired), try loginWithTokens
+            // which handles the case where token is valid but 401 occurred for other reasons
+            if (DioClient.tokens != null && !DioClient.tokens!.hasExpired) {
+              debugPrint('[Interceptor] Token not expired but got 401. Trying loginWithTokens for validation...');
               try {
                 await AuthApiService.loginWithTokens();
               } catch (e) {
@@ -88,7 +88,7 @@ class CustomInterceptor extends Interceptor {
             }
           } catch (e) {
             debugPrint('[Interceptor] DioClient.refreshToken failed: $e');
-            // Try fallback flow
+            // Only try fallback if token was actually expired or refresh failed for network reasons
             try {
               await AuthApiService.loginWithTokens();
             } catch (e2) {

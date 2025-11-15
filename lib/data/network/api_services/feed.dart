@@ -95,6 +95,7 @@ abstract class FeedController {
     double? latitude,
     double? longitude,
     List<String> filePaths = const [],
+    ProgressCallback? onUploadProgress,
   }) async {
     final data = FormData.fromMap({
       'Id': id,
@@ -126,6 +127,7 @@ abstract class FeedController {
         options: Options(
           method: id == null ? 'post' : 'put',
         ),
+        onSendProgress: onUploadProgress,
       );
 
       if (id != null) return ApiResponse();
