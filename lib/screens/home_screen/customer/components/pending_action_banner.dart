@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -260,7 +259,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
         case RegularOrderStatus.$Rejected:
         case RegularOrderStatus.$Cancelled:
           if (widget.onRequestNewVendor != null) {
-            actions.insert(0, CustomTextButton(text: 'Request new vendor', onPressed: widget.onRequestNewVendor!));
+            actions.insert(0, CustomTextButton(text: 'Find new vendor', onPressed: widget.onRequestNewVendor!));
           }
           break;
         default:

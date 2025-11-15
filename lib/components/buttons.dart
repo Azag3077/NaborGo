@@ -135,11 +135,13 @@ class CustomTextButton extends StatelessWidget {
     required this.text,
     this.onPressed,
     this.textColor,
+    this.fontSize,
   });
 
   final String text;
   final VoidCallback? onPressed;
   final Color? textColor;
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -150,11 +152,17 @@ class CustomTextButton extends StatelessWidget {
         minimumSize: Size.zero,
         padding: EdgeInsets.symmetric(
           horizontal: 12.0.sp,
-          vertical: 4.0.sp,
+          vertical: 6.0.sp,
         ),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      child: Text(text),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: fontSize ?? 13.5.sp,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
