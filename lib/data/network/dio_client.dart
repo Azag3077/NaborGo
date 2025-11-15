@@ -110,6 +110,9 @@ class DioClient {
       refreshTokenKey: tokens!.refresh,
       accessTokenExpirationDateKey: tokens!.expirationDate,
     });
+    
+    // Reset auth failure flags after successful token update
+    CustomInterceptor.resetAuthFlags();
   }
 
   static Future<void> updateUserId(String userId) async =>

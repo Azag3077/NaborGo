@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../pages/registration/form_fields/business_details.dart';
 import '../../models/user.dart';
+import '../../utils.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
@@ -90,12 +91,13 @@ class AuthApiService {
       'FirstName': firstname,
       'LastName': lastname,
       'PhoneNumber': phoneNumber,
-      if (photoFile != null)
-        'PhotoFile': await MultipartFile.fromFile(
-          photoFile,
-          filename: photoFile.split('/').last,
-        ),
     });
+    
+    // Add profile photo with compression if provided
+    if (photoFile != null) {
+      final file = await multipartFile(photoFile);
+      formData.files.add(MapEntry('PhotoFile', file));
+    }
 
     for (var serviceEntry in services.asMap().entries) {
       final key = serviceEntry.key + 1;
@@ -109,12 +111,10 @@ class AuthApiService {
         formData.fields.add(MapEntry('ServiceDescription$key', description));
       }
 
+      // Add service images with compression
       for (var image in images) {
-        final value = await MultipartFile.fromFile(
-          image,
-          filename: image.split('/').last,
-        );
-        formData.files.add(MapEntry('ServiceMediaFiles$key', value));
+        final file = await multipartFile(image);
+        formData.files.add(MapEntry('ServiceMediaFiles$key', file));
       }
     }
 
