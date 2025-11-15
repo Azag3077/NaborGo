@@ -21,11 +21,12 @@ class VendorService {
 
   factory VendorService.fromJson(Map<String, dynamic> json) {
     final mta = json['minutesToArrive'];
+    final rating = json['rating'];
     return VendorService(
       id: json['vendorServiceId'],
       name: json['name'],
       minutesToArrive: mta == null ? null : Duration(minutes: mta),
-      rating: json['rating'],
+      rating: rating == null ? null : (rating as num).toDouble(),
       totalReviewCount: json['totalReviewCount'],
       photoUri: json['photoUri'],
       completedJobCount: json['completedJobCount'],
@@ -113,11 +114,12 @@ class VendorUser {
   final List<VendorUserService> vendorServices;
 
   factory VendorUser.fromJson(Map<String, dynamic> json) {
+    final avgRating = json['averageRating'];
     return VendorUser(
       ordersCompleted: json['ordersCompleted'],
       completionRate: json['completionRate'],
       cancellationRate: json['cancellationRate'],
-      averageRating: json['averageRating'] ?? 0,
+      averageRating: avgRating == null ? 0 : (avgRating as num),
       totalReviews: json['totalReviews'],
       trustLevel: json['trustLevel'],
       visibilityScore: VisibilityScore.parse(json['visibilityScore']),
