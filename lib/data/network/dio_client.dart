@@ -48,7 +48,9 @@ class DioClient {
     _dio.options = BaseOptions(
         baseUrl: effectiveBaseUrl,
         connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 20));
+        receiveTimeout: const Duration(seconds: 20),
+        // Increased send timeout for large file uploads (10MB max)
+        sendTimeout: const Duration(seconds: 60));
 
     _dio.interceptors
       ..add(
@@ -137,6 +139,12 @@ class DioClient {
 
   static Future<void> refreshToken() async {
     try {
+      // Check if token has actually expired before attempting refresh
+      if (tokens != null && !tokens!.hasExpired) {
+        debugPrint('[DioClient] Token has not expired yet. Skipping refresh.');
+        return;
+      }
+
       final response = await dio.post(
         refreshTokensEndpoint,
         data: {
