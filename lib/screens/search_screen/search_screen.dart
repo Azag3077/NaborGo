@@ -82,27 +82,35 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       onRefresh: notifier.retry,
                       child: state.services.isEmpty
                           ? const Center(child: Text('No results found.'))
-                          : GridView.builder(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.all(16.0).dg,
-                              itemCount: state.services.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 4,
-                                crossAxisSpacing: 16.0.w,
-                                mainAxisSpacing: 8.h,
-                                childAspectRatio: 0.7,
-                              ),
-                              itemBuilder: (context, index) {
-                                final service = state.services[index];
-                                return QuickRequestCard(
-                                  key: ValueKey<int>(service.id),
-                                  id: service.id,
-                                  iconUrl: service.iconUrl,
-                                  color: service.iconBgColor,
-                                  text: service.agentNoun,
-                                  onPressed: () =>
-                                      notifier.onQuickRequest(context, service),
+                          : Builder(
+                              builder: (context) {
+                                final screenWidth = MediaQuery.of(context).size.width;
+                                final crossAxisCount = screenWidth < 360 ? 3 : 4;
+                                final spacing = screenWidth < 360 ? 24.0.w : 32.0.w;
+                                
+                                return GridView.builder(
+                                  controller: _scrollController,
+                                  padding: const EdgeInsets.all(16.0).dg,
+                                  itemCount: state.services.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    crossAxisSpacing: spacing,
+                                    mainAxisSpacing: 8.h,
+                                    childAspectRatio: 0.75,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final service = state.services[index];
+                                    return QuickRequestCard(
+                                      key: ValueKey<int>(service.id),
+                                      id: service.id,
+                                      iconUrl: service.iconUrl,
+                                      color: service.iconBgColor,
+                                      text: service.agentNoun,
+                                      onPressed: () =>
+                                          notifier.onQuickRequest(context, service),
+                                    );
+                                  },
                                 );
                               },
                             ),

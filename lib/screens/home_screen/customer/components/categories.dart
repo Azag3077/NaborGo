@@ -21,15 +21,20 @@ class CategoriesGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    // Responsive column count based on screen width
+    final crossAxisCount = screenWidth < 360 ? 3 : 4;
+    final spacing = screenWidth < 360 ? 24.0.w : 32.0.w;
+    
     return GridView(
       shrinkWrap: true,
       padding: EdgeInsets.symmetric(horizontal: 16.0.w),
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 40.0.w,
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: spacing,
         mainAxisSpacing: 8.0.h,
-        childAspectRatio: 0.7,
+        childAspectRatio: 0.75,
       ),
       children: <Widget>[
         ...categories.map(
