@@ -120,6 +120,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                         mainNotifier.onViewOrder(context, pendingAction),
                     onCancelOrder: () =>
                         mainNotifier.onCancelOrder(context, pendingAction.id),
+                    onRequestNewVendor: () =>
+                        mainNotifier.onSearchService(context),
                   ),
                 ),
 

@@ -74,10 +74,10 @@ class QuickRequestCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: Work4MeTextStyle.body2Medium.copyWith(
-                    height: 1,
+                    height: 1.1,
                     color: Colors.grey.shade700,
                     fontWeight: FontWeight.w500,
-                    fontSize: 12.spMin,
+                    fontSize: 11.5.spMin,
                   ),
                 ),
               ],
@@ -116,15 +116,19 @@ class QuickRequestLoadingGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final crossAxisCount = screenWidth < 360 ? 3 : 4;
+    final spacing = screenWidth < 360 ? 24.0.w : 32.0.w;
+    
     return GridView(
       shrinkWrap: true,
       padding: EdgeInsets.all(16.0.sp),
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 16.0.w,
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: spacing,
         mainAxisSpacing: 8.0.h,
-        childAspectRatio: 0.7,
+        childAspectRatio: 0.75,
       ),
       children: List.generate(length, (_) => const QuickRequestLoadingCard()),
     );
