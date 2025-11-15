@@ -131,7 +131,7 @@ class VendorProfilePage extends ConsumerWidget {
                           service.photoUri,
                           height: 180.0.h,
                           width: double.infinity,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           radius: 16.0.r,
                           rounded: true,
                         ),
