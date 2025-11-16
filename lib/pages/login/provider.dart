@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/buttons.dart';
 import '../../components/signing_dialog.dart';
+import '../../constants/color_constants.dart';
 import '../../core/extensions/string.dart';
 import '../../core/services/authenticator.dart';
 import '../../data/enums.dart';
@@ -94,8 +94,15 @@ class LoginStateNotifier extends StateNotifier<_State> {
       _isInitialized = true;
     }
 
-    final showBioSignInButton = _auth.hasTokens && await _auth.biometricEnabled;
+    final biometricEnabled = await _auth.biometricEnabled;
+    final hasSavedCredentials = await _auth.hasSavedCredentials;
+    
+    debugPrint('[Biometric] biometricEnabled: $biometricEnabled, hasSavedCredentials: $hasSavedCredentials');
+    
+    final showBioSignInButton = biometricEnabled && hasSavedCredentials;
     state = state.copyWith(showBioSignInButton: showBioSignInButton);
+    
+    debugPrint('[Biometric] showBioSignInButton: $showBioSignInButton');
 
     await Future.delayed(const Duration(milliseconds: 600));
     if (!context.mounted) return;
@@ -109,10 +116,24 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> showLocalAuthBottomSheet(BuildContext context) async {
-    if (await authenticate() != AuthResult.success && context.mounted) return;
+    if (await authenticate() != AuthResult.success) return;
+    if (!context.mounted) return;
 
+    // Get saved credentials
+    final credentials = await _auth.getSavedCredentials();
+    if (credentials == null) {
+      return showSnackBar(
+        'Session expired. Please login again.',
+        SnackBarType.error,
+      );
+    }
+
+    // Login with saved credentials
     state = state.copyWith(isLoading: true);
-    final response = await AuthApiService.loginWithTokens();
+    final response = await AuthApiService.loginWithCredentials(
+      username: credentials['username']!,
+      password: credentials['password']!,
+    );
 
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
@@ -125,7 +146,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!);
+      return await _handleSuccess(context, response.data!);
     }
   }
 
@@ -169,63 +190,182 @@ class LoginStateNotifier extends StateNotifier<_State> {
     pop(context);
     final result = await authenticate();
 
+    // On success, enable biometric and redirect immediately
+    if (result == AuthResult.success) {
+      // Store the login credentials for biometric re-login
+      await _auth.enableBiometric(
+        nameController.text.trim(),
+        passwordController.text.trim(),
+      );
+      if (!context.mounted) return;
+      _gotoHomePage(context);
+      return;
+    }
+
+    // For errors, show helpful modal
     late final String message;
-    String pryActionButtonText = 'Retry now';
-    String? secActionButtonText = 'Proceed to Dashboard';
+    String pryActionButtonText = 'Try again';
+    String? secActionButtonText = 'Skip for now';
     Function(BuildContext) pryActionButtonCallback = _onEnable;
     Function(BuildContext) secActionButtonCallback = _gotoHomePage;
 
     switch (result) {
       case AuthResult.canNotCheckBiometrics:
-        message = 'Can not check biometric at '
-            'the moment, please try again later.';
+        message = 'Unable to check biometrics right now. Please try again or skip for now.';
       case AuthResult.deviceNotSupported:
-        message = 'This device does not support biometric';
-        pryActionButtonText = 'Proceed to Dashboard';
+        message = 'Your device doesn\'t support biometric authentication.';
+        pryActionButtonText = 'Continue';
         pryActionButtonCallback = _gotoHomePage;
         secActionButtonText = null;
       case AuthResult.noBiometricsAvailable:
-        message = "We couldn't find any biometrics available "
-            'on this. You can proceed to login or try again';
-      case AuthResult.success:
-        message = 'The enrollment was successful. Login faster '
-            'the next time you sign-in using your biometric.';
-        pryActionButtonText = 'Proceed to Dashboard';
-        pryActionButtonCallback = _gotoHomePage;
-        secActionButtonText = null;
-        await _auth.enableBiometric();
+        message = 'No biometrics found on your device. Set up fingerprint or face recognition in your device settings first.';
       case AuthResult.canceled:
-        message = 'You canceled the enrollment process. '
-            'Would you still like to enable biometric?';
-        pryActionButtonText = 'Yes, re-enroll';
+        message = 'You canceled biometric setup. You can enable it later in account settings.';
+        pryActionButtonText = 'Try again';
       case AuthResult.failed:
-        message = 'An unexpected error occurred. '
-            "We could try again when you're ready.";
+        message = 'Something went wrong while setting up biometrics. Please try again.';
+      case AuthResult.success:
+        // Already handled above
+        return;
     }
 
     if (!context.mounted) return;
 
-    return showDialog(
+    return showModalBottomSheet(
       context: context,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
       builder: (_) {
         return PopScope(
           canPop: false,
-          child: AlertDialog(
-            title: Text(result.name.title),
-            content: Text(message),
-            actions: <Widget>[
-              CustomFilledButton(
-                text: pryActionButtonText,
-                onPressed: () => pryActionButtonCallback.call(context),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(24.0.w, 28.0.h, 24.0.w, 24.0.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20.0.r)),
+            ),
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // Icon
+                  Container(
+                    width: 64.0.w,
+                    height: 64.0.w,
+                    decoration: BoxDecoration(
+                      color: result == AuthResult.success
+                          ? Colors.green.withValues(alpha: 0.1)
+                          : result == AuthResult.failed ||
+                                  result == AuthResult.deviceNotSupported
+                              ? Colors.red.withValues(alpha: 0.1)
+                              : Colors.orange.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      result == AuthResult.success
+                          ? Icons.check_circle_outline
+                          : result == AuthResult.failed ||
+                                  result == AuthResult.deviceNotSupported
+                              ? Icons.error_outline
+                              : Icons.info_outline,
+                      color: result == AuthResult.success
+                          ? Colors.green.shade600
+                          : result == AuthResult.failed ||
+                                  result == AuthResult.deviceNotSupported
+                              ? Colors.red.shade600
+                              : Colors.orange.shade600,
+                      size: 32.0.sp,
+                    ),
+                  ),
+
+                  SizedBox(height: 20.0.h),
+
+                  // Title
+                  Text(
+                    result.name.title,
+                    style: TextStyle(
+                      fontSize: 20.0.spMin,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey.shade900,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  SizedBox(height: 8.0.h),
+
+                  // Message
+                  Text(
+                    message,
+                    style: TextStyle(
+                      fontSize: 14.0.spMin,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                      height: 1.4,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  SizedBox(height: 24.0.h),
+
+                  // Buttons
+                  Column(
+                    children: <Widget>[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48.0.h,
+                        child: ElevatedButton(
+                          onPressed: () => pryActionButtonCallback.call(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: epicBlue,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.0.r),
+                            ),
+                          ),
+                          child: Text(
+                            pryActionButtonText,
+                            style: TextStyle(
+                              fontSize: 15.0.spMin,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (secActionButtonText != null) ...[
+                        SizedBox(height: 10.0.h),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48.0.h,
+                          child: OutlinedButton(
+                            onPressed: () =>
+                                secActionButtonCallback.call(context),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.grey.shade700,
+                              side: BorderSide(
+                                color: Colors.grey.shade300,
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0.r),
+                              ),
+                            ),
+                            child: Text(
+                              secActionButtonText,
+                              style: TextStyle(
+                                fontSize: 15.0.spMin,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
-              if (secActionButtonText != null) ...[
-                SizedBox(height: 10.0.h),
-                CustomOutlinedButton(
-                  text: secActionButtonText,
-                  onPressed: () => secActionButtonCallback.call(context),
-                ),
-              ],
-            ],
+            ),
           ),
         );
       },
@@ -257,7 +397,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       );
     }
 
-    if (response.hasData) return _handleSuccess(context, response.data!);
+    if (response.hasData) return await _handleSuccess(context, response.data!);
   }
 
   Future<void> _handleLogin(BuildContext context) async {
@@ -277,16 +417,23 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!);
+      return await _handleSuccess(context, response.data!);
     }
   }
 
-  void _handleSuccess(BuildContext context, UserProfile user) {
+  Future<void> _handleSuccess(BuildContext context, UserProfile user) async {
     _ref.read(userProfileProvider.notifier).state = user;
 
-    if (state.showBioSignInButton) {
+    // Check if biometric was already enabled (tokens are now saved)
+    final biometricAlreadyEnabled = await _auth.biometricEnabled;
+
+    if (!context.mounted) return;
+
+    if (biometricAlreadyEnabled) {
+      // User already enrolled biometrics before, just go home
       _gotoHomePage(context);
     } else {
+      // First time login or biometric not set up, offer enrollment
       _showBiometricsBottomSheet(context);
     }
   }
@@ -299,14 +446,14 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final authService = FirebaseAuthService();
     User? user;
     await authService.signOut();
-    bool _dialogShown = false;
+    bool dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
           break;
@@ -315,7 +462,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
           state = state.copyWith(facebookIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
           break;
@@ -325,7 +472,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
           // show blocking progress dialog so user sees clear feedback
           
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
@@ -351,7 +498,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     } finally {
       // Dismiss the blocking dialog if it was shown and ensure loading flags cleared
       try {
-        if (_dialogShown) {
+        if (dialogShown) {
           // Dismiss using the global navigatorKey to avoid using the
           // passed BuildContext across async gaps (avoids analyzer warning).
           navigatorKey.currentState?.pop();

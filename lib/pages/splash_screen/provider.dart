@@ -22,10 +22,21 @@ class _Provider {
     final stopwatch = Stopwatch()..start();
     late final String routeName;
 
+    // Initialize DioClient to load tokens from storage
+    await DioClient().initializeClient();
+
     if (DioClient.tokens != null) {
       final user = await UserProfile.fromStorage;
-      _ref.read(userProfileProvider.notifier).state = user!;
-      routeName = AppRoutes.navigation.routeName;
+      
+      // If tokens exist but no user data, clear tokens and go to login
+      if (user == null) {
+        await DioClient().clearToken();
+        DioClient.tokens = null;
+        routeName = LoginScreen.routeName;
+      } else {
+        _ref.read(userProfileProvider.notifier).state = user;
+        routeName = AppRoutes.navigation.routeName;
+      }
     } else if (await AuthApiService().isOnBoarded) {
       routeName = LoginScreen.routeName;
     } else {
