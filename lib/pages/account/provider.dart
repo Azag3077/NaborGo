@@ -64,8 +64,32 @@ class _ProfileNotifier extends Notifier<_State> {
   }
 
   Future<void> _initializeBiometricState() async {
-    final isEnabled = await _auth.biometricEnabled;
-    state = state.copyWith(bioSignIn: isEnabled);
+    // First check local storage
+    final localEnabled = await _auth.biometricEnabled;
+    
+    // Then fetch from backend to ensure sync
+    final response = await UserApiService.getBiometricSetting();
+    
+    if (response.hasData) {
+      final backendEnabled = response.data!;
+      
+      // Sync local storage with backend
+      if (backendEnabled != localEnabled) {
+        if (backendEnabled) {
+          // Backend says enabled but local says no - this shouldn't happen
+          // Keep local state since we need credentials
+          debugPrint('[Biometric] Backend enabled but no local credentials');
+        } else {
+          // Backend says disabled, clear local storage
+          await _auth.disableBiometric();
+        }
+      }
+      
+      state = state.copyWith(bioSignIn: backendEnabled && localEnabled);
+    } else {
+      // If backend call fails, use local state
+      state = state.copyWith(bioSignIn: localEnabled);
+    }
   }
 
   void toggleAvailabilityStatus(BuildContext context) {
