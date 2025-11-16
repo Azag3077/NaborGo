@@ -38,19 +38,19 @@ class CustomListTile extends StatelessWidget {
       child = Icon(
         leadingIconData!,
         color: textColor ?? tileIconColor,
-        size: 22.0.sp,
+        size: 20.0.sp,
       );
     } else if (leadingSvgIconPath != null) {
       child = SvgPicture.asset(
         leadingSvgIconPath!,
-        height: 22.0.sp,
-        width: 22.0.sp,
+        height: 20.0.sp,
+        width: 20.0.sp,
       );
     } else {
       child = Image.asset(
         leadingPngIconPath!,
-        height: 22.0.sp,
-        width: 22.0.sp,
+        height: 20.0.sp,
+        width: 20.0.sp,
       );
     }
 
@@ -60,7 +60,7 @@ class CustomListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.0.h),
+      padding: EdgeInsets.only(bottom: 6.0.h),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -68,7 +68,7 @@ class CustomListTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.0.r),
           child: Container(
             padding: contentPadding ??
-                EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 10.0.h),
+                EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 8.0.h),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12.0.r),
@@ -88,14 +88,14 @@ class CustomListTile extends StatelessWidget {
                     leading!
                   else
                     Container(
-                      padding: EdgeInsets.all(8.0.sp),
+                      padding: EdgeInsets.all(6.0.sp),
                       decoration: BoxDecoration(
                         color: (textColor ?? epicBlue).withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8.0.r),
                       ),
                       child: _buildLeading,
                     ),
-                  SizedBox(width: 14.0.w),
+                  SizedBox(width: 12.0.w),
                 ],
                 Expanded(
                   child: Text(
