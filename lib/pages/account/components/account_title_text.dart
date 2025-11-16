@@ -9,12 +9,14 @@ class AccountTitleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: 4.0.h, bottom: 4.0.h),
+      padding: EdgeInsets.only(top: 16.0.h, bottom: 8.0.h),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 17.0.spMin,
-          fontWeight: FontWeight.bold,
+          fontSize: 14.0.spMin,
+          fontWeight: FontWeight.w600,
+          color: Colors.grey.shade700,
+          letterSpacing: 0.3,
         ),
       ),
     );

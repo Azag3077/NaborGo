@@ -60,7 +60,7 @@ class CustomListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.0.h),
+      padding: EdgeInsets.only(bottom: 8.0.h),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -68,7 +68,7 @@ class CustomListTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.0.r),
           child: Container(
             padding: contentPadding ??
-                EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 12.0.h),
+                EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 10.0.h),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12.0.r),
