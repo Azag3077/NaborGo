@@ -142,7 +142,8 @@ abstract class UserApiService {
   static Future<ApiResponse<bool>> getBiometricSetting() async {
     try {
       final response = await DioClient.dio.get('/users/me/biometric');
-      final isEnabled = response.data['isEnabled'] as bool? ?? false;
+      // Handle both 'isEnabled' and 'IsEnabled' from backend
+      final isEnabled = (response.data['isEnabled'] ?? response.data['IsEnabled']) as bool? ?? false;
       return ApiResponse<bool>(data: isEnabled);
     } on DioException catch (err) {
       return ApiResponse(error: err.error as ApiError);
@@ -153,7 +154,7 @@ abstract class UserApiService {
     try {
       await DioClient.dio.put(
         '/users/me/biometric',
-        data: {'IsEnabled': isEnabled},
+        data: {'isEnabled': isEnabled},
       );
       return ApiResponse(data: true);
     } on DioException catch (err) {
