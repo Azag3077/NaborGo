@@ -209,8 +209,15 @@ class AuthApiService {
       ApiError error = e.error as ApiError;
       if (error.message == 'Access token has not expired.') {
         final userString = await DioClient.readStorage(userKey);
-        final user = UserProfile.fromJson(jsonDecode(userString!));
-
+        
+        // If user data doesn't exist in storage, return error
+        if (userString == null || userString.isEmpty || userString == '{}') {
+          return ApiResponse(error: error.copyWith(
+            message: 'Session expired. Please login again.',
+          ));
+        }
+        
+        final user = UserProfile.fromJson(jsonDecode(userString));
         return ApiResponse<UserProfile>(data: user);
       }
 
@@ -241,7 +248,27 @@ class AuthApiService {
 
   Future<bool> get biometricEnabled async =>
       await DioClient.readStorage(biometricEnabledKey) == 'true';
+  
+  Future<bool> get hasSavedCredentials async {
+    final username = await DioClient.readStorage('biometric_username');
+    final password = await DioClient.readStorage('biometric_password');
+    return username != null && password != null;
+  }
 
-  Future<void> enableBiometric() async =>
-      await DioClient.updateStorageKeys({biometricEnabledKey: true});
+  Future<void> enableBiometric(String username, String password) async {
+    await DioClient.updateStorageKeys({
+      biometricEnabledKey: true,
+      'biometric_username': username,
+      'biometric_password': password,
+    });
+  }
+  
+  Future<Map<String, String>?> getSavedCredentials() async {
+    final username = await DioClient.readStorage('biometric_username');
+    final password = await DioClient.readStorage('biometric_password');
+    
+    if (username == null || password == null) return null;
+    
+    return {'username': username, 'password': password};
+  }
 }

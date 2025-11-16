@@ -46,7 +46,7 @@ class UserProfile {
       phoneNumber: json['phoneNumber'],
       photoFileUri: json['photoFileUri'],
       isDocumentVerified: json['isDocumentVerified'],
-  createdOn: parseUtcSafe(json['createdOn']),
+      createdOn: parseUtcSafe(json['createdOn']),
       roleNames: roleNames.toList(),
     );
   }
@@ -111,8 +111,15 @@ class UserProfile {
 
   static Future<UserProfile?> get fromStorage async {
     final jsonString = await const FlutterSecureStorage().read(key: userKey);
-    if (jsonString == null) return null;
+    if (jsonString == null || jsonString.isEmpty || jsonString == '{}') {
+      return null;
+    }
 
-    return UserProfile.fromJson(jsonDecode(jsonString));
+    try {
+      return UserProfile.fromJson(jsonDecode(jsonString));
+    } catch (e) {
+      // If parsing fails (corrupted data), return null
+      return null;
+    }
   }
 }

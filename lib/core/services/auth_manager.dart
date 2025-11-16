@@ -8,23 +8,18 @@ import 'auth_redirect.dart';
 class AuthManager {
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
-  /// Clear tokens and stored user data from secure storage and in-memory.
-  /// This intentionally mirrors the previous behavior in `UserApiService.logout`.
+  /// Clear in-memory state but preserve tokens, user data, and biometric settings
+  /// in storage for biometric re-login.
   static Future<void> clearLocalAuth() async {
     try {
-      // Clear in-memory tokens
+      // Clear in-memory tokens (but keep them in storage for biometric login)
       DioClient.tokens = null;
 
-      // Clear known token keys
-      await DioClient().clearToken();
-
-      // Clear user payload and id (mirrors previous updateUser({}) usage)
-      await DioClient.updateUser({});
-      await DioClient.updateUserId('');
-
-      // Optionally clear onboarding/biometric flags
+      // Note: We keep tokens in storage for biometric re-login
+      // Note: We keep user data in storage so loginWithTokens can return cached user
+      // Note: We keep biometricEnabledKey so biometric setting persists
+      // Only clear onboarding flag
       await _secureStorage.delete(key: isOnBoardedKey);
-      await _secureStorage.delete(key: biometricEnabledKey);
     } catch (_) {
       // Swallow errors; best-effort cleanup
     }

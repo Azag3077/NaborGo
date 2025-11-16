@@ -94,8 +94,15 @@ class LoginStateNotifier extends StateNotifier<_State> {
       _isInitialized = true;
     }
 
-    final showBioSignInButton = _auth.hasTokens && await _auth.biometricEnabled;
+    final biometricEnabled = await _auth.biometricEnabled;
+    final hasSavedCredentials = await _auth.hasSavedCredentials;
+    
+    debugPrint('[Biometric] biometricEnabled: $biometricEnabled, hasSavedCredentials: $hasSavedCredentials');
+    
+    final showBioSignInButton = biometricEnabled && hasSavedCredentials;
     state = state.copyWith(showBioSignInButton: showBioSignInButton);
+    
+    debugPrint('[Biometric] showBioSignInButton: $showBioSignInButton');
 
     await Future.delayed(const Duration(milliseconds: 600));
     if (!context.mounted) return;
@@ -109,10 +116,24 @@ class LoginStateNotifier extends StateNotifier<_State> {
   }
 
   Future<void> showLocalAuthBottomSheet(BuildContext context) async {
-    if (await authenticate() != AuthResult.success && context.mounted) return;
+    if (await authenticate() != AuthResult.success) return;
+    if (!context.mounted) return;
 
+    // Get saved credentials
+    final credentials = await _auth.getSavedCredentials();
+    if (credentials == null) {
+      return showSnackBar(
+        'Session expired. Please login again.',
+        SnackBarType.error,
+      );
+    }
+
+    // Login with saved credentials
     state = state.copyWith(isLoading: true);
-    final response = await AuthApiService.loginWithTokens();
+    final response = await AuthApiService.loginWithCredentials(
+      username: credentials['username']!,
+      password: credentials['password']!,
+    );
 
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
@@ -125,7 +146,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!);
+      return await _handleSuccess(context, response.data!);
     }
   }
 
@@ -171,7 +192,11 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
     // On success, enable biometric and redirect immediately
     if (result == AuthResult.success) {
-      await _auth.enableBiometric();
+      // Store the login credentials for biometric re-login
+      await _auth.enableBiometric(
+        nameController.text.trim(),
+        passwordController.text.trim(),
+      );
       if (!context.mounted) return;
       _gotoHomePage(context);
       return;
@@ -372,7 +397,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       );
     }
 
-    if (response.hasData) return _handleSuccess(context, response.data!);
+    if (response.hasData) return await _handleSuccess(context, response.data!);
   }
 
   Future<void> _handleLogin(BuildContext context) async {
@@ -392,16 +417,23 @@ class LoginStateNotifier extends StateNotifier<_State> {
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!);
+      return await _handleSuccess(context, response.data!);
     }
   }
 
-  void _handleSuccess(BuildContext context, UserProfile user) {
+  Future<void> _handleSuccess(BuildContext context, UserProfile user) async {
     _ref.read(userProfileProvider.notifier).state = user;
 
-    if (state.showBioSignInButton) {
+    // Check if biometric was already enabled (tokens are now saved)
+    final biometricAlreadyEnabled = await _auth.biometricEnabled;
+
+    if (!context.mounted) return;
+
+    if (biometricAlreadyEnabled) {
+      // User already enrolled biometrics before, just go home
       _gotoHomePage(context);
     } else {
+      // First time login or biometric not set up, offer enrollment
       _showBiometricsBottomSheet(context);
     }
   }
@@ -414,14 +446,14 @@ class LoginStateNotifier extends StateNotifier<_State> {
     final authService = FirebaseAuthService();
     User? user;
     await authService.signOut();
-    bool _dialogShown = false;
+    bool dialogShown = false;
     try {
       switch (provider) {
         case AuthType.apple:
           state = state.copyWith(appleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           user = await authService.signInWithApple();
           state = state.copyWith(appleIsLoading: false);
           break;
@@ -430,7 +462,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
           state = state.copyWith(facebookIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           user = await authService.signInWithFacebook();
           state = state.copyWith(facebookIsLoading: false);
           break;
@@ -440,7 +472,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
           // show blocking progress dialog so user sees clear feedback
           
           showSigningDialog(navigatorKey.currentContext!, provider);
-          _dialogShown = true;
+          dialogShown = true;
           
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
@@ -466,7 +498,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     } finally {
       // Dismiss the blocking dialog if it was shown and ensure loading flags cleared
       try {
-        if (_dialogShown) {
+        if (dialogShown) {
           // Dismiss using the global navigatorKey to avoid using the
           // passed BuildContext across async gaps (avoids analyzer warning).
           navigatorKey.currentState?.pop();
