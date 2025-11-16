@@ -14,7 +14,6 @@ import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../routers/router.dart';
 import '../../post_request/provider.dart';
-import 'buttons.dart';
 
 final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
 
@@ -216,6 +215,113 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     widget.onConfirmOrder(datetime, comment, state.filePaths.toList());
   }
 
+  void _showAttachmentOptions(BuildContext context, dynamic notifier) {
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0.r)),
+      ),
+      builder: (context) => Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 24.0.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Add Attachment',
+              style: TextStyle(
+                fontSize: 18.0.spMin,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            24.0.verticalSpace,
+            _buildOptionTile(
+              context: context,
+              icon: Icons.camera_alt_outlined,
+              title: 'Take a Photo',
+              subtitle: 'Open camera',
+              onTap: () {
+                Navigator.pop(context);
+                notifier.takePicture().ignore();
+              },
+            ),
+            12.0.verticalSpace,
+            _buildOptionTile(
+              context: context,
+              icon: Icons.image_outlined,
+              title: 'Choose from Gallery',
+              subtitle: 'Select existing photos',
+              onTap: () {
+                Navigator.pop(context);
+                notifier.openFilePicker();
+              },
+            ),
+            24.0.verticalSpace,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOptionTile({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.0.r),
+      child: Container(
+        padding: EdgeInsets.all(16.0.sp),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(12.0.r),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(12.0.sp),
+              decoration: BoxDecoration(
+                color: epicBlue.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10.0.r),
+              ),
+              child: Icon(icon, size: 24.0.sp, color: epicBlue),
+            ),
+            16.0.horizontalSpace,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.0.spMin,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  4.0.verticalSpace,
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 13.0.spMin,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 16.0.sp,
+              color: Colors.grey.shade400,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildTabButton({
     required String text,
     required bool isActive,
@@ -301,39 +407,54 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
             controller: _commentController,
           ),
           16.0.verticalSpace,
-          SelectionOutlinedButton<AttachMode>(
-            prefixIcon: const Icon(
-              Icons.attach_file,
-              color: Color(0XFF717171),
-            ),
-            hintText: 'Attach images (Optional)',
-            itemBuilder: (item) {
-              return Row(
-                spacing: 8.0.w,
-                children: <Widget>[
-                  Icon(
-                    item.isCamera
-                        ? Icons.camera_alt_outlined
-                        : Icons.image_outlined,
-                    color: Colors.blueGrey.shade600,
+          InkWell(
+            onTap: () => _showAttachmentOptions(context, notifier),
+            borderRadius: BorderRadius.circular(12.0.r),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 16.0.w),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(12.0.r),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(10.0.sp),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.attach_file,
+                      size: 22.0.sp,
+                      color: epicBlue,
+                    ),
                   ),
-                  Flexible(
+                  16.0.horizontalSpace,
+                  Expanded(
                     child: Text(
-                      item.text,
+                      state.filePaths.isEmpty 
+                          ? 'Attach images (Optional)' 
+                          : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
                       style: TextStyle(
-                        color: Colors.blueGrey.shade600,
+                        fontSize: 15.0.spMin,
+                        fontWeight: FontWeight.w500,
+                        color: state.filePaths.isEmpty 
+                            ? Colors.grey.shade600 
+                            : Colors.black87,
                       ),
                     ),
                   ),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.0.sp,
+                    color: Colors.grey.shade400,
+                  ),
                 ],
-              );
-            },
-            items: AttachMode.values,
-            onSelected: (mode) {
-              if (mode.isCamera) return notifier.takePicture().ignore();
-              notifier.openFilePicker();
-            },
+              ),
+            ),
           ),
+          16.0.verticalSpace,
 
           ...state.filePaths.map((path) {
             return FileDetailsContainer(

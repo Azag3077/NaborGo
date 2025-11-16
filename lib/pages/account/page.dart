@@ -39,7 +39,7 @@ class AccountScreen extends ConsumerWidget {
           if (isSignedIn) ...[
             Center(
               child: UserProfileImage(
-                dimension: 124.0.w,
+                dimension: 110.0.w,
                 imageUrl: userProfile.photoFileUri,
                 isLoading: state.updatingImage,
                 onUpdate: (value) =>
@@ -47,25 +47,10 @@ class AccountScreen extends ConsumerWidget {
                 onRemove: () => notifier.onRemoveProfileImage(context),
               ),
             ),
-            SizedBox(height: 24.0.h),
+            SizedBox(height: 16.0.h),
             //////////////////////////////////////////////////////////
             /// PROFILE PAGE
             /////////////////////////////////////////////////////////
-            const AccountTitleText('Notification'),
-            CustomListTile(
-              onTap: () => notifier.togglePushNotificationSwitch(context),
-              leadingIconData: Icons.notifications_none_outlined,
-              titleText: Work4MeText.pushNotification,
-              trailing: CustomSwitch(
-                value: state.pushNotification,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
-              ),
-            ),
             const AccountTitleText('Security'),
             CustomListTile(
               onTap: () => notifier.toggleBioSignInSwitch(context),
@@ -73,12 +58,6 @@ class AccountScreen extends ConsumerWidget {
               titleText: Work4MeText.biometric,
               trailing: CustomSwitch(
                 value: state.bioSignIn,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
               ),
             ),
             CustomListTile(
@@ -95,14 +74,6 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
 
-          ///
-          const AccountTitleText('Support'),
-          CustomListTile(
-            onTap: () => notifier.onContactSupport(context),
-            leadingIconData: Icons.headset_mic,
-            titleText: 'Contact support',
-          ),
-
           if (isSignedIn) ...[
             const AccountTitleText('Edit Profile'),
             CustomListTile(
@@ -116,6 +87,14 @@ class AccountScreen extends ConsumerWidget {
               titleText: 'Change email address',
             ),
           ],
+
+          ///
+          const AccountTitleText('Support'),
+          CustomListTile(
+            onTap: () => notifier.onContactSupport(context),
+            leadingIconData: Icons.headset_mic,
+            titleText: 'Contact support',
+          ),
 
           ///
           const AccountTitleText('Legal & About'),
@@ -150,29 +129,20 @@ class AccountScreen extends ConsumerWidget {
               textColor: pryRed,
             ),
             if (appInfo != null) ...[
-              SizedBox(height: 24.0.h),
-              Row(
-                spacing: 4.0.w,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    'Version:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13.0.spMin,
-                    ),
+              SizedBox(height: 20.0.h),
+              Center(
+                child: Text(
+                  'Version ${appInfo.version}',
+                  style: TextStyle(
+                    fontSize: 11.0.spMin,
+                    color: Colors.grey.shade500,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.2,
                   ),
-                  Text(
-                    appInfo.version,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15.0.spMin,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
-            SizedBox(height: 64.0.h),
+            SizedBox(height: 24.0.h),
           ],
         ],
       ),

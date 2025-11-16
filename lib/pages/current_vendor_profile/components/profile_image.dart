@@ -25,37 +25,136 @@ class UserProfileImage extends StatelessWidget {
 
   double get _dimension => dimension ?? 88.0.w;
 
-  PopupMenuItem _buildPopupMenuItem({
-    required VoidCallback? onTap,
-    required IconData icon,
-    required String text,
-    bool enabled = true,
-    Color? color,
-  }) {
-    return PopupMenuItem(
-      enabled: enabled,
-      onTap: onTap,
-      child: Row(
-        spacing: 8.0.w,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            icon,
-            size: 20.0.sp,
-            color: color ?? Colors.blueGrey,
+  void _onView(BuildContext context) {
+    if (imageUrl.isEmpty) return;
+    navigateWithFade(context, PhotoPreviewPage(imageUrls: [imageUrl]));
+  }
+
+  void _showPhotoOptionsSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0.r)),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 20.0.h, horizontal: 16.0.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Profile Picture',
+                style: TextStyle(
+                  fontSize: 18.0.spMin,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black87,
+                ),
+              ),
+              16.0.verticalSpace,
+              if (imageUrl.isNotEmpty) ...[
+                _buildOptionTile(
+                  context: context,
+                  icon: CupertinoIcons.eye,
+                  title: 'View profile picture',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _onView(context);
+                  },
+                ),
+                12.0.verticalSpace,
+              ],
+              _buildOptionTile(
+                context: context,
+                icon: CupertinoIcons.camera,
+                title: 'Take a photo',
+                onTap: () {
+                  Navigator.pop(context);
+                  onUpdate(0);
+                },
+              ),
+              12.0.verticalSpace,
+              _buildOptionTile(
+                context: context,
+                icon: CupertinoIcons.photo_on_rectangle,
+                title: 'Choose from gallery',
+                onTap: () {
+                  Navigator.pop(context);
+                  onUpdate(1);
+                },
+              ),
+              if (onRemove != null && imageUrl.isNotEmpty) ...[
+                12.0.verticalSpace,
+                _buildOptionTile(
+                  context: context,
+                  icon: Icons.delete_outline,
+                  title: 'Remove profile picture',
+                  color: pryRed,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onRemove!();
+                  },
+                ),
+              ],
+            ],
           ),
-          Text(
-            text,
-            style: TextStyle(color: color),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  void _onView(BuildContext context) {
-    if (imageUrl.isEmpty) return;
-    navigateWithFade(context, PhotoPreviewPage(imageUrls: [imageUrl]));
+  Widget _buildOptionTile({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final effectiveColor = color ?? Colors.black87;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.0.r),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 16.0.w),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(12.0.r),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(10.0.sp),
+              decoration: BoxDecoration(
+                color: (color ?? epicBlue).withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 22.0.sp,
+                color: effectiveColor,
+              ),
+            ),
+            16.0.horizontalSpace,
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15.0.spMin,
+                  fontWeight: FontWeight.w600,
+                  color: effectiveColor,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 16.0.sp,
+              color: Colors.grey.shade400,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -92,7 +191,8 @@ class UserProfileImage extends StatelessWidget {
             shape: const CircleBorder(),
             color: Theme.of(context).scaffoldBackgroundColor,
           ),
-          child: PopupMenuButton(
+          child: IconButton(
+            onPressed: isLoading ? null : () => _showPhotoOptionsSheet(context),
             icon: const Icon(Icons.edit),
             style: IconButton.styleFrom(
               backgroundColor: epicBlue,
@@ -102,72 +202,6 @@ class UserProfileImage extends StatelessWidget {
               padding: EdgeInsets.all(6.0.sp),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            offset: Offset(10.0.w, 10.0.h),
-            position: PopupMenuPosition.under,
-            enabled: !isLoading,
-            color: Colors.white,
-            itemBuilder: (BuildContext context) {
-              return <PopupMenuItem>[
-                _buildPopupMenuItem(
-                  enabled: imageUrl.isNotEmpty,
-                  icon: CupertinoIcons.eye,
-                  text: 'View profile image',
-                  onTap: () => _onView(context),
-                ),
-                PopupMenuItem(
-                  height: 24.0.h,
-                  onTap: () {},
-                  padding: EdgeInsets.zero,
-                  child: ExpansionTile(
-                    title: Row(
-                      spacing: 8.0.w,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          Icons.person_add_alt,
-                          color: Colors.blueGrey,
-                          size: 20.0.sp,
-                        ),
-                        const Text('Update profile image'),
-                        Icon(
-                          Icons.arrow_right,
-                          size: 20.0.sp,
-                          color: Colors.blueGrey,
-                        ),
-                      ],
-                    ),
-                    shape: Border.symmetric(
-                      horizontal: BorderSide(
-                        color: Colors.grey.shade300,
-                      ),
-                    ),
-                    tilePadding: EdgeInsets.only(left: 12.0.w),
-                    minTileHeight: 24.0.h,
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    expandedAlignment: Alignment.centerLeft,
-                    showTrailingIcon: false,
-                    children: <Widget>[
-                      _buildPopupMenuItem(
-                        icon: CupertinoIcons.camera,
-                        text: 'Take a picture',
-                        onTap: () => onUpdate(0),
-                      ),
-                      _buildPopupMenuItem(
-                        icon: CupertinoIcons.photo_on_rectangle,
-                        text: 'Pick from gallery',
-                        onTap: () => onUpdate(1),
-                      ),
-                    ],
-                  ),
-                ),
-                _buildPopupMenuItem(
-                  icon: Icons.person_remove_alt_1_outlined,
-                  text: 'Remove profile image',
-                  color: pryRed,
-                  onTap: onRemove,
-                ),
-              ];
-            },
           ),
         )
       ],
