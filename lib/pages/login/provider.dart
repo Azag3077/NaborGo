@@ -177,7 +177,19 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   // Signing dialog is provided by shared component `showSigningDialog`.
 
-  void _onLater(BuildContext context) => _gotoHomePage(context);
+  Future<void> _onLater(BuildContext context) async {
+    // User chose to skip biometric - update backend to false
+    debugPrint('[Biometric] User skipped biometric setup');
+    final response = await UserApiService.updateBiometricSetting(false);
+    if (response.hasError) {
+      debugPrint('[Biometric] Failed to update backend (skip): ${response.error?.message}');
+    } else {
+      debugPrint('[Biometric] Backend updated to disabled (user skipped)');
+    }
+    
+    if (!context.mounted) return;
+    _gotoHomePage(context);
+  }
 
   void _gotoHomePage(BuildContext context) {
     _isInitialized = false;
@@ -200,7 +212,13 @@ class LoginStateNotifier extends StateNotifier<_State> {
       );
       
       // Update backend
-      await UserApiService.updateBiometricSetting(true);
+      debugPrint('[Biometric] Updating backend setting to enabled');
+      final response = await UserApiService.updateBiometricSetting(true);
+      if (response.hasError) {
+        debugPrint('[Biometric] Failed to update backend: ${response.error?.message}');
+      } else {
+        debugPrint('[Biometric] Successfully updated backend');
+      }
       
       if (!context.mounted) return;
       _gotoHomePage(context);
@@ -212,7 +230,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
     String pryActionButtonText = 'Try again';
     String? secActionButtonText = 'Skip for now';
     Function(BuildContext) pryActionButtonCallback = _onEnable;
-    Function(BuildContext) secActionButtonCallback = _gotoHomePage;
+    Function(BuildContext) secActionButtonCallback = _onLater;
 
     switch (result) {
       case AuthResult.canNotCheckBiometrics:
@@ -220,7 +238,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       case AuthResult.deviceNotSupported:
         message = 'Your device doesn\'t support biometric authentication.';
         pryActionButtonText = 'Continue';
-        pryActionButtonCallback = _gotoHomePage;
+        pryActionButtonCallback = _onLater; // Update backend to disabled
         secActionButtonText = null;
       case AuthResult.noBiometricsAvailable:
         message = 'No biometrics found on your device. Set up fingerprint or face recognition in your device settings first.';

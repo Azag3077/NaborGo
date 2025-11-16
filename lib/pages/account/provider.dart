@@ -59,35 +59,41 @@ class _ProfileNotifier extends Notifier<_State> {
 
   @override
   _State build() {
-    _initializeBiometricState();
     return _State();
   }
 
-  Future<void> _initializeBiometricState() async {
+  Future<void> initializeBiometricState() async {
     // First check local storage
     final localEnabled = await _auth.biometricEnabled;
+    debugPrint('[Biometric] Local storage: $localEnabled');
     
     // Then fetch from backend to ensure sync
     final response = await UserApiService.getBiometricSetting();
     
     if (response.hasData) {
       final backendEnabled = response.data!;
+      debugPrint('[Biometric] Backend setting: $backendEnabled');
       
       // Sync local storage with backend
       if (backendEnabled != localEnabled) {
+        debugPrint('[Biometric] Mismatch detected - Local: $localEnabled, Backend: $backendEnabled');
         if (backendEnabled) {
           // Backend says enabled but local says no - this shouldn't happen
           // Keep local state since we need credentials
           debugPrint('[Biometric] Backend enabled but no local credentials');
         } else {
           // Backend says disabled, clear local storage
+          debugPrint('[Biometric] Clearing local storage to match backend');
           await _auth.disableBiometric();
         }
       }
       
-      state = state.copyWith(bioSignIn: backendEnabled && localEnabled);
+      final finalState = backendEnabled && localEnabled;
+      debugPrint('[Biometric] Final toggle state: $finalState');
+      state = state.copyWith(bioSignIn: finalState);
     } else {
       // If backend call fails, use local state
+      debugPrint('[Biometric] Backend call failed: ${response.error?.message}. Using local state: $localEnabled');
       state = state.copyWith(bioSignIn: localEnabled);
     }
   }
