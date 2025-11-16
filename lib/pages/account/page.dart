@@ -129,26 +129,17 @@ class AccountScreen extends ConsumerWidget {
               textColor: pryRed,
             ),
             if (appInfo != null) ...[
-              SizedBox(height: 24.0.h),
-              Row(
-                spacing: 4.0.w,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    'Version:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13.0.spMin,
-                    ),
+              SizedBox(height: 32.0.h),
+              Center(
+                child: Text(
+                  'Version ${appInfo.version}',
+                  style: TextStyle(
+                    fontSize: 12.0.spMin,
+                    color: Colors.grey.shade500,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.2,
                   ),
-                  Text(
-                    appInfo.version,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15.0.spMin,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
             SizedBox(height: 64.0.h),
