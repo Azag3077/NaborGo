@@ -23,7 +23,6 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
 
-  late final _layerLink = LayerLink();
   OverlayEntry? _filterOverlay;
 
   @override
@@ -49,88 +48,6 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
     }
   }
 
-  void _showCustomFilterMenu() {
-    final filterKeys = ref.read(filterKeysStateProvider);
-    final notifier = ref.read(communityTabProvider.notifier);
-
-    _filterOverlay?.remove();
-    _filterOverlay = OverlayEntry(
-      builder: (context) {
-        return GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: _removeFilterOverlay,
-          onPanStart: (_) => _removeFilterOverlay(),
-          child: Stack(
-            children: [
-              Positioned(
-                width: 150.w,
-                child: CompositedTransformFollower(
-                  link: _layerLink,
-                  showWhenUnlinked: false,
-                  offset: Offset(-80.w, 36.h),
-                  child: Material(
-                    elevation: 6,
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10.r),
-                    child: ListView.separated(
-                      padding: EdgeInsets.symmetric(vertical: 6.h),
-                      shrinkWrap: true,
-                      itemCount: FilterKey.values.length,
-                      separatorBuilder: (_, __) => Divider(
-                          height: 1,
-                          thickness: 0.4,
-                          color: Colors.grey.shade300),
-                      itemBuilder: (context, index) {
-                        final filterKey = FilterKey.values[index];
-                        final isSelected = filterKeys.contains(filterKey);
-
-                        return InkWell(
-                          onTap: () {
-                            notifier.onFilterTabSwitch(
-                                filterKey, _scrollController);
-                            _removeFilterOverlay();
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 8.h, horizontal: 12.w),
-                            child: Row(
-                              children: [
-                                if (isSelected)
-                                  Icon(Icons.check,
-                                      size: 16.w, color: Colors.blue)
-                                else
-                                  const SizedBox(width: 16),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: Text(
-                                    filterKey.label,
-                                    style: Work4MeTextStyle.body2Regular
-                                        .copyWith(fontSize: 13.sp),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-
-    Overlay.of(context).insert(_filterOverlay!);
-  }
-
-  void _removeFilterOverlay() {
-    _filterOverlay?.remove();
-    _filterOverlay = null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final currentTabIndex = ref.watch(helpFeedPageTabIndexStateProvider);
@@ -142,14 +59,12 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
         titleSpacing: 16.w,
         title: const Text('Community'),
         actions: <Widget>[
-          if (currentTabIndex == 0)
-            CompositedTransformTarget(
-              link: _layerLink,
-              child: IconButton(
-                icon: const Icon(Icons.filter_list),
-                onPressed: _showCustomFilterMenu,
-              ),
+          if (currentTabIndex == 0) ...[
+            _FilterButton(
+              scrollController: _scrollController,
             ),
+            8.0.horizontalSpace,
+          ],
         ],
       ),
       body: Column(
@@ -239,6 +154,154 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                   const MyPostTab(key: PageStorageKey('MyPostTabPageKey')),
                 const MyResponseTab(
                     key: PageStorageKey('MyResponseTabPageKey')),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterButton extends ConsumerWidget {
+  const _FilterButton({required this.scrollController});
+
+  final ScrollController scrollController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filterKeys = ref.watch(filterKeysStateProvider);
+    final notifier = ref.read(communityTabProvider.notifier);
+
+    final filterKey = filterKeys.isEmpty ? FilterKey.$Default : filterKeys.first;
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+
+    final Color pillBg = isDark ? const Color(0xFF2B2F33) : Colors.white;
+    final Color pillBorder =
+        isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
+    final Color textColor =
+        isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
+    final Color subColor =
+        isDark ? const Color(0xFFAAB0B6) : const Color(0xFF61666B);
+
+    return Material(
+      color: pillBg,
+      elevation: isDark ? 0 : 1,
+      shadowColor: Colors.black.withValues(alpha: .04),
+      shape: StadiumBorder(side: BorderSide(color: pillBorder, width: 1)),
+      clipBehavior: Clip.antiAlias,
+      child: PopupMenuButton<FilterKey>(
+        tooltip: 'Filter posts',
+        initialValue: filterKey,
+        onSelected: (FilterKey value) => notifier.onFilterTabSwitch(value, scrollController),
+        offset: const Offset(0, 8),
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0.r),
+        ),
+        constraints: const BoxConstraints(minWidth: 200),
+        itemBuilder: (BuildContext ctx) => FilterKey.values
+            .map((key) => _menuItem(
+                  value: key,
+                  title: key.label,
+                  subtitle: _getFilterSubtitle(key),
+                  icon: _getFilterIcon(key),
+                  isSelected: filterKeys.contains(key),
+                  textColor: textColor,
+                  subColor: subColor,
+                ))
+            .toList(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(Icons.filter_list, size: 16.0, color: subColor),
+              SizedBox(width: 6.0.w),
+              Text(
+                filterKey.label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
+                  letterSpacing: 0.2,
+                  fontSize: 13.0.spMin,
+                ),
+              ),
+              SizedBox(width: 2.0.w),
+              Icon(Icons.arrow_drop_down_rounded, color: subColor),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _getFilterSubtitle(FilterKey key) {
+    switch (key) {
+      case FilterKey.$Default:
+        return 'Show all community posts';
+      case FilterKey.$Nearest:
+        return 'Posts sorted by proximity';
+      case FilterKey.$Newest:
+        return 'Latest posts at the top';
+    }
+  }
+
+  IconData _getFilterIcon(FilterKey key) {
+    switch (key) {
+      case FilterKey.$Default:
+        return Icons.view_list;
+      case FilterKey.$Nearest:
+        return Icons.location_on;
+      case FilterKey.$Newest:
+        return Icons.history_rounded;
+    }
+  }
+
+  PopupMenuItem<FilterKey> _menuItem({
+    required FilterKey value,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    required Color textColor,
+    required Color subColor,
+  }) {
+    return PopupMenuItem<FilterKey>(
+      value: value,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(icon, size: 18.0, color: subColor),
+          const SizedBox(width: 10.0),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: textColor,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      Icon(Icons.check_rounded, size: 16.0, color: subColor),
+                  ],
+                ),
+                const SizedBox(height: 2.0),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: subColor,
+                    fontSize: 12.0,
+                  ),
+                ),
               ],
             ),
           ),

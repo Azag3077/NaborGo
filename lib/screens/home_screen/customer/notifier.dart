@@ -59,24 +59,27 @@ class ChatHubNotifier extends StateNotifier<void> {
     ref.invalidate(vendorStatisticsFutureProvider);
 
     final orderId = data['id'] as String?;
-    final activeId = ref.read(activeOrderDetailsIdProvider);
+    if (orderId == null) return;
     
+    final activeId = ref.read(activeOrderDetailsIdProvider);
     final currentUser = ref.read(userProfileProvider)!;
 
     /// It's a RegularOrder
     if (data['postId'] == null) {
-      final arg = RegularOrderProviderArg(orderId: orderId!);
-      if (currentUser.roleNames.first.isVendor) {
-        final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
-        // Only update if user is currently viewing this order
-        if (activeId == orderId) {
-          ref.read(provider.notifier).updateState();
-        }
-      } else {
-        final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
-        // Only update if user is currently viewing this order
-        if (activeId == orderId) {
-          ref.read(provider.notifier).updateState();
+      final arg = RegularOrderProviderArg(orderId: orderId);
+      
+      // Check if user is currently viewing this order
+      if (activeId == orderId) {
+        if (currentUser.roleNames.first.isVendor) {
+          final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
+          if (ref.exists(provider)) {
+            ref.read(provider.notifier).updateState();
+          }
+        } else {
+          final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
+          if (ref.exists(provider)) {
+            ref.read(provider.notifier).updateState();
+          }
         }
       }
     }
