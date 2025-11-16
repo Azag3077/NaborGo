@@ -51,21 +51,6 @@ class AccountScreen extends ConsumerWidget {
             //////////////////////////////////////////////////////////
             /// PROFILE PAGE
             /////////////////////////////////////////////////////////
-            const AccountTitleText('Notification'),
-            CustomListTile(
-              onTap: () => notifier.togglePushNotificationSwitch(context),
-              leadingIconData: Icons.notifications_none_outlined,
-              titleText: Work4MeText.pushNotification,
-              trailing: CustomSwitch(
-                value: state.pushNotification,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
-              ),
-            ),
             const AccountTitleText('Security'),
             CustomListTile(
               onTap: () => notifier.toggleBioSignInSwitch(context),
@@ -73,12 +58,6 @@ class AccountScreen extends ConsumerWidget {
               titleText: Work4MeText.biometric,
               trailing: CustomSwitch(
                 value: state.bioSignIn,
-              ),
-              contentPadding: EdgeInsets.fromLTRB(
-                16.0.w,
-                4.0.h,
-                8.0.w,
-                4.0.h,
               ),
             ),
             CustomListTile(
