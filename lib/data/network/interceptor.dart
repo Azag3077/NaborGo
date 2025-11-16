@@ -60,7 +60,22 @@ class CustomInterceptor extends Interceptor {
   }
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    // Proactively refresh if token is expired (prevents 401)
+    if (DioClient.tokens != null && DioClient.tokens!.hasExpired && !_isRefreshing) {
+      debugPrint('[Interceptor] Token expired, refreshing proactively');
+      _isRefreshing = true;
+      
+      try {
+        await DioClient.refreshToken(forceRefresh: true);
+        _isRefreshing = false;
+      } catch (e) {
+        _isRefreshing = false;
+        debugPrint('[Interceptor] Proactive refresh failed: $e');
+        // Don't block request - let it fail and handle in onError
+      }
+    }
+    
     if (DioClient.tokens != null) {
       options.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
     }
@@ -118,11 +133,17 @@ class CustomInterceptor extends Interceptor {
       // Prevent concurrent refresh attempts
       if (_isRefreshing) {
         debugPrint('[Interceptor] Refresh already in progress, waiting...');
-        await Future.delayed(const Duration(milliseconds: 100));
         
-        // Check if refresh succeeded
-        if (DioClient.tokens != null && !_hasFailedRefresh) {
-          debugPrint('[Interceptor] Refresh completed, retrying request');
+        // Wait for refresh to complete (max 5 seconds)
+        int waitCount = 0;
+        while (_isRefreshing && waitCount < 50) {
+          await Future.delayed(const Duration(milliseconds: 100));
+          waitCount++;
+        }
+        
+        // Check if refresh succeeded and token is valid
+        if (DioClient.tokens != null && !DioClient.tokens!.hasExpired && !_hasFailedRefresh) {
+          debugPrint('[Interceptor] Refresh completed successfully, retrying request');
           requestOptions.headers['Authorization'] = 'Bearer ${DioClient.tokens!.access}';
           
           try {
@@ -162,6 +183,8 @@ class CustomInterceptor extends Interceptor {
           } catch (e) {
             debugPrint('[Interceptor] Retry after refresh failed: $e');
           }
+        } else {
+          debugPrint('[Interceptor] Refresh failed or token still expired, not retrying');
         }
         
         final error = _buildApiError(err);
@@ -173,7 +196,8 @@ class CustomInterceptor extends Interceptor {
       debugPrint('[Interceptor] 401 on ${requestOptions.path}, attempting refresh');
       
       try {
-        await DioClient.refreshToken();
+        // Force refresh even if local token hasn't expired (backend rejected it)
+        await DioClient.refreshToken(forceRefresh: true);
         
         // Refresh succeeded
         if (DioClient.tokens != null) {

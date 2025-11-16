@@ -11,6 +11,7 @@ import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/firebase.dart';
+import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 // signing dialog uses epicBlue via the shared component
 import '../../utils/providers.dart';
@@ -197,6 +198,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
         nameController.text.trim(),
         passwordController.text.trim(),
       );
+      
+      // Update backend
+      await UserApiService.updateBiometricSetting(true);
+      
       if (!context.mounted) return;
       _gotoHomePage(context);
       return;

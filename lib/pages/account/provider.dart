@@ -6,6 +6,7 @@ import '../../../utils/providers.dart';
 import '../../components/in_app_web_view.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/fcm_helper.dart';
+import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../pages/orders/customer/provider.dart';
@@ -54,18 +55,81 @@ class _State {
 
 class _ProfileNotifier extends Notifier<_State> {
   bool _isPicking = false;
+  final _auth = AuthApiService();
 
   @override
-  _State build() => _State();
+  _State build() {
+    _initializeBiometricState();
+    return _State();
+  }
+
+  Future<void> _initializeBiometricState() async {
+    // First check local storage
+    final localEnabled = await _auth.biometricEnabled;
+    
+    // Then fetch from backend to ensure sync
+    final response = await UserApiService.getBiometricSetting();
+    
+    if (response.hasData) {
+      final backendEnabled = response.data!;
+      
+      // Sync local storage with backend
+      if (backendEnabled != localEnabled) {
+        if (backendEnabled) {
+          // Backend says enabled but local says no - this shouldn't happen
+          // Keep local state since we need credentials
+          debugPrint('[Biometric] Backend enabled but no local credentials');
+        } else {
+          // Backend says disabled, clear local storage
+          await _auth.disableBiometric();
+        }
+      }
+      
+      state = state.copyWith(bioSignIn: backendEnabled && localEnabled);
+    } else {
+      // If backend call fails, use local state
+      state = state.copyWith(bioSignIn: localEnabled);
+    }
+  }
 
   void toggleAvailabilityStatus(BuildContext context) {
     if (isGuestUser(context, 'update your profile')) return;
     state = state.copyWith(availabilityStatus: !state.availabilityStatus);
   }
 
-  void toggleBioSignInSwitch(BuildContext context) {
+  Future<void> toggleBioSignInSwitch(BuildContext context) async {
     if (isGuestUser(context, 'update your profile')) return;
-    state = state.copyWith(bioSignIn: !state.bioSignIn);
+    
+    final newValue = !state.bioSignIn;
+    
+    // If enabling biometric, we need credentials - they'll be set up on next login
+    if (newValue) {
+      showSnackBar(
+        'Please enable biometric authentication during your next login',
+        SnackBarType.info,
+      );
+      return;
+    }
+    
+    // If disabling, update backend and local storage
+    final response = await UserApiService.updateBiometricSetting(newValue);
+    
+    if (response.hasError) {
+      showSnackBar(
+        'Failed to update biometric setting',
+        SnackBarType.error,
+      );
+      return;
+    }
+    
+    // Clear biometric credentials from local storage
+    await _auth.disableBiometric();
+    state = state.copyWith(bioSignIn: newValue);
+    
+    showSnackBar(
+      'Biometric authentication disabled',
+      SnackBarType.success,
+    );
   }
 
   void togglePushNotificationSwitch(BuildContext context) {
