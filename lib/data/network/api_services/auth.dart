@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../pages/registration/form_fields/business_details.dart';
 import '../../models/user.dart';
@@ -261,6 +262,15 @@ class AuthApiService {
       'biometric_username': username,
       'biometric_password': password,
     });
+  }
+
+  Future<void> disableBiometric() async {
+    const storage = FlutterSecureStorage();
+    await Future.wait([
+      storage.delete(key: biometricEnabledKey),
+      storage.delete(key: 'biometric_username'),
+      storage.delete(key: 'biometric_password'),
+    ]);
   }
   
   Future<Map<String, String>?> getSavedCredentials() async {

@@ -367,7 +367,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Hey, neighbor 👋',
+                        'Welcome back! 👋',
                         style: TextStyle(
                           fontSize: 16.0.spMin,
                           fontWeight: FontWeight.w800,
@@ -380,7 +380,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              'Find help from neighbors and verified vendors',
+                              'Request trusted services, get help from neighbors, or offer your services',
                               style: TextStyle(
                                 fontSize: 11.0.spMin,
                                 color: const Color(0xFF6B7280),

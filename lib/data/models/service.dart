@@ -26,7 +26,7 @@ class Service {
       agentNoun: json['agentNoun'] ?? json['name'],
       description: json['description'] ?? '',
       iconUrl: json['iconUrl'] ?? '',
-      iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xff5fffff)
+      iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xFFE8F5FF)
     );
   }
 }

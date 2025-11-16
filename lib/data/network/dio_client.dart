@@ -140,13 +140,16 @@ class DioClient {
   static Future<String?> readStorage(String key) async =>
       await _secureStorage.read(key: key);
 
-  static Future<void> refreshToken() async {
+  static Future<void> refreshToken({bool forceRefresh = false}) async {
     try {
       // Check if token has actually expired before attempting refresh
-      if (tokens != null && !tokens!.hasExpired) {
+      // Skip this check if forceRefresh is true (e.g., when backend returns 401)
+      if (!forceRefresh && tokens != null && !tokens!.hasExpired) {
         debugPrint('[DioClient] Token has not expired yet. Skipping refresh.');
         return;
       }
+
+      debugPrint('[DioClient] Attempting token refresh${forceRefresh ? ' (forced)' : ''}');
 
       final response = await dio.post(
         refreshTokensEndpoint,
@@ -158,8 +161,10 @@ class DioClient {
 
       if (response.data is Map && response.data['accessToken'] != null) {
         await updateTokens(response.data as Map<String, dynamic>);
+        debugPrint('[DioClient] Token refresh successful');
       }
     } on DioException {
+      debugPrint('[DioClient] Token refresh failed');
       // Let callers handle refresh failures (they may want to clear auth & redirect).
       rethrow;
     }
