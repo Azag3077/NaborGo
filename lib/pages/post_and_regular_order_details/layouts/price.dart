@@ -14,27 +14,54 @@ class PriceLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(
-              'Total cost',
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0.spMin,
-                color: const Color(0xFF222222),
-              ),
+        Container(
+          margin: EdgeInsets.only(bottom: 8.0.h),
+          padding: EdgeInsets.all(14.0.sp),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                epicBlue.withValues(alpha: 0.08),
+                epicBlueSecondary.withValues(alpha: 0.05),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            CustomAnimatedSwitcher(
-              value: price != null,
-              axis: Axis.horizontal,
-              placeholder: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 8.0.w,
-                  vertical: 2.0.h,
-                ),
-                child: SizedBox.square(
-                  dimension: 14.0.w,
+            borderRadius: BorderRadius.circular(12.0.r),
+            border: Border.all(color: epicBlue.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(6.0.sp),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8.0.r),
+                    ),
+                    child: Icon(
+                      Icons.payments_outlined,
+                      size: 16.0.sp,
+                      color: epicBlue,
+                    ),
+                  ),
+                  10.0.horizontalSpace,
+                  Text(
+                    'Total Cost',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.0.spMin,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                ],
+              ),
+              CustomAnimatedSwitcher(
+                value: price != null,
+                axis: Axis.horizontal,
+                placeholder: SizedBox.square(
+                  dimension: 16.0.w,
                   child: CircularProgressIndicator(
                     color: epicBlue,
                     strokeWidth: 2.0.w,
@@ -42,19 +69,18 @@ class PriceLayout extends StatelessWidget {
                     backgroundColor: epicBlueSecondary,
                   ),
                 ),
-              ),
-              child: Text(
-                price?.toPrice() ?? '',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16.0.spMin,
-                  color: const Color(0xFF222222),
+                child: Text(
+                  price?.toPrice() ?? '',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18.0.spMin,
+                    color: epicBlue,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        8.0.verticalSpace,
         const Divider(),
       ],
     );
