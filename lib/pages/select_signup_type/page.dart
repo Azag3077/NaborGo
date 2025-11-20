@@ -193,13 +193,13 @@ class SelectSignupType extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 8.0.h),
+          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 4.0.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               // Welcome icon
               Container(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -207,15 +207,15 @@ class SelectSignupType extends ConsumerWidget {
                       const Color(0xFF0EA5E9).withOpacity(0.05),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(20.r),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Icon(
                   Icons.person_add_rounded,
-                  size: 32.sp,
+                  size: 28.sp,
                   color: const Color(0xFF066DD1),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
               // Header section
               Text(
                 'Create Account',
@@ -227,7 +227,7 @@ class SelectSignupType extends ConsumerWidget {
                   height: 1.2,
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 10.h),
               Text(
                 'Join thousands of users on NaborGo. Choose your preferred sign-up method below.',
                 style: TextStyle(
@@ -237,7 +237,7 @@ class SelectSignupType extends ConsumerWidget {
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: 36.h),
+              SizedBox(height: 28.h),
 
               // Social rows — Google, Facebook, Apple (iOS)
               _socialRowButton(
