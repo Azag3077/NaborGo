@@ -7,13 +7,21 @@ import '../main.dart';
 
 enum SnackBarType { info, success, error }
 
+// Track if a snackbar is currently showing to prevent overlaps
+bool _isSnackBarShowing = false;
+
 void showSnackBar(
   String message, [
   SnackBarType type = SnackBarType.info,
 ]) {
+  // Don't show a new snackbar if one is already showing
+  if (_isSnackBarShowing) return;
+
   final overlay = navigatorKey.currentState?.overlay;
 
   if (overlay == null || !overlay.mounted) return;
+
+  _isSnackBarShowing = true;
 
   late final Widget child;
 
@@ -52,6 +60,9 @@ void showSnackBar(
       right: 16.w,
       bottom: 90.h, // Add bottom padding to avoid overlaying bottom buttons
     ),
+    onDismissed: () {
+      _isSnackBarShowing = false;
+    },
   );
 }
 
