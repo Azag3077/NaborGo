@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../components/dialog.dart';
 import '../../components/page_indicator.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
+import '../../routers/router.dart';
+import '../login/page.dart';
 import 'form_fields/bank_details.dart';
 import 'form_fields/basic_details.dart';
 import 'form_fields/business_details.dart';
@@ -62,6 +65,52 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       notifier.initializeAuthType(args.authType);
       notifier.initializeToken(args.token);
     });
+  }
+
+  Future<void> _onPopInvokedWithResult(
+    bool didPop,
+    dynamic notifier,
+    BuildContext context,
+  ) async {
+    if (didPop) return;
+
+    final state = ref.read(registrationPageProvider);
+    final args = ModalRoute.of(context)!.settings.arguments as RegPageArgs;
+    
+    // Check if we're on the "Add your basic details" screen (first name/last name)
+    // This is index 2 for email auth (after email entry and verification)
+    final isOnBasicDetailsScreen = args.authType.isEmail && state.index == 2;
+    
+    if (isOnBasicDetailsScreen) {
+      // Show confirmation dialog for abandoning registration
+      final shouldAbandon = await _showAbandonDialog();
+      if (shouldAbandon == true && mounted) {
+        // Navigate back to login screen - clear all routes and go to login
+        pushNamedAndRemoveUntil(context, LoginScreen.routeName);
+      }
+    } else if (state.index == 0) {
+      // Allow going back from the first screen (email entry)
+      Navigator.of(context).pop();
+    } else if (state.index > state.popIndex) {
+      // Allow normal back navigation for other pages within the flow
+      notifier.moveBack();
+    }
+    // For verification screens (at popIndex), do nothing (block back navigation)
+  }
+
+  Future<bool?> _showAbandonDialog() {
+    return showDialog<bool?>(
+      context: context,
+      builder: (_) {
+        return const ConfirmActionBottomSheetContent(
+          title: 'Abandon Registration?',
+          subtitle: 'Are you sure you want to abandon the registration process? You will need to start over.',
+          isError: true,
+          pryBtnText: 'Yes, abandon',
+          secBtnText: 'Continue',
+        );
+      },
+    );
   }
 
   @override
@@ -125,8 +174,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     ];
 
     return PopScope(
-      canPop: state.index == 0,
-      onPopInvokedWithResult: notifier.onPopInvokedWithResult,
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop, notifier, context),
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: AppBar(

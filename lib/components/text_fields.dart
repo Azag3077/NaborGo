@@ -135,6 +135,16 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 curve: Curves.easeInOut,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14.0.r),
+                  gradient: _isFocused
+                      ? null
+                      : LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white,
+                            const Color(0xFFFAFBFC),
+                          ],
+                        ),
                   boxShadow: [
                     BoxShadow(
                       color: _isFocused 
@@ -144,6 +154,14 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       offset: const Offset(0, 2),
                       spreadRadius: 0,
                     ),
+                    // Add a subtle inner highlight effect
+                    if (!_isFocused)
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.5),
+                        blurRadius: 1,
+                        offset: const Offset(0, -0.5),
+                        spreadRadius: 0,
+                      ),
                   ],
                 ),
                 child: TextFormField(
@@ -194,21 +212,39 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     letterSpacing: 0.3,
                   ),
                   hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                    color: const Color(0xFF9CA3AF),
+                    color: const Color(0xFFB0B8C1),
                     fontWeight: FontWeight.w400,
                     fontSize: 15.0.spMin,
-                    letterSpacing: 0.1,
+                    letterSpacing: 0.3,
+                    height: 1.4,
                   ),
                   prefixIcon: widget.prefixIcon ?? (widget.labelIcon != null 
                     ? Padding(
-                        padding: EdgeInsets.only(left: 16.0.w, right: 12.0.w),
-                        child: AnimatedSwitcher(
+                        padding: EdgeInsets.only(left: 12.0.w, right: 4.0.w),
+                        child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            widget.labelIcon,
-                            key: ValueKey(_isFocused),
-                            size: 20.0.sp,
-                            color: iconColor,
+                          curve: Curves.easeInOut,
+                          padding: EdgeInsets.all(8.0.w),
+                          decoration: BoxDecoration(
+                            color: _isFocused 
+                                ? epicBlue.withOpacity(0.08)
+                                : const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(10.0.r),
+                            border: Border.all(
+                              color: _isFocused
+                                  ? epicBlue.withOpacity(0.15)
+                                  : Colors.transparent,
+                              width: 1.5.w,
+                            ),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              widget.labelIcon,
+                              key: ValueKey(_isFocused),
+                              size: 20.0.sp,
+                              color: iconColor,
+                            ),
                           ),
                         ),
                       )
@@ -231,7 +267,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14.0.r),
                     borderSide: BorderSide(
-                      color: widget.borderColor ?? const Color(0xFFDDE1E6),
+                      color: widget.borderColor ?? const Color(0xFFD1D5DB),
                       width: 1.5.w,
                     ),
                   ),
@@ -379,19 +415,31 @@ class ChevronButton extends StatelessWidget {
                 Container(
                   constraints: BoxConstraints(minHeight: 58.0.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAFBFC),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white,
+                        const Color(0xFFFAFBFC),
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(14.0.r),
                     border: Border.all(
                       color: state.hasError 
                         ? Theme.of(context).colorScheme.error
-                        : const Color(0xFFDDE1E6),
+                        : const Color(0xFFD1D5DB),
                       width: 1.5.w,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 8,
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 10,
                         offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.5),
+                        blurRadius: 1,
+                        offset: const Offset(0, -0.5),
                       ),
                     ],
                   ),
