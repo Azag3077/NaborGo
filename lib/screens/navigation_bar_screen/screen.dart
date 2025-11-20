@@ -59,6 +59,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
   Widget build(BuildContext context) {
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
+    // TODO: Verify of we can refresh token when user is null here.
     final user = ref.watch(userProfileProvider)!;
     final role = user.roleNames.first;
 

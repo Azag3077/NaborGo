@@ -44,13 +44,11 @@ class VerifyOtpPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
+        elevation: 1,
         surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.black.withOpacity(0.05),
         title: const Text('Verify OTP'),
+        shadowColor: Colors.black.withValues(alpha: .4),
       ),
       body: Column(
         children: <Widget>[
@@ -58,39 +56,8 @@ class VerifyOtpPage extends ConsumerWidget {
             child: SingleChildScrollView(
               padding: EdgeInsets.all(20.sp),
               child: Column(
+                spacing: 24.0.h,
                 children: <Widget>[
-                  SizedBox(height: 8.0.h),
-                  // Title
-                  Text(
-                    'Verification Code',
-                    style: TextStyle(
-                      fontSize: 20.0.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1D1D1D),
-                    ),
-                  ),
-                  SizedBox(height: 6.0.h),
-                  // Subtitle
-                  Text.rich(
-                    TextSpan(
-                      text: 'Enter the code sent to ',
-                      style: TextStyle(
-                        fontSize: 13.0.sp,
-                        color: const Color(0xFF6B7280),
-                      ),
-                      children: <InlineSpan>[
-                        TextSpan(
-                          text: pageArgs.provider,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF066DD1),
-                          ),
-                        ),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 24.0.h),
                   VerifyOtpView(
                     provider: pageArgs.provider,
                     countdown: state.countdown,
