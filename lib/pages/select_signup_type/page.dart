@@ -21,22 +21,56 @@ class SelectSignupType extends ConsumerWidget {
 
   Widget _orDivider() {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.0.h),
+      padding: EdgeInsets.symmetric(vertical: 16.0.h),
       child: Row(
         children: <Widget>[
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.0.w),
-            child: Text(
-              'or',
-              style: TextStyle(
-                fontSize: 12.0.spMin,
-                color: const Color(0xFF6E7187),
-                fontWeight: FontWeight.w700,
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFFE5E7EB),
+                  ],
+                ),
               ),
             ),
           ),
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: 16.0.w),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1.w,
+              ),
+            ),
+            child: Text(
+              'OR',
+              style: TextStyle(
+                fontSize: 12.0.sp,
+                color: const Color(0xFF6B7280),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFFE5E7EB),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -128,47 +162,82 @@ class SelectSignupType extends ConsumerWidget {
     final Role role = ModalRoute.of(context)!.settings.arguments as Role;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.white,
         shadowColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: const Color(0xFF1F2937),
-            size: 24.sp,
+        leading: Container(
+          margin: EdgeInsets.only(left: 8.w),
+          child: IconButton(
+            icon: Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: const Color(0xFFE5E7EB),
+                  width: 1.w,
+                ),
+              ),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: const Color(0xFF1F2937),
+                size: 20.sp,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 16.0.h),
+          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 8.0.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              // Welcome icon
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF066DD1).withOpacity(0.1),
+                      const Color(0xFF0EA5E9).withOpacity(0.05),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Icon(
+                  Icons.person_add_rounded,
+                  size: 32.sp,
+                  color: const Color(0xFF066DD1),
+                ),
+              ),
+              SizedBox(height: 20.h),
               // Header section
               Text(
                 'Create Account',
                 style: TextStyle(
-                  fontSize: 28.sp,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 32.sp,
+                  fontWeight: FontWeight.w900,
                   color: const Color(0xFF1F2937),
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.8,
+                  height: 1.2,
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 12.h),
               Text(
-                'Join NaborGo in seconds — sign up with your preferred method.',
+                'Join thousands of users on NaborGo. Choose your preferred sign-up method below.',
                 style: TextStyle(
-                  fontSize: 15.sp,
+                  fontSize: 16.sp,
                   color: const Color(0xFF6B7280),
                   fontWeight: FontWeight.w500,
-                  height: 1.4,
+                  height: 1.5,
                 ),
               ),
-              SizedBox(height: 32.h),
+              SizedBox(height: 36.h),
 
               // Social rows — Google, Facebook, Apple (iOS)
               _socialRowButton(
@@ -249,52 +318,70 @@ class SelectSignupType extends ConsumerWidget {
               SizedBox(height: 24.h),
 
               // Login option
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFFE5E7EB),
-                    width: 1.w,
+              InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                borderRadius: BorderRadius.circular(16.r),
+                child: Container(
+                  padding: EdgeInsets.all(20.w),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFF066DD1).withOpacity(0.05),
+                        const Color(0xFF0EA5E9).withOpacity(0.02),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(
+                      color: const Color(0xFF066DD1).withOpacity(0.15),
+                      width: 1.5.w,
+                    ),
                   ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 18.sp,
-                      color: const Color(0xFF6B7280),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'Already have an account? ',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: const Color(0xFF6B7280),
-                        fontWeight: FontWeight.w500,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF066DD1).withOpacity(0.15),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.login_rounded,
+                          size: 18.sp,
+                          color: const Color(0xFF066DD1),
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      SizedBox(width: 12.w),
+                      Text(
+                        'Already have an account? ',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF6B7280),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      child: Text(
+                      Text(
                         'Log in',
                         style: TextStyle(
                           fontSize: 14.sp,
-                          color: epicBlue,
-                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF066DD1),
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+              SizedBox(height: 8.h),
             ],
           ),
         ),
