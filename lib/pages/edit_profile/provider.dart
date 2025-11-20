@@ -10,17 +10,40 @@ import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../verify_otp/page.dart';
 
-class CustomerEditProfileNotifier extends StateNotifier<bool> {
-  CustomerEditProfileNotifier(this._ref) : super(true);
+class _State {
+  _State({
+    this.isSecurePassword = true,
+    this.text = '',
+    this.password = '',
+  });
+
+  final bool isSecurePassword;
+  final String text;
+  final String password;
+
+  _State copyWith({
+    bool? isSecurePassword,
+    String? text,
+    String? password,
+  }) {
+    return _State(
+      isSecurePassword: isSecurePassword ?? this.isSecurePassword,
+      text: text ?? this.text,
+      password: password ?? this.password,
+    );
+  }
+}
+
+class CustomerEditProfileNotifier extends StateNotifier<_State> {
+  CustomerEditProfileNotifier(this._ref) : super(_State());
   final Ref _ref;
-  String _text = '';
-  String _password = '';
 
-  void toggleOldPasswordTextVisibility() => state = !state;
+  void toggleOldPasswordTextVisibility() => 
+      state = state.copyWith(isSecurePassword: !state.isSecurePassword);
 
-  void updateText(String value) => _text = value;
+  void updateText(String value) => state = state.copyWith(text: value);
 
-  void updatePassword(String value) => _password = value;
+  void updatePassword(String value) => state = state.copyWith(password: value);
 
   Future<void> onSave(
     BuildContext context,
@@ -31,8 +54,8 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
     showSpinnerDialog(context, canPop: false);
 
     final response = await UserApiService.changeEmailOrPhoneNumber(
-      text: _text,
-      password: _password,
+      text: state.text,
+      password: state.password,
     );
 
     if (!context.mounted) return;
@@ -45,32 +68,45 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
       );
     }
 
-    final user = await pushNamed(
-      context,
-      VerifyOtpPage.routeName,
-      arguments: VerifyOtpPageArgs(
-        provider: _text,
-        password: _password,
-        forNewUser: false
-      ),
-    );
+    try {
+      final user = await pushNamed(
+        context,
+        VerifyOtpPage.routeName,
+        arguments: VerifyOtpPageArgs(
+          provider: state.text,
+          password: state.password,
+          forNewUser: false
+        ),
+      );
 
-    if (!context.mounted) return;
+      if (!context.mounted) return;
 
-    // Only show success and update if OTP was verified
-    if (user is! UserProfile) return;
+      // Only show success and update if OTP was verified
+      if (user is! UserProfile) return;
 
-    final name = _text.isEmail ? 'Email' : 'Phone number';
-    showSnackBar(
-      '$name change successfully',
-      SnackBarType.success,
-    );
+      final name = state.text.isEmail ? 'Email' : 'Phone number';
+      
+      // Update the user profile first
+      _ref.read(userProfileProvider.notifier).state = user;
+      
+      // Then show success message
+      showSnackBar(
+        '$name change successfully',
+        SnackBarType.success,
+      );
 
-    _ref.read(userProfileProvider.notifier).state = user;
-    pop(context);
+      // Finally pop back
+      pop(context);
+    } catch (e) {
+      if (!context.mounted) return;
+      showSnackBar(
+        'An error occurred while updating your profile.',
+        SnackBarType.error,
+      );
+    }
   }
 }
 
 final editProfileNotifierProvider =
-    StateNotifierProvider.autoDispose<CustomerEditProfileNotifier, bool>(
+    StateNotifierProvider.autoDispose<CustomerEditProfileNotifier, _State>(
         (ref) => CustomerEditProfileNotifier(ref));

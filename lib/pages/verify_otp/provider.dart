@@ -132,7 +132,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         );
       }
 
-      if (!response.data) {
+      if (response.data == null) {
         return showSnackBar(
           'Invalid verification code.',
           SnackBarType.error,
@@ -142,6 +142,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       _timer?.cancel();
 
       if (onComplete == null) {
+        // Pop with the user data (UserProfile for email/phone change, or bool for registration)
         pop(context, response.data);
       } else {
         onComplete(state.code);
