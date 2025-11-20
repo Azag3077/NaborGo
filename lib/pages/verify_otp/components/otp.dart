@@ -46,6 +46,20 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
   }
 
   @override
+  void didUpdateWidget(VerifyOtpView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.code != widget.code) {
+      _controller.text = widget.code;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final dimension = 56.0.w;

@@ -74,7 +74,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<bool> onSendVerification(
       String provider, bool isEmail, bool forNewUser,
       [String? password]) async {
-    state = state.copyWith(isResending: true);
+    state = state.copyWith(isResending: true, code: '');
 
     late final ApiResponse response;
     if (password == null) {
