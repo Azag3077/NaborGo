@@ -72,16 +72,53 @@ class UserTypeCard extends StatelessWidget {
                   ),
                 ),
                 24.0.verticalSpace,
-                FilledButton(
-                  onPressed: onPressed,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    padding: EdgeInsets.symmetric(horizontal: 48.0.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4.0.r),
+                Container(
+                  height: 50.h,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: <Color>[Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    borderRadius: BorderRadius.circular(12.0.r),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.3),
+                        blurRadius: 12.r,
+                        offset: Offset(0, 4.h),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onPressed,
+                      borderRadius: BorderRadius.circular(12.0.r),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 48.0.w),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Text(
+                              'Select',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            8.horizontalSpace,
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              color: Colors.white,
+                              size: 20.sp,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text('Select'),
                 ),
                 24.0.verticalSpace,
               ],

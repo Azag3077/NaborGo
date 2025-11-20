@@ -7,7 +7,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
-import '../../constants/text_style_constants.dart';
 import '../../data/enums.dart';
 import 'provider.dart';
 
@@ -22,22 +21,56 @@ class SelectSignupType extends ConsumerWidget {
 
   Widget _orDivider() {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.0.h),
+      padding: EdgeInsets.symmetric(vertical: 16.0.h),
       child: Row(
         children: <Widget>[
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.0.w),
-            child: Text(
-              'or',
-              style: TextStyle(
-                fontSize: 12.0.spMin,
-                color: const Color(0xFF6E7187),
-                fontWeight: FontWeight.w700,
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFFE5E7EB),
+                  ],
+                ),
               ),
             ),
           ),
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: 16.0.w),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1.w,
+              ),
+            ),
+            child: Text(
+              'OR',
+              style: TextStyle(
+                fontSize: 12.0.sp,
+                color: const Color(0xFF6B7280),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFFE5E7EB),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -50,41 +83,71 @@ class SelectSignupType extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.0.h),
-      child: InkWell(
-        onTap: isLoading ? null : onTap,
-        borderRadius: BorderRadius.circular(12.0.r),
-        child: Container(
-          height: 48.0.h,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12.0.r),
-            border: Border.all(color: const Color(0xFFE2E5E9)),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 14.0.w),
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Image.asset(
-                  asset,
-                  width: 20.0.w,
-                  height: 20.0.w,
-                  fit: BoxFit.contain,
-                ),
+      padding: EdgeInsets.only(bottom: 12.0.h),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isLoading ? null : onTap,
+          borderRadius: BorderRadius.circular(14.0.r),
+          child: Container(
+            height: 56.0.h,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.0.r),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1.5.w,
               ),
-              Center(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 14.0.spMin,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Image.asset(
+                      asset,
+                      width: 20.0.w,
+                      height: 20.0.w,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                Center(
+                  child: isLoading
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.h,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                          ),
+                        )
+                      : Text(
+                          text,
+                          style: TextStyle(
+                            fontSize: 15.0.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -99,29 +162,82 @@ class SelectSignupType extends ConsumerWidget {
     final Role role = ModalRoute.of(context)!.settings.arguments as Role;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        elevation: 0.5,
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Create new account'),
-        shadowColor: Colors.black.withValues(alpha: .4),
         backgroundColor: Colors.white,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(bottom: 12.0.h),
-                child: Text(
-                  'Join NaborGo in seconds — sign up with Google, Facebook, or your email.',
-                  textAlign: TextAlign.center,
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                    color: const Color(0xFF66636A),
-                  ),
+        shadowColor: Colors.transparent,
+        leading: Container(
+          margin: EdgeInsets.only(left: 8.w),
+          child: IconButton(
+            icon: Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: const Color(0xFFE5E7EB),
+                  width: 1.w,
                 ),
               ),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: const Color(0xFF1F2937),
+                size: 20.sp,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 8.0.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Welcome icon
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF066DD1).withOpacity(0.1),
+                      const Color(0xFF0EA5E9).withOpacity(0.05),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Icon(
+                  Icons.person_add_rounded,
+                  size: 32.sp,
+                  color: const Color(0xFF066DD1),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              // Header section
+              Text(
+                'Create Account',
+                style: TextStyle(
+                  fontSize: 32.sp,
+                  fontWeight: FontWeight.w900,
+                  color: const Color(0xFF1F2937),
+                  letterSpacing: -0.8,
+                  height: 1.2,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                'Join thousands of users on NaborGo. Choose your preferred sign-up method below.',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: const Color(0xFF6B7280),
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 36.h),
 
               // Social rows — Google, Facebook, Apple (iOS)
               _socialRowButton(
@@ -147,63 +263,125 @@ class SelectSignupType extends ConsumerWidget {
               _orDivider(),
 
               // Email fallback
-              SizedBox(
-                height: 48.0.h,
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () =>
-                      notifier.handleSignIn(context, AuthType.email, role),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.0.r),
-                    ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14.0.r),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
                   ),
-                  child: Text(
-                    'Continue with email',
-                    style: TextStyle(
-                      fontSize: 15.0.spMin,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: .2,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF066DD1).withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: SizedBox(
+                  height: 56.0.h,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        notifier.handleSignIn(context, AuthType.email, role),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      foregroundColor: Colors.white,
+                      shadowColor: Colors.transparent,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.0.r),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.email_outlined,
+                          size: 20.sp,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Continue with email',
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
 
-              SizedBox(height: 16.h),
+              SizedBox(height: 24.h),
 
               // Login option
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Already have an account? ',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: const Color(0xFF6B7280),
-                      fontWeight: FontWeight.w500,
+              InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                borderRadius: BorderRadius.circular(16.r),
+                child: Container(
+                  padding: EdgeInsets.all(20.w),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFF066DD1).withOpacity(0.05),
+                        const Color(0xFF0EA5E9).withOpacity(0.02),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(
+                      color: const Color(0xFF066DD1).withOpacity(0.15),
+                      width: 1.5.w,
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.symmetric(horizontal: 4.w),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      'Log in',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: epicBlue,
-                        fontWeight: FontWeight.w700,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF066DD1).withOpacity(0.15),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.login_rounded,
+                          size: 18.sp,
+                          color: const Color(0xFF066DD1),
+                        ),
                       ),
-                    ),
+                      SizedBox(width: 12.w),
+                      Text(
+                        'Already have an account? ',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF6B7280),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Log in',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF066DD1),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
+              SizedBox(height: 8.h),
             ],
           ),
         ),
