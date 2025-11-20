@@ -93,7 +93,7 @@ class VerifyCodeView extends ConsumerWidget {
                     provider: provider ?? '',
                     countdown: state.countdown,
                     isLoading: state.isLoading,
-                    buttonText: 'Verify OTP',
+                    buttonText: 'Verify Code',
                     onChanged: isEmail
                         ? notifier.onEmailCodeChanged
                         : notifier.onPhoneCodeChanged,
