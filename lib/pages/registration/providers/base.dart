@@ -137,6 +137,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void updateIsLoading(bool value) => state = state.copyWith(isLoading: value);
 
+  void resetAfterRegistrationError() {
+    // Reset popIndex to allow going back
+    state = state.copyWith(popIndex: 0);
+    // Restart the timer for phone verification
+    _startTimer();
+  }
+
   void onEmailChanged(String? text) =>
       state = state.copyWith(email: text?.trim());
 
