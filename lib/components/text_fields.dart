@@ -220,7 +220,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   ),
                   prefixIcon: widget.prefixIcon ?? (widget.labelIcon != null 
                     ? Padding(
-                        padding: EdgeInsets.only(left: 12.0.w, right: 4.0.w),
+                        padding: EdgeInsets.only(left: 12.0.w, right: 12.0.w),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeInOut,
