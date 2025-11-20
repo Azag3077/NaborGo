@@ -54,10 +54,60 @@ class VerifyOtpPage extends ConsumerWidget {
         children: <Widget>[
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(20.sp),
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
               child: Column(
-                spacing: 24.0.h,
                 children: <Widget>[
+                  // Header Icon
+                  Container(
+                    width: 80.w,
+                    height: 80.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF066DD1).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF066DD1).withOpacity(0.2),
+                        width: 2.w,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      size: 40.sp,
+                      color: const Color(0xFF066DD1),
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  // Title
+                  Text(
+                    'Verification Code',
+                    style: TextStyle(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1F2937),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  // Subtitle
+                  Text(
+                    'Enter the 4-digit code sent to',
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      color: const Color(0xFF6B7280),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    pageArgs.provider,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF066DD1),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 32.h),
                   VerifyOtpView(
                     provider: pageArgs.provider,
                     countdown: state.countdown,
