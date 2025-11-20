@@ -47,6 +47,11 @@ void showSnackBar(
     snackBarPosition: SnackBarPosition.bottom,
     dismissType: DismissType.onSwipe,
     displayDuration: const Duration(seconds: 3),
+    padding: EdgeInsets.only(
+      left: 16.w,
+      right: 16.w,
+      bottom: 90.h, // Add bottom padding to avoid overlaying bottom buttons
+    ),
   );
 }
 
@@ -66,7 +71,7 @@ class _NaborgoSnackBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      margin: EdgeInsets.only(bottom: 8.h, top: 8.h),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),

@@ -47,7 +47,7 @@ class VerifyOtpPage extends ConsumerWidget {
       appBar: AppBar(
         elevation: 1,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Verify OTP'),
+        title: const Text('Verify Code'),
         shadowColor: Colors.black.withValues(alpha: .4),
       ),
       body: Column(
