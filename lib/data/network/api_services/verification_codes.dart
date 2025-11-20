@@ -5,21 +5,26 @@ import '../api_response.dart';
 import '../constants.dart';
 
 class VerificationCodesController {
-  Future<ApiResponse<bool>> create({
+  Future<ApiResponse<int>> create({
     required String userName,
     required bool isEmail,
     required bool forNewUser
   }) async {
     try {
       var endpoint = forNewUser ? 'new-user' : 'existing-user';
-      await DioClient.dio.post(
+      final response = await DioClient.dio.post(
         '$verificationCodes/$endpoint',
         data: {
           'userName': userName,
           'verificationType': isEmail ? 2 : 1,
         },
       );
-      return ApiResponse(data: true);
+      
+      // Extract CodeMinutesToExpire from response and convert to seconds
+      final codeMinutesToExpire = response.data['codeMinutesToExpire'] as int? ?? 5;
+      final expirationSeconds = codeMinutesToExpire * 60;
+      
+      return ApiResponse(data: expirationSeconds);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }

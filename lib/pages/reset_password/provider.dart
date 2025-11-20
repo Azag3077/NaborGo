@@ -15,15 +15,18 @@ class _State {
   const _State({
     this.isLoading = false,
     this.email = '',
+    this.expirationSeconds,
   });
 
   final bool isLoading;
   final String email;
+  final int? expirationSeconds;
 
-  _State copyWith({bool? isLoading, String? email}) {
+  _State copyWith({bool? isLoading, String? email, int? expirationSeconds}) {
     return _State(
       isLoading: isLoading ?? this.isLoading,
       email: email ?? this.email,
+      expirationSeconds: expirationSeconds ?? this.expirationSeconds,
     );
   }
 }
@@ -43,12 +46,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     updateState(isLoading: true);
 
     final notifier = ref.read(verifyOtpPageProvider.notifier);
-    final didSend = await notifier.onSendVerification(state.email, true, false);
+    final result = await notifier.onSendVerification(state.email, true, false);
+    
+    // Get the expiration seconds from the provider state after sending
+    final expirationSeconds = notifier.expirationSeconds;
+    
     updateState(isLoading: false);
 
     if (!context.mounted) return;
 
-    if (!didSend) {
+    if (!result) {
       return showSnackBar(
         'Error sending verification code. Please try again',
         SnackBarType.error,
@@ -61,6 +68,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       arguments: VerifyOtpPageArgs(
         provider: state.email,
         forNewUser: false,
+        expirationSeconds: expirationSeconds,
         onComplete: (code) => onComplete(context, code),
       ),
     ).ignore();
