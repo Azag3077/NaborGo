@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
-import '../../constants/text_style_constants.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
@@ -76,22 +74,32 @@ class SelectUserTypeScreen extends ConsumerWidget {
 
               // Footer link
               Padding(
-                padding: EdgeInsets.only(bottom: 16.0.h, top: 8.0.h),
+                padding: EdgeInsets.only(bottom: 20.0.h, top: 12.0.h),
                 child: TextButton(
                   onPressed: () => notifier.onSignIn(context),
-                  child: Text.rich(
-                    TextSpan(
-                      text: Work4MeText.alreadyHaveAccount,
-                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  ),
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      text: 'Already have an account? ',
+                      style: TextStyle(
+                        fontSize: 15.sp,
                         color: const Color(0xFF6B7280),
+                        fontWeight: FontWeight.w500,
                       ),
-                      children: <InlineSpan>[
-                        ClickableTextSpan(
-                          text: Work4MeText.signIn,
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: 'Log in',
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            color: const Color(0xFF066DD1),
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
