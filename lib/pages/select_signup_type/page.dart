@@ -183,37 +183,42 @@ class SelectSignupType extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Welcome icon
-              Container(
-                padding: EdgeInsets.all(12.w),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF066DD1).withOpacity(0.1),
-                      const Color(0xFF0EA5E9).withOpacity(0.05),
-                    ],
+              // Header section with icon
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF066DD1).withOpacity(0.1),
+                          const Color(0xFF0EA5E9).withOpacity(0.05),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    child: Icon(
+                      Icons.person_add_rounded,
+                      size: 28.sp,
+                      color: const Color(0xFF066DD1),
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Icon(
-                  Icons.person_add_rounded,
-                  size: 28.sp,
-                  color: const Color(0xFF066DD1),
-                ),
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF1F2937),
+                        letterSpacing: -0.8,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 16.h),
-              // Header section
-              Text(
-                'Create Account',
-                style: TextStyle(
-                  fontSize: 32.sp,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF1F2937),
-                  letterSpacing: -0.8,
-                  height: 1.2,
-                ),
-              ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 12.h),
               Text(
                 'Join thousands of users on NaborGo. Choose your preferred sign-up method below.',
                 style: TextStyle(
