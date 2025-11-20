@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/dialog.dart';
-import '../../components/page_indicator.dart';
-import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../routers/router.dart';
 import '../login/page.dart';
@@ -180,30 +178,127 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Column(
-            spacing: 4.0.w,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              FittedBox(
-                child: Text(
-                  '${children[state.index].title} '
-                  '${state.index + 1}/${children.length}',
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Step ${state.index + 1} of ${children.length}',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF6B7280),
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          children[state.index].title,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 48.w,
+                    height: 48.h,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(0xFF066DD1),
+                          const Color(0xFF0B5AB8),
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF066DD1).withOpacity(0.25),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${((state.index + 1) / children.length * 100).round()}%',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              PageIndicator(
-                length: children.length,
-                currentIndex: state.index,
-                fill: true,
-                height: 4.0.h,
-                activeWidth: 20.0.w,
-                spacing: 9.0.w,
-                activeColor: epicBlue,
-                inactiveColor: const Color(0xFFD3D2D4),
-                inactiveBorderColor: const Color(0xFFD3D2D4),
+              SizedBox(height: 12.h),
+              Stack(
+                children: [
+                  // Background track
+                  Container(
+                    height: 8.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE5E7EB),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                  // Progress bar with gradient
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    height: 8.h,
+                    width: MediaQuery.of(context).size.width * (state.index + 1) / children.length,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF066DD1),
+                          Color(0xFF0EA5E9),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(10.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF066DD1).withOpacity(0.3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          elevation: 1,
+          toolbarHeight: 90.h,
+          elevation: 0,
           surfaceTintColor: Colors.transparent,
-          shadowColor: Colors.black.withValues(alpha: .4),
+          shadowColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(1.h),
+            child: Container(
+              height: 1.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.08),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         body: children[state.index].widget,
       ),

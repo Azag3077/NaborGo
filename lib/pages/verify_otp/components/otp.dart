@@ -37,25 +37,33 @@ class VerifyOtpView extends StatefulWidget {
 }
 
 class _VerifyOtpViewState extends State<VerifyOtpView> {
-  final _controller = TextEditingController();
+  late TextEditingController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller.text = widget.code;
+    _controller = TextEditingController(text: widget.code);
   }
 
   @override
   void didUpdateWidget(VerifyOtpView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.code != widget.code) {
-      _controller.text = widget.code;
+    if (mounted && oldWidget.code != widget.code) {
+      try {
+        _controller.text = widget.code;
+      } catch (_) {
+        // Controller might be disposed, ignore
+      }
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    try {
+      _controller.dispose();
+    } catch (_) {
+      // Already disposed, ignore
+    }
     super.dispose();
   }
 

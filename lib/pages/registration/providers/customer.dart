@@ -50,6 +50,8 @@ class _Provider {
     pop(context);
 
     if (response.hasError) {
+      // Reset state to allow user to retry or go back
+      notifier.resetAfterRegistrationError();
       return showSnackBar(
         response.error!.message,
         SnackBarType.error,

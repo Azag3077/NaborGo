@@ -193,6 +193,29 @@ class AuthApiService {
     }
   }
 
+  /// Check if a user exists with the given Uid and SignInProvider
+  /// Returns true if user exists, false otherwise
+  static Future<ApiResponse<bool>> checkUserExists({
+    required String uid,
+    required String signInProvider,
+  }) async {
+    try {
+      final response = await DioClient.dio.get(
+        '/users/exists',
+        queryParameters: {
+          'Uid': uid,
+          'SignInProvider': signInProvider,
+        },
+      );
+
+      // Backend returns {exists: true/false}
+      final exists = response.data['exists'] as bool? ?? false;
+      return ApiResponse<bool>(data: exists);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<UserProfile>> loginWithTokens() async {
     try {
       final response = await DioClient.dio.post(

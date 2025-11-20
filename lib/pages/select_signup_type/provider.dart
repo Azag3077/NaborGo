@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/enums.dart';
 import '../../components/signing_dialog.dart';
+import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/firebase.dart';
+import '../../utils/snack_bar.dart';
 // Shared signing dialog handles colors and sizing; keep provider lean.
 import '../../pages/registration/page.dart';
 import '../../routers/app_routes.dart';
@@ -103,6 +105,37 @@ class _Notifier extends Notifier<_State> {
 
     final token = await user?.getIdToken();
     if (!context.mounted) return;
+
+    // Check if user already exists in backend
+    if (user != null && !provider.isEmail) {
+      final existsResponse = await AuthApiService.checkUserExists(
+        uid: user.uid,
+        signInProvider: provider.name,
+      );
+
+      if (existsResponse.hasError) {
+        // Error checking user existence, show error
+        showSnackBar(
+          'Unable to verify account status. Please try again.',
+          SnackBarType.error,
+        );
+        return;
+      }
+
+      if (existsResponse.data == true) {
+        // User already exists, show message and navigate back to create account page
+        showSnackBar(
+          'An account with this ${provider.name} already exists. Please log in instead.',
+          SnackBarType.info,
+        );
+        if (context.mounted) {
+          // Pop twice to go back to create account page (skip select user type screen)
+          Navigator.of(context).pop(); // Pop select signup type
+          Navigator.of(context).pop(); // Pop select user type
+        }
+        return;
+      }
+    }
 
     String? firstname;
     String? lastname;
