@@ -41,14 +41,61 @@ class PhoneDetailsView extends ConsumerWidget {
             ),
           ),
           48.0.verticalSpace,
-          AppButton.filled(
-            onPressed: (state.phone ?? phone)?.length != 11
-                ? null
-                : () => notifier.onSendVerification(context, false, true),
-            isLoading: state.isLoading,
-            mainAxisSize: MainAxisSize.max,
-            padding: EdgeInsets.symmetric(vertical: 14.0.h),
-            text: 'Continue',
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6.0.r),
+              boxShadow: [
+                BoxShadow(
+                  color: (state.phone ?? phone)?.length != 11
+                      ? Colors.transparent
+                      : const Color(0xFF066DD1).withOpacity(0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: FilledButton(
+              onPressed: (state.phone ?? phone)?.length != 11
+                  ? null
+                  : () => notifier.onSendVerification(context, false, true),
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
+                disabledForegroundColor: Colors.white,
+                backgroundColor: const Color(0xFF066DD1),
+                disabledBackgroundColor: const Color(0xFF8BB7F9),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6.0.r),
+                ),
+              ),
+              child: state.isLoading
+                  ? SizedBox(
+                      height: 20.0.h,
+                      width: 20.0.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Text(
+                          'Continue',
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        SizedBox(width: 8.0.w),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 20.0.sp,
+                        ),
+                      ],
+                    ),
+            ),
           ).animateBaseButton(),
         ],
       ),
