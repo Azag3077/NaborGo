@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/dialog.dart';
-import '../../components/page_indicator.dart';
-import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../routers/router.dart';
 import '../login/page.dart';
@@ -180,30 +178,72 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Column(
-            spacing: 4.0.w,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              FittedBox(
-                child: Text(
-                  '${children[state.index].title} '
-                  '${state.index + 1}/${children.length}',
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      children[state.index].title,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1F2937),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF066DD1).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: const Color(0xFF066DD1).withOpacity(0.2),
+                        width: 1.w,
+                      ),
+                    ),
+                    child: Text(
+                      '${state.index + 1}/${children.length}',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF066DD1),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              PageIndicator(
-                length: children.length,
-                currentIndex: state.index,
-                fill: true,
-                height: 4.0.h,
-                activeWidth: 20.0.w,
-                spacing: 9.0.w,
-                activeColor: epicBlue,
-                inactiveColor: const Color(0xFFD3D2D4),
-                inactiveBorderColor: const Color(0xFFD3D2D4),
+              SizedBox(height: 8.h),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4.r),
+                child: LinearProgressIndicator(
+                  value: (state.index + 1) / children.length,
+                  minHeight: 6.h,
+                  backgroundColor: const Color(0xFFE5E7EB),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF066DD1)),
+                ),
               ),
             ],
           ),
-          elevation: 1,
+          toolbarHeight: 80.h,
+          elevation: 0,
           surfaceTintColor: Colors.transparent,
-          shadowColor: Colors.black.withValues(alpha: .4),
+          shadowColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(1.h),
+            child: Container(
+              height: 1.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.05),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         body: children[state.index].widget,
       ),

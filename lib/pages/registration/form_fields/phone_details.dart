@@ -40,7 +40,7 @@ class PhoneDetailsView extends ConsumerWidget {
               textInputAction: TextInputAction.next,
             ),
           ),
-          48.0.verticalSpace,
+          32.0.verticalSpace,
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6.0.r),
