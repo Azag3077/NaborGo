@@ -168,27 +168,13 @@ class SelectSignupType extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.white,
         shadowColor: Colors.transparent,
-        leading: Container(
-          margin: EdgeInsets.only(left: 8.w),
-          child: IconButton(
-            icon: Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: const Color(0xFFE5E7EB),
-                  width: 1.w,
-                ),
-              ),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: const Color(0xFF1F2937),
-                size: 20.sp,
-              ),
-            ),
-            onPressed: () => Navigator.of(context).pop(),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: const Color(0xFF1F2937),
+            size: 24.sp,
           ),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
