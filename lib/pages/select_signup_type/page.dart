@@ -168,64 +168,55 @@ class SelectSignupType extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.white,
         shadowColor: Colors.transparent,
-        leading: Container(
-          margin: EdgeInsets.only(left: 8.w),
-          child: IconButton(
-            icon: Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: const Color(0xFFE5E7EB),
-                  width: 1.w,
-                ),
-              ),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: const Color(0xFF1F2937),
-                size: 20.sp,
-              ),
-            ),
-            onPressed: () => Navigator.of(context).pop(),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: const Color(0xFF1F2937),
+            size: 24.sp,
           ),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 8.0.h),
+          padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 4.0.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Welcome icon
-              Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF066DD1).withOpacity(0.1),
-                      const Color(0xFF0EA5E9).withOpacity(0.05),
-                    ],
+              // Header section with icon
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF066DD1).withOpacity(0.1),
+                          const Color(0xFF0EA5E9).withOpacity(0.05),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    child: Icon(
+                      Icons.person_add_rounded,
+                      size: 28.sp,
+                      color: const Color(0xFF066DD1),
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Icon(
-                  Icons.person_add_rounded,
-                  size: 32.sp,
-                  color: const Color(0xFF066DD1),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              // Header section
-              Text(
-                'Create Account',
-                style: TextStyle(
-                  fontSize: 32.sp,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF1F2937),
-                  letterSpacing: -0.8,
-                  height: 1.2,
-                ),
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF1F2937),
+                        letterSpacing: -0.8,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 12.h),
               Text(
@@ -237,7 +228,7 @@ class SelectSignupType extends ConsumerWidget {
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: 36.h),
+              SizedBox(height: 28.h),
 
               // Social rows — Google, Facebook, Apple (iOS)
               _socialRowButton(
