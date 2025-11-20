@@ -183,49 +183,104 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      children[state.index].title,
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1F2937),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Step ${state.index + 1} of ${children.length}',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF6B7280),
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          children[state.index].title,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    width: 48.w,
+                    height: 48.h,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF066DD1).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: const Color(0xFF066DD1).withOpacity(0.2),
-                        width: 1.w,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(0xFF066DD1),
+                          const Color(0xFF0B5AB8),
+                        ],
                       ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF066DD1).withOpacity(0.25),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      '${state.index + 1}/${children.length}',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF066DD1),
+                    child: Center(
+                      child: Text(
+                        '${((state.index + 1) / children.length * 100).round()}%',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 8.h),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4.r),
-                child: LinearProgressIndicator(
-                  value: (state.index + 1) / children.length,
-                  minHeight: 6.h,
-                  backgroundColor: const Color(0xFFE5E7EB),
-                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF066DD1)),
-                ),
+              SizedBox(height: 12.h),
+              Stack(
+                children: [
+                  // Background track
+                  Container(
+                    height: 8.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE5E7EB),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                  // Progress bar with gradient
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    height: 8.h,
+                    width: MediaQuery.of(context).size.width * (state.index + 1) / children.length,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF066DD1),
+                          Color(0xFF0EA5E9),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(10.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF066DD1).withOpacity(0.3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          toolbarHeight: 80.h,
+          toolbarHeight: 90.h,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.transparent,
@@ -237,7 +292,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                 gradient: LinearGradient(
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.05),
+                    Colors.black.withOpacity(0.08),
                     Colors.transparent,
                   ],
                 ),
