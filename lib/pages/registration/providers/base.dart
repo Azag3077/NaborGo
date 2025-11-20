@@ -93,9 +93,38 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   @override
   _State build() => const _State();
 
-  void initializeAuthType(AuthType authType) => this.authType = authType;
+  void initializeAuthType(AuthType authType) {
+    // Only initialize if not already set
+    if (!_isAuthTypeInitialized) {
+      this.authType = authType;
+    }
+  }
 
-  void initializeToken(String? token) => this.token = token;
+  void initializeToken(String? token) {
+    // Only initialize if not already set
+    if (!_isTokenInitialized) {
+      this.token = token;
+    }
+  }
+
+  // Check if late final fields are initialized
+  bool get _isAuthTypeInitialized {
+    try {
+      authType;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool get _isTokenInitialized {
+    try {
+      token;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> onPopInvokedWithResult(bool didPop, _) async {
     if (didPop) return;
