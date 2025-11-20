@@ -97,8 +97,13 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void initializeToken(String? token) => this.token = token;
 
-  void onPopInvokedWithResult(_, __) {
-    if (state.index > state.popIndex) _updateIndex(-1);
+  Future<void> onPopInvokedWithResult(bool didPop, _) async {
+    if (didPop) return;
+    
+    // If we're past the first page and can go back within the flow
+    if (state.index > state.popIndex) {
+      _updateIndex(-1);
+    }
   }
 
   void updateIsLoading(bool value) => state = state.copyWith(isLoading: value);
@@ -134,6 +139,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       state = state.copyWith(profilePhoto: value);
 
   void moveToNext() => _updateIndex(1);
+
+  void moveBack() => _updateIndex(-1);
 
   void _updateIndex(int value) =>
       state = state.copyWith(index: state.index + value);

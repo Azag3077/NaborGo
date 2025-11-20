@@ -8,7 +8,7 @@ import '../constants/color_constants.dart';
 import '../constants/text_style_constants.dart';
 import 'animated_widgets.dart';
 
-class CustomTextFormField extends StatelessWidget {
+class CustomTextFormField extends StatefulWidget {
   const CustomTextFormField({
     super.key,
     this.controller,
@@ -17,6 +17,7 @@ class CustomTextFormField extends StatelessWidget {
     this.label,
     this.labelText,
     this.hintText,
+    this.helperText,
     this.initialValue,
     this.errorText,
     this.inputFormatters,
@@ -53,6 +54,7 @@ class CustomTextFormField extends StatelessWidget {
   final String? label;
   final String? labelText;
   final String? hintText;
+  final String? helperText;
   final String? initialValue;
   final String? errorText;
   final List<TextInputFormatter>? inputFormatters;
@@ -78,122 +80,244 @@ class CustomTextFormField extends StatelessWidget {
   final int? minLines;
   final IconData? labelIcon;
   final Iterable<String>? autofillHints;
+  
+  @override
+  State<CustomTextFormField> createState() => _CustomTextFormFieldState();
+}
+
+class _CustomTextFormFieldState extends State<CustomTextFormField> {
+  late FocusNode _internalFocusNode;
+  bool _isFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _internalFocusNode = widget.focusNode ?? FocusNode();
+    _internalFocusNode.addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _internalFocusNode.removeListener(_onFocusChange);
+    if (widget.focusNode == null) {
+      _internalFocusNode.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    setState(() {
+      _isFocused = _internalFocusNode.hasFocus;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: margin.dg,
+      padding: widget.margin.dg,
       child: FormField<String>(
-        validator: validator,
-        initialValue: controller?.text,
+        validator: widget.validator,
+        initialValue: widget.controller?.text,
         builder: (FormFieldState<String> state) {
+          // Determine icon color based on focus and error state
+          final Color iconColor = state.hasError
+              ? Theme.of(context).colorScheme.error
+              : _isFocused
+                  ? epicBlue
+                  : const Color(0xFF9CA3AF);
+          
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              if (label != null)
-                Padding(
-                  padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                  child: Row(
-                    spacing: 4.0.w,
-                    children: <Widget>[
-                      if (labelIcon != null)
-                        Icon(
-                          labelIcon,
-                          size: 16.0.sp,
-                          color: Colors.grey.shade600,
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14.0.r),
+                  gradient: _isFocused
+                      ? null
+                      : LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white,
+                            const Color(0xFFFAFBFC),
+                          ],
                         ),
-                      Flexible(
-                        child: Text(
-                          label!,
-                          style: TextStyle(
-                            fontSize: 16.0.spMin,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF545454),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _isFocused 
+                          ? epicBlue.withOpacity(0.08)
+                          : Colors.black.withOpacity(0.03),
+                      blurRadius: _isFocused ? 12 : 10,
+                      offset: const Offset(0, 2),
+                      spreadRadius: 0,
+                    ),
+                    // Add a subtle inner highlight effect
+                    if (!_isFocused)
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.5),
+                        blurRadius: 1,
+                        offset: const Offset(0, -0.5),
+                        spreadRadius: 0,
+                      ),
+                  ],
+                ),
+                child: TextFormField(
+                  initialValue: widget.initialValue,
+                  focusNode: _internalFocusNode,
+                  controller: widget.controller,
+                  enabled: widget.enabled,
+                  keyboardType: widget.keyboardType,
+                  textInputAction: widget.textInputAction,
+                  inputFormatters: widget.inputFormatters,
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: black1,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15.0.spMin,
+                  ),
+                  obscureText: widget.obscureText,
+                  obscuringCharacter: widget.obscuringCharacter,
+                  textCapitalization: widget.textCapitalization,
+                  canRequestFocus: widget.canRequestFocus,
+                  autofillHints: widget.autofillHints,
+                  onChanged: (value) => _onChanged(value, state),
+                  onFieldSubmitted: (_) => _onSubmitted(state),
+                  onTapOutside: (_) => _onTapOutside(),
+                  onTap: () => _onTap(context, state),
+                  maxLength: widget.maxLength,
+                  maxLines: widget.maxLines,
+                  minLines: widget.minLines,
+                  readOnly: widget.readOnly,
+                  decoration: InputDecoration(
+                  labelText: widget.label,
+                  hintText: widget.hintText,
+                  helperText: widget.helperText,
+                  helperStyle: TextStyle(
+                    color: const Color(0xFF6B7280),
+                    fontSize: 13.0.spMin,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  labelStyle: Work4MeTextStyle.body2Regular.copyWith(
+                    color: const Color(0xFF6B7280),
+                    fontSize: 15.0.spMin,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.2,
+                  ),
+                  floatingLabelStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: epicBlue,
+                    fontSize: 12.0.spMin,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.3,
+                  ),
+                  hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: const Color(0xFFB0B8C1),
+                    fontWeight: FontWeight.w400,
+                    fontSize: 15.0.spMin,
+                    letterSpacing: 0.3,
+                    height: 1.4,
+                  ),
+                  prefixIcon: widget.prefixIcon ?? (widget.labelIcon != null 
+                    ? Padding(
+                        padding: EdgeInsets.only(left: 12.0.w, right: 4.0.w),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
+                          padding: EdgeInsets.all(8.0.w),
+                          decoration: BoxDecoration(
+                            color: _isFocused 
+                                ? epicBlue.withOpacity(0.08)
+                                : const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(10.0.r),
+                            border: Border.all(
+                              color: _isFocused
+                                  ? epicBlue.withOpacity(0.15)
+                                  : Colors.transparent,
+                              width: 1.5.w,
+                            ),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              widget.labelIcon,
+                              key: ValueKey(_isFocused),
+                              size: 20.0.sp,
+                              color: iconColor,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              TextFormField(
-                initialValue: initialValue,
-                focusNode: focusNode,
-                controller: controller,
-                enabled: enabled,
-                keyboardType: keyboardType,
-                textInputAction: textInputAction,
-                inputFormatters: inputFormatters,
-                style: Work4MeTextStyle.caption1Regular.copyWith(
-                  color: black1,
-                  fontWeight: FontWeight.w500,
-                ),
-                obscureText: obscureText,
-                obscuringCharacter: obscuringCharacter,
-                textCapitalization: textCapitalization,
-                canRequestFocus: canRequestFocus,
-                autofillHints: autofillHints,
-                onChanged: (value) => _onChanged(value, state),
-                onFieldSubmitted: (_) => _onSubmitted(state),
-                onTapOutside: (_) => _onTapOutside(),
-                onTap: () => _onTap(context, state),
-                maxLength: maxLength,
-                maxLines: maxLines,
-                minLines: minLines,
-                readOnly: readOnly,
-                decoration: InputDecoration(
-                  hintText: hintText,
-                  labelStyle: Work4MeTextStyle.body2Regular,
-                  floatingLabelStyle: Work4MeTextStyle.caption1Regular,
-                  hintStyle: Work4MeTextStyle.caption1Regular.copyWith(
-                    color: const Color(0xFF676767),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  isDense: true,
-                  prefixIcon: prefixIcon,
-                  suffixIcon: suffixIcon,
+                      )
+                    : null),
+                  suffixIcon: widget.suffixIcon,
                   prefixIconConstraints:
-                      prefixIconConstraints ?? BoxConstraints(minWidth: 48.0.w),
+                      widget.prefixIconConstraints ?? BoxConstraints(minWidth: 48.0.w),
                   suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
-                  contentPadding: contentPadding ?? EdgeInsets.symmetric(
-                    horizontal: 16.sp,
-                    vertical: 12.0.sp,
+                  contentPadding: widget.contentPadding ?? EdgeInsets.symmetric(
+                    horizontal: widget.labelIcon != null ? 0 : 18.0.w,
+                    vertical: 17.0.h,
                   ),
+                  filled: true,
+                  fillColor: widget.enabled ? const Color(0xFFFAFBFC) : const Color(0xFFF3F4F6),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(radius.r),
+                    borderRadius: BorderRadius.circular(14.0.r),
                     borderSide:
-                        BorderSide(color: textFieldBorderColor, width: 1.4.w),
+                        BorderSide(color: textFieldBorderColor, width: 1.5.w),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(radius.r),
+                    borderRadius: BorderRadius.circular(14.0.r),
                     borderSide: BorderSide(
-                      color: borderColor ?? textFormFieldBorderColor,
-                      width: 1.4.w,
+                      color: widget.borderColor ?? const Color(0xFFD1D5DB),
+                      width: 1.5.w,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(radius.r),
-                    borderSide: BorderSide(color: epicBlue, width: 1.4.w),
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    borderSide: BorderSide(color: epicBlue, width: 2.2.w),
                   ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                      width: 1.5.w,
+                    ),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                      width: 2.2.w,
+                    ),
+                  ),
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    borderSide: BorderSide(
+                      color: const Color(0xFFE8EAED),
+                      width: 1.5.w,
+                    ),
+                  ),
+                ),
                 ),
               ),
               CustomAnimatedSwitcher(
                 value: state.hasError && state.errorText != null,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
+                  padding: EdgeInsets.only(top: 6.0.h, left: 4.0.w),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Icon(
-                        Icons.error,
-                        size: 18.sp,
+                        Icons.error_outline,
+                        size: 16.sp,
                         color: Theme.of(context).colorScheme.error,
                       ),
-                      SizedBox(width: 8.0.w),
+                      SizedBox(width: 6.0.w),
                       Expanded(
                         child: Text(
                           state.errorText ?? '',
                           style: Work4MeTextStyle.caption2Regular.copyWith(
                             color: Theme.of(context).colorScheme.error,
+                            fontSize: 13.0.spMin,
                           ),
                         ),
                       ),
@@ -209,16 +333,16 @@ class CustomTextFormField extends StatelessWidget {
   }
 
   void _onTap(BuildContext context, FormFieldState<String> state) {
-    onTap?.call();
+    widget.onTap?.call();
 
-    if (!canRequestFocus) {
+    if (!widget.canRequestFocus) {
       return;
     }
   }
 
   void _onChanged(String value, FormFieldState<String> state) {
     state.didChange(value);
-    onChanged?.call(value);
+    widget.onChanged?.call(value);
 
     if (state.hasError) {
       state.validate();
@@ -265,23 +389,23 @@ class ChevronButton extends StatelessWidget {
               children: <Widget>[
                 if (label != null)
                   Padding(
-                    padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
+                    padding: EdgeInsets.only(left: 4.0.w, bottom: 8.0.h),
                     child: Row(
-                      spacing: 4.0.w,
+                      spacing: 6.0.w,
                       children: <Widget>[
                         if (labelIcon != null)
                           Icon(
                             labelIcon,
-                            size: 16.0.sp,
-                            color: Colors.grey.shade600,
+                            size: 18.0.sp,
+                            color: const Color(0xFF374151),
                           ),
                         Flexible(
                           child: Text(
                             label!,
                             style: TextStyle(
-                              color: const Color(0xFF1D1D1D),
-                              fontWeight: FontWeight.w500,
-                              fontSize: 16.0.spMin,
+                              color: const Color(0xFF374151),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15.0.spMin,
                             ),
                           ),
                         ),
@@ -289,27 +413,57 @@ class ChevronButton extends StatelessWidget {
                     ),
                   ),
                 Container(
-                  constraints: BoxConstraints(minHeight: 48.0.h),
+                  constraints: BoxConstraints(minHeight: 58.0.h),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white,
+                        const Color(0xFFFAFBFC),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    border: Border.all(
+                      color: state.hasError 
+                        ? Theme.of(context).colorScheme.error
+                        : const Color(0xFFD1D5DB),
+                      width: 1.5.w,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.5),
+                        blurRadius: 1,
+                        offset: const Offset(0, -0.5),
+                      ),
+                    ],
+                  ),
                   child: MaterialButton(
                     onPressed: onPressed,
                     padding: EdgeInsets.symmetric(
-                      horizontal: 14.0.w,
-                      vertical: 8.0.h,
+                      horizontal: 18.0.w,
+                      vertical: 14.0.h,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0.r),
-                      side: BorderSide(
-                        color: textFormFieldBorderColor,
-                        width: 1.4.w,
-                      ),
+                      borderRadius: BorderRadius.circular(14.0.r),
                     ),
+                    elevation: 0,
+                    hoverElevation: 0,
+                    focusElevation: 0,
+                    highlightElevation: 0,
                     child: Row(
-                      spacing: 8.0.w,
+                      spacing: 12.0.w,
                       children: <Widget>[
                         if (leading != null) leading!,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
                               if (text != null)
                                 Text(
@@ -318,6 +472,8 @@ class ChevronButton extends StatelessWidget {
                                       Work4MeTextStyle.caption1Regular.copyWith(
                                     color: black1,
                                     fontWeight: FontWeight.w500,
+                                    fontSize: 15.0.spMin,
+                                    letterSpacing: 0.2,
                                   ),
                                 )
                               else
@@ -325,17 +481,26 @@ class ChevronButton extends StatelessWidget {
                                   hintText,
                                   style: Work4MeTextStyle.body2Regular.copyWith(
                                     fontSize: 15.0.spMin,
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w400,
+                                    color: const Color(0xFF9CA3AF),
+                                    letterSpacing: 0.1,
                                   ),
                                 ),
                             ],
                           ),
                         ),
                         if (onPressed != null)
-                          Icon(
-                            Icons.expand_more,
-                            color: Colors.blueGrey,
-                            size: 20.0.sp,
+                          Container(
+                            padding: EdgeInsets.all(4.0.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(6.0.r),
+                            ),
+                            child: Icon(
+                              Icons.expand_more_rounded,
+                              color: const Color(0xFF6B7280),
+                              size: 20.0.sp,
+                            ),
                           ),
                       ],
                     ),
@@ -343,20 +508,22 @@ class ChevronButton extends StatelessWidget {
                 ),
                 if (state.hasError && state.errorText != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 8.0).dg,
+                    padding: EdgeInsets.only(top: 6.0.h, left: 4.0.w),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Icon(
-                          Icons.error,
-                          size: 18.sp,
+                          Icons.error_outline,
+                          size: 16.sp,
                           color: Theme.of(context).colorScheme.error,
                         ),
-                        SizedBox(width: 8.0.w),
+                        SizedBox(width: 6.0.w),
                         Expanded(
                           child: Text(
                             state.errorText!,
                             style: Work4MeTextStyle.caption2Regular.copyWith(
                               color: Theme.of(context).colorScheme.error,
+                              fontSize: 13.0.spMin,
                             ),
                           ),
                         ),

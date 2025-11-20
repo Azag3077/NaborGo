@@ -55,13 +55,16 @@ class CustomerEditProfileNotifier extends StateNotifier<bool> {
       ),
     );
 
+    if (!context.mounted) return;
+
+    // Only show success and update if OTP was verified
+    if (user is! UserProfile) return;
+
     final name = _text.isEmail ? 'Email' : 'Phone number';
     showSnackBar(
       '$name change successfully',
       SnackBarType.success,
     );
-
-    if (!context.mounted || user is! UserProfile) return;
 
     _ref.read(userProfileProvider.notifier).state = user;
     pop(context);

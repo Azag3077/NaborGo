@@ -84,15 +84,61 @@ class EmailView extends ConsumerWidget {
               p1.isNotEmpty && p2.isNotEmpty && p1 == p2,
             ),
             48.0.verticalSpace,
-            AppButton.filled(
-              onPressed:
-                  email == null || email.isNotEmail || p1.length < 7 || p1 != p2
-                      ? null
-                      : () => notifier.onSendVerification(context, true, true, true),
-              isLoading: state.isLoading,
-              mainAxisSize: MainAxisSize.max,
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              text: 'Create an account',
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.0.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: (email == null || email.isNotEmail || p1.length < 7 || p1 != p2)
+                        ? Colors.transparent
+                        : const Color(0xFF066DD1).withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: FilledButton(
+                onPressed: email == null || email.isNotEmail || p1.length < 7 || p1 != p2
+                    ? null
+                    : () => notifier.onSendVerification(context, true, true, true),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
+                  disabledForegroundColor: Colors.white,
+                  backgroundColor: const Color(0xFF066DD1),
+                  disabledBackgroundColor: const Color(0xFF8BB7F9),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6.0.r),
+                  ),
+                ),
+                child: state.isLoading
+                    ? SizedBox(
+                        height: 20.0.h,
+                        width: 20.0.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 22.0.sp,
+                          ),
+                          SizedBox(width: 10.0.w),
+                          Text(
+                            'Create an account',
+                            style: TextStyle(
+                              fontSize: 16.0.sp,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
             ).animateBaseButton(),
           ],
         ),

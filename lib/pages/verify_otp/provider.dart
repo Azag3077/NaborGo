@@ -104,44 +104,54 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     bool forNewUser,
     ValueChanged<String>? onComplete,
   ) async {
-    onComplete!(state.code);
-    return;
     state = state.copyWith(isLoading: true);
 
-    late final ApiResponse response;
-    if (password == null) {
-      response = await _verificationController.validate(
-          userName: provider, code: state.code, forNewUser: forNewUser);
-    } else {
-      response = await UserApiService.verifyEmailOrPhoneNumber(
-        text: provider,
-        code: state.code,
-      );
-    }
+    try {
+      late final ApiResponse response;
+      if (password == null) {
+        response = await _verificationController.validate(
+            userName: provider, code: state.code, forNewUser: forNewUser);
+      } else {
+        response = await UserApiService.verifyEmailOrPhoneNumber(
+          text: provider,
+          code: state.code,
+        );
+      }
 
-    if (!context.mounted) return;
-    state = state.copyWith(isLoading: false);
+      if (!context.mounted) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      
+      state = state.copyWith(isLoading: false);
 
-    if (response.hasError) {
-      return showSnackBar(
-        response.error!.message,
+      if (response.hasError) {
+        return showSnackBar(
+          response.error!.message,
+          SnackBarType.error,
+        );
+      }
+
+      if (!response.data) {
+        return showSnackBar(
+          'Invalid verification code.',
+          SnackBarType.error,
+        );
+      }
+
+      _timer?.cancel();
+
+      if (onComplete == null) {
+        pop(context, response.data);
+      } else {
+        onComplete(state.code);
+      }
+    } catch (e) {
+      state = state.copyWith(isLoading: false);
+      showSnackBar(
+        'An error occurred. Please try again.',
         SnackBarType.error,
       );
-    }
-
-    if (!response.data) {
-      return showSnackBar(
-        'Invalid verification code.',
-        SnackBarType.error,
-      );
-    }
-
-    _timer?.cancel();
-
-    if (onComplete == null) {
-      pop(context, response.data);
-    } else {
-      onComplete(state.code);
     }
   }
 }
