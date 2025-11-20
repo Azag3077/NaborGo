@@ -4,12 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
-import '../../../core/extensions/animation.dart';
 import '../../../utils/validators.dart';
 import '../../utils/providers.dart';
 import 'provider.dart';
@@ -24,7 +22,7 @@ class EditProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProfileProvider)!;
-    final isSecurePassword = ref.watch(editProfileNotifierProvider);
+    final state = ref.watch(editProfileNotifierProvider);
     final notifier = ref.read(editProfileNotifierProvider.notifier);
 
     late final String title;
@@ -154,14 +152,14 @@ class EditProfileScreen extends ConsumerWidget {
               label: Work4MeText.currentPassword,
               labelIcon: Icons.lock_outline,
               hintText: Work4MeText.currentPasswordHintText,
-              obscureText: isSecurePassword,
+              obscureText: state.isSecurePassword,
               onChanged: notifier.updatePassword,
               textInputAction: TextInputAction.next,
               validator: Validator.validateLoginPassword,
               margin: EdgeInsets.zero,
               suffixIcon: IconButton(
                 onPressed: notifier.toggleOldPasswordTextVisibility,
-                icon: isSecurePassword
+                icon: state.isSecurePassword
                     ? SvgPicture.asset(Work4MeSvgAssets.eyeSlash)
                     : SvgPicture.asset(Work4MeSvgAssets.eye),
               ),
@@ -203,63 +201,71 @@ class EditProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                spreadRadius: 0,
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 16.0.h),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6.0.r),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF066DD1).withOpacity(0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
             ),
-            child: FilledButton(
-              onPressed: () => notifier.onSave(context, _formKey),
-              style: FilledButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
-                backgroundColor: const Color(0xFF066DD1),
-                disabledBackgroundColor: const Color(0xFF8BB7F9),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6.0.r),
-                ),
+          ],
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(16.0.sp),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                boxShadow: (state.text.isNotEmpty && state.password.isNotEmpty)
+                    ? [
+                        BoxShadow(
+                          color: epicBlue.withOpacity(0.3),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : [],
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.check_circle_outline_rounded,
-                    size: 20.0.sp,
+              child: FilledButton(
+                onPressed: (state.text.isNotEmpty && state.password.isNotEmpty)
+                    ? () => notifier.onSave(context, _formKey)
+                    : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: epicBlue,
+                  disabledBackgroundColor: const Color(0xFFE5E7EB),
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: const Color(0xFF9CA3AF),
+                  minimumSize: Size(double.infinity, 56.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  SizedBox(width: 10.0.w),
-                  Text(
-                    'Save Changes',
-                    style: TextStyle(
-                      fontSize: 16.0.sp,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
+                  elevation: 0,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Save changes',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(width: 8.w),
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 20.sp,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ).animateBaseButton(),
+        ),
       ),
     );
   }
