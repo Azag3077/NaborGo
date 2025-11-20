@@ -43,20 +43,26 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
+  int _expirationSeconds = 30; // Default value
 
   @override
   _State build() {
-    Future.delayed(const Duration(milliseconds: 100), startTimer);
     return const _State();
   }
 
   void onChanged(String value) => state = state.copyWith(code: value);
 
-  void startTimer() {
+  void startTimer([int? seconds]) {
     _timer?.cancel();
-    state = state.copyWith(countdown: 30);
+    final countdown = seconds ?? _expirationSeconds;
+    state = state.copyWith(countdown: countdown);
     const duration = Duration(seconds: 1);
     _timer = Timer.periodic(duration, _timerCallback);
+  }
+
+  void startTimerWithSeconds(int seconds) {
+    _expirationSeconds = seconds;
+    startTimer(seconds);
   }
 
   void _timerCallback(Timer timer) {
@@ -93,7 +99,14 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       return false;
     }
 
-    startTimer();
+    // If response has expiration data (for email/phone change), use it
+    if (response.data is int) {
+      _expirationSeconds = response.data as int;
+      startTimer(_expirationSeconds);
+    } else {
+      startTimer();
+    }
+    
     return true;
   }
 

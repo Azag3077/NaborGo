@@ -1,12 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../constants/color_constants.dart';
-import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/duration.dart';
 
 class VerifyOtpView extends StatefulWidget {
@@ -46,64 +43,6 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
   void initState() {
     super.initState();
     _controller.text = widget.code;
-  }
-
-  Row _buildRow({
-    required BuildContext context,
-    required String text,
-    required String buttonText,
-    VoidCallback? onPressed,
-    double spacing = 0,
-    bool isResending = false,
-  }) {
-    const color = Color(0xFF2B2B2B);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: spacing.w,
-      children: <Widget>[
-        Text(text),
-        Opacity(
-          opacity: onPressed == null ? .3 : 1,
-          child: IntrinsicWidth(
-            child: TextButton(
-              onPressed: onPressed,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 8.0.w,
-                  vertical: 4.0.h,
-                ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: isResending
-                  ? SizedBox.square(
-                      dimension: 14.0.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.8.w,
-                        color: epicBlue,
-                        backgroundColor:
-                            Theme.of(context).colorScheme.primaryContainer,
-                      ),
-                    )
-                  : Column(
-                      children: <Widget>[
-                        Text(
-                          buttonText,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15.0.spMin,
-                            color: color,
-                          ),
-                        ),
-                        const Divider(height: 0, color: color),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   @override
@@ -192,7 +131,7 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                CupertinoIcons.stopwatch,
+                Icons.schedule_rounded,
                 size: 18.0.sp,
               ),
               4.0.horizontalSpace,
@@ -200,31 +139,41 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
             ],
           ),
           8.0.verticalSpace,
-          _buildRow(
-            context: context,
-            text: r'Didn’t get the code?',
-            buttonText: 'Resend OTP',
-            isResending: widget.isResending,
-            onPressed: widget.countdown > 0 ? null : widget.onSend,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Text("Didn't get the code?"),
+              SizedBox(width: 4.w),
+              if (widget.isResending)
+                SizedBox(
+                  width: 16.w,
+                  height: 16.h,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: widget.countdown > 0 ? null : widget.onSend,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Resend OTP',
+                    style: TextStyle(
+                      fontSize: 15.0.sp,
+                      fontWeight: FontWeight.w600,
+                      color: widget.countdown > 0
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF066DD1),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          if (widget.onSkip != null)
-            _buildRow(
-              context: context,
-              text: 'Or',
-              buttonText: 'Skip and verify later',
-              spacing: 10.0.w,
-              onPressed: widget.onSkip,
-            ),
-          48.0.verticalSpace,
-          if (widget.buttonText != null)
-            AppButton.filled(
-              onPressed:
-                  widget.code.length < 4 ? null : () => widget.onCompleted(''),
-              isLoading: widget.isLoading,
-              mainAxisSize: MainAxisSize.max,
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              text: widget.buttonText!,
-            ).animateBaseButton(),
         ],
       ),
     );

@@ -75,7 +75,8 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
         arguments: VerifyOtpPageArgs(
           provider: state.text,
           password: state.password,
-          forNewUser: false
+          forNewUser: false,
+          expirationSeconds: response.data ?? 60, // Use server value or default to 60s
         ),
       );
 

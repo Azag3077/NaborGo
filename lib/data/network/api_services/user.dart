@@ -77,12 +77,12 @@ abstract class UserApiService {
     }
   }
 
-  static Future<ApiResponse> changeEmailOrPhoneNumber({
+  static Future<ApiResponse<int>> changeEmailOrPhoneNumber({
     required String text,
     required String password,
   }) async {
     try {
-      await DioClient.dio.put(
+      final response = await DioClient.dio.put(
         text.isEmail
             ? '/users/me/request-email-change'
             : r'/users/me/request-phonenumber-change',
@@ -91,7 +91,11 @@ abstract class UserApiService {
           'password': password,
         },
       );
-      return ApiResponse();
+      // Extract CodeMinutesToExpire from response and convert to seconds
+      final minutesToExpire = response.data['codeMinutesToExpire'] as int? ?? 
+                             response.data['CodeMinutesToExpire'] as int? ?? 
+                             1; // Default to 1 minute if not provided
+      return ApiResponse(data: minutesToExpire * 60); // Convert to seconds
     } on DioException catch (err) {
       ApiError error = err.error as ApiError;
       if (err.type == DioExceptionType.badResponse) {
