@@ -43,7 +43,10 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Timer? _timer;
   final _verificationController = VerificationCodesController();
-  int _expirationSeconds = 30; // Default value
+  int _expirationSeconds = 300; // Default value: 5 minutes
+  
+  // Expose expiration seconds for external access
+  int get expirationSeconds => _expirationSeconds;
 
   @override
   _State build() {
@@ -99,11 +102,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       return false;
     }
 
-    // If response has expiration data (for email/phone change), use it
+    // Use the expiration time from the API response
     if (response.data is int) {
       _expirationSeconds = response.data as int;
       startTimer(_expirationSeconds);
     } else {
+      // Fallback to default if no data returned
       startTimer();
     }
     

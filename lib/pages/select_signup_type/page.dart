@@ -310,7 +310,10 @@ class SelectSignupType extends ConsumerWidget {
 
               // Login option
               InkWell(
-                onTap: () => Navigator.of(context).pop(),
+                onTap: () {
+                  Navigator.of(context).pop(); // Pop select-signup-type
+                  Navigator.of(context).pop(); // Pop select-user-type if present
+                },
                 borderRadius: BorderRadius.circular(16.r),
                 child: Container(
                   padding: EdgeInsets.all(20.w),

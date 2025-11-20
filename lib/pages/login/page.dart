@@ -157,70 +157,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  Widget _legendChips() {
-    final TextStyle labelStyle = TextStyle(
-      fontSize: 10.0.spMin,
-      fontWeight: FontWeight.w700,
-      color: const Color(0xFF4B5563),
-    );
-
-    Widget chip({required Widget leading, required String text}) {
-      return Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 5.0.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF6F7F9),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0xFFE6E8EB)),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          leading,
-          6.0.horizontalSpace,
-          Text(text, style: labelStyle),
-        ]),
-      );
-    }
-
-    return Wrap(
-      spacing: 6.0.w,
-      runSpacing: 4.0.h,
-      children: <Widget>[
-        chip(
-          leading:
-              const CircleAvatar(radius: 3.5, backgroundColor: Color(0xFF93C5FD)),
-          text: 'Neighbors',
-        ),
-        chip(
-          leading: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              const CircleAvatar(radius: 3.5, backgroundColor: Colors.green),
-              Icon(Icons.check, size: 9.0.r, color: Colors.white),
-            ],
-          ),
-          text: 'Verified vendors',
-        ),
-      ],
-    );
-  }
-
   Widget _orDivider() {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.0.h),
+      padding: EdgeInsets.symmetric(vertical: 12.0.h),
       child: Row(
         children: <Widget>[
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-            child: Text(
-              'or',
-              style: TextStyle(
-                fontSize: 11.0.spMin,
-                color: const Color(0xFF6E7187),
-                fontWeight: FontWeight.w700,
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFFE5E7EB),
+                  ],
+                ),
               ),
             ),
           ),
-          Expanded(child: Container(height: 1.0.h, color: const Color(0xFFE6E8EB))),
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: 16.0.w),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1.w,
+              ),
+            ),
+            child: Text(
+              'OR',
+              style: TextStyle(
+                fontSize: 12.0.sp,
+                color: const Color(0xFF6B7280),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              height: 1.5.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFFE5E7EB),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -237,42 +225,71 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     bool useInlineLoading = false,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.0.h),
-      child: InkWell(
-        onTap: isLoading ? null : onTap,
-        borderRadius: BorderRadius.circular(12.0.r),
-        child: Container(
-          height: 44.0.h,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12.0.r),
-            border: Border.all(color: const Color(0xFFE2E5E9)),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 12.0.w),
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: useInlineLoading && isLoading
-                    ? SizedBox(
-                        width: 18.0.w,
-                        height: 18.0.w,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Image.asset(asset, width: 18.0.w, height: 18.0.w),
+      padding: EdgeInsets.only(bottom: 12.0.h),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isLoading ? null : onTap,
+          borderRadius: BorderRadius.circular(14.0.r),
+          child: Container(
+            height: 56.0.h,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.0.r),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1.5.w,
               ),
-              Center(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 13.0.spMin,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: useInlineLoading && isLoading
+                        ? SizedBox(
+                            width: 20.0.w,
+                            height: 20.0.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                            ),
+                          )
+                        : Image.asset(
+                            asset,
+                            width: 20.0.w,
+                            height: 20.0.w,
+                            fit: BoxFit.contain,
+                          ),
                   ),
                 ),
-              ),
-            ],
+                Center(
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 15.0.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1F2937),
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -402,8 +419,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 ),
               ],
             ),
-            6.0.verticalSpace,
-            _legendChips(),
           ],
         ),
       );
@@ -485,39 +500,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
             6.0.verticalSpace,
-            SizedBox(
-              height: 44.0.h,
+            Container(
+              height: 50.0.h,
               width: double.infinity,
-              child: SizedBox(
-                height: 48.0.h,
-                width: double.infinity,
-                child: ElevatedButton(
-                onPressed: state.isLoading || state.disableActionButton
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: state.isLoading || state.disableActionButton
+                      ? [
+                          epicBlue.withValues(alpha: 0.4),
+                          epicBlue.withValues(alpha: 0.4),
+                        ]
+                      : [
+                          const Color(0xFF066DD1),
+                          const Color(0xFF0B5AB8),
+                        ],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(14.0.r),
+                boxShadow: state.isLoading || state.disableActionButton
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: epicBlue.withValues(alpha: 0.3),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: state.isLoading || state.disableActionButton
                       ? null
                       : () => notifier.onLogin(context),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.resolveWith<Color>(
-                      (Set<WidgetState> states) {
-                        if (states.contains(WidgetState.disabled)) {
-                          return epicBlue.withValues(alpha: 0.4);
-                        }
-                        return epicBlue; // normal active state
-                      },
-                    ),
-                    foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
-                    elevation: WidgetStateProperty.all<double>(0),
-                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14.0.r),
+                  borderRadius: BorderRadius.circular(14.0.r),
+                  child: Center(
+                    child: Text(
+                      state.isLoading ? 'Signing you in…' : 'Log in',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 0.3,
                       ),
-                    ),
-                  ),
-                  child: Text(
-                    state.isLoading ? 'Signing you in…' : 'Log in',
-                    style: TextStyle(
-                      fontSize: 15.0.spMin,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: .2,
                     ),
                   ),
                 ),
