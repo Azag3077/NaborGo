@@ -339,7 +339,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
               const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
               const TextSpan(
                 text: 'The vendor has finished the job. '
-                    'Please review the work and make payment if you\'re satisfied.',
+                    'Please review the work and make payment.',
               ),
             ],
           ),
