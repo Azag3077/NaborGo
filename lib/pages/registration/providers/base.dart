@@ -285,7 +285,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     state = state.copyWith(isLoading: false);
     if (!context.mounted) return;
 
-    if (response.data != true) {
+    if (response.hasError) {
       return showSnackBar(
         response.error!.message,
         SnackBarType.error,
