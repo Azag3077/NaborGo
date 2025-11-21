@@ -69,14 +69,47 @@ class CustomerActionButtonsLayout extends StatelessWidget {
                     color: Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(12.0.r),
                   ),
-                  child: Text(
-                    'You are about to pay ${price.toPrice()} '
-                    'to complete this request. '
-                    'Please confirm payment to proceed',
-                    style: TextStyle(
-                      fontSize: 14.0.spMin,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.payment_rounded,
+                            size: 20.sp,
+                            color: const Color(0xFF066DD1),
+                          ),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'Payment Required',
+                            style: TextStyle(
+                              fontSize: 15.0.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF111827),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                      Text(
+                        'Amount: ${price.toPrice()}',
+                        style: TextStyle(
+                          fontSize: 16.0.sp,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF066DD1),
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Confirm payment to complete this order and support your vendor.',
+                        style: TextStyle(
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF6B7280),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
         )
