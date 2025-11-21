@@ -335,11 +335,11 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[
-              _BoldTextSpan('The vendor has marked this job as completed.'),
+              _BoldTextSpan('Work completed! 🎉'),
               const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
               const TextSpan(
-                text: 'Please review the service and proceed '
-                    'with payment if everything is in order.',
+                text: 'The vendor has finished the job. '
+                    'Please review the work and make payment.',
               ),
             ],
           ),
