@@ -73,12 +73,19 @@ class CustomerOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
+        color = epicBlue;
+        bgColor = epicBlueSecondary;
+        icon = Icons.hourglass_bottom_rounded;
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[
               const TextSpan(text: 'Waiting for '),
               _BoldTextSpan(username),
-              const TextSpan(text: ' to accept your request.')
+              const TextSpan(text: ' to accept your request'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                text: 'You\'ll get a notification once they respond.',
+              ),
             ],
           ),
         );

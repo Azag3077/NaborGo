@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../data/enums.dart';
 
 class CancelEditAndReportAProblemLayout extends StatelessWidget {
@@ -34,49 +33,50 @@ class CancelEditAndReportAProblemLayout extends StatelessWidget {
           if (status.isCreated ||
               status.isAccepted ||
               status.isPendingStartConfirmation)
-            if (onEdit == null)
-              AppButton.outlinedError(
-                onPressed: onCancelOrder,
-                isLoading: isCanceling,
-                text: 'Cancel this order',
-              )
-            else
-              Row(
-                spacing: 12.0.w,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Expanded(
-                    child: AppButton.outlinedError(
-                      onPressed: onCancelOrder,
-                      isLoading: isCanceling,
-                      text: 'Cancel this order',
+            OutlinedButton(
+              onPressed: isCanceling ? null : onCancelOrder,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red.shade700,
+                side: BorderSide(color: Colors.red.shade300, width: 1.5),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
+              child: isCanceling
+                  ? SizedBox(
+                      width: 20.w,
+                      height: 20.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.red.shade700,
+                      ),
+                    )
+                  : Text(
+                      'Cancel Order',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: AppButton.filled(
-                      onPressed: isCanceling ? null : onEdit,
-                      text: 'Edit',
-                    ),
-                  ),
-                ],
-              )
+            )
           else if ((status.isStarted || status.isAwaitingPayment) &&
               !isOnHold) ...[
-            // AppButton.outlinedError(
-            //   onPressed: onCancelOrder,
-            //   isLoading: isCanceling,
-            //   text: 'Cancel this order',
-            // ),
             Center(
-              child: Text(
-                'Having issue with this order?',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-            Center(
-              child: AppButton.outlinedPrimary(
-                text: 'Report a Problem',
+              child: TextButton.icon(
                 onPressed: onReportIssue,
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.orange.shade700,
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                ),
+                icon: Icon(Icons.report_problem_outlined, size: 18.sp),
+                label: Text(
+                  'Report a Problem',
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ],
