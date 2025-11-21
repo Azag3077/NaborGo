@@ -66,9 +66,13 @@ class ChatHub {
 
     _isConnecting = true;
     try {
+      print('🔗 SignalR: Attempting to connect to $url');
       await _connection.start();
+      print('✅ SignalR: Connected successfully');
       _registerHandlers();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('❌ SignalR: Connection failed - $e');
+      print('Stack trace: $stackTrace');
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;
@@ -103,8 +107,12 @@ class ChatHub {
   void onOrderStatusChanged(MessageHandler callback) {
     _orderStatusChangedHandler = callback;
     _connection.on('OrderStatusChangedAsync', (args) {
+      print('📢 SignalR: OrderStatusChangedAsync received - Args: $args');
       if (args?.isNotEmpty ?? false) {
+        print('📢 SignalR: Processing order status change callback');
         callback(args!.first as Map<String, dynamic>);
+      } else {
+        print('⚠️ SignalR: OrderStatusChangedAsync received but args is empty');
       }
     });
   }
@@ -136,8 +144,8 @@ class ChatHub {
   /// Re-register all stored handlers (used on reconnect)
   void _registerHandlers() {
     _connection.off('ReceiveMessage');
-    _connection.off('OrderStatusChanged');
-    _connection.off('PostStatusChanged');
+    _connection.off('OrderStatusChangedAsync');
+    _connection.off('PostStatusChangedAsync');
     _connection.off('IncrementUnattendedOrderCountAsync');
 
     if (_receiveMessageHandler != null) {
@@ -147,7 +155,7 @@ class ChatHub {
       onOrderStatusChanged(_orderStatusChangedHandler!);
     }
     if (_postDetailStatusChangedHandler != null) {
-      onPostDetailStatusChanged(_orderStatusChangedHandler!);
+      onPostDetailStatusChanged(_postDetailStatusChangedHandler!);
     }
     if (_unattendedOrderIncrementHandler != null) {
       onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);

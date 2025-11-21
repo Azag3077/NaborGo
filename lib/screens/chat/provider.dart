@@ -325,10 +325,10 @@ class ChatNotifier extends StateNotifier<_State> {
       } catch (e) {
         localMessage.status = MessageStatus.failed;
         _pendingRetryMessages.add(localMessage);
-        showSnackBar(
+        /* showSnackBar(
           'Failed to send message. Will retry automatically.',
           SnackBarType.error,
-        );
+        ); */
       }
     } else {
       await startAudioRecord();
@@ -447,10 +447,13 @@ class ChatNotifier extends StateNotifier<_State> {
 
 final chatNotifierProvider =
     StateNotifierProvider.family<ChatNotifier, _State, ChatScreenArgs>(
-  (ref, args) => ChatNotifier(
-    ref.watch(userProfileProvider)?.id ?? '',
-    '$baseUrl$orderMessageChatHub',
-    args,
-    ref,
-  ),
+  (ref, args) {
+    final effectiveBaseUrl = getEffectiveBaseUrl();
+    return ChatNotifier(
+      ref.watch(userProfileProvider)?.id ?? '',
+      '$effectiveBaseUrl$orderMessageChatHub',
+      args,
+      ref,
+    );
+  },
 );

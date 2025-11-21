@@ -164,5 +164,6 @@ final homeServicesFutureProvider = FutureProvider<ServicesData>(
     (_) async => await ServicesController.getServices(pageSize: 9));
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
-  return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
+  final effectiveBaseUrl = getEffectiveBaseUrl();
+  return ChatHubNotifier(ref, '$effectiveBaseUrl$orderStatusNotifierHub');
 });

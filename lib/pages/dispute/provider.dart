@@ -357,6 +357,7 @@ final disputePageFutureProvider =
     StateNotifierProvider.family<ChatNotifier, _State, (String, bool)>(
         (ref, args) {
   final userId = ref.watch(userProfileProvider)?.id ?? '';
-  const url = '$baseUrl$orderDisputeMessageChatHub';
+  final effectiveBaseUrl = getEffectiveBaseUrl();
+  final url = '$effectiveBaseUrl$orderDisputeMessageChatHub';
   return ChatNotifier(ref, userId, url, args);
 });
