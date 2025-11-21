@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../constants/color_constants.dart';
 import 'provider.dart';
 
@@ -20,80 +19,266 @@ class RateVendorPage extends ConsumerWidget {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        elevation: 1,
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Rate Vendor'),
-        shadowColor: Colors.black.withValues(alpha: .4),
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 24.0.w,
-          vertical: 48.0.h,
+        backgroundColor: Colors.white,
+        title: Text(
+          'Rate Your Experience',
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w700,
+          ),
         ),
+      ),
+      body: SingleChildScrollView(
         child: Column(
           children: <Widget>[
-            Expanded(
-              flex: 1,
-              child: AnimatedStarRating(
-                rating: rating,
-                onTap: notifier.updateState,
+            // Header section with gradient background
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 32.0.h),
+              child: Column(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          epicBlue.withOpacity(0.1),
+                          epicBlueSecondary,
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: epicBlue.withOpacity(0.3),
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.rate_review_rounded,
+                      size: 32.sp,
+                      color: epicBlue,
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  Text(
+                    'How would you rate this service?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF111827),
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    'Your feedback helps us improve',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF6B7280),
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  AnimatedStarRating(
+                    rating: rating,
+                    onTap: notifier.updateState,
+                  ),
+                  SizedBox(height: 12.h),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: rating > 0
+                        ? Text(
+                            _getRatingText(rating),
+                            key: ValueKey(rating),
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w600,
+                              color: epicBlue,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ),
             ),
-            Expanded(
-              flex: 4,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: <Widget>[
-                    16.0.verticalSpace,
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('Leave a review'),
+            
+            SizedBox(height: 24.h),
+            
+            // Review text field section
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.edit_note_rounded,
+                        size: 20.sp,
+                        color: epicBlue,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        'Share your experience',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 12.h),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    8.0.verticalSpace,
-                    Form(
+                    child: Form(
                       key: _formKey,
                       child: TextField(
-                        maxLines: 4,
+                        maxLines: 6,
                         onTapOutside: (_) =>
                             FocusManager.instance.primaryFocus?.unfocus(),
                         onChanged: notifier.onReviewChanged,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          height: 1.5,
+                        ),
                         decoration: InputDecoration(
-                          hintText: 'Write a review for the vendor',
+                          hintText: 'Tell us about your experience with this vendor...',
+                          hintStyle: TextStyle(
+                            color: Colors.grey.shade400,
+                            fontSize: 14.sp,
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: EdgeInsets.all(16.w),
                           border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16.r),
                             borderSide: BorderSide(
-                              color: epicBlue,
+                              color: Colors.grey.shade200,
+                              width: 1.5,
                             ),
                           ),
-                          enabledBorder: const OutlineInputBorder(
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16.r),
                             borderSide: BorderSide(
-                              color: Color(0xFFBDBCBF),
+                              color: Colors.grey.shade200,
+                              width: 1.5,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16.r),
                             borderSide: BorderSide(
                               color: epicBlue,
-                              width: 1.4.w,
+                              width: 2,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 180.0.w,
-              child: AppButton.filled(
-                text: 'Done',
-                onPressed: () => notifier.onDone(context, _formKey),
+                  ),
+                  SizedBox(height: 32.h),
+                  
+                  // Submit button
+                  Container(
+                    width: double.infinity,
+                    height: 52.h,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          epicBlue,
+                          const Color(0xFF0B5AB8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(14.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: epicBlue.withOpacity(0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => notifier.onDone(context, _formKey),
+                        borderRadius: BorderRadius.circular(14.r),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Submit Review',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Icon(
+                              Icons.check_circle_rounded,
+                              color: Colors.white,
+                              size: 20.sp,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 32.h),
+                ],
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _getRatingText(int rating) {
+    switch (rating) {
+      case 1:
+        return 'Poor';
+      case 2:
+        return 'Fair';
+      case 3:
+        return 'Good';
+      case 4:
+        return 'Very Good';
+      case 5:
+        return 'Excellent';
+      default:
+        return '';
+    }
   }
 }
 
@@ -110,7 +295,7 @@ class AnimatedStarRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      spacing: 8.0.w,
+      spacing: 6.0.w,
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(5, (index) {
         final isSelected = index < rating;
@@ -119,14 +304,30 @@ class AnimatedStarRating extends StatelessWidget {
           onTap: () => onTap(index + 1),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            transform: index < rating
-                ? Matrix4.identity().scaled(1.2, 1.2)
+            curve: Curves.easeOutBack,
+            transform: isSelected
+                ? Matrix4.identity().scaled(1.15, 1.15)
                 : Matrix4.identity(),
-            child: Icon(
-              isSelected ? Icons.star : Icons.star_border,
-              color: isSelected ? epicBlue : Colors.grey.shade600,
-              size: 40.0.sp,
+            child: Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: isSelected 
+                    ? epicBlue.withOpacity(0.1)
+                    : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isSelected ? Icons.star_rounded : Icons.star_outline_rounded,
+                color: isSelected ? epicBlue : Colors.grey.shade400,
+                size: 36.0.sp,
+                shadows: isSelected ? [
+                  Shadow(
+                    color: epicBlue.withOpacity(0.4),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ] : null,
+              ),
             ),
           ),
         );
