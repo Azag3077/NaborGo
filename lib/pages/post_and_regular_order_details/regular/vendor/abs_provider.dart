@@ -221,7 +221,7 @@ abstract class VendorRegularOrderNotifier<State,
     }
 
     showSnackBar(
-      'Order accepted successfully!',
+      'Order marked as in progress!',
       SnackBarType.success,
     );
 
