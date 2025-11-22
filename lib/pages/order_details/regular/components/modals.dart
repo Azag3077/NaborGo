@@ -56,84 +56,126 @@ class RenegotiateDialog extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16.0.r),
             ),
-            title: Center(
-              child: Text(
-                'Renegotiate Price?',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20.0.spMin,
-                  color: const Color(0xFF0E0E0E),
+            contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Icon with background
+                Container(
+                  padding: EdgeInsets.all(14.r),
+                  decoration: BoxDecoration(
+                    color: epicBlueSecondary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.handshake_rounded,
+                    size: 32.sp,
+                    color: epicBlue,
+                  ),
                 ),
-              ),
-            ),
-            content: Text.rich(
-              TextSpan(
-                text: 'You rejected the price of ',
-                children: <InlineSpan>[
+                
+                SizedBox(height: 20.h),
+                
+                // Title
+                Text(
+                  'Negotiate Price',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20.0.spMin,
+                    color: const Color(0xFF0E0E0E),
+                  ),
+                ),
+                
+                SizedBox(height: 12.h),
+                
+                // Description
+                Text.rich(
                   TextSpan(
-                    text: price.toPrice(),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: epicBlue,
-                    ),
-                  ),
-                  const TextSpan(text: '. What will you like to do?'),
-                ],
-              ),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14.0.spMin,
-                fontWeight: FontWeight.w500,
-                color: Colors.black.withValues(alpha: 0.68),
-                height: 1.4,
-              ),
-            ),
-            actions: <Widget>[
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.0.r),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: epicBlue.withValues(alpha: 0.25),
-                      offset: Offset(0, 3.h),
-                      blurRadius: 8.r,
-                    ),
-                  ],
-                ),
-                width: double.infinity,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: isLoading ? null : () => _showPriceDialog(context),
-                    borderRadius: BorderRadius.circular(12.0.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      alignment: Alignment.center,
-                      child: Text(
-                        'Propose new price',
+                    text: 'The current price is ',
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: price.toPrice(),
                         style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15.0.spMin,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
+                          color: epicBlue,
+                        ),
+                      ),
+                      const TextSpan(text: '. Would you like to propose a different price or cancel this order?'),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black.withValues(alpha: 0.68),
+                    height: 1.4,
+                  ),
+                ),
+                
+                SizedBox(height: 24.h),
+                
+                // Propose new price button
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.0.r),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.25),
+                        offset: Offset(0, 3.h),
+                        blurRadius: 8.r,
+                      ),
+                    ],
+                  ),
+                  width: double.infinity,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isLoading ? null : () => _showPriceDialog(context),
+                      borderRadius: BorderRadius.circular(12.0.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.edit_rounded,
+                              color: Colors.white,
+                              size: 18.sp,
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              'Propose new price',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15.0.spMin,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              8.0.verticalSpace,
-              AppButton.filledError(
-                onPressed: () => _onCancelOrder(context),
-                mainAxisSize: MainAxisSize.max,
-                isLoading: isLoading,
-                text: 'Cancel order',
-              ),
-            ],
+                
+                SizedBox(height: 8.h),
+                
+                // Cancel order button
+                AppButton.filledError(
+                  onPressed: isLoading ? null : () => _onCancelOrder(context),
+                  mainAxisSize: MainAxisSize.max,
+                  isLoading: isLoading,
+                  text: 'Cancel order',
+                ),
+              ],
+            ),
           ),
         );
       },

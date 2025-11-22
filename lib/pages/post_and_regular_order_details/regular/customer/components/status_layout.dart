@@ -243,29 +243,39 @@ class CustomerOrderStatusLayout extends StatelessWidget {
             color: epicBlue,
             bgColor: epicBlueSecondary,
             crossAxisAlignment: CrossAxisAlignment.start,
-            body: Row(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        TextSpan(
-                          text: 'Price Set: ',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: epicBlue,
-                          ),
-                        ),
-                        _BoldTextSpan(username),
-                        const TextSpan(text: ' set the price to '),
-                        PricePillSpan(details.price!.toPrice()),
-                      ],
-                    ),
-                    style: TextStyle(
-                      fontSize: 14.spMin,
-                      color: Colors.black.withValues(alpha: 0.7),
-                      height: 1.3,
-                    ),
+                Text(
+                  'Price Set',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      _BoldTextSpan(username),
+                      const TextSpan(text: ' set the price to '),
+                      PricePillSpan(details.price!.toPrice()),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Accept or propose a new price.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
                   ),
                 ),
               ],
