@@ -334,7 +334,7 @@ class ChatNotifier extends StateNotifier<_State> {
       }
 
       // Add message immediately as pending
-      state = state.copyWith(messages: [localMessage, ...state.messages]);
+      //state = state.copyWith(messages: [localMessage, ...state.messages]);
 
       messageController.clear();
       audioController.stop();

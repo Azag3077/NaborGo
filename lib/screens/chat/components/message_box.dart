@@ -83,26 +83,9 @@ class ChatBox extends StatelessWidget {
     );
   }
 
-  bool get shouldBuildTime {
-    if (nextItem == null) {
-      return true;
-    }
-    if (_isSender && nextItem!.senderUserId == currentUserId) {
-      return false;
-    }
-    return true;
-  }
-
-  Widget _buildTimeWidget() {
-    final timeText = Text(
-      item.sentTime?.toStr('h:mm a') ?? '',
-      style: TextStyle(
-        fontSize: 11.spMin,
-        color: Colors.grey.shade600,
-        fontWeight: FontWeight.w400,
-      ),
-    );
-
+  Widget _buildInlineTimeWidget() {
+    final localTime = item.sentTime?.toLocal();
+    
     final List<Widget> children = [];
 
     if (_isSender) {
@@ -111,15 +94,15 @@ class ChatBox extends StatelessWidget {
         case MessageStatus.pending:
           children.add(Icon(
             Icons.access_time_rounded,
-            size: 14.0.sp,
-            color: Colors.grey.shade500,
+            size: 12.0.sp,
+            color: _isSender ? Colors.white.withValues(alpha: 0.7) : Colors.grey.shade500,
           ));
           break;
         case MessageStatus.sent:
           children.add(Icon(
             Icons.done_all_rounded,
-            size: 14.0.sp,
-            color: epicBlue.withValues(alpha: 0.7),
+            size: 12.0.sp,
+            color: _isSender ? Colors.white.withValues(alpha: 0.7) : epicBlue.withValues(alpha: 0.7),
           ));
           break;
         case MessageStatus.failed:
@@ -127,7 +110,7 @@ class ChatBox extends StatelessWidget {
             onTap: onRetry,
             child: Icon(
               Icons.error_outline_rounded,
-              size: 14.0.sp,
+              size: 12.0.sp,
               color: Colors.red.shade400,
             ),
           ));
@@ -137,14 +120,18 @@ class ChatBox extends StatelessWidget {
       children.add(SizedBox(width: 4.0.w));
     }
 
-    children.add(timeText);
-
-    return Padding(
-      padding: EdgeInsets.only(top: 4.0.h),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
+    children.add(Text(
+      localTime?.toStr('h:mm a') ?? '',
+      style: TextStyle(
+        fontSize: 10.spMin,
+        color: _isSender ? Colors.white.withValues(alpha: 0.7) : Colors.grey.shade500,
+        fontWeight: FontWeight.w400,
       ),
+    ));
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: children,
     );
   }
 
@@ -398,22 +385,49 @@ class ChatBox extends StatelessWidget {
                     horizontal: 16.0.w,
                     vertical: 10.0.h,
                   ),
-                  child: Text(
-                    item.message.toString(),
-                    style: Work4MeTextStyle.caption1Regular.copyWith(
-                      color: _isSender ? Colors.white : Colors.black87,
-                      fontSize: 14.spMin,
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: _crossAxisAlignment,
+                    children: [
+                      Text(
+                        item.message.toString(),
+                        style: Work4MeTextStyle.caption1Regular.copyWith(
+                          color: _isSender ? Colors.white : Colors.black87,
+                          fontSize: 14.spMin,
+                          height: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4.0.h),
+                      _buildInlineTimeWidget(),
+                    ],
                   ),
                 ),
               if (item.medias.isNotEmpty)
-                _buildMediaWidget(context: context, width: maxWidth),
+                Column(
+                  crossAxisAlignment: _crossAxisAlignment,
+                  children: [
+                    _buildMediaWidget(context: context, width: maxWidth),
+                    SizedBox(height: 4.0.h),
+                    _buildInlineTimeWidget(),
+                  ],
+                ),
               if (item.attachments.isNotEmpty)
-                _buildAttachmentsWidget(context: context, width: maxWidth),
+                Column(
+                  crossAxisAlignment: _crossAxisAlignment,
+                  children: [
+                    _buildAttachmentsWidget(context: context, width: maxWidth),
+                    SizedBox(height: 4.0.h),
+                    _buildInlineTimeWidget(),
+                  ],
+                ),
               if (item.audio?.isNotEmpty ?? false)
-                _buildAudioWidget(context: context, width: maxWidth),
-              if (shouldBuildTime) _buildTimeWidget(),
+                Column(
+                  crossAxisAlignment: _crossAxisAlignment,
+                  children: [
+                    _buildAudioWidget(context: context, width: maxWidth),
+                    SizedBox(height: 4.0.h),
+                    _buildInlineTimeWidget(),
+                  ],
+                ),
             ],
           ),
         ),
