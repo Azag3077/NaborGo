@@ -66,13 +66,9 @@ class ChatHub {
 
     _isConnecting = true;
     try {
-      print('🔗 SignalR: Attempting to connect to $url');
       await _connection.start();
-      print('✅ SignalR: Connected successfully');
       _registerHandlers();
-    } catch (e, stackTrace) {
-      print('❌ SignalR: Connection failed - $e');
-      print('Stack trace: $stackTrace');
+    } catch (e) {
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;
@@ -107,12 +103,8 @@ class ChatHub {
   void onOrderStatusChanged(MessageHandler callback) {
     _orderStatusChangedHandler = callback;
     _connection.on('OrderStatusChangedAsync', (args) {
-      print('📢 SignalR: OrderStatusChangedAsync received - Args: $args');
       if (args?.isNotEmpty ?? false) {
-        print('📢 SignalR: Processing order status change callback');
         callback(args!.first as Map<String, dynamic>);
-      } else {
-        print('⚠️ SignalR: OrderStatusChangedAsync received but args is empty');
       }
     });
   }
