@@ -192,9 +192,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0.r),
                         ),
-                        minimumSize: Size.zero,
-                        iconSize: 18.0.sp,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.all(10.0.sp),
+                        iconSize: 20.0.sp,
                       ),
                       icon: const Icon(Icons.chat_bubble),
                     ),
@@ -207,9 +206,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.0.r),
                       ),
-                      minimumSize: Size.zero,
-                      iconSize: 18.0.sp,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: EdgeInsets.all(10.0.sp),
+                      iconSize: 20.0.sp,
                     ),
                     icon: const Icon(CupertinoIcons.phone_fill),
                   ),
