@@ -74,7 +74,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       onProposePrice: () =>
                           pageNotifier.onSetOrderPrice(context, price),
                       onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false),
+                          context, username, profileImage, false, details?.phoneNumber),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
                     ),
@@ -94,7 +94,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     // TODO: Replace with real value
                     distance: 23,
                     onChatUser: () => mainNotifier.enterUserChatPage(
-                        context, username, profileImage, false),
+                        context, username, profileImage, false, details?.phoneNumber),
                     onCallUser: () => mainNotifier.showCallUserModal(
                         context, username, details?.phoneNumber),
                   ),

@@ -126,8 +126,9 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     BuildContext context,
     String orderId,
     String username,
-    String? profileImage,
-  ) {
+    String? profileImage, [
+    String? phoneNumber,
+  ]) {
     pushNamed(
       context,
       ChatScreen.routeName,
@@ -136,6 +137,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
         orderId: orderId,
         username: username,
         photoFileUri: profileImage,
+        phoneNumber: phoneNumber,
       ),
     );
   }

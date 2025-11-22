@@ -182,8 +182,9 @@ class OrderDetailsPageNotifier
     BuildContext context,
     String username,
     String? profileImage,
-    bool isPost,
-  ) {
+    bool isPost, [
+    String? phoneNumber,
+  ]) {
     ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
     pushNamed(
       context,
@@ -193,6 +194,7 @@ class OrderDetailsPageNotifier
         orderId: arg,
         photoFileUri: profileImage,
         username: username,
+        phoneNumber: phoneNumber,
       ),
     );
   }

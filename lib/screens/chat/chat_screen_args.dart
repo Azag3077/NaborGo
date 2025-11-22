@@ -3,12 +3,14 @@ class ChatScreenArgs {
       {required this.orderId,
       required this.photoFileUri,
       required this.username,
-      required this.isRegularOrder});
+      required this.isRegularOrder,
+      this.phoneNumber});
 
   final String orderId;
   final String? photoFileUri;
   final String username;
   final bool isRegularOrder;
+  final String? phoneNumber;
 
   factory ChatScreenArgs.mapForChatScreen(Map<String, dynamic> json) {
     return ChatScreenArgs(
@@ -24,7 +26,8 @@ class ChatScreenArgs {
         orderId: json['orderId'] ?? '',
         photoFileUri: json['photoFileUri'] as String?,
         username: json['name'],
-        isRegularOrder: json['isRegularOrder'] as bool);
+        isRegularOrder: json['isRegularOrder'] as bool,
+        phoneNumber: json['phoneNumber'] as String?);
   }
 
   @override

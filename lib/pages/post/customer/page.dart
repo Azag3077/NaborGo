@@ -310,7 +310,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       imageGridIsExpanded: imageGridIsExpanded,
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>
-          notifier.onChatUser(context, orderId!, username, profileImage),
+          notifier.onChatUser(context, orderId!, username, profileImage, vendorDetails?.vendorPhoneNumber),
       onCallUser: () => notifier.onCallUser(context, username, vendorDetails?.vendorPhoneNumber),
       onReportIssue: () => notifier.onReportIssue(context, orderId!, onRefresh),
       onMakePayment: () => notifier.onMakePayment(context, onRefresh),
