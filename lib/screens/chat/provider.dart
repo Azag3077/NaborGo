@@ -38,6 +38,7 @@ class _State {
       this.photoFileUri,
       this.isRegularOrder,
       this.isLoading = false,
+      this.isRefreshing = false,
       this.messages = const []});
 
   final String? id;
@@ -51,6 +52,7 @@ class _State {
   final String? photoFileUri;
   final bool? isRegularOrder;
   final bool isLoading;
+  final bool isRefreshing;
   final List<MessageData> messages;
 
   _State copyWith(
@@ -65,6 +67,7 @@ class _State {
       String? photoFileUri,
       bool? isRegularOrder,
       bool? isLoading,
+      bool? isRefreshing,
       List<MessageData>? messages}) {
     return _State(
         id: id ?? this.id,
@@ -78,6 +81,7 @@ class _State {
         photoFileUri: photoFileUri ?? this.photoFileUri,
         isRegularOrder: isRegularOrder ?? this.isRegularOrder,
         isLoading: isLoading ?? this.isLoading,
+        isRefreshing: isRefreshing ?? this.isRefreshing,
         messages: messages ?? this.messages);
   }
 }
@@ -136,7 +140,6 @@ class ChatNotifier extends StateNotifier<_State> {
       
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
-      
       // Check again after async operation
       if (!mounted) return;
       
@@ -152,7 +155,6 @@ class ChatNotifier extends StateNotifier<_State> {
       );
       
       if (pendingIndex != -1) {
-        // Update pending message with backend ID and mark as sent
         final updatedMessages = List<MessageData>.from(state.messages);
         updatedMessages[pendingIndex].id = newMessage.id;
         updatedMessages[pendingIndex].status = MessageStatus.sent;
@@ -160,8 +162,7 @@ class ChatNotifier extends StateNotifier<_State> {
       } else {
         // New message from others or message we don't have yet
         final exists = state.messages.any((m) => m.id == newMessage.id);
-        if (!exists) {
-          state = state.copyWith(messages: [newMessage, ...state.messages]);
+        if (!exists) { state = state.copyWith(messages: [newMessage, ...state.messages]);
         }
       }
     });
@@ -251,6 +252,39 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     state = state.copyWith(messages: updatedMessages);
+  }
+
+  Future<void> refreshMessages() async {
+    if (state.isRefreshing) return;
+    
+    try {
+      state = state.copyWith(isRefreshing: true);
+      
+      // Fetch fresh messages from backend
+      final paginatedData = args.isRegularOrder
+          ? await OrderMessagesController.getByVendorOrderId(
+              orderId: args.orderId,
+              pageNumber: 0,
+              pageSize: 40,
+            )
+          : await OrderMessagesController.getByPostOrderId(
+              orderId: args.orderId,
+              pageNumber: 0,
+              pageSize: 40,
+            );
+
+      // Replace messages with fresh data (API returns in descending order - newest first)
+      state = state.copyWith(
+        messages: paginatedData.data,
+        isRefreshing: false,
+      );
+    } catch (e) {
+      state = state.copyWith(isRefreshing: false);
+      showSnackBar(
+        'Failed to refresh messages',
+        SnackBarType.error,
+      );
+    }
   }
 
   void onEmoji([bool? value]) {

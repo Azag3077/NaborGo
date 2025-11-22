@@ -262,77 +262,129 @@ class ChatBox extends StatelessWidget {
     required BuildContext context,
     required double width,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8.0),
-      child: SizedBox(
-        width: width - 25.w,
-        child: ListView.separated(
-          shrinkWrap: true,
-          itemCount: item.attachments.length,
-          separatorBuilder: (_, __) => SizedBox(height: 8.0.h),
-          itemBuilder: (BuildContext context, int index) {
-            final attachment = item.attachments.elementAt(index);
-            final file = File(attachment);
-            final fileSize = file.statSync().size.toString();
+    return Container(
+      width: width - 25.w,
+      decoration: _decoration,
+      padding: EdgeInsets.all(12.0.sp),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: item.attachments.length,
+        separatorBuilder: (_, __) => SizedBox(height: 8.0.h),
+        itemBuilder: (BuildContext context, int index) {
+          final attachment = item.attachments.elementAt(index);
+          final file = File(attachment);
+          final fileName = attachment.split('/').last;
+          final fileExtension = fileName.split('.').last.toUpperCase();
+          
+          String fileSize = 'Unknown';
+          try {
+            final sizeInBytes = file.statSync().size;
+            if (sizeInBytes < 1024) {
+              fileSize = '$sizeInBytes B';
+            } else if (sizeInBytes < 1024 * 1024) {
+              fileSize = '${(sizeInBytes / 1024).toStringAsFixed(1)} KB';
+            } else {
+              fileSize = '${(sizeInBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+            }
+          } catch (e) {
+            fileSize = 'Unknown';
+          }
 
-            return GestureDetector(
-              onTap: () => OpenFile.open(attachment, linuxByProcess: true),
-              child: Container(
-                width: width - 25.w,
-                decoration: _decoration,
-                padding: EdgeInsets.all(8.0.sp),
-                child: Container(
-                  clipBehavior: Clip.hardEdge,
-                  decoration: _decoration.copyWith(
-                    borderRadius: _decoration.borderRadius?.subtract(
-                      BorderRadius.circular(2.0.r),
+          return GestureDetector(
+            onTap: () => OpenFile.open(attachment, linuxByProcess: true),
+            child: Container(
+              decoration: BoxDecoration(
+                color: _isSender 
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.grey.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              padding: EdgeInsets.all(12.0.sp),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 40.sp,
+                    height: 40.sp,
+                    decoration: BoxDecoration(
+                      color: _isSender
+                          ? Colors.white.withValues(alpha: 0.2)
+                          : Colors.grey.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Icon(
+                      Icons.insert_drive_file_rounded,
+                      color: _isSender ? Colors.white : Colors.grey.shade700,
+                      size: 20.sp,
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Text('Img'),
-                      SizedBox(width: 4.0.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  SizedBox(width: 12.0.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          fileName,
+                          style: TextStyle(
+                            color: _isSender ? Colors.white : Colors.black87,
+                            fontSize: 13.spMin,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(height: 2.h),
+                        Row(
                           children: <Widget>[
-                            Text(attachment.split('/').last),
-                            Row(
-                              children: <Widget>[
-                                Text(
-                                  fileSize,
-                                  style: Work4MeTextStyle.caption2Regular,
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.all(6.0.sp),
-                                  child: SizedBox.square(
-                                    dimension: 4.0.w,
-                                    child: const DecoratedBox(
-                                      decoration: ShapeDecoration(
-                                        shape: CircleBorder(),
-                                        color: Colors.grey,
-                                      ),
-                                    ),
+                            Text(
+                              fileSize,
+                              style: TextStyle(
+                                color: _isSender 
+                                    ? Colors.white.withValues(alpha: 0.7)
+                                    : Colors.grey.shade600,
+                                fontSize: 11.spMin,
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6.0.w),
+                              child: SizedBox.square(
+                                dimension: 3.0.w,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _isSender
+                                        ? Colors.white.withValues(alpha: 0.5)
+                                        : Colors.grey.shade500,
                                   ),
                                 ),
-                                Text(
-                                  'File Type',
-                                  style: Work4MeTextStyle.caption2Regular,
-                                ),
-                              ],
+                              ),
+                            ),
+                            Text(
+                              fileExtension,
+                              style: TextStyle(
+                                color: _isSender
+                                    ? Colors.white.withValues(alpha: 0.7)
+                                    : Colors.grey.shade600,
+                                fontSize: 11.spMin,
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  Icon(
+                    Icons.download_rounded,
+                    color: _isSender 
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : Colors.grey.shade600,
+                    size: 20.sp,
+                  ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -354,7 +406,10 @@ class ChatBox extends StatelessWidget {
               BorderRadius.circular(2.0.r),
             ),
           ),
-          child: AudioPlayer(item.audio!),
+          child: AudioPlayer(
+            item.audio!,
+            key: ValueKey('${item.id ?? item.sentTime?.toIso8601String() ?? ""}_${item.audio}'),
+          ),
           // child: WaveBubble(item.audio!),
         ),
       ),
