@@ -162,7 +162,13 @@ class ChatNotifier extends StateNotifier<_State> {
       } else {
         // New message from others or message we don't have yet
         final exists = state.messages.any((m) => m.id == newMessage.id);
-        if (!exists) { state = state.copyWith(messages: [newMessage, ...state.messages]);
+        if (!exists) { 
+          state = state.copyWith(messages: [newMessage, ...state.messages]);
+          
+          // Auto-scroll to bottom if it's our own message
+          if (newMessage.senderUserId == senderUserId) {
+            _scrollToBottom();
+          }
         }
       }
     });
@@ -201,6 +207,21 @@ class ChatNotifier extends StateNotifier<_State> {
   void _clearUnreadChatCount() =>
       _ref.read(unreadOrderChatCountProvider.notifier).reset(args.orderId);
 
+  void _scrollToBottom() {
+    if (scrollController.hasClients) {
+      // Use a small delay to ensure the message is rendered first
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (scrollController.hasClients) {
+          scrollController.animateTo(
+            0.0, // In reverse list, 0 is the bottom (newest messages)
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     scrollController.dispose();
@@ -214,8 +235,9 @@ class ChatNotifier extends StateNotifier<_State> {
     super.dispose();
   }
 
-  void _messageControllerListener() =>
-      state = state.copyWith(message: messageController.text);
+  void _messageControllerListener() {
+    state = state.copyWith(message: messageController.text);
+  }
 
   void _audioControllerListener() {
     state = state.copyWith(
@@ -290,12 +312,10 @@ class ChatNotifier extends StateNotifier<_State> {
   void onEmoji([bool? value]) {
     focusNode.unfocus();
     state = state.copyWith(emojiShowing: value ?? !state.emojiShowing);
-    Future.delayed(const Duration(milliseconds: 100), () {});
   }
 
   void onTapTextField() {
     state = state.copyWith(emojiShowing: false);
-    Future.delayed(const Duration(milliseconds: 200), () {});
   }
 
   bool get canSend =>
