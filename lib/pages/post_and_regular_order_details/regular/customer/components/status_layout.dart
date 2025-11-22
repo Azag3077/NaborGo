@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../components/app_buttons.dart';
+import '../../../../../../components/chat_button.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
@@ -134,53 +135,9 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                 SizedBox(height: 4.h),
               ],
             ),
-            action: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                gradient: LinearGradient(
-                  colors: [epicBlue, const Color(0xFF0B5AB8)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: epicBlue.withValues(alpha: 0.25),
-                    offset: Offset(0, 3.h),
-                    blurRadius: 8.r,
-                  ),
-                ],
-              ),
-              width: double.infinity,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onChatUser,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_rounded,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          'Chat with $username',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15.spMin,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            action: ChatButton(
+              username: username,
+              onPressed: onChatUser,
             ),
           );
         }
@@ -285,44 +242,9 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                 ),
               ],
             ),
-            action: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: epicBlue,
-                  width: 1.5,
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onChatUser,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_rounded,
-                          color: epicBlue,
-                          size: 18.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          'Chat with $username',
-                          style: TextStyle(
-                            color: epicBlue,
-                            fontSize: 15.spMin,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            action: ChatButton(
+              username: username,
+              onPressed: onChatUser,
             ),
           );
         }
