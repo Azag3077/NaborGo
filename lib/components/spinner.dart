@@ -157,25 +157,37 @@ class SpinnerDialog extends StatelessWidget {
       // onPopInvokedWithResult: (didPop, _) => _onPopInvokedWithResult(didPop),
       child: Center(
         child: Material(
+          color: Colors.white,
+          elevation: 2,
+          shadowColor: epicBlue.withValues(alpha: 0.1),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.0.r),
+            borderRadius: BorderRadius.circular(16.0.r),
           ),
           child: Padding(
-            padding: EdgeInsets.all(20.0.sp),
+            padding: EdgeInsets.symmetric(
+              horizontal: 32.0.w,
+              vertical: 24.0.h,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                CircularProgressIndicator(
-                  strokeWidth: 3.0.w,
-                  strokeCap: StrokeCap.round,
-                  backgroundColor: epicBlueSecondary,
-                  color: epicBlue,
+                SizedBox(
+                  width: 48.0.w,
+                  height: 48.0.w,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3.5.w,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: epicBlueSecondary,
+                    color: epicBlue,
+                  ),
                 ),
                 SizedBox(height: 16.0.h),
                 Text(
                   Work4MeText.pleaseWait,
-                  style: Work4MeTextStyle.caption1Regular
-                      .copyWith(color: epicBlue),
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: epicBlue,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -218,6 +230,9 @@ class SuccessDialog extends StatelessWidget {
       canPop: false,
       child: AlertDialog(
         backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0.r),
+        ),
         content: Column(
           spacing: 8.0.h,
           mainAxisSize: MainAxisSize.min,
@@ -229,10 +244,10 @@ class SuccessDialog extends StatelessWidget {
                 title!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: const Color(0xFF2B2B2B),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 24.0.spMin,
-                  height: 28.sp / 24.sp,
+                  color: const Color(0xFF0E0E0E),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 22.0.spMin,
+                  height: 1.3,
                 ),
               ),
               4.0.verticalSpace,
@@ -242,7 +257,9 @@ class SuccessDialog extends StatelessWidget {
                 subtitle!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.black.withValues(alpha: .65),
+                  color: Colors.black.withValues(alpha: .68),
+                  fontSize: 14.0.spMin,
+                  height: 1.4,
                 ),
               ),
               24.0.verticalSpace,
@@ -251,28 +268,43 @@ class SuccessDialog extends StatelessWidget {
               child!,
               24.0.verticalSpace,
             ],
-            DecoratedBox(
+            Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.0.r),
+                gradient: LinearGradient(
+                  colors: [epicBlue, const Color(0xFF0B5AB8)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: const Color(0xFF88B2F0),
+                    color: epicBlue.withValues(alpha: 0.3),
                     offset: Offset(0, 4.0.h),
-                    blurRadius: 20.0.r,
+                    blurRadius: 12.0.r,
                   ),
                 ],
               ),
-              child: FilledButton(
-                onPressed: buttonCallback,
-                style: FilledButton.styleFrom(
-                  backgroundColor: epicBlue,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: EdgeInsets.symmetric(horizontal: 40.0.w),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0.r),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: buttonCallback,
+                  borderRadius: BorderRadius.circular(12.0.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 40.0.w,
+                      vertical: 14.0.h,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      buttonText,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15.0.spMin,
+                      ),
+                    ),
                   ),
                 ),
-                child: Text(buttonText),
               ),
             ),
             16.0.verticalSpace,

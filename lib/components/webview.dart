@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../routers/router.dart';
-import 'buttons.dart';
 
 class WebViewPage extends StatefulWidget {
   const WebViewPage({super.key});
@@ -67,20 +66,85 @@ class _WebViewPageState extends State<WebViewPage> {
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text('Cancel payment'),
-          content: const Text(
-            'Are are sure you want to cancel this payment? '
-            'You order will still be incomplete.',
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          title: Text(
+            'Cancel payment',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 20.0,
+              color: const Color(0xFF0E0E0E),
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to cancel this payment? '
+            'Your order will still be incomplete.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14.0,
+              fontWeight: FontWeight.w500,
+              color: Colors.black.withAlpha(173),
+              height: 1.4,
+            ),
           ),
           actions: <Widget>[
-            CustomFilledButton(
-              text: 'Continue with payment',
-              onPressed: () => pop(context, false),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.0),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: const Color(0xFF066DD1).withAlpha(64),
+                    offset: const Offset(0, 3),
+                    blurRadius: 8.0,
+                  ),
+                ],
+              ),
+              width: double.infinity,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => pop(context, false),
+                  borderRadius: BorderRadius.circular(12.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14.0),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'Continue with payment',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 10.0),
-            CustomOutlinedButton(
-              text: 'Cancel payment',
+            const SizedBox(height: 8.0),
+            TextButton(
               onPressed: () => pop(context, true),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(double.infinity, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+              ),
+              child: Text(
+                'Cancel payment',
+                style: TextStyle(
+                  color: Colors.grey.shade700,
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ],
         );
