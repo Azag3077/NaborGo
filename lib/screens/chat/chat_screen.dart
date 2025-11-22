@@ -8,9 +8,9 @@ import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/message.dart';
 import 'chat_screen_args.dart';
+import 'components/chat_input_field.dart';
 import 'components/emoji_picker_layout.dart';
 import 'components/loading.dart';
-import 'components/media_layout.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
@@ -172,7 +172,7 @@ class ChatScreen extends ConsumerWidget {
                     // 2.2. Text Field
                     // 2.3. Media Button and
                     // 2.4. Send/Audio Record Button.
-                    MediaLayout(
+                    ChatInputField(
                       medias: state.medias,
                       recorderState: state.recorderState,
                       removeMedia: notifier.removeMedia,

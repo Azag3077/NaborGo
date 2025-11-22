@@ -140,7 +140,7 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
     );
   }
 
-  void onCallUser(BuildContext context, String username) {
+  void onCallUser(BuildContext context, String username, [String? phoneNumber]) {
     showModalBottomSheet(
       context: context,
       builder: (_) {
@@ -154,7 +154,11 @@ abstract class PostOrderDetailsBaseFamilyNotifier<State, Arg>
           },
           onSecButton: () {
             pop(context);
-            dialContact('08143780745');
+            if (phoneNumber != null && phoneNumber.isNotEmpty) {
+              dialContact(phoneNumber);
+            } else {
+              showSnackBar('Phone number not available');
+            }
           },
         );
       },

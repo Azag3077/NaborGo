@@ -149,6 +149,7 @@ class CustomerOrderDetails {
     this.startDate,
     this.dispute,
     this.serviceName,
+    this.phoneNumber,
   });
 
   final String? serviceName;
@@ -173,6 +174,7 @@ class CustomerOrderDetails {
   final bool startAgreementReinitiated;
   final RegularOrderStatus status;
   final RegularOrder? order;
+  final String? phoneNumber;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -200,6 +202,7 @@ class CustomerOrderDetails {
       fileUris: (json['fileUris'] as List).cast<String>(),
       status: RegularOrderStatus.parse(json['status']),
       order: hasExtra ? RegularOrder.fromJson(json) : null,
+      phoneNumber: json['phoneNumber'],
     );
   }
 
@@ -226,6 +229,7 @@ class CustomerOrderDetails {
     RegularOrderStatus? status,
     bool? hasReviewed,
     RegularOrder? order,
+    String? phoneNumber,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -253,6 +257,7 @@ class CustomerOrderDetails {
       order: order ?? this.order,
       startedDate: startedDate ?? this.startedDate,
       startDate: startDate ?? this.startDate,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
     );
   }
 
@@ -280,6 +285,7 @@ class CustomerOrderDetails {
       order: details.order,
       startedDate: details.startedDate,
       startDate: details.startDate,
+      phoneNumber: details.phoneNumber,
     );
   }
 }
@@ -307,6 +313,7 @@ class VendorOrderDetails {
     required this.vendorWillBeLate,
     required this.vendorMovementDeadline,
     required this.order,
+    this.phoneNumber,
   });
 
   final String reference;
@@ -330,6 +337,7 @@ class VendorOrderDetails {
   final DateTime? paymentDate;
   final num? amount;
   final RegularOrder? order;
+  final String? phoneNumber;
 
   factory VendorOrderDetails.fromJson(
     Map<String, dynamic> json,
@@ -358,6 +366,7 @@ class VendorOrderDetails {
   fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
       amount: json['amount'],
       order: hasExtra ? RegularOrder.fromJson(json) : null,
+      phoneNumber: json['phoneNumber'],
     );
   }
 
@@ -383,6 +392,7 @@ class VendorOrderDetails {
     DateTime? vendorMovementDeadline,
     num? amount,
     RegularOrder? order,
+    String? phoneNumber,
   }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,
@@ -410,6 +420,7 @@ class VendorOrderDetails {
       vendorWillBeLate: vendorWillBeLate ?? this.vendorWillBeLate,
       amount: amount ?? this.amount,
       order: order ?? this.order,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
     );
   }
 }

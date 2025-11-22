@@ -1,9 +1,8 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:audio_waveforms/audio_waveforms.dart';
-import 'package:flutter/cupertino.dart' hide Gradient;
-import 'package:flutter/material.dart' hide Gradient;
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/video_thumbnail.dart';
@@ -11,8 +10,13 @@ import '../../../constants/color_constants.dart';
 import '../../../core/extensions/duration.dart';
 import '../../../core/extensions/string.dart';
 
-class MediaLayout extends StatelessWidget {
-  const MediaLayout({
+/// A reusable chat input field component that handles text input, media attachments,
+/// audio recording, and emoji picker.
+///
+/// This component is shared between regular chat and dispute chat to maintain
+/// consistent UI/UX across the app.
+class ChatInputField extends StatelessWidget {
+  const ChatInputField({
     super.key,
     required this.medias,
     required this.recorderState,
@@ -62,24 +66,25 @@ class MediaLayout extends StatelessWidget {
         color: Colors.white,
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 2.5,
-            spreadRadius: .5,
-            offset: const Offset(0.0, -1.0),
+            color: epicBlue.withValues(alpha: 0.08),
+            blurRadius: 8.r,
+            spreadRadius: 0,
+            offset: Offset(0.0, -2.h),
           ),
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 8.0.h),
+        padding: EdgeInsets.symmetric(vertical: 10.0.h, horizontal: 4.0.w),
         child: Column(
           children: <Widget>[
+            // Media preview thumbnails
             AnimatedContainer(
               duration: const Duration(milliseconds: 400),
               height: medias.isEmpty ? 0 : boxHeight.h,
               child: ListView.builder(
                 itemCount: medias.length,
                 scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                padding: EdgeInsets.symmetric(horizontal: 12.0.w),
                 itemBuilder: (BuildContext context, int index) {
                   final media = medias.elementAt(index);
                   return Stack(
@@ -168,6 +173,7 @@ class MediaLayout extends StatelessWidget {
                 },
               ),
             ),
+            // Input area
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: recorderState != RecorderState.recording &&
@@ -321,24 +327,23 @@ class MediaLayout extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: 6.0.w),
                             child: Row(
                               children: <Widget>[
-                                Text(elapsedDuration?.toStr() ?? '__:__'),
+                                Text(
+                                  elapsedDuration?.toStr() ?? '__:__',
+                                  style: TextStyle(
+                                    fontSize: 14.spMin,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
                                 SizedBox(width: 8.0.w),
                                 Expanded(
                                   child: AudioWaveforms(
                                     size: Size.fromHeight(48.0.h),
                                     recorderController: recorderController,
                                     waveStyle: WaveStyle(
-                                      waveColor: Colors.red,
+                                      waveColor: epicBlue,
                                       extendWaveform: true,
                                       showMiddleLine: false,
-                                      gradient: Gradient.linear(
-                                        const Offset(70, 50),
-                                        Offset(
-                                            MediaQuery.of(context).size.width /
-                                                2,
-                                            0),
-                                        [Colors.red, Colors.green],
-                                      ),
                                     ),
                                   ),
                                 ),
@@ -394,7 +399,7 @@ class MediaLayout extends StatelessWidget {
                                   onPressed: onSend,
                                   style: IconButton.styleFrom(
                                     backgroundColor: Colors.transparent,
-                                    foregroundColor: whiteText,
+                                    foregroundColor: Colors.white,
                                     iconSize: 20.0.sp,
                                   ),
                                   icon: const Icon(Icons.send_rounded),

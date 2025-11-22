@@ -17,6 +17,8 @@ class PostDetails {
     required this.fileUris,
     required this.hasSubmittedOffer,
     required this.status,
+    this.vendorPhoneNumber,
+    this.customerPhoneNumber,
   });
 
   final int id;
@@ -31,6 +33,8 @@ class PostDetails {
   final List<String> fileUris;
   final bool hasSubmittedOffer;
   final RegularOrderStatus status;
+  final String? vendorPhoneNumber;
+  final String? customerPhoneNumber;
 
   factory PostDetails.fromJson(Map<String, dynamic> json, [String? userId]) {
     // Defensive parsing: some fields may be missing or null from the API.
@@ -80,6 +84,8 @@ class PostDetails {
       status: status,
       createdOn: createdOn,
       fileUris: fileUris,
+      vendorPhoneNumber: json['vendorPhoneNumber'],
+      customerPhoneNumber: json['customerPhoneNumber'],
     );
   }
 
@@ -96,6 +102,8 @@ class PostDetails {
     List<String>? fileUris,
     bool? hasSubmittedOffer,
     RegularOrderStatus? status,
+    String? vendorPhoneNumber,
+    String? customerPhoneNumber,
   }) {
     return PostDetails(
       id: id ?? this.id,
@@ -110,6 +118,8 @@ class PostDetails {
       fileUris: fileUris ?? this.fileUris,
       hasSubmittedOffer: hasSubmittedOffer ?? this.hasSubmittedOffer,
       status: status ?? this.status,
+      vendorPhoneNumber: vendorPhoneNumber ?? this.vendorPhoneNumber,
+      customerPhoneNumber: customerPhoneNumber ?? this.customerPhoneNumber,
     );
   }
 

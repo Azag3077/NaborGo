@@ -95,8 +95,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     distance: 23,
                     onChatUser: () => mainNotifier.enterUserChatPage(
                         context, username, profileImage, false),
-                    onCallUser: () =>
-                        mainNotifier.showCallUserModal(context, username),
+                    onCallUser: () => mainNotifier.showCallUserModal(
+                        context, username, details?.phoneNumber),
                   ),
                   TaskDescriptionLayout(
                     title: details?.requestMessage ??

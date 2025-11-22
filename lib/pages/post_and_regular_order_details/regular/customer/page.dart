@@ -101,8 +101,8 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       averageRating: 2.3,
                       onChatUser: () => mainNotifier.enterUserChatPage(
                           context, username, profileImage, false),
-                      onCallUser: () =>
-                          mainNotifier.showCallUserModal(context, username),
+                      onCallUser: () => mainNotifier.showCallUserModal(
+                          context, username, details?.phoneNumber),
                     ),
                     if (status.isCompleted && !(details?.hasReviewed ?? true))
                       ReviewLayout(

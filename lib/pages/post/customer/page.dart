@@ -54,6 +54,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     bool? expandBottomSheet;
     bool showInterestedHelpers = false;
     bool? hasReviewed;
+    VendorPostDetails? vendorDetails;
 
     final provider = customerPostOrderDetailsStateProvider(postId);
     final state = ref.watch(provider);
@@ -252,24 +253,24 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
 
-        final details = asyncValue.valueOrNull;
+        vendorDetails = asyncValue.valueOrNull;
         isLoading = asyncValue.isLoading;
 
-        orderId = details?.id;
-        username = details?.vendorName ?? username;
-        profileImage = details?.vendorPhotoFileUri ?? profileImage;
-        content = details?.content != null ? details?.content! : content;
-        averageRating = details?.vendorAverageRating ?? averageRating;
-        address = details?.customerAddress ?? address;
-        createdOn = details?.createdOn ?? createdOn;
-        acceptedDate = details?.acceptedDate;
-        // completedDate = details?.completedDate;
-        status = details?.status ?? status;
-        price = details?.price;
-        hasReviewed = details?.hasReviewed;
-        // statusDateChanged = details?.statusDateChanged;
-        reference = details?.reference;
-        dispute = details?.dispute ?? dispute;
+        orderId = vendorDetails?.id;
+        username = vendorDetails?.vendorName ?? username;
+        profileImage = vendorDetails?.vendorPhotoFileUri ?? profileImage;
+        content = vendorDetails?.content != null ? vendorDetails?.content! : content;
+        averageRating = vendorDetails?.vendorAverageRating ?? averageRating;
+        address = vendorDetails?.customerAddress ?? address;
+        createdOn = vendorDetails?.createdOn ?? createdOn;
+        acceptedDate = vendorDetails?.acceptedDate;
+        // completedDate = vendorDetails?.completedDate;
+        status = vendorDetails?.status ?? status;
+        price = vendorDetails?.price;
+        hasReviewed = vendorDetails?.hasReviewed;
+        // statusDateChanged = vendorDetails?.statusDateChanged;
+        reference = vendorDetails?.reference;
+        dispute = vendorDetails?.dispute ?? dispute;
       default:
         return const ApplicationErrorWidget();
     }
@@ -310,7 +311,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage),
-      onCallUser: () => notifier.onCallUser(context, username),
+      onCallUser: () => notifier.onCallUser(context, username, vendorDetails?.vendorPhoneNumber),
       onReportIssue: () => notifier.onReportIssue(context, orderId!, onRefresh),
       onMakePayment: () => notifier.onMakePayment(context, onRefresh),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!, onRefresh),
