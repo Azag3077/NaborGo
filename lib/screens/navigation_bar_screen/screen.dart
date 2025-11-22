@@ -4,12 +4,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
-import '../../data/models/notification.dart';
+import '../../data/models/user.dart';
+import '../../data/network/dio_client.dart';
 import '../../pages/help_feed/page.dart';
+import '../../pages/login/page.dart';
 import '../../pages/notification/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../pages/orders/page.dart';
 import '../../pages/wallet/page.dart';
+import '../../routers/router.dart';
 import '../../utils/providers.dart';
 import '../home_screen/customer/screen.dart';
 import '../home_screen/vendor/screen.dart';
@@ -31,6 +34,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _checkAndRestoreUser();
   }
 
   @override
@@ -42,6 +46,8 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (mounted && state == AppLifecycleState.resumed) {
+      _checkAndRestoreUser();
+      
       if (ref.exists(unattendedOrderCountProvider)) {
         final notifier = ref.read(unattendedOrderCountProvider.notifier);
         notifier.loadFromStorage();
@@ -55,12 +61,65 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     super.didChangeAppLifecycleState(state);
   }
 
+  Future<void> _checkAndRestoreUser() async {
+    final user = ref.read(userProfileProvider);
+    
+    if (user != null) return; // User is already loaded
+    
+    try {
+      final storedUser = await UserProfile.fromStorage;
+      
+      if (storedUser != null && mounted) {
+        // User found in storage, restore to provider
+        ref.read(userProfileProvider.notifier).state = storedUser;
+      } else if (DioClient.tokens != null) {
+        // User not in storage but tokens exist, try refreshing token
+        try {
+          await DioClient.refreshToken(forceRefresh: true);
+          final restoredUser = await UserProfile.fromStorage;
+          
+          if (restoredUser != null && mounted) {
+            ref.read(userProfileProvider.notifier).state = restoredUser;
+          } else {
+            // Token refresh didn't help, clear and logout
+            await _logout();
+          }
+        } catch (e) {
+          // Token refresh failed, clear and logout
+          await _logout();
+        }
+      } else {
+        // No user and no tokens, redirect to login
+        await _logout();
+      }
+    } catch (e) {
+      // Error occurred, clear auth and go to login
+      await _logout();
+    }
+  }
+
+  Future<void> _logout() async {
+    await DioClient().clearToken();
+    if (mounted) {
+      pushNamedAndRemoveUntil(context, LoginScreen.routeName);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
-    // TODO: Verify of we can refresh token when user is null here.
-    final user = ref.watch(userProfileProvider)!;
+    final user = ref.watch(userProfileProvider);
+    
+    // Show loading while user is being restored
+    if (user == null) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    
     final role = user.roleNames.first;
 
     int? badgeCount;

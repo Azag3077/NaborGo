@@ -238,33 +238,116 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         /// Price has been set by vendor and
         /// needs acknowledgement by the customer.
         else {
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                _BoldTextSpan(username),
-                const TextSpan(text: ' set your price to '),
-                PricePillSpan(details.price!.toPrice()),
-                const TextSpan(text: 'Do you accept it?'),
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.sell_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: 'Price Set: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: epicBlue,
+                          ),
+                        ),
+                        _BoldTextSpan(username),
+                        const TextSpan(text: ' set the price to '),
+                        PricePillSpan(details.price!.toPrice()),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14.spMin,
+                      color: Colors.black.withValues(alpha: 0.7),
+                      height: 1.3,
+                    ),
+                  ),
+                ),
               ],
             ),
-          );
-          base = Row(
-            spacing: 8.0.w,
-            children: <Widget>[
-              Expanded(
-                child: AppButton.outlinedPrimary(
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    gradient: LinearGradient(
+                      colors: [epicBlue, const Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.25),
+                        offset: Offset(0, 2.h),
+                        blurRadius: 6.r,
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isAccepting ? null : onAcceptPrice,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        alignment: Alignment.center,
+                        child: isAccepting
+                            ? SizedBox(
+                                height: 18.h,
+                                width: 18.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5.w,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Accept',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                OutlinedButton.icon(
                   onPressed: isAccepting ? null : onProposePrice,
-                  text: 'Propose price',
+                  icon: Icon(
+                    Icons.edit_rounded,
+                    size: 17.sp,
+                  ),
+                  label: const Text('Negotiate'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: epicBlue,
+                    side: BorderSide(color: epicBlue, width: 1.5),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AppButton.filled(
-                  onPressed: onAcceptPrice,
-                  isLoading: isAccepting,
-                  text: 'Accept price',
-                ),
-              ),
-            ],
+              ],
+            ),
           );
         }
       case RegularOrderStatus.$PendingStartConfirmation:
