@@ -119,7 +119,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                     children: <InlineSpan>[
                       _BoldTextSpan(username),
                       const TextSpan(
-                        text: ' accepted your request and will set a price shortly.',
+                        text: ' accepted your request. They\'ll set a price when ready.',
                       )
                     ],
                   ),
