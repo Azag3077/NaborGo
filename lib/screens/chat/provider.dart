@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 
 import '../../data/models/file_string.dart';
@@ -15,6 +16,7 @@ import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order_messages.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
+import '../../data/network/image_compression_helper.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
@@ -129,8 +131,14 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.onReceiveMessage((message) async {
+      // Check if provider is still mounted before processing
+      if (!mounted) return;
+      
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
+      
+      // Check again after async operation
+      if (!mounted) return;
       
       // Check if this is our pending message that backend is broadcasting back
       final pendingIndex = state.messages.indexWhere((m) =>
@@ -159,6 +167,7 @@ class ChatNotifier extends StateNotifier<_State> {
     });
 
     Future<void> reconnectedHandler() async {
+      if (!mounted) return;
       final latestTimestamp =
           state.messages.isNotEmpty ? state.messages.first.sentTime : null;
       await fetchExistingMessages(after: latestTimestamp);
@@ -278,11 +287,10 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onMedia() async {
-    final result = await FilePicker.platform
-        .pickFiles(allowMultiple: true, type: FileType.media);
+    final result = await ImagePicker().pickImage(source: ImageSource.camera);
     if (result != null) {
       final medias = state.medias.toList();
-      medias.addAll(result.xFiles.map((file) => file.path));
+      medias.add(result.path);
       state = state.copyWith(medias: medias);
     }
   }
@@ -371,7 +379,17 @@ class ChatNotifier extends StateNotifier<_State> {
       List<String> paths) async {
     final List<FileString> files = [];
     for (final path in paths) {
-      final base64 = await getFileBase64(path);
+      // Compress images before converting to base64
+      String finalPath = path;
+      if (ImageCompressionHelper.isImageFile(path)) {
+        finalPath = await ImageCompressionHelper.compressImageIfNeeded(
+          path,
+          maxSizeInMB: 1.0,
+          quality: 85,
+        );
+      }
+      
+      final base64 = await getFileBase64(finalPath);
       final mimeType = lookupMimeType(path);
       final fileName = path.split('/').last;
       files.add(FileString(
