@@ -93,21 +93,95 @@ class CustomerOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$Accepted:
         // Price has not been set by the vendor.
         if (details.price == null) {
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                _BoldTextSpan(username),
-                const TextSpan(
-                  text: ' accepted your request. '
-                      'They\'ll set a price after '
-                      'reviewing your location.',
-                )
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.check_circle_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            body: Column(
+              children: <Widget>[
+                SizedBox(height: 4.h),
+                
+                // Main message with enhanced styling
+                Text(
+                  'Request Accepted! 🎉',
+                  style: TextStyle(
+                    fontSize: 18.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+                
+                SizedBox(height: 8.h),
+                
+                Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      _BoldTextSpan(username),
+                      const TextSpan(
+                        text: ' accepted your request and will set a price shortly.',
+                      )
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.4,
+                  ),
+                ),
+                
+                SizedBox(height: 4.h),
               ],
             ),
-          );
-          base = AppButton.outlinedPrimary(
-            onPressed: onChatUser,
-            text: 'Chat with $username',
+            action: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                gradient: LinearGradient(
+                  colors: [epicBlue, const Color(0xFF0B5AB8)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withValues(alpha: 0.25),
+                    offset: Offset(0, 3.h),
+                    blurRadius: 8.r,
+                  ),
+                ],
+              ),
+              width: double.infinity,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onChatUser,
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_rounded,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Chat with $username',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15.spMin,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           );
         }
 
