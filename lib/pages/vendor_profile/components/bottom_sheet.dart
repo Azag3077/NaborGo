@@ -396,22 +396,22 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               ),
             ],
           ),
-          24.0.verticalSpace,
+          12.0.verticalSpace,
 
           CustomTextFormField(
             label: Work4MeText.additionalComments,
             hintText: Work4MeText.additionalComments,
             radius: 12.0.r,
-            maxLines: 4,
+            maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
             controller: _commentController,
           ),
-          16.0.verticalSpace,
+          10.0.verticalSpace,
           InkWell(
             onTap: () => _showAttachmentOptions(context, notifier),
             borderRadius: BorderRadius.circular(12.0.r),
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 16.0.w),
+              padding: EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade300),
                 borderRadius: BorderRadius.circular(12.0.r),
@@ -419,25 +419,25 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               child: Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(10.0.sp),
+                    padding: EdgeInsets.all(8.0.sp),
                     decoration: BoxDecoration(
                       color: epicBlue.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.attach_file,
-                      size: 22.0.sp,
+                      size: 20.0.sp,
                       color: epicBlue,
                     ),
                   ),
-                  16.0.horizontalSpace,
+                  12.0.horizontalSpace,
                   Expanded(
                     child: Text(
                       state.filePaths.isEmpty 
                           ? 'Attach images (Optional)' 
                           : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
                       style: TextStyle(
-                        fontSize: 15.0.spMin,
+                        fontSize: 14.0.spMin,
                         fontWeight: FontWeight.w500,
                         color: state.filePaths.isEmpty 
                             ? Colors.grey.shade600 
@@ -447,14 +447,14 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
                   ),
                   Icon(
                     Icons.arrow_forward_ios,
-                    size: 16.0.sp,
+                    size: 14.0.sp,
                     color: Colors.grey.shade400,
                   ),
                 ],
               ),
             ),
           ),
-          16.0.verticalSpace,
+          10.0.verticalSpace,
 
           ...state.filePaths.map((path) {
             return FileDetailsContainer(
@@ -467,7 +467,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
           CustomAnimatedSwitcher(
             value: !isNow,
             child: Padding(
-              padding: EdgeInsets.only(top: 16.0.h),
+              padding: EdgeInsets.only(top: 10.0.h),
               child: Row(
                 spacing: 10.0.w,
                 children: <Widget>[
@@ -503,7 +503,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               ),
             ),
           ),
-          32.0.verticalSpace,
+          16.0.verticalSpace,
           CustomFilledButton(
             text: Work4MeText.continueStr,
             isDisabled:
