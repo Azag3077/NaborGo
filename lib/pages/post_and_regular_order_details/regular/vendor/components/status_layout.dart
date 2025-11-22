@@ -7,7 +7,6 @@ import '../../../../../../components/chat_button.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
-import '../../../../../components/price.dart';
 import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
@@ -210,10 +209,50 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   const TextSpan(
                     text: ' has agreed to your proposed price of ',
                   ),
-                  PricePillSpan(details.price!.toPrice()),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: epicBlue.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        details.price!.toPrice(),
+                        style: TextStyle(
+                          fontSize: 13.5.spMin,
+                          fontWeight: FontWeight.w700,
+                          color: epicBlue,
+                        ),
+                      ),
+                    ),
+                  ),
                 ] else ...[
                   const TextSpan(text: 'You have agreed to the price of '),
-                  PricePillSpan(details.price!.toPrice()),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: epicBlue.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        details.price!.toPrice(),
+                        style: TextStyle(
+                          fontSize: 13.5.spMin,
+                          fontWeight: FontWeight.w700,
+                          color: epicBlue,
+                        ),
+                      ),
+                    ),
+                  ),
                   const TextSpan(text: ' set by '),
                   _BoldTextSpan(username),
                 ],
@@ -331,7 +370,27 @@ class VendorOrderStatusLayout extends StatelessWidget {
                     children: <InlineSpan>[
                       _BoldTextSpan(username),
                       const TextSpan(text: ' set the price to '),
-                      PricePillSpan(details.price!.toPrice()),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            details.price!.toPrice(),
+                            style: TextStyle(
+                              fontSize: 13.5.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: epicBlue,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   style: TextStyle(

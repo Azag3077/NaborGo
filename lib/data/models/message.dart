@@ -20,7 +20,7 @@ class MessageData {
         attachments = attachments ?? [],
         fileUris = fileUris ?? [];
 
-  final String? id;
+  String? id;
   final String? orderId;
   final String? senderUserId;
   final String? receiverUserId;

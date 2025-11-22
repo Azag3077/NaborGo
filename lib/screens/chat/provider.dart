@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 
 import '../../data/models/file_string.dart';
@@ -15,9 +16,9 @@ import '../../data/models/message_dto.dart';
 import '../../data/network/api_services/order_messages.dart';
 import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
+import '../../data/network/image_compression_helper.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../routers/app_routes.dart';
-import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../image_viewer/page.dart';
@@ -130,12 +131,43 @@ class ChatNotifier extends StateNotifier<_State> {
     }
 
     chatHub.onReceiveMessage((message) async {
+      // Check if provider is still mounted before processing
+      if (!mounted) return;
+      
       final newMessage = MessageData.fromJson(message);
       await newMessage.processFileUri();
-      state = state.copyWith(messages: [newMessage, ...state.messages]);
+      
+      // Check again after async operation
+      if (!mounted) return;
+      
+      // Check if this is our pending message that backend is broadcasting back
+      final pendingIndex = state.messages.indexWhere((m) =>
+        m.id == null &&
+        m.senderUserId == newMessage.senderUserId &&
+        m.message == newMessage.message &&
+        m.status == MessageStatus.pending &&
+        m.sentTime != null &&
+        newMessage.sentTime != null &&
+        m.sentTime!.difference(newMessage.sentTime!).abs().inSeconds < 10
+      );
+      
+      if (pendingIndex != -1) {
+        // Update pending message with backend ID and mark as sent
+        final updatedMessages = List<MessageData>.from(state.messages);
+        updatedMessages[pendingIndex].id = newMessage.id;
+        updatedMessages[pendingIndex].status = MessageStatus.sent;
+        state = state.copyWith(messages: updatedMessages);
+      } else {
+        // New message from others or message we don't have yet
+        final exists = state.messages.any((m) => m.id == newMessage.id);
+        if (!exists) {
+          state = state.copyWith(messages: [newMessage, ...state.messages]);
+        }
+      }
     });
 
     Future<void> reconnectedHandler() async {
+      if (!mounted) return;
       final latestTimestamp =
           state.messages.isNotEmpty ? state.messages.first.sentTime : null;
       await fetchExistingMessages(after: latestTimestamp);
@@ -192,16 +224,19 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> fetchExistingMessages({DateTime? after}) async {
+    // Convert to UTC for PostgreSQL compatibility
+    final utcAfter = after?.toUtc();
+    
     final paginatedData = args.isRegularOrder
         ? await OrderMessagesController.getByVendorOrderId(
             orderId: args.orderId,
-            after: after,
+            after: utcAfter,
             pageNumber: 0,
             pageSize: 40,
           )
         : await OrderMessagesController.getByPostOrderId(
             orderId: args.orderId,
-            after: after,
+            after: utcAfter,
             pageNumber: 0,
             pageSize: 40,
           );
@@ -240,13 +275,7 @@ class ChatNotifier extends StateNotifier<_State> {
         context, PhotoPreviewPage(imageUrls: [args.photoFileUri!]));
   }
 
-  void onCall() {
-    if (args.phoneNumber != null && args.phoneNumber!.isNotEmpty) {
-      dialContact(args.phoneNumber!);
-    } else {
-      showSnackBar('Phone number not available');
-    }
-  }
+  void onCall() {}
 
   Future<void> onAttachment() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
@@ -258,11 +287,10 @@ class ChatNotifier extends StateNotifier<_State> {
   }
 
   Future<void> onMedia() async {
-    final result = await FilePicker.platform
-        .pickFiles(allowMultiple: true, type: FileType.media);
+    final result = await ImagePicker().pickImage(source: ImageSource.camera);
     if (result != null) {
       final medias = state.medias.toList();
-      medias.addAll(result.xFiles.map((file) => file.path));
+      medias.add(result.path);
       state = state.copyWith(medias: medias);
     }
   }
@@ -297,7 +325,7 @@ class ChatNotifier extends StateNotifier<_State> {
         senderUserId: senderUserId,
         id: null,
         message: state.message,
-        sentTime: DateTime.now(),
+        sentTime: DateTime.now().toUtc(),
         status: MessageStatus.pending,
       );
 
@@ -305,8 +333,8 @@ class ChatNotifier extends StateNotifier<_State> {
         localMessage.processLocalPath(filePath);
       }
 
-      //list.insert(0, localMessage);
-      state = state.copyWith(messages: [localMessage, ...state.messages]);
+      // Add message immediately as pending
+      //state = state.copyWith(messages: [localMessage, ...state.messages]);
 
       messageController.clear();
       audioController.stop();
@@ -327,11 +355,11 @@ class ChatNotifier extends StateNotifier<_State> {
 
       try {
         await chatHub.sendMessage(newMessageDto.toJson(), sendMessageHubMethod);
-        localMessage.status = MessageStatus.sent;
-        state = state.copyWith();
+        // Backend will broadcast back with ID, onReceiveMessage will update status to sent
       } catch (e) {
         localMessage.status = MessageStatus.failed;
         _pendingRetryMessages.add(localMessage);
+        state = state.copyWith();
         /* showSnackBar(
           'Failed to send message. Will retry automatically.',
           SnackBarType.error,
@@ -351,7 +379,17 @@ class ChatNotifier extends StateNotifier<_State> {
       List<String> paths) async {
     final List<FileString> files = [];
     for (final path in paths) {
-      final base64 = await getFileBase64(path);
+      // Compress images before converting to base64
+      String finalPath = path;
+      if (ImageCompressionHelper.isImageFile(path)) {
+        finalPath = await ImageCompressionHelper.compressImageIfNeeded(
+          path,
+          maxSizeInMB: 1.0,
+          quality: 85,
+        );
+      }
+      
+      final base64 = await getFileBase64(finalPath);
       final mimeType = lookupMimeType(path);
       final fileName = path.split('/').last;
       files.add(FileString(
@@ -391,7 +429,7 @@ class ChatNotifier extends StateNotifier<_State> {
           longitude: position.longitude,
         );
         await chatHub.sendMessage(dto.toJson(), sendMessageHubMethod);
-        message.status = MessageStatus.sent;
+        // Backend will broadcast back, onReceiveMessage will update to sent
       } catch (_) {
         message.status = MessageStatus.failed;
         _pendingRetryMessages.add(message);
@@ -414,10 +452,10 @@ class ChatNotifier extends StateNotifier<_State> {
         longitude: position.longitude,
       );
       await chatHub.sendMessage(dto.toJson(), sendMessageHubMethod);
-      message.status = MessageStatus.sent;
+      // Backend will broadcast back, onReceiveMessage will update to sent
       state = state.copyWith();
       showSnackBar(
-        'Message resent successfully',
+        'Sending message...',
         SnackBarType.success,
       );
     } catch (e) {
