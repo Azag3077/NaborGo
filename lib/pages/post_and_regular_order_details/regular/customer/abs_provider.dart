@@ -119,6 +119,8 @@ abstract class VendorRegularOrderNotifier<State,
         title: 'Accept this price?',
         message: 'Are you sure you agree with the price set by the $userType?',
         pryActBtnText: 'Yes, accept',
+        secActBtnText: 'Dismiss',
+        isPositiveAction: true,
       ),
     );
 

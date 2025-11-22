@@ -154,72 +154,134 @@ class AcceptAlertModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Center(
-            child: Text(
-              'Accept this user?',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 20.0.spMin,
-              ),
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        // Icon with background
+        Container(
+          padding: EdgeInsets.all(14.r),
+          decoration: BoxDecoration(
+            color: epicBlueSecondary,
+            shape: BoxShape.circle,
           ),
-          18.0.verticalSpace,
-          Text(
-            'By accepting this user, you\'re '
-            'allowing them to offer help on this request.',
-            style: TextStyle(
-              fontSize: 14.0.spMin,
-              fontWeight: FontWeight.w500,
-            ),
+          child: Icon(
+            Icons.person_add_rounded,
+            size: 32.sp,
+            color: epicBlue,
           ),
-          12.0.verticalSpace,
-          Text(
-            'Are you sure you want to continue?',
-            style: TextStyle(
-              fontSize: 14.0.spMin,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          16.0.verticalSpace,
-          Row(
-            spacing: 16.0.w,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        ),
+        
+        20.0.verticalSpace,
+        
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => pop(context, false),
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6.0.r),
-                    ),
+              Center(
+                child: Text(
+                  'Accept This User?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20.0.spMin,
+                    color: const Color(0xFF0E0E0E),
+                    height: 1.2,
                   ),
-                  child: const Text('Cancel'),
                 ),
               ),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => pop(context, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: epicBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6.0.r),
-                    ),
-                  ),
-                  child: const Text('Accept'),
+              16.0.verticalSpace,
+              Text(
+                'By accepting this user, you\'re allowing them to offer help on this request.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.0.spMin,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black.withValues(alpha: 0.7),
+                  height: 1.5,
                 ),
               ),
             ],
           ),
-          24.0.verticalSpace,
-        ],
-      ),
+        ),
+        
+        24.0.verticalSpace,
+        
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.r),
+                  gradient: LinearGradient(
+                    colors: [epicBlue, const Color(0xFF0B5AB8)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: epicBlue.withValues(alpha: 0.25),
+                      offset: Offset(0, 3.h),
+                      blurRadius: 8.r,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => pop(context, true),
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.white,
+                            size: 18.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'Accept User',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15.spMin,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              12.0.verticalSpace,
+              TextButton(
+                onPressed: () => pop(context, false),
+                style: TextButton.styleFrom(
+                  minimumSize: Size(double.infinity, 48.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  'Dismiss',
+                  style: TextStyle(
+                    color: Colors.grey.shade700,
+                    fontSize: 15.spMin,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        24.0.verticalSpace,
+      ],
     );
   }
 }
