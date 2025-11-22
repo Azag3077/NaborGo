@@ -216,22 +216,114 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         }
 
         /// Customer proposed a price of their choice,
-        /// rejected the price previously set by the vendor.
+        /// negotiated the price previously set by the vendor.
         else if (details.priceLastProposedByCurrentUser) {
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                const TextSpan(text: 'You proposed a new price of '),
-                PricePillSpan(details.price!.toPrice()),
-                const TextSpan(text: 'Waiting for '),
-                _BoldTextSpan(username),
-                const TextSpan(text: ' to accept.'),
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.hourglass_bottom_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Price Proposal Sent',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text.rich(
+                  TextSpan(
+                    text: 'You proposed a new price of ',
+                    children: <InlineSpan>[
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            details.price!.toPrice(),
+                            style: TextStyle(
+                              fontSize: 13.5.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: epicBlue,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text.rich(
+                  TextSpan(
+                    text: 'Waiting for ',
+                    children: <InlineSpan>[
+                      _BoldTextSpan(username),
+                      const TextSpan(text: ' to review and respond.'),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
+                  ),
+                ),
               ],
             ),
-          );
-          base = AppButton.outlinedPrimary(
-            onPressed: onChatUser,
-            text: 'Chat with $username',
+            action: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: epicBlue,
+                  width: 1.5,
+                ),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onChatUser,
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_rounded,
+                          color: epicBlue,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Chat with $username',
+                          style: TextStyle(
+                            color: epicBlue,
+                            fontSize: 15.spMin,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           );
         }
 
