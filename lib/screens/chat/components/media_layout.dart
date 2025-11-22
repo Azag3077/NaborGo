@@ -95,17 +95,24 @@ class MediaLayout extends StatelessWidget {
                           child: Container(
                             clipBehavior: Clip.hardEdge,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12.0.r),
+                              borderRadius: BorderRadius.circular(14.0.r),
                               border: Border.all(
-                                color: epicBlue.withAlpha(150),
-                                width: 1.5.w,
+                                color: epicBlue.withValues(alpha: 0.3),
+                                width: 2.w,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: epicBlue.withValues(alpha: 0.12),
+                                  offset: Offset(0, 2.h),
+                                  blurRadius: 6.r,
+                                ),
+                              ],
                             ),
-                            padding: EdgeInsets.all(1.5.r),
+                            padding: EdgeInsets.all(2.r),
                             child: Container(
                               clipBehavior: Clip.hardEdge,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10.5.r),
+                                borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: media.isImageFile
                                   ? Image.file(
@@ -118,22 +125,42 @@ class MediaLayout extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: EdgeInsets.all(2.0.sp),
+                        padding: EdgeInsets.all(2.5.sp),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: whiteText,
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              offset: Offset(0, 2.h),
+                              blurRadius: 4.r,
+                            ),
+                          ],
                         ),
-                        child: IconButton(
-                          onPressed: () => removeMedia(index),
-                          style: IconButton.styleFrom(
-                            backgroundColor: epicBlue.withAlpha(180),
-                            foregroundColor: whiteText,
-                            padding: EdgeInsets.all(4.0.sp),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.red.shade400,
+                                Colors.red.shade600
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                           ),
-                          iconSize: 16.0.sp,
-                          icon: const Icon(Icons.close),
+                          child: IconButton(
+                            onPressed: () => removeMedia(index),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.all(4.0.sp),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            iconSize: 16.0.sp,
+                            icon: const Icon(Icons.close_rounded),
+                          ),
                         ),
                       ),
                     ],
@@ -147,48 +174,79 @@ class MediaLayout extends StatelessWidget {
                       recorderState != RecorderState.paused
                   ? Row(
                       children: <Widget>[
-                        SizedBox(width: 8.0.w),
+                        SizedBox(width: 10.0.w),
                         Expanded(
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30.r),
+                              borderRadius: BorderRadius.circular(24.r),
+                              color: Colors.white,
                               border: Border.all(
-                                color: textFieldBorderColor,
-                                width: 1.4.w,
+                                color: epicBlue.withValues(alpha: 0.25),
+                                width: 1.5.w,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: epicBlue.withValues(alpha: 0.08),
+                                  offset: Offset(0, 2.h),
+                                  blurRadius: 8.r,
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: <Widget>[
+                                SizedBox(width: 4.0.w),
                                 IconButton(
                                   onPressed: onEmoji,
                                   style: IconButton.styleFrom(
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
+                                    padding: EdgeInsets.all(8.0.sp),
                                   ),
                                   icon: Icon(
                                     emojiShowing
-                                        ? Icons.keyboard
-                                        : Icons.emoji_emotions,
-                                    color: Colors.grey,
+                                        ? Icons.keyboard_rounded
+                                        : Icons.emoji_emotions_outlined,
+                                    color: epicBlue.withValues(alpha: 0.8),
+                                    size: 23.sp,
                                   ),
                                 ),
                                 Expanded(
-                                  child: TextField(
-                                    focusNode: focusNode,
-                                    controller: controller,
-                                    cursorColor: epicBlue.withValues(alpha: .5),
-                                    maxLines: 5,
-                                    minLines: 1,
-                                    onTap: onTap,
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
-                                    decoration: InputDecoration(
-                                      hintText: 'Send a message',
-                                      contentPadding: EdgeInsets.symmetric(
-                                        vertical: 10.0.h,
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 2.0.h,
+                                      horizontal: 4.0.w,
+                                    ),
+                                    child: TextField(
+                                      focusNode: focusNode,
+                                      controller: controller,
+                                      cursorColor: epicBlue,
+                                      cursorWidth: 2.w,
+                                      cursorRadius: Radius.circular(2.r),
+                                      maxLines: 5,
+                                      minLines: 1,
+                                      onTap: onTap,
+                                      textCapitalization:
+                                          TextCapitalization.sentences,
+                                      style: TextStyle(
+                                        fontSize: 14.5.spMin,
+                                        color: Colors.black87,
+                                        fontWeight: FontWeight.w400,
+                                        height: 1.4,
                                       ),
-                                      isCollapsed: true,
-                                      border: InputBorder.none,
+                                      decoration: InputDecoration(
+                                        hintText: 'Type a message...',
+                                        hintStyle: TextStyle(
+                                          color: Colors.grey.shade400,
+                                          fontSize: 14.spMin,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        contentPadding: EdgeInsets.symmetric(
+                                          vertical: 11.0.h,
+                                          horizontal: 2.0.w,
+                                        ),
+                                        isCollapsed: true,
+                                        border: InputBorder.none,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -198,31 +256,58 @@ class MediaLayout extends StatelessWidget {
                                     style: IconButton.styleFrom(
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
+                                      padding: EdgeInsets.all(8.0.sp),
                                     ),
-                                    icon: const Icon(
-                                      Icons.attachment,
-                                      color: Colors.black54,
+                                    icon: Icon(
+                                      Icons.attach_file_rounded,
+                                      color: epicBlue.withValues(alpha: 0.8),
+                                      size: 23.sp,
                                     ),
                                   ),
+                                SizedBox(width: 4.0.w),
                               ],
                             ),
                           ),
                         ),
+                        SizedBox(width: 6.0.w),
                         IconButton(
                           onPressed: onMedia,
-                          icon: const Icon(
-                            Icons.add_photo_alternate_outlined,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: onSend,
                           style: IconButton.styleFrom(
-                            backgroundColor: epicBlue,
-                            foregroundColor: whiteText,
+                            foregroundColor: epicBlue.withValues(alpha: 0.8),
+                            padding: EdgeInsets.all(10.0.sp),
                           ),
                           icon: Icon(
-                            canSend ? Icons.send : Icons.mic_none_outlined,
+                            Icons.photo_camera_outlined,
+                            size: 25.sp,
+                          ),
+                        ),
+                        SizedBox(width: 2.0.w),
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [epicBlue, const Color(0xFF0B5AB8)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: epicBlue.withValues(alpha: 0.30),
+                                offset: Offset(0, 2.h),
+                                blurRadius: 8.r,
+                              ),
+                            ],
+                          ),
+                          child: IconButton(
+                            onPressed: onSend,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: Icon(
+                              canSend ? Icons.send_rounded : Icons.mic_rounded,
+                              size: 20.sp,
+                            ),
                           ),
                         ),
                         SizedBox(width: 4.0.w),
@@ -265,28 +350,55 @@ class MediaLayout extends StatelessWidget {
                             children: <Widget>[
                               IconButton(
                                 onPressed: onDeleteRecording,
-                                icon: const Icon(
-                                  CupertinoIcons.delete,
-                                  color: Colors.blueGrey,
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: onPauseOrResume,
-                                icon: Icon(
-                                    recorderState == RecorderState.recording
-                                        ? Icons.pause
-                                        : Icons.play_arrow),
-                                color: Colors.blueGrey,
-                                iconSize: 32.0.sp,
-                              ),
-                              IconButton(
-                                onPressed: onSend,
                                 style: IconButton.styleFrom(
-                                  backgroundColor: epicBlue,
-                                  foregroundColor: whiteText,
-                                  iconSize: 20.0.sp,
+                                  foregroundColor: Colors.red.shade400,
                                 ),
-                                icon: const Icon(Icons.send),
+                                icon: Icon(
+                                  CupertinoIcons.delete,
+                                  size: 24.sp,
+                                ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: epicBlueSecondary,
+                                ),
+                                child: IconButton(
+                                  onPressed: onPauseOrResume,
+                                  icon: Icon(
+                                    recorderState == RecorderState.recording
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                  ),
+                                  color: epicBlue,
+                                  iconSize: 28.0.sp,
+                                ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [epicBlue, const Color(0xFF0B5AB8)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: epicBlue.withValues(alpha: 0.30),
+                                      offset: Offset(0, 2.h),
+                                      blurRadius: 8.r,
+                                    ),
+                                  ],
+                                ),
+                                child: IconButton(
+                                  onPressed: onSend,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    foregroundColor: whiteText,
+                                    iconSize: 20.0.sp,
+                                  ),
+                                  icon: const Icon(Icons.send_rounded),
+                                ),
                               ),
                             ],
                           ),

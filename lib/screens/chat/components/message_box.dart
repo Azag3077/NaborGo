@@ -43,24 +43,43 @@ class ChatBox extends StatelessWidget {
   BoxDecoration get _decoration {
     if (_isSender) {
       return BoxDecoration(
-        color: chatBoxColor,
+        gradient: LinearGradient(
+          colors: [epicBlue, const Color(0xFF0B5AB8)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(20.0.r),
           topRight: Radius.circular(20.0.r),
           bottomLeft: Radius.circular(20.0.r),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: epicBlue.withValues(alpha: 0.20),
+            offset: Offset(0, 2.h),
+            blurRadius: 6.r,
+          ),
+        ],
       );
     }
     return BoxDecoration(
+      color: Colors.white,
       border: Border.all(
-        color: chatBoxColor,
-        width: 1.2.w,
+        color: epicBlueSecondary,
+        width: 1.5.w,
       ),
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(20.0.r),
         topRight: Radius.circular(20.0.r),
         bottomRight: Radius.circular(20.0.r),
       ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withValues(alpha: 0.08),
+          offset: Offset(0, 2.h),
+          blurRadius: 4.r,
+        ),
+      ],
     );
   }
 
@@ -77,7 +96,11 @@ class ChatBox extends StatelessWidget {
   Widget _buildTimeWidget() {
     final timeText = Text(
       item.sentTime?.toStr('h:mm a') ?? '',
-      style: Work4MeTextStyle.caption2Regular,
+      style: TextStyle(
+        fontSize: 11.spMin,
+        color: Colors.grey.shade600,
+        fontWeight: FontWeight.w400,
+      ),
     );
 
     final List<Widget> children = [];
@@ -86,28 +109,42 @@ class ChatBox extends StatelessWidget {
       // Handle based on message status
       switch (item.status) {
         case MessageStatus.pending:
-          children
-              .add(Icon(Icons.access_time, size: 16.0.sp, color: Colors.grey));
+          children.add(Icon(
+            Icons.access_time_rounded,
+            size: 14.0.sp,
+            color: Colors.grey.shade500,
+          ));
           break;
         case MessageStatus.sent:
-          children.add(Icon(Icons.done, size: 16.0.sp, color: Colors.grey));
+          children.add(Icon(
+            Icons.done_all_rounded,
+            size: 14.0.sp,
+            color: epicBlue.withValues(alpha: 0.7),
+          ));
           break;
         case MessageStatus.failed:
           children.add(GestureDetector(
             onTap: onRetry,
-            child: Icon(Icons.refresh, size: 16.0.sp, color: Colors.red),
+            child: Icon(
+              Icons.error_outline_rounded,
+              size: 14.0.sp,
+              color: Colors.red.shade400,
+            ),
           ));
           break;
       }
 
-      children.add(SizedBox(width: 2.0.w));
+      children.add(SizedBox(width: 4.0.w));
     }
 
     children.add(timeText);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: children,
+    return Padding(
+      padding: EdgeInsets.only(top: 4.0.h),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
     );
   }
 
@@ -359,12 +396,15 @@ class ChatBox extends StatelessWidget {
                   margin: EdgeInsets.only(bottom: 4.0.h),
                   padding: EdgeInsets.symmetric(
                     horizontal: 16.0.w,
-                    vertical: 8.0.h,
+                    vertical: 10.0.h,
                   ),
                   child: Text(
                     item.message.toString(),
-                    style: Work4MeTextStyle.caption1Regular
-                        .copyWith(color: Colors.black),
+                    style: Work4MeTextStyle.caption1Regular.copyWith(
+                      color: _isSender ? Colors.white : Colors.black87,
+                      fontSize: 14.spMin,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               if (item.medias.isNotEmpty)
