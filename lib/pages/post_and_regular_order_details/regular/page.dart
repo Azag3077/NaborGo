@@ -39,7 +39,16 @@ class RegularOrderDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.read(customerDetailsChatHubProvider);
-    final currentUser = ref.read(userProfileProvider)!;
+    final currentUser = ref.read(userProfileProvider);
+    
+    // Show loading while user is being restored
+    if (currentUser == null) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
     final userRole = currentUser.roleNames.first;
 
     RegularOrder? order = this.order ?? _findOrder(ref);

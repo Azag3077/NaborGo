@@ -16,6 +16,9 @@ import '../../data/network/constants.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../../pages/post_and_regular_order_details/providers.dart';
+import '../../pages/post_and_regular_order_details/regular/customer/provider.dart';
+import '../../pages/post_and_regular_order_details/regular/vendor/provider.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../utils/snack_bar.dart';
 import '../navigation/route_observer.dart';
@@ -147,7 +150,44 @@ class FCMHelper {
             currentRouteName == ChatScreen.routeName;
     if (notShowSnackBar) return;
 
+    // Avoid in-app notification if already on the same order details page
+    if (message.data['screen'] == AppConstants.orderDetails) {
+      final ctx = navigatorKey.currentContext;
+      if (ctx != null) {
+        final container = ProviderScope.containerOf(ctx, listen: false);
+        final activeOrderId = container.read(activeOrderDetailsIdProvider);
+        
+        if (activeOrderId != null) {
+          // Extract the order ID from the notification data
+          final dynamic parsedData = message.data['data'] is String
+              ? jsonDecode(message.data['data'])
+              : message.data['data'];
+          final notificationOrderId = parsedData['id'];
+          
+          // If we're already on this order's details page, refresh instead of showing notification
+          if (notificationOrderId == activeOrderId) {
+            _refreshOrderDetailsPage(container, activeOrderId);
+            return;
+          }
+        }
+      }
+    }
+
     _showInAppNotification(ref, message);
+  }
+
+  static void _refreshOrderDetailsPage(ProviderContainer container, String orderId) {
+    // Trigger a silent refresh of the order details page
+    final notifier = container.read(orderDetailsPageStateProvider(orderId).notifier);
+    notifier.updateSilentlyReloading(true);
+    
+    // Refresh the provider to fetch latest data
+    container.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(
+      RegularOrderProviderArg(orderId: orderId, fetchFull: false),
+    ));
+    container.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(
+      RegularOrderProviderArg(orderId: orderId, fetchFull: false),
+    ));
   }
 
   static void _showInAppNotification(WidgetRef ref, RemoteMessage message) {
