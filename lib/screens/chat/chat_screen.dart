@@ -109,28 +109,33 @@ class ChatScreen extends ConsumerWidget {
                 if (state.isLoading) return const ChatLoadingScreen();
 
                 // THE CHAT VIEW
-                return ListView.builder(
-                  controller: notifier.scrollController,
-                  padding: EdgeInsets.all(16.0.sp),
-                  reverse: true,
-                  itemCount: state.messages.length,
-                  itemBuilder: (context, index) {
-                    final message = state.messages[index];
-                    final nextMessage =
-                        index > 0 ? state.messages[index - 1] : null;
+                return RefreshIndicator(
+                  onRefresh: notifier.refreshMessages,
+                  color: epicBlue,
+                  backgroundColor: Colors.white,
+                  child: ListView.builder(
+                    controller: notifier.scrollController,
+                    padding: EdgeInsets.all(16.0.sp),
+                    reverse: true,
+                    itemCount: state.messages.length,
+                    itemBuilder: (context, index) {
+                      final message = state.messages[index];
+                      final nextMessage =
+                          index > 0 ? state.messages[index - 1] : null;
 
-                    return ChatBox(
-                      currentUserId: notifier.senderUserId,
-                      animation: const AlwaysStoppedAnimation(1),
-                      // No animation
-                      item: message,
-                      nextItem: nextMessage,
-                      onTap: () {},
-                      onRetry: message.status == MessageStatus.failed
-                          ? () => notifier.retryMessage(message)
-                          : null,
-                    );
-                  },
+                      return ChatBox(
+                        currentUserId: notifier.senderUserId,
+                        animation: const AlwaysStoppedAnimation(1),
+                        // No animation
+                        item: message,
+                        nextItem: nextMessage,
+                        onTap: () {},
+                        onRetry: message.status == MessageStatus.failed
+                            ? () => notifier.retryMessage(message)
+                            : null,
+                      );
+                    },
+                  ),
                 );
 
                 /*  return AnimatedList(

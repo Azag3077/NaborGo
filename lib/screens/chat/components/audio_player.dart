@@ -9,13 +9,21 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class _State {
-  _State({this.isPlaying = false, this.isLoading = true, this.error});
+  _State({
+    this.isPlaying = false,
+    this.isLoading = true,
+    this.error,
+  });
 
   final bool isPlaying;
   final bool isLoading;
   final String? error;
 
-  _State copyWith({bool? isPlaying, bool? isLoading, String? error}) =>
+  _State copyWith({
+    bool? isPlaying,
+    bool? isLoading,
+    String? error,
+  }) =>
       _State(
         isPlaying: isPlaying ?? this.isPlaying,
         isLoading: isLoading ?? this.isLoading,
@@ -31,6 +39,7 @@ class AudioPlayerNotifier extends StateNotifier<_State> {
   final String _path;
   final controller = PlayerController();
   String? _localPath;
+  StreamSubscription<PlayerState>? _playerStateSubscription;
 
   final playerWaveStyle = const PlayerWaveStyle(
     fixedWaveColor: Colors.white54,
@@ -64,32 +73,40 @@ class AudioPlayerNotifier extends StateNotifier<_State> {
 
   void _preparePlayer() async {
     try {
+      debugPrint('🎵 AudioPlayer: Starting to prepare player for path: $_path');
       state = state.copyWith(isLoading: true, error: null);
 
       // If it's a remote URL, download it first
       if (_isRemoteUrl(_path)) {
+        debugPrint('🎵 AudioPlayer: Detected remote URL, downloading...');
         _localPath = await _downloadAudioFile(_path);
         if (_localPath == null) {
+          debugPrint('🎵 AudioPlayer: Failed to download audio file');
           state = state.copyWith(
             isLoading: false,
             error: 'Failed to download audio file',
           );
           return;
         }
+        debugPrint('🎵 AudioPlayer: Successfully downloaded to: $_localPath');
       } else {
+        debugPrint('🎵 AudioPlayer: Using local path: $_path');
         _localPath = _path;
       }
 
+      debugPrint('🎵 AudioPlayer: Preparing player with path: $_localPath');
       await controller.preparePlayer(
         path: _localPath!,
         shouldExtractWaveform: true,
       );
 
       if (mounted) {
-        controller.addListener(_controllerListener);
+        _controllerListener(); // Set up listener before marking as ready
         state = state.copyWith(isLoading: false);
+        debugPrint('🎵 AudioPlayer: Player prepared successfully');
       }
     } catch (e) {
+      debugPrint('🎵 AudioPlayer: Error preparing player: $e');
       if (mounted) {
         state = state.copyWith(
           isLoading: false,
@@ -100,46 +117,103 @@ class AudioPlayerNotifier extends StateNotifier<_State> {
   }
 
   void _controllerListener() {
-    // state = state.copyWith(isPlaying: controller.playerState.isPlaying);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.onPlayerStateChanged.listen((playState) {
-        // print(
-        //     'AZAG1234 $playState === ${controller.playerState} === ${controller.playerState.isPlaying}');
-        state = state.copyWith(isPlaying: playState.isPlaying);
-      });
+    if (!mounted) return;
+    
+    _playerStateSubscription?.cancel();
+    _playerStateSubscription = controller.onPlayerStateChanged.listen((playState) {
+      if (mounted) {
+        debugPrint('🎵 AudioPlayer: State changed to: $playState');
+        state = state.copyWith(
+          isPlaying: playState.isPlaying,
+        );
+        
+        // If playback stopped (not paused), prepare for replay
+        if (playState.isStopped && !state.isLoading) {
+          debugPrint('🎵 AudioPlayer: Playback stopped, preparing for replay');
+          _prepareForReplay();
+        }
+      }
     });
+  }
+
+  void _prepareForReplay() async {
+    // No automatic action needed - will re-prepare when user clicks play
+    // Just log that playback has stopped
+    debugPrint('🎵 AudioPlayer: Playback stopped, will re-initialize on next play');
   }
 
   @override
   void dispose() {
-    controller.dispose();
-    controller.removeListener(_controllerListener);
+    try {
+      _playerStateSubscription?.cancel();
+      controller.removeListener(_controllerListener);
+      controller.dispose();
+    } catch (e) {
+      debugPrint('🎵 AudioPlayer: Error disposing controller: $e');
+    }
+    
     // Clean up downloaded file if it was remote
     if (_localPath != null && _isRemoteUrl(_path)) {
       try {
         File(_localPath!).deleteSync();
       } catch (e) {
-        debugPrint('Error deleting temp audio file: $e');
+        debugPrint('🎵 AudioPlayer: Error deleting temp audio file: $e');
       }
     }
     super.dispose();
   }
 
   Future<void> onPlayPause(BuildContext context) async {
-    if (state.error != null || state.isLoading) return;
+    if (!mounted || state.error != null || state.isLoading) return;
     
-    controller.playerState.isPlaying
-        ? await controller.pausePlayer()
-        : await controller.startPlayer(
-            // finishMode: FinishMode.pause,
-            // TODO: uncomment and fix.
-            );
+    try {
+      debugPrint('🎵 AudioPlayer: onPlayPause - current state: ${controller.playerState}');
+      
+      if (controller.playerState.isPlaying) {
+        debugPrint('🎵 AudioPlayer: Pausing playback');
+        await controller.pausePlayer();
+      } else if (controller.playerState.isPaused) {
+        debugPrint('🎵 AudioPlayer: Resuming playback');
+        await controller.startPlayer();
+      } else if (controller.playerState.isStopped) {
+        // If stopped, need to stop, re-prepare and play
+        debugPrint('🎵 AudioPlayer: Was stopped, re-initializing player');
+        if (_localPath != null) {
+          await controller.stopPlayer();
+          await controller.preparePlayer(
+            path: _localPath!,
+            shouldExtractWaveform: false, // Skip waveform extraction on replay for speed
+          );
+          await controller.startPlayer();
+          debugPrint('🎵 AudioPlayer: Re-initialized and playing');
+        }
+      } else {
+        debugPrint('🎵 AudioPlayer: Starting playback');
+        await controller.startPlayer();
+      }
+    } catch (e) {
+      debugPrint('🎵 AudioPlayer: Error in play/pause: $e');
+      // Try to recover by re-preparing
+      if (_localPath != null && mounted) {
+        try {
+          await controller.stopPlayer();
+          await controller.preparePlayer(
+            path: _localPath!,
+            shouldExtractWaveform: false,
+          );
+          _controllerListener();
+          await controller.startPlayer();
+        } catch (e2) {
+          debugPrint('🎵 AudioPlayer: Error recovering: $e2');
+        }
+      }
+    }
   }
 }
 
-final audioPlayerNotifierProviderAz =
+final audioPlayerNotifierProvider =
     StateNotifierProvider.family<AudioPlayerNotifier, _State, String>(
-        (_, path) => AudioPlayerNotifier(path));
+        (ref, path) => AudioPlayerNotifier(path));
 
 class AudioPlayer extends ConsumerWidget {
   const AudioPlayer(this.path, {super.key});
@@ -148,33 +222,46 @@ class AudioPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(audioPlayerNotifierProviderAz(path));
-    final notifier = ref.read(audioPlayerNotifierProviderAz(path).notifier);
+    final state = ref.watch(audioPlayerNotifierProvider(path));
+    final notifier = ref.read(audioPlayerNotifierProvider(path).notifier);
 
     if (state.isLoading) {
       return Padding(
-        padding: EdgeInsets.all(16.0.sp),
-        child: const Center(
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2,
-          ),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 20.sp,
+              height: 20.sp,
+              child: const CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Text(
+              'Loading audio...',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.8),
+                fontSize: 12.spMin,
+              ),
+            ),
+          ],
         ),
       );
     }
 
     if (state.error != null) {
       return Padding(
-        padding: EdgeInsets.all(16.0.sp),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.error_outline,
               color: Colors.white70,
               size: 20.sp,
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             Expanded(
               child: Text(
                 'Unable to load audio',
@@ -189,36 +276,50 @@ class AudioPlayer extends ConsumerWidget {
       );
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        IconButton(
-          onPressed: () => notifier.onPlayPause(context),
-          icon: Icon(
-            state.isPlaying ? Icons.pause : Icons.play_arrow,
-          ),
-          color: Colors.white,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-        ),
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF343145),
-            ),
-            child: AudioFileWaveforms(
-              size: Size.fromHeight(64.0.h),
-              playerController: notifier.controller,
-              waveformType: WaveformType.long,
-              playerWaveStyle: const PlayerWaveStyle(
-                fixedWaveColor: Colors.red,
-                liveWaveColor: Colors.blue,
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
+                child: IconButton(
+                  onPressed: () => notifier.onPlayPause(context),
+                  icon: Icon(
+                    state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 24.sp,
+                  ),
+                  color: Colors.white,
+                  padding: EdgeInsets.all(8.sp),
+                  constraints: const BoxConstraints(),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                ),
               ),
-            ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: AudioFileWaveforms(
+                  size: Size(double.infinity, 50.h),
+                  playerController: notifier.controller,
+                  waveformType: WaveformType.fitWidth,
+                  playerWaveStyle: PlayerWaveStyle(
+                    fixedWaveColor: Colors.white.withValues(alpha: 0.3),
+                    liveWaveColor: Colors.white,
+                    spacing: 4,
+                    scaleFactor: 140,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
