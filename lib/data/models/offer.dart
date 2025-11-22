@@ -244,7 +244,8 @@ class VendorPostDetails {
       required this.statusDateChanged,
       required this.reference,
       this.dispute,
-      this.content});
+      this.content,
+      this.vendorPhoneNumber});
 
   final String id;
   final String vendorName;
@@ -261,6 +262,7 @@ class VendorPostDetails {
   final String reference;
   final Dispute? dispute;
   final String? content;
+  final String? vendorPhoneNumber;
 
   factory VendorPostDetails.fromJson(Map<String, dynamic> json) {
     return VendorPostDetails(
@@ -280,6 +282,7 @@ class VendorPostDetails {
       reference: json['reference'],
       dispute:
           json['dispute'] != null ? Dispute.fromJson(json['dispute']) : null,
+      vendorPhoneNumber: json['vendorPhoneNumber'],
     );
   }
 }

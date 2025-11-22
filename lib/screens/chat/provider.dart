@@ -17,6 +17,7 @@ import '../../data/network/api_services/orders.dart';
 import '../../data/network/constants.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../routers/app_routes.dart';
+import '../../utils/dail_contact.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../image_viewer/page.dart';
@@ -239,7 +240,13 @@ class ChatNotifier extends StateNotifier<_State> {
         context, PhotoPreviewPage(imageUrls: [args.photoFileUri!]));
   }
 
-  void onCall() {}
+  void onCall() {
+    if (args.phoneNumber != null && args.phoneNumber!.isNotEmpty) {
+      dialContact(args.phoneNumber!);
+    } else {
+      showSnackBar('Phone number not available');
+    }
+  }
 
   Future<void> onAttachment() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);

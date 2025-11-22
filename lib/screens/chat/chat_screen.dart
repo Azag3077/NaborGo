@@ -5,12 +5,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/asset_path.dart';
-import '../../constants/text_style_constants.dart';
+import '../../constants/color_constants.dart';
 import '../../data/models/message.dart';
 import 'chat_screen_args.dart';
+import 'components/chat_input_field.dart';
 import 'components/emoji_picker_layout.dart';
 import 'components/loading.dart';
-import 'components/media_layout.dart';
 import 'components/message_box.dart';
 import 'components/profile_image.dart';
 import 'provider.dart';
@@ -34,6 +34,19 @@ class ChatScreen extends ConsumerWidget {
       appBar: AppBar(
         titleSpacing: 0,
         toolbarHeight: 56.0.h,
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [epicBlue, const Color(0xFF0B5AB8)],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
         title: Row(
           children: <Widget>[
             Hero(
@@ -44,24 +57,47 @@ class ChatScreen extends ConsumerWidget {
                 onTap: () => notifier.onTapProfileImage(context),
               ),
             ),
-            SizedBox(width: 8.0.w),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(username ?? ''),
-                SizedBox(height: 4.0.h),
-                Text(
-                  'Active now',
-                  style: Work4MeTextStyle.caption2Regular,
-                ),
-              ],
+            SizedBox(width: 10.0.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    username ?? '',
+                    style: TextStyle(
+                      fontSize: 16.spMin,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 2.0.h),
+                  Text(
+                    'Active now',
+                    style: TextStyle(
+                      fontSize: 12.spMin,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
         actions: <Widget>[
           IconButton(
             onPressed: notifier.onCall,
-            icon: SvgPicture.asset(Work4MeSvgAssets.callOutline),
+            icon: SvgPicture.asset(
+              Work4MeSvgAssets.callOutline,
+              colorFilter: const ColorFilter.mode(
+                Colors.white,
+                BlendMode.srcIn,
+              ),
+            ),
+            style: IconButton.styleFrom(
+              foregroundColor: Colors.white,
+            ),
           ),
         ],
       ),
@@ -136,7 +172,7 @@ class ChatScreen extends ConsumerWidget {
                     // 2.2. Text Field
                     // 2.3. Media Button and
                     // 2.4. Send/Audio Record Button.
-                    MediaLayout(
+                    ChatInputField(
                       medias: state.medias,
                       recorderState: state.recorderState,
                       removeMedia: notifier.removeMedia,

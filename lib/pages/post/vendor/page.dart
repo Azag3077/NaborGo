@@ -204,9 +204,26 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onMarkAsComplete: () => notifier.onMarkAsComplete(context, orderId),
       imageGridIsExpanded: state.imageGridIsExpanded,
       toggleImageGridExpansion: notifier.toggleImageGridExpansion,
-      onChatUser: () =>
-          notifier.onChatUser(context, orderId!, username, profileImage),
-      onCallUser: () => notifier.onCallUser(context, username),
+      onChatUser: () {
+        String? phoneNumber;
+        if (routedFrom == PostOrderDetailsRoutedFrom.notification ||
+            routedFrom == PostOrderDetailsRoutedFrom.id) {
+          final asyncValue =
+              ref.read(vendorPostDetailsByIdFutureProvider(postId));
+          phoneNumber = asyncValue.value?.customerPhoneNumber;
+        }
+        notifier.onChatUser(context, orderId!, username, profileImage, phoneNumber);
+      },
+      onCallUser: () {
+        String? phoneNumber;
+        if (routedFrom == PostOrderDetailsRoutedFrom.notification ||
+            routedFrom == PostOrderDetailsRoutedFrom.id) {
+          final asyncValue =
+              ref.read(vendorPostDetailsByIdFutureProvider(postId));
+          phoneNumber = asyncValue.value?.customerPhoneNumber;
+        }
+        notifier.onCallUser(context, username, phoneNumber);
+      },
       onOpenMaps: () => notifier.openUserAddressOnMap(address!),
       onMoreOption: () => notifier.onMoreOption(context, offer, postId),
       reference: reference?.split('-').first,

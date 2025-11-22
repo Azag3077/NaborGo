@@ -4,9 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/image.dart';
 import '../../core/extensions/string.dart';
+import '../../screens/chat/components/chat_input_field.dart';
 import '../../screens/chat/components/emoji_picker_layout.dart';
 import '../../screens/chat/components/loading.dart';
-import '../../screens/chat/components/media_layout.dart';
 import '../../screens/chat/components/message_box.dart';
 import 'provider.dart';
 
@@ -313,7 +313,7 @@ class DisputePage extends ConsumerWidget {
                         ),
                       )
                     else ...[
-                      MediaLayout(
+                      ChatInputField(
                         medias: state.medias,
                         recorderState: state.recorderState,
                         removeMedia: notifier.removeMedia,

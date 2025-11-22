@@ -182,8 +182,9 @@ class OrderDetailsPageNotifier
     BuildContext context,
     String username,
     String? profileImage,
-    bool isPost,
-  ) {
+    bool isPost, [
+    String? phoneNumber,
+  ]) {
     ref.read(unreadOrderChatCountProvider.notifier).reset(arg);
     pushNamed(
       context,
@@ -193,13 +194,18 @@ class OrderDetailsPageNotifier
         orderId: arg,
         photoFileUri: profileImage,
         username: username,
+        phoneNumber: phoneNumber,
       ),
     );
   }
 
   void openUserAddressOnMap(String address) => openAddressOnMap(address);
 
-  void showCallUserModal(BuildContext context, String username) {
+  void showCallUserModal(
+    BuildContext context,
+    String username, [
+    String? phoneNumber,
+  ]) {
     showModalBottomSheet(
       context: context,
       builder: (_) {
@@ -213,8 +219,11 @@ class OrderDetailsPageNotifier
           },
           onSecButton: () {
             pop(context);
-            // TODO:: Replace with user real number
-            dialContact("08143780745");
+            if (phoneNumber != null && phoneNumber.isNotEmpty) {
+              dialContact(phoneNumber);
+            } else {
+              showSnackBar('Phone number not available');
+            }
           },
         );
       },

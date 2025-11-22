@@ -78,7 +78,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       onProposePrice: () =>
                           pageNotifier.onSetOrderPrice(context, price),
                       onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false),
+                          context, username, profileImage, false, details?.phoneNumber),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
                       onConfirmInProgress: () =>
@@ -100,9 +100,9 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       // TODO: Replace with real value
                       averageRating: 2.3,
                       onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false),
-                      onCallUser: () =>
-                          mainNotifier.showCallUserModal(context, username),
+                          context, username, profileImage, false, details?.phoneNumber),
+                      onCallUser: () => mainNotifier.showCallUserModal(
+                          context, username, details?.phoneNumber),
                     ),
                     if (status.isCompleted && !(details?.hasReviewed ?? true))
                       ReviewLayout(
