@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/app_buttons.dart';
+import '../../../components/price.dart';
 import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
@@ -300,9 +300,8 @@ class _InterestedHelperCard extends StatelessWidget {
                               ),
                             ),
                             const Spacer(),
-                            _PriceBadge(
+                            PricePillInline(
                               text: interestedHelper.price.toPrice(),
-                              style: PriceBadgeStyle.outline,
                             ),
                           ],
                         ),
@@ -360,18 +359,92 @@ class _InterestedHelperCard extends StatelessWidget {
 
             // ACTIONS
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: 12.0.w,
               children: [
-                AppButton.outlinedPrimary(
-                  onPressed: isAccepting ? null : onIgnore,
-                  isLoading: isIgnoring,
-                  text: 'Ignore',
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: isAccepting ? null : onIgnore,
+                    icon: isIgnoring
+                        ? SizedBox(
+                            height: 16.h,
+                            width: 16.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.w,
+                              color: epicBlue,
+                            ),
+                          )
+                        : Icon(
+                            Icons.close_rounded,
+                            size: 18.sp,
+                          ),
+                    label: Text(isIgnoring ? 'Ignoring...' : 'Ignore'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.grey.shade700,
+                      side: BorderSide(color: Colors.grey.shade400, width: 1.5),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                  ),
                 ),
-                10.0.horizontalSpace,
-                AppButton.filled(
-                  onPressed: isIgnoring ? null : onAccept,
-                  isLoading: isAccepting,
-                  text: 'Accept',
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      gradient: LinearGradient(
+                        colors: [epicBlue, const Color(0xFF0B5AB8)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: epicBlue.withValues(alpha: 0.25),
+                          offset: Offset(0, 3.h),
+                          blurRadius: 8.r,
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: isIgnoring ? null : onAccept,
+                        borderRadius: BorderRadius.circular(12.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          alignment: Alignment.center,
+                          child: isAccepting
+                              ? SizedBox(
+                                  height: 18.h,
+                                  width: 18.w,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5.w,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: Colors.white,
+                                      size: 18.sp,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'Accept',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15.spMin,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -409,97 +482,6 @@ class _MetaItem extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ],
-    );
-  }
-}
-
-// Price badge styles
-enum PriceBadgeStyle { gradient, solid, outline }
-
-class _PriceBadge extends StatelessWidget {
-  const _PriceBadge({
-    required this.text,
-    this.style = PriceBadgeStyle.gradient,
-    this.showDealDot = false,
-  });
-
-  final String text;
-  final PriceBadgeStyle style;
-  final bool showDealDot;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
-
-    const primary = Color(0xFF2563EB);
-    const accent = Color(0xFF16A34A);
-
-    BoxDecoration decoration;
-
-    switch (style) {
-      case PriceBadgeStyle.gradient:
-        decoration = BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              primary.withValues(alpha: isDark ? 0.95 : 1.0),
-              accent.withValues(alpha: isDark ? 0.90 : 0.95),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(8.0.r),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withValues(alpha: .18),
-              blurRadius: 16,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        );
-        break;
-      case PriceBadgeStyle.solid:
-        decoration = BoxDecoration(
-          color: primary.withValues(alpha: isDark ? 0.9 : 0.95),
-          borderRadius: BorderRadius.circular(8.0.r),
-        );
-        break;
-      case PriceBadgeStyle.outline:
-        decoration = BoxDecoration(
-          color: isDark ? Colors.white10 : Colors.white,
-          borderRadius: BorderRadius.circular(15.0.r),
-          border: Border.all(color: primary.withValues(alpha: 0.4)),
-        );
-        break;
-    }
-
-    TextStyle textStyle = Work4MeTextStyle.postTitle.copyWith(
-      fontSize: 12.5.spMin,
-      fontWeight: FontWeight.w700,
-      color: style == PriceBadgeStyle.outline ? primary : Colors.white,
-      height: 1.15,
-    );
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
-      decoration: decoration,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (showDealDot) ...[
-            Container(
-              width: 6.0.w,
-              height: 6.0.w,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .9),
-                shape: BoxShape.circle,
-              ),
-            ),
-            6.0.horizontalSpace,
-          ],
-          Text(text, style: textStyle),
-        ],
-      ),
     );
   }
 }
