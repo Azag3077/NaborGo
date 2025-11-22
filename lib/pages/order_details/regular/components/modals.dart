@@ -218,37 +218,64 @@ class ProposePriceDialog extends StatelessWidget {
             canPop: !isLoading,
             child: AlertDialog(
               backgroundColor: Colors.white,
-              title: Text(
-                'Propose ${price == null ? '' : 'new '}price',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20.0.spMin,
-                  color: const Color(0xFF0E0E0E),
-                ),
-              ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16.0.r),
+                borderRadius: BorderRadius.circular(20.0.r),
               ),
+              contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
               content: Column(
-                spacing: 8.0.h,
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  if (price != null)
+                  // Icon with background
+                  Center(
+                    child: Container(
+                      padding: EdgeInsets.all(14.r),
+                      decoration: BoxDecoration(
+                        color: epicBlueSecondary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.attach_money_rounded,
+                        size: 32.sp,
+                        color: epicBlue,
+                      ),
+                    ),
+                  ),
+                  
+                  SizedBox(height: 20.h),
+                  
+                  // Title
+                  Center(
+                    child: Text(
+                      'Propose ${price == null ? '' : 'New '}Price',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20.0.spMin,
+                        color: const Color(0xFF0E0E0E),
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  
+                  SizedBox(height: 16.h),
+                  
+                  if (price != null) ...[
                     Container(
+                      width: double.infinity,
                       padding: EdgeInsets.symmetric(
                         horizontal: 12.w,
-                        vertical: 8.h,
+                        vertical: 10.h,
                       ),
                       decoration: BoxDecoration(
                         color: epicBlueSecondary,
-                        borderRadius: BorderRadius.circular(8.r),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Text.rich(
                         TextSpan(
-                          text: 'Current proposed price: ',
+                          text: 'Current price: ',
                           style: TextStyle(
-                            fontSize: 13.0.spMin,
+                            fontSize: 13.5.spMin,
                             color: Colors.black.withValues(alpha: 0.7),
                           ),
                           children: <InlineSpan>[
@@ -256,6 +283,7 @@ class ProposePriceDialog extends StatelessWidget {
                               text: price!.toPrice(),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
+                                fontSize: 14.spMin,
                                 color: epicBlue,
                               ),
                             ),
@@ -263,10 +291,13 @@ class ProposePriceDialog extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(height: 12.h),
+                  ],
+                  
                   Form(
                     key: _formKey,
                     child: CustomTextFormField(
-                      label: 'Enter price (₦)',
+                      label: 'Enter your price (₦)',
                       hintText: '0.0',
                       validator: (value) => Validator.amount(value,
                           minValue: 1000, prevValue: price),
@@ -276,74 +307,91 @@ class ProposePriceDialog extends StatelessWidget {
                       onChanged: (value) => _text = value,
                     ),
                   ),
+                  
+                  SizedBox(height: 24.h),
+                  
+                  // Send proposal button
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.0.r),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: epicBlue.withValues(alpha: 0.25),
+                          offset: Offset(0, 3.h),
+                          blurRadius: 8.r,
+                        ),
+                      ],
+                    ),
+                    width: double.infinity,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: isLoading ? null : () => _onValidate(context),
+                        borderRadius: BorderRadius.circular(12.0.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                          alignment: Alignment.center,
+                          child: isLoading
+                              ? SizedBox(
+                                  height: 20.h,
+                                  width: 20.w,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5.w,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.send_rounded,
+                                      color: Colors.white,
+                                      size: 18.sp,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      'Send Proposal',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15.0.spMin,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  SizedBox(height: 12.h),
+                  
+                  OutlinedButton(
+                    onPressed: isLoading ? null : () => pop(context),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: epicBlue,
+                      side: BorderSide(color: epicBlue, width: 1.5),
+                      minimumSize: Size(double.infinity, 48.h),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 15.spMin,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              actions: <Widget>[
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12.0.r),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: epicBlue.withValues(alpha: 0.25),
-                        offset: Offset(0, 3.h),
-                        blurRadius: 8.r,
-                      ),
-                    ],
-                  ),
-                  width: double.infinity,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: isLoading ? null : () => _onValidate(context),
-                      borderRadius: BorderRadius.circular(12.0.r),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 14.h),
-                        alignment: Alignment.center,
-                        child: isLoading
-                            ? SizedBox(
-                                height: 20.h,
-                                width: 20.w,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5.w,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                'Send proposal',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.0.spMin,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-                8.0.verticalSpace,
-                TextButton(
-                  onPressed: isLoading ? null : () => pop(context),
-                  style: TextButton.styleFrom(
-                    minimumSize: Size(double.infinity, 44.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  child: Text(
-                    'Dismiss',
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                      fontSize: 15.spMin,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
             ),
           );
         },
@@ -362,6 +410,7 @@ class CancelAlertModal extends StatelessWidget {
     this.secActBtnText,
     this.notifier,
     this.callback,
+    this.isPositiveAction = false,
   });
 
   final String? id;
@@ -371,6 +420,7 @@ class CancelAlertModal extends StatelessWidget {
   final String? secActBtnText;
   final ValueNotifier<bool>? notifier;
   final Future Function(BuildContext context, [String? id])? callback;
+  final bool isPositiveAction;
 
   Future<void> _onCancel(BuildContext context) async {
     if (callback == null) return pop(context, true);
@@ -396,16 +446,22 @@ class CancelAlertModal extends StatelessWidget {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                // Warning icon
+                // Icon
                 Container(
                   padding: EdgeInsets.all(14.r),
                   decoration: BoxDecoration(
-                    color: Colors.red.shade50,
+                    color: isPositiveAction 
+                        ? epicBlueSecondary 
+                        : Colors.red.shade50,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.warning_rounded,
-                    color: Colors.red.shade600,
+                    isPositiveAction 
+                        ? Icons.check_circle_rounded 
+                        : Icons.warning_rounded,
+                    color: isPositiveAction 
+                        ? epicBlue 
+                        : Colors.red.shade600,
                     size: 32.sp,
                   ),
                 ),
@@ -441,16 +497,20 @@ class CancelAlertModal extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12.r),
                         gradient: LinearGradient(
-                          colors: [
-                            Colors.red.shade500,
-                            Colors.red.shade600,
-                          ],
+                          colors: isPositiveAction
+                              ? [epicBlue, const Color(0xFF0B5AB8)]
+                              : [
+                                  Colors.red.shade500,
+                                  Colors.red.shade600,
+                                ],
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.red.shade400.withValues(alpha: 0.3),
+                            color: isPositiveAction
+                                ? epicBlue.withValues(alpha: 0.25)
+                                : Colors.red.shade400.withValues(alpha: 0.3),
                             offset: Offset(0, 3.h),
                             blurRadius: 8.r,
                           ),
@@ -477,7 +537,9 @@ class CancelAlertModal extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(
-                                        Icons.cancel_rounded,
+                                        isPositiveAction
+                                            ? Icons.check_circle_rounded
+                                            : Icons.cancel_rounded,
                                         color: Colors.white,
                                         size: 18.sp,
                                       ),
@@ -538,38 +600,55 @@ class OrderNotStartedModal extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            // Icon with background
+            Container(
+              padding: EdgeInsets.all(14.r),
+              decoration: BoxDecoration(
+                color: epicBlueSecondary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.access_time_rounded,
+                size: 32.sp,
+                color: epicBlue,
+              ),
+            ),
+            
+            SizedBox(height: 20.h),
+            
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.0.w),
               child: Column(
                 children: <Widget>[
                   Text(
-                    'Thanks for your\nresponse',
+                    'Thanks for Your\nResponse',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 22.0.spMin,
                       color: const Color(0xFF0E0E0E),
+                      height: 1.2,
                     ),
                   ),
-                  18.0.verticalSpace,
+                  SizedBox(height: 16.h),
                   Text(
                     "We've noted that the service hasn't started yet.\n\n"
-                    'The vendor has been notified. They may contact '
-                    'you or try again when ready\n\n'
-                    'You can still cancel this order '
-                    'or wait for the vendor to begin',
+                    'The vendor has been notified. They may contact you or try again when ready.\n\n'
+                    'You can still cancel this order or wait for the vendor to begin.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14.0.spMin,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black.withValues(alpha: 0.68),
-                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black.withValues(alpha: 0.65),
+                      height: 1.5,
                     ),
                   ),
                 ],
               ),
             ),
-            20.0.verticalSpace,
+            
+            SizedBox(height: 24.h),
+            
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.0.r),
@@ -595,25 +674,51 @@ class OrderNotStartedModal extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 14.h),
                     alignment: Alignment.center,
-                    child: Text(
-                      'Go Back to Order',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15.0.spMin,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Go Back to Order',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15.0.spMin,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-            8.0.verticalSpace,
-            AppButton.outlinedError(
+            
+            SizedBox(height: 12.h),
+            
+            OutlinedButton.icon(
               onPressed: () => pop(context, true),
-              mainAxisSize: MainAxisSize.max,
-              text: 'Cancel order',
+              icon: Icon(
+                Icons.cancel_rounded,
+                size: 18.sp,
+              ),
+              label: const Text('Cancel Order'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red.shade600,
+                side: BorderSide(color: Colors.red.shade600, width: 1.5),
+                minimumSize: Size(double.infinity, 48.h),
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
             ),
-            24.0.verticalSpace,
+            
+            SizedBox(height: 24.h),
           ],
         ),
       ),
