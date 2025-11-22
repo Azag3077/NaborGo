@@ -30,7 +30,8 @@ final customerRegularOrderDetailsAsyncNotifierProvider =
 
 final customerDetailsChatHubProvider =
     StateNotifierProvider<ChatHubNotifier, void>((ref) {
-  return ChatHubNotifier(ref, '$baseUrl$orderStatusNotifierHub');
+  final effectiveBaseUrl = getEffectiveBaseUrl();
+  return ChatHubNotifier(ref, '$effectiveBaseUrl$orderStatusNotifierHub');
 });
 
 class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<

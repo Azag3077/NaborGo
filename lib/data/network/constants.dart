@@ -14,6 +14,26 @@ const prodBaseUrl = 'https://api.naborgo.com/';
 //   flutter run --dart-define=BASE_URL=https://api.dev.naborgo.com/
 //   flutter run --release --dart-define=BASE_URL=https://api.naborgo.com/
 const baseUrl = String.fromEnvironment('BASE_URL');
+
+// Helper function to get effective base URL with fallback
+String getEffectiveBaseUrl() {
+  if (baseUrl.isNotEmpty) {
+    return baseUrl;
+  }
+  
+  // Fallback based on build mode
+  const isRelease = bool.fromEnvironment('dart.vm.product');
+  if (isRelease) {
+    // Production build without BASE_URL should fail explicitly
+    throw Exception(
+      'BASE_URL is not defined for production build. '
+      'Please provide it via --dart-define=BASE_URL=https://api.naborgo.com/'
+    );
+  }
+  
+  // Debug/profile builds fallback to devBaseUrl
+  return devBaseUrl;
+}
 const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';

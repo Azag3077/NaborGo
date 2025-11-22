@@ -136,8 +136,8 @@ class ChatHub {
   /// Re-register all stored handlers (used on reconnect)
   void _registerHandlers() {
     _connection.off('ReceiveMessage');
-    _connection.off('OrderStatusChanged');
-    _connection.off('PostStatusChanged');
+    _connection.off('OrderStatusChangedAsync');
+    _connection.off('PostStatusChangedAsync');
     _connection.off('IncrementUnattendedOrderCountAsync');
 
     if (_receiveMessageHandler != null) {
@@ -147,7 +147,7 @@ class ChatHub {
       onOrderStatusChanged(_orderStatusChangedHandler!);
     }
     if (_postDetailStatusChangedHandler != null) {
-      onPostDetailStatusChanged(_orderStatusChangedHandler!);
+      onPostDetailStatusChanged(_postDetailStatusChangedHandler!);
     }
     if (_unattendedOrderIncrementHandler != null) {
       onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);

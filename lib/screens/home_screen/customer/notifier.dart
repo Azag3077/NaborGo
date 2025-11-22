@@ -68,7 +68,14 @@ class ChatHubNotifier extends StateNotifier<void> {
     if (data['postId'] == null) {
       final arg = RegularOrderProviderArg(orderId: orderId);
       
-      // Check if user is currently viewing this order
+      // Always invalidate the order details to trigger refresh
+      if (currentUser.roleNames.first.isVendor) {
+        ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
+      } else {
+        ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+      }
+      
+      // Also call updateState if user is currently viewing this order
       if (activeId == orderId) {
         if (currentUser.roleNames.first.isVendor) {
           final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
