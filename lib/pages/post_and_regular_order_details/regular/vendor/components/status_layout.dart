@@ -91,24 +91,110 @@ class VendorOrderStatusLayout extends StatelessWidget {
 
         /// Price has not been set by the vendor.
         if (details.price == null) {
-          body = const Text(
-            'Set a price so you can begin the order. '
-            'We recommend chatting with the customer '
-            'customer first to get a clearer view '
-            'of the order before setting your price.',
-          );
-          base = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              AppButton.filled(
-                onPressed: onChatUser,
-                text: 'Chat with $username',
-              ),
-              AppButton.outlinedPrimary(
-                onPressed: onProposePrice,
-                text: 'Set your price',
-              ),
-            ],
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.price_change_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            body: Column(
+              children: <Widget>[
+                SizedBox(height: 4.h),
+                
+                Text(
+                  'Ready to Set Your Price',
+                  style: TextStyle(
+                    fontSize: 18.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+                
+                SizedBox(height: 8.h),
+                
+                Text(
+                  'Set a price to begin the order. Chat with the customer if needed.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.4,
+                  ),
+                ),
+                
+                SizedBox(height: 4.h),
+              ],
+            ),
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    gradient: LinearGradient(
+                      colors: [epicBlue, const Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.25),
+                        offset: Offset(0, 3.h),
+                        blurRadius: 8.r,
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onProposePrice,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.attach_money_rounded,
+                              color: Colors.white,
+                              size: 20.sp,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              'Set Your Price',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15.spMin,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                
+                SizedBox(height: 8.h),
+                
+                OutlinedButton.icon(
+                  onPressed: onChatUser,
+                  icon: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 18.sp,
+                  ),
+                  label: Text('Chat with $username'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: epicBlue,
+                    side: BorderSide(color: epicBlue, width: 1.5),
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
