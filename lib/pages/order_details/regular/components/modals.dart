@@ -390,12 +390,28 @@ class CancelAlertModal extends StatelessWidget {
           child: AlertDialog(
             backgroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.0.r),
+              borderRadius: BorderRadius.circular(20.0.r),
             ),
-            contentPadding: EdgeInsets.fromLTRB(24.w, 32.h, 24.w, 24.h),
+            contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
+                // Warning icon
+                Container(
+                  padding: EdgeInsets.all(14.r),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.warning_rounded,
+                    color: Colors.red.shade600,
+                    size: 32.sp,
+                  ),
+                ),
+                
+                20.0.verticalSpace,
+                
                 Text(
                   title ?? 'Cancel this order?',
                   textAlign: TextAlign.center,
@@ -403,44 +419,100 @@ class CancelAlertModal extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: 20.0.spMin,
                     color: const Color(0xFF0E0E0E),
+                    height: 1.2,
                   ),
                 ),
-                16.0.verticalSpace,
+                12.0.verticalSpace,
                 Text(
                   message ?? 'Are you sure you want to continue?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14.0.spMin,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black.withValues(alpha: 0.68),
-                    height: 1.4,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.5,
                   ),
                 ),
                 24.0.verticalSpace,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    AppButton.filledError(
-                      onPressed: () => _onCancel(context),
-                      isLoading: isLoading,
-                      mainAxisSize: MainAxisSize.max,
-                      text: pryActBtnText ?? 'Cancel',
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.r),
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.red.shade500,
+                            Colors.red.shade600,
+                          ],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.red.shade400.withValues(alpha: 0.3),
+                            offset: Offset(0, 3.h),
+                            blurRadius: 8.r,
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: isLoading ? null : () => _onCancel(context),
+                          borderRadius: BorderRadius.circular(12.r),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
+                            alignment: Alignment.center,
+                            child: isLoading
+                                ? SizedBox(
+                                    height: 20.h,
+                                    width: 20.w,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5.w,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.cancel_rounded,
+                                        color: Colors.white,
+                                        size: 18.sp,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Text(
+                                        pryActBtnText ?? 'Cancel Order',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15.spMin,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
                     ),
-                    8.0.verticalSpace,
-                    TextButton(
+                    12.0.verticalSpace,
+                    OutlinedButton(
                       onPressed: isLoading ? null : () => pop(context),
-                      style: TextButton.styleFrom(
-                        minimumSize: Size(double.infinity, 44.h),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: epicBlue,
+                        side: BorderSide(color: epicBlue, width: 1.5),
+                        minimumSize: Size(double.infinity, 48.h),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
                       child: Text(
-                        secActBtnText ?? 'Dismiss',
+                        secActBtnText ?? 'Keep Order',
                         style: TextStyle(
-                          color: Colors.grey.shade700,
                           fontSize: 15.spMin,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
