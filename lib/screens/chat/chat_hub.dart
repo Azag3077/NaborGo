@@ -44,16 +44,36 @@ class ChatHub {
             },
           ),
         )
-        .withAutomaticReconnect()
+        .withAutomaticReconnect(retryDelays: [
+          0, // Immediate
+          2000, // 2 seconds
+          5000, // 5 seconds
+          10000, // 10 seconds
+          30000, // 30 seconds
+        ])
         .build();
 
+    _connection.onreconnecting(({Object? error}) {
+      print('SignalR: Reconnecting... Error: $error');
+    });
+
     _connection.onreconnected(({String? connectionId}) {
+      print('SignalR: Reconnected with connectionId: $connectionId');
       _registerHandlers(); // Re-register all
       _onReconnected?.call();
     });
 
     _connection.onclose(({Object? error}) {
+      print('SignalR: Connection closed. Error: $error');
       _onDisconnected?.call(error);
+      // Attempt to reconnect after a delay if not manually closed
+      if (error != null) {
+        Future.delayed(const Duration(seconds: 5), () {
+          if (_connection.state != HubConnectionState.Connected) {
+            connect();
+          }
+        });
+      }
     });
   }
 
@@ -78,6 +98,17 @@ class ChatHub {
   Future<void> disconnect() async {
     await _connection.stop();
   }
+
+  /// Check if connection is alive and reconnect if necessary
+  Future<void> ensureConnected() async {
+    if (_connection.state != HubConnectionState.Connected) {
+      print('SignalR: Connection not active (${_connection.state}). Reconnecting...');
+      await connect();
+    }
+  }
+
+  /// Get current connection state
+  HubConnectionState? get connectionState => _connection.state;
 
   Future<void> sendMessage(Map<String, dynamic> message, String hubMethod) async {
     if (_connection.state != HubConnectionState.Connected) {

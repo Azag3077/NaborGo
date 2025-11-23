@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../pages/orders/customer/provider.dart';
@@ -13,14 +15,29 @@ import '../vendor/provider.dart';
 class ChatHubNotifier extends StateNotifier<void> {
   final Ref ref;
   final ChatHub _chatHub;
+  Timer? _healthCheckTimer;
 
   ChatHubNotifier(this.ref, String hubUrl)
       : _chatHub = ChatHub(hubUrl),
         super(null) {
     _connectAndRegister();
+    _startHealthCheck();
   }
 
   ChatHub get hub => _chatHub;
+
+  void _startHealthCheck() {
+    // Check connection health every 30 seconds
+    _healthCheckTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      _chatHub.ensureConnected();
+    });
+  }
+
+  @override
+  void dispose() {
+    _healthCheckTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _connectAndRegister() async {
     // Registering these handlers first — They will persist after reconnect
