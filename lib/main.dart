@@ -133,6 +133,9 @@ class _NaborGoState extends ConsumerState<NaborGo> {
 
   @override
   Widget build(BuildContext context) {
+    // Keep SignalR connection alive by watching the provider
+    ref.watch(chatHubProvider);
+    
     ref.listen<AsyncValue<Uri?>>(
         appLinkStreamProvider, (_, next) => next.whenData(handleDeepLink));
 

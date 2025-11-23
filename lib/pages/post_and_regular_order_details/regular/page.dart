@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../../utils/providers.dart';
 import '../../../components/network_error_widget.dart';
+import '../../../screens/home_screen/customer/provider.dart';
 import '../../order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../orders/customer/provider.dart';
 import '../../orders/vendor/provider.dart';
@@ -38,7 +39,8 @@ class RegularOrderDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.read(customerDetailsChatHubProvider);
+    // Keep the global chatHub provider alive by watching it
+    ref.watch(chatHubProvider);
     final currentUser = ref.read(userProfileProvider);
     
     // Show loading while user is being restored

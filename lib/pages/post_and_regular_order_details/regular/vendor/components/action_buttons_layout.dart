@@ -40,8 +40,8 @@ class ActionButtonsLayout extends StatelessWidget {
 
       case RegularOrderStatus.$Accepted:
         if (details!.priceAgreed) {
-          text = 'Mark in progress';
-          icon = const Icon(CupertinoIcons.checkmark_circle);
+          text = 'Start Order';
+          icon = const Icon(CupertinoIcons.play_circle);
           callback = onMarkInProgress;
         }
 

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
@@ -30,10 +28,9 @@ class IssueReportPage extends ConsumerWidget {
           notifier.onPopInvokedWithResult(context, didPop, result),
       child: Scaffold(
         appBar: AppBar(
-          elevation: 1,
+          backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           title: const Text('Report a Problem'),
-          shadowColor: Colors.black.withValues(alpha: .4),
         ),
         body: Form(
           key: _formKey,
@@ -44,8 +41,9 @@ class IssueReportPage extends ConsumerWidget {
               Text(
                 'Please choose a type and provide details below.',
                 style: TextStyle(
-                  color: Colors.grey.shade700,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14.spMin,
+                  color: Colors.black.withValues(alpha: 0.7),
+                  height: 1.3,
                 ),
               ),
               24.0.verticalSpace,
@@ -68,13 +66,31 @@ class IssueReportPage extends ConsumerWidget {
                   ],),
                 ),
               ),
-              SelectionOutlinedButton<DisputeType>(
-                hintText: 'Select an issue type',
-                itemBuilder: (item) =>
-                    Text(item.label.camelCaseToWords.toLowerCase().title),
-                items: DisputeType.values,
-                selected: state.type,
-                onSelected: notifier.updateType,
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14.0.r),
+                  border: Border.all(
+                    color: const Color(0xFFE5E7EB),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      offset: Offset(0, 2.h),
+                      blurRadius: 4.r,
+                    ),
+                  ],
+                ),
+                child: SelectionOutlinedButton<DisputeType>(
+                  showBorder: false,
+                  hintText: 'Select an issue type',
+                  itemBuilder: (item) =>
+                      Text(item.label.camelCaseToWords.toLowerCase().title),
+                  items: DisputeType.values,
+                  selected: state.type,
+                  onSelected: notifier.updateType,
+                ),
               ),
               16.0.verticalSpace,
               CustomTextFormField(
@@ -89,12 +105,23 @@ class IssueReportPage extends ConsumerWidget {
               8.0.verticalSpace,
               InkWell(
                 onTap: () => _showAttachmentOptionsDialog(context, notifier),
-                borderRadius: BorderRadius.circular(12.0.r),
+                borderRadius: BorderRadius.circular(14.0.r),
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 16.0.w),
+                  padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 18.0.w),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(12.0.r),
+                    color: Colors.white,
+                    border: Border.all(
+                      color: const Color(0xFFE5E7EB),
+                      width: 1.5,
+                    ),
+                    borderRadius: BorderRadius.circular(14.0.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        offset: Offset(0, 2.h),
+                        blurRadius: 4.r,
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
@@ -102,10 +129,12 @@ class IssueReportPage extends ConsumerWidget {
                         padding: EdgeInsets.all(10.0.sp),
                         decoration: BoxDecoration(
                           color: epicBlue.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
+                          borderRadius: BorderRadius.circular(8.0.r),
                         ),
                         child: Icon(
-                          Icons.attach_file,
+                          state.filePaths.isEmpty 
+                              ? Icons.add_photo_alternate_outlined 
+                              : Icons.image_outlined,
                           size: 22.0.sp,
                           color: epicBlue,
                         ),
@@ -120,8 +149,8 @@ class IssueReportPage extends ConsumerWidget {
                             fontSize: 15.0.spMin,
                             fontWeight: FontWeight.w500,
                             color: state.filePaths.isEmpty 
-                                ? Colors.grey.shade600 
-                                : Colors.black87,
+                                ? Colors.black.withValues(alpha: 0.65) 
+                                : Colors.black.withValues(alpha: 0.85),
                           ),
                         ),
                       ),
@@ -144,52 +173,71 @@ class IssueReportPage extends ConsumerWidget {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Container(
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(16.0.sp),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: <BoxShadow>[
+                  borderRadius: BorderRadius.circular(12.r),
+                  gradient: LinearGradient(
+                    colors: [epicBlue, const Color(0xFF0B5AB8)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: [
                     BoxShadow(
-                      color: borderColor,
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                      offset: const Offset(0, 3),
+                      color: epicBlue.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
-                child: AppButton.filled(
-                  onPressed: () => notifier.onSubmit(context, _formKey),
-                  padding: EdgeInsets.symmetric(vertical: 14.0.h),
-                  mainAxisSize: MainAxisSize.max,
-                  text: 'Submit',
-                )
-                    .animate()
-                    .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-                    .slideY(
-                      begin: 0.3,
-                      end: 0.0,
-                      duration: 500.ms,
-                      curve: Curves.easeOut,
-                    )
-                    .then()
-                    .slideY(
-                      begin: 0.0,
-                      end: -0.02,
-                      duration: 200.ms,
-                      curve: Curves.easeOut,
-                    )
-                    .slideY(
-                      begin: -0.02,
-                      end: 0.0,
-                      duration: 150.ms,
-                      curve: Curves.easeIn,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => notifier.onSubmit(context, _formKey),
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Container(
+                      height: 56.h,
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Submit Report',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Icon(
+                            Icons.send_rounded,
+                            color: Colors.white,
+                            size: 20.sp,
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -199,19 +247,30 @@ class IssueReportPage extends ConsumerWidget {
   void _showAttachmentOptionsDialog(BuildContext context, dynamic notifier) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0.r)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0.r)),
       ),
       builder: (context) => Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 24.0.h),
+        padding: EdgeInsets.symmetric(horizontal: 20.0.w, vertical: 28.0.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Container(
+              width: 40.w,
+              height: 4.h,
+              margin: EdgeInsets.only(bottom: 20.h),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
             Text(
               'Add Attachment',
               style: TextStyle(
                 fontSize: 18.0.spMin,
                 fontWeight: FontWeight.w600,
+                color: Colors.black.withValues(alpha: 0.9),
               ),
             ),
             24.0.verticalSpace,
@@ -252,12 +311,23 @@ class IssueReportPage extends ConsumerWidget {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12.0.r),
+      borderRadius: BorderRadius.circular(14.0.r),
       child: Container(
         padding: EdgeInsets.all(16.0.sp),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade200),
-          borderRadius: BorderRadius.circular(12.0.r),
+          color: Colors.white,
+          border: Border.all(
+            color: const Color(0xFFE5E7EB),
+            width: 1.5,
+          ),
+          borderRadius: BorderRadius.circular(14.0.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              offset: Offset(0, 2.h),
+              blurRadius: 4.r,
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -277,16 +347,18 @@ class IssueReportPage extends ConsumerWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 15.0.spMin,
+                      fontSize: 15.5.spMin,
                       fontWeight: FontWeight.w600,
+                      color: Colors.black.withValues(alpha: 0.9),
                     ),
                   ),
                   4.0.verticalSpace,
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 13.0.spMin,
-                      color: Colors.grey.shade600,
+                      fontSize: 13.5.spMin,
+                      color: Colors.black.withValues(alpha: 0.6),
+                      height: 1.3,
                     ),
                   ),
                 ],

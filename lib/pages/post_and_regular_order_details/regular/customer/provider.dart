@@ -10,9 +10,7 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
-import '../../../../data/network/constants.dart';
 import '../../../../routers/router.dart';
-import '../../../../screens/home_screen/customer/notifier.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
@@ -28,12 +26,6 @@ final customerRegularOrderDetailsAsyncNotifierProvider =
         CustomerOrderDetails,
         RegularOrderProviderArg>(CustomerRegularOrderNotifier.new);
 
-final customerDetailsChatHubProvider =
-    StateNotifierProvider<ChatHubNotifier, void>((ref) {
-  final effectiveBaseUrl = getEffectiveBaseUrl();
-  return ChatHubNotifier(ref, '$effectiveBaseUrl$orderStatusNotifierHub');
-});
-
 class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     CustomerOrderDetails, RegularOrderProviderArg> {
   final _stateProvider = customerOrdersPageProvider;
@@ -45,7 +37,6 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
   @override
   Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg) async {
-    print([arg.orderId, arg.fetchFull, !state.hasValue]);
     final result = await OrdersController.getCustomerOrderDetails(
         arg.orderId, arg.fetchFull && !state.hasValue, false);
 

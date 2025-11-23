@@ -104,7 +104,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
-  final result = parseUtcSafe(strDate);
+      final result = parseUtcSafe(strDate);
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

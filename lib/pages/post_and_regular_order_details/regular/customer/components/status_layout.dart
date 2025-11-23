@@ -504,7 +504,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         final canDisable =
             isCanceling || isReportingNotStarted || isConfirmingProgress;
 
-        if (!details.startAgreementReinitiated) {
+        if (details.startAgreed == false && !details.startAgreementReinitiated) {
           return AnimatedStatusBannerWrapper(
             icon: Icons.hourglass_top_rounded,
             color: Colors.amber,
@@ -750,10 +750,6 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-            action: ChatButton(
-              username: username,
-              onPressed: onChatUser,
             ),
           );
         }
