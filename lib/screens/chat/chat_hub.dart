@@ -102,7 +102,6 @@ class ChatHub {
   /// Check if connection is alive and reconnect if necessary
   Future<void> ensureConnected() async {
     if (_connection.state != HubConnectionState.Connected) {
-      print('SignalR: Connection not active (${_connection.state}). Reconnecting...');
       await connect();
     }
   }

@@ -961,9 +961,20 @@ class VendorOrderStatusLayout extends StatelessWidget {
         );
 
       case RegularOrderStatus.$Completed:
-        body = const Text(
-          'This order has been completed '
-          'successfully and payment confirmed.',
+        color = const Color(0xFF059669);
+        bgColor = const Color(0xFFD1FAE5);
+        icon = Icons.check_circle_rounded;
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              _BoldTextSpan('Order completed successfully! ✓'),
+              const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
+              const TextSpan(
+                text: 'Great work! Payment has been confirmed and '
+                    'transferred to your account.',
+              ),
+            ],
+          ),
         );
 
       case RegularOrderStatus.$Rejected:
