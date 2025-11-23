@@ -570,21 +570,28 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 4.h),
-                Text(
-                  'The vendor has ${details.startAgreementReinitiated ? 're-' : ''}marked this order as in-progress and claimed the serivce has started.',
+                Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      _BoldTextSpan(username),
+                      TextSpan(
+                        text: ' has ${details.startAgreementReinitiated ? 're-' : ''}indicated that work has started.',
+                      ),
+                    ],
+                  ),
                   style: TextStyle(
                     fontSize: 14.spMin,
                     color: Colors.black.withValues(alpha: 0.7),
-                    height: 1.3,
+                    height: 1.4,
                   ),
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 6.h),
                 Text(
-                  'Please confirm if this is true.',
+                  'Please confirm if the service has actually started. This helps ensure transparency for both parties.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
-                    height: 1.3,
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -676,23 +683,6 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: 8.h),
-                OutlinedButton.icon(
-                  onPressed: canDisable ? null : onChatUser,
-                  icon: Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    size: 17.sp,
-                  ),
-                  label: Text('Chat with $username'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: epicBlue,
-                    side: BorderSide(color: epicBlue, width: 1.5),
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                ),
               ],
             ),
           );
