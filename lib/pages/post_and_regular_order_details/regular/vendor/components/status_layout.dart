@@ -300,7 +300,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
 
         /// Price has been acknowledged by
         /// either the customer or the vendor.
-        else if (details.priceAgreed) {
+        else if (details.priceAgreed || details.startAgreementReinitiated) {
           return AnimatedStatusBannerWrapper(
             icon: Icons.handshake_rounded,
             color: epicBlue,
@@ -631,7 +631,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
 
       case RegularOrderStatus.$PendingStartConfirmation:
         // Customer indicated service hasn't started
-        if (details.startAgreed == false) {
+        if (details.startAgreed == false && !details.startAgreementReinitiated) {
           return AnimatedStatusBannerWrapper(
             icon: Icons.warning_rounded,
             color: pryRed,

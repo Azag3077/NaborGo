@@ -132,7 +132,12 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
 
     /// Update the state of the orderDetails tied to this page.
     const status = RegularOrderStatus.$PendingStartConfirmation;
-    final value = state.value!.copyWith(status: status);
+    final currentStartAgreed = state.value!.startAgreed;
+    final value = state.value!.copyWith(
+      status: status,
+      startAgreed: null, // Reset to null (waiting for customer confirmation)
+      startAgreementReinitiated: currentStartAgreed == false, // true if customer previously said no
+    );
     state = AsyncData(value);
 
     if (ref.exists(_stateProvider)) {

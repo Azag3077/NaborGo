@@ -308,7 +308,10 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     }
 
     /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(startAgreed: false);
+    final value = state.value!.copyWith(
+      startAgreed: false,
+      startAgreementReinitiated: false,
+    );
     state = AsyncData(value);
 
     if (ref.exists(_stateProvider)) {

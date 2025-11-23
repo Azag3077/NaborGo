@@ -504,7 +504,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         final canDisable =
             isCanceling || isReportingNotStarted || isConfirmingProgress;
 
-        if (details.startAgreed == false) {
+        if (!details.startAgreementReinitiated) {
           return AnimatedStatusBannerWrapper(
             icon: Icons.hourglass_top_rounded,
             color: Colors.amber,
@@ -655,7 +655,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (!details.startAgreementReinitiated) ...[
+                if (true) ...[
                   SizedBox(height: 8.h),
                   OutlinedButton.icon(
                     onPressed: canDisable ? null : onServiceHasStarted,
