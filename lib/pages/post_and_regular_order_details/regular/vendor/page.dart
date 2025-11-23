@@ -66,6 +66,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       currentUserId: currentUserId,
                       isAccepting: mainState.isAccepting,
                       isDeclining: mainState.isDeclining,
+                      isMarkingInProgress: mainState.isMarking,
                       onDeclineOrder: () =>
                           pageNotifier.onDeclineOrder(context),
                       onAcceptPrice: () =>
@@ -75,6 +76,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                           pageNotifier.onSetOrderPrice(context, price),
                       onChatUser: () => mainNotifier.enterUserChatPage(
                           context, username, profileImage, false, details?.phoneNumber),
+                      onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
                     ),

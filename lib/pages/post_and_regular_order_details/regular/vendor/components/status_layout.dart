@@ -16,11 +16,13 @@ class VendorOrderStatusLayout extends StatelessWidget {
     required this.currentUserId,
     required this.isAccepting,
     required this.isDeclining,
+    required this.isMarkingInProgress,
     required this.onAcceptPrice,
     required this.onDeclineOrder,
     required this.onAcceptOrder,
     required this.onProposePrice,
     required this.onChatUser,
+    required this.onMarkInProgress,
     required this.onViewDisputeThread,
   });
 
@@ -29,11 +31,13 @@ class VendorOrderStatusLayout extends StatelessWidget {
   final String currentUserId;
   final bool isAccepting;
   final bool isDeclining;
+  final bool isMarkingInProgress;
   final VoidCallback onAcceptPrice;
   final VoidCallback onAcceptOrder;
   final VoidCallback onDeclineOrder;
   final VoidCallback onProposePrice;
   final VoidCallback onChatUser;
+  final VoidCallback onMarkInProgress;
   final VoidCallback onViewDisputeThread;
 
   @override
@@ -626,6 +630,108 @@ class VendorOrderStatusLayout extends StatelessWidget {
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
+        // Customer indicated service hasn't started
+        if (details.startAgreed == false) {
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.warning_rounded,
+            color: pryRed,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Customer Feedback',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: pryRed,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  'The customer reported that the service has not started yet.',
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  'If you have already started, please re-mark as in-progress to update the customer and maintain transparency.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    gradient: LinearGradient(
+                      colors: [epicBlue, const Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.25),
+                        offset: Offset(0, 3.h),
+                        blurRadius: 8.r,
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isMarkingInProgress ? null : onMarkInProgress,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                        alignment: Alignment.center,
+                        child: isMarkingInProgress
+                            ? SizedBox(
+                                height: 18.h,
+                                width: 18.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5.w,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.play_circle_rounded,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Mark as In-Progress',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        
+        // Default: waiting for customer confirmation
         return AnimatedStatusBannerWrapper(
           icon: Icons.pending_actions_rounded,
           color: Colors.amber,
