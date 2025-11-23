@@ -1,13 +1,10 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../components/app_buttons.dart';
 import '../../../../../../components/chat_button.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
-import '../../../../../core/extensions/datetime.dart';
 import '../../../../../data/models/orders.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
@@ -50,35 +47,134 @@ class VendorOrderStatusLayout extends StatelessWidget {
     switch (details.status) {
       // switch (RegularOrderStatus.$Started) {
       case RegularOrderStatus.$Created:
-        body = Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              _BoldTextSpan(username),
-              const TextSpan(
-                text: ' has requested your service. Accept to set '
-                    'your price or decline if not interested.',
+        return AnimatedStatusBannerWrapper(
+          icon: Icons.notifications_active_rounded,
+          color: epicBlue,
+          bgColor: epicBlueSecondary,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'New Service Request',
+                style: TextStyle(
+                  fontSize: 16.spMin,
+                  fontWeight: FontWeight.w700,
+                  color: epicBlue,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    _BoldTextSpan(username),
+                    const TextSpan(text: ' has requested your service.'),
+                  ],
+                ),
+                style: TextStyle(
+                  fontSize: 14.spMin,
+                  color: Colors.black.withValues(alpha: 0.7),
+                  height: 1.3,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                'Accept to set your price or decline if not interested.',
+                style: TextStyle(
+                  fontSize: 13.5.spMin,
+                  color: Colors.black.withValues(alpha: 0.65),
+                  height: 1.3,
+                ),
               ),
             ],
           ),
-        );
-        base = Row(
-          spacing: 8.0.w,
-          children: <Widget>[
-            Expanded(
-              child: AppButton.outlinedError(
+          action: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.r),
+                  gradient: LinearGradient(
+                    colors: [epicBlue, const Color(0xFF0B5AB8)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: epicBlue.withValues(alpha: 0.25),
+                      offset: Offset(0, 3.h),
+                      blurRadius: 8.r,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: isDeclining ? null : onAcceptOrder,
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      alignment: Alignment.center,
+                      child: isAccepting
+                          ? SizedBox(
+                              height: 18.h,
+                              width: 18.w,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5.w,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Colors.white,
+                                  size: 18.sp,
+                                ),
+                                SizedBox(width: 6.w),
+                                Text(
+                                  'Accept Request',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15.spMin,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 8.h),
+              OutlinedButton.icon(
                 onPressed: isAccepting ? null : onDeclineOrder,
-                isLoading: isDeclining,
-                text: 'Decline',
+                icon: isDeclining
+                    ? SizedBox(
+                        height: 14.h,
+                        width: 14.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.w,
+                          color: pryRed,
+                        ),
+                      )
+                    : Icon(
+                        Icons.close_rounded,
+                        size: 17.sp,
+                      ),
+                label: const Text('Decline'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: pryRed,
+                  side: BorderSide(color: pryRed, width: 1.5),
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
               ),
-            ),
-            Expanded(
-              child: AppButton.filled(
-                onPressed: isDeclining ? null : onAcceptOrder,
-                isLoading: isAccepting,
-                text: 'Accept',
-              ),
-            ),
-          ],
+            ],
+          ),
         );
 
       case RegularOrderStatus.$Lost:
@@ -201,71 +297,109 @@ class VendorOrderStatusLayout extends StatelessWidget {
         /// Price has been acknowledged by
         /// either the customer or the vendor.
         else if (details.priceAgreed) {
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                if (details.priceLastProposedByCurrentUser) ...[
-                  _BoldTextSpan(username),
-                  const TextSpan(
-                    text: ' has agreed to your proposed price of ',
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.handshake_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Price Agreed',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
                   ),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 2.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: epicBlue.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                      child: Text(
-                        details.price!.toPrice(),
-                        style: TextStyle(
-                          fontSize: 13.5.spMin,
-                          fontWeight: FontWeight.w700,
-                          color: epicBlue,
+                ),
+                SizedBox(height: 4.h),
+                if (details.priceLastProposedByCurrentUser)
+                  Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        _BoldTextSpan(username),
+                        const TextSpan(text: ' agreed to your price of '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Text(
+                              details.price!.toPrice(),
+                              style: TextStyle(
+                                fontSize: 13.5.spMin,
+                                fontWeight: FontWeight.w700,
+                                color: epicBlue,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14.spMin,
+                      color: Colors.black.withValues(alpha: 0.7),
+                      height: 1.3,
+                    ),
+                  )
+                else
+                  Text.rich(
+                    TextSpan(
+                      text: 'You agreed to the price of ',
+                      children: <InlineSpan>[
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Text(
+                              details.price!.toPrice(),
+                              style: TextStyle(
+                                fontSize: 13.5.spMin,
+                                fontWeight: FontWeight.w700,
+                                color: epicBlue,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const TextSpan(text: ' set by '),
+                        _BoldTextSpan(username),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14.spMin,
+                      color: Colors.black.withValues(alpha: 0.7),
+                      height: 1.3,
                     ),
                   ),
-                ] else ...[
-                  const TextSpan(text: 'You have agreed to the price of '),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 2.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: epicBlue.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                      child: Text(
-                        details.price!.toPrice(),
-                        style: TextStyle(
-                          fontSize: 13.5.spMin,
-                          fontWeight: FontWeight.w700,
-                          color: epicBlue,
-                        ),
-                      ),
-                    ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Mark as in-progress when you begin the job.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
                   ),
-                  const TextSpan(text: ' set by '),
-                  _BoldTextSpan(username),
-                ],
-                const TextSpan(
-                  text: '. Use the button below to mark the '
-                      'order as in-progress and begin the job.',
                 ),
               ],
             ),
-          );
-          base = AppButton.outlinedPrimary(
-            onPressed: onChatUser,
-            text: 'Chat with $username',
+            action: ChatButton(
+              username: username,
+              onPressed: onChatUser,
+            ),
           );
         }
 
@@ -492,118 +626,144 @@ class VendorOrderStatusLayout extends StatelessWidget {
         }
 
       case RegularOrderStatus.$PendingStartConfirmation:
-        onCancelOrder() {}
-        onConfirmInProgress() {}
-        var isCanceling = false;
-        var isReportingNotStarted = false;
-        var isConfirmingProgress = false;
-
-        color = Colors.amber;
-        final canDisable =
-            isCanceling || isReportingNotStarted || isConfirmingProgress;
-
-        if (details.startAgreed == false) {
-          // if (true) {
-          icon = Icons.hourglass_top_rounded;
-          body = Text.rich(
-            TextSpan(
-              text: "You indicated that the service hasn't started yet. "
-                  'We\'re wait for the vendor to begin. You can ',
-              children: <InlineSpan>[
-                TextSpan(
-                  text: 'cancel',
-                  style: TextStyle(color: pryRed),
-                  recognizer: TapGestureRecognizer()..onTap = onCancelOrder,
-                ),
-                const TextSpan(text: ' the order or wait.'),
-              ],
-            ),
-          );
-
-          base = Row(
-            spacing: 8.0.w,
+        return AnimatedStatusBannerWrapper(
+          icon: Icons.pending_actions_rounded,
+          color: Colors.amber,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: AppButton.outlinedError(
-                  onPressed: canDisable ? null : onCancelOrder,
-                  isLoading: isCanceling,
-                  text: 'Cancel order',
+              Text(
+                'Waiting for Confirmation',
+                style: TextStyle(
+                  fontSize: 16.spMin,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.amber.shade800,
                 ),
               ),
-              Expanded(
-                child: AppButton.outlinedPrimary(
-                  onPressed: canDisable ? null : onChatUser,
-                  padding: EdgeInsets.symmetric(horizontal: 12.0.w),
-                  text: 'Chat with $username',
+              SizedBox(height: 4.h),
+              Text(
+                'Waiting for ${details.startAgreementReinitiated ? 're-' : ''}confirmation from customer.',
+                style: TextStyle(
+                  fontSize: 14.spMin,
+                  color: Colors.black.withValues(alpha: 0.7),
+                  height: 1.3,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                'The customer needs to confirm that you\'ve started.',
+                style: TextStyle(
+                  fontSize: 13.5.spMin,
+                  color: Colors.black.withValues(alpha: 0.65),
+                  height: 1.3,
                 ),
               ),
             ],
-          );
-        } else {
-          icon = Icons.warning;
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                TextSpan(text: 
-                  'Waiting for customer to '
-                  '${details.startAgreementReinitiated ? 're-' : ''}confirm '
-                  'this order as started.',
-                ),
-                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-              ],
-            ),
-          );
-
-          base = AppButton.filled(
-            onPressed: canDisable ? null : onConfirmInProgress,
-            isLoading: isConfirmingProgress,
-            text: 'Remind customer',
-          );
-        }
+          ),
+          action: ChatButton(
+            username: username,
+            onPressed: onChatUser,
+          ),
+        );
 
       case RegularOrderStatus.$Started:
         if (details.dispute != null) {
-          color = Colors.amber;
-          icon = Icons.warning;
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                _BoldTextSpan('The job is on hold.'),
-                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-                TextSpan(
-                  text: currentUserId == details.dispute!.createdById
-                      ? 'You reported an issue with this order. An admin will join the chat shortly to help resolve it.'
-                      : 'This order has a reported issue. An admin is being notified to assist in resolution.',
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.warning_rounded,
+            color: Colors.amber,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Job On Hold',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.amber.shade800,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  currentUserId == details.dispute!.createdById
+                      ? 'You reported an issue with this order.'
+                      : 'This order has a reported issue.',
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'An admin will join the chat shortly to help resolve it.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
+                  ),
                 ),
               ],
             ),
-          );
-
-          base = AppButton.outlinedPrimary(
-            onPressed: onViewDisputeThread,
-            text: 'View Dispute Thread',
+            action: OutlinedButton.icon(
+              onPressed: onViewDisputeThread,
+              icon: Icon(
+                Icons.forum_rounded,
+                size: 17.sp,
+              ),
+              label: const Text('View Dispute Thread'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.amber.shade800,
+                side: BorderSide(color: Colors.amber.shade600, width: 1.5),
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
+            ),
           );
         } else {
-          color = const Color(0xFF30734B);
-          bgColor = const Color(0xFFDAF5E1);
-          icon = Icons.play_circle;
-          body = Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                _BoldTextSpan('Your job is now in progress.'),
-                const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
-                _BoldTextSpan(username),
-                TextSpan(
-                  text: ' started cleaning at '
-                      '${details.startedDate!.fmtOnlyTime}',
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.play_circle_rounded,
+            color: const Color(0xFF30734B),
+            bgColor: const Color(0xFFDAF5E1),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Job In Progress',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF30734B),
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  'You\'re currently working on this order.',
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Mark as complete when you finish the job.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
+                  ),
                 ),
               ],
             ),
-          );
-
-          base = AppButton.outlinedPrimary(
-            onPressed: onChatUser,
-            text: 'Chat with $username',
+            action: ChatButton(
+              username: username,
+              onPressed: onChatUser,
+            ),
           );
         }
 
