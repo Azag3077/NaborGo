@@ -596,7 +596,7 @@ class OrderNotStartedModal extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+        padding: EdgeInsets.all(20.0.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -614,40 +614,38 @@ class OrderNotStartedModal extends StatelessWidget {
               ),
             ),
             
-            SizedBox(height: 20.h),
+            SizedBox(height: 16.h),
             
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+              padding: EdgeInsets.symmetric(horizontal: 8.0.w),
               child: Column(
                 children: <Widget>[
                   Text(
-                    'Thanks for Your\nResponse',
+                    'Thanks for Your Response',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 22.0.spMin,
+                      fontSize: 20.0.spMin,
                       color: const Color(0xFF0E0E0E),
                       height: 1.2,
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 12.h),
                   Text(
-                    "We've noted that the service hasn't started yet.\n\n"
-                    'The vendor has been notified. They may contact you or try again when ready.\n\n'
-                    'You can still cancel this order or wait for the vendor to begin.',
+                    "We've noted that the service hasn't started yet. The vendor has been notified and may contact you when ready.",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14.0.spMin,
+                      fontSize: 13.5.spMin,
                       fontWeight: FontWeight.w400,
                       color: Colors.black.withValues(alpha: 0.65),
-                      height: 1.5,
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
             ),
             
-            SizedBox(height: 24.h),
+            SizedBox(height: 20.h),
             
             Container(
               decoration: BoxDecoration(
