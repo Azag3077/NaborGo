@@ -22,6 +22,9 @@ class DioClient {
   static CancelToken? cancelToken;
   bool _isInitialized = false;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  
+  // Callback for token refresh - used to reconnect SignalR
+  static void Function()? onTokenRefreshed;
 
   DioClient._internal() {
     _init();
@@ -162,6 +165,9 @@ class DioClient {
       if (response.data is Map && response.data['accessToken'] != null) {
         await updateTokens(response.data as Map<String, dynamic>);
         debugPrint('[DioClient] Token refresh successful');
+        
+        // Notify listeners (e.g., SignalR) that token has been refreshed
+        onTokenRefreshed?.call();
       }
     } on DioException {
       debugPrint('[DioClient] Token refresh failed');

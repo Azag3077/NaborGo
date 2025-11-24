@@ -16,7 +16,7 @@ abstract class VendorRegularOrderNotifier<State,
   late final OrderDetailsPageNotifier _mainNotifier =
       ref.read(orderDetailsPageStateProvider(arg.orderId).notifier);
 
-  FutureOr<State> fetchData(Arg arg);
+  FutureOr<State> fetchData(Arg arg, {bool forceFresh = false});
 
   @override
   FutureOr<State> build(Arg arg) async {
@@ -50,9 +50,13 @@ abstract class VendorRegularOrderNotifier<State,
           (_) => _mainNotifier.updateSilentlyReloading(false));
 
   Future<void> updateState() async {
+    print('[VendorProvider] updateState START for ${arg.orderId}');
     _mainNotifier.updateSilentlyReloading(true);
-    state = await AsyncValue.guard(() async => await fetchData(arg));
+    print('[VendorProvider] Calling fetchData with forceFresh=true...');
+    state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
+    print('[VendorProvider] fetchData completed, state updated');
     _mainNotifier.updateSilentlyReloading(false);
+    print('[VendorProvider] updateState END');
   }
 
   Future<bool?> declineOrder(BuildContext context) async {

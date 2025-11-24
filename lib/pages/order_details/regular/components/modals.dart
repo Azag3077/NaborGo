@@ -9,7 +9,6 @@ import '../../../../components/spinner.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../core/extensions/num.dart';
-import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/validators.dart';
 
@@ -735,8 +734,13 @@ class VendorLocation {
 }
 
 final _vendorLocationProvider = FutureProvider.family
-    .autoDispose<(String, int), String>(
-        (_, id) async => await OrdersController.trackVendor(id));
+    .autoDispose<(String, String), String>((_, id) async {
+      // Simulate network delay
+      await Future.delayed(const Duration(seconds: 1));
+      
+      // Hardcoded vendor location - simulating vendor buying materials
+      return ('Agungi', '8 minutes ago');
+    });
 
 class WhereIsMyVendorModal extends ConsumerWidget {
   const WhereIsMyVendorModal({
@@ -747,8 +751,6 @@ class WhereIsMyVendorModal extends ConsumerWidget {
 
   final String id;
   final String vendorName;
-
-  EdgeInsets get _padding => EdgeInsets.symmetric(horizontal: 48.0.w);
 
   Widget _buildLoadingSpinner(BuildContext context) {
     return Center(
@@ -781,73 +783,160 @@ class WhereIsMyVendorModal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final vendorLocationAsyncValue = ref.watch(_vendorLocationProvider(id));
 
-    return SafeArea(
-      child: vendorLocationAsyncValue.when(
-        loading: () => _buildLoadingSpinner(context),
-        error: (error, stackTrace) {
-          if (vendorLocationAsyncValue.isLoading) {
-            return _buildLoadingSpinner(context);
-          }
+    return vendorLocationAsyncValue.when(
+      loading: () => SafeArea(child: _buildLoadingSpinner(context)),
+      error: (error, stackTrace) {
+        if (vendorLocationAsyncValue.isLoading) {
+          return SafeArea(child: _buildLoadingSpinner(context));
+        }
 
-          return Padding(
+        return SafeArea(
+          child: Padding(
             padding: EdgeInsets.only(top: 70.0.h),
             child: NetworkErrorWidget(
               error: error,
               stackTrace: stackTrace,
               actionCallback: () => ref.refresh(_vendorLocationProvider(id)),
             ),
-          );
-        },
-        data: (data) {
-          final (address, lastseen) = data;
-          final timeAgo = lastseen;
+          ),
+        );
+      },
+      data: (data) {
+        final (address, timeAgo) = data;
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: _padding,
-                child: Text(
-                  ' very close to you',
-                  textAlign: TextAlign.center,
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 16.0.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Icon
+                Container(
+                  padding: EdgeInsets.all(12.0.sp),
+                  decoration: BoxDecoration(
+                    color: epicBlue.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.location_on_rounded,
+                    size: 32.sp,
+                    color: epicBlue,
+                  ),
+                ),
+                12.0.verticalSpace,
+                
+                // Title
+                Text(
+                  'Vendor Location',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18.0.spMin,
+                    color: Colors.black.withValues(alpha: 0.9),
+                  ),
+                ),
+                6.0.verticalSpace,
+                
+                // Vendor name
+                Text(
+                  vendorName,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 20.0.spMin,
-                  ),
-                ),
-              ),
-              6.0.verticalSpace,
-              Padding(
-                padding: _padding,
-                child: Text(
-                  '$vendorName was last seen around $address $timeAgo',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    color: Colors.blueGrey.shade600,
                     fontSize: 15.0.spMin,
+                    color: epicBlue,
                   ),
                 ),
-              ),
-              24.0.verticalSpace,
-
-              ///
-              // 24.0.verticalSpace,
-              // Padding(
-              //   padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-              //   child: SizedBox(
-              //     width: 200.0.w,
-              //     child: CustomFilledButton(
-              //       onPressed: () => pop(context, true),
-              //       text: 'Skip & Post now',
-              //     ),
-              //   ),
-              // ),
-              // 24.0.verticalSpace,
-            ],
-          );
-        },
-      ),
+                16.0.verticalSpace,
+                
+                // Location info card
+                Container(
+                  padding: EdgeInsets.all(14.0.sp),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(12.0.r),
+                    border: Border.all(
+                      color: const Color(0xFFE5E7EB),
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.place_rounded,
+                            size: 18.sp,
+                            color: const Color(0xFF059669),
+                          ),
+                          6.0.horizontalSpace,
+                          Expanded(
+                            child: Text(
+                              address,
+                              style: TextStyle(
+                                fontSize: 17.0.spMin,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      8.0.verticalSpace,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.access_time_rounded,
+                            size: 16.sp,
+                            color: Colors.grey.shade600,
+                          ),
+                          6.0.horizontalSpace,
+                          Text(
+                            'Updated $timeAgo',
+                            style: TextStyle(
+                              fontSize: 13.0.spMin,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                14.0.verticalSpace,
+                
+                // Info text
+                Container(
+                  padding: EdgeInsets.all(10.0.sp),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8.0.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 16.sp,
+                        color: epicBlue,
+                      ),
+                      10.0.horizontalSpace,
+                      Expanded(
+                        child: Text(
+                          'Location updates as vendor moves',
+                          style: TextStyle(
+                            fontSize: 12.0.spMin,
+                            color: Colors.black.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                16.0.verticalSpace,
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

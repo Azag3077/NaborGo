@@ -64,6 +64,8 @@ class RegularOrderDetailsPage extends ConsumerWidget {
         : customerRegularOrderDetailsAsyncNotifierProvider(arg);
     final async = ref.watch(pageProvider);
     final details = async.valueOrNull;
+    
+    print('[RegularOrderDetailsPage] BUILD - orderId: $orderId, hasValue: ${async.hasValue}, status: ${details is CustomerOrderDetails ? details.status : details is VendorOrderDetails ? details.status : "null"}');
 
     if (order == null) {
       if (async.isLoading && !async.hasValue) {

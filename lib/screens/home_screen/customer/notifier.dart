@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/network/dio_client.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -22,6 +23,7 @@ class ChatHubNotifier extends StateNotifier<void> {
         super(null) {
     _connectAndRegister();
     _startHealthCheck();
+    _setupTokenRefreshListener();
   }
 
   ChatHub get hub => _chatHub;
@@ -33,9 +35,18 @@ class ChatHubNotifier extends StateNotifier<void> {
     });
   }
 
+  void _setupTokenRefreshListener() {
+    // Listen for token refresh events and reconnect SignalR
+    DioClient.onTokenRefreshed = () {
+      print('HomeScreen: Token refreshed, reconnecting SignalR...');
+      _chatHub.reconnectWithNewToken();
+    };
+  }
+
   @override
   void dispose() {
     _healthCheckTimer?.cancel();
+    DioClient.onTokenRefreshed = null;
     super.dispose();
   }
 
@@ -66,6 +77,7 @@ class ChatHubNotifier extends StateNotifier<void> {
   }
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
+    print('HomeScreen: _onOrderStatusChanged called with data: $data');
     ref.invalidate(pendingActionsProvider);
 
     // Invalidate order lists to refresh them
@@ -76,37 +88,48 @@ class ChatHubNotifier extends StateNotifier<void> {
     ref.invalidate(vendorStatisticsFutureProvider);
 
     final orderId = data['id'] as String?;
+    print('HomeScreen: orderId extracted: $orderId');
     if (orderId == null) return;
     
-    final activeId = ref.read(activeOrderDetailsIdProvider);
-    final currentUser = ref.read(userProfileProvider)!;
-
-    /// It's a RegularOrder
-    if (data['postId'] == null) {
-      final arg = RegularOrderProviderArg(orderId: orderId);
+    try {
+      final activeId = ref.read(activeOrderDetailsIdProvider);
+      print('HomeScreen: Active order ID read: $activeId');
       
-      // Always invalidate the order details to trigger refresh
-      if (currentUser.roleNames.first.isVendor) {
-        ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
-      } else {
-        ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+      final currentUser = ref.read(userProfileProvider);
+      print('HomeScreen: Current user read: ${currentUser?.fullName}');
+      
+      if (currentUser == null) {
+        print('HomeScreen: ERROR - currentUser is null, cannot process update');
+        return;
       }
-      
-      // Also call updateState if user is currently viewing this order
-      if (activeId == orderId) {
-        if (currentUser.roleNames.first.isVendor) {
-          final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
-          if (ref.exists(provider)) {
-            ref.read(provider.notifier).updateState();
+
+      /// It's a RegularOrder
+      if (data['postId'] == null) {
+        final arg = RegularOrderProviderArg(orderId: orderId);
+        
+        try {
+          // If user is viewing the order, update state directly (don't invalidate - keeps listeners alive)
+          if (activeId == orderId) {
+            print('HomeScreen: User viewing order, calling updateState directly...');
+            if (currentUser.roleNames.first.isVendor) {
+              ref.read(vendorRegularOrderDetailsAsyncNotifierProvider(arg).notifier).updateState();
+            } else {
+              ref.read(customerRegularOrderDetailsAsyncNotifierProvider(arg).notifier).updateState();
+            }
+          } else {
+            // User not viewing, just invalidate for next time they open it
+            print('HomeScreen: User NOT viewing, invalidating provider...');
+            if (currentUser.roleNames.first.isVendor) {
+              ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
+            } else {
+              ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+            }
           }
-        } else {
-          final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
-          if (ref.exists(provider)) {
-            ref.read(provider.notifier).updateState();
-          }
+        } catch (innerError, innerStack) {
+          print('HomeScreen: ERROR in provider update: $innerError');
+          print('HomeScreen: Inner StackTrace: $innerStack');
         }
       }
-    }
 
     /// It's a PostOrder
     else {
@@ -121,6 +144,10 @@ class ChatHubNotifier extends StateNotifier<void> {
       else {
         /// Do the logic for post here
       }
+    }
+    } catch (e, stackTrace) {
+      print('HomeScreen: ERROR in _onOrderStatusChanged: $e');
+      print('HomeScreen: StackTrace: $stackTrace');
     }
   }
 }
