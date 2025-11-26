@@ -256,15 +256,15 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                       height: 1,
                     ),
                   ),
-                  12.0.verticalSpace,
+                  10.0.verticalSpace,
                   // Availability badge
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     decoration: BoxDecoration(
                       color: isActive 
                         ? const Color(0xFF10B981).withValues(alpha: 0.25)
                         : Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20.r),
+                      borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
                         color: isActive 
                           ? const Color(0xFF10B981).withValues(alpha: 0.4)
@@ -276,8 +276,8 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 8.w,
-                          height: 8.w,
+                          width: 7.w,
+                          height: 7.w,
                           decoration: BoxDecoration(
                             color: isActive 
                               ? const Color(0xFF10B981)
@@ -294,12 +294,12 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                             ],
                           ),
                         ),
-                        8.0.horizontalSpace,
+                        6.0.horizontalSpace,
                         Text(
                           isActive ? 'Available' : 'Not Available',
                           style: Work4MeTextStyle.homeHeader.copyWith(
                             color: Colors.white,
-                            fontSize: 13.0.spMin,
+                            fontSize: 12.0.spMin,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.3,
                           ),
