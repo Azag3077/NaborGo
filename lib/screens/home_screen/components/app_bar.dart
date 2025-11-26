@@ -182,6 +182,7 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onProfileImage,
     this.onProfileName,
     this.onProfile,
+    this.isActive = true,
   });
 
   final double? toolbarHeight;
@@ -191,10 +192,18 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileImage;
   final VoidCallback? onProfileName;
   final VoidCallback? onProfile;
+  final bool isActive;
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 
   @override
   Size get preferredSize =>
-      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + (extraChildren.isEmpty ? 0 : 60.h));
+      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 4.h + (extraChildren.isEmpty ? 0 : 60.h));
 
   @override
   Widget build(BuildContext context) {
@@ -205,28 +214,29 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: false,
       automaticallyImplyLeading: false,
       titleSpacing: 0,
+      toolbarHeight: toolbarHeight,
       flexibleSpace: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
               epicBlue,
-              const Color(0xFF0557B8),
+              const Color(0xFF0445A0),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24.0.r)),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.0.r)),
           boxShadow: [
             BoxShadow(
-              color: epicBlue.withValues(alpha: 0.3),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
       ),
       title: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+        padding: EdgeInsets.symmetric(horizontal: 20.0.w),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -236,37 +246,61 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                 children: <Widget>[
                   // Greeting
                   Text(
-                    "Welcome back, $firstname! 👋",
+                    '$_greeting, $firstname! 👋',
                     style: Work4MeTextStyle.homeHeader.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      fontSize: 20.0.spMin,
-                      letterSpacing: -0.5,
+                      fontSize: 21.0.spMin,
+                      letterSpacing: -0.3,
+                      height: 1,
                     ),
                   ),
-                  6.0.verticalSpace,
-                  // Subtitle
+                  12.0.verticalSpace,
+                  // Availability badge
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: isActive 
+                        ? const Color(0xFF10B981).withValues(alpha: 0.25)
+                        : Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: isActive 
+                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                          : Colors.white.withValues(alpha: 0.3),
+                        width: 1.5,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.business_center_rounded,
-                          size: 14.sp,
-                          color: Colors.white,
+                        Container(
+                          width: 8.w,
+                          height: 8.w,
+                          decoration: BoxDecoration(
+                            color: isActive 
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFEF4444),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: (isActive 
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFEF4444)).withValues(alpha: 0.5),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
                         ),
-                        6.0.horizontalSpace,
+                        8.0.horizontalSpace,
                         Text(
-                          "Ready to serve",
+                          isActive ? 'Available' : 'Not Available',
                           style: Work4MeTextStyle.homeHeader.copyWith(
                             color: Colors.white,
                             fontSize: 13.0.spMin,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
                           ),
                         ),
                       ],

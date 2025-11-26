@@ -8,6 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../main.dart';
+import '../../../pages/current_vendor_profile/provider.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -60,8 +61,13 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     final docAsync = ref.watch(vendorDocumentFutureProvider);
     final statAsync = ref.watch(vendorStatisticsFutureProvider);
     final commAsync = ref.watch(communityTabProvider);
+    final vendorProfileAsync = ref.watch(currentVendorProfilePageProvider);
 
     final commNotifier = ref.read(communityTabProvider.notifier);
+    
+    // Determine availability from vendor services
+    final hasActiveService = vendorProfileAsync.value?.vendorServices
+        .any((service) => service.isActive) ?? true;
 
     return Scaffold(
       appBar: VendorHomeAppBar(
@@ -69,6 +75,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
         firstname: userProfile.firstName,
         imageUrl: userProfile.photoFileUri,
         onProfile: () => mainNotifier.onProfile(context),
+        isActive: hasActiveService,
       ),
       body: Builder(
         builder: (BuildContext context) {
@@ -272,33 +279,33 @@ class VendorNoOrdersBanner extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF10B981).withValues(alpha: 0.15),
-              const Color(0xFF34D399).withValues(alpha: 0.08),
+              const Color(0xFF10B981).withValues(alpha: 0.06),
+              Colors.white,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(20.r),
           border: Border.all(
-            color: const Color(0xFF10B981).withValues(alpha: 0.25),
+            color: const Color(0xFF10B981).withValues(alpha: 0.15),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF10B981).withValues(alpha: 0.12),
-              blurRadius: 16,
+              color: const Color(0xFF10B981).withValues(alpha: 0.08),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(20.w),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           child: Row(
             children: [
               // Icon with gradient background
               Container(
-                width: 64.w,
-                height: 64.w,
+                width: 52.w,
+                height: 52.w,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -311,57 +318,50 @@ class VendorNoOrdersBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: Center(
-                  child: Icon(
-                    Icons.verified_rounded,
-                    size: 36.sp,
-                    color: Colors.white,
-                  ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 26.sp,
+                  color: Colors.white,
                 ),
               ),
               SizedBox(width: 16.w),
+              // Texts
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(4.w),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check,
-                            size: 10.sp,
-                            color: Colors.white,
-                          ),
+                    // tiny pill
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Text(
+                        'All Caught Up',
+                        style: TextStyle(
+                          color: const Color(0xFF059669),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 10.spMin,
+                          letterSpacing: 0.5,
                         ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          'ALL CAUGHT UP',
-                          style: TextStyle(
-                            color: const Color(0xFF059669),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11.spMin,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                     SizedBox(height: 10.h),
                     Text(
-                      'No New Orders',
+                      "You're All Set!",
                       style: TextStyle(
-                        fontSize: 18.spMin,
+                        fontSize: 16.spMin,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFF111827),
                         height: 1.2,
@@ -369,9 +369,9 @@ class VendorNoOrdersBanner extends StatelessWidget {
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      "You're all set! We'll notify you instantly when a customer needs your service.",
+                      "No pending orders. We'll notify you when a customer requests your service.",
                       style: TextStyle(
-                        color: const Color(0xFF374151),
+                        color: const Color(0xFF6B7280),
                         height: 1.4,
                         fontSize: 13.spMin,
                         fontWeight: FontWeight.w500,
