@@ -25,6 +25,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
   const CustomerOrderStatusLayout({
     super.key,
     required this.details,
+    required this.order,
     required this.username,
     required this.isAccepting,
     required this.isCanceling,
@@ -41,6 +42,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
   });
 
   final CustomerOrderDetails? details;
+  final RegularOrder order;
   final String username;
   final bool isAccepting;
   final bool isCanceling;
@@ -787,20 +789,37 @@ class CustomerOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
         color = Colors.red;
+        final isPostOrder = order.postId != null;
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[
               TextSpan(
-                text: '${details.cancelledByCurrentUser ? 'You' : 'The vendor'}'
-                    ' canceled your request.\n',
+                text: '${details.cancelledByCurrentUser ? 'You' : isPostOrder ? 'The helper' : 'The vendor'}'
+                    ' canceled your ${isPostOrder ? 'post' : 'request'}.\n',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: pryRed,
                 ),
               ),
               const TextSpan(
-                text: 'You may choose another '
-                    'vendor or re-post your request.',
+                text: 'Need help? ',
+              ),
+              TextSpan(
+                text: isPostOrder ? 'Re-post your request' : 'Request a new vendor',
+                style: const TextStyle(
+                  color: Colors.blue,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.blue,
+                ),
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () {
+                    // Navigate back to home screen
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+              ),
+              const TextSpan(
+                text: '.',
               ),
             ],
           ),

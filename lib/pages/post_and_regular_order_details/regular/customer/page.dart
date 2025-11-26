@@ -66,6 +66,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                     // if (!isLoading)
                     CustomerOrderStatusLayout(
                       details: details,
+                      order: order,
                       username: username.split(' ').first,
                       currentUserId: currentUserId,
                       isAccepting: mainState.isAccepting,
