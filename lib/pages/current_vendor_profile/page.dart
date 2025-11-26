@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/network_error_widget.dart';
+import '../../constants/color_constants.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../utils/providers.dart';
 import 'components/service_card.dart';
@@ -46,142 +47,131 @@ class CurrentVendorProfilePage extends ConsumerWidget {
           );
         },
         data: (data) {
-          return RefreshIndicator(
-            onRefresh: () => ref.refresh(provider.future),
-            child: CustomScrollView(
-              slivers: <Widget>[
-                // Profile Header
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 16.0.h),
-                    child: Row(
-                      spacing: 14.0.w,
-                      children: <Widget>[
-                        ProfileImage(
-                          imageUrl: userProfile.photoFileUri,
-                          dimension: 48.0.r,
+          return Column(
+            children: <Widget>[
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Profile Header
+                      Container(
+                        margin: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 12.0.h),
+                        padding: EdgeInsets.all(14.0.w),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              epicBlue.withValues(alpha: 0.05),
+                              epicBlue.withValues(alpha: 0.02),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(20.0.r),
+                          border: Border.all(
+                            color: epicBlue.withValues(alpha: 0.1),
+                            width: 1,
+                          ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Column(
+                      children: <Widget>[
+                        Row(
                           children: <Widget>[
-                            Text(
-                              userProfile.fullName,
-                              style: TextStyle(
-                                fontSize: 20.0.spMin,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            ProfileImage(
+                              imageUrl: userProfile.photoFileUri,
+                              dimension: 60.0.r,
                             ),
-                            Row(
-                              children: <Widget>[
-                                Icon(
-                                  Icons.star,
-                                  color: Colors.orange,
-                                  size: 18.0.spMin,
-                                ),
-                                4.0.horizontalSpace,
-                                Text(
-                                  '${data.averageRating} '
-                                  '(${data.totalReviews})',
-                                ),
-                                12.0.horizontalSpace,
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8.0.w,
-                                    vertical: 4.0.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.shade100,
-                                    borderRadius: BorderRadius.circular(8.0.r),
-                                  ),
-                                  child: Text(
-                                    'Visibility Score: ${data.visibilityScore.label}',
+                            12.0.horizontalSpace,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    userProfile.fullName,
                                     style: TextStyle(
-                                      fontSize: 12.0.spMin,
+                                      fontSize: 18.0.spMin,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF0E0E0E),
+                                      letterSpacing: -0.3,
                                     ),
                                   ),
-                                ),
-                              ],
+                                  4.0.verticalSpace,
+                                  Row(
+                                    children: <Widget>[
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6.0.w,
+                                          vertical: 3.0.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.orange.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(5.0.r),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Icon(
+                                              Icons.star_rounded,
+                                              color: Colors.orange.shade700,
+                                              size: 13.0.sp,
+                                            ),
+                                            3.0.horizontalSpace,
+                                            Text(
+                                              '${data.averageRating}',
+                                              style: TextStyle(
+                                                fontSize: 12.0.spMin,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.orange.shade700,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      6.0.horizontalSpace,
+                                      Text(
+                                        '${data.totalReviews} reviews',
+                                        style: TextStyle(
+                                          fontSize: 12.0.spMin,
+                                          color: const Color(0xFF6B7280),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    childCount: data.vendorServices.length,
-                    (context, index) {
-                      final service = data.vendorServices.elementAt(index);
-                      return ServiceCard(
-                        title: service.name,
-                        description: service.description,
-                        isActive: service.isActive,
-                        onEdit: () =>
-                            notifier.editServiceDescription(context, service),
-                        onToggle: () => notifier.toggleAvailability(service.id),
-                      );
-                    },
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Performance',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16.0.spMin,
-                          ),
-                        ),
-                        12.0.verticalSpace,
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            _Card(
-                              count: '${data.ordersCompleted}',
-                              label: 'Orders\nCompleted',
-                            ),
-                            _Card(
-                              count: '${data.completionRate}%',
-                              label: 'Completion\nRate',
-                            ),
-                            _Card(
-                              count: '${data.cancellationRate}%',
-                              label: 'Cancellation\nCompleted',
-                            ),
-                          ],
-                        ),
-                        24.0.verticalSpace,
-
-                        // Warning
+                        10.0.verticalSpace,
                         Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(10.0.w),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.0.w,
+                            vertical: 6.0.h,
+                          ),
                           decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            border: Border.all(color: Colors.orange.shade200),
-                            borderRadius: BorderRadius.circular(8.0.r),
+                            color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10.0.r),
+                            border: Border.all(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                              width: 1,
+                            ),
                           ),
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
-                              const Icon(
-                                Icons.warning,
-                                color: Colors.orange,
+                              Icon(
+                                Icons.verified_rounded,
+                                color: const Color(0xFF10B981),
+                                size: 15.0.sp,
                               ),
-                              8.0.horizontalSpace,
-                              Expanded(
-                                child: Text(
-                                  'Your trust score has dropped due to '
-                                  'suspected offline transaction encouragement.',
-                                  style: TextStyle(
-                                    fontSize: 14.0.spMin,
-                                  ),
+                              6.0.horizontalSpace,
+                              Text(
+                                'Visibility: ${data.visibilityScore.label}',
+                                style: TextStyle(
+                                  fontSize: 12.0.spMin,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF059669),
                                 ),
                               ),
                             ],
@@ -190,45 +180,240 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                       ],
                     ),
                   ),
-                ),
-              ],
+                      // Trust Score Alert Banner (Top Priority)
+                      Container(
+                        width: double.infinity,
+                        margin: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 16.0.h),
+                        padding: EdgeInsets.all(12.0.w),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.orange.shade50,
+                              Colors.orange.shade50.withValues(alpha: 0.3),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          border: Border.all(
+                            color: Colors.orange.shade200,
+                            width: 1.5,
+                          ),
+                          borderRadius: BorderRadius.circular(12.0.r),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Container(
+                              padding: EdgeInsets.all(6.0.w),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.shade100,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.warning_rounded,
+                                color: Colors.orange.shade700,
+                                size: 18.0.sp,
+                              ),
+                            ),
+                            10.0.horizontalSpace,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    'Trust Score Alert',
+                                    style: TextStyle(
+                                      fontSize: 13.0.spMin,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.orange.shade900,
+                                    ),
+                                  ),
+                                  3.0.verticalSpace,
+                                  Text(
+                                    'Your trust score has dropped due to suspected offline transaction encouragement.',
+                                    style: TextStyle(
+                                      fontSize: 12.0.spMin,
+                                      color: Colors.orange.shade800,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // My Services Section
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
+                        child: Text(
+                          'My Services',
+                          style: TextStyle(
+                            fontSize: 16.0.spMin,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0E0E0E),
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                      // Services List
+                      ...List.generate(data.vendorServices.length, (index) {
+                        final service = data.vendorServices[index];
+                        return ServiceCard(
+                          title: service.name,
+                          description: service.description,
+                          isActive: service.isActive,
+                          onEdit: () =>
+                              notifier.editServiceDescription(context, service),
+                          onToggle: () => notifier.toggleAvailability(service.id),
+                        );
+                      }),
+                      // Performance Metrics Section
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Performance Metrics',
+                              style: TextStyle(
+                                fontSize: 16.0.spMin,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF0E0E0E),
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            12.0.verticalSpace,
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: _MetricCard(
+                                    count: '${data.ordersCompleted}',
+                                    label: 'Orders\nCompleted',
+                                    icon: Icons.check_circle_rounded,
+                                    color: const Color(0xFF10B981),
+                                  ),
+                                ),
+                                12.0.horizontalSpace,
+                                Expanded(
+                                  child: _MetricCard(
+                                    count: '${data.completionRate}%',
+                                    label: 'Completion\nRate',
+                                    icon: Icons.trending_up_rounded,
+                                    color: epicBlue,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            10.0.verticalSpace,
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: _MetricCard(
+                                    count: '${data.cancellationRate}%',
+                                    label: 'Cancellation\nRate',
+                                    icon: Icons.cancel_rounded,
+                                    color: const Color(0xFFEF4444),
+                                  ),
+                                ),
+                                12.0.horizontalSpace,
+                                Expanded(
+                                  child: _MetricCard(
+                                    count: data.trustLevel,
+                                    label: 'Trust\nLevel',
+                                    icon: Icons.shield_rounded,
+                                    color: Colors.purple,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
             ),
-          );
-        },
+          ),
+        ],
+      );
+          },
+        ),
       ),
     );
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
     required this.count,
     required this.label,
+    required this.icon,
+    required this.color,
   });
 
   final String count;
   final String label;
+  final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        Text(
-          count,
-          style: TextStyle(
-            fontSize: 18.0.spMin,
-            fontWeight: FontWeight.bold,
-          ),
+    return Container(
+      padding: EdgeInsets.all(12.0.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.0.r),
+        border: Border.all(
+          color: color.withValues(alpha: 0.2),
+          width: 1.5,
         ),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 15.0.spMin,
-            color: Colors.grey.shade700,
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-        )
-      ],
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            padding: EdgeInsets.all(6.0.w),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8.0.r),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 18.0.sp,
+            ),
+          ),
+          8.0.verticalSpace,
+          Text(
+            count,
+            style: TextStyle(
+              fontSize: 20.0.spMin,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0E0E0E),
+              letterSpacing: -0.5,
+              height: 1,
+            ),
+          ),
+          4.0.verticalSpace,
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.0.spMin,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF6B7280),
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
