@@ -203,17 +203,14 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 18.0.h, horizontal: 16.0.w),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      epicBlue.withValues(alpha: 0.03),
-                      Colors.white,
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(15.0.r),
+                    topRight: Radius.circular(15.0.r),
                   ),
                   border: Border(
                     bottom: BorderSide(
-                      color: Colors.grey.shade100,
+                      color: Colors.grey.shade200,
                       width: 1,
                     ),
                   ),
@@ -241,7 +238,7 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             ],
                           ),
                           child: Icon(
-                            widget.id == null ? Icons.waving_hand_rounded : Icons.edit_rounded,
+                            widget.id == null ? Icons.people_rounded : Icons.edit_rounded,
                             color: Colors.white,
                             size: 24.sp,
                           ),
