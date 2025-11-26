@@ -119,14 +119,12 @@ class ChatHub {
 
   /// Rebuild connection (useful after token refresh)
   Future<void> reconnectWithNewToken() async {
-    print('SignalR: Reconnecting with new token...');
     try {
       await _connection.stop();
       await Future.delayed(const Duration(milliseconds: 500));
       _buildConnection();
       await connect();
     } catch (e) {
-      print('SignalR: Error reconnecting with new token: $e');
     }
   }
 

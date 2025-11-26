@@ -151,8 +151,12 @@ class FCMHelper {
     if (notShowSnackBar) return;
 
     // Avoid in-app notification if already on the same order details page
-    if (message.data['screen'] == AppConstants.orderDetails) {
-      final ctx = navigatorKey.currentContext;
+    if (message.data['screen'] != AppConstants.orderDetails){
+      _showInAppNotification(ref, message);
+      return;
+    }
+
+    final ctx = navigatorKey.currentContext;
       if (ctx != null) {
         final container = ProviderScope.containerOf(ctx, listen: false);
         final activeOrderId = container.read(activeOrderDetailsIdProvider);
@@ -171,9 +175,6 @@ class FCMHelper {
           }
         }
       }
-    }
-
-    _showInAppNotification(ref, message);
   }
 
   static void _refreshOrderDetailsPage(ProviderContainer container, String orderId) {

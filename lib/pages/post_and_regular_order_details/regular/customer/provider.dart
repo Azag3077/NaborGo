@@ -369,6 +369,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(priceAgreed: true);
     state = AsyncData(value);
+    
+    // Invalidate order lists to reflect changes
+    ref.invalidate(_stateProvider);
   }
 
   Future<void> onSetOrderPrice(BuildContext context, num? price) async {
@@ -385,10 +388,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     );
     state = AsyncData(value);
 
-    if (ref.exists(_stateProvider)) {
-      final notifier = ref.read(_stateProvider.notifier);
-      notifier.updatePrice(arg.orderId, setPriceResult);
-    }
+    // Invalidate order list to refresh with all updated fields (price, priceLastProposedByCurrentUser, etc.)
+    ref.invalidate(_stateProvider);
   }
 
   Future<void> onReportIssue(BuildContext context) async {
