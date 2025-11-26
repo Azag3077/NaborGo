@@ -113,7 +113,7 @@ class _TextInputWithImproveWithAiState
       child: IgnorePointer(
         ignoring: isImproving,
         child: Stack(
-          alignment: Alignment.bottomRight,
+          clipBehavior: Clip.none,
           children: <Widget>[
             CustomTextFormField(
               hintText: widget.hintText,
@@ -122,7 +122,7 @@ class _TextInputWithImproveWithAiState
               controller: _controller,
               margin: EdgeInsets.zero,
               textCapitalization: TextCapitalization.sentences,
-              contentPadding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 24.0),
+              contentPadding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 40.0.h),
               onChanged: widget.onChanged,
               maxLength: widget.maxLength,
               maxLines: widget.maxLines,
@@ -130,43 +130,89 @@ class _TextInputWithImproveWithAiState
               validator: widget.validator,
             ),
             Positioned(
-              right: 7.0.w,
-              bottom: widget.maxLength == null ? -6.5.w : 15.5.w,
+              right: 12.w,
+              bottom: widget.maxLength == null ? 8.h : 30.h,
               child: isImproving
-                  ? Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: 14.0,
-                        right: 4.0,
+                  ? Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 6.h,
                       ),
-                      child: SizedBox.square(
-                        dimension: 10.0.spMin,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.5.spMin,
-                        ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 12.w,
+                            height: 12.h,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.amber.shade700,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Text(
+                            'Improving...',
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                        ],
                       ),
                     )
-                  : FilledButton.icon(
-                      onPressed: isImproving ? null : _onImproveWithAI,
-                      style: FilledButton.styleFrom(
-                        foregroundColor: epicBlue,
-                        backgroundColor: Color.alphaBlend(
-                            epicBlue.withAlpha(20), Colors.white),
-                        minimumSize: Size.zero,
+                  : InkWell(
+                      onTap: _onImproveWithAI,
+                      borderRadius: BorderRadius.circular(6.r),
+                      child: Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8.0.w,
-                          vertical: 4.0.h,
+                          horizontal: 8.w,
+                          vertical: 5.h,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusDirectional.circular(4.0),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
-                        textStyle: TextStyle(fontSize: 12.0.spMin),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.wand_stars,
+                              color: Colors.amber.shade700,
+                              size: 14.sp,
+                            ),
+                            SizedBox(width: 5.w),
+                            Text(
+                              'Tap to improve with AI',
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w500,
+                                color: epicBlue,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      icon: Icon(
-                        CupertinoIcons.wand_stars,
-                        color: Colors.amberAccent.shade700,
-                        size: 14.0.sp,
-                      ),
-                      label: const Text('Tap to improve with AI'),
                     ),
             ),
           ],
