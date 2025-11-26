@@ -8,12 +8,14 @@ import '../../../components/buttons.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/enums.dart';
+import '../../../data/models/offer.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
     this.status,
     this.price,
+    this.offer,
     required this.isCurrentUserCustomer,
     this.onMakePayment,
     this.onMarkAsComplete,
@@ -23,6 +25,7 @@ class ActionButton extends StatelessWidget {
   final bool isCurrentUserCustomer;
   final num? price;
   final RegularOrderStatus? status;
+  final Offer? offer;
   final VoidCallback? onMakePayment;
   final VoidCallback? onMarkAsComplete;
   final VoidCallback? onPostOffer;
@@ -86,8 +89,13 @@ class ActionButton extends StatelessWidget {
     } else {
       switch (status!) {
         case RegularOrderStatus.$Available:
-          text = 'Offer help';
-          icon = Icon(Icons.send_rounded, size: 20.sp);
+          if (offer != null) {
+            text = 'Update Offer';
+            icon = Icon(Icons.edit_rounded, size: 20.sp);
+          } else {
+            text = 'Offer help';
+            icon = Icon(Icons.send_rounded, size: 20.sp);
+          }
           callback = onPostOffer;
 
         case RegularOrderStatus.$Pending:
