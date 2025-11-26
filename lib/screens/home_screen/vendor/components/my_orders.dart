@@ -22,36 +22,56 @@ class MyOrdersView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          'My Orders',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 18.0.spMin,
-          ),
-        ),
-        4.0.verticalSpace,
         Row(
-          spacing: 10.0.w,
+          children: [
+            Icon(
+              Icons.receipt_long_rounded,
+              size: 22.sp,
+              color: const Color(0xFF111827),
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              'My Orders',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 19.0.spMin,
+                color: const Color(0xFF111827),
+              ),
+            ),
+          ],
+        ),
+        12.0.verticalSpace,
+        Row(
+          spacing: 12.0.w,
           children: <Widget>[
             _MyOrderCard(
               label: 'Completed',
               value: counts.completed,
-              bgColor: const Color(0xFFBFE4C2),
-              fgColor: const Color(0xFF2C473D),
+              icon: Icons.check_circle_rounded,
+              gradientColors: [
+                const Color(0xFF10B981),
+                const Color(0xFF059669),
+              ],
               onPressed: onCompleted,
             ),
             _MyOrderCard(
               label: 'Ongoing',
               value: counts.ongoing,
-              bgColor: const Color(0xFFB6CEF8),
-              fgColor: const Color(0xFF3A5FEF),
+              icon: Icons.schedule_rounded,
+              gradientColors: [
+                const Color(0xFF3B82F6),
+                const Color(0xFF2563EB),
+              ],
               onPressed: onOngoing,
             ),
             _MyOrderCard(
               label: 'Pending',
               value: counts.pending,
-              bgColor: const Color(0xFFFDF5B9),
-              fgColor: const Color(0xFF454748),
+              icon: Icons.hourglass_empty_rounded,
+              gradientColors: [
+                const Color(0xFFF59E0B),
+                const Color(0xFFD97706),
+              ],
               onPressed: onPending,
             ),
           ],
@@ -65,49 +85,75 @@ class _MyOrderCard extends StatelessWidget {
   const _MyOrderCard({
     required this.label,
     required this.value,
-    required this.bgColor,
-    required this.fgColor,
+    required this.icon,
+    required this.gradientColors,
     required this.onPressed,
   });
 
   final String label;
   final int value;
-  final Color bgColor;
-  final Color fgColor;
+  final IconData icon;
+  final List<Color> gradientColors;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: MaterialButton(
-        color: bgColor,
-        onPressed: onPressed,
-        elevation: 0,
-        highlightElevation: 0,
-        padding: EdgeInsets.symmetric(vertical: 16.0.h),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0.r),
-        ),
-        child: Column(
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 14.0.spMin,
-                fontWeight: FontWeight.w500,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16.0.r),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: gradientColors.map((c) => c.withValues(alpha: 0.12)).toList(),
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            ),
-            Text(
-              '$value',
-              style: TextStyle(
-                color: fgColor,
-                fontSize: 20.0.spMin,
-                fontWeight: FontWeight.w800,
+              borderRadius: BorderRadius.circular(16.0.r),
+              border: Border.all(
+                color: gradientColors.first.withValues(alpha: 0.2),
+                width: 1.5,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: gradientColors.first.withValues(alpha: 0.1),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-          ],
+            padding: EdgeInsets.symmetric(vertical: 18.0.h, horizontal: 8.w),
+            child: Column(
+              children: <Widget>[
+                Icon(
+                  icon,
+                  color: gradientColors.last,
+                  size: 24.sp,
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  '$value',
+                  style: TextStyle(
+                    color: gradientColors.last,
+                    fontSize: 24.0.spMin,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: gradientColors.last.withValues(alpha: 0.85),
+                    fontSize: 13.0.spMin,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

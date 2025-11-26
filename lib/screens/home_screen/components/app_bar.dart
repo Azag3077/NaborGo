@@ -200,63 +200,111 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       surfaceTintColor: Colors.transparent,
-      backgroundColor: epicBlue,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       automaticallyImplyLeading: false,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.0.r)),
+      titleSpacing: 0,
+      flexibleSpace: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              epicBlue,
+              const Color(0xFF0557B8),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24.0.r)),
+          boxShadow: [
+            BoxShadow(
+              color: epicBlue.withValues(alpha: 0.3),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
       ),
-      titleSpacing: 16.0.w,
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Greeting
-                Text(
-                  'Hey, $firstname 👋',
-                  //'Hey, $firstname 👋🏽',
-                  style: Work4MeTextStyle.homeHeader.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20.0.spMin,
+      title: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Greeting
+                  Text(
+                    "Welcome back, $firstname! 👋",
+                    style: Work4MeTextStyle.homeHeader.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20.0.spMin,
+                      letterSpacing: -0.5,
+                    ),
                   ),
-                ),
-                4.0.verticalSpace,
-                // Subtitle
-                Row(
-                  children: [
-                    const Icon(Icons.work_outline, size: 16, color: Colors.white70),
-                    6.0.horizontalSpace,
-                    Text(
-                      'Check new requests',
-                      style: Work4MeTextStyle.homeHeader.copyWith(
-                        color: Colors.white70,
-                        fontSize: 14.0.spMin,
-                        fontWeight: FontWeight.w400,
-                      ),
+                  6.0.verticalSpace,
+                  // Subtitle
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.business_center_rounded,
+                          size: 14.sp,
+                          color: Colors.white,
+                        ),
+                        6.0.horizontalSpace,
+                        Text(
+                          "Ready to serve",
+                          style: Work4MeTextStyle.homeHeader.copyWith(
+                            color: Colors.white,
+                            fontSize: 13.0.spMin,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: onProfileImage ?? onProfile,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: onProfileImage ?? onProfile,
-            child: Hero(
-              tag: 'UserProfileImageFromHomeToAccountPage',
-              child: ProfileImage(
-                imageUrl: imageUrl,
-                dimension: 42.0.w,
-                onTap: onProfileImage ?? onProfile,
+                child: Hero(
+                  tag: 'UserProfileImageFromHomeToAccountPage',
+                  child: ProfileImage(
+                    imageUrl: imageUrl,
+                    dimension: 48.0.w,
+                    onTap: onProfileImage ?? onProfile,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(extraChildren.isEmpty ? 0 : 60.h),

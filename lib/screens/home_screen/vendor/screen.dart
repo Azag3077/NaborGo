@@ -272,101 +272,109 @@ class VendorNoOrdersBanner extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              epicBlue.withValues(alpha: 0.08),
-              epicBlue.withValues(alpha: 0.03),
+              const Color(0xFF10B981).withValues(alpha: 0.15),
+              const Color(0xFF34D399).withValues(alpha: 0.08),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: epicBlue.withValues(alpha: 0.18)),
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(
+            color: const Color(0xFF10B981).withValues(alpha: 0.25),
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+          padding: EdgeInsets.all(20.w),
           child: Row(
             children: [
-              // Illustration / icon block
+              // Icon with gradient background
               Container(
-                width: 56.w,
-                height: 56.w,
+                width: 64.w,
+                height: 64.w,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF10B981),
+                      const Color(0xFF059669),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: Center(
-                  child: Image.asset(
-                    ImageAssetNames.emptyFeed,
-                    // keep your empty-state illustration
-                    width: 32.w,
-                    height: 32.w,
-                    fit: BoxFit.contain,
+                  child: Icon(
+                    Icons.verified_rounded,
+                    size: 36.sp,
+                    color: Colors.white,
                   ),
                 ),
               ),
-              SizedBox(width: 14.w),
-              // Texts
+              SizedBox(width: 16.w),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // tiny pill
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 3.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                        border:
-                            Border.all(color: epicBlue.withValues(alpha: 0.22)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.inbox_outlined,
-                              size: 14.sp, color: epicBlue),
-                          SizedBox(width: 6.w),
-                          Text(
-                            'All caught up',
-                            style: Work4MeTextStyle.caption2Regular.copyWith(
-                              color: epicBlue,
-                              fontWeight: FontWeight.w600,
-                              height: 1,
-                            ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(4.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981),
+                            shape: BoxShape.circle,
                           ),
-                        ],
+                          child: Icon(
+                            Icons.check,
+                            size: 10.sp,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'ALL CAUGHT UP',
+                          style: TextStyle(
+                            color: const Color(0xFF059669),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11.spMin,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      'No New Orders',
+                      style: TextStyle(
+                        fontSize: 18.spMin,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF111827),
+                        height: 1.2,
                       ),
                     ),
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 6.h),
                     Text(
-                      'You have no new orders',
-                      style: Work4MeTextStyle.body2SemiBold.copyWith(
-                        fontSize: 16.spMin,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      'We’ll notify you the moment a customer requests your help.',
-                      style: Work4MeTextStyle.body3Regular.copyWith(
-                        color: Colors.black.withValues(alpha: 0.72),
-                        height: 1.25,
+                      "You're all set! We'll notify you instantly when a customer needs your service.",
+                      style: TextStyle(
+                        color: const Color(0xFF374151),
+                        height: 1.4,
                         fontSize: 13.spMin,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
