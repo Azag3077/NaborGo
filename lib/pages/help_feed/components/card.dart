@@ -100,9 +100,11 @@ class _TaskDetailsBaseCard extends StatelessWidget {
             Text(
               title,
               overflow: TextOverflow.ellipsis,
-              style: Work4MeTextStyle.postTitle,
+              style: (content == null || content!.isEmpty)
+                  ? Work4MeTextStyle.postContent
+                  : Work4MeTextStyle.postTitle,
             ),
-            if (content != null)
+            if (content != null && content!.isNotEmpty)
               ReadMoreText(
                 content!,
                 triggerMode: ReadMoreTriggerMode.none,

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/picked_image_container.dart';
 import '../../components/text_field_with_improve_with_ai.dart';
 import '../../constants/color_constants.dart';
-import '../../core/extensions/animation.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
 
@@ -201,15 +199,82 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              SizedBox(height: 16.0.h),
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 8.0.w),
-                child: Text(
-                  widget.id == null ? 'Post a request' : 'Update request',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20.0.spMin,
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 18.0.h, horizontal: 16.0.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      epicBlue.withValues(alpha: 0.03),
+                      Colors.white,
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.grey.shade100,
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(10.sp),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [epicBlue, epicBlue.withValues(alpha: 0.8)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: epicBlue.withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            widget.id == null ? Icons.waving_hand_rounded : Icons.edit_rounded,
+                            color: Colors.white,
+                            size: 24.sp,
+                          ),
+                        ),
+                        12.0.horizontalSpace,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.id == null ? 'Ask Your Neighbors' : 'Update Your Request',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 20.0.spMin,
+                                color: Colors.black87,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            2.0.verticalSpace,
+                            Text(
+                              widget.id == null 
+                                  ? 'Your community is ready to help'
+                                  : 'Edit your request details',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 13.0.spMin,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               Flexible(
@@ -235,17 +300,10 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           16.0.verticalSpace,
-
-                          // Title with icon
-                          const _SectionTitle(
-                            icon: Icons.help_outline,
-                            title: 'What help do you need today?',
-                          ),
-                          8.0.verticalSpace,
                           TextFieldWithImproveWithAi(
                             type: ImproveType.customerPost,
-                            hintText: 'Ex. Need a ladder '
-                                'for an hour. Who has one?',
+                            labelIcon: Icons.waving_hand_rounded,
+                            hintText: '🪜 Need a ladder? 🔧 Looking for a tool? Just ask!',
                             controller: _titleController,
                             validator: Validator.validateName,
                             onChanged: notifier.updateTitle,
@@ -254,76 +312,200 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                             minLines: 3,
                           ),
 
-                          2.0.verticalSpace,
+                          16.0.verticalSpace,
 
-                          // Description with icon
-                          const _SectionTitle(
-                            icon: Icons.sticky_note_2_outlined,
-                            title: 'Add details (Optional)',
-                          ),
-                          8.0.verticalSpace,
-
-                          TextFieldWithImproveWithAi(
-                            type: ImproveType.customerPost,
-                            hintText: 'Describe your request — '
-                                'your neighbors are ready to help',
-                            controller: _descriptionController,
-                            onChanged: notifier.updateDescription,
-                            maxLength: 400,
-                            maxLines: 4,
-                          ),
-                          2.0.verticalSpace,
-
-                          // Attachments with icon
-                          const _SectionTitle(
-                            icon: Icons.attach_file,
-                            title: 'Attachments (Optional)',
-                          ),
-                          8.0.verticalSpace,
-                          InkWell(
-                            onTap: () => _showAttachmentOptions(context, notifier),
-                            borderRadius: BorderRadius.circular(12.0.r),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 16.0.w),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Colors.grey.shade300),
-                                borderRadius: BorderRadius.circular(12.0.r),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(10.0.sp),
-                                    decoration: BoxDecoration(
-                                      color: epicBlue.withValues(alpha: 0.1),
-                                      shape: BoxShape.circle,
+                          if (_descriptionController.text.isNotEmpty || state.showOptionalField) ...[
+                            TextFieldWithImproveWithAi(
+                              type: ImproveType.customerPost,
+                              labelIcon: Icons.chat_bubble_outline_rounded,
+                              hintText: 'Add more details',
+                              controller: _descriptionController,
+                              onChanged: notifier.updateDescription,
+                              maxLength: 400,
+                              maxLines: 3,
+                            ),
+                            2.0.verticalSpace,
+                          ] else ...[
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => notifier.toggleOptionalField(),
+                                borderRadius: BorderRadius.circular(14.r),
+                                child: Ink(
+                                  padding: EdgeInsets.all(16.sp),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        epicBlue.withValues(alpha: 0.04),
+                                        epicBlue.withValues(alpha: 0.08),
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
                                     ),
-                                    child: Icon(
-                                      Icons.attach_file,
-                                      size: 22.0.sp,
-                                      color: epicBlue,
+                                    border: Border.all(
+                                      color: epicBlue.withValues(alpha: 0.15),
+                                      width: 1.5,
                                     ),
+                                    borderRadius: BorderRadius.circular(14.r),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: epicBlue.withValues(alpha: 0.05),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                  16.0.horizontalSpace,
-                                  Expanded(
-                                    child: Text(
-                                      state.filePaths.isEmpty 
-                                          ? 'Attach images' 
-                                          : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
-                                      style: TextStyle(
-                                        fontSize: 15.0.spMin,
-                                        fontWeight: FontWeight.w500,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.all(10.sp),
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.white,
+                                              epicBlue.withValues(alpha: 0.1),
+                                            ],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ),
+                                          borderRadius: BorderRadius.circular(10.r),
+                                          border: Border.all(
+                                            color: epicBlue.withValues(alpha: 0.15),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.edit_note_rounded,
+                                          size: 22.sp,
+                                          color: epicBlue,
+                                        ),
+                                      ),
+                                      14.0.horizontalSpace,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Want to add more?',
+                                              style: TextStyle(
+                                                fontSize: 15.0.spMin,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.black87,
+                                                letterSpacing: -0.2,
+                                              ),
+                                            ),
+                                            3.0.verticalSpace,
+                                            Text(
+                                              'Share extra details to help neighbors respond better',
+                                              style: TextStyle(
+                                                fontSize: 12.5.spMin,
+                                                fontWeight: FontWeight.w400,
+                                                color: Colors.grey.shade600,
+                                                height: 1.3,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      8.0.horizontalSpace,
+                                      Container(
+                                        padding: EdgeInsets.all(6.sp),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.8),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: 16.sp,
+                                          color: epicBlue,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            2.0.verticalSpace,
+                          ],
+
+                          Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => _showAttachmentOptions(context, notifier),
+                              borderRadius: BorderRadius.circular(12.0.r),
+                              child: Ink(
+                                padding: EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
+                                decoration: BoxDecoration(
+                                  color: state.filePaths.isEmpty 
+                                      ? Colors.grey.shade50
+                                      : epicBlue.withValues(alpha: 0.05),
+                                  border: Border.all(
+                                    color: state.filePaths.isEmpty 
+                                        ? Colors.grey.shade300 
+                                        : epicBlue.withValues(alpha: 0.3),
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0.r),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(8.0.sp),
+                                      decoration: BoxDecoration(
+                                        color: state.filePaths.isEmpty
+                                            ? Colors.grey.shade200
+                                            : epicBlue.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(8.0.r),
+                                      ),
+                                      child: Icon(
+                                        state.filePaths.isEmpty 
+                                            ? Icons.add_photo_alternate_outlined 
+                                            : Icons.check_circle_rounded,
+                                        size: 20.0.sp,
                                         color: state.filePaths.isEmpty 
                                             ? Colors.grey.shade600 
-                                            : Colors.black87,
+                                            : epicBlue,
                                       ),
                                     ),
-                                  ),
-                                  Icon(
-                                    Icons.arrow_forward_ios,
-                                    size: 16.0.sp,
-                                    color: Colors.grey.shade400,
-                                  ),
-                                ],
+                                    12.0.horizontalSpace,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            state.filePaths.isEmpty 
+                                                ? 'Add images' 
+                                                : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
+                                            style: TextStyle(
+                                              fontSize: 14.0.spMin,
+                                              fontWeight: FontWeight.w600,
+                                              color: state.filePaths.isEmpty 
+                                                  ? Colors.grey.shade700 
+                                                  : Colors.black87,
+                                            ),
+                                          ),
+                                          if (state.filePaths.isEmpty) ...[
+                                            1.0.verticalSpace,
+                                            Text(
+                                              'Tap to add photos',
+                                              style: TextStyle(
+                                                fontSize: 11.5.spMin,
+                                                color: Colors.grey.shade500,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 14.0.sp,
+                                      color: state.filePaths.isEmpty 
+                                          ? Colors.grey.shade400 
+                                          : epicBlue.withValues(alpha: 0.7),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -342,83 +524,81 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
               12.0.verticalSpace,
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+                padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 12.0.h),
                 child: SafeArea(
                   top: false,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: 400.w,
-                        minWidth: 280.w,
-                      ),
-                      child: Material(
-                        elevation: 2,
-                        borderRadius: BorderRadius.circular(40.0),
-                        clipBehavior: Clip.antiAlias,
-                        child: AppButton.filled(
-                          /* onPressed: () {
-
-                            showDialog(
+                  child: InkWell(
+                    onTap: (!state.hasChanged || state.isEmpty)
+                        ? () {}
+                        : () => notifier.onPostRequest(
                               context: context,
-                              builder: (_) => EditServiceDescriptionDialog(
-                                description: 'service.description',
-                                onSave: (description) async => true,
+                              formKey: _formKey,
+                              postId: widget.id,
+                              title: _titleController.text.trim(),
+                              description:
+                                  _descriptionController.text.trim(),
+                            ),
+                    borderRadius: BorderRadius.circular(30.0.r),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                      decoration: BoxDecoration(
+                        gradient: (!state.hasChanged || state.isEmpty)
+                            ? null
+                            : LinearGradient(
+                                colors: [epicBlue, const Color(0xFF0B5AB8)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
-                            );
-                            return;
-                          }, */
-                           onPressed: !state.hasChanged || state.isEmpty
-                               ? null
-                               : () => notifier.onPostRequest(
-                                     context: context,
-                                     formKey: _formKey,
-                                     postId: widget.id,
-                                     title: _titleController.text.trim(),
-                                     description:
-                                         _descriptionController.text.trim(),
-                                   ),
-                          padding: EdgeInsets.symmetric(
-                            vertical: 18.0.h,
-                            horizontal: 48.0.w,
+                        color: (!state.hasChanged || state.isEmpty)
+                            ? Colors.grey.shade300
+                            : null,
+                        borderRadius: BorderRadius.circular(30.0.r),
+                        boxShadow: (!state.hasChanged || state.isEmpty)
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: epicBlue.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            widget.id == null
+                                ? 'Ask Neighbors for Help'
+                                : 'Update Request',
+                            style: TextStyle(
+                              color: (!state.hasChanged || state.isEmpty)
+                                  ? Colors.grey.shade500
+                                  : Colors.white,
+                              fontSize: 16.0.spMin,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          text: widget.id == null
-                              ? 'Request Help'
-                              : 'Update request',
-                        ),
+                          8.0.horizontalSpace,
+                          Icon(
+                            widget.id == null
+                                ? Icons.waving_hand_rounded
+                                : Icons.check_circle_outline_rounded,
+                            color: (!state.hasChanged || state.isEmpty)
+                                ? Colors.grey.shade500
+                                : Colors.white,
+                            size: 20.0.sp,
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ).animateBaseButton(),
+              ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.title});
-
-  final IconData icon;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Icon(icon, size: 18.0.sp, color: Colors.blueGrey.shade700),
-        6.0.horizontalSpace,
-        Text(
-          title,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Colors.blueGrey.shade800,
-            fontSize: 13.5.sp,
-          ),
-        ),
-      ],
     );
   }
 }

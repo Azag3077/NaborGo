@@ -30,6 +30,7 @@ class _State {
     this.isEmpty = true,
     this.hasChanged = false,
     this.isUrgent = false,
+    this.showOptionalField = false,
     this.title = '',
     this.description = '',
     this.filePaths = const {},
@@ -38,6 +39,7 @@ class _State {
   final bool isEmpty;
   final bool hasChanged;
   final bool isUrgent;
+  final bool showOptionalField;
   final String title;
   final String description;
   final Set<String> filePaths;
@@ -46,6 +48,7 @@ class _State {
     bool? isEmpty,
     bool? hasChanged,
     bool? isUrgent,
+    bool? showOptionalField,
     String? title,
     String? description,
     Set<String>? filePaths,
@@ -54,6 +57,7 @@ class _State {
       isEmpty: isEmpty ?? this.isEmpty,
       hasChanged: hasChanged ?? this.hasChanged,
       isUrgent: isUrgent ?? this.isUrgent,
+      showOptionalField: showOptionalField ?? this.showOptionalField,
       title: title ?? this.title,
       description: description ?? this.description,
       filePaths: filePaths ?? this.filePaths,
@@ -77,6 +81,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void updateDescription(String value) =>
       state = state.copyWith(description: value);
+
+  void toggleOptionalField() => 
+      state = state.copyWith(showOptionalField: !state.showOptionalField);
 
   Future<Position> _getUserCurrentPosition() async =>
       _position = await Geolocator.getCurrentPosition();

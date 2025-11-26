@@ -26,6 +26,7 @@ class TextFieldWithImproveWithAi extends StatefulWidget {
     this.onChanged,
     this.labelIcon,
     this.label,
+    this.alignLabelWithHint = false,
     required this.hintText,
     required this.type,
   });
@@ -34,6 +35,7 @@ class TextFieldWithImproveWithAi extends StatefulWidget {
   final String? initialValue;
   final IconData? labelIcon;
   final String? label;
+  final bool alignLabelWithHint;
   final int? maxLength;
   final int? maxLines;
   final int? minLines;
@@ -119,6 +121,7 @@ class _TextInputWithImproveWithAiState
               hintText: widget.hintText,
               labelIcon: widget.labelIcon,
               label: widget.label,
+              alignLabelWithHint: widget.alignLabelWithHint,
               controller: _controller,
               margin: EdgeInsets.zero,
               textCapitalization: TextCapitalization.sentences,
