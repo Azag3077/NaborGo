@@ -225,11 +225,11 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.0.r)),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20.0.r)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 20,
+              blurRadius: 16,
               offset: const Offset(0, 6),
             ),
           ],
@@ -244,6 +244,7 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  8.0.verticalSpace,
                   // Greeting
                   Text(
                     '$_greeting, $firstname! 👋',
