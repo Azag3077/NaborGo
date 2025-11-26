@@ -50,10 +50,13 @@ class CurrentVendorProfilePage extends ConsumerWidget {
           return Column(
             children: <Widget>[
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
+                child: RefreshIndicator(
+                  onRefresh: () async => ref.refresh(provider.future),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
                       // Profile Header
                       Container(
                         margin: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 12.0.h),
@@ -147,10 +150,10 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                                 vertical: 5.0.h,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                                color: data.visibilityScore.bgColor,
                                 borderRadius: BorderRadius.circular(8.0.r),
                                 border: Border.all(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                                  color: data.visibilityScore.fgColor.withValues(alpha: 0.3),
                                   width: 1,
                                 ),
                               ),
@@ -159,7 +162,7 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                                 children: <Widget>[
                                   Icon(
                                     Icons.verified_rounded,
-                                    color: const Color(0xFF10B981),
+                                    color: data.visibilityScore.fgColor,
                                     size: 14.0.sp,
                                   ),
                                   2.0.verticalSpace,
@@ -168,7 +171,7 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                                     style: TextStyle(
                                       fontSize: 10.0.spMin,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF059669),
+                                      color: data.visibilityScore.fgColor,
                                     ),
                                   ),
                                 ],
@@ -177,70 +180,71 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      // Trust Score Alert Banner (Top Priority)
-                      Container(
-                        width: double.infinity,
-                        margin: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 16.0.h),
-                        padding: EdgeInsets.all(12.0.w),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.orange.shade50,
-                              Colors.orange.shade50.withValues(alpha: 0.3),
+                      // Trust Score Alert Banner (Only shown for Low trust level)
+                      if (data.trustLevel.toLowerCase() == 'low' && data.trustMessage != null)
+                        Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 16.0.h),
+                          padding: EdgeInsets.all(12.0.w),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.red.shade50,
+                                Colors.red.shade50.withValues(alpha: 0.3),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            border: Border.all(
+                              color: Colors.red.shade200,
+                              width: 1.5,
+                            ),
+                            borderRadius: BorderRadius.circular(12.0.r),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Container(
+                                padding: EdgeInsets.all(6.0.w),
+                                decoration: BoxDecoration(
+                                  color: Colors.red.shade100,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.warning_rounded,
+                                  color: Colors.red.shade700,
+                                  size: 18.0.sp,
+                                ),
+                              ),
+                              10.0.horizontalSpace,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      'Trust Score Alert',
+                                      style: TextStyle(
+                                        fontSize: 13.0.spMin,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.red.shade900,
+                                      ),
+                                    ),
+                                    3.0.verticalSpace,
+                                    Text(
+                                      data.trustMessage!,
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.red.shade800,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
                           ),
-                          border: Border.all(
-                            color: Colors.orange.shade200,
-                            width: 1.5,
-                          ),
-                          borderRadius: BorderRadius.circular(12.0.r),
                         ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Container(
-                              padding: EdgeInsets.all(6.0.w),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade100,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.warning_rounded,
-                                color: Colors.orange.shade700,
-                                size: 18.0.sp,
-                              ),
-                            ),
-                            10.0.horizontalSpace,
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    'Trust Score Alert',
-                                    style: TextStyle(
-                                      fontSize: 13.0.spMin,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.orange.shade900,
-                                    ),
-                                  ),
-                                  3.0.verticalSpace,
-                                  Text(
-                                    'Your trust score has dropped due to suspected offline transaction encouragement.',
-                                    style: TextStyle(
-                                      fontSize: 12.0.spMin,
-                                      color: Colors.orange.shade800,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                       // My Services Section
                       Padding(
                         padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 8.0.h),
@@ -328,13 +332,14 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                           ],
                         ),
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
           );
-        }
+        },
       ),
     );
   }

@@ -100,6 +100,7 @@ class VendorUser {
     required this.averageRating,
     required this.totalReviews,
     required this.trustLevel,
+    this.trustMessage,
     required this.visibilityScore,
     required this.vendorServices,
   });
@@ -110,6 +111,7 @@ class VendorUser {
   final num averageRating;
   final int totalReviews;
   final String trustLevel;
+  final String? trustMessage;
   final VisibilityScore visibilityScore;
   final List<VendorUserService> vendorServices;
 
@@ -122,6 +124,7 @@ class VendorUser {
       averageRating: avgRating == null ? 0 : (avgRating as num),
       totalReviews: json['totalReviews'],
       trustLevel: json['trustLevel'],
+      trustMessage: json['trustMessage'],
       visibilityScore: VisibilityScore.parse(json['visibilityScore']),
       vendorServices: List.from(json['vendorServices'])
           .map((e) => VendorUserService.fromJson(e))
@@ -136,6 +139,7 @@ class VendorUser {
     double? averageRating,
     int? totalReviews,
     String? trustLevel,
+    String? trustMessage,
     VisibilityScore? visibilityScore,
     List<VendorUserService>? vendorServices,
   }) {
@@ -146,6 +150,7 @@ class VendorUser {
       averageRating: averageRating ?? this.averageRating,
       totalReviews: totalReviews ?? this.totalReviews,
       trustLevel: trustLevel ?? this.trustLevel,
+      trustMessage: trustMessage ?? this.trustMessage,
       visibilityScore: visibilityScore ?? this.visibilityScore,
       vendorServices: vendorServices ?? this.vendorServices,
     );
@@ -165,22 +170,22 @@ enum VisibilityScore {
   Color get bgColor {
     switch (this) {
       case $Low:
-        return const Color(0xFFE0F7FA); // Light teal
+        return const Color(0xFFFFEBEE); // Light red - low visibility is bad
       case $Medium:
         return const Color(0xFFFFF3E0); // Light orange
       case $High:
-        return const Color(0xFFFFEBEE); // Light red
+        return const Color(0xFFE0F7FA); // Light teal - high visibility is good
     }
   }
 
   Color get fgColor {
     switch (this) {
       case $Low:
-        return const Color(0xFF006064); // Dark teal
+        return const Color(0xFFB71C1C); // Dark red - low visibility is bad
       case $Medium:
         return const Color(0xFFE65100); // Deep orange
       case $High:
-        return const Color(0xFFB71C1C); // Dark red
+        return const Color(0xFF006064); // Dark teal - high visibility is good
     }
   }
 }

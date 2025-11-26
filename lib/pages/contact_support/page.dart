@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/text_fields.dart';
 import '../../constants/color_constants.dart';
-import '../../core/extensions/animation.dart';
 import '../../utils/providers.dart';
 import '../../utils/validators.dart';
 import 'provider.dart';
@@ -65,65 +63,33 @@ class ContactSupportPage extends ConsumerWidget {
                 ),
               ),
               24.0.verticalSpace,
-              Padding(
-                padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                child: Text.rich(
-                  style: TextStyle(
-                    fontSize: 16.0.spMin,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF121A2C),
-                  ),
-                  TextSpan(text: 'Subject ', children: <InlineSpan>[
-                    TextSpan(
-                      text: '(Required)',
-                      style: TextStyle(
-                        fontSize: 12.0.spMin,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
               CustomTextFormField(
                 radius: 12.0.r,
+                labelIcon: Icons.subject_rounded,
+                label: 'Subject',
+                hintText: 'Brief description of your issue',
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: notifier.updateSubject,
                 validator: Validator.validateName,
               ),
-              Padding(
-                padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                child: Text(
-                  'Message',
-                  style: TextStyle(
-                    fontSize: 16.0.spMin,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF121A2C),
-                  ),
-                ),
-              ),
               CustomTextFormField(
                 radius: 12.0.r,
-                maxLines: 4,
-                hintText: 'Leave a message...',
+                labelIcon: Icons.message_outlined,
+                label: 'Message',
+                maxLines: 5,
+                minLines: 4,
+                alignLabelWithHint: true,
+                hintText: 'Describe your issue in detail...',
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: notifier.updateMessage,
               ),
               if (userprofile!.isGuest) ...[
-                Padding(
-                  padding: EdgeInsets.only(left: 2.0.w, bottom: 4.0.h),
-                  child: Text(
-                    'Contact',
-                    style: TextStyle(
-                      fontSize: 16.0.spMin,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF121A2C),
-                    ),
-                  ),
-                ),
                 CustomTextFormField(
                   radius: 12.0.r,
+                  labelIcon: Icons.contact_mail_outlined,
+                  label: 'Contact Information',
                   hintText: 'Email or phone number',
-                  textCapitalization: TextCapitalization.sentences,
+                  textCapitalization: TextCapitalization.none,
                   validator: Validator.validateEmailOrPhoneNumber,
                   onChanged: notifier.updateContact,
                 ),
@@ -131,27 +97,71 @@ class ContactSupportPage extends ConsumerWidget {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 0),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: borderColor,
-                  spreadRadius: 2,
-                  blurRadius: 5,
-                  offset: const Offset(0, 3),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(16.0.sp),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14.r),
+                  gradient: LinearGradient(
+                    colors: [epicBlue, const Color(0xFF0B5AB8)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: epicBlue.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => notifier.onSubmit(context, _formKey),
+                    borderRadius: BorderRadius.circular(14.r),
+                    child: Container(
+                      height: 56.h,
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Submit Request',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Icon(
+                            Icons.send_rounded,
+                            color: Colors.white,
+                            size: 20.sp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
-            child: AppButton.filled(
-              onPressed: () => notifier.onSubmit(context, _formKey),
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              text: 'Submit',
-            ),
-          ).animateBaseButton(),
+          ),
         ),
       ),
     );
