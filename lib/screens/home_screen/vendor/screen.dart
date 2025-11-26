@@ -8,6 +8,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
 import '../../../main.dart';
+import '../../../pages/current_vendor_profile/provider.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -60,8 +61,13 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     final docAsync = ref.watch(vendorDocumentFutureProvider);
     final statAsync = ref.watch(vendorStatisticsFutureProvider);
     final commAsync = ref.watch(communityTabProvider);
+    final vendorProfileAsync = ref.watch(currentVendorProfilePageProvider);
 
     final commNotifier = ref.read(communityTabProvider.notifier);
+    
+    // Determine availability from vendor services
+    final hasActiveService = vendorProfileAsync.value?.vendorServices
+        .any((service) => service.isActive) ?? true;
 
     return Scaffold(
       appBar: VendorHomeAppBar(
@@ -69,6 +75,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
         firstname: userProfile.firstName,
         imageUrl: userProfile.photoFileUri,
         onProfile: () => mainNotifier.onProfile(context),
+        isActive: hasActiveService,
       ),
       body: Builder(
         builder: (BuildContext context) {
@@ -272,52 +279,58 @@ class VendorNoOrdersBanner extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              epicBlue.withValues(alpha: 0.08),
-              epicBlue.withValues(alpha: 0.03),
+              const Color(0xFF10B981).withValues(alpha: 0.06),
+              Colors.white,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: epicBlue.withValues(alpha: 0.18)),
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(
+            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF10B981).withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           child: Row(
             children: [
-              // Illustration / icon block
+              // Icon with gradient background
               Container(
-                width: 56.w,
-                height: 56.w,
+                width: 52.w,
+                height: 52.w,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF10B981),
+                      const Color(0xFF059669),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: Center(
-                  child: Image.asset(
-                    ImageAssetNames.emptyFeed,
-                    // keep your empty-state illustration
-                    width: 32.w,
-                    height: 32.w,
-                    fit: BoxFit.contain,
-                  ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 26.sp,
+                  color: Colors.white,
                 ),
               ),
-              SizedBox(width: 14.w),
+              SizedBox(width: 16.w),
               // Texts
               Expanded(
                 child: Column(
@@ -327,46 +340,41 @@ class VendorNoOrdersBanner extends StatelessWidget {
                     // tiny pill
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 3.h,
+                        horizontal: 10.w,
+                        vertical: 4.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                        border:
-                            Border.all(color: epicBlue.withValues(alpha: 0.22)),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.inbox_outlined,
-                              size: 14.sp, color: epicBlue),
-                          SizedBox(width: 6.w),
-                          Text(
-                            'All caught up',
-                            style: Work4MeTextStyle.caption2Regular.copyWith(
-                              color: epicBlue,
-                              fontWeight: FontWeight.w600,
-                              height: 1,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'All Caught Up',
+                        style: TextStyle(
+                          color: const Color(0xFF059669),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 10.spMin,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 10.h),
                     Text(
-                      'You have no new orders',
-                      style: Work4MeTextStyle.body2SemiBold.copyWith(
+                      "You're All Set!",
+                      style: TextStyle(
                         fontSize: 16.spMin,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF111827),
+                        height: 1.2,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 6.h),
                     Text(
-                      'We’ll notify you the moment a customer requests your help.',
-                      style: Work4MeTextStyle.body3Regular.copyWith(
-                        color: Colors.black.withValues(alpha: 0.72),
-                        height: 1.25,
+                      "No pending orders. We'll notify you when a customer requests your service.",
+                      style: TextStyle(
+                        color: const Color(0xFF6B7280),
+                        height: 1.4,
                         fontSize: 13.spMin,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

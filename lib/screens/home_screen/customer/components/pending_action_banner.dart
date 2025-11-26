@@ -233,20 +233,16 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   List<Widget> _buildActions(final RegularOrderStatus status) {
     final List<Widget> actions = <Widget>[];
-
-    // Only show "View Order" button if user is not currently on that order page
-    final bool isViewingThisOrder = widget.activeOrderId == widget.order.id;
-    if (!isViewingThisOrder) {
-      actions.add(
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 150.0.w),
-          child: CustomFilledButton(
-            text: 'View Order',
-            onPressed: widget.onViewOrder,
-          ),
+    
+    actions.add(
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 150.0.w),
+        child: CustomFilledButton(
+          text: 'View Order',
+          onPressed: widget.onViewOrder,
         ),
-      );
-    }
+      ),
+    );
 
     if (_isCustomer) {
       switch (status) {
@@ -327,7 +323,6 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Active:
-      case RegularOrderStatus.$Lost:
         return _isCustomer
             ? 'Waiting for the vendor to accept your request.'
             : 'Review the details and accept if suitable.';

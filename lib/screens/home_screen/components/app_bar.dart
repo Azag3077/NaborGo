@@ -182,6 +182,7 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onProfileImage,
     this.onProfileName,
     this.onProfile,
+    this.isActive = true,
   });
 
   final double? toolbarHeight;
@@ -191,72 +192,154 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileImage;
   final VoidCallback? onProfileName;
   final VoidCallback? onProfile;
+  final bool isActive;
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 
   @override
   Size get preferredSize =>
-      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + (extraChildren.isEmpty ? 0 : 60.h));
+      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 4.h + (extraChildren.isEmpty ? 0 : 60.h));
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       surfaceTintColor: Colors.transparent,
-      backgroundColor: epicBlue,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       automaticallyImplyLeading: false,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(12.0.r)),
+      titleSpacing: 0,
+      toolbarHeight: toolbarHeight,
+      flexibleSpace: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              epicBlue,
+              const Color(0xFF0445A0),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20.0.r)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
       ),
-      titleSpacing: 16.0.w,
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Greeting
-                Text(
-                  'Hey, $firstname 👋',
-                  //'Hey, $firstname 👋🏽',
-                  style: Work4MeTextStyle.homeHeader.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20.0.spMin,
+      title: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.0.w),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  8.0.verticalSpace,
+                  // Greeting
+                  Text(
+                    '$_greeting, $firstname! 👋',
+                    style: Work4MeTextStyle.homeHeader.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 21.0.spMin,
+                      letterSpacing: -0.3,
+                      height: 1,
+                    ),
                   ),
-                ),
-                4.0.verticalSpace,
-                // Subtitle
-                Row(
-                  children: [
-                    const Icon(Icons.work_outline, size: 16, color: Colors.white70),
-                    6.0.horizontalSpace,
-                    Text(
-                      'Check new requests',
-                      style: Work4MeTextStyle.homeHeader.copyWith(
-                        color: Colors.white70,
-                        fontSize: 14.0.spMin,
-                        fontWeight: FontWeight.w400,
+                  10.0.verticalSpace,
+                  // Availability badge
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: isActive 
+                        ? const Color(0xFF10B981).withValues(alpha: 0.25)
+                        : Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: isActive 
+                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                          : Colors.white.withValues(alpha: 0.3),
+                        width: 1.5,
                       ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 7.w,
+                          height: 7.w,
+                          decoration: BoxDecoration(
+                            color: isActive 
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFEF4444),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: (isActive 
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFEF4444)).withValues(alpha: 0.5),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                        6.0.horizontalSpace,
+                        Text(
+                          isActive ? 'Available' : 'Not Available',
+                          style: Work4MeTextStyle.homeHeader.copyWith(
+                            color: Colors.white,
+                            fontSize: 12.0.spMin,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: onProfileImage ?? onProfile,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: onProfileImage ?? onProfile,
-            child: Hero(
-              tag: 'UserProfileImageFromHomeToAccountPage',
-              child: ProfileImage(
-                imageUrl: imageUrl,
-                dimension: 42.0.w,
-                onTap: onProfileImage ?? onProfile,
+                child: Hero(
+                  tag: 'UserProfileImageFromHomeToAccountPage',
+                  child: ProfileImage(
+                    imageUrl: imageUrl,
+                    dimension: 48.0.w,
+                    onTap: onProfileImage ?? onProfile,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(extraChildren.isEmpty ? 0 : 60.h),

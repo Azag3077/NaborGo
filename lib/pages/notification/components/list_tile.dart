@@ -17,12 +17,21 @@ class NotificationListTile extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final bool isRead = notification.isRead;
+    final bool isActive = notification.isActive;
 
     // Visual tokens
-    final Color bg = isRead ? Colors.white : tileColor;
-    final Color iconBg = isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB);
-    const Color textPrimary = Color(0xFF0E0E0E);
-    const Color textSecondary = Color(0xFF848484);
+    final Color bg = !isActive 
+        ? const Color(0xFFF5F5F5)
+        : (isRead ? Colors.white : tileColor);
+    final Color iconBg = !isActive
+        ? const Color(0xFFE0E0E0)
+        : (isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB));
+    final Color textPrimary = !isActive 
+        ? const Color(0xFF9E9E9E)
+        : const Color(0xFF0E0E0E);
+    final Color textSecondary = !isActive 
+        ? const Color(0xFFBDBDBD)
+        : const Color(0xFF848484);
 
     return Material(
       color: Colors.transparent,
@@ -82,16 +91,30 @@ class NotificationListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      notification.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.0.spMin,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                        height: 1.2,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notification.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.0.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: textPrimary,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                        if (!isActive) ...[
+                          4.0.horizontalSpace,
+                          Icon(
+                            Icons.info_outline,
+                            size: 14.0.sp,
+                            color: const Color(0xFF9E9E9E),
+                          ),
+                        ],
+                      ],
                     ),
                     4.0.verticalSpace,
                     if (notification.message != null &&

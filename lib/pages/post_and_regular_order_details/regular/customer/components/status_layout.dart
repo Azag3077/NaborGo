@@ -786,7 +786,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
               _BoldTextSpan('Order completed successfully! ✓'),
               const TextSpan(text: '\n\n', style: TextStyle(height: .3)),
               const TextSpan(
-                text: 'Thank you for using Naborgo. '
+                text: 'Thank you for using NaborGo. '
                     'Your payment has been processed and the vendor has been paid.',
               ),
             ],
