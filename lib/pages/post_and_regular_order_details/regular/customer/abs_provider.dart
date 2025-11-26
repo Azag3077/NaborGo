@@ -40,7 +40,7 @@ abstract class VendorRegularOrderNotifier<State,
 
   Future<void> _onResume() async {
     _onStart();
-    state = await AsyncValue.guard(() async => await fetchData(arg));
+    state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
     _mainNotifier.updateSilentlyReloading(false);
   }
 

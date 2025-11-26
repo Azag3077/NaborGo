@@ -120,6 +120,19 @@ class RegularOrderDetailsPage extends ConsumerWidget {
     }
 
     final pageProvider_ = customerRegularOrderDetailsAsyncNotifierProvider(arg);
+    
+    // Check if this is the latest order only when order is cancelled
+    bool isLatestOrder = true;
+    if (order.status.isCancelled && ref.exists(customerOrdersPageProvider)) {
+      final ordersList = ref.read(customerOrdersPageProvider).value?.data;
+      if (ordersList != null && ordersList.isNotEmpty) {
+        final latestOrder = ordersList.reduce((a, b) => 
+          a.createdOn.isAfter(b.createdOn) ? a : b
+        );
+        isLatestOrder = latestOrder.id == orderId;
+      }
+    }
+    
     return MainCustomerRegularOrderPage(
       order: order,
       details: details as CustomerOrderDetails?,
@@ -130,6 +143,7 @@ class RegularOrderDetailsPage extends ConsumerWidget {
       mainNotifier: ref.read(mainProvider.notifier),
       pageNotifier: ref.read(pageProvider_.notifier),
       onRefresh: () => ref.refresh(pageProvider.future),
+      isLatestOrder: isLatestOrder,
     );
   }
 }

@@ -989,12 +989,18 @@ class VendorOrderStatusLayout extends StatelessWidget {
 
       case RegularOrderStatus.$Cancelled:
         color = Colors.red;
-        body = Text(
-          '${details.cancelledByCurrentUser ? 'You' : 'The customer'}'
-          ' canceled your request.',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: pryRed,
+        body = Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(
+                text: '${details.cancelledByCurrentUser ? 'You' : 'The customer'}'
+                    ' canceled your request.',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: pryRed,
+                ),
+              ),
+            ],
           ),
         );
     }

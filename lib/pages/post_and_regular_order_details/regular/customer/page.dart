@@ -21,6 +21,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
     required this.mainNotifier,
     required this.pageNotifier,
     required this.onRefresh,
+    this.isLatestOrder = true,
   });
 
   final CustomerOrderDetails? details;
@@ -32,6 +33,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
   final OrderDetailsPageNotifier mainNotifier;
   final CustomerRegularOrderNotifier pageNotifier;
   final RefreshCallback onRefresh;
+  final bool isLatestOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +68,14 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                     // if (!isLoading)
                     CustomerOrderStatusLayout(
                       details: details,
+                      order: order,
                       username: username.split(' ').first,
                       currentUserId: currentUserId,
                       isAccepting: mainState.isAccepting,
                       isCanceling: mainState.isCanceling,
                       isConfirmingProgress: mainState.isConfirmingProgress,
                       isReportingNotStarted: mainState.isReportingNotStarted,
+                      isLatestOrder: isLatestOrder,
                       onAcceptPrice: () =>
                           pageNotifier.onAcceptOrderPrice(context),
                       onCancelOrder: () => pageNotifier.onCancelOrder(context),

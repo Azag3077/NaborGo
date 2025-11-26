@@ -4,10 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../components/app_buttons.dart';
 import '../../../../../../components/chat_button.dart';
+import '../../../../../../components/spinner.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
 import '../../../../../data/models/orders.dart';
+import '../../../../../data/models/service.dart';
+import '../../../../../data/network/api_services/services.dart';
+import '../../../../../pages/vendors/page.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
 class _BoldTextSpan extends WidgetSpan {
@@ -25,6 +29,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
   const CustomerOrderStatusLayout({
     super.key,
     required this.details,
+    required this.order,
     required this.username,
     required this.isAccepting,
     required this.isCanceling,
@@ -38,9 +43,12 @@ class CustomerOrderStatusLayout extends StatelessWidget {
     required this.onConfirmInProgress,
     required this.onServiceHasStarted,
     required this.onViewDisputeThread,
+    this.isLatestOrder = true,
   });
 
   final CustomerOrderDetails? details;
+  final RegularOrder order;
+  final bool isLatestOrder;
   final String username;
   final bool isAccepting;
   final bool isCanceling;
@@ -787,21 +795,89 @@ class CustomerOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
         color = Colors.red;
+        final isPostOrder = order.postId != null;
+        
+        // Check if order was cancelled within last 24 hours and is the latest order
+        final cancelledAt = order.statusDateChanged;
+        final hoursSinceCancellation = DateTime.now().difference(cancelledAt).inHours;
+        final showRecommendation = hoursSinceCancellation < 24 && isLatestOrder;
+        
         body = Text.rich(
           TextSpan(
             children: <InlineSpan>[
               TextSpan(
-                text: '${details.cancelledByCurrentUser ? 'You' : 'The vendor'}'
-                    ' canceled your request.\n',
+                text: '${details.cancelledByCurrentUser ? 'You' : isPostOrder ? 'The helper' : 'The vendor'}'
+                    ' canceled your ${isPostOrder ? 'post' : 'request'}.',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: pryRed,
                 ),
               ),
-              const TextSpan(
-                text: 'You may choose another '
-                    'vendor or re-post your request.',
-              ),
+              if (showRecommendation) ...[
+                const TextSpan(
+                  text: '\nNeed help? ',
+                ),
+                TextSpan(
+                  text: isPostOrder ? 'Re-post your request' : 'Request a new vendor',
+                  style: const TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Colors.blue,
+                  ),
+                  recognizer: TapGestureRecognizer()
+                    ..onTap = () async {
+                      if (isPostOrder) {
+                        // Navigate back to home screen for post orders
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      } else {
+                        // For regular orders, search for the service and navigate to vendors list
+                        final serviceName = details.serviceName;
+                        if (serviceName != null) {
+                          // Show loading dialog
+                          showSpinnerDialog(context, canPop: false);
+                          
+                          try {
+                            // Search for the service by name
+                            final response = await ServicesController.getServices(
+                              searchTerm: serviceName,
+                              pageSize: 10,
+                            );
+                            
+                            // Find exact match or first match
+                            final service = response.services.firstWhere(
+                              (s) => s.name.toLowerCase() == serviceName.toLowerCase(),
+                              orElse: () => response.services.isNotEmpty 
+                                ? response.services.first 
+                                : throw Exception('Service not found'),
+                            );
+                            
+                            // Close loading dialog and navigate to vendors list
+                            if (context.mounted) {
+                              Navigator.of(context).pop(); // Close spinner
+                              Navigator.of(context).pushNamed(
+                                VendorsPage.routeName,
+                                arguments: service,
+                              );
+                            }
+                          } catch (e) {
+                            // Close loading dialog and navigate to home screen on error
+                            if (context.mounted) {
+                              Navigator.of(context).pop(); // Close spinner
+                              Navigator.of(context).popUntil((route) => route.isFirst);
+                            }
+                          }
+                        } else {
+                          // If no service name, navigate to home screen
+                          Navigator.of(context).popUntil((route) => route.isFirst);
+                        }
+                      }
+                    },
+                ),
+                const TextSpan(
+                  text: '.',
+                ),
+              ],
             ],
           ),
         );
