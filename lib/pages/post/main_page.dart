@@ -202,16 +202,28 @@ class MainDetailsPage extends ConsumerWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Your Offer',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14.sp,
-                                        color: Colors.green.shade800,
-                                      ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'You offered ',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13.5.sp,
+                                            color: Colors.grey.shade700,
+                                          ),
+                                        ),
+                                        Text(
+                                          offer!.price.toPrice(),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14.sp,
+                                            color: Colors.green.shade700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     Text(
-                                      'Offer sent',
+                                      'Waiting for acceptance',
                                       style: TextStyle(
                                         fontSize: 11.sp,
                                         color: Colors.green.shade600,
@@ -221,43 +233,6 @@ class MainDetailsPage extends ConsumerWidget {
                                   ],
                                 ),
                               ),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 6.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.05),
-                                      blurRadius: 4,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.payments_rounded,
-                                      size: 16.sp,
-                                      color: Colors.green.shade700,
-                                    ),
-                                    6.0.horizontalSpace,
-                                    Text(
-                                      offer!.price.toPrice(),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14.sp,
-                                        color: Colors.green.shade700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              8.0.horizontalSpace,
                               InkWell(
                                 onTap: onMoreOption,
                                 borderRadius: BorderRadius.circular(8.r),
