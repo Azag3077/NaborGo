@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/text_fields.dart';
 import '../../core/extensions/animation.dart';
 import '../../core/extensions/num.dart';
@@ -119,27 +118,78 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              SizedBox(height: 16.0.h),
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.0.w, 0.0.w, 16.0.w, 2.0.w),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 18.0.h, horizontal: 16.0.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20.0.r),
+                    topRight: Radius.circular(20.0.r),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.grey.shade200,
+                      width: 1,
+                    ),
+                  ),
+                ),
                 child: Column(
-                  children: <Widget>[
-                    Text(
-                      '${widget.offer == null ? '' : 'Edit '}Offer help',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20.0.spMin,
-                      ),
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(10.sp),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0xFF066DD1).withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            widget.offer == null ? Icons.diversity_3_rounded : Icons.edit_rounded,
+                            color: Colors.white,
+                            size: 24.sp,
+                          ),
+                        ),
+                        12.0.horizontalSpace,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.offer == null ? 'Offer Your Help' : 'Edit Your Offer',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 20.0.spMin,
+                                color: Colors.black87,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            2.0.verticalSpace,
+                            Text(
+                              widget.offer == null 
+                                  ? 'Set your price and help a neighbor'
+                                  : 'Update your offer details',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 13.0.spMin,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    Text(
-                      'Propose a fair price',
-                      style: TextStyle(
-                        color: Colors.blueGrey.shade600,
-                        fontSize: 12.5.sp,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    4.0.verticalSpace,
                   ],
                 ),
               ),
@@ -171,13 +221,11 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           // Media summary (if any)
 
                           // Amount
-                          const _SectionTitle(
-                            icon: Icons.payments_outlined,
-                            title: 'Amount',
-                          ),
-                          8.0.verticalSpace,
                           CustomTextFormField(
-                            hintText: 'Enter your price',
+                            hideLabelText: true,
+                            label: 'Your Price',
+                            labelIcon: Icons.payments_rounded,
+                            hintText: 'Enter your price (e.g., ₦5,000)',
                             prefixIcon: Container(
                               alignment: Alignment.centerRight,
                               padding: EdgeInsets.only(right: 6.0.w),
@@ -200,11 +248,14 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             style: helperStyle,
                           ),
 
-                          14.0.verticalSpace,
-
-                          const _SectionTitle(
-                            icon: Icons.sell_outlined,
-                            title: 'Suggested prices',
+                          8.0.verticalSpace,
+                          Text(
+                            '💡 Quick suggestions',
+                            style: TextStyle(
+                              fontSize: 13.0.spMin,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
                           ),
                           8.0.verticalSpace,
                           _PricePresetChips(
@@ -219,15 +270,11 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                           16.0.verticalSpace,
 
                           // Note (Optional)
-                          const _SectionTitle(
-                            icon: Icons.sticky_note_2_outlined,
-                            title: 'Note to requester (Optional)',
-                          ),
-                          8.0.verticalSpace,
                           CustomTextFormField(
-                            labelText: 'Short note (Optional)',
-                            hintText: 'Describe how you can '
-                                'help or any requirements',
+                            hideLabelText: true,
+                            label: 'Add a Note (Optional)',
+                            labelIcon: Icons.chat_bubble_outline_rounded,
+                            hintText: 'E.g., "I can help today!" or share your experience',
                             onChanged: notifier.updateDescription,
                             textCapitalization: TextCapitalization.sentences,
                             maxLength: 400,
@@ -249,33 +296,71 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
               // Bottom action with elongated CTA
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: 400.w, // elongated on larger devices
-                      minWidth: 280.w, // still elongated on small devices
-                    ),
-                    child: Material(
-                      elevation: 2,
-                      borderRadius: BorderRadius.circular(40.0),
-                      clipBehavior: Clip.antiAlias,
-                      child: AppButton.filled(
-                        onPressed: state.priceInNum == 0 || !hasChanged
-                            ? null
-                            : () => notifier.onPostRequest(
-                                  context,
-                                  _formKey,
-                                  widget.postId,
-                                  widget.pageIsActive,
-                                  widget.offer,
-                                ),
-                        padding: EdgeInsets.symmetric(
-                          vertical: 18.0.h,
-                          horizontal: 48.0.w,
+                padding: EdgeInsets.fromLTRB(16.0.w, 8.0.h, 16.0.w, 12.0.h),
+                child: Container(
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    gradient: state.priceInNum == 0 || !hasChanged
+                        ? null
+                        : LinearGradient(
+                            colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                    color: state.priceInNum == 0 || !hasChanged
+                        ? Colors.grey.shade300
+                        : null,
+                    borderRadius: BorderRadius.circular(40.0.r),
+                    boxShadow: state.priceInNum == 0 || !hasChanged
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Color(0xFF066DD1).withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: state.priceInNum == 0 || !hasChanged
+                          ? null
+                          : () => notifier.onPostRequest(
+                                context,
+                                _formKey,
+                                widget.postId,
+                                widget.pageIsActive,
+                                widget.offer,
+                              ),
+                      borderRadius: BorderRadius.circular(40.0.r),
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              widget.offer == null ? 'Send Offer' : 'Update Offer',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.3,
+                                color: state.priceInNum == 0 || !hasChanged
+                                    ? Colors.grey.shade500
+                                    : Colors.white,
+                              ),
+                            ),
+                            8.horizontalSpace,
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 20.sp,
+                              color: state.priceInNum == 0 || !hasChanged
+                                  ? Colors.grey.shade500
+                                  : Colors.white,
+                            ),
+                          ],
                         ),
-                        text: '${widget.offer == null ? '' : 'Edit '}'
-                            'Offer help',
                       ),
                     ),
                   ),
@@ -285,31 +370,6 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.title});
-
-  final IconData icon;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Icon(icon, size: 18.0.sp, color: Colors.blueGrey.shade700),
-        6.0.horizontalSpace,
-        Text(
-          title,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Colors.blueGrey.shade800,
-            fontSize: 13.5.sp,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -194,7 +194,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   readOnly: widget.readOnly,
                   decoration: InputDecoration(
                   alignLabelWithHint: widget.alignLabelWithHint,
-                  labelText: widget.label,
+                  labelText: widget.hideLabelText ? null : widget.label,
                   hintText: widget.hintText,
                   helperText: widget.helperText,
                   helperStyle: TextStyle(
@@ -219,7 +219,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     fontWeight: FontWeight.w400,
                     fontSize: 15.0.spMin,
                     letterSpacing: 0.3,
-                    height: 1.4,
+                    height: 1.5,
                   ),
                   prefixIcon: widget.prefixIcon ?? (widget.labelIcon != null 
                     ? Padding(
