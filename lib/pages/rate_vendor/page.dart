@@ -17,26 +17,28 @@ class RateVendorPage extends ConsumerWidget {
     final rating = ref.watch(rateVendorPageProvider);
     final notifier = ref.read(rateVendorPageProvider.notifier);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.white,
-        title: Text(
-          'Rate Your Experience',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w700,
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        backgroundColor: Colors.grey.shade50,
+        appBar: AppBar(
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          backgroundColor: Colors.white,
+          title: Text(
+            'Rate Your Experience',
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
+        body: ListView(
+          padding: EdgeInsets.symmetric(vertical: 16.h),
           children: <Widget>[
-            // Header section with gradient background
-            Container(
+                // Header section with gradient background
+                Container(
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -161,6 +163,7 @@ class RateVendorPage extends ConsumerWidget {
                       key: _formKey,
                       child: TextField(
                         maxLines: 6,
+                        scrollPadding: EdgeInsets.only(bottom: 200.h),
                         onTapOutside: (_) =>
                             FocusManager.instance.primaryFocus?.unfocus(),
                         onChanged: notifier.onReviewChanged,
