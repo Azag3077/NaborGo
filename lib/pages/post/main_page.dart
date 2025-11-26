@@ -234,12 +234,26 @@ class MainDetailsPage extends ConsumerWidget {
                               ),
                               12.0.horizontalSpace,
                               Expanded(
-                                child: Text(
-                                  'Your Offer',
-                                  style: Work4MeTextStyle.postTitle.copyWith(
-                                    color: epicBlue,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Your Offer to Help',
+                                      style: Work4MeTextStyle.postTitle.copyWith(
+                                        color: epicBlue,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    2.0.verticalSpace,
+                                    Text(
+                                      'You\'ve offered to help with this request',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: Colors.grey.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               IconButton(
