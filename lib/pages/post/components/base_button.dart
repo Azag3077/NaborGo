@@ -87,6 +87,7 @@ class ActionButton extends StatelessWidget {
       switch (status!) {
         case RegularOrderStatus.$Available:
           text = 'Offer help';
+          icon = Icon(Icons.send_rounded, size: 20.sp);
           callback = onPostOffer;
 
         case RegularOrderStatus.$Pending:

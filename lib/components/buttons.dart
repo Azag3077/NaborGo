@@ -69,59 +69,77 @@ class CustomFilledButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(12.0.r);
+    final borderRadius = BorderRadius.circular(40.0.r);
+    final isInactive = isLoading || isDisabled;
+    
     return GestureDetector(
       onTap: _onTap,
-      child: DecoratedBox(
+      child: Container(
+        height: 48.h,
         decoration: BoxDecoration(
+          gradient: isInactive
+              ? null
+              : LinearGradient(
+                  colors: [const Color(0xFF066DD1), const Color(0xFF0B5AB8)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+          color: isInactive ? disabledButtonBgColor : null,
           borderRadius: borderRadius,
-          boxShadow: <BoxShadow>[
-            if (!isDisabled && !isLoading)
-              BoxShadow(
-                color: const Color(0xFF88B2F0),
-                offset: Offset(0, 4.0.h),
-                blurRadius: 20.0.r,
-              ),
-          ],
+          boxShadow: isInactive
+              ? null
+              : <BoxShadow>[
+                  BoxShadow(
+                    color: const Color(0xFF066DD1).withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: Offset(0, 3),
+                  ),
+                ],
         ),
-        child: FilledButton(
-          onPressed: isLoading || isDisabled ? null : onPressed,
-          style: FilledButton.styleFrom(
-            minimumSize: Size.fromHeight(48.0.h),
-            backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
-            foregroundColor: foregroundColor,
-            disabledBackgroundColor: disabledButtonBgColor,
-            disabledForegroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: borderRadius,
-            ),
-            side: showBorder
-                ? BorderSide(color: Theme.of(context).highlightColor)
-                : null,
-          ),
-          child: Row(
-            spacing: 12.0.w,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (isLoading)
-                SizedBox.square(
-                  dimension: 20.0.w,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.2.w,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: isInactive ? null : onPressed,
+            borderRadius: borderRadius,
+            child: Container(
+              alignment: Alignment.center,
+              child: Row(
+                spacing: 12.0.w,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (isLoading)
+                    SizedBox.square(
+                      dimension: 20.0.w,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.2.w,
+                      ),
+                    ),
+                  FittedBox(
+                    child: Text(
+                      text,
+                      style: TextStyle(
+                        fontSize: 16.0.spMin,
+                        fontWeight: FontWeight.w600,
+                        color: isInactive 
+                            ? Colors.white.withValues(alpha: 0.7)
+                            : Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
                   ),
-                ),
-              if (icon != null) icon!,
-              FittedBox(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 16.0.spMin,
-                    fontWeight: FontWeight.w600,
+                  if (icon != null) IconTheme(
+                    data: IconThemeData(
+                      color: isInactive 
+                          ? Colors.white.withValues(alpha: 0.7)
+                          : Colors.white,
+                    ),
+                    child: icon!,
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

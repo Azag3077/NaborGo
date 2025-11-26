@@ -198,42 +198,56 @@ class MainDetailsPage extends ConsumerWidget {
 
                   if (offer != null)
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.0.w),
+                      padding: EdgeInsets.all(16.0.w),
                       margin: EdgeInsets.only(bottom: 12.0.w),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12.0.r),
-                        border: Border.all(color: Colors.grey.shade300),
+                        gradient: LinearGradient(
+                          colors: [
+                            epicBlue.withValues(alpha: 0.05),
+                            epicBlue.withValues(alpha: 0.08),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16.0.r),
+                        border: Border.all(
+                          color: epicBlue.withValues(alpha: 0.2),
+                          width: 1.5,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          12.0.verticalSpace,
-                          Text('Your Offer', style: Work4MeTextStyle.postTitle),
-                          if (offer!.response != null)
-                            Text(
-                              offer!.response!,
-                              style: Work4MeTextStyle.postContent,
-                            ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Text(
-                                offer!.price.toPrice(),
-                                style: Work4MeTextStyle.userName,
-                              ),
-                              if (offer!.attachmentCount > 1)
-                                Text(
-                                  '${offer!.attachmentCount} '
-                                  'attachment${offer!.attachmentCount > 1 ? 's' : ''}',
-                                  style: Work4MeTextStyle.postFooterAction,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(8.sp),
+                                decoration: BoxDecoration(
+                                  color: epicBlue.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(10.r),
                                 ),
+                                child: Icon(
+                                  Icons.local_offer_rounded,
+                                  size: 20.sp,
+                                  color: epicBlue,
+                                ),
+                              ),
+                              12.0.horizontalSpace,
+                              Expanded(
+                                child: Text(
+                                  'Your Offer',
+                                  style: Work4MeTextStyle.postTitle.copyWith(
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                               IconButton(
                                 onPressed: onMoreOption,
-                                icon: const Icon(Icons.more_horiz),
+                                icon: const Icon(Icons.more_vert_rounded),
                                 style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  foregroundColor: const Color(0xFF2B2B2B),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: epicBlue,
                                   padding: EdgeInsets.all(6.0.sp),
                                   minimumSize: Size.zero,
                                   iconSize: 20.0,
@@ -241,7 +255,58 @@ class MainDetailsPage extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          6.0.verticalSpace,
+                          if (offer!.response != null) ...[ 
+                            12.0.verticalSpace,
+                            Text(
+                              offer!.response!,
+                              style: Work4MeTextStyle.postContent.copyWith(
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ],
+                          12.0.verticalSpace,
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 10.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.payments_rounded,
+                                  size: 18.sp,
+                                  color: epicBlue,
+                                ),
+                                8.0.horizontalSpace,
+                                Text(
+                                  offer!.price.toPrice(),
+                                  style: Work4MeTextStyle.userName.copyWith(
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (offer!.attachmentCount > 1) ...[ 
+                                  Spacer(),
+                                  Icon(
+                                    Icons.attach_file_rounded,
+                                    size: 16.sp,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  4.0.horizontalSpace,
+                                  Text(
+                                    '${offer!.attachmentCount}',
+                                    style: Work4MeTextStyle.postFooterAction.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -275,30 +340,21 @@ class MainDetailsPage extends ConsumerWidget {
                               padding:
                                   EdgeInsets.only(top: 16.0.h, bottom: 20.0.h),
                               child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 24.0.h),
+                                padding: EdgeInsets.symmetric(vertical: 16.0.h),
                                 width: double.infinity,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade200,
+                                  color: Colors.grey.shade100,
                                   borderRadius: BorderRadius.circular(12.0.r),
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Icon(
-                                      Icons.image_not_supported_outlined,
-                                      size: 40.0,
-                                      color: Color(0xFF9E9E9E),
+                                child: Center(
+                                  child: Text(
+                                    'No attachments',
+                                    style: TextStyle(
+                                      fontSize: 14.0.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey.shade500,
                                     ),
-                                    8.0.verticalSpace,
-                                    Text(
-                                      'No media attached for this help request.',
-                                      style: TextStyle(
-                                        fontSize: 14.0.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: const Color(0xFF7E7E7E),
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             )
