@@ -8,6 +8,9 @@ import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
 import '../../../../../data/models/orders.dart';
+import '../../../../../data/models/service.dart';
+import '../../../../../data/network/api_services/services.dart';
+import '../../../../../pages/vendors/page.dart';
 import '../../../../order_details/components/animated_status_banner_wrapper.dart';
 
 class _BoldTextSpan extends WidgetSpan {
@@ -813,9 +816,47 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                   decorationColor: Colors.blue,
                 ),
                 recognizer: TapGestureRecognizer()
-                  ..onTap = () {
-                    // Navigate back to home screen
-                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  ..onTap = () async {
+                    if (isPostOrder) {
+                      // Navigate back to home screen for post orders
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    } else {
+                      // For regular orders, search for the service and navigate to vendors list
+                      final serviceName = details.serviceName;
+                      if (serviceName != null) {
+                        try {
+                          // Search for the service by name
+                          final response = await ServicesController.getServices(
+                            searchTerm: serviceName,
+                            pageSize: 10,
+                          );
+                          
+                          // Find exact match or first match
+                          final service = response.services.firstWhere(
+                            (s) => s.name.toLowerCase() == serviceName.toLowerCase(),
+                            orElse: () => response.services.isNotEmpty 
+                              ? response.services.first 
+                              : throw Exception('Service not found'),
+                          );
+                          
+                          // Navigate to vendors list with the service
+                          if (context.mounted) {
+                            Navigator.of(context).pushNamed(
+                              VendorsPage.routeName,
+                              arguments: service,
+                            );
+                          }
+                        } catch (e) {
+                          // If service search fails, navigate to home screen
+                          if (context.mounted) {
+                            Navigator.of(context).popUntil((route) => route.isFirst);
+                          }
+                        }
+                      } else {
+                        // If no service name, navigate to home screen
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      }
+                    }
                   },
               ),
               const TextSpan(
