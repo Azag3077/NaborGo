@@ -45,6 +45,7 @@ class CustomTextFormField extends StatefulWidget {
     this.borderColor,
     this.contentPadding,
     this.autofillHints = const <String>[],
+    this.alignLabelWithHint = false,
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final FocusNode? focusNode;
   final Color? borderColor;
@@ -80,6 +81,7 @@ class CustomTextFormField extends StatefulWidget {
   final int? minLines;
   final IconData? labelIcon;
   final Iterable<String>? autofillHints;
+  final bool alignLabelWithHint;
   
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -191,6 +193,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   minLines: widget.minLines,
                   readOnly: widget.readOnly,
                   decoration: InputDecoration(
+                  alignLabelWithHint: widget.alignLabelWithHint,
                   labelText: widget.label,
                   hintText: widget.hintText,
                   helperText: widget.helperText,

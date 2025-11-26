@@ -17,19 +17,19 @@ class NotificationListTile extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final bool isRead = notification.isRead;
-    final bool isActive = notification.isActive;
+    final bool isViewable = notification.isViewable;
 
     // Visual tokens
-    final Color bg = !isActive 
+    final Color bg = !isViewable 
         ? const Color(0xFFF5F5F5)
         : (isRead ? Colors.white : tileColor);
-    final Color iconBg = !isActive
+    final Color iconBg = !isViewable
         ? const Color(0xFFE0E0E0)
         : (isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB));
-    final Color textPrimary = !isActive 
+    final Color textPrimary = !isViewable 
         ? const Color(0xFF9E9E9E)
         : const Color(0xFF0E0E0E);
-    final Color textSecondary = !isActive 
+    final Color textSecondary = !isViewable 
         ? const Color(0xFFBDBDBD)
         : const Color(0xFF848484);
 
@@ -106,7 +106,7 @@ class NotificationListTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (!isActive) ...[
+                        if (!isViewable) ...[
                           4.0.horizontalSpace,
                           Icon(
                             Icons.info_outline,
