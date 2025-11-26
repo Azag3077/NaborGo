@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../components/app_buttons.dart';
 import '../../../../../../components/chat_button.dart';
+import '../../../../../../components/spinner.dart';
 import '../../../../../../constants/color_constants.dart';
 import '../../../../../../core/extensions/num.dart';
 import '../../../../../../data/enums.dart';
@@ -824,6 +825,9 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                       // For regular orders, search for the service and navigate to vendors list
                       final serviceName = details.serviceName;
                       if (serviceName != null) {
+                        // Show loading dialog
+                        showSpinnerDialog(context, canPop: false);
+                        
                         try {
                           // Search for the service by name
                           final response = await ServicesController.getServices(
@@ -839,16 +843,18 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                               : throw Exception('Service not found'),
                           );
                           
-                          // Navigate to vendors list with the service
+                          // Close loading dialog and navigate to vendors list
                           if (context.mounted) {
+                            Navigator.of(context).pop(); // Close spinner
                             Navigator.of(context).pushNamed(
                               VendorsPage.routeName,
                               arguments: service,
                             );
                           }
                         } catch (e) {
-                          // If service search fails, navigate to home screen
+                          // Close loading dialog and navigate to home screen on error
                           if (context.mounted) {
+                            Navigator.of(context).pop(); // Close spinner
                             Navigator.of(context).popUntil((route) => route.isFirst);
                           }
                         }
