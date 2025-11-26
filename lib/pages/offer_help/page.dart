@@ -225,7 +225,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             hideLabelText: true,
                             label: 'Your Price',
                             labelIcon: Icons.payments_rounded,
-                            hintText: 'How much for this job?',
+                            hintText: 'Enter your price (e.g., ₦5,000)',
                             prefixIcon: Container(
                               alignment: Alignment.centerRight,
                               padding: EdgeInsets.only(right: 6.0.w),
@@ -274,7 +274,7 @@ class _OfferHelpPageState extends ConsumerState<OfferHelpPage> {
                             hideLabelText: true,
                             label: 'Add a Note (Optional)',
                             labelIcon: Icons.chat_bubble_outline_rounded,
-                            hintText: 'Share a quick note about your offer',
+                            hintText: 'E.g., "I can help today!" or share your experience',
                             onChanged: notifier.updateDescription,
                             textCapitalization: TextCapitalization.sentences,
                             maxLength: 400,
