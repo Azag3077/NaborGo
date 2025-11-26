@@ -73,9 +73,8 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                             width: 1,
                           ),
                         ),
-                        child: Column(
-                      children: <Widget>[
-                        Row(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             ProfileImage(
                               imageUrl: userProfile.photoFileUri,
@@ -141,45 +140,43 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                        10.0.verticalSpace,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.0.w,
-                            vertical: 6.0.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(10.0.r),
-                            border: Border.all(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.2),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Icon(
-                                Icons.verified_rounded,
-                                color: const Color(0xFF10B981),
-                                size: 15.0.sp,
+                            8.0.horizontalSpace,
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.0.w,
+                                vertical: 5.0.h,
                               ),
-                              6.0.horizontalSpace,
-                              Text(
-                                'Visibility: ${data.visibilityScore.label}',
-                                style: TextStyle(
-                                  fontSize: 12.0.spMin,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF059669),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8.0.r),
+                                border: Border.all(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                                  width: 1,
                                 ),
                               ),
-                            ],
-                          ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.verified_rounded,
+                                    color: const Color(0xFF10B981),
+                                    size: 14.0.sp,
+                                  ),
+                                  2.0.verticalSpace,
+                                  Text(
+                                    data.visibilityScore.label,
+                                    style: TextStyle(
+                                      fontSize: 10.0.spMin,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF059669),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
                       // Trust Score Alert Banner (Top Priority)
                       Container(
                         width: double.infinity,
@@ -271,7 +268,7 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                       }),
                       // Performance Metrics Section
                       Padding(
-                        padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 0),
+                        padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 40.0.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -331,14 +328,13 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                           ],
                         ),
                       ),
-                ],
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
-      );
-          },
-        ),
+            ],
+          );
+        }
       ),
     );
   }
