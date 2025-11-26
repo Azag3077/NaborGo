@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/app_buttons.dart';
 import '../../constants/color_constants.dart';
-import '../../constants/text_style_constants.dart';
 import '../../core/extensions/num.dart';
 import '../../data/enums.dart';
 import '../../data/models/offer.dart';
@@ -162,6 +161,160 @@ class MainDetailsPage extends ConsumerWidget {
                     onChatUser: onChatUser,
                   ),
 
+                  if (offer != null)
+                    Container(
+                      margin: EdgeInsets.only(bottom: 12.0.h),
+                      padding: EdgeInsets.all(14.0.w),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.green.shade50,
+                            Colors.green.shade100.withValues(alpha: 0.5),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14.r),
+                        border: Border.all(
+                          color: Colors.green.withValues(alpha: 0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(8.sp),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.shade100,
+                                  borderRadius: BorderRadius.circular(10.r),
+                                ),
+                                child: Icon(
+                                  Icons.volunteer_activism_rounded,
+                                  size: 18.sp,
+                                  color: Colors.green.shade700,
+                                ),
+                              ),
+                              10.0.horizontalSpace,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'You offered ',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13.5.sp,
+                                            color: Colors.grey.shade700,
+                                          ),
+                                        ),
+                                        Text(
+                                          offer!.price.toPrice(),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14.sp,
+                                            color: Colors.green.shade700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      'Waiting for acceptance',
+                                      style: TextStyle(
+                                        fontSize: 11.sp,
+                                        color: Colors.green.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              InkWell(
+                                onTap: onMoreOption,
+                                borderRadius: BorderRadius.circular(8.r),
+                                child: Container(
+                                  padding: EdgeInsets.all(6.sp),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.05),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.edit_rounded,
+                                    size: 16.sp,
+                                    color: Colors.green.shade700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (offer!.response != null && offer!.response!.isNotEmpty) ...[
+                            10.0.verticalSpace,
+                            Container(
+                              padding: EdgeInsets.all(10.w),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.format_quote_rounded,
+                                    size: 16.sp,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  8.0.horizontalSpace,
+                                  Expanded(
+                                    child: Text(
+                                      offer!.response!,
+                                      style: TextStyle(
+                                        fontSize: 13.sp,
+                                        color: Colors.grey.shade700,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (offer!.attachmentCount > 1) ...[
+                            8.0.verticalSpace,
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.attach_file_rounded,
+                                  size: 14.sp,
+                                  color: Colors.grey.shade600,
+                                ),
+                                4.0.horizontalSpace,
+                                Text(
+                                  '${offer!.attachmentCount} attachments',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey.shade600,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
                   PosterProfileAndContactLayout(
                     userType: isCurrentUserCustomer && !showInterestedHelpers
                         ? 'Helping Neighbor'
@@ -194,121 +347,6 @@ class MainDetailsPage extends ConsumerWidget {
                       !(hasReviewed ?? true))
                     ReviewLayout(
                       onReviewOrder: onReviewOrder!,
-                    ),
-
-                  if (offer != null)
-                    Container(
-                      padding: EdgeInsets.all(16.0.w),
-                      margin: EdgeInsets.only(bottom: 12.0.w),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            epicBlue.withValues(alpha: 0.05),
-                            epicBlue.withValues(alpha: 0.08),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16.0.r),
-                        border: Border.all(
-                          color: epicBlue.withValues(alpha: 0.2),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(8.sp),
-                                decoration: BoxDecoration(
-                                  color: epicBlue.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                child: Icon(
-                                  Icons.local_offer_rounded,
-                                  size: 20.sp,
-                                  color: epicBlue,
-                                ),
-                              ),
-                              12.0.horizontalSpace,
-                              Expanded(
-                                child: Text(
-                                  'Your Offer',
-                                  style: Work4MeTextStyle.postTitle.copyWith(
-                                    color: epicBlue,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: onMoreOption,
-                                icon: const Icon(Icons.more_vert_rounded),
-                                style: IconButton.styleFrom(
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  foregroundColor: epicBlue,
-                                  padding: EdgeInsets.all(6.0.sp),
-                                  minimumSize: Size.zero,
-                                  iconSize: 20.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (offer!.response != null) ...[ 
-                            12.0.verticalSpace,
-                            Text(
-                              offer!.response!,
-                              style: Work4MeTextStyle.postContent.copyWith(
-                                color: Colors.grey.shade700,
-                              ),
-                            ),
-                          ],
-                          12.0.verticalSpace,
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
-                              vertical: 10.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.payments_rounded,
-                                  size: 18.sp,
-                                  color: epicBlue,
-                                ),
-                                8.0.horizontalSpace,
-                                Text(
-                                  offer!.price.toPrice(),
-                                  style: Work4MeTextStyle.userName.copyWith(
-                                    color: epicBlue,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                if (offer!.attachmentCount > 1) ...[ 
-                                  Spacer(),
-                                  Icon(
-                                    Icons.attach_file_rounded,
-                                    size: 16.sp,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                  4.0.horizontalSpace,
-                                  Text(
-                                    '${offer!.attachmentCount}',
-                                    style: Work4MeTextStyle.postFooterAction.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
 
                   TaskDescriptionLayout(
@@ -438,6 +476,7 @@ class MainDetailsPage extends ConsumerWidget {
               isCurrentUserCustomer: isCurrentUserCustomer,
               status: status,
               price: price,
+              offer: offer,
               onPostOffer: onPostOffer,
               onMarkAsComplete: onMarkAsComplete,
               onMakePayment: onMakePayment,
