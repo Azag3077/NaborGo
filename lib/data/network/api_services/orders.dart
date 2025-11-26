@@ -204,9 +204,7 @@ abstract class OrdersController {
   ) async {
     var path = '$customerOrderEndpoint/$id';
     if (fetchFull) path = '$path/full?isPost=$isPost';
-
     final response = await DioClient.dio.get(path);
-
     return CustomerOrderDetails.fromJson(response.data, fetchFull);
   }
 

@@ -49,21 +49,13 @@ abstract class VendorRegularOrderNotifier<State,
           (_) => _mainNotifier.updateSilentlyReloading(false));
 
   Future<void> updateState() async {
-    print('[CustomerProvider] updateState START for ${arg.orderId}');
     _mainNotifier.updateSilentlyReloading(true);
     
     // Small delay to let backend process the change
-    print('[CustomerProvider] Waiting 500ms for backend to process...');
     await Future.delayed(const Duration(milliseconds: 500));
     
-    print('[CustomerProvider] Calling fetchData with forceFresh=true...');
-    final newState = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
-    print('[CustomerProvider] fetchData returned, setting state...');
-    print('[CustomerProvider] Old state hasValue: ${state.hasValue}, New state hasValue: ${newState.hasValue}');
-    state = newState;
-    print('[CustomerProvider] State set! Should trigger rebuild now.');
+    state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
     _mainNotifier.updateSilentlyReloading(false);
-    print('[CustomerProvider] updateState END');
   }
 
   Future<bool?> declineOrder(BuildContext context) async {

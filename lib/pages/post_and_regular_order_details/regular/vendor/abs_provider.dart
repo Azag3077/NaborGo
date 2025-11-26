@@ -50,13 +50,10 @@ abstract class VendorRegularOrderNotifier<State,
           (_) => _mainNotifier.updateSilentlyReloading(false));
 
   Future<void> updateState() async {
-    print('[VendorProvider] updateState START for ${arg.orderId}');
     _mainNotifier.updateSilentlyReloading(true);
-    print('[VendorProvider] Calling fetchData with forceFresh=true...');
+    await Future.delayed(const Duration(milliseconds: 500));
     state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
-    print('[VendorProvider] fetchData completed, state updated');
     _mainNotifier.updateSilentlyReloading(false);
-    print('[VendorProvider] updateState END');
   }
 
   Future<bool?> declineOrder(BuildContext context) async {

@@ -77,77 +77,50 @@ class ChatHubNotifier extends StateNotifier<void> {
   }
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
-    print('HomeScreen: _onOrderStatusChanged called with data: $data');
     ref.invalidate(pendingActionsProvider);
-
-    // Invalidate order lists to refresh them
     ref.invalidate(customerOrdersPageProvider);
     ref.invalidate(vendorOrdersPageProvider);
-
-    // Invalidate vendor dashboard statistics
     ref.invalidate(vendorStatisticsFutureProvider);
 
     final orderId = data['id'] as String?;
-    print('HomeScreen: orderId extracted: $orderId');
-    if (orderId == null) return;
+    if (orderId == null) {
+      return;
+    }
     
     try {
-      final activeId = ref.read(activeOrderDetailsIdProvider);
-      print('HomeScreen: Active order ID read: $activeId');
-      
       final currentUser = ref.read(userProfileProvider);
-      print('HomeScreen: Current user read: ${currentUser?.fullName}');
       
       if (currentUser == null) {
-        print('HomeScreen: ERROR - currentUser is null, cannot process update');
         return;
       }
 
       /// It's a RegularOrder
       if (data['postId'] == null) {
-        final arg = RegularOrderProviderArg(orderId: orderId);
+        // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
+        // The arg needs fetchFull=true to force fresh data from API
+        final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
         
-        try {
-          // If user is viewing the order, update state directly (don't invalidate - keeps listeners alive)
-          if (activeId == orderId) {
-            print('HomeScreen: User viewing order, calling updateState directly...');
-            if (currentUser.roleNames.first.isVendor) {
-              ref.read(vendorRegularOrderDetailsAsyncNotifierProvider(arg).notifier).updateState();
-            } else {
-              ref.read(customerRegularOrderDetailsAsyncNotifierProvider(arg).notifier).updateState();
-            }
-          } else {
-            // User not viewing, just invalidate for next time they open it
-            print('HomeScreen: User NOT viewing, invalidating provider...');
-            if (currentUser.roleNames.first.isVendor) {
-              ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
-            } else {
-              ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
-            }
-          }
-        } catch (innerError, innerStack) {
-          print('HomeScreen: ERROR in provider update: $innerError');
-          print('HomeScreen: Inner StackTrace: $innerStack');
+        if (currentUser.roleNames.first.isVendor) {
+          ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
+        } else {
+          ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
         }
       }
 
     /// It's a PostOrder
-    else {
-      final orderOwnerId = data['userId'];
-
-      /// Post belongs to current user therefore user is a customer
-      if (currentUser.id == orderOwnerId) {
-        /// Do the logic for post here
-      }
-
-      /// Post doesn't belongs to current user therefore user is an helper.
       else {
-        /// Do the logic for post here
+        final orderOwnerId = data['userId'];
+        /// Post belongs to current user therefore user is a customer
+        if (currentUser.id == orderOwnerId) {
+          /// Do the logic for post here
+        }
+
+        /// Post doesn't belongs to current user therefore user is an helper.
+        else {
+          /// Do the logic for post here
+        }
       }
-    }
-    } catch (e, stackTrace) {
-      print('HomeScreen: ERROR in _onOrderStatusChanged: $e');
-      print('HomeScreen: StackTrace: $stackTrace');
+    } catch (e) {
     }
   }
 }
