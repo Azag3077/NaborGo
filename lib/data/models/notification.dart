@@ -6,6 +6,7 @@ class Notification {
     this.message,
     this.screenIdentifier,
     this.entityId,
+    this.isActive = true,
   });
 
   final String id;
@@ -14,6 +15,7 @@ class Notification {
   final bool isRead;
   final String? screenIdentifier;
   final String? entityId;
+  final bool isActive;
 
   Notification markAsRead() => Notification(
         id: id,
@@ -22,6 +24,7 @@ class Notification {
         isRead: true,
         screenIdentifier: screenIdentifier,
         entityId: entityId,
+        isActive: isActive,
       );
 
   factory Notification.fromJson(Map<String, dynamic> json) {
@@ -32,6 +35,7 @@ class Notification {
       isRead: json['isRead'] as bool,
       screenIdentifier: json['screenIdentifier'] as String?,
       entityId: json['entityId'] as String?,
+      isActive: json['isActive'] as bool? ?? true,
     );
   }
 
@@ -43,6 +47,7 @@ class Notification {
       'isRead': isRead,
       'screenIdentifier': screenIdentifier,
       'entityId': entityId,
+      'isActive': isActive,
     };
   }
 }

@@ -46,6 +46,9 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
     state = AsyncData([...state.value!]);
 
+    // If notification is inactive, only mark as read but don't navigate
+    if (!notification.isActive) return;
+
     if (!context.mounted) return;
 
     if (notification.screenIdentifier != null &&
