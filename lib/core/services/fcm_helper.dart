@@ -16,10 +16,13 @@ import '../../data/network/constants.dart';
 import '../../main.dart';
 import '../../pages/notification/provider.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
+import '../../pages/orders/customer/provider.dart';
+import '../../pages/orders/vendor/provider.dart';
 import '../../pages/post_and_regular_order_details/providers.dart';
 import '../../pages/post_and_regular_order_details/regular/customer/provider.dart';
 import '../../pages/post_and_regular_order_details/regular/vendor/provider.dart';
 import '../../screens/chat/chat_screen.dart';
+import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../navigation/route_observer.dart';
 import 'fcm_screen_handlers.dart';
@@ -151,30 +154,44 @@ class FCMHelper {
     if (notShowSnackBar) return;
 
     // Avoid in-app notification if already on the same order details page
-    if (message.data['screen'] != AppConstants.orderDetails){
-      _showInAppNotification(ref, message);
-      return;
-    }
-
-    final ctx = navigatorKey.currentContext;
-      if (ctx != null) {
-        final container = ProviderScope.containerOf(ctx, listen: false);
-        final activeOrderId = container.read(activeOrderDetailsIdProvider);
-        
-        if (activeOrderId != null) {
-          // Extract the order ID from the notification data
-          final dynamic parsedData = message.data['data'] is String
-              ? jsonDecode(message.data['data'])
-              : message.data['data'];
-          final notificationOrderId = parsedData['id'];
+    if (message.data['screen'] == AppConstants.orderDetails) {
+      try {
+        final ctx = navigatorKey.currentContext;
+        if (ctx != null) {
+          final container = ProviderScope.containerOf(ctx, listen: false);
           
-          // If we're already on this order's details page, refresh instead of showing notification
-          if (notificationOrderId == activeOrderId) {
-            _refreshOrderDetailsPage(container, activeOrderId);
-            return;
+          // Invalidate order list based on user role
+          final currentUser = container.read(userProfileProvider);
+          if (currentUser != null) {
+            if (currentUser.roleNames.first.isVendor) {
+              container.invalidate(vendorOrdersPageProvider);
+            } else {
+              container.invalidate(customerOrdersPageProvider);
+            }
+          }
+          
+          final activeOrderId = container.read(activeOrderDetailsIdProvider);
+          
+          if (activeOrderId != null) {
+            // Extract the order ID from the notification data
+            final dynamic parsedData = message.data['data'] is String
+                ? jsonDecode(message.data['data'])
+                : message.data['data'];
+            final notificationOrderId = parsedData['id'];
+            
+            // If we're already on this order's details page, refresh instead of showing notification
+            if (notificationOrderId == activeOrderId) {
+              _refreshOrderDetailsPage(container, activeOrderId);
+              return;
+            }
           }
         }
+      } catch (e) {
+        log('⚠️ Error checking active order: $e');
       }
+    }
+
+    _showInAppNotification(ref, message);
   }
 
   static void _refreshOrderDetailsPage(ProviderContainer container, String orderId) {
