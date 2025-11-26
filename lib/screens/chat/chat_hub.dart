@@ -80,15 +80,33 @@ class ChatHub {
   /// Starts (or retries) the connection. SignalR will automatically
   /// pick up the latest token from accessTokenFactory each time it reconnects.
   Future<void> connect() async {
-    if (_connection.state == HubConnectionState.Connected || _isConnecting) {
+    final state = _connection.state;
+    
+    if (state == HubConnectionState.Connected) {
+      print('SignalR: Already connected, skipping...');
       return;
     }
+    
+    if (_isConnecting) {
+      print('SignalR: Connection attempt already in progress...');
+      return;
+    }
+    
+    // If stuck in Disconnecting, wait and rebuild
+    if (state == HubConnectionState.Disconnecting) {
+      print('SignalR: Connection stuck in Disconnecting state, rebuilding...');
+      await Future.delayed(const Duration(seconds: 1));
+      _buildConnection();
+    }
 
+    print('SignalR: Attempting to connect... (current state: $state)');
     _isConnecting = true;
     try {
       await _connection.start();
+      print('SignalR: Connection started successfully');
       _registerHandlers();
     } catch (e) {
+      print('SignalR: Connection failed: $e, retrying in 5 seconds...');
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;
@@ -99,9 +117,30 @@ class ChatHub {
     await _connection.stop();
   }
 
+  /// Rebuild connection (useful after token refresh)
+  Future<void> reconnectWithNewToken() async {
+    print('SignalR: Reconnecting with new token...');
+    try {
+      await _connection.stop();
+      await Future.delayed(const Duration(milliseconds: 500));
+      _buildConnection();
+      await connect();
+    } catch (e) {
+      print('SignalR: Error reconnecting with new token: $e');
+    }
+  }
+
   /// Check if connection is alive and reconnect if necessary
   Future<void> ensureConnected() async {
-    if (_connection.state != HubConnectionState.Connected) {
+    final state = _connection.state;
+    print('SignalR: ensureConnected - Current state: $state');
+    
+    if (state == HubConnectionState.Disconnecting || 
+        state == HubConnectionState.Disconnected) {
+      print('SignalR: Connection not active ($state). Reconnecting...');
+      await reconnectWithNewToken();
+    } else if (state != HubConnectionState.Connected && 
+               state != HubConnectionState.Connecting) {
       await connect();
     }
   }
@@ -121,9 +160,10 @@ class ChatHub {
   }
 
   void onReceiveMessage(MessageHandler callback) {
-    
+    print('SignalR: Registering ReceiveMessage handler');
     _receiveMessageHandler = callback;
     _connection.on('ReceiveMessage', (args) {
+      print('SignalR: ReceiveMessage received - args: $args');
       if (args?.isNotEmpty ?? false) {
         callback(args!.first as Map<String, dynamic>);
       }
@@ -131,10 +171,16 @@ class ChatHub {
   }
 
   void onOrderStatusChanged(MessageHandler callback) {
+    print('SignalR: Registering OrderStatusChangedAsync handler');
     _orderStatusChangedHandler = callback;
     _connection.on('OrderStatusChangedAsync', (args) {
+      print('SignalR: OrderStatusChangedAsync received - args: $args');
       if (args?.isNotEmpty ?? false) {
-        callback(args!.first as Map<String, dynamic>);
+        final data = args!.first as Map<String, dynamic>;
+        print('SignalR: OrderStatusChangedAsync data: $data');
+        callback(data);
+      } else {
+        print('SignalR: OrderStatusChangedAsync received but args empty');
       }
     });
   }
@@ -165,22 +211,28 @@ class ChatHub {
 
   /// Re-register all stored handlers (used on reconnect)
   void _registerHandlers() {
+    print('SignalR: Re-registering all handlers...');
     _connection.off('ReceiveMessage');
     _connection.off('OrderStatusChangedAsync');
     _connection.off('PostStatusChangedAsync');
     _connection.off('IncrementUnattendedOrderCountAsync');
 
     if (_receiveMessageHandler != null) {
+      print('SignalR: Re-registering ReceiveMessage');
       onReceiveMessage(_receiveMessageHandler!);
     }
     if (_orderStatusChangedHandler != null) {
+      print('SignalR: Re-registering OrderStatusChangedAsync');
       onOrderStatusChanged(_orderStatusChangedHandler!);
     }
     if (_postDetailStatusChangedHandler != null) {
+      print('SignalR: Re-registering PostStatusChangedAsync');
       onPostDetailStatusChanged(_postDetailStatusChangedHandler!);
     }
     if (_unattendedOrderIncrementHandler != null) {
+      print('SignalR: Re-registering IncrementUnattendedOrderCountAsync');
       onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);
     }
+    print('SignalR: Handler re-registration complete');
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/network/dio_client.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -22,6 +23,7 @@ class ChatHubNotifier extends StateNotifier<void> {
         super(null) {
     _connectAndRegister();
     _startHealthCheck();
+    _setupTokenRefreshListener();
   }
 
   ChatHub get hub => _chatHub;
@@ -33,9 +35,18 @@ class ChatHubNotifier extends StateNotifier<void> {
     });
   }
 
+  void _setupTokenRefreshListener() {
+    // Listen for token refresh events and reconnect SignalR
+    DioClient.onTokenRefreshed = () {
+      print('HomeScreen: Token refreshed, reconnecting SignalR...');
+      _chatHub.reconnectWithNewToken();
+    };
+  }
+
   @override
   void dispose() {
     _healthCheckTimer?.cancel();
+    DioClient.onTokenRefreshed = null;
     super.dispose();
   }
 
@@ -67,60 +78,49 @@ class ChatHubNotifier extends StateNotifier<void> {
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
     ref.invalidate(pendingActionsProvider);
-
-    // Invalidate order lists to refresh them
     ref.invalidate(customerOrdersPageProvider);
     ref.invalidate(vendorOrdersPageProvider);
-
-    // Invalidate vendor dashboard statistics
     ref.invalidate(vendorStatisticsFutureProvider);
 
     final orderId = data['id'] as String?;
-    if (orderId == null) return;
+    if (orderId == null) {
+      return;
+    }
     
-    final activeId = ref.read(activeOrderDetailsIdProvider);
-    final currentUser = ref.read(userProfileProvider)!;
-
-    /// It's a RegularOrder
-    if (data['postId'] == null) {
-      final arg = RegularOrderProviderArg(orderId: orderId);
+    try {
+      final currentUser = ref.read(userProfileProvider);
       
-      // Always invalidate the order details to trigger refresh
-      if (currentUser.roleNames.first.isVendor) {
-        ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
-      } else {
-        ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+      if (currentUser == null) {
+        return;
       }
-      
-      // Also call updateState if user is currently viewing this order
-      if (activeId == orderId) {
+
+      /// It's a RegularOrder
+      if (data['postId'] == null) {
+        // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
+        // The arg needs fetchFull=true to force fresh data from API
+        final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
+        
         if (currentUser.roleNames.first.isVendor) {
-          final provider = vendorRegularOrderDetailsAsyncNotifierProvider(arg);
-          if (ref.exists(provider)) {
-            ref.read(provider.notifier).updateState();
-          }
+          ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
         } else {
-          final provider = customerRegularOrderDetailsAsyncNotifierProvider(arg);
-          if (ref.exists(provider)) {
-            ref.read(provider.notifier).updateState();
-          }
+          ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
         }
       }
-    }
 
     /// It's a PostOrder
-    else {
-      final orderOwnerId = data['userId'];
-
-      /// Post belongs to current user therefore user is a customer
-      if (currentUser.id == orderOwnerId) {
-        /// Do the logic for post here
-      }
-
-      /// Post doesn't belongs to current user therefore user is an helper.
       else {
-        /// Do the logic for post here
+        final orderOwnerId = data['userId'];
+        /// Post belongs to current user therefore user is a customer
+        if (currentUser.id == orderOwnerId) {
+          /// Do the logic for post here
+        }
+
+        /// Post doesn't belongs to current user therefore user is an helper.
+        else {
+          /// Do the logic for post here
+        }
       }
+    } catch (e) {
     }
   }
 }

@@ -27,9 +27,12 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   RegularOrder? _order;
 
   @override
-  Future<VendorOrderDetails> fetchData(RegularOrderProviderArg arg) async {
+  Future<VendorOrderDetails> fetchData(RegularOrderProviderArg arg, {bool forceFresh = false}) async {
+    // Force fresh data if explicitly requested (e.g., from SignalR update)
+    final shouldFetchFull = forceFresh || (arg.fetchFull && !state.hasValue);
+    
     final result = await OrdersController.getVendorOrderDetails(
-        arg.orderId, arg.fetchFull && !state.hasValue);
+        arg.orderId, shouldFetchFull);
 
     if (result.order != null) _order = result.order;
 

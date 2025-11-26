@@ -36,9 +36,12 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   bool? _wasCanceled;
 
   @override
-  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg) async {
+  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg, {bool forceFresh = false}) async {
+    // Force fresh data if explicitly requested (e.g., from SignalR update)
+    final shouldFetchFull = forceFresh || (arg.fetchFull && !state.hasValue);
+    
     final result = await OrdersController.getCustomerOrderDetails(
-        arg.orderId, arg.fetchFull && !state.hasValue, false);
+        arg.orderId, shouldFetchFull, false);
 
     _order = result.order ?? _order;
     return result.copyWith(order: _order);
