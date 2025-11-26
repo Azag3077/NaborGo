@@ -120,9 +120,9 @@ class _TextInputWithImproveWithAiState
               labelIcon: widget.labelIcon,
               label: widget.label,
               controller: _controller,
-              margin: EdgeInsets.only(bottom: 32.h),
+              margin: EdgeInsets.zero,
               textCapitalization: TextCapitalization.sentences,
-              contentPadding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 16.0.h),
+              contentPadding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 40.0.h),
               onChanged: widget.onChanged,
               maxLength: widget.maxLength,
               maxLines: widget.maxLines,
@@ -130,8 +130,8 @@ class _TextInputWithImproveWithAiState
               validator: widget.validator,
             ),
             Positioned(
-              right: 8.w,
-              bottom: widget.maxLength == null ? 4.h : 26.h,
+              right: 12.w,
+              bottom: widget.maxLength == null ? 8.h : 30.h,
               child: isImproving
                   ? Container(
                       padding: EdgeInsets.symmetric(
