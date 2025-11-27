@@ -251,38 +251,57 @@ class VendorProfilePage extends ConsumerWidget {
                         4.0.verticalSpace,
                         if (reviewData.data.isEmpty)
                           Container(
-                            margin: EdgeInsets.only(top: 8.0.h),
+                            margin: EdgeInsets.only(top: 12.0.h),
                             padding: EdgeInsets.symmetric(
-                                horizontal: 20.0.w, vertical: 28.0.h),
+                                horizontal: 24.0.w, vertical: 36.0.h),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(14.0.r),
-                              border: Border.all(color: Colors.grey.shade300),
+                              gradient: LinearGradient(
+                                colors: [
+                                  epicBlue.withOpacity(0.05),
+                                  Colors.white,
+                                ],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                              borderRadius: BorderRadius.circular(16.0.r),
+                              border: Border.all(
+                                color: epicBlue.withOpacity(0.1),
+                                width: 1.5,
+                              ),
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.rate_review_outlined,
-                                  size: 40.0.spMin,
-                                  color: Colors.grey.shade600,
+                                Container(
+                                  padding: EdgeInsets.all(16.r),
+                                  decoration: BoxDecoration(
+                                    color: epicBlue.withOpacity(0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    size: 40.0.spMin,
+                                    color: epicBlue,
+                                  ),
                                 ),
-                                16.0.verticalSpace,
+                                20.0.verticalSpace,
                                 Text(
                                   'No reviews yet',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16.0.spMin,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18.0.spMin,
+                                    color: Colors.black87,
                                   ),
                                 ),
-                                8.0.verticalSpace,
+                                10.0.verticalSpace,
                                 Text(
-                                  'Be the first to book this vendor and leave a review.',
+                                  'This vendor is new to our platform.\nBe the first to work with them and share your experience!',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 13.0.spMin,
-                                    color: Colors.grey.shade700,
-                                    height: 1.4,
+                                    fontSize: 14.0.spMin,
+                                    color: Colors.grey.shade600,
+                                    height: 1.5,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],
