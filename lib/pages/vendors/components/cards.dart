@@ -24,144 +24,247 @@ class VendorServiceCard extends StatelessWidget {
     final double? rating = vendorService.rating;
     final int reviewCount = vendorService.totalReviewCount;
     final String? etaText = vendorService.minutesToArrive?.toFormattedString();
+    final bool isExperienced = jobs > 20;
 
-    return MaterialButton(
-      elevation: 0,
-      color: const Color(0xFFF1F0F1),
-      onPressed: onPressed,
-      padding: EdgeInsets.all(10.0.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0.r),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Vendor image
-          ImageLoader1(
-            vendorService.photoUri,
-            dimension: 80.0.w,
-            radius: 12.0.r,
-            fit: BoxFit.cover,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(18.0.r),
+        child: Container(
+          padding: EdgeInsets.all(16.0.w),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.white,
+                epicBlue.withOpacity(0.02),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(18.0.r),
+            border: Border.all(
+              color: epicBlue.withOpacity(0.1),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: epicBlue.withOpacity(0.08),
+                blurRadius: 16,
+                spreadRadius: 1,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          SizedBox(width: 12.0.w),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Vendor image with gradient border
+              Container(
+                padding: EdgeInsets.all(2.5.r),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14.0.r),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Container(
+                  padding: EdgeInsets.all(2.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10.0.r),
+                    child: ImageLoader1(
+                      vendorService.photoUri,
+                      dimension: 88.0.w,
+                      radius: 0,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 14.0.w),
 
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name + ETA in one row
-                Row(
+              // Content
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        vendorService.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Work4MeTextStyle.body2SemiBold,
-                      ),
+                    // Name with badge for experienced vendors
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            vendorService.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Work4MeTextStyle.body2SemiBold.copyWith(
+                              fontSize: 16.sp,
+                              height: 1.3,
+                              color: Colors.black87,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                        if (isExperienced)
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  epicBlue.withOpacity(0.15),
+                                  epicBlue.withOpacity(0.25),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 12.sp,
+                                  color: epicBlue,
+                                ),
+                                SizedBox(width: 3.w),
+                                Text(
+                                  'PRO',
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w800,
+                                    color: epicBlue,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
-                    if (etaText != null && etaText.isNotEmpty) ...[
-                      SizedBox(width: 8.0.w),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h
+                    SizedBox(height: 8.h),
+
+                    // Jobs completed with better styling
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(4.r),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            size: 14.sp,
+                            color: jobs > 0 ? const Color(0xFF34A852) : Colors.grey.shade500,
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: epicBlueSecondary,
-                          borderRadius: BorderRadius.circular(999.r),
+                        SizedBox(width: 6.w),
+                        Text(
+                          jobs > 0
+                              ? '$jobs ${jobs == 1 ? 'job' : 'jobs'} completed'
+                              : 'New on NaborGo',
+                          style: Work4MeTextStyle.caption1Regular.copyWith(
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12.5.sp,
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.time,
-                                size: 12.sp, color: epicBlue),
-                            SizedBox(width: 4.w),
-                            Text(
-                              etaText,
-                              style: Work4MeTextStyle.caption1Regular.copyWith(
-                                color: epicBlue,
+                      ],
+                    ),
+                    SizedBox(height: 10.h),
+
+                    // Rating + ETA row
+                    Row(
+                      children: [
+                        if (rating != null) ...[
+                          Flexible(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFFFFF8E1), Color(0xFFFFFBF0)],
+                                ),
+                                borderRadius: BorderRadius.circular(10.r),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFFA940).withOpacity(0.15),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.star_rounded,
+                                    color: const Color(0xFFFFA940),
+                                    size: 15.sp,
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Flexible(
+                                    child: Text(
+                                      reviewCount > 0
+                                          ? '${rating.toStringAsFixed(1)} ($reviewCount)'
+                                          : rating.toStringAsFixed(1),
+                                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFFFFA940),
+                                        fontSize: 12.5.sp,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ] else ...[
-                      SizedBox(width: 8.0.w),
-                      Text(
-                        'Recently active',
-                        style: Work4MeTextStyle.caption1Regular.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-
-                SizedBox(height: 8.h),
-
-                // Jobs + Rating row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        jobs > 0
-                            ? '$jobs ${jobs == 1 ? 'job' : 'jobs'} completed'
-                            : 'New on NaborGo',
-                        style: Work4MeTextStyle.caption2Regular,
-                      ),
-                    ),
-                    if (rating != null) ...[
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: .15),
-                          borderRadius: BorderRadius.circular(999.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.star_fill,
-                                color: Colors.amber.shade400, size: 14.sp),
-                            SizedBox(width: 4.w),
-                            Text(
-                              reviewCount > 0
-                                  ? '${rating.toStringAsFixed(1)} ($reviewCount)'
-                                  : rating.toStringAsFixed(1),
-                              style: Work4MeTextStyle.caption1Regular.copyWith(
-                                fontWeight: FontWeight.w600,
+                          ),
+                          if (etaText != null && etaText.isNotEmpty) SizedBox(width: 8.w),
+                        ],
+                        if (etaText != null && etaText.isNotEmpty)
+                          Flexible(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                              decoration: BoxDecoration(
+                                color: epicBlue.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.schedule_rounded,
+                                    size: 14.sp,
+                                    color: epicBlue,
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Flexible(
+                                    child: Text(
+                                      etaText,
+                                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                                        color: epicBlue,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12.sp,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ] else if (reviewCount > 0) ...[
-                      Text(
-                        '($reviewCount reviews)',
-                        style: Work4MeTextStyle.caption2Regular.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ] else ...[
-                      Text(
-                        'No reviews yet',
-                        style: Work4MeTextStyle.caption2Regular.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
