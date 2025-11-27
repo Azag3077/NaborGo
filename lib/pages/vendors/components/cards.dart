@@ -59,25 +59,31 @@ class VendorServiceCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Vendor image with subtle shadow
+              // Vendor image with gradient border
               Container(
+                padding: EdgeInsets.all(2.5.r),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14.0.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14.0.r),
-                  child: ImageLoader1(
-                    vendorService.photoUri,
-                    dimension: 88.0.w,
-                    radius: 0,
-                    fit: BoxFit.cover,
+                child: Container(
+                  padding: EdgeInsets.all(2.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10.0.r),
+                    child: ImageLoader1(
+                      vendorService.photoUri,
+                      dimension: 88.0.w,
+                      radius: 0,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
