@@ -38,16 +38,19 @@ class SuggestedVendors {
   const SuggestedVendors(
       {required this.serviceId,
       required this.vendors,
-      required this.agentNoun});
+      required this.agentNoun,
+      required this.agentNounPlural});
 
   final int serviceId;
   final String agentNoun;
+  final String agentNounPlural;
   final List<VendorService> vendors;
 
   factory SuggestedVendors.fromJson(Map<String, dynamic> json) {
     return SuggestedVendors(
       serviceId: json['serviceId'],
       agentNoun: json['agentNoun'],
+      agentNounPlural: json['agentNounPlural'] ?? json['agentNoun'] ?? '${json['agentNoun']}s',
       vendors: (json['vendors'] as List)
           .map((e) => VendorService.fromJson(e))
           .toList(),

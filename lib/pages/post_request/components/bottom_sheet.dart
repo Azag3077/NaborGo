@@ -112,6 +112,7 @@ class _SuggestedVendorsBottomSheetContentState
     final showLeftIconButton = ref.watch(_showLeftIconButtonStateProvider);
     final vendors = widget.suggestedVendors.vendors;
     final agentNoun = widget.suggestedVendors.agentNoun;
+    final agentNounPlural = widget.suggestedVendors.agentNounPlural;
 
     return SafeArea(
       child: Column(
@@ -120,8 +121,8 @@ class _SuggestedVendorsBottomSheetContentState
           Padding(
             padding: _padding,
             child: Text(
-              'We found ${vendors.length} trusted $agentNoun'
-              '${vendors.length > 1 ? 's' : ''} very close to you',
+              'We found ${vendors.length} trusted '
+              '${vendors.length == 1 ? agentNoun.toLowerCase() : agentNounPlural.toLowerCase()} very close to you',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
