@@ -62,15 +62,29 @@ class Vendor {
   Vendor({
     required this.id,
     required this.user,
+    this.address,
+    this.city,
+    this.state,
   });
 
   final int id;
   final User user;
+  final String? address;
+  final String? city;
+  final String? state;
+
+  String? get formattedAddress {
+    final parts = [address, city, state].where((e) => e != null && e.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(', ');
+  }
 
   factory Vendor.fromJson(Map<String, dynamic> json) {
     return Vendor(
       id: json['id'],
       user: User.fromJson(json['user']),
+      address: json['address'],
+      city: json['city'],
+      state: json['state'],
     );
   }
 }
