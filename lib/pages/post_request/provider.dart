@@ -18,8 +18,6 @@ import '../account/components/dialog.dart';
 import '../current_vendor_profile/components/dialog.dart';
 import '../help_feed/community/provider.dart';
 import '../help_feed/my_post/provider.dart';
-import '../post_and_regular_order_details/page.dart';
-import '../vendor_profile/components/bottom_sheet.dart';
 import 'components/bottom_sheet.dart';
 
 final postRequestPageProvider =
@@ -320,35 +318,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
 
-    final result = await showModalBottomSheet<int?>(
-      context: context,
-      enableDrag: false,
-      isScrollControlled: true,
-      sheetAnimationStyle: AnimationStyle(
-        duration: const Duration(milliseconds: 600),
-      ),
-      builder: (_) => const SuccessfulBottomSheet(
-        title: 'Post Confirmed',
-        actionButtonText: 'View post',
-        showBackButton: true,
-      ),
+    showSnackBar(
+      'Post created successfully',
+      SnackBarType.success,
     );
 
-    if (!context.mounted || result is! int) return;
-
-    if (result == 0) {
-      return pushNamed(
-        context,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: data.$1,
-          isRegularOrder: false,
-          isOwnedByCurrentUser: true,
-          routedFrom: PostOrderDetailsRoutedFrom.community,
-        ),
-      ).ignore();
-    }
-
-    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
+    popUntil(context, AppRoutes.navigation.routeName);
   }
 }

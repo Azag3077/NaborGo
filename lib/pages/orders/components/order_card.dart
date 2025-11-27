@@ -255,7 +255,7 @@ class OrderCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (!status.isCancelled)
+                        if (!status.isCancelled && !status.isRejected)
                           _PricePill(
                             text: price == null ? 'Set price' : price!.toPrice(),
                             emphasis: price != null,
