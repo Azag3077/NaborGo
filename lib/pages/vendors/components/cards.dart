@@ -178,83 +178,73 @@ class VendorServiceCard extends StatelessWidget {
                     SizedBox(height: 10.h),
 
                     // Rating + ETA row
-                    Row(
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 6.h,
                       children: [
-                        if (rating != null) ...[
-                          Flexible(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFFFFF8E1), Color(0xFFFFFBF0)],
+                        if (rating != null)
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFFFF8E1), Color(0xFFFFFBF0)],
+                              ),
+                              borderRadius: BorderRadius.circular(10.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFFA940).withOpacity(0.15),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
                                 ),
-                                borderRadius: BorderRadius.circular(10.r),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFFFA940).withOpacity(0.15),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.star_rounded,
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.star_rounded,
+                                  color: const Color(0xFFFFA940),
+                                  size: 15.sp,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  reviewCount > 0
+                                      ? '${rating.toStringAsFixed(1)} ($reviewCount)'
+                                      : rating.toStringAsFixed(1),
+                                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                                    fontWeight: FontWeight.w800,
                                     color: const Color(0xFFFFA940),
-                                    size: 15.sp,
+                                    fontSize: 12.5.sp,
                                   ),
-                                  SizedBox(width: 4.w),
-                                  Flexible(
-                                    child: Text(
-                                      reviewCount > 0
-                                          ? '${rating.toStringAsFixed(1)} ($reviewCount)'
-                                          : rating.toStringAsFixed(1),
-                                      style: Work4MeTextStyle.caption1Regular.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFFFFA940),
-                                        fontSize: 12.5.sp,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                          if (etaText != null && etaText.isNotEmpty) SizedBox(width: 8.w),
-                        ],
                         if (etaText != null && etaText.isNotEmpty)
-                          Flexible(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                              decoration: BoxDecoration(
-                                color: epicBlue.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(10.r),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.schedule_rounded,
-                                    size: 14.sp,
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 14.sp,
+                                  color: epicBlue,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  etaText,
+                                  style: Work4MeTextStyle.caption1Regular.copyWith(
                                     color: epicBlue,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.sp,
                                   ),
-                                  SizedBox(width: 4.w),
-                                  Flexible(
-                                    child: Text(
-                                      etaText,
-                                      style: Work4MeTextStyle.caption1Regular.copyWith(
-                                        color: epicBlue,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12.sp,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                       ],
