@@ -13,8 +13,6 @@ import '../../utils/snack_bar.dart';
 import '../account/provider.dart';
 import '../help_feed/community/provider.dart';
 import '../order_details/providers.dart';
-import '../post_and_regular_order_details/page.dart';
-import '../vendor_profile/components/bottom_sheet.dart';
 
 final offerHelpPageProvider =
     AutoDisposeNotifierProvider<_Notifier, _State>(_Notifier.new);
@@ -136,37 +134,11 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
 
-    final result = await showModalBottomSheet<int?>(
-      context: context,
-      enableDrag: false,
-      isScrollControlled: true,
-      sheetAnimationStyle: AnimationStyle(
-        duration: const Duration(milliseconds: 600),
-      ),
-      builder: (_) => const SuccessfulBottomSheet(
-        title: 'Offer Sent',
-        actionButtonText: 'View your offer',
-        showBackButton: true,
-      ),
+    showSnackBar(
+      'Offer sent successfully',
+      SnackBarType.success,
     );
 
-    if (!context.mounted || result is! int) return;
-
-    if (result == 0) {
-      if (pageIsActive) return;
-
-      return pushNamed(
-        context,
-        OrderDetailsPageBuilder.routeName,
-        arguments: OrderDetailsPageBuilderArgs(
-          postId: postId,
-          isRegularOrder: false,
-          isOwnedByCurrentUser: false,
-          routedFrom: PostOrderDetailsRoutedFrom.community,
-        ),
-      ).ignore();
-    }
-
-    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
+    pop(context);
   }
 }
