@@ -161,51 +161,57 @@ class VendorProfilePage extends ConsumerWidget {
                         ),
 
                         12.0.verticalSpace,
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Row(
-                                spacing: 4.0.w,
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.location_on_rounded,
-                                    color: epicBlue,
-                                    size: 18.0.sp,
-                                  ),
-                                  Text(
-                                    r'Idi-Ishin, Mokola, Ibadan',
-                                    style: TextStyle(
-                                      fontSize: 12.0.spMin,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.grey.shade600,
+                        if (profile.vendor.formattedAddress != null)
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Row(
+                                  spacing: 4.0.w,
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.location_on_rounded,
+                                      color: epicBlue,
+                                      size: 18.0.sp,
                                     ),
+                                    Expanded(
+                                      child: Text(
+                                        profile.vendor.formattedAddress!,
+                                        style: TextStyle(
+                                          fontSize: 12.0.spMin,
+                                          fontWeight: FontWeight.w400,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => profileNotifier.onViewOnMap(
+                                    profile.vendor.formattedAddress!),
+                                style: TextButton.styleFrom(
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.0.w,
+                                    vertical: 3.0.h,
                                   ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => profileNotifier.onViewOnMap(
-                                  'Grand Capital Hotel Ikoyi, Ribadu Rd, Ikoyi, Lagos 106104, Lagos'),
-                              style: TextButton.styleFrom(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.0.w,
-                                  vertical: 3.0.h,
+                                  minimumSize: Size.zero,
                                 ),
-                                minimumSize: Size.zero,
-                              ),
-                              child: Text(
-                                'View on map',
-                                style: TextStyle(
-                                  fontSize: 12.0.spMin,
-                                  fontWeight: FontWeight.w500,
-                                  color: epicBlue,
+                                child: Text(
+                                  'View on map',
+                                  style: TextStyle(
+                                    fontSize: 12.0.spMin,
+                                    fontWeight: FontWeight.w500,
+                                    color: epicBlue,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        12.0.verticalSpace,
+                            ],
+                          ),
+                        if (profile.vendor.formattedAddress != null)
+                          12.0.verticalSpace,
                         Text(
                           'About',
                           style: TextStyle(
