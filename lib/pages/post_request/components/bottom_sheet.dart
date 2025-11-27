@@ -55,41 +55,25 @@ class _SuggestedVendorsBottomSheetContentState
   }
 
   void _scrollToNext() {
-    final lPad = _scrollPadding.left;
-    final initialWidth = lPad + _width;
-    final width = _width + _gap;
-    late final double offset;
-
-    if (_controller.offset < initialWidth) {
-      offset = initialWidth;
-    } else {
-      final remainder = (_controller.offset - initialWidth) % width;
-      offset = _controller.offset + (width - remainder);
-    }
+    final cardWidth = _width + _gap;
+    final newOffset = _controller.offset + cardWidth;
+    final maxScroll = _controller.position.maxScrollExtent;
+    
     _controller.animateTo(
-      offset,
-      duration: 800.milliseconds,
-      curve: Curves.ease,
+      newOffset > maxScroll ? maxScroll : newOffset,
+      duration: 400.milliseconds,
+      curve: Curves.easeInOut,
     );
   }
 
   void _scrollToPrevious() {
-    final lPad = _scrollPadding.left;
-    final initialWidth = lPad + _width;
-    final width = _width + _gap;
-    late final double offset;
-
-    if (_controller.offset <= initialWidth) {
-      offset = 0;
-    } else {
-      final remainder = (_controller.offset - initialWidth) % width;
-      offset = _controller.offset - (remainder == 0 ? width : remainder);
-    }
-
+    final cardWidth = _width + _gap;
+    final newOffset = _controller.offset - cardWidth;
+    
     _controller.animateTo(
-      offset,
-      duration: 800.milliseconds,
-      curve: Curves.ease,
+      newOffset < 0 ? 0 : newOffset,
+      duration: 400.milliseconds,
+      curve: Curves.easeInOut,
     );
   }
 
