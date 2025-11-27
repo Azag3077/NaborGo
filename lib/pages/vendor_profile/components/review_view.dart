@@ -65,39 +65,38 @@ class ReviewCard extends StatelessWidget {
 
   Widget _buildStars() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: const Color(0xFFFFA940).withOpacity(0.3),
-          width: 1,
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFFFFF8E1),
+            const Color(0xFFFFFBF0),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFFA940).withOpacity(0.15),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 3.w,
-        children: [
-          ...List.generate(
-            5,
-            (i) => Icon(
-              review.rating >= i + 1 ? Icons.star_rounded : Icons.star_outline_rounded,
-              size: 15.sp,
-              color: review.rating >= i + 1
-                  ? const Color(0xFFFFA940)
-                  : Colors.grey.shade400,
-            ),
+        spacing: 2.w,
+        children: List.generate(
+          5,
+          (i) => Icon(
+            review.rating >= i + 1 ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 14.sp,
+            color: review.rating >= i + 1
+                ? const Color(0xFFFFA940)
+                : Colors.grey.shade400,
           ),
-          SizedBox(width: 4.w),
-          Text(
-            '${review.rating}.0',
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFFFFA940),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -106,35 +105,47 @@ class ReviewCard extends StatelessWidget {
     final DateTime now = DateTime.now();
     final Duration diff = now.difference(review.createdOn);
 
-    if (diff.inDays >= 1) {
+    if (diff.inDays >= 30) {
+      final months = (diff.inDays / 30).floor();
+      return '$months month${months > 1 ? 's' : ''} ago';
+    } else if (diff.inDays >= 7) {
+      final weeks = (diff.inDays / 7).floor();
+      return '$weeks week${weeks > 1 ? 's' : ''} ago';
+    } else if (diff.inDays >= 1) {
       return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
     } else if (diff.inHours >= 1) {
       return '${diff.inHours}h ago';
     } else if (diff.inMinutes >= 1) {
       return '${diff.inMinutes}m ago';
     } else {
-      return 'just now';
+      return 'Just now';
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(16.0.w),
-      margin: EdgeInsets.only(bottom: 14.0.h),
+      padding: EdgeInsets.all(18.0.w),
+      margin: EdgeInsets.only(bottom: 12.0.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.0.r),
+        borderRadius: BorderRadius.circular(18.0.r),
         border: Border.all(
-          color: epicBlue.withOpacity(0.08),
-          width: 1,
+          color: epicBlue.withOpacity(0.06),
+          width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: epicBlue.withOpacity(0.06),
-            blurRadius: 12,
+            color: epicBlue.withOpacity(0.08),
+            blurRadius: 16,
             spreadRadius: 0,
             offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 8,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -192,35 +203,50 @@ class ReviewCard extends StatelessWidget {
             ],
           ),
           if (review.comment.isNotEmpty) ...[
-            SizedBox(height: 14.0.h),
+            SizedBox(height: 16.0.h),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(14.w),
+              padding: EdgeInsets.all(16.w),
               decoration: BoxDecoration(
-                color: epicBlue.withOpacity(0.04),
-                borderRadius: BorderRadius.circular(12.r),
+                gradient: LinearGradient(
+                  colors: [
+                    epicBlue.withOpacity(0.03),
+                    epicBlue.withOpacity(0.06),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(
-                  color: epicBlue.withOpacity(0.1),
+                  color: epicBlue.withOpacity(0.12),
                   width: 1,
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    size: 20.sp,
-                    color: epicBlue.withOpacity(0.4),
+                  Container(
+                    padding: EdgeInsets.all(6.r),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Icon(
+                      Icons.format_quote_rounded,
+                      size: 18.sp,
+                      color: epicBlue.withOpacity(0.6),
+                    ),
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Text(
                       review.comment,
                       style: TextStyle(
-                        fontSize: 14.0.spMin,
+                        fontSize: 14.5.spMin,
                         fontWeight: FontWeight.w400,
                         color: Colors.grey.shade800,
-                        height: 1.6,
+                        height: 1.65,
+                        letterSpacing: 0.2,
                       ),
                     ),
                   ),
