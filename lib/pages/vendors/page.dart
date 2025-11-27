@@ -146,7 +146,7 @@ class VendorsPage extends ConsumerWidget {
                 slivers: <Widget>[
                   SliverToBoxAdapter(
                     child: Text(
-                      '${service.name} vendors near you',
+                      '${service.agentNounPlural} near you',
                       style: const TextStyle(
                         fontSize: 16.0,
                         fontWeight: FontWeight.w500,

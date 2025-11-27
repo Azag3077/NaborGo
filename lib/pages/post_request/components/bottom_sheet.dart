@@ -55,41 +55,25 @@ class _SuggestedVendorsBottomSheetContentState
   }
 
   void _scrollToNext() {
-    final lPad = _scrollPadding.left;
-    final initialWidth = lPad + _width;
-    final width = _width + _gap;
-    late final double offset;
-
-    if (_controller.offset < initialWidth) {
-      offset = initialWidth;
-    } else {
-      final remainder = (_controller.offset - initialWidth) % width;
-      offset = _controller.offset + (width - remainder);
-    }
+    final cardWidth = _width + _gap;
+    final newOffset = _controller.offset + cardWidth;
+    final maxScroll = _controller.position.maxScrollExtent;
+    
     _controller.animateTo(
-      offset,
-      duration: 800.milliseconds,
-      curve: Curves.ease,
+      newOffset > maxScroll ? maxScroll : newOffset,
+      duration: 400.milliseconds,
+      curve: Curves.easeInOut,
     );
   }
 
   void _scrollToPrevious() {
-    final lPad = _scrollPadding.left;
-    final initialWidth = lPad + _width;
-    final width = _width + _gap;
-    late final double offset;
-
-    if (_controller.offset <= initialWidth) {
-      offset = 0;
-    } else {
-      final remainder = (_controller.offset - initialWidth) % width;
-      offset = _controller.offset - (remainder == 0 ? width : remainder);
-    }
-
+    final cardWidth = _width + _gap;
+    final newOffset = _controller.offset - cardWidth;
+    
     _controller.animateTo(
-      offset,
-      duration: 800.milliseconds,
-      curve: Curves.ease,
+      newOffset < 0 ? 0 : newOffset,
+      duration: 400.milliseconds,
+      curve: Curves.easeInOut,
     );
   }
 
@@ -97,13 +81,37 @@ class _SuggestedVendorsBottomSheetContentState
     required IconData icon,
     required VoidCallback onPressed,
   }) {
-    return IconButton(
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        foregroundColor: epicBlue,
-        backgroundColor: epicBlue.withValues(alpha: .06),
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            epicBlue.withValues(alpha: 0.1),
+            epicBlue.withValues(alpha: 0.05),
+          ],
+        ),
+        border: Border.all(
+          color: epicBlue.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: epicBlue.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      icon: Icon(icon),
+      child: IconButton(
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          foregroundColor: epicBlue,
+          backgroundColor: Colors.transparent,
+        ),
+        icon: Icon(icon, size: 24.sp),
+      ),
     );
   }
 
@@ -112,38 +120,88 @@ class _SuggestedVendorsBottomSheetContentState
     final showLeftIconButton = ref.watch(_showLeftIconButtonStateProvider);
     final vendors = widget.suggestedVendors.vendors;
     final agentNoun = widget.suggestedVendors.agentNoun;
+    final agentNounPlural = widget.suggestedVendors.agentNounPlural;
 
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Padding(
-            padding: _padding,
-            child: Text(
-              'We found ${vendors.length} trusted $agentNoun'
-              '${vendors.length > 1 ? 's' : ''} very close to you',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 20.0,
+          // Gradient header background
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  epicBlue.withValues(alpha: 0.08),
+                  epicBlue.withValues(alpha: 0.02),
+                ],
               ),
             ),
-          ),
-          6.0.verticalSpace,
-          Padding(
-            padding: _padding,
-            child: Text(
-              'Choose one or skip and post your '
-              'request directly for neighbors to help',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Colors.blueGrey.shade600,
-                fontSize: 15.0.spMin,
-              ),
+            child: Column(
+              children: [
+                12.0.verticalSpace,
+                // Success checkmark icon
+                Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        epicBlue,
+                        epicBlue.withValues(alpha: 0.8),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    color: Colors.white,
+                    size: 32.sp,
+                  ),
+                ),
+                16.0.verticalSpace,
+                Padding(
+                  padding: _padding,
+                  child: Text(
+                    'We found ${vendors.length} trusted '
+                    '${vendors.length == 1 ? agentNoun.toLowerCase() : agentNounPlural.toLowerCase()} near you',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20.0.sp,
+                      letterSpacing: -0.3,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                8.0.verticalSpace,
+                Padding(
+                  padding: _padding,
+                  child: Text(
+                    'Choose one to get instant help or skip to post publicly',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade700,
+                      fontSize: 14.5.sp,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                20.0.verticalSpace,
+              ],
             ),
           ),
-          24.0.verticalSpace,
+          4.0.verticalSpace,
 
           ///
           if (vendors.length == 1) ...[
@@ -155,7 +213,7 @@ class _SuggestedVendorsBottomSheetContentState
             12.0.verticalSpace,
           ] else ...[
             SizedBox(
-              height: 120.0.h,
+              height: 140.0.h,
               child: ListView(
                 controller: _controller,
                 padding: _scrollPadding,
@@ -200,15 +258,40 @@ class _SuggestedVendorsBottomSheetContentState
               ),
             ),
           ],
-          24.0.verticalSpace,
+          20.0.verticalSpace,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.public_rounded,
+                  size: 18.sp,
+                  color: epicBlue,
+                ),
+                8.0.horizontalSpace,
+                Flexible(
+                  child: Text(
+                    'Or post publicly for everyone',
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          12.0.verticalSpace,
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.0.w),
             child: SizedBox(
               width: 200.0.w,
               child: CustomFilledButton(
-                // onPressed: () => pop(context, true),
                 onPressed: widget.onSkip,
                 text: 'Skip & Post now',
+                backgroundColor: Colors.grey.shade700,
               ),
             ),
           ),
@@ -238,66 +321,132 @@ class VendorCard extends StatelessWidget {
     final jobCount = vendor.completedJobCount;
 
     return GestureDetector(
-      // onTap: () => pop(context, vendor),
       onTap: () => onVendor(vendor),
       child: Container(
-        padding: EdgeInsets.all(8.0.sp),
+        padding: EdgeInsets.all(10.0.sp),
         width: width,
         decoration: BoxDecoration(
-          color: tileColor.withValues(alpha: .7),
-          borderRadius: BorderRadius.circular(10.0.r),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              epicBlue.withValues(alpha: 0.03),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(16.0.r),
+          border: Border.all(
+            color: epicBlue.withValues(alpha: 0.15),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: epicBlue.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
-              spacing: 8.0.w,
               children: <Widget>[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(50.0),
-                  child: ImageLoader(
-                    vendor.photoUri,
-                    width: 52.0.w,
-                    height: 52.0.w,
-                    fit: BoxFit.cover,
+                // Gradient border around avatar
+                Container(
+                  padding: EdgeInsets.all(2.5.r),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        epicBlue,
+                        epicBlue.withValues(alpha: 0.7),
+                      ],
+                    ),
+                  ),
+                  child: Container(
+                    padding: EdgeInsets.all(2.r),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(50.0),
+                      child: ImageLoader(
+                        vendor.photoUri,
+                        width: 42.0.w,
+                        height: 42.0.w,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
                 ),
+                8.0.horizontalSpace,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        vendor.name,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                        style: TextStyle(
-                          height: 1.2,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16.0.spMin,
-                        ),
-                      ),
                       Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.location_on,
-                            size: 15.0.sp,
-                            color: Colors.grey.shade600,
-                          ),
-                          Flexible(
+                        children: [
+                          Expanded(
                             child: Text(
                               vendor.name,
                               overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
                               style: TextStyle(
-                                fontWeight: FontWeight.w400,
-                                fontSize: 12.0.spMin,
+                                height: 1.2,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5.sp,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
-                          2.0.horizontalSpace,
+                          4.0.horizontalSpace,
+                          Container(
+                            padding: EdgeInsets.all(3.r),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  epicBlue,
+                                  epicBlue.withValues(alpha: 0.8),
+                                ],
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.verified_rounded,
+                              size: 12.sp,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                      1.0.verticalSpace,
+                      Row(
+                        children: <Widget>[
                           Icon(
-                            Icons.verified,
-                            size: 15.0.sp,
-                            color: epicBlue,
+                            Icons.location_on_rounded,
+                            size: 11.sp,
+                            color: Colors.grey.shade600,
+                          ),
+                          2.0.horizontalSpace,
+                          Flexible(
+                            child: Text(
+                              'Very close to you',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 10.5.sp,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -306,48 +455,148 @@ class VendorCard extends StatelessWidget {
                 ),
               ],
             ),
-            8.0.verticalSpace,
-            Row(
-              children: <Widget>[
-                if (rating != null) ...[
-                  Icon(
-                    size: 20.0.sp,
-                    Icons.star,
-                    color: const Color(0xFFFED360),
-                  ),
-                  Text(
-                    '$rating | ',
-                    style: TextStyle(
-                      fontSize: 13.0.spMin,
-                      fontWeight: FontWeight.w500,
+            6.0.verticalSpace,
+            Wrap(
+              spacing: 6.w,
+              runSpacing: 6.h,
+              children: [
+                // Rating badge
+                if (rating != null)
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFED360), Color(0xFFFFA940)],
+                      ),
+                      borderRadius: BorderRadius.circular(8.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFFA940).withValues(alpha: 0.3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.star_rounded,
+                          size: 13.sp,
+                          color: Colors.white,
+                        ),
+                        3.0.horizontalSpace,
+                        Text(
+                          '$rating',
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF34A852),
+                          const Color(0xFF34A852).withValues(alpha: 0.8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.fiber_new_rounded,
+                          size: 13.sp,
+                          color: Colors.white,
+                        ),
+                        3.0.horizontalSpace,
+                        Text(
+                          'New',
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ] else
-                  Text(
-                    'New | ',
-                    style: TextStyle(
-                      fontSize: 13.0.spMin,
-                      fontWeight: FontWeight.w500,
+                // ETA badge
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        epicBlue.withValues(alpha: 0.15),
+                        epicBlue.withValues(alpha: 0.08),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: epicBlue.withValues(alpha: 0.2),
+                      width: 1,
                     ),
                   ),
-                Text(
-                  mta!.toFormattedString(),
-                  style: TextStyle(
-                    fontSize: 13.0.spMin,
-                    fontWeight: FontWeight.w500,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 12.sp,
+                        color: epicBlue,
+                      ),
+                      3.0.horizontalSpace,
+                      Text(
+                        mta!.toFormattedString(),
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          color: epicBlue,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Jobs badge
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: Colors.grey.shade300,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 12.sp,
+                        color: Colors.grey.shade700,
+                      ),
+                      3.0.horizontalSpace,
+                      Text(
+                        '$jobCount job${jobCount > 1 ? 's' : ''}',
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            4.0.verticalSpace,
-            Text(
-              '$jobCount '
-              'job${jobCount > 1 ? 's' : ''} '
-              'completed',
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 11.0.spMin,
-              ),
             ),
           ],
         ),
