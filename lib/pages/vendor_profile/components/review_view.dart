@@ -21,7 +21,7 @@ class ReviewCard extends StatelessWidget {
     final avatarColor = Colors.primaries.elementAt(colorIndex).shade400;
 
     return Container(
-      padding: EdgeInsets.all(2.5.r),
+      padding: EdgeInsets.all(2.r),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: const LinearGradient(
@@ -31,21 +31,21 @@ class ReviewCard extends StatelessWidget {
         ),
       ),
       child: Container(
-        padding: EdgeInsets.all(2.r),
+        padding: EdgeInsets.all(1.5.r),
         decoration: const BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
         ),
         child: CircleAvatar(
-          radius: 20.0.r,
+          radius: 16.0.r,
           backgroundColor: avatarColor,
           child: review.profilePic != null
               ? ClipOval(
                   child: ImageLoader(
                     review.profilePic!,
                     fit: BoxFit.cover,
-                    width: 40.0.r,
-                    height: 40.0.r,
+                    width: 32.0.r,
+                    height: 32.0.r,
                   ),
                 )
               : Text(
@@ -55,7 +55,7 @@ class ReviewCard extends StatelessWidget {
                       .toUpperCase(),
                   style: Work4MeTextStyle.h6Medium.copyWith(
                     color: whiteText,
-                    fontSize: 16.sp,
+                    fontSize: 14.sp,
                   ),
                 ),
         ),
@@ -65,7 +65,7 @@ class ReviewCard extends StatelessWidget {
 
   Widget _buildStars() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -75,23 +75,23 @@ class ReviewCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFA940).withOpacity(0.15),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            color: const Color(0xFFFFA940).withOpacity(0.12),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 2.w,
+        spacing: 1.5.w,
         children: List.generate(
           5,
           (i) => Icon(
             review.rating >= i + 1 ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: 14.sp,
+            size: 12.sp,
             color: review.rating >= i + 1
                 ? const Color(0xFFFFA940)
                 : Colors.grey.shade400,
@@ -125,25 +125,19 @@ class ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(18.0.w),
-      margin: EdgeInsets.only(bottom: 12.0.h),
+      padding: EdgeInsets.all(12.0.w),
+      margin: EdgeInsets.only(bottom: 10.0.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18.0.r),
+        borderRadius: BorderRadius.circular(14.0.r),
         border: Border.all(
           color: epicBlue.withOpacity(0.06),
-          width: 1.5,
+          width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: epicBlue.withOpacity(0.08),
-            blurRadius: 16,
-            spreadRadius: 0,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 8,
+            color: epicBlue.withOpacity(0.05),
+            blurRadius: 10,
             spreadRadius: 0,
             offset: const Offset(0, 2),
           ),
@@ -156,7 +150,7 @@ class ReviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               _buildProfileImage(),
-              SizedBox(width: 12.0.w),
+              SizedBox(width: 10.0.w),
 
               Expanded(
                 child: Column(
@@ -166,12 +160,12 @@ class ReviewCard extends StatelessWidget {
                       review.fullname,
                       style: Work4MeTextStyle.body2SemiBold.copyWith(
                         color: Colors.black87,
-                        fontSize: 16.sp,
+                        fontSize: 14.sp,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 6.0.h),
+                    SizedBox(height: 5.0.h),
                     Row(
                       children: [
                         _buildStars(),
@@ -180,14 +174,14 @@ class ReviewCard extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.access_time_rounded,
-                              size: 14.sp,
+                              size: 12.sp,
                               color: Colors.grey.shade500,
                             ),
-                            SizedBox(width: 4.w),
+                            SizedBox(width: 3.w),
                             Text(
                               _formatDate(),
                               style: TextStyle(
-                                fontSize: 12.0.spMin,
+                                fontSize: 11.0.spMin,
                                 color: Colors.grey.shade600,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -203,22 +197,22 @@ class ReviewCard extends StatelessWidget {
             ],
           ),
           if (review.comment.isNotEmpty) ...[
-            SizedBox(height: 16.0.h),
+            SizedBox(height: 10.0.h),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
                     epicBlue.withOpacity(0.03),
-                    epicBlue.withOpacity(0.06),
+                    epicBlue.withOpacity(0.05),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                  color: epicBlue.withOpacity(0.12),
+                  color: epicBlue.withOpacity(0.1),
                   width: 1,
                 ),
               ),
@@ -226,27 +220,26 @@ class ReviewCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(6.r),
+                    padding: EdgeInsets.all(4.r),
                     decoration: BoxDecoration(
-                      color: epicBlue.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8.r),
+                      color: epicBlue.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Icon(
                       Icons.format_quote_rounded,
-                      size: 18.sp,
-                      color: epicBlue.withOpacity(0.6),
+                      size: 14.sp,
+                      color: epicBlue.withOpacity(0.5),
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
                       review.comment,
                       style: TextStyle(
-                        fontSize: 14.5.spMin,
+                        fontSize: 13.5.spMin,
                         fontWeight: FontWeight.w400,
-                        color: Colors.grey.shade800,
-                        height: 1.65,
-                        letterSpacing: 0.2,
+                        color: Colors.grey.shade700,
+                        height: 1.5,
                       ),
                     ),
                   ),
