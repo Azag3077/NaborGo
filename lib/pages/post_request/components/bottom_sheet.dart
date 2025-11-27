@@ -304,28 +304,10 @@ class _SuggestedVendorsBottomSheetContentState
             padding: EdgeInsets.symmetric(horizontal: 24.0.w),
             child: SizedBox(
               width: 200.0.w,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.r),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.grey.shade700,
-                      Colors.grey.shade600,
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: CustomFilledButton(
-                  onPressed: widget.onSkip,
-                  text: 'Skip & Post now',
-                  backgroundColor: Colors.transparent,
-                ),
+              child: CustomFilledButton(
+                onPressed: widget.onSkip,
+                text: 'Skip & Post now',
+                backgroundColor: Colors.grey.shade700,
               ),
             ),
           ),
