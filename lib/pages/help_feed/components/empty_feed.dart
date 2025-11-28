@@ -27,7 +27,7 @@ class EmptyFeedPage extends StatelessWidget {
               .fade(duration: 600.ms)
               .scale(duration: 600.ms, curve: Curves.elasticOut),
           Text(
-            'Your feed is empty',
+            'No neighbor posts yet',
             style: TextStyle(
               fontWeight: FontWeight.w500,
               fontSize: 17.0.spMin,
@@ -40,7 +40,7 @@ class EmptyFeedPage extends StatelessWidget {
           ///
           if (isCustomer) ...[
             Text(
-              'Find people’s post or create your own',
+              'Be the first to share with your neighbors',
               style: TextStyle(
                 fontWeight: FontWeight.normal,
                 fontSize: 14.0.spMin,
@@ -67,7 +67,7 @@ class EmptyFeedPage extends StatelessWidget {
                     ImageAssetNames.postEdit,
                     width: 20.0.w,
                   ),
-                  const Text('Post on your feed'),
+                  const Text('Share with Neighbors'),
                 ],
               ),
             )

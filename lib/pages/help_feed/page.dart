@@ -57,7 +57,7 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,
         titleSpacing: 16.w,
-        title: const Text('Community'),
+        title: const Text('Neighbors'),
         actions: <Widget>[
           if (currentTabIndex == 0) ...[
             _FilterButton(
@@ -239,7 +239,7 @@ class _FilterButton extends ConsumerWidget {
   String _getFilterSubtitle(FilterKey key) {
     switch (key) {
       case FilterKey.$Default:
-        return 'Show all community posts';
+        return 'Show all neighbor posts';
       case FilterKey.$Nearest:
         return 'Posts sorted by proximity';
       case FilterKey.$Newest:

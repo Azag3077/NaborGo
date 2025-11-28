@@ -230,10 +230,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                         child: Column(
                           children: [
                             if (feeds.data.isNotEmpty) ...[
-                              12.verticalSpace,
+                              8.verticalSpace,
                               Container(
                                 color: Colors.white,
-                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -275,10 +275,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                               ),
                             ],
                             Container(
-                              margin: EdgeInsets.symmetric(
-                                horizontal: 16.w,
-                                vertical: 8.h
-                              ),
+                              margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
                                 vertical: 8.h,
@@ -364,14 +361,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                               24.verticalSpace,
                               Image.asset(ImageAssetNames.emptyFeed),
                               Text(
-                                'Your feed is empty',
+                                'No neighbor posts yet',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontSize: 17.0.spMin,
                                 ),
                               ),
                               Text(
-                                'Find people’s post or create your own',
+                                'Be the first to share with your neighbors',
                                 style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   fontSize: 14.0.spMin,
@@ -398,7 +395,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                                       ImageAssetNames.postEdit,
                                       width: 20.0.w,
                                     ),
-                                    const Text('Post on your feed'),
+                                    const Text('Share with Neighbors'),
                                   ],
                                 ),
                               ),
