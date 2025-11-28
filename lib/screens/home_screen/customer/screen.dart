@@ -254,10 +254,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                                           ),
                                           6.horizontalSpace,
                                           Text(
-                                            'Neighbors',
+                                            'See how you can help your neighbors',
                                             style: TextStyle(
                                               fontSize: 12.sp,
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                               color: Colors.grey.shade600,
                                             ),
                                           ),
