@@ -21,7 +21,6 @@ import '../../../utils/providers.dart';
 import '../ad_provider.dart';
 import '../ad_skeleton.dart';
 import '../components/app_bar.dart';
-import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
 import 'components/categories.dart';
 import 'components/pending_action_banner.dart';
@@ -224,12 +223,122 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                       ),
                     ),
 
-                    /// Earn by helping widget
+                    /// Earn by helping widget with neighbor posts label
                     SliverPersistentHeader(
                       pinned: true,
                       delegate: StickyHeaderDelegate(
-                        child: EarnByHelpingBanner(
-                          onExplore: mainNotifier.onExplore,
+                        child: Column(
+                          children: [
+                            if (feeds.data.isNotEmpty) ...[
+                              12.verticalSpace,
+                              Container(
+                                color: Colors.white,
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.people_outline_rounded,
+                                      size: 15.sp,
+                                      color: Colors.grey.shade500,
+                                    ),
+                                    6.horizontalSpace,
+                                    Text(
+                                      'See how you can help your neighbors',
+                                      style: TextStyle(
+                                        fontSize: 12.5.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey.shade600,
+                                        letterSpacing: 0.1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Divider(
+                                thickness: 1.2.h,
+                                height: 1.0,
+                                endIndent: 16.w,
+                                indent: 16.w,
+                                color: const Color(0xFFE0E0E0),
+                              ),
+                            ],
+                            Container(
+                              margin: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE3F1FF),
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(8.r),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8.r)
+                                    ),
+                                    child: Icon(
+                                      Icons.volunteer_activism,
+                                      color: epicBlue,
+                                    ),
+                                  ),
+                                  12.horizontalSpace,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Earn by helping',
+                                          style: Work4MeTextStyle.body2SemiBold
+                                        ),
+                                        2.verticalSpace,
+                                        Text(
+                                          'Answer community requests',
+                                          style: Work4MeTextStyle.caption2Regular
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  8.horizontalSpace,
+                                  InkWell(
+                                    onTap: mainNotifier.onExplore,
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 6.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: epicBlue,
+                                        borderRadius: BorderRadius.circular(8.r),
+                                      ),
+                                      child: Text(
+                                        'Explore>',
+                                        style: Work4MeTextStyle.caption2Regular.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Divider(
+                              thickness: 1.2.h,
+                              height: 1.0,
+                              endIndent: 16.w,
+                              indent: 16.w,
+                              color: const Color(0xFFE0E0E0),
+                            ),
+                            3.verticalSpace,
+                          ],
                         ),
                       ),
                     ),
