@@ -233,33 +233,45 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                               12.verticalSpace,
                               Container(
                                 color: Colors.white,
-                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                                 child: Row(
                                   children: [
-                                    Icon(
-                                      Icons.people_outline_rounded,
-                                      size: 15.sp,
-                                      color: Colors.grey.shade500,
+                                    Expanded(
+                                      child: Divider(
+                                        thickness: 0.8,
+                                        color: Colors.grey.shade300,
+                                      ),
                                     ),
-                                    6.horizontalSpace,
-                                    Text(
-                                      'See how you can help your neighbors',
-                                      style: TextStyle(
-                                        fontSize: 12.5.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.grey.shade600,
-                                        letterSpacing: 0.1,
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.people_outline_rounded,
+                                            size: 14.sp,
+                                            color: Colors.grey.shade500,
+                                          ),
+                                          6.horizontalSpace,
+                                          Text(
+                                            'Neighbors',
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Divider(
+                                        thickness: 0.8,
+                                        color: Colors.grey.shade300,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              Divider(
-                                thickness: 1.2.h,
-                                height: 1.0,
-                                endIndent: 16.w,
-                                indent: 16.w,
-                                color: const Color(0xFFE0E0E0),
                               ),
                             ],
                             Container(
