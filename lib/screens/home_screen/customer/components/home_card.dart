@@ -54,9 +54,8 @@ class QuickRequestCard extends StatelessWidget {
                     height: constraints.maxWidth,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      // color: color,
                       color: const Color(0xFFE5E5EA),
-                      borderRadius: BorderRadius.circular(8.0.r),
+                      borderRadius: BorderRadius.circular(12.0.r),
                     ),
                     child: id == null
                         ? SvgPicture.asset(iconUrl)
@@ -74,10 +73,10 @@ class QuickRequestCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: Work4MeTextStyle.body2Medium.copyWith(
-                    height: 1.1,
-                    color: Colors.grey.shade700,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 11.5.spMin,
+                    height: 1.15,
+                    color: Colors.grey.shade800,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.spMin,
                   ),
                 ),
               ],

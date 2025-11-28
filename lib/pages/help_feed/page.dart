@@ -177,20 +177,21 @@ class _FilterButton extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
 
-    final Color pillBg = isDark ? const Color(0xFF2B2F33) : Colors.white;
+    final Color pillBg = isDark ? const Color(0xFF2B2F33) : Colors.grey.shade50;
     final Color pillBorder =
-        isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
+        isDark ? const Color(0xFF3A4046) : Colors.grey.shade200;
     final Color textColor =
-        isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
-    final Color subColor =
-        isDark ? const Color(0xFFAAB0B6) : const Color(0xFF61666B);
+        isDark ? const Color(0xFFE6E8EA) : Colors.grey.shade800;
+    final Color iconColor =
+        isDark ? const Color(0xFFAAB0B6) : Colors.grey.shade700;
 
-    return Material(
-      color: pillBg,
-      elevation: isDark ? 0 : 1,
-      shadowColor: Colors.black.withValues(alpha: .04),
-      shape: StadiumBorder(side: BorderSide(color: pillBorder, width: 1)),
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      margin: EdgeInsets.only(right: 4.w),
+      decoration: BoxDecoration(
+        color: pillBg,
+        borderRadius: BorderRadius.circular(10.0.r),
+        border: Border.all(color: pillBorder, width: 1),
+      ),
       child: PopupMenuButton<FilterKey>(
         tooltip: 'Filter posts',
         initialValue: filterKey,
@@ -209,27 +210,25 @@ class _FilterButton extends ConsumerWidget {
                   icon: _getFilterIcon(key),
                   isSelected: filterKeys.contains(key),
                   textColor: textColor,
-                  subColor: subColor,
+                  subColor: iconColor,
                 ))
             .toList(),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 8.0.h),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(Icons.filter_list, size: 16.0, color: subColor),
-              SizedBox(width: 6.0.w),
-              Text(
-                filterKey.label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: textColor,
-                  letterSpacing: 0.2,
-                  fontSize: 13.0.spMin,
-                ),
+              Icon(
+                _getFilterIcon(filterKey),
+                size: 18.sp,
+                color: iconColor,
               ),
-              SizedBox(width: 2.0.w),
-              Icon(Icons.arrow_drop_down_rounded, color: subColor),
+              4.0.horizontalSpace,
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18.sp,
+                color: iconColor,
+              ),
             ],
           ),
         ),
