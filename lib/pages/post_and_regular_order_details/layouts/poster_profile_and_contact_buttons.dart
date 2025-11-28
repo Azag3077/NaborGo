@@ -141,19 +141,23 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                                 size: 12.0.sp,
                               ),
                               4.0.horizontalSpace,
-                              Text(
-                                statusMessage ??
-                                    status.displayText(
-                                      isCurrentUserCustomer:
-                                          isCurrentUserCustomer,
-                                      isOnHold: isOnHold,
-                                    ),
-                                style: TextStyle(
-                                  color: status.fgColor,
-                                  fontSize: 11.0.spMin,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.2,
-                                  height: 1.05,
+                              Flexible(
+                                child: Text(
+                                  statusMessage ??
+                                      status.displayText(
+                                        isCurrentUserCustomer:
+                                            isCurrentUserCustomer,
+                                        isOnHold: isOnHold,
+                                      ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: status.fgColor,
+                                    fontSize: 11.0.spMin,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.2,
+                                    height: 1.05,
+                                  ),
                                 ),
                               ),
                             ],

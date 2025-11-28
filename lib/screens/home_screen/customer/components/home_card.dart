@@ -75,7 +75,6 @@ class QuickRequestCard extends StatelessWidget {
                   style: Work4MeTextStyle.body2Medium.copyWith(
                     height: 1.15,
                     color: Colors.grey.shade800,
-                    fontWeight: FontWeight.w600,
                     fontSize: 12.spMin,
                   ),
                 ),

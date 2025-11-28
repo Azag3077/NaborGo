@@ -11,10 +11,12 @@ class IgnoreAlertModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          16.0.verticalSpace,
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0.w),
           child: Column(
@@ -23,7 +25,7 @@ class IgnoreAlertModal extends StatelessWidget {
             children: <Widget>[
               Center(
                 child: Text(
-                  'Ignore this user?',
+                  'Ignore This Neighbor?',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 20.0.spMin,
@@ -32,7 +34,7 @@ class IgnoreAlertModal extends StatelessWidget {
               ),
               18.0.verticalSpace,
               Text(
-                'If you ignore this user, they won’t be '
+                "If you ignore this neighbor, they won't be "
                 'able to offer help on this request anymore.',
                 style: TextStyle(
                   fontSize: 14.0.spMin,
@@ -143,8 +145,9 @@ class IgnoreAlertModal extends StatelessWidget {
             ],
           ),
         ),
-        24.0.verticalSpace,
+        16.0.verticalSpace,
       ],
+    ),
     );
   }
 }
@@ -154,56 +157,58 @@ class AcceptAlertModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Icon with background
-        Container(
-          padding: EdgeInsets.all(14.r),
-          decoration: BoxDecoration(
-            color: epicBlueSecondary,
-            shape: BoxShape.circle,
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          16.0.verticalSpace,
+          // Icon with background
+          Container(
+            padding: EdgeInsets.all(14.r),
+            decoration: BoxDecoration(
+              color: epicBlueSecondary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.people_rounded,
+              size: 32.sp,
+              color: epicBlue,
+            ),
           ),
-          child: Icon(
-            Icons.person_add_rounded,
-            size: 32.sp,
-            color: epicBlue,
-          ),
-        ),
-        
-        20.0.verticalSpace,
-        
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Center(
-                child: Text(
-                  'Accept This User?',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 20.0.spMin,
-                    color: const Color(0xFF0E0E0E),
-                    height: 1.2,
+          
+          20.0.verticalSpace,
+          
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Text(
+                    'Accept This Neighbor?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20.0.spMin,
+                      color: const Color(0xFF0E0E0E),
+                      height: 1.2,
+                    ),
                   ),
                 ),
-              ),
-              16.0.verticalSpace,
-              Text(
-                'By accepting this user, you\'re allowing them to offer help on this request.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.0.spMin,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.black.withValues(alpha: 0.7),
-                  height: 1.5,
+                16.0.verticalSpace,
+                Text(
+                  "By accepting this neighbor, you're allowing them to help with your request.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.5,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         
         24.0.verticalSpace,
         
@@ -246,7 +251,7 @@ class AcceptAlertModal extends StatelessWidget {
                           ),
                           SizedBox(width: 8.w),
                           Text(
-                            'Accept User',
+                            'Accept Neighbor',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15.spMin,
@@ -280,8 +285,9 @@ class AcceptAlertModal extends StatelessWidget {
             ],
           ),
         ),
-        24.0.verticalSpace,
+        16.0.verticalSpace,
       ],
+    ),
     );
   }
 }

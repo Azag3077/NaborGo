@@ -184,21 +184,22 @@ class SharedDetailLayout extends ConsumerWidget {
         border: borderColor == null ? null : Border.all(color: borderColor),
       ),
       child: Row(
-        spacing: 6.0.w,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(
             Icons.info_outline,
             color: borderColor ?? fgColor,
             size: 20.0.sp,
           ),
+          SizedBox(width: 8.0.w),
           Expanded(
             child: Text(
               text,
-              textAlign: TextAlign.center,
               style: TextStyle(
                 fontWeight: FontWeight.w500,
                 fontSize: 13.0.spMin,
                 color: fgColor,
+                height: 1.4,
               ),
             ),
           ),
