@@ -88,11 +88,27 @@ class UserResponseFeedCard extends ConsumerWidget {
   String _getMyResponseStatusLabel(RegularOrderStatus status) {
     switch (status) {
       case RegularOrderStatus.$Pending:
-        return 'Waiting for neighbor’s response';
+        return 'Waiting for neighbor's response';
       case RegularOrderStatus.$AwaitingPayment:
-        return 'Waiting for neighbor’s payment';
+        return 'Waiting for neighbor's payment';
       default:
         return status.label;
+    }
+  }
+
+  Color _getStatusBannerColor(RegularOrderStatus status) {
+    switch (status) {
+      case RegularOrderStatus.$Pending:
+        return const Color(0xFF5B8DEF); // Soft blue for pending
+      case RegularOrderStatus.$AwaitingPayment:
+        return const Color(0xFFFF9800); // Orange for payment
+      case RegularOrderStatus.$Completed:
+        return const Color(0xFF1AAE6F); // Green for completed
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Started:
+        return const Color(0xFF1E63F0); // Blue for active
+      default:
+        return feed.status.bgColor; // Fallback to original
     }
   }
 
@@ -101,15 +117,15 @@ class UserResponseFeedCard extends ConsumerWidget {
     final notifier = ref.read(myResponseTabProvider.notifier);
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+      margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(8),
-            blurRadius: 6,
-            offset: const Offset(0, 1.5),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -117,19 +133,19 @@ class UserResponseFeedCard extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => notifier.onPressed(context, feed),
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(16.r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               /// Status Banner at Top
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: feed.status.bgColor,
+                  color: _getStatusBannerColor(feed.status),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12.r),
-                    topRight: Radius.circular(12.r),
+                    topLeft: Radius.circular(16.r),
+                    topRight: Radius.circular(16.r),
                   ),
                 ),
                 child: Row(
@@ -141,15 +157,15 @@ class UserResponseFeedCard extends ConsumerWidget {
                           : feed.status == RegularOrderStatus.$AwaitingPayment
                               ? Icons.payments_rounded
                               : Icons.schedule_rounded,
-                      size: 14.sp,
-                      color: feed.status.fgColor,
+                      size: 16.sp,
+                      color: Colors.white,
                     ),
-                    5.horizontalSpace,
+                    6.horizontalSpace,
                     Text(
                       _getMyResponseStatusLabel(feed.status),
                       style: TextStyle(
-                        color: feed.status.fgColor,
-                        fontSize: 12.sp,
+                        color: Colors.white,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -158,7 +174,7 @@ class UserResponseFeedCard extends ConsumerWidget {
               ),
 
               Padding(
-                padding: EdgeInsets.all(12.w),
+                padding: EdgeInsets.all(14.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -166,10 +182,10 @@ class UserResponseFeedCard extends ConsumerWidget {
                     Row(
                       children: <Widget>[
                         ProfileImage(
-                          dimension: 36.w,
+                          dimension: 44.w,
                           imageUrl: feed.posterPhotoFileUri,
                         ),
-                        8.horizontalSpace,
+                        10.horizontalSpace,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,17 +193,17 @@ class UserResponseFeedCard extends ConsumerWidget {
                               Text(
                                 feed.posterName,
                                 style: TextStyle(
-                                  fontSize: 14.sp,
+                                  fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.grey.shade900,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              1.verticalSpace,
+                              2.verticalSpace,
                               Text(
-                                feed.postCreatedOn.toTimeAgoWithShortSuffix(),
+                                'Posted ${feed.postCreatedOn.toTimeAgoWithShortSuffix()}',
                                 style: TextStyle(
-                                  fontSize: 11.sp,
+                                  fontSize: 12.sp,
                                   color: Colors.grey.shade500,
                                 ),
                               ),
@@ -197,13 +213,13 @@ class UserResponseFeedCard extends ConsumerWidget {
                       ],
                     ),
 
-                    8.verticalSpace,
+                    12.verticalSpace,
 
                     /// Title
                     Text(
                       feed.postTitle,
                       style: TextStyle(
-                        fontSize: 14.5.sp,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
                         color: Colors.grey.shade900,
                         height: 1.3,
@@ -214,25 +230,25 @@ class UserResponseFeedCard extends ConsumerWidget {
 
                     /// Content (if any)
                     if (feed.postContent != null && feed.postContent!.isNotEmpty) ...[
-                      4.verticalSpace,
+                      6.verticalSpace,
                       Text(
                         feed.postContent!,
                         style: TextStyle(
-                          fontSize: 13.sp,
+                          fontSize: 14.sp,
                           color: Colors.grey.shade600,
-                          height: 1.3,
+                          height: 1.4,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
 
-                    10.verticalSpace,
+                    16.verticalSpace,
 
-                    /// Your Offer Section - Compact
+                    /// Your Offer Section with Gradient
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.all(10.w),
+                      padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
@@ -242,10 +258,10 @@ class UserResponseFeedCard extends ConsumerWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(12.r),
                         border: Border.all(
                           color: epicBlue.withOpacity(0.2),
-                          width: 1,
+                          width: 1.5,
                         ),
                       ),
                       child: Column(
@@ -253,25 +269,33 @@ class UserResponseFeedCard extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.volunteer_activism_rounded,
-                                size: 14.sp,
-                                color: epicBlue,
+                              Container(
+                                padding: EdgeInsets.all(6.r),
+                                decoration: BoxDecoration(
+                                  color: epicBlue,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Icon(
+                                  Icons.volunteer_activism_rounded,
+                                  size: 16.sp,
+                                  color: Colors.white,
+                                ),
                               ),
-                              6.horizontalSpace,
+                              8.horizontalSpace,
                               Text(
                                 'Your Offer',
                                 style: TextStyle(
-                                  fontSize: 12.sp,
+                                  fontSize: 13.sp,
                                   fontWeight: FontWeight.w600,
                                   color: epicBlue,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                               const Spacer(),
                               Text(
                                 feed.price.toPrice(),
                                 style: TextStyle(
-                                  fontSize: 16.sp,
+                                  fontSize: 18.sp,
                                   fontWeight: FontWeight.w800,
                                   color: epicBlue,
                                 ),
@@ -279,25 +303,43 @@ class UserResponseFeedCard extends ConsumerWidget {
                             ],
                           ),
                           if (feed.response != null && feed.response!.isNotEmpty) ...[
-                            8.verticalSpace,
-                            Text(
-                              feed.response!,
-                              style: TextStyle(
-                                fontSize: 12.5.sp,
-                                color: Colors.grey.shade700,
-                                height: 1.3,
+                            10.verticalSpace,
+                            Container(
+                              padding: EdgeInsets.all(10.w),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8.r),
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              child: Text(
+                                feed.response!,
+                                style: TextStyle(
+                                  fontSize: 13.5.sp,
+                                  color: Colors.grey.shade800,
+                                  height: 1.4,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
-                          6.verticalSpace,
-                          Text(
-                            'Sent ${feed.createdOn.toTimeAgoWithShortSuffix()}',
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: Colors.grey.shade500,
-                            ),
+                          8.verticalSpace,
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 12.sp,
+                                color: Colors.grey.shade500,
+                              ),
+                              4.horizontalSpace,
+                              Text(
+                                'Sent ${feed.createdOn.toTimeAgoWithShortSuffix()}',
+                                style: TextStyle(
+                                  fontSize: 11.5.sp,
+                                  color: Colors.grey.shade500,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
