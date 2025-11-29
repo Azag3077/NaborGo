@@ -17,6 +17,8 @@ abstract class PaginatedAsyncNotifier<T>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -72,6 +74,18 @@ abstract class PaginatedAsyncNotifier<T>
 
   Future<bool?> onFetch() async => await _fetchData(rebuild: false);
 
+  /// Gets the last error that occurred during refresh
+  Object? get lastError => _lastError;
+  
+  /// Gets the last stack trace that occurred during refresh
+  StackTrace? get lastStackTrace => _lastStackTrace;
+  
+  /// Clears the last error
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+  }
+
   Future<bool?> _fetchData({required bool rebuild}) async {
     if (_isFetching) return null;
 
@@ -89,6 +103,9 @@ abstract class PaginatedAsyncNotifier<T>
 
       if (rebuild) {
         state = AsyncData(result);
+        // Clear error on successful refresh
+        _lastError = null;
+        _lastStackTrace = null;
       } else {
         final prevData = state.value!.data;
         final data = [...prevData, ...result.data];
@@ -103,12 +120,17 @@ abstract class PaginatedAsyncNotifier<T>
         if (!rebuild) _page = initPage;
       } else {
         _page = initPage;
+        // Preserve existing data when error occurs during refresh/retry
         if (!state.hasValue) {
           state = AsyncValue.error(e, st);
+        } else {
+          // Keep old data and store error separately
+          _lastError = e;
+          _lastStackTrace = st;
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!rebuild) {
+          if (!rebuild && !state.hasValue) {
             showSnackBar(
               'There was an error fetching more data. '
               'Pls refresh or try again later.',
@@ -131,6 +153,8 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -192,6 +216,18 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     });
   }
 
+  /// Gets the last error that occurred during refresh
+  Object? get lastError => _lastError;
+  
+  /// Gets the last stack trace that occurred during refresh
+  StackTrace? get lastStackTrace => _lastStackTrace;
+  
+  /// Clears the last error
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+  }
+
   Future<void> _fetchData({required bool rebuild}) async {
     if (_isFetching) return;
 
@@ -207,12 +243,22 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     try {
       final value = await _build(arg);
       state = AsyncValue.data(value);
+      // Clear error on successful refresh
+      _lastError = null;
+      _lastStackTrace = null;
     } catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) {
         if (!rebuild) _page = initPage;
       } else {
-        state = AsyncValue.error(e, st);
         _page = initPage;
+        // Preserve existing data when error occurs during refresh/retry
+        if (!state.hasValue) {
+          state = AsyncValue.error(e, st);
+        } else {
+          // Keep old data and store error separately
+          _lastError = e;
+          _lastStackTrace = st;
+        }
       }
     } finally {
       _isFetching = false;

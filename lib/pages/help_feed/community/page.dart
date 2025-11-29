@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
+import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
@@ -32,6 +33,9 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
     final notifier = ref.read(communityTabProvider.notifier);
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
+    
+    // Check if there's an error but we have cached data
+    final hasErrorWithData = stateAsyncValue.hasValue && notifier.lastError != null;
 
     return Container(
       color: const Color(0xFFF6F7FA),
@@ -57,7 +61,14 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                   minHeight: 2.0.h,
                 ),
               ),
-              if (data.data.isEmpty)
+              // Show error banner if there's an error but we have cached data
+              if (hasErrorWithData)
+                ErrorBanner(
+                  message: 'Showing cached data. Please check your connection.',
+                  onRetry: notifier.onRetry,
+                  onDismiss: notifier.clearError,
+                ),
+              if (data.data.isEmpty && !hasErrorWithData)
                 EmptyFeedPage(
                   onPostFeed: () => notifier.onPostFeed(context),
                   isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,
