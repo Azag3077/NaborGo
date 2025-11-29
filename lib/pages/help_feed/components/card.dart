@@ -233,13 +233,13 @@ class ViewerTaskDetailsCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Icon(
-                    Icons.front_hand_outlined,
+                    Icons.volunteer_activism_outlined,
                     size: 18.0.sp,
                   ),
                   Text(
-                    'Offer Help',
+                    'Help Neighbor',
                     style: Work4MeTextStyle.postFooterAction
-                        .copyWith(color: epicBlue),
+                        .copyWith(color: epicBlue, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -310,8 +310,8 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                   padding: EdgeInsets.only(top: 4.0.h),
                   child: Text(
                     offersCount == 0
-                        ? 'No responses yet'
-                        : '$offersCount Response${offersCount! > 1 ? 's' : ''}',
+                        ? 'No neighbors offered yet'
+                        : '$offersCount Neighbor${offersCount! > 1 ? 's' : ''} offered to help',
                     style: Work4MeTextStyle.postFooterAction
                         .copyWith(letterSpacing: 0),
                   ),
@@ -331,7 +331,7 @@ class OwnerTaskDetailsCard extends StatelessWidget {
                       Text(
                         status == RegularOrderStatus.$Completed
                             ? 'Completed'
-                            : 'Helper selected',
+                            : 'Neighbor selected',
                         style: Work4MeTextStyle.postFooterAction.copyWith(
                           letterSpacing: 0,
                           color: status == RegularOrderStatus.$Completed

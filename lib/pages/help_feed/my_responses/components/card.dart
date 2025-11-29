@@ -10,7 +10,6 @@ import '../../../../../core/extensions/num.dart';
 import '../../../../../data/enums.dart';
 import '../../../../../data/models/feed.dart';
 import '../../../../../screens/chat/components/profile_image.dart';
-import '../../../../../utils/providers.dart';
 import '../provider.dart';
 
 class ScrollableClippedText extends StatelessWidget {
@@ -89,115 +88,248 @@ class UserResponseFeedCard extends ConsumerWidget {
   String _getMyResponseStatusLabel(RegularOrderStatus status) {
     switch (status) {
       case RegularOrderStatus.$Pending:
-        return 'Waiting for neighbor’s response';
+        return "Waiting for neighbor's response";
       case RegularOrderStatus.$AwaitingPayment:
-        return 'Waiting for neighbor’s payment';
+        return "Waiting for neighbor's payment";
       default:
         return status.label;
     }
   }
 
+  Color _getStatusBannerColor(RegularOrderStatus status) {
+    switch (status) {
+      case RegularOrderStatus.$Pending:
+        return const Color(0xFFD89614); // Deep yellow/amber for pending
+      case RegularOrderStatus.$AwaitingPayment:
+        return const Color(0xFFFF9800); // Orange for payment
+      case RegularOrderStatus.$Completed:
+        return const Color(0xFF1AAE6F); // Green for completed
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Started:
+        return const Color(0xFF1E63F0); // Blue for active
+      default:
+        return feed.status.bgColor; // Fallback to original
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userProfile = ref.watch(userProfileProvider)!;
     final notifier = ref.read(myResponseTabProvider.notifier);
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 3.h),
-      padding: EdgeInsets.all(12.w),
+      margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(15),
-            blurRadius: 6,
+            color: Colors.black.withAlpha(8),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: InkWell(
-        onTap: () => notifier.onPressed(context, feed),
-        borderRadius: BorderRadius.circular(12.r),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            /// Top Row — Profile, Name, Time, Status
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                ProfileImage(
-                  dimension: 36.w,
-                  imageUrl: userProfile.photoFileUri,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => notifier.onPressed(context, feed),
+          borderRadius: BorderRadius.circular(16.r),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              /// Status Banner at Top
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: _getStatusBannerColor(feed.status),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16.r),
+                    topRight: Radius.circular(16.r),
+                  ),
                 ),
-                8.horizontalSpace,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      feed.status == RegularOrderStatus.$Completed
+                          ? Icons.check_circle_rounded
+                          : feed.status == RegularOrderStatus.$AwaitingPayment
+                              ? Icons.payments_rounded
+                              : Icons.schedule_rounded,
+                      size: 16.sp,
+                      color: Colors.white,
+                    ),
+                    6.horizontalSpace,
+                    Text(
+                      _getMyResponseStatusLabel(feed.status),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Padding(
+                padding: EdgeInsets.all(12.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// Compact Profile Row
+                    Row(
+                      children: <Widget>[
+                        ProfileImage(
+                          dimension: 36.w,
+                          imageUrl: feed.posterPhotoFileUri,
+                        ),
+                        8.horizontalSpace,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                feed.posterName,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.grey.shade900,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                feed.postCreatedOn.toTimeAgoWithShortSuffix(),
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  color: Colors.grey.shade500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    10.verticalSpace,
+
+                    /// Title and Content Combined
+                    Text(
+                      feed.postTitle,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.grey.shade900,
+                        height: 1.3,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+
+                    if (feed.postContent != null && feed.postContent!.isNotEmpty) ...[
+                      4.verticalSpace,
                       Text(
-                        feed.posterName,
-                        style: Work4MeTextStyle.userName,
+                        feed.postContent!,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: Colors.grey.shade600,
+                          height: 1.3,
+                        ),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Text(
-                        feed.postCreatedOn.toTimeAgoWithShortSuffix(),
-                        style: Work4MeTextStyle.distanceTimeAgo,
-                      ),
                     ],
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: feed.status.bgColor,
-                    borderRadius: BorderRadius.circular(5.r),
-                  ),
-                  child: Text(
-                    _getMyResponseStatusLabel(feed.status),
-                    style: TextStyle(
-                      color: feed.status.fgColor,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w500,
+
+                    12.verticalSpace,
+
+                    /// Compact Offer Section
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            epicBlue.withOpacity(0.08),
+                            epicBlue.withOpacity(0.04),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(
+                          color: epicBlue.withOpacity(0.2),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(5.r),
+                            decoration: BoxDecoration(
+                              color: epicBlue,
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Icon(
+                              Icons.volunteer_activism_rounded,
+                              size: 14.sp,
+                              color: Colors.white,
+                            ),
+                          ),
+                          8.horizontalSpace,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Your Offer',
+                                  style: TextStyle(
+                                    fontSize: 11.5.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: epicBlue,
+                                  ),
+                                ),
+                                if (feed.response != null && feed.response!.isNotEmpty) ...[
+                                  2.verticalSpace,
+                                  Text(
+                                    feed.response!,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: Colors.grey.shade700,
+                                      height: 1.3,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                                2.verticalSpace,
+                                Text(
+                                  feed.createdOn.toTimeAgoWithShortSuffix(),
+                                  style: TextStyle(
+                                    fontSize: 10.5.sp,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          8.horizontalSpace,
+                          Text(
+                            feed.price.toPrice(),
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w800,
+                              color: epicBlue,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-
-            6.verticalSpace,
-
-            /// Title
-            Text(
-              feed.postTitle,
-              style: Work4MeTextStyle.postTitle,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
-
-            /// Content (if any)
-            if (feed.postContent != null) ...[
-              2.verticalSpace,
-              ReadMoreText(
-                feed.postContent!,
-                maxLines: 3,
-                triggerMode: ReadMoreTriggerMode.none,
-                style: Work4MeTextStyle.postContent,
               ),
             ],
-
-            /// Divider
-            8.verticalSpace,
-            Divider(height: 0.5.h, color: Colors.grey.shade200),
-
-            /// Your Response
-            6.verticalSpace,
-            ScrollableClippedText(
-              price: feed.price,
-              datetime: feed.createdOn,
-              content: feed.response,
-            ),
-          ],
+          ),
         ),
       ),
     );
