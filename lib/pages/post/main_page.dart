@@ -354,11 +354,12 @@ class MainDetailsPage extends ConsumerWidget {
                     content: content,
                     onEdit:
                         status.isPending || status.isAvailable ? onEdit : null,
+                    isPostOrder: true,
                   ),
                   TaskDateAndTimeLayout(createdOn),
                   TaskLocationLayout(
                     title:
-                        isCurrentUserCustomer ? 'My Location' : 'Job Location',
+                        isCurrentUserCustomer ? 'My Location' : 'Neighbor\'s Address',
                     address: address,
                     onOpenMaps: onOpenMaps,
                   ),

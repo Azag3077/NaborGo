@@ -45,6 +45,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
     RefreshCallback onRefresh;
     bool isLoading;
     bool? expandBottomSheet;
+    String? statusMessage;
 
     final provider = vendorPostOrderDetailsStateProvider(postId);
     final state = ref.watch(provider);
@@ -157,6 +158,11 @@ class VendorPostDetailsPage extends ConsumerWidget {
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
 
+        // Set custom status message for neighborly language
+        if (status == RegularOrderStatus.$AwaitingPayment) {
+          statusMessage = 'Waiting for neighbor\'s payment';
+        }
+
         final details = asyncValue.valueOrNull;
         orderId = details?.id ?? orderId;
         isLoading = asyncValue.isLoading;
@@ -181,6 +187,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       createdOn: createdOn,
       distance: distance,
       status: status,
+      statusMessage: statusMessage,
       title: title,
       orderId: orderId,
       // Will be null if still a post yet to become an order.

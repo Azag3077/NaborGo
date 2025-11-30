@@ -273,6 +273,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
 
+        // Set custom status message for neighborly language
+        if (status == RegularOrderStatus.$AwaitingPayment) {
+          statusMessage = 'Awaiting your payment';
+        }
+
         vendorDetails = asyncValue.valueOrNull;
         isLoading = asyncValue.isLoading;
 
