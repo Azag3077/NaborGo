@@ -31,12 +31,8 @@ final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
 final selectedStateProvider = StateProvider<State?>((_) => null);
 
 final pendingActionsProvider =
-    FutureProvider.autoDispose<OrderPendingAction?>((_) async {
-  final sw = Stopwatch()..start();
+    FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
+  // Remove artificial delay for immediate updates
   final result = await OrdersController.getPendingAction();
-
-  final delay = const Duration(milliseconds: 1500) - sw.elapsed;
-  if (!delay.isNegative) await Future.delayed(delay);
-
   return result;
 });
