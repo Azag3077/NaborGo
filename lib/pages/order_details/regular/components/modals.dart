@@ -425,7 +425,7 @@ class CancelAlertModal extends StatelessWidget {
     if (callback == null) return pop(context, true);
 
     notifier?.value = true;
-    await callback!.call(context);
+    await callback!.call(context, id);
     if (context.mounted) notifier?.value = false;
   }
 

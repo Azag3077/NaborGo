@@ -11,11 +11,13 @@ class TaskDescriptionLayout extends StatelessWidget {
     this.title,
     this.content,
     this.onEdit,
+    this.isPostOrder = false,
   });
 
   final String? title;
   final String? content;
   final VoidCallback? onEdit;
+  final bool isPostOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class TaskDescriptionLayout extends StatelessWidget {
             Row(
               spacing: 8.0.w,
               children: <Widget>[
-                const TitleText('Job Notes'),
+                TitleText(isPostOrder ? 'Help Details' : 'Request Details'),
                 if (noContent)
                   Padding(
                     padding: EdgeInsets.only(bottom: 8.0.h),

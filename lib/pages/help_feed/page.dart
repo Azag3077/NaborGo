@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../constants/text_style_constants.dart';
+import '../../constants/color_constants.dart';
 import '../../utils/providers.dart';
 import 'community/page.dart';
 import 'community/provider.dart';
@@ -69,82 +69,48 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
       ),
       body: Column(
         children: <Widget>[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.grey.shade200,
-                  spreadRadius: 2.32,
-                  blurRadius: 3,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: TabBar(
-              controller: _tabController,
-              indicator: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
-                color: Colors.blue.shade50,
+          // Modern segmented control style tabs
+          Container(
+            color: Colors.white,
+            padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 8.h),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(12.r),
               ),
-              indicatorPadding: EdgeInsets.symmetric(
-                horizontal: 6.w,
-                vertical: 6.h,
+              padding: EdgeInsets.all(4.w),
+              child: Row(
+                children: [
+                  _TabButton(
+                    label: 'Feed',
+                    icon: Icons.group_rounded,
+                    isSelected: currentTabIndex == 0,
+                    onTap: () => _tabController.animateTo(0),
+                  ),
+                  if (userRole.isCurrentUserCustomer) ...[
+                    SizedBox(width: 4.w),
+                    _TabButton(
+                      label: 'My Posts',
+                      icon: Icons.edit_note_rounded,
+                      isSelected: currentTabIndex == 1,
+                      onTap: () => _tabController.animateTo(1),
+                    ),
+                  ],
+                  SizedBox(width: 4.w),
+                  _TabButton(
+                    label: 'Offers',
+                    icon: Icons.message_rounded,
+                    isSelected: currentTabIndex == (userRole.isCurrentUserCustomer ? 2 : 1),
+                    onTap: () => _tabController.animateTo(userRole.isCurrentUserCustomer ? 2 : 1),
+                  ),
+                ],
               ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: Colors.blue,
-              unselectedLabelColor: Colors.black54,
-              labelStyle: Work4MeTextStyle.body2SemiBold.copyWith(
-                color: Colors.blue,
-              ),
-              unselectedLabelStyle: Work4MeTextStyle.body2SemiBold,
-              tabs: <Tab>[
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(Icons.group, size: 18),
-                        SizedBox(width: 6.w),
-                        const Text('Feed'),
-                      ],
-                    ),
-                  ),
-                ),
-                if (userRole.isCurrentUserCustomer)
-                  Tab(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          const Icon(Icons.edit_note, size: 20),
-                          SizedBox(width: 6.w),
-                          const Text('My Posts'),
-                        ],
-                      ),
-                    ),
-                  ),
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(Icons.message_outlined, size: 18),
-                        SizedBox(width: 6.w),
-                        const Text('Offers Made'),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
+              physics: const NeverScrollableScrollPhysics(), // Disable swipe gesture
               children: <Widget>[
                 CommunityTab(
                   key: const PageStorageKey('CommunityTabPageKey'),
@@ -305,6 +271,75 @@ class _FilterButton extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8.r),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            decoration: BoxDecoration(
+              color: isSelected ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(8.r),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 18.sp,
+                  color: isSelected ? epicBlue : const Color(0xFF6B7280),
+                ),
+                SizedBox(width: 6.w),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      color: isSelected ? epicBlue : const Color(0xFF6B7280),
+                      letterSpacing: -0.2,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

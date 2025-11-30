@@ -17,12 +17,14 @@ class CustomBottomNavBarItem extends BottomNavigationBarItem {
           icon: _NavBarItem(
             badge: badge,
             icon: icon,
-            color: grey,
+            color: const Color(0xFF9CA3AF),
+            isActive: false,
           ),
           activeIcon: _NavBarItem(
             badge: badge,
             color: epicBlue,
             icon: activeIcon ?? icon,
+            isActive: true,
           ),
         );
 }
@@ -32,11 +34,13 @@ class _NavBarItem extends StatelessWidget {
     this.badge,
     required this.icon,
     required this.color,
+    required this.isActive,
   });
 
   final int? badge;
   final String icon;
   final Color color;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +48,8 @@ class _NavBarItem extends StatelessWidget {
       count: badge,
       child: SvgPicture.asset(
         icon,
-        width: 24.0.w,
-        height: 24.0.w,
+        width: 25.0.w,
+        height: 25.0.w,
         colorFilter: ColorFilter.mode(
           color,
           BlendMode.srcIn,

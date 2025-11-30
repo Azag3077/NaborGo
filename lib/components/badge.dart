@@ -13,18 +13,56 @@ class CustomBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shouldShow = count != null && count! > 0;
+    final displayText = shouldShow ? (count! > 99 ? '99+' : '$count') : '';
+    
     return Badge(
-      label: count == null || count! <= 0
+      label: !shouldShow
           ? null
-          : Text(count! > 99 ? '99+' : '$count'),
-      textStyle: TextStyle(
-        color: Colors.white,
-        fontSize: 10.0.spMin,
-        fontWeight: FontWeight.bold,
+          : Container(
+              constraints: BoxConstraints(
+                minWidth: 18.w,
+                minHeight: 18.w,
+              ),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(10.r),
+                border: Border.all(
+                  color: Colors.white,
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFEF4444).withOpacity(0.4),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Text(
+                  displayText,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
+      padding: EdgeInsets.symmetric(
+        horizontal: displayText.length > 2 ? 5.w : 4.w,
+        vertical: 3.h,
       ),
-      padding: EdgeInsets.all(4.0.w),
-      backgroundColor: Colors.red.shade600,
-      isLabelVisible: count != null && (count ?? 0) > 0,
+      backgroundColor: Colors.transparent,
+      offset: Offset(6.w, -6.h),
+      isLabelVisible: shouldShow,
       child: child,
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +29,7 @@ class _Provider {
 
   Future<void> refreshState([bool refreshFeeds = true]) async {
     _ref.invalidate(vendorDocumentFutureProvider);
-    _ref.invalidate(vendorStatisticsFutureProvider);
+    await _ref.read(vendorStatisticsFutureProvider.notifier).refresh();
 
     if (refreshFeeds) {
       return await _ref.read(communityTabProvider.notifier).onRetry();
@@ -126,19 +128,19 @@ class _Provider {
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
 
-  void onExplore() => _switchBottomNavTo(2);
+  void onExplore() => _switchBottomNavTo(1);
 
-  void onCompleted() => _switchBottomNavTo(4, 2);
+  void onCompleted() => _switchBottomNavTo(3, 2);
 
-  void onOngoing() => _switchBottomNavTo(4, 1);
+  void onOngoing() => _switchBottomNavTo(3, 1);
 
-  void onPending() => _switchBottomNavTo(4, 0);
+  void onPending() => _switchBottomNavTo(3, 0);
 
-  void onThisYear() => _switchBottomNavTo(3);
+  void onThisYear() => _switchBottomNavTo(2);
 
-  void onThisMonth() => _switchBottomNavTo(3);
+  void onThisMonth() => _switchBottomNavTo(2);
 
-  void onThisWeek() => _switchBottomNavTo(3);
+  void onThisWeek() => _switchBottomNavTo(2);
 
   void _switchBottomNavTo(int index, [int tabIndex = 0]) => _ref
       .read(navigationScreenProvider.notifier)
@@ -155,5 +157,73 @@ final vendorDocumentFutureProvider = FutureProvider<Document?>((ref) async {
   return await DocumentsService.getDocuments();
 });
 
-final vendorStatisticsFutureProvider = FutureProvider<VendorStatistics>(
-    (_) async => await VendorStatisticsService.getVendorStatistics());
+final vendorStatisticsFutureProvider = 
+    AsyncNotifierProvider<_VendorStatisticsNotifier, VendorStatistics>(
+        _VendorStatisticsNotifier.new);
+
+class _VendorStatisticsNotifier extends AsyncNotifier<VendorStatistics> {
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
+  Timer? _errorDismissTimer;
+
+  Object? get lastError => _lastError;
+  StackTrace? get lastStackTrace => _lastStackTrace;
+
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = null;
+  }
+  
+  void _setErrorWithAutoDismiss(Object error, StackTrace stackTrace) {
+    _lastError = error;
+    _lastStackTrace = stackTrace;
+    
+    // Auto-dismiss error after 3 seconds
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = Timer(const Duration(seconds: 3), () {
+      _lastError = null;
+      _lastStackTrace = null;
+      
+      // Auto-retry after dismissing error (connection might be restored)
+      if (state.hasValue) {
+        refresh();
+      }
+    });
+  }
+
+  @override
+  Future<VendorStatistics> build() async {
+    try {
+      final result = await VendorStatisticsService.getVendorStatistics();
+      clearError();
+      return result;
+    } catch (e, st) {
+      // Store error and rethrow on first load
+      _setErrorWithAutoDismiss(e, st);
+      rethrow;
+    }
+  }
+
+  Future<void> refresh() async {
+    final cachedData = state.valueOrNull;
+    
+    try {
+      // Don't show loading state if we have cached data
+      if (cachedData == null) {
+        state = const AsyncLoading();
+      }
+      final result = await VendorStatisticsService.getVendorStatistics();
+      state = AsyncData(result);
+      clearError();
+    } catch (e, st) {
+      if (cachedData == null) {
+        state = AsyncValue.error(e, st);
+      } else {
+        _setErrorWithAutoDismiss(e, st);
+        state = AsyncData(cachedData);
+      }
+    }
+  }
+}
