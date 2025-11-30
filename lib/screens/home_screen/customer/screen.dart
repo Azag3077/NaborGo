@@ -38,6 +38,15 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
 
 class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   @override
+  void initState() {
+    super.initState();
+    // Invalidate to fetch fresh pending actions when screen mounts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.invalidate(pendingActionsProvider);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider);
     final mainNotifier = ref.read(customerHomePageProvider);
@@ -104,7 +113,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             );
           }
 
-          final pendingAction = pendingActionAsync.valueOrNull;
+          // Keep showing cached pending action while refetching
+          final cachedPendingAction = ref.watch(lastPendingActionProvider);
+          final pendingAction = pendingActionAsync.when(
+            data: (data) => data,
+            loading: () => cachedPendingAction,
+            error: (_, __) => cachedPendingAction,
+          );
+          
           final categories = catAsync.value!;
           final feeds = commAsync.value!;
 

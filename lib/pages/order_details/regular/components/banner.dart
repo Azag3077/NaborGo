@@ -4,6 +4,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/animated_widgets.dart';
+
+// Provider to track if banner has been shown for this order
+final _bannerShownProvider = StateProvider.family<bool, String>((ref, orderId) => false);
+
 class AnimatedAlertBanner extends ConsumerStatefulWidget {
   const AnimatedAlertBanner({
     super.key,
@@ -13,6 +17,7 @@ class AnimatedAlertBanner extends ConsumerStatefulWidget {
     this.delay,
     this.duration,
     this.borderRadius = BorderRadius.zero,
+    this.orderId,
   });
 
   final Widget child;
@@ -21,6 +26,7 @@ class AnimatedAlertBanner extends ConsumerStatefulWidget {
   final Duration? delay;
   final Duration? duration;
   final BorderRadius borderRadius;
+  final String? orderId;
 
   @override
   ConsumerState<AnimatedAlertBanner> createState() =>
@@ -28,19 +34,36 @@ class AnimatedAlertBanner extends ConsumerStatefulWidget {
 }
 
 class _AnimatedAlertBannerState extends ConsumerState<AnimatedAlertBanner> {
-  final _valueNotifier = ValueNotifier<bool>(false);
+  late final ValueNotifier<bool> _valueNotifier;
+  bool _hasBeenShown = false;
 
   @override
   void initState() {
     super.initState();
-
-    Future.delayed(widget.delay ?? 1.seconds, _updateValue);
+    
+    // Check if this banner has been shown before
+    if (widget.orderId != null) {
+      _hasBeenShown = ref.read(_bannerShownProvider(widget.orderId!));
+    }
+    
+    // If already shown, display immediately. Otherwise, animate in.
+    _valueNotifier = ValueNotifier<bool>(_hasBeenShown);
+    
+    if (!_hasBeenShown) {
+      // First time showing - animate immediately (no delay)
+      WidgetsBinding.instance.addPostFrameCallback((_) => _updateValue());
+    }
   }
 
   void _updateValue() {
     if (!mounted) return;
-
+    
     setState(() => _valueNotifier.value = true);
+    
+    // Mark as shown
+    if (widget.orderId != null) {
+      ref.read(_bannerShownProvider(widget.orderId!).notifier).state = true;
+    }
   }
 
   @override
@@ -58,14 +81,16 @@ class _AnimatedAlertBannerState extends ConsumerState<AnimatedAlertBanner> {
           borderRadius: borderRadius,
           duration: duration ?? 300.ms,
           value: target != null || value,
-          child: child
-              .animate(
-                onComplete: (_) => onComplete?.call(),
-                onPlay: (con) => con.forward(from: 1),
-              )
-              .fadeIn(duration: 600.ms)
-              .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
-              .moveY(begin: 50, duration: 400.ms),
+          child: _hasBeenShown
+              ? child  // No animation if already shown
+              : child
+                  .animate(
+                    onComplete: (_) => onComplete?.call(),
+                    onPlay: (con) => con.forward(from: 1),
+                  )
+                  .fadeIn(duration: 600.ms)
+                  .scale(begin: const Offset(0.8, 0.8), duration: 400.ms)
+                  .moveY(begin: 50, duration: 400.ms),
         );
       },
     );
