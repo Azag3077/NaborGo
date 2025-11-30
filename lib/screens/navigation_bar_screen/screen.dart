@@ -169,39 +169,45 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
                 offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
-                child: FloatingActionButton(
-                  onPressed: () => notifier.showPostBottomSheet(context),
-                  elevation: 0,
-                  backgroundColor: Colors.white,
-                  heroTag: 'bottom-nav-button-tag',
-                  shape: const CircleBorder(),
-                  child: Container(
-                    padding: EdgeInsets.all(4.0.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: <BoxShadow>[
-                        if (currentPageIndex == 2)
-                          BoxShadow(
-                            offset: const Offset(0, 4.0),
-                            blurRadius: 7.0,
-                            spreadRadius: 7.0,
-                            color: epicBlue.withValues(alpha: .15),
-                          ),
-                      ],
-                      border: Border.all(
-                        color: currentPageIndex == 2
-                            ? epicBlue
-                            : const Color(0xFF2B2B2B),
-                        width: 3.0.w,
+                child: Container(
+                  width: 64.w,
+                  height: 64.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: currentPageIndex == 2
+                        ? LinearGradient(
+                            colors: [
+                              epicBlue,
+                              epicBlue.withValues(alpha: 0.85),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    color: currentPageIndex == 2 ? null : Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: (currentPageIndex == 2 ? epicBlue : Colors.black)
+                            .withValues(alpha: currentPageIndex == 2 ? 0.3 : 0.12),
+                        blurRadius: currentPageIndex == 2 ? 16 : 12,
+                        offset: Offset(0, currentPageIndex == 2 ? 6 : 4),
+                        spreadRadius: currentPageIndex == 2 ? 1 : 0,
                       ),
-                    ),
+                    ],
+                  ),
+                  child: FloatingActionButton(
+                    onPressed: () => notifier.showPostBottomSheet(context),
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    heroTag: 'bottom-nav-button-tag',
+                    shape: const CircleBorder(),
                     child: Icon(
-                      Icons.add_circle,
+                      Icons.add_rounded,
                       size: 32.0.sp,
                       color: currentPageIndex == 2
-                          ? epicBlue
-                          : const Color(0xFF2B2B2B),
+                          ? Colors.white
+                          : epicBlue,
+                      weight: 700,
                     ),
                   ),
                 ),
@@ -211,22 +217,39 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
           offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
-          child: SafeArea(
-            child: BottomNavigationBar(
-          onTap: (index) => notifier.updatePageIndex(index, context),
-          currentIndex: currentPageIndex,
-          elevation: 12.0,
-          backgroundColor: Colors.white,
-          selectedItemColor: epicBlue,
-          type: BottomNavigationBarType.fixed,
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.w500,
-          ),
-          selectedLabelStyle: TextStyle(
-            height: 1.4,
-            fontSize: 13.0.spMin,
-            fontWeight: FontWeight.w500,
-          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, -4),
+                  spreadRadius: 0,
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: BottomNavigationBar(
+            onTap: (index) => notifier.updatePageIndex(index, context),
+            currentIndex: currentPageIndex,
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: epicBlue,
+            type: BottomNavigationBarType.fixed,
+            showUnselectedLabels: true,
+            unselectedLabelStyle: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 11.5.sp,
+              letterSpacing: 0.2,
+            ),
+            selectedLabelStyle: TextStyle(
+              height: 1.3,
+              fontSize: 12.0.sp,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+            unselectedItemColor: const Color(0xFF9CA3AF),
           items: <BottomNavigationBarItem>[
             if (role.isCurrentUserCustomer) ...[
               CustomBottomNavBarItem(
@@ -283,10 +306,11 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               ),
             ]
           ],
-            ),
               ),
             ),
           ),
+        ),
+      ),
     );
   }
 }

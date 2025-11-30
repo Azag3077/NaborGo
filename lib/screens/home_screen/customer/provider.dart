@@ -104,6 +104,14 @@ class _Provider {
       'Order canceled successfully!',
       SnackBarType.success,
     );
+    
+    // Close the modal
+    pop(context);
+    
+    // Invalidate pending actions to remove the banner
+    ref.invalidate(pendingActionsProvider);
+    
+    // Navigate to vendors page with the service
     pushNamed(context, VendorsPage.routeName,
         arguments: response.data!.service);
   }
