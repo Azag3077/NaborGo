@@ -17,21 +17,43 @@ class ChatHubNotifier extends StateNotifier<void> {
   final Ref ref;
   final ChatHub _chatHub;
   Timer? _healthCheckTimer;
+  bool _isInitialized = false;
 
   ChatHubNotifier(this.ref, String hubUrl)
       : _chatHub = ChatHub(hubUrl),
         super(null) {
-    _connectAndRegister();
-    _startHealthCheck();
-    _setupTokenRefreshListener();
+    // Initialize asynchronously to avoid blocking provider creation
+    _initializeAsync();
   }
 
   ChatHub get hub => _chatHub;
 
+  void _initializeAsync() {
+    // Run initialization in microtask to prevent blocking
+    Future.microtask(() async {
+      try {
+        await _connectAndRegister();
+        _startHealthCheck();
+        _setupTokenRefreshListener();
+        _isInitialized = true;
+      } catch (e) {
+        print('ChatHubNotifier: Initialization error: $e');
+        // Retry initialization after delay
+        Future.delayed(const Duration(seconds: 5), () {
+          if (!_isInitialized) {
+            _initializeAsync();
+          }
+        });
+      }
+    });
+  }
+
   void _startHealthCheck() {
     // Check connection health every 30 seconds
     _healthCheckTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      _chatHub.ensureConnected();
+      if (_isInitialized) {
+        _chatHub.ensureConnected();
+      }
     });
   }
 
@@ -39,7 +61,9 @@ class ChatHubNotifier extends StateNotifier<void> {
     // Listen for token refresh events and reconnect SignalR
     DioClient.onTokenRefreshed = () {
       print('HomeScreen: Token refreshed, reconnecting SignalR...');
-      _chatHub.reconnectWithNewToken();
+      if (_isInitialized) {
+        _chatHub.reconnectWithNewToken();
+      }
     };
   }
 
@@ -73,7 +97,14 @@ class ChatHubNotifier extends StateNotifier<void> {
       ); */
     });
 
-    await _chatHub.connect();
+    // Add timeout to prevent indefinite blocking
+    await _chatHub.connect().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        print('ChatHub: Connection timeout, will retry...');
+        throw TimeoutException('ChatHub connection timeout');
+      },
+    );
   }
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {

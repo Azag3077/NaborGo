@@ -66,7 +66,17 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         final data = ref.watch(communityTabProvider).value!.data;
         // return data.singleWhere((e) => e.id == arg);
         // final item = notifier.getPostDetailsFromCommunity;
-        final item = data.singleWhere((e) => e.id == postId);
+        final item = data.where((e) => e.id == postId).firstOrNull;
+        
+        if (item == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Post Details')),
+            body: const Center(
+              child: Text('Post not found'),
+            ),
+          );
+        }
+        
         title = item.title;
         content = item.content;
         username = item.customerName;
@@ -78,7 +88,17 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       case PostOrderDetailsRoutedFrom.myOrMyPostResponse:
         final userprofile = ref.watch(userProfileProvider)!;
         final data = ref.watch(myPostTabProvider).value!.data;
-        final item = data.singleWhere((e) => e.id == postId);
+        final item = data.where((e) => e.id == postId).firstOrNull;
+        
+        if (item == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Task Details')),
+            body: const Center(
+              child: Text('Task not found'),
+            ),
+          );
+        }
+        
         username = userprofile.fullName;
         title = item.title;
         content = item.content;

@@ -5,17 +5,58 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
+import '../../../../screens/navigation_bar_screen/bottom_nav_visibility_provider.dart';
 import '../../../../utils/providers.dart';
 import '../../unauthenticated/page.dart';
 import '../components/empty_feed.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
-class MyResponseTab extends ConsumerWidget {
+class MyResponseTab extends ConsumerStatefulWidget {
   const MyResponseTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyResponseTab> createState() => _MyResponseTabState();
+}
+
+class _MyResponseTabState extends ConsumerState<MyResponseTab> {
+  final ScrollController _scrollController = ScrollController();
+  double _lastScrollOffset = 0.0;
+  
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+  
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+  
+  void _onScroll() {
+    final currentOffset = _scrollController.offset;
+    
+    // Only update if scroll offset difference is significant (> 5 pixels)
+    if ((currentOffset - _lastScrollOffset).abs() > 5) {
+      final isScrollingDown = currentOffset > _lastScrollOffset;
+      
+      if (isScrollingDown && currentOffset > 50) {
+        // Hide bottom nav when scrolling down past 50 pixels
+        ref.read(bottomNavVisibilityProvider.notifier).state = false;
+      } else if (!isScrollingDown || currentOffset <= 50) {
+        // Show bottom nav when scrolling up or near top
+        ref.read(bottomNavVisibilityProvider.notifier).state = true;
+      }
+      
+      _lastScrollOffset = currentOffset;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider)!;
 
     if (userProfile.isGuest) {
@@ -56,6 +97,7 @@ class MyResponseTab extends ConsumerWidget {
               const ErrorBanner(),
             Expanded(
               child: PaginatedScrollView(
+                controller: _scrollController,
                 data: data.data,
                 totalCount: data.totalCount,
                 onRefresh: notifier.onRefresh,

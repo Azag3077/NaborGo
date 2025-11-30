@@ -9,6 +9,7 @@ import '../../data/models/offer.dart';
 import '../../data/network/api_services/user.dart';
 import '../../pages/offer_help/page.dart';
 import '../../pages/post_request/page.dart';
+import 'bottom_nav_visibility_provider.dart';
 
 class _Notifier extends AutoDisposeNotifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
@@ -52,6 +53,12 @@ class _Notifier extends AutoDisposeNotifier<int> {
 
     if (index == 4) {
       ref.read(orderTabInitialIndexProvider.notifier).state = tabIndex;
+    }
+
+    // Always show bottom nav when switching away from community/help feed tab
+    // For community tab (index 1), the scroll listener will control visibility
+    if (index != 1 && state == 1) {
+      ref.read(bottomNavVisibilityProvider.notifier).state = true;
     }
 
     state = index;

@@ -48,15 +48,18 @@ abstract class PaginatedAsyncNotifier<T>
     ref.onCancel(_onCancel);
     ref.onDispose(_onDispose);
 
-    try {
-      final result = await _build();
+    // Check if we already have data - if so, return it and refresh in background
+    final cachedData = state.valueOrNull;
+    if (cachedData != null) {
+      // Refresh in background without blocking
+      Future.microtask(() => onRefresh());
       clearError();
-      return result;
-    } catch (e, st) {
-      // Store error for banner display
-      _setErrorWithAutoDismiss(e, st);
-      rethrow;
+      return cachedData;
     }
+
+    final result = await _build();
+    clearError();
+    return result;
   }
 
   Future<PaginatedResponse<T>> _build() async =>
@@ -216,6 +219,14 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   Future<PaginatedResponse<T>> build(Arg arg) async {
     ref.onResume(onResume);
     ref.onCancel(onCancel);
+
+    // Check if we already have data - if so, return it and refresh in background
+    final cachedData = state.valueOrNull;
+    if (cachedData != null) {
+      // Refresh in background without blocking
+      Future.microtask(() => onRefresh());
+      return cachedData;
+    }
 
     return _build(arg);
   }

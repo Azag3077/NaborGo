@@ -20,6 +20,7 @@ import '../../components/permission_gate.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
 import 'unattended_order_count_notifier.dart';
+import 'bottom_nav_visibility_provider.dart';
 
 class NavigationScreen extends ConsumerStatefulWidget {
   const NavigationScreen({super.key});
@@ -110,6 +111,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final currentPageIndex = ref.watch(navigationScreenProvider);
     final notifier = ref.read(navigationScreenProvider.notifier);
     final user = ref.watch(userProfileProvider);
+    final isBottomNavVisible = ref.watch(bottomNavVisibilityProvider);
     
     // Show loading while user is being restored
     if (user == null) {
@@ -163,44 +165,54 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: role.isCurrentUserCustomer
-            ? FloatingActionButton(
-                onPressed: () => notifier.showPostBottomSheet(context),
-                elevation: 0,
-                backgroundColor: Colors.white,
-                heroTag: 'bottom-nav-button-tag',
-                shape: const CircleBorder(),
-                child: Container(
-                  padding: EdgeInsets.all(4.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      if (currentPageIndex == 2)
-                        BoxShadow(
-                          offset: const Offset(0, 4.0),
-                          blurRadius: 7.0,
-                          spreadRadius: 7.0,
-                          color: epicBlue.withValues(alpha: .15),
-                        ),
-                    ],
-                    border: Border.all(
+            ? AnimatedSlide(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
+                child: FloatingActionButton(
+                  onPressed: () => notifier.showPostBottomSheet(context),
+                  elevation: 0,
+                  backgroundColor: Colors.white,
+                  heroTag: 'bottom-nav-button-tag',
+                  shape: const CircleBorder(),
+                  child: Container(
+                    padding: EdgeInsets.all(4.0.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: <BoxShadow>[
+                        if (currentPageIndex == 2)
+                          BoxShadow(
+                            offset: const Offset(0, 4.0),
+                            blurRadius: 7.0,
+                            spreadRadius: 7.0,
+                            color: epicBlue.withValues(alpha: .15),
+                          ),
+                      ],
+                      border: Border.all(
+                        color: currentPageIndex == 2
+                            ? epicBlue
+                            : const Color(0xFF2B2B2B),
+                        width: 3.0.w,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.add_circle,
+                      size: 32.0.sp,
                       color: currentPageIndex == 2
                           ? epicBlue
                           : const Color(0xFF2B2B2B),
-                      width: 3.0.w,
                     ),
-                  ),
-                  child: Icon(
-                    Icons.add_circle,
-                    size: 32.0.sp,
-                    color: currentPageIndex == 2
-                        ? epicBlue
-                        : const Color(0xFF2B2B2B),
                   ),
                 ),
               )
             : null,
-        bottomNavigationBar: BottomNavigationBar(
+        bottomNavigationBar: AnimatedSlide(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
+          child: SafeArea(
+            child: BottomNavigationBar(
           onTap: (index) => notifier.updatePageIndex(index, context),
           currentIndex: currentPageIndex,
           elevation: 12.0,
@@ -271,8 +283,10 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               ),
             ]
           ],
-        ),
-      ),
+            ),
+              ),
+            ),
+          ),
     );
   }
 }

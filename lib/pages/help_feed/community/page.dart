@@ -7,6 +7,7 @@ import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
+import '../../../../screens/navigation_bar_screen/bottom_nav_visibility_provider.dart';
 import '../../../../utils/providers.dart';
 import '../components/card.dart';
 import '../components/empty_feed.dart';
@@ -25,6 +26,39 @@ class CommunityTab extends ConsumerStatefulWidget {
 }
 
 class _CommunityTabState extends ConsumerState<CommunityTab> {
+  double _lastScrollOffset = 0.0;
+  
+  @override
+  void initState() {
+    super.initState();
+    widget.scrollController.addListener(_onScroll);
+  }
+  
+  @override
+  void dispose() {
+    widget.scrollController.removeListener(_onScroll);
+    super.dispose();
+  }
+  
+  void _onScroll() {
+    final currentOffset = widget.scrollController.offset;
+    final isScrollingDown = currentOffset > _lastScrollOffset;
+    final isScrollingUp = currentOffset < _lastScrollOffset;
+    
+    // Only update if scroll offset difference is significant (> 5 pixels)
+    if ((currentOffset - _lastScrollOffset).abs() > 5) {
+      if (isScrollingDown && currentOffset > 50) {
+        // Hide bottom nav when scrolling down past 50 pixels
+        ref.read(bottomNavVisibilityProvider.notifier).state = false;
+      } else if (isScrollingUp || currentOffset <= 50) {
+        // Show bottom nav when scrolling up or near top
+        ref.read(bottomNavVisibilityProvider.notifier).state = true;
+      }
+      
+      _lastScrollOffset = currentOffset;
+    }
+  }
+  
   @override
   Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider)!;
