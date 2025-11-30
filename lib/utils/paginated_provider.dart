@@ -27,6 +27,15 @@ abstract class PaginatedNotifier<T, Arg>
   @override
   Future<List<T>> build(Arg arg) async {
     ref.onResume(onResume);
+    
+    // Check if we already have data - if so, return it and refresh in background
+    final cachedData = state.valueOrNull;
+    if (cachedData != null && cachedData.isNotEmpty) {
+      // Refresh in background without blocking
+      Future.microtask(() => onRefresh());
+      return cachedData;
+    }
+    
     return await _fetchData();
   }
 
