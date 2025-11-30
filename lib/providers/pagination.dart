@@ -69,8 +69,10 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   Future<void> onRetry() async {
-    // Just call _fetchData, let it handle state
-    // Don't set to loading - if it fails again, user needs to see error screen to retry
+    // Don't clear state if we have cached data
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
     await _fetchData(rebuild: true);
   }
 

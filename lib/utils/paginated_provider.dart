@@ -32,22 +32,39 @@ abstract class PaginatedNotifier<T, Arg>
 
   Future<List<T>> _fetchData() async {
     _isFetching = true;
-    final result = await fetchData(
-      pageNumber: _pageNumber,
-      pageSize: _pageSize,
-    );
+    
+    // Store current data before attempting fetch
+    final cachedData = state.valueOrNull;
+    
+    try {
+      final result = await fetchData(
+        pageNumber: _pageNumber,
+        pageSize: _pageSize,
+      );
 
-    _isFetching = false;
+      _isFetching = false;
 
-    _totalCount = result.totalCount;
+      _totalCount = result.totalCount;
 
-    final prevData = state.valueOrNull ?? [];
+      final prevData = state.valueOrNull ?? [];
 
-    if (_didRefresh) prevData.clear();
-    _didRefresh = false;
+      if (_didRefresh) prevData.clear();
+      _didRefresh = false;
 
-    state = AsyncData([...prevData, ...result.data]);
-    return state.value!;
+      state = AsyncData([...prevData, ...result.data]);
+      return state.value!;
+    } catch (e) {
+      _isFetching = false;
+      
+      // If we have cached data, preserve it and set state to data
+      // Otherwise, rethrow to show error screen
+      if (cachedData != null && cachedData.isNotEmpty) {
+        state = AsyncData(cachedData);
+        return cachedData;
+      } else {
+        rethrow;
+      }
+    }
   }
 
   bool onNotification(ScrollNotification scrollNotification) {
