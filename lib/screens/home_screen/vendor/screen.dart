@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/error_banner.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/asset_path.dart';
@@ -64,6 +65,12 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     final vendorProfileAsync = ref.watch(currentVendorProfilePageProvider);
 
     final commNotifier = ref.read(communityTabProvider.notifier);
+    final statNotifier = ref.read(vendorStatisticsFutureProvider.notifier);
+    
+    // Check if there's an error but we have cached data
+    final hasStatErrorWithData = statAsync.hasValue && statNotifier.lastError != null;
+    final hasCommErrorWithData = commAsync.hasValue && commNotifier.lastError != null;
+    final hasAnyErrorWithData = hasStatErrorWithData || hasCommErrorWithData;
     
     // Determine availability from vendor services
     final hasActiveService = vendorProfileAsync.value?.vendorServices
@@ -84,7 +91,13 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
           final allHasValue = asyncValues.every((e) => e.hasValue);
           final anyHasError = asyncValues.any((e) => e.hasError);
 
-          if (anyHasError && !anyIsLoading) {
+          // Show loading shimmer only if we don't have any data yet
+          if (anyIsLoading && !allHasValue && !hasAnyErrorWithData) {
+            return const CustomerHomeLoadingShimmer();
+          }
+          
+          // Only show full error screen if we don't have cached data AND no banner to show
+          if (anyHasError && !anyIsLoading && !hasAnyErrorWithData && !allHasValue) {
             final asyncValue = asyncValues.firstWhere((e) {
               return e.error != null && e.stackTrace != null;
             });
@@ -96,15 +109,6 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             );
           }
 
-          /// Show loading state only if any async value is still loading.
-          /// But hide if loading and all the async have been previously
-          /// loaded and all have values.
-          /// Finally, if any is loading and all don't have values any at
-          /// least one of the async has error, show the loading state.
-          if (anyIsLoading && !allHasValue || anyHasError) {
-            return const CustomerHomeLoadingShimmer();
-          }
-
           final pendingAction = pendingActionAsync.valueOrNull;
           final doc = docAsync.value;
           final stat = statAsync.value!;
@@ -112,6 +116,9 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
           return Column(
             children: <Widget>[
+              // ====== ERROR BANNER (if cached data exists) ======
+              if (hasAnyErrorWithData)
+                const ErrorBanner(),
               /// Pending action
               if (pendingAction != null)
                 Padding(
