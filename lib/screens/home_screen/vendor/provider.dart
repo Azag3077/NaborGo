@@ -126,19 +126,19 @@ class _Provider {
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
 
-  void onExplore() => _switchBottomNavTo(2);
+  void onExplore() => _switchBottomNavTo(1);
 
-  void onCompleted() => _switchBottomNavTo(4, 2);
+  void onCompleted() => _switchBottomNavTo(3, 2);
 
-  void onOngoing() => _switchBottomNavTo(4, 1);
+  void onOngoing() => _switchBottomNavTo(3, 1);
 
-  void onPending() => _switchBottomNavTo(4, 0);
+  void onPending() => _switchBottomNavTo(3, 0);
 
-  void onThisYear() => _switchBottomNavTo(3);
+  void onThisYear() => _switchBottomNavTo(2);
 
-  void onThisMonth() => _switchBottomNavTo(3);
+  void onThisMonth() => _switchBottomNavTo(2);
 
-  void onThisWeek() => _switchBottomNavTo(3);
+  void onThisWeek() => _switchBottomNavTo(2);
 
   void _switchBottomNavTo(int index, [int tabIndex = 0]) => _ref
       .read(navigationScreenProvider.notifier)
