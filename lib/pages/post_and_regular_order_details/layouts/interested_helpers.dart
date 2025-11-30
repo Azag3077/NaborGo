@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/price.dart';
 import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../core/extensions/int.dart';
 import '../../../core/extensions/num.dart';
@@ -37,57 +35,111 @@ class InterestedHelpersLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: 250.0.h),
+    return Container(
+      margin: EdgeInsets.only(top: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
-        spacing: 8.0.h,
         children: <Widget>[
-          /// The "Interested Helper" label and refresh button.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text.rich(
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16.0.spMin,
+          /// Header section with modern design
+          Container(
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 12.w, 16.h),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  epicBlue.withValues(alpha: 0.08),
+                  epicBlue.withValues(alpha: 0.02),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(16.r),
+                topRight: Radius.circular(16.r),
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: epicBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    Icons.people_alt_rounded,
+                    color: epicBlue,
+                    size: 20.sp,
+                  ),
                 ),
-                TextSpan(
-                  text: 'Interested Helpers (',
-                  children: <InlineSpan>[
-                    if (isLoading)
-                      WidgetSpan(
-                        child: Container(
-                          width: 14.0.w,
-                          height: 14.0.w,
-                          padding: EdgeInsets.symmetric(horizontal: 1.0.w),
-                          child: CircularProgressIndicator(
-                            color: epicBlue,
-                            strokeWidth: 2.0.w,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.primaryContainer,
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Neighbors Who Can Help',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16.spMin,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (!isLoading && interestedUsers != null)
+                        Text(
+                          '${interestedUsers!.length} ${interestedUsers!.length == 1 ? 'offer' : 'offers'} received',
+                          style: TextStyle(
+                            fontSize: 13.spMin,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      )
-                    else
-                      TextSpan(text: '${interestedUsers?.length ?? '?'}'),
-                    const TextSpan(text: ')'),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: isLoading ? null : onRefresh,
-                style: IconButton.styleFrom(
-                  padding: EdgeInsets.all(6.0.w),
-                  minimumSize: Size.zero,
-                  foregroundColor: epicBlue,
-                  backgroundColor: epicBlueSecondary,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
+                if (!isLoading)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      onPressed: onRefresh,
+                      style: IconButton.styleFrom(
+                        padding: EdgeInsets.all(8.w),
+                        minimumSize: Size.zero,
+                        foregroundColor: epicBlue,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: Icon(Icons.refresh_rounded, size: 20.sp),
+                    ),
+                  ),
+              ],
+            ),
           ),
+          
+          /// Content section
+          Container(
+            constraints: BoxConstraints(minHeight: 200.h),
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              children: [
 
           /// There's at least one interested helper...
           if (interestedUsers != null && interestedUsers!.isNotEmpty)
@@ -231,6 +283,9 @@ class InterestedHelpersLayout extends StatelessWidget {
                 ],
               ),
             ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -260,189 +315,294 @@ class _InterestedHelperCard extends StatelessWidget {
     final rating = interestedHelper.averageRating;
     final review = interestedHelper.reviewCount;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        /// Header: User image + name + duration
-        Row(
-          spacing: 8.0.w,
-          children: <Widget>[
-            ProfileImage(imageUrl: interestedHelper.photoFileUri),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    interestedHelper.name,
-                    style: Work4MeTextStyle.userName,
-                  ),
-                  Row(
-                    spacing: 3.0.w,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        interestedHelper.createdOn.timeAgo(),
-                        style: Work4MeTextStyle.distanceTimeAgo,
-                      ),
-                      SizedBox.square(
-                        dimension: 3.0.w,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            shape: const CircleBorder(),
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        interestedHelper.distanceAwayInMetres.formatDistance(),
-                        style: Work4MeTextStyle.distanceTimeAgo,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1,
         ),
-        12.0.verticalSpace,
-
-        /// Description
-        if (interestedHelper.response != null) ...[
-          ReadMoreText(
-            interestedHelper.response!,
-            maxLines: 2,
-            triggerMode: ReadMoreTriggerMode.wholeText,
-            style: Work4MeTextStyle.postTitle,
-          ),
-          12.0.verticalSpace,
-        ],
-
-        // Stats and info row
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Left side: Stats
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4.h,
-                children: <Widget>[
-                  // Jobs completed
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.work_outline_rounded,
-                        size: 16.sp,
-                        color: Colors.grey.shade600,
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        '${interestedHelper.completedJobCount} jobs done',
-                        style: TextStyle(
-                          fontSize: 13.spMin,
-                          color: Colors.grey.shade700,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          /// Header: User image + name + price badge
+          Row(
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: epicBlue.withValues(alpha: 0.2),
+                    width: 2,
                   ),
-                  
-                  // Rating
-                  if (rating != null)
+                  boxShadow: [
+                    BoxShadow(
+                      color: epicBlue.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ProfileImage(
+                  imageUrl: interestedHelper.photoFileUri,
+                  dimension: 52.w,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      interestedHelper.name,
+                      style: TextStyle(
+                        fontSize: 16.spMin,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
                     Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Icon(
-                          Icons.star_rounded,
-                          color: const Color(0xFFFED360),
-                          size: 16.0.sp,
+                          Icons.access_time_rounded,
+                          size: 14.sp,
+                          color: Colors.grey.shade600,
                         ),
                         SizedBox(width: 4.w),
                         Text(
-                          '$rating',
+                          interestedHelper.createdOn.timeAgo(),
                           style: TextStyle(
-                            fontSize: 13.spMin,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
+                            fontSize: 12.spMin,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
+                        SizedBox(width: 8.w),
+                        Icon(
+                          Icons.location_on_rounded,
+                          size: 14.sp,
+                          color: Colors.grey.shade600,
+                        ),
+                        SizedBox(width: 2.w),
                         Text(
-                          ' (${review!.abbr} review${review > 1 ? 's' : ''})',
+                          interestedHelper.distanceAwayInMetres.formatDistance(),
                           style: TextStyle(
-                            fontSize: 13.spMin,
+                            fontSize: 12.spMin,
                             color: Colors.grey.shade600,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
-                    
-                  // Location
-                  Row(
-                    children: [
+                  ],
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF10B981),
+                      const Color(0xFF059669),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  interestedHelper.price.toPrice(),
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          
+          SizedBox(height: 14.h),
+
+          /// Stats badges in a row
+          Row(
+            children: <Widget>[
+              // Jobs completed badge
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 14.sp,
+                      color: const Color(0xFF10B981),
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      '${interestedHelper.completedJobCount} done',
+                      style: TextStyle(
+                        fontSize: 12.spMin,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              
+              SizedBox(width: 8.w),
+              
+              // Rating badge
+              if (rating != null)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
                       Icon(
-                        Icons.location_on_outlined,
-                        size: 16.sp,
-                        color: Colors.grey.shade600,
+                        Icons.star_rounded,
+                        color: const Color(0xFFFFC107),
+                        size: 14.sp,
                       ),
                       SizedBox(width: 4.w),
-                      Flexible(
-                        child: Text(
-                          interestedHelper.neighborhood,
-                          style: TextStyle(
-                            fontSize: 13.spMin,
-                            color: Colors.grey.shade700,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                      Text(
+                        '$rating',
+                        style: TextStyle(
+                          fontSize: 12.spMin,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      Text(
+                        ' (${review!.abbr})',
+                        style: TextStyle(
+                          fontSize: 12.spMin,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
+                ),
+            ],
+          ),
+
+          SizedBox(height: 12.h),
+
+          /// Description/Response
+          if (interestedHelper.response != null) ...[
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.format_quote_rounded,
+                    size: 18.sp,
+                    color: epicBlue.withValues(alpha: 0.6),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: ReadMoreText(
+                      interestedHelper.response!,
+                      maxLines: 3,
+                      triggerMode: ReadMoreTriggerMode.wholeText,
+                      style: TextStyle(
+                        fontSize: 13.5.spMin,
+                        color: Colors.black87,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-            
-            SizedBox(width: 12.w),
-            
-            // Right side: Price pill
-            PricePillInline(text: interestedHelper.price.toPrice()),
+            SizedBox(height: 12.h),
           ],
-        ),
 
-        12.0.verticalSpace,
-
-        /// Action Buttons
-        Row(
-          spacing: 12.0.w,
-          children: <Widget>[
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isAccepting ? null : onIgnore,
-                icon: isIgnoring
-                    ? SizedBox(
-                        height: 16.h,
-                        width: 16.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.w,
-                          color: epicBlue,
-                        ),
-                      )
-                    : Icon(
-                        Icons.close_rounded,
-                        size: 18.sp,
-                      ),
-                label: Text(isIgnoring ? 'Ignoring...' : 'Ignore'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.grey.shade700,
-                  side: BorderSide(color: Colors.grey.shade400, width: 1.5),
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(
+          /// Action Buttons
+          Row(
+            spacing: 10.w,
+            children: <Widget>[
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: Colors.grey.shade300,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isAccepting ? null : onIgnore,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        alignment: Alignment.center,
+                        child: isIgnoring
+                            ? SizedBox(
+                                height: 18.h,
+                                width: 18.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5.w,
+                                  color: Colors.grey.shade600,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.grey.shade700,
+                                    size: 18.sp,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Pass',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade700,
+                                      fontSize: 15.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
@@ -503,10 +663,8 @@ class _InterestedHelperCard extends StatelessWidget {
             ),
           ],
         ),
-
-        SizedBox(height: 8.0.h),
-        Divider(height: 1.0.h),
-      ],
+        ],
+      ),
     );
   }
 }
