@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
+import '../../components/error_banner.dart';
 import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
+import '../../constants/color_constants.dart';
 import 'components/tile.dart';
 import 'provider.dart';
 
@@ -14,42 +17,131 @@ class WalletPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(walletPageProvider);
     final notifier = ref.watch(walletPageProvider.notifier);
+    
+    // Check if there's an error but we have cached data
+    final hasErrorWithData = async.hasValue && notifier.lastError != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Earnings')),
-      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text('Earnings'),
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
+      backgroundColor: const Color(0xFFF6F7FA),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _EarningsLoadingShimmer(),
         error: (error, stackTrace) {
-          return NetworkErrorWidget(
-            error: error,
-            stackTrace: stackTrace,
-            actionCallback: () => ref.refresh(walletPageProvider),
+          return Column(
+            children: [
+              const ErrorBanner(),
+              Expanded(
+                child: NetworkErrorWidget(
+                  error: error,
+                  stackTrace: stackTrace,
+                  actionCallback: () => notifier.onRetry(),
+                ),
+              ),
+            ],
           );
         },
         data: (data) {
-          if (data.data.isEmpty) return const EarningsEmptyPage();
+          if (data.data.isEmpty && !hasErrorWithData) return const EarningsEmptyPage();
 
-          return PaginatedScrollView(
-            totalCount: data.totalCount,
-            onFetch: notifier.onFetch,
-            onRefresh: notifier.onRefresh,
-            data: data.data,
-            padding: EdgeInsets.zero,
-            itemBuilder: (BuildContext context, int index) {
-              final txn = data.data.elementAt(index);
+          return Column(
+            children: [
+              if (hasErrorWithData)
+                const ErrorBanner(),
+              Expanded(
+                child: PaginatedScrollView(
+                  totalCount: data.totalCount,
+                  onFetch: notifier.onFetch,
+                  onRefresh: notifier.onRefresh,
+                  data: data.data,
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  itemBuilder: (BuildContext context, int index) {
+                    final txn = data.data.elementAt(index);
 
-              return TransactionTile(
-                onTap: () => notifier.onTnx(context, txn),
-                name: txn.uniqueReference.split('-').last,
-                subText: 'Job done.',
-                amount: txn.amount,
-                isIncome: txn.isCredit,
-              );
-            },
+                    return TransactionTile(
+                      onTap: () => notifier.onTnx(context, txn),
+                      uniqueReference: txn.uniqueReference,
+                      amount: txn.amount,
+                      isIncome: txn.isCredit,
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
+    );
+  }
+}
+
+class _EarningsLoadingShimmer extends StatelessWidget {
+  const _EarningsLoadingShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      itemCount: 10,
+      separatorBuilder: (_, __) => SizedBox(height: 12.h),
+      itemBuilder: (context, index) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          padding: EdgeInsets.all(16.w),
+          child: Row(
+            children: [
+              Container(
+                width: 48.w,
+                height: 48.w,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: 16.h,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Container(
+                      width: 120.w,
+                      height: 12.h,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Container(
+                width: 80.w,
+                height: 20.h,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
