@@ -40,89 +40,245 @@ class HelperProfilePreviewPage extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Column(
                 children: <Widget>[
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: EdgeInsets.only(right: 12.0.w),
-                      child: CloseButton(
-                        onPressed: () => pop(context),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.grey.shade200,
-                          iconSize: 20.0.spMin,
-                        ),
+                  /// Header with gradient background
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          epicBlue.withValues(alpha: 0.1),
+                          Colors.white,
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.7],
                       ),
                     ),
-                  ),
-                  _ProfileImage(profile.photoFileUri),
-                  16.0.verticalSpace,
-                  Text(
-                    profile.name,
-                    style: TextStyle(
-                      fontSize: 16.0.spMin,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  4.0.verticalSpace,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Icons.pin_drop_outlined,
-                        color: Colors.grey.shade600,
-                        size: 18.0.spMin,
-                      ),
-                      Text(
-                        profile.neighborhood,
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12.0.spMin,
-                        ),
-                      ),
-                    ],
-                  ),
-                  24.0.verticalSpace,
-                  Row(
-                    spacing: 32.0.w,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      _BuildColumn(
-                        icon: CupertinoIcons.question_circle,
-                        count: profile.completedJobCount.toString(),
-                        text: 'Help offers',
-                      ),
-                      _BuildColumn(
-                        icon: Icons.star_outline,
-                        count: profile.averageRating.toString(),
-                        text: 'Star',
-                      ),
-                    ],
-                  ),
-                  32.0.verticalSpace,
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                    child: InkWell(
-                      onTap: () {},
-                      child: Row(
-                        children: <Widget>[
-                          Text(
-                            'Review & Rating',
-                            style: TextStyle(
-                              fontSize: 16.0.spMin,
-                              fontWeight: FontWeight.w500,
+                    child: Column(
+                      children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: 12.0.w, top: 8.h),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: CloseButton(
+                                onPressed: () => pop(context),
+                                style: IconButton.styleFrom(
+                                  iconSize: 20.0.spMin,
+                                ),
+                              ),
                             ),
                           ),
-                          const Spacer(),
-                          if (reviewData?.data.isNotEmpty ?? false)
-                            Text(
+                        ),
+                        8.h.verticalSpace,
+                        _ProfileImage(profile.photoFileUri),
+                        16.0.verticalSpace,
+                        Text(
+                          profile.name,
+                          style: TextStyle(
+                            fontSize: 22.0.spMin,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        8.0.verticalSpace,
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20.r),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                Icons.location_on_rounded,
+                                color: epicBlue,
+                                size: 16.0.spMin,
+                              ),
+                              SizedBox(width: 4.w),
+                              Text(
+                                profile.neighborhood,
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 13.0.spMin,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        24.0.verticalSpace,
+                      ],
+                    ),
+                  ),
+                  /// Stats cards
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                    child: Row(
+                      spacing: 12.0.w,
+                      children: <Widget>[
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 16.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: Colors.grey.shade200),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(10.w),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 24.sp,
+                                    color: const Color(0xFF10B981),
+                                  ),
+                                ),
+                                12.h.verticalSpace,
+                                Text(
+                                  profile.completedJobCount.toString(),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 24.0.spMin,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                4.h.verticalSpace,
+                                Text(
+                                  'Helped',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12.0.spMin,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 16.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: Colors.grey.shade200),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(10.w),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFC107).withValues(alpha: 0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    size: 24.sp,
+                                    color: const Color(0xFFFFC107),
+                                  ),
+                                ),
+                                12.h.verticalSpace,
+                                Text(
+                                  profile.averageRating?.toString() ?? '0.0',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 24.0.spMin,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                4.h.verticalSpace,
+                                Text(
+                                  'Rating',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12.0.spMin,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  32.0.verticalSpace,
+                  /// Reviews section header
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Icon(
+                            Icons.rate_review_rounded,
+                            color: epicBlue,
+                            size: 18.sp,
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Text(
+                          'Reviews & Ratings',
+                          style: TextStyle(
+                            fontSize: 18.0.spMin,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (reviewData?.data.isNotEmpty ?? false)
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Text(
                               'View all',
                               style: TextStyle(
                                 fontSize: 12.0.spMin,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                                 color: epicBlue,
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
                   ),
                   if (async.isLoading &&
@@ -141,38 +297,64 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                     Container(
                       margin: EdgeInsets.all(16.0.w),
                       padding: EdgeInsets.symmetric(
-                        horizontal: 20.0.w,
-                        vertical: 28.0.h,
+                        horizontal: 24.0.w,
+                        vertical: 32.0.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(14.0.r),
-                        border: Border.all(color: Colors.grey.shade300),
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.grey.shade50,
+                            Colors.white,
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(16.0.r),
+                        border: Border.all(
+                          color: Colors.grey.shade200,
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.rate_review_outlined,
-                            size: 40.0.spMin,
-                            color: Colors.grey.shade600,
+                          Container(
+                            padding: EdgeInsets.all(14.w),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.people_outline_rounded,
+                              size: 36.0.spMin,
+                              color: epicBlue,
+                            ),
                           ),
-                          16.0.verticalSpace,
+                          20.0.verticalSpace,
                           Text(
                             'No reviews yet',
                             style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.0.spMin,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18.0.spMin,
+                              color: Colors.black87,
                             ),
                           ),
-                          8.0.verticalSpace,
+                          10.0.verticalSpace,
                           Text(
-                            'Be the first to book this vendor and leave a review.',
+                            'This neighbor is new to helping. Your feedback will be their first!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 13.0.spMin,
-                              color: Colors.grey.shade700,
-                              height: 1.4,
+                              fontSize: 13.5.spMin,
+                              color: Colors.grey.shade600,
+                              height: 1.5,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -196,52 +378,6 @@ class HelperProfilePreviewPage extends ConsumerWidget {
   }
 }
 
-class _BuildColumn extends StatelessWidget {
-  const _BuildColumn({
-    required this.icon,
-    required this.text,
-    required this.count,
-  });
-
-  final IconData icon;
-  final String text;
-  final String count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        Container(
-          padding: EdgeInsets.all(8.0.w),
-          decoration: ShapeDecoration(
-            shape: const StadiumBorder(),
-            color: Colors.grey.shade200.withValues(alpha: .8),
-          ),
-          child: Icon(
-            icon,
-            size: 20.0.spMin,
-            color: Colors.black54,
-          ),
-        ),
-        Text(
-          count,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20.0.spMin,
-          ),
-        ),
-        Text(
-          text,
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 11.0.spMin,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _ProfileImage extends StatelessWidget {
   const _ProfileImage(this.imageUrl);
 
@@ -261,30 +397,60 @@ class _ProfileImage extends StatelessWidget {
           onTap: () => _onView(context),
           child: Hero(
             tag: imageUrl,
-            child: ProfileImage(
-              imageUrl: imageUrl,
-              dimension: 124.0.w,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: epicBlue.withValues(alpha: 0.3),
+                  width: 4,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ProfileImage(
+                imageUrl: imageUrl,
+                dimension: 124.0.w,
+              ),
             ),
           ),
         ),
 
-        /// The star icon button
+        /// The star badge
         Container(
-          padding: EdgeInsets.all(2.5.w),
-          decoration: ShapeDecoration(
-            shape: const CircleBorder(),
-            color: Theme.of(context).scaffoldBackgroundColor,
+          padding: EdgeInsets.all(3.w),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Container(
-            padding: EdgeInsets.all(6.0.sp),
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: epicBlue,
+            padding: EdgeInsets.all(8.sp),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFFFC107),
+                  const Color(0xFFFFB300),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
             child: Icon(
-              size: 18.0.sp,
+              size: 16.0.sp,
               color: Colors.white,
-              Icons.star,
+              Icons.star_rounded,
             ),
           ),
         )

@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/price.dart';
 import '../../../components/text.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../core/extensions/datetime.dart';
-import '../../../core/extensions/int.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/models/offer.dart';
 import '../../../screens/chat/components/profile_image.dart';
@@ -37,57 +34,111 @@ class InterestedHelpersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: 250.0.h),
+    return Container(
+      margin: EdgeInsets.only(top: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
-        spacing: 8.0.h,
         children: <Widget>[
-          /// The "Interested Helper" label and refresh button.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text.rich(
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16.0.spMin,
+          /// Header section with modern design
+          Container(
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 12.w, 16.h),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  epicBlue.withValues(alpha: 0.08),
+                  epicBlue.withValues(alpha: 0.02),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(16.r),
+                topRight: Radius.circular(16.r),
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: epicBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    Icons.people_alt_rounded,
+                    color: epicBlue,
+                    size: 20.sp,
+                  ),
                 ),
-                TextSpan(
-                  text: 'Interested Helpers (',
-                  children: <InlineSpan>[
-                    if (isLoading)
-                      WidgetSpan(
-                        child: Container(
-                          width: 14.0.w,
-                          height: 14.0.w,
-                          padding: EdgeInsets.symmetric(horizontal: 1.0.w),
-                          child: CircularProgressIndicator(
-                            color: epicBlue,
-                            strokeWidth: 2.0.w,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.primaryContainer,
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Neighbors Who Can Help',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16.spMin,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (!isLoading && interestedUsers != null)
+                        Text(
+                          '${interestedUsers!.length} ${interestedUsers!.length == 1 ? 'offer' : 'offers'} received',
+                          style: TextStyle(
+                            fontSize: 13.spMin,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      )
-                    else
-                      TextSpan(text: '${interestedUsers?.length ?? '?'}'),
-                    const TextSpan(text: ')'),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: isLoading ? null : onRefresh,
-                style: IconButton.styleFrom(
-                  padding: EdgeInsets.all(6.0.w),
-                  minimumSize: Size.zero,
-                  foregroundColor: epicBlue,
-                  backgroundColor: epicBlueSecondary,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
+                if (!isLoading)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      onPressed: onRefresh,
+                      style: IconButton.styleFrom(
+                        padding: EdgeInsets.all(8.w),
+                        minimumSize: Size.zero,
+                        foregroundColor: epicBlue,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: Icon(Icons.refresh_rounded, size: 20.sp),
+                    ),
+                  ),
+              ],
+            ),
           ),
+          
+          /// Content section
+          Container(
+            constraints: BoxConstraints(minHeight: 200.h),
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              children: [
 
           /// There's at least one interested helper...
           if (interestedUsers != null && interestedUsers!.isNotEmpty)
@@ -231,6 +282,9 @@ class InterestedHelpersView extends StatelessWidget {
                 ],
               ),
             ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -258,136 +312,290 @@ class _InterestedHelperCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double? rating = interestedHelper.averageRating;
-    final int? review = interestedHelper.reviewCount;
 
-    return Card(
-      margin: EdgeInsets.only(bottom: 12.0.h),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0.r),
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1,
+        ),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(14.0.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // HEADER: avatar + name + price badge
-            GestureDetector(
-              onTap: onOfferProfile,
-              behavior: HitTestBehavior.opaque,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          /// Header: User image + name + price badge
+          GestureDetector(
+            onTap: onOfferProfile,
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: <Widget>[
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: epicBlue.withValues(alpha: 0.2),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ProfileImage(
+                    imageUrl: interestedHelper.photoFileUri,
+                    dimension: 52.w,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        interestedHelper.name,
+                        style: TextStyle(
+                          fontSize: 16.spMin,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black87,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        interestedHelper.neighborhood,
+                        style: TextStyle(
+                          fontSize: 12.spMin,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Wrap(
+                        spacing: 8.w,
+                        runSpacing: 6.h,
+                        children: [
+                          // Time and distance
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 12.sp,
+                                color: Colors.grey.shade600,
+                              ),
+                              SizedBox(width: 3.w),
+                              Text(
+                                interestedHelper.createdOn.timeAgo(),
+                                style: TextStyle(
+                                  fontSize: 11.spMin,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.location_on_rounded,
+                                size: 12.sp,
+                                color: Colors.grey.shade600,
+                              ),
+                              SizedBox(width: 2.w),
+                              Text(
+                                interestedHelper.distanceAwayInMetres.formatDistance(),
+                                style: TextStyle(
+                                  fontSize: 11.spMin,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Stats badges - compact
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6.r),
+                              border: Border.all(color: Colors.grey.shade300),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 11.sp,
+                                  color: const Color(0xFF10B981),
+                                ),
+                                SizedBox(width: 3.w),
+                                Text(
+                                  '${interestedHelper.completedJobCount}',
+                                  style: TextStyle(
+                                    fontSize: 10.5.spMin,
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (rating != null) ...[
+                                  SizedBox(width: 8.w),
+                                  Icon(
+                                    Icons.star_rounded,
+                                    color: const Color(0xFFFFC107),
+                                    size: 11.sp,
+                                  ),
+                                  SizedBox(width: 2.w),
+                                  Text(
+                                    '$rating',
+                                    style: TextStyle(
+                                      fontSize: 10.5.spMin,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF10B981),
+                        const Color(0xFF059669),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(12.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    interestedHelper.price.toPrice(),
+                    style: TextStyle(
+                      fontSize: 16.spMin,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          SizedBox(height: 12.h),
+
+          /// Description/Response
+          if (interestedHelper.response != null) ...[
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 44.0,
-                    height: 44.0,
-                    child:
-                        ProfileImage(imageUrl: interestedHelper.photoFileUri),
+                  Icon(
+                    Icons.format_quote_rounded,
+                    size: 18.sp,
+                    color: epicBlue.withValues(alpha: 0.6),
                   ),
-                  10.0.horizontalSpace,
+                  SizedBox(width: 8.w),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                interestedHelper.name,
-                                overflow: TextOverflow.ellipsis,
-                                style: Work4MeTextStyle.userName,
-                              ),
-                            ),
-                            const Spacer(),
-                            PricePillInline(
-                              text: interestedHelper.price.toPrice(),
-                            ),
-                          ],
-                        ),
-                        6.0.verticalSpace,
-
-                        // META: all details in one wrap
-                        Wrap(
-                          spacing: 12.0.w,
-                          runSpacing: 4.0.h,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (rating != null && review != null)
-                              _MetaItem(
-                                icon: Icons.star_rounded,
-                                text: '$rating (${review.abbr})',
-                              ),
-                            _MetaItem(
-                              icon: Icons.task_alt_rounded,
-                              text:
-                                  'Times helped: ${interestedHelper.completedJobCount}',
-                            ),
-                            _MetaItem(
-                              icon: Icons.place_rounded,
-                              text: interestedHelper.neighborhood,
-                            ),
-                            _MetaItem(
-                              icon: Icons.social_distance_rounded,
-                              text: interestedHelper.distanceAwayInMetres
-                                  .formatDistance(),
-                            ),
-                            _MetaItem(
-                              icon: Icons.access_time_rounded,
-                              text: interestedHelper.createdOn.timeAgo(),
-                            ),
-                          ],
-                        ),
-                      ],
+                    child: ReadMoreText(
+                      interestedHelper.response!,
+                      maxLines: 3,
+                      triggerMode: ReadMoreTriggerMode.wholeText,
+                      style: TextStyle(
+                        fontSize: 13.5.spMin,
+                        color: Colors.black87,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
+            SizedBox(height: 12.h),
+          ],
 
-            if (interestedHelper.response != null) ...[
-              10.0.verticalSpace,
-              ReadMoreText(
-                interestedHelper.response!,
-                maxLines: 2,
-                triggerMode: ReadMoreTriggerMode.wholeText,
-                style: Work4MeTextStyle.postTitle,
-              ),
-            ],
-
-            12.0.verticalSpace,
-
-            // ACTIONS
-            Row(
-              spacing: 12.0.w,
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: isAccepting ? null : onIgnore,
-                    icon: isIgnoring
-                        ? SizedBox(
-                            height: 16.h,
-                            width: 16.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.w,
-                              color: epicBlue,
-                            ),
-                          )
-                        : Icon(
-                            Icons.close_rounded,
-                            size: 18.sp,
-                          ),
-                    label: Text(isIgnoring ? 'Ignoring...' : 'Ignore'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.grey.shade700,
-                      side: BorderSide(color: Colors.grey.shade400, width: 1.5),
-                      padding: EdgeInsets.symmetric(vertical: 12.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
+          /// Action Buttons
+          Row(
+            spacing: 10.w,
+            children: <Widget>[
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: Colors.grey.shade300,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isAccepting ? null : onIgnore,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        alignment: Alignment.center,
+                        child: isIgnoring
+                            ? SizedBox(
+                                height: 18.h,
+                                width: 18.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5.w,
+                                  color: Colors.grey.shade600,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.grey.shade700,
+                                    size: 18.sp,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Pass',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade700,
+                                      fontSize: 15.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ),
                     ),
                   ),
                 ),
+              ),
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(
@@ -446,42 +654,10 @@ class _InterestedHelperCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MetaItem extends StatelessWidget {
-  const _MetaItem({
-    required this.icon,
-    required this.text,
-  });
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = Colors.grey.shade600;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14.0.sp, color: color),
-        4.0.horizontalSpace,
-        Text(
-          text,
-          style: Work4MeTextStyle.distanceTimeAgo.copyWith(
-            fontSize: 12.0.spMin,
-            color: color,
+            ],
           ),
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
