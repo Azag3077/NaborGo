@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/error_banner.dart';
 import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/color_constants.dart';
@@ -30,6 +31,9 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
     final OrderSortMode sortMode = ref.watch(customerOrderSortModeProvider);
 
+    // Check if we have an error with cached data
+    final hasErrorWithData = stateAsyncValue.hasValue && notifier.lastError != null;
+
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 7),
       error: (final Object error, final StackTrace stackTrace) {
@@ -41,37 +45,44 @@ class CustomerOrderTabBarView extends ConsumerWidget {
       },
       data: (final dynamic state) {
         if (state.data.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.all(16.0.sp),
-              child: Column(
-                children: <Widget>[
-                  const SizedBox(height: 64.0),
-                  Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
-                  SizedBox(height: 8.0.h),
-                  const Text('Your booking history is empty',
-                      textAlign: TextAlign.center),
-                  SizedBox(height: 16.0.h),
-                  FilledButton(
-                    onPressed: () => notifier.onRequestVendor(context),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: epicBlue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0.r),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+          return Column(
+            children: [
+              if (hasErrorWithData) const ErrorBanner(),
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.0.sp),
+                    child: Column(
                       children: <Widget>[
-                        const Icon(Icons.add),
-                        SizedBox(width: 8.0.w),
-                        const Text('Request a vendor now'),
+                        const SizedBox(height: 64.0),
+                        Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
+                        SizedBox(height: 8.0.h),
+                        const Text('Your booking history is empty',
+                            textAlign: TextAlign.center),
+                        SizedBox(height: 16.0.h),
+                        FilledButton(
+                          onPressed: () => notifier.onRequestVendor(context),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: epicBlue,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0.r),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(Icons.add),
+                              SizedBox(width: 8.0.w),
+                              const Text('Request a vendor now'),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           );
         }
 
@@ -107,6 +118,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           final List<RegularOrder> flat = <RegularOrder>[...state.data];
 
           final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
+            if (hasErrorWithData) _SectionOrOrder.header('__error__'),
             _SectionOrOrder.header('__sort__'),
             ...flat.map(_SectionOrOrder.order),
           ];
@@ -119,6 +131,10 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
             itemBuilder: (_, final int index) {
               final _SectionOrOrder item = displayList[index];
+              
+              if (item.isHeader && item.header == '__error__') {
+                return const ErrorBanner();
+              }
 
               if (item.isHeader && item.header == '__sort__') {
                 return _SortBar(
@@ -181,6 +197,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         completedCancelled.sort(updatedNewest);
 
         final List<_SectionOrOrder> displayList = <_SectionOrOrder>[
+          if (hasErrorWithData) _SectionOrOrder.header('__error__'),
           _SectionOrOrder.header('__sort__'),
           if (requiresAttention.isNotEmpty)
             _SectionOrOrder.header('Requires Attention (Active)'),
@@ -200,6 +217,10 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
           itemBuilder: (_, final int index) {
             final _SectionOrOrder item = displayList[index];
+            
+            if (item.isHeader && item.header == '__error__') {
+              return const ErrorBanner();
+            }
 
             if (item.isHeader && item.header == '__sort__') {
               return _SortBar(

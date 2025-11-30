@@ -48,15 +48,9 @@ abstract class PaginatedAsyncNotifier<T>
     ref.onCancel(_onCancel);
     ref.onDispose(_onDispose);
 
-    try {
-      final result = await _build();
-      clearError();
-      return result;
-    } catch (e, st) {
-      // Store error for banner display
-      _setErrorWithAutoDismiss(e, st);
-      rethrow;
-    }
+    final result = await _build();
+    clearError();
+    return result;
   }
 
   Future<PaginatedResponse<T>> _build() async =>
@@ -75,10 +69,8 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   Future<void> onRetry() async {
-    // Don't clear state if we have cached data
-    if (!state.hasValue) {
-      state = const AsyncLoading();
-    }
+    // Just call _fetchData, let it handle state
+    // Don't set to loading - if it fails again, user needs to see error screen to retry
     await _fetchData(rebuild: true);
   }
 

@@ -26,7 +26,14 @@ import 'notifier.dart';
 
 class _Provider {
   _Provider(this.ref) {
-    ref.read(chatHubProvider.notifier);
+    // Initialize ChatHub asynchronously to avoid blocking provider creation
+    Future.microtask(() {
+      try {
+        ref.read(chatHubProvider.notifier);
+      } catch (e) {
+        debugPrint('ChatHub initialization error in _Provider: $e');
+      }
+    });
   }
 
   final Ref ref;
