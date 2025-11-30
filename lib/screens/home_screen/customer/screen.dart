@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../../components/error_banner.dart';
 import '../../../../components/text_fields.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
@@ -46,6 +47,13 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final commAsync = ref.watch(communityTabProvider);
 
     final postNotifier = ref.read(communityTabProvider.notifier);
+    final catNotifier = ref.read(homeServicesFutureProvider.notifier);
+    final commNotifier = ref.read(communityTabProvider.notifier);
+    
+    // Check if there's an error but we have cached data
+    final hasServicesErrorWithData = catAsync.hasValue && catNotifier.lastError != null;
+    final hasCommErrorWithData = commAsync.hasValue && commNotifier.lastError != null;
+    final hasAnyErrorWithData = hasServicesErrorWithData || hasCommErrorWithData;
 
     return Scaffold(
       appBar: CustomerHomeAppBar(
@@ -75,7 +83,13 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           final allHasValue = asyncValues.every((e) => e.hasValue);
           final anyHasError = asyncValues.any((e) => e.hasError);
 
-          if (anyHasError && !anyIsLoading) {
+          // Show loading shimmer only if we don't have any data yet
+          if (anyIsLoading && !allHasValue && !hasAnyErrorWithData) {
+            return const CustomerHomeLoadingShimmer();
+          }
+          
+          // Only show full error screen if we don't have cached data AND no banner to show
+          if (anyHasError && !anyIsLoading && !hasAnyErrorWithData && !allHasValue) {
             final asyncValue = asyncValues.firstWhere((e) {
               return e.error != null && e.stackTrace != null;
             });
@@ -88,10 +102,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 actionCallback: () => mainNotifier.refreshState(true),
               ),
             );
-          }
-
-          if (anyIsLoading && !allHasValue || anyHasError) {
-            return const CustomerHomeLoadingShimmer();
           }
 
           final pendingAction = pendingActionAsync.valueOrNull;
@@ -109,6 +119,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
           return Column(
             children: <Widget>[
+              // ====== ERROR BANNER (if cached data exists) ======
+              if (hasAnyErrorWithData)
+                const ErrorBanner(),
               // ====== SECTION BAND (pending action on sectionColor) ======
               if (pendingAction != null)
                 Container(

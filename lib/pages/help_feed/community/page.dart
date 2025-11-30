@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/animated_widgets.dart';
+import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
-import '../../../components/network_error_widget.dart';
 import '../components/card.dart';
 import '../components/empty_feed.dart';
 import 'provider.dart';
@@ -32,16 +32,23 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
     final notifier = ref.read(communityTabProvider.notifier);
 
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
+    
+    // Check if there's an error but we have cached data
+    final hasErrorWithData = stateAsyncValue.hasValue && notifier.lastError != null;
 
     return Container(
       color: const Color(0xFFF6F7FA),
       child: stateAsyncValue.when(
         loading: () => const ServiceLoadingListView(length: 6),
         error: (Object error, StackTrace stackTrace) {
-          return NetworkErrorWidget(
-            error: error,
-            stackTrace: stackTrace,
-            actionCallback: notifier.onRetry,
+          // Show banner with loading indicator instead of full error screen
+          return Column(
+            children: [
+              const ErrorBanner(),
+              const Expanded(
+                child: ServiceLoadingListView(length: 6),
+              ),
+            ],
           );
         },
         data: (data) {
@@ -57,7 +64,10 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                   minHeight: 2.0.h,
                 ),
               ),
-              if (data.data.isEmpty)
+              // Show error banner if there's an error but we have cached data
+              if (hasErrorWithData)
+                const ErrorBanner(),
+              if (data.data.isEmpty && !hasErrorWithData)
                 EmptyFeedPage(
                   onPostFeed: () => notifier.onPostFeed(context),
                   isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,

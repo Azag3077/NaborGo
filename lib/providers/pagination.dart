@@ -17,6 +17,9 @@ abstract class PaginatedAsyncNotifier<T>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
+  Timer? _errorDismissTimer;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -45,7 +48,15 @@ abstract class PaginatedAsyncNotifier<T>
     ref.onCancel(_onCancel);
     ref.onDispose(_onDispose);
 
-    return _build();
+    try {
+      final result = await _build();
+      clearError();
+      return result;
+    } catch (e, st) {
+      // Store error for banner display
+      _setErrorWithAutoDismiss(e, st);
+      rethrow;
+    }
   }
 
   Future<PaginatedResponse<T>> _build() async =>
@@ -64,13 +75,48 @@ abstract class PaginatedAsyncNotifier<T>
   }
 
   Future<void> onRetry() async {
-    state = const AsyncLoading();
+    // Don't clear state if we have cached data
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
     await _fetchData(rebuild: true);
   }
 
   Future<bool?> onRefresh() async => await _fetchData(rebuild: true);
 
   Future<bool?> onFetch() async => await _fetchData(rebuild: false);
+
+  /// Gets the last error that occurred during refresh
+  Object? get lastError => _lastError;
+  
+  /// Gets the last stack trace that occurred during refresh
+  StackTrace? get lastStackTrace => _lastStackTrace;
+  
+  /// Clears the last error
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = null;
+  }
+  
+  /// Sets error and auto-dismisses after 3 seconds, then auto-retries
+  void _setErrorWithAutoDismiss(Object error, StackTrace stackTrace) {
+    _lastError = error;
+    _lastStackTrace = stackTrace;
+    
+    // Auto-dismiss error after 3 seconds
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = Timer(const Duration(seconds: 3), () {
+      _lastError = null;
+      _lastStackTrace = null;
+      
+      // Auto-retry after dismissing error (connection might be restored)
+      if (state.hasValue) {
+        onRefresh();
+      }
+    });
+  }
 
   Future<bool?> _fetchData({required bool rebuild}) async {
     if (_isFetching) return null;
@@ -84,11 +130,17 @@ abstract class PaginatedAsyncNotifier<T>
     }
     _isFetching = true;
 
+    // Store current data before attempting fetch
+    final cachedData = state.valueOrNull;
+    
     try {
       final result = await _build();
 
       if (rebuild) {
         state = AsyncData(result);
+        // Clear error on successful refresh
+        _lastError = null;
+        _lastStackTrace = null;
       } else {
         final prevData = state.value!.data;
         final data = [...prevData, ...result.data];
@@ -103,12 +155,18 @@ abstract class PaginatedAsyncNotifier<T>
         if (!rebuild) _page = initPage;
       } else {
         _page = initPage;
-        if (!state.hasValue) {
+        // Preserve existing data when error occurs during refresh/retry
+        if (cachedData == null) {
           state = AsyncValue.error(e, st);
+        } else {
+          // Keep old data and store error separately with auto-dismiss
+          _setErrorWithAutoDismiss(e, st);
+          // Ensure state stays as data
+          state = AsyncData(cachedData);
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!rebuild) {
+          if (!rebuild && cachedData == null) {
             showSnackBar(
               'There was an error fetching more data. '
               'Pls refresh or try again later.',
@@ -131,6 +189,9 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   String _search = '';
   CancelToken _cancelToken = CancelToken();
   Timer? _debounce;
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
+  Timer? _errorDismissTimer;
 
   Future<PaginatedResponse<T>> fetchData({
     required int page,
@@ -172,7 +233,10 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
   }
 
   Future<void> onRetry() async {
-    state = const AsyncLoading();
+    // Don't clear state if we have cached data
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
     await _fetchData(rebuild: true);
   }
 
@@ -192,6 +256,38 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
     });
   }
 
+  /// Gets the last error that occurred during refresh
+  Object? get lastError => _lastError;
+  
+  /// Gets the last stack trace that occurred during refresh
+  StackTrace? get lastStackTrace => _lastStackTrace;
+  
+  /// Clears the last error
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = null;
+  }
+  
+  /// Sets error and auto-dismisses after 3 seconds, then auto-retries
+  void _setErrorWithAutoDismiss(Object error, StackTrace stackTrace) {
+    _lastError = error;
+    _lastStackTrace = stackTrace;
+    
+    // Auto-dismiss error after 3 seconds
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = Timer(const Duration(seconds: 3), () {
+      _lastError = null;
+      _lastStackTrace = null;
+      
+      // Auto-retry after dismissing error (connection might be restored)
+      if (state.hasValue) {
+        onRefresh();
+      }
+    });
+  }
+
   Future<void> _fetchData({required bool rebuild}) async {
     if (_isFetching) return;
 
@@ -204,15 +300,29 @@ abstract class PaginatedFamilyAsyncNotifier<T, Arg>
       return;
     }
 
+    // Store current data before attempting fetch
+    final cachedData = state.valueOrNull;
+
     try {
       final value = await _build(arg);
       state = AsyncValue.data(value);
+      // Clear error on successful refresh
+      _lastError = null;
+      _lastStackTrace = null;
     } catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) {
         if (!rebuild) _page = initPage;
       } else {
-        state = AsyncValue.error(e, st);
         _page = initPage;
+        // Preserve existing data when error occurs during refresh/retry
+        if (cachedData == null) {
+          state = AsyncValue.error(e, st);
+        } else {
+          // Keep old data and store error separately with auto-dismiss
+          _setErrorWithAutoDismiss(e, st);
+          // Ensure state stays as data
+          state = AsyncData(cachedData);
+        }
       }
     } finally {
       _isFetching = false;
