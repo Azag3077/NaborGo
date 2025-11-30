@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -142,11 +144,11 @@ class _Provider {
 
   Future<void> onRetry() async {
     ref.read(communityTabProvider.notifier).onRetry();
-    ref.invalidate(homeServicesFutureProvider);
+    await ref.read(homeServicesFutureProvider.notifier).refresh();
   }
 
   Future<void> refresh() async {
-    return ref.refresh(homeServicesFutureProvider);
+    return ref.read(homeServicesFutureProvider.notifier).refresh();
   }
 
   void onBellIcon(BuildContext context) => _switchBottomNavTo(4);
@@ -160,8 +162,76 @@ class _Provider {
 
 final customerHomePageProvider = Provider((ref) => _Provider(ref));
 
-final homeServicesFutureProvider = FutureProvider<ServicesData>(
-    (_) async => await ServicesController.getServices(pageSize: 9));
+final homeServicesFutureProvider = 
+    AsyncNotifierProvider<_HomeServicesNotifier, ServicesData>(
+        _HomeServicesNotifier.new);
+
+class _HomeServicesNotifier extends AsyncNotifier<ServicesData> {
+  Object? _lastError;
+  StackTrace? _lastStackTrace;
+  Timer? _errorDismissTimer;
+
+  Object? get lastError => _lastError;
+  StackTrace? get lastStackTrace => _lastStackTrace;
+
+  void clearError() {
+    _lastError = null;
+    _lastStackTrace = null;
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = null;
+  }
+  
+  void _setErrorWithAutoDismiss(Object error, StackTrace stackTrace) {
+    _lastError = error;
+    _lastStackTrace = stackTrace;
+    
+    // Auto-dismiss error after 3 seconds
+    _errorDismissTimer?.cancel();
+    _errorDismissTimer = Timer(const Duration(seconds: 3), () {
+      _lastError = null;
+      _lastStackTrace = null;
+      
+      // Auto-retry after dismissing error (connection might be restored)
+      if (state.hasValue) {
+        refresh();
+      }
+    });
+  }
+
+  @override
+  Future<ServicesData> build() async {
+    try {
+      final result = await ServicesController.getServices(pageSize: 9);
+      clearError();
+      return result;
+    } catch (e, st) {
+      // Store error and rethrow on first load
+      _setErrorWithAutoDismiss(e, st);
+      rethrow;
+    }
+  }
+
+  Future<void> refresh() async {
+    final cachedData = state.valueOrNull;
+    
+    try {
+      // Don't show loading state if we have cached data
+      if (cachedData == null) {
+        state = const AsyncLoading();
+      }
+      final result = await ServicesController.getServices(pageSize: 9);
+      state = AsyncData(result);
+      clearError();
+    } catch (e, st) {
+      if (cachedData == null) {
+        state = AsyncValue.error(e, st);
+      } else {
+        _setErrorWithAutoDismiss(e, st);
+        state = AsyncData(cachedData);
+      }
+    }
+  }
+}
 
 final chatHubProvider = StateNotifierProvider<ChatHubNotifier, void>((ref) {
   // Keep this provider alive throughout the app lifecycle

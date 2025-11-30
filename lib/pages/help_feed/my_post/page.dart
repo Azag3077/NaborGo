@@ -6,7 +6,6 @@ import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../utils/providers.dart';
-import '../../../components/network_error_widget.dart';
 import '../../unauthenticated/page.dart';
 import '../components/card.dart';
 import '../components/empty_feed.dart';
@@ -32,10 +31,14 @@ class MyPostTab extends ConsumerWidget {
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 6),
       error: (Object error, StackTrace stackTrace) {
-        return NetworkErrorWidget(
-          error: error,
-          stackTrace: stackTrace,
-          actionCallback: notifier.onRetry,
+        // Show banner with loading indicator instead of full error screen
+        return Column(
+          children: [
+            const ErrorBanner(),
+            const Expanded(
+              child: ServiceLoadingListView(length: 6),
+            ),
+          ],
         );
       },
       data: (data) {
@@ -50,11 +53,7 @@ class MyPostTab extends ConsumerWidget {
           children: [
             // Show error banner if there's an error but we have cached data
             if (hasErrorWithData)
-              ErrorBanner(
-                message: 'Showing cached data. Please check your connection.',
-                onRetry: notifier.onRetry,
-                onDismiss: notifier.clearError,
-              ),
+              const ErrorBanner(),
             Expanded(
               child: PaginatedScrollView(
                 data: data.data,
