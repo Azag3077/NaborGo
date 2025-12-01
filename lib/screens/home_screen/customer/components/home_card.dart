@@ -57,14 +57,22 @@ class QuickRequestCard extends StatelessWidget {
                       color: const Color(0xFFE5E5EA),
                       borderRadius: BorderRadius.circular(12.0.r),
                     ),
-                    child: id == null
-                        ? SvgPicture.asset(iconUrl)
-                        : CachedSvgImage(
-                            iconUrl,
-                            width: 32.0.w,
-                            baseColor: color,
-                            iconColor: sharpenColor(),
-                          ),
+                    child: SizedBox(
+                      width: 32.0.w,
+                      height: 32.0.w,
+                      child: id == null
+                          ? SvgPicture.asset(
+                              iconUrl,
+                              fit: BoxFit.contain,
+                            )
+                          : CachedSvgImage(
+                              iconUrl,
+                              width: 32.0.w,
+                              height: 32.0.w,
+                              baseColor: color,
+                              iconColor: sharpenColor(),
+                            ),
+                    ),
                   ),
                 ),
                 Text(
