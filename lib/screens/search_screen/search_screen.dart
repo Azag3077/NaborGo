@@ -97,7 +97,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     crossAxisCount: crossAxisCount,
                                     crossAxisSpacing: spacing,
                                     mainAxisSpacing: 8.h,
-                                    childAspectRatio: 0.75,
+                                    childAspectRatio: 0.65,
                                   ),
                                   itemBuilder: (context, index) {
                                     final service = state.services[index];

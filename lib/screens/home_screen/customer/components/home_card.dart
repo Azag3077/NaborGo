@@ -47,43 +47,47 @@ class QuickRequestCard extends StatelessWidget {
           child: GestureDetector(
             onTap: onPressed,
             child: Column(
-              spacing: 8.0.h,
               children: <Widget>[
-                Flexible(
-                  child: Container(
-                    height: constraints.maxWidth,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5E5EA),
-                      borderRadius: BorderRadius.circular(12.0.r),
-                    ),
-                    child: SizedBox(
-                      width: 32.0.w,
-                      height: 32.0.w,
-                      child: id == null
-                          ? SvgPicture.asset(
-                              iconUrl,
-                              fit: BoxFit.contain,
-                            )
-                          : CachedSvgImage(
-                              iconUrl,
-                              width: 32.0.w,
-                              height: 32.0.w,
-                              baseColor: color,
-                              iconColor: sharpenColor(),
-                            ),
-                    ),
+                Container(
+                  width: constraints.maxWidth,
+                  height: constraints.maxWidth,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5E5EA),
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  child: SizedBox(
+                    width: 32.0.w,
+                    height: 32.0.w,
+                    child: id == null
+                        ? SvgPicture.asset(
+                            iconUrl,
+                            fit: BoxFit.contain,
+                          )
+                        : CachedSvgImage(
+                            iconUrl,
+                            width: 32.0.w,
+                            height: 32.0.w,
+                            baseColor: color,
+                            iconColor: sharpenColor(),
+                          ),
                   ),
                 ),
-                Text(
-                  text,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                    height: 1.15,
-                    color: Colors.grey.shade800,
-                    fontSize: 12.spMin,
+                SizedBox(height: 8.0.h),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      text,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: Work4MeTextStyle.body2Medium.copyWith(
+                        height: 1.15,
+                        color: Colors.grey.shade800,
+                        fontSize: 12.spMin,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -134,7 +138,7 @@ class QuickRequestLoadingGrid extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: spacing,
         mainAxisSpacing: 8.0.h,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.65,
       ),
       children: List.generate(length, (_) => const QuickRequestLoadingCard()),
     );
