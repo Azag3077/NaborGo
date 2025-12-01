@@ -347,7 +347,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     state.didChange(value);
     widget.onChanged?.call(value);
 
-    if (state.hasError) {
+    // Validate on every change if there's already an error, otherwise only validate on blur
+    if (state.hasError && widget.validator != null) {
       state.validate();
     }
   }
