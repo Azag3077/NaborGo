@@ -74,21 +74,11 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
       } else if (DioClient.tokens != null) {
-        // User not in storage but tokens exist, try refreshing token
-        try {
-          await DioClient.refreshToken(forceRefresh: true);
-          final restoredUser = await UserProfile.fromStorage;
-          
-          if (restoredUser != null && mounted) {
-            ref.read(userProfileProvider.notifier).state = restoredUser;
-          } else {
-            // Token refresh didn't help, clear and logout
-            await _logout();
-          }
-        } catch (e) {
-          // Token refresh failed, clear and logout
-          await _logout();
-        }
+        // User not in storage but tokens exist
+        // Token is still valid, just show loading state - user will be loaded by API calls
+        debugPrint('[NavScreen] User not in storage but tokens exist, will rely on API to restore user');
+        // Don't logout - the app will function and user profile will be fetched when needed
+        // The token is valid and interceptor will handle any issues
       } else {
         // No user and no tokens, redirect to login
         await _logout();
@@ -165,50 +155,35 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: role.isCurrentUserCustomer
-            ? AnimatedSlide(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-                offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
+            ? FloatingActionButton(
+                onPressed: () => notifier.showPostBottomSheet(context),
+                elevation: 0,
+                backgroundColor: Colors.white,
+                heroTag: 'bottom-nav-button-tag',
+                shape: const CircleBorder(),
                 child: Container(
-                  width: 64.w,
-                  height: 64.w,
+                  padding: EdgeInsets.all(4.0.w),
                   decoration: BoxDecoration(
+                    color: Colors.white,
                     shape: BoxShape.circle,
-                    gradient: currentPageIndex == 2
-                        ? LinearGradient(
-                            colors: [
-                              epicBlue,
-                              epicBlue.withValues(alpha: 0.85),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : null,
-                    color: currentPageIndex == 2 ? null : Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: (currentPageIndex == 2 ? epicBlue : Colors.black)
-                            .withValues(alpha: currentPageIndex == 2 ? 0.3 : 0.12),
-                        blurRadius: currentPageIndex == 2 ? 16 : 12,
-                        offset: Offset(0, currentPageIndex == 2 ? 6 : 4),
-                        spreadRadius: currentPageIndex == 2 ? 1 : 0,
-                      ),
+                    boxShadow: <BoxShadow>[
+                      if (currentPageIndex == 2)
+                        BoxShadow(
+                          offset: const Offset(0, 4.0),
+                          blurRadius: 7.0,
+                          spreadRadius: 7.0,
+                          color: epicBlue.withValues(alpha: .15),
+                        ),
                     ],
-                  ),
-                  child: FloatingActionButton(
-                    onPressed: () => notifier.showPostBottomSheet(context),
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    heroTag: 'bottom-nav-button-tag',
-                    shape: const CircleBorder(),
-                    child: Icon(
-                      Icons.add_rounded,
-                      size: 32.0.sp,
-                      color: currentPageIndex == 2
-                          ? Colors.white
-                          : epicBlue,
-                      weight: 700,
+                    border: Border.all(
+                      color: epicBlue,
+                      width: 3.0.w,
                     ),
+                  ),
+                  child: Icon(
+                    Icons.add_circle,
+                    size: 32.0.sp,
+                    color: epicBlue,
                   ),
                 ),
               )
