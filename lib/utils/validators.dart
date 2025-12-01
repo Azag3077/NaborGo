@@ -106,16 +106,14 @@ class Validator {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter a password';
     }
-    String msg = 'Password must contain ;';
-
-    if (value.trim().length < 6) msg += '\n - at least 7 characters';
-    if (!value.trim().hasDigit) msg += '\n - at least one digit';
-    if (!value.trim().hasLowercase) msg += '\n - at least one lowercase';
-    if (!value.trim().hasUppercase) msg += '\n - at least one uppercase';
-    if (!value.trim().hasSpecialCharacters) {
-      msg += '\n - at least one special character';
+    
+    if (value.trim().length < 8) {
+      return 'Password must be at least 8 characters';
     }
-    if (msg.contains('\n')) return msg;
+    
+    if (!value.trim().hasDigit) {
+      return 'Password must contain at least one digit';
+    }
 
     return null;
   }
