@@ -140,25 +140,27 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              if (!isAwaitingPayment) _buildStatusIcon(cfg),
-                              if (!isAwaitingPayment) SizedBox(width: 10.w),
-                              Expanded(
-                                child: Text(
-                                  _titleText(cfg.status),
-                                  style: Work4MeTextStyle.body2SemiBold.copyWith(
-                                    fontSize: 15.spMin,
+                          if (!isAwaitingPayment) ...<Widget>[
+                            Row(
+                              children: <Widget>[
+                                _buildStatusIcon(cfg),
+                                SizedBox(width: 10.w),
+                                Expanded(
+                                  child: Text(
+                                    _titleText(cfg.status),
+                                    style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                      fontSize: 15.spMin,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ),
-                              SizedBox(width: 8.w),
-                              _StatusPill(label: cfg.pillLabel, color: cfg.color),
-                            ],
-                          ),
-                          SizedBox(height: 6.h),
+                                SizedBox(width: 8.w),
+                                _StatusPill(label: cfg.pillLabel, color: cfg.color),
+                              ],
+                            ),
+                            SizedBox(height: 6.h),
+                          ],
                           Text(
                             _descriptionText(cfg.status),
                             style: Work4MeTextStyle.body3Regular.copyWith(
@@ -167,7 +169,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                               height: 1.25,
                             ),
                           ),
-                          SizedBox(height: 10.h),
+                          SizedBox(height: isAwaitingPayment ? 12.h : 10.h),
                           Align(
                             alignment: Alignment.centerRight,
                             child: Wrap(
