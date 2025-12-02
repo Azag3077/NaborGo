@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../components/spinner.dart';
+import '../../../constants/color_constants.dart';
 import '../../../data/models/orders.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -19,14 +21,14 @@ import 'vendor_reviews_provider.dart';
 final isCompleteStateProvider = StateProvider<bool>((_) => false);
 final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
 
-class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
+class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, int, String)> {
   Position? _position;
 
   @override
-  Future<VendorProfile> build(String arg) async {
+  Future<VendorProfile> build((String, int, String) arg) async {
     ref.onCancel(_onCancel);
     ref.onResume(_onResume);
-    return await ServicesController.getVendorProfile(arg);
+    return await ServicesController.getVendorProfile(arg.$1);
   }
 
   Future<Position> _getUserCurrentPosition() async =>
@@ -43,7 +45,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     }
 
     await ref
-        .read(vendorReviewsFutureNotifierProvider(arg).notifier)
+        .read(vendorReviewsFutureNotifierProvider(arg.$1).notifier)
         .onRefresh();
     ref.read(isSilentlyReloadingStateProvider.notifier).state = false;
   }
@@ -96,11 +98,27 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     String? comment,
     List<String> filePaths,
   ) async {
+    // Check for existing order first using serviceId
+    showSpinnerDialog(context, canPop: false);
+    final existingOrderCheck = await OrdersController.checkExistingOrder(arg.$2.toString());
+    
+    if (!context.mounted) return;
+    pop(context);
+    
+    if (existingOrderCheck.hasError) {
+      // If check fails, proceed with order creation (backward compatibility)
+      debugPrint('Failed to check existing order: ${existingOrderCheck.error!.message}');
+    } else if (existingOrderCheck.data != null) {
+      // Show dialog if there's an existing order
+      final proceed = await _showExistingOrderDialog(context, existingOrderCheck.data!);
+      if (!context.mounted || proceed != true) return;
+    }
+    
     showSpinnerDialog(context, canPop: false);
     _position ??= await _getUserCurrentPosition();
 
     final response = await OrdersController.create(
-      id: arg,
+      id: arg.$1,
       comment: comment,
       scheduledDate: scheduledDate,
       filePaths: filePaths,
@@ -178,8 +196,147 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, String> {
     );
     state = AsyncData(value);
   }
+
+  Future<bool?> _showExistingOrderDialog(BuildContext context, String existingOrderId) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0.r),
+        ),
+        contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Icon with background
+            Container(
+              padding: EdgeInsets.all(14.r),
+              decoration: BoxDecoration(
+                color: epicBlueSecondary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.info_outline_rounded,
+                size: 32.sp,
+                color: epicBlue,
+              ),
+            ),
+            
+            SizedBox(height: 20.h),
+            
+            // Title
+            Text(
+              'Existing Order Found',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 20.0.spMin,
+                color: const Color(0xFF0E0E0E),
+              ),
+            ),
+            
+            SizedBox(height: 12.h),
+            
+            // Description
+            Text(
+              'You already have an active order from a different ${arg.$3.toLowerCase()}. Would you like to view it or continue to create a new order?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14.0.spMin,
+                fontWeight: FontWeight.w500,
+                color: Colors.black.withValues(alpha: 0.68),
+                height: 1.4,
+              ),
+            ),
+            
+            SizedBox(height: 24.h),
+            
+            // View Order Button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                  pushNamed(
+                    context,
+                    OrderDetailsPageBuilder.routeName,
+                    arguments: OrderDetailsPageBuilderArgs(
+                      postId: existingOrderId,
+                      isRegularOrder: true,
+                      isOwnedByCurrentUser: true,
+                      routedFrom: PostOrderDetailsRoutedFrom.notification,
+                    ),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: epicBlue, width: 1.5.w),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                ),
+                child: Text(
+                  'View Existing Order',
+                  style: TextStyle(
+                    fontSize: 15.0.spMin,
+                    fontWeight: FontWeight.w600,
+                    color: epicBlue,
+                  ),
+                ),
+              ),
+            ),
+            
+            SizedBox(height: 12.h),
+            
+            // Create New Order Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: epicBlue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Create New Order',
+                  style: TextStyle(
+                    fontSize: 15.0.spMin,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            
+            SizedBox(height: 8.h),
+            
+            // Cancel Button
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+              ),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  fontSize: 14.0.spMin,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 final vendorProfileFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncProfileNotifier, VendorProfile, String>(
+    AsyncNotifierProviderFamily<_AsyncProfileNotifier, VendorProfile, (String, int, String)>(
         _AsyncProfileNotifier.new);
