@@ -48,7 +48,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
         if (state.data.isEmpty) {
           return Column(
             children: [
-              if (hasErrorWithData) const ErrorBanner(),
+              if (hasErrorWithData) ErrorBanner(message: getErrorMessage(notifier.lastError)),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -113,7 +113,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
               final item = displayList[index];
               
               if (item.isHeader && item.header == '__error__') {
-                return const ErrorBanner();
+                return ErrorBanner(message: getErrorMessage(notifier.lastError));
               }
 
               if (item.isHeader && item.header == '__sort__') {
@@ -194,7 +194,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
             final item = displayList[index];
             
             if (item.isHeader && item.header == '__error__') {
-              return const ErrorBanner();
+              return ErrorBanner(message: getErrorMessage(notifier.lastError));
             }
 
             if (item.isHeader && item.header == '__sort__') {

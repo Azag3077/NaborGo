@@ -47,7 +47,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         if (state.data.isEmpty) {
           return Column(
             children: [
-              if (hasErrorWithData) const ErrorBanner(),
+              if (hasErrorWithData) ErrorBanner(message: getErrorMessage(notifier.lastError)),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -219,7 +219,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             final _SectionOrOrder item = displayList[index];
             
             if (item.isHeader && item.header == '__error__') {
-              return const ErrorBanner();
+              return ErrorBanner(message: getErrorMessage(notifier.lastError));
             }
 
             if (item.isHeader && item.header == '__sort__') {

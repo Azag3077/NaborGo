@@ -50,7 +50,7 @@ class WalletPage extends ConsumerWidget {
           return Column(
             children: [
               if (hasErrorWithData)
-                const ErrorBanner(),
+                ErrorBanner(message: getErrorMessage(notifier.lastError)),
               Expanded(
                 child: PaginatedScrollView(
                   totalCount: data.totalCount,
@@ -66,6 +66,7 @@ class WalletPage extends ConsumerWidget {
                       uniqueReference: txn.uniqueReference,
                       amount: txn.amount,
                       isIncome: txn.isCredit,
+                      date: txn.date,
                     );
                   },
                 ),
