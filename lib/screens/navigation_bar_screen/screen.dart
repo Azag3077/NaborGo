@@ -141,6 +141,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       canPop: currentPageIndex == 0,
       onPopInvokedWithResult: (_, __) => notifier.updatePageIndex(0),
       child: Scaffold(
+        extendBody: true,
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 500),
           transitionBuilder: (Widget child, Animation<double> animation) {
@@ -155,7 +156,16 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: role.isCurrentUserCustomer
-            ? FloatingActionButton(
+            ? AnimatedSlide(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
+                child: IgnorePointer(
+                  ignoring: !isBottomNavVisible,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 300),
+                    opacity: isBottomNavVisible ? 1.0 : 0.0,
+                    child: FloatingActionButton(
                 onPressed: () => notifier.showPostBottomSheet(context),
                 elevation: 0,
                 backgroundColor: Colors.white,
@@ -186,13 +196,21 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                     color: epicBlue,
                   ),
                 ),
-              )
+                  ),
+                ),
+              ),
+            )
             : null,
         bottomNavigationBar: AnimatedSlide(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          offset: isBottomNavVisible ? Offset.zero : const Offset(0, 2),
-          child: Container(
+          offset: isBottomNavVisible ? Offset.zero : const Offset(0, 1),
+          child: IgnorePointer(
+            ignoring: !isBottomNavVisible,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              opacity: isBottomNavVisible ? 1.0 : 0.0,
+              child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
@@ -282,6 +300,8 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             ]
           ],
               ),
+            ),
+          ),
             ),
           ),
         ),

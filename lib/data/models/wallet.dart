@@ -1,3 +1,5 @@
+import '../../../utils/date_time_utils.dart';
+
 class TransactionItem {
   const TransactionItem({
     required this.amount,
@@ -16,7 +18,7 @@ class TransactionItem {
       amount: json['amount'],
       isCredit: json['isCredit'],
       uniqueReference: json['uniqueReference'],
-      date: json['date'] != null ? DateTime.tryParse(json['date']) : null,
+      date: parseUtcNullable(json['date']),
     );
   }
 

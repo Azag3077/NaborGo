@@ -22,17 +22,20 @@ class TransactionTile extends StatelessWidget {
   String _formatDate() {
     if (date == null) return '';
     
+    // Convert UTC to local time
+    final localDate = date!.toLocal();
+    
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    final txnDate = DateTime(date!.year, date!.month, date!.day);
+    final txnDate = DateTime(localDate.year, localDate.month, localDate.day);
     
     if (txnDate.isAtSameMomentAs(today)) {
-      return 'Today • ${DateFormat('h:mm a').format(date!)}';
+      return 'Today • ${DateFormat('h:mm a').format(localDate)}';
     } else if (txnDate.isAtSameMomentAs(yesterday)) {
-      return 'Yesterday • ${DateFormat('h:mm a').format(date!)}';
+      return 'Yesterday • ${DateFormat('h:mm a').format(localDate)}';
     } else {
-      return DateFormat('MMM d, yyyy').format(date!);
+      return DateFormat('MMM d, yyyy').format(localDate);
     }
   }
 

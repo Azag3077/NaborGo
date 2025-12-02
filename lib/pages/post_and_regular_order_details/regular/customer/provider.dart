@@ -213,6 +213,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatusDateChanged(arg.orderId, data.statusDateChanged);
     }
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onReviewOrder(BuildContext context) async {

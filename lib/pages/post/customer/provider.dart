@@ -298,6 +298,10 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     const status = RegularOrderStatus.$Completed;
     ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     ref.read(customerOrdersPageProvider.notifier).onRefresh();
+    
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
+    
     refreshCallback.call();
   }
 
