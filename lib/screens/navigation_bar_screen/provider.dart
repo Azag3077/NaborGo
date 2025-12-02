@@ -11,11 +11,12 @@ import '../../pages/offer_help/page.dart';
 import '../../pages/post_request/page.dart';
 import 'bottom_nav_visibility_provider.dart';
 
-class _Notifier extends AutoDisposeNotifier<int> {
+class _Notifier extends Notifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
 
   @override
   int build() {
+    ref.keepAlive();
     _initState();
     return 0;
   }
@@ -108,6 +109,6 @@ class _Notifier extends AutoDisposeNotifier<int> {
 }
 
 final navigationScreenProvider =
-    AutoDisposeNotifierProvider<_Notifier, int>(_Notifier.new);
+    NotifierProvider<_Notifier, int>(_Notifier.new);
 
-final orderTabInitialIndexProvider = StateProvider.autoDispose<int>((_) => 0);
+final orderTabInitialIndexProvider = StateProvider<int>((_) => 0);
