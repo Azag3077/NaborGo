@@ -236,12 +236,16 @@ class VendorServiceCard extends StatelessWidget {
                                   color: epicBlue,
                                 ),
                                 SizedBox(width: 4.w),
-                                Text(
-                                  etaText,
-                                  style: Work4MeTextStyle.caption1Regular.copyWith(
-                                    color: epicBlue,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12.sp,
+                                Flexible(
+                                  child: Text(
+                                    etaText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Work4MeTextStyle.caption1Regular.copyWith(
+                                      color: epicBlue,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12.sp,
+                                    ),
                                   ),
                                 ),
                               ],
