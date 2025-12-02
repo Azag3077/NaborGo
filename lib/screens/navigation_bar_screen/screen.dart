@@ -155,35 +155,44 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: role.isCurrentUserCustomer
-            ? FloatingActionButton(
-                onPressed: () => notifier.showPostBottomSheet(context),
-                elevation: 0,
-                backgroundColor: Colors.white,
-                heroTag: 'bottom-nav-button-tag',
-                shape: const CircleBorder(),
-                child: Container(
-                  padding: EdgeInsets.all(4.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      if (currentPageIndex == 2)
-                        BoxShadow(
-                          offset: const Offset(0, 4.0),
-                          blurRadius: 7.0,
-                          spreadRadius: 7.0,
-                          color: epicBlue.withValues(alpha: .15),
+            ? AnimatedSlide(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                offset: isBottomNavVisible ? Offset.zero : const Offset(0, 3),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: isBottomNavVisible ? 1.0 : 0.0,
+                  child: FloatingActionButton(
+                    onPressed: () => notifier.showPostBottomSheet(context),
+                    elevation: 0,
+                    backgroundColor: Colors.white,
+                    heroTag: 'bottom-nav-button-tag',
+                    shape: const CircleBorder(),
+                    child: Container(
+                      padding: EdgeInsets.all(4.0.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: <BoxShadow>[
+                          if (currentPageIndex == 2)
+                            BoxShadow(
+                              offset: const Offset(0, 4.0),
+                              blurRadius: 7.0,
+                              spreadRadius: 7.0,
+                              color: epicBlue.withValues(alpha: .15),
+                            ),
+                        ],
+                        border: Border.all(
+                          color: epicBlue,
+                          width: 3.0.w,
                         ),
-                    ],
-                    border: Border.all(
-                      color: epicBlue,
-                      width: 3.0.w,
+                      ),
+                      child: Icon(
+                        Icons.add_circle,
+                        size: 32.0.sp,
+                        color: epicBlue,
+                      ),
                     ),
-                  ),
-                  child: Icon(
-                    Icons.add_circle,
-                    size: 32.0.sp,
-                    color: epicBlue,
                   ),
                 ),
               )
