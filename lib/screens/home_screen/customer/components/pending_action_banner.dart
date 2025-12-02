@@ -22,6 +22,7 @@ class PendingActionBanner extends StatefulWidget {
     this.onMakePayment,
     this.onRateVendor,
     this.onRequestNewVendor,
+    this.onDismiss,
     this.stripeEffect = BannerStripeEffect.shimmer,
     this.activeOrderId,
   });
@@ -36,6 +37,7 @@ class PendingActionBanner extends StatefulWidget {
   final VoidCallback? onMakePayment;
   final VoidCallback? onRateVendor;
   final VoidCallback? onRequestNewVendor;
+  final VoidCallback? onDismiss; // For dismissing completed orders
 
   final BannerStripeEffect stripeEffect;
   
@@ -419,7 +421,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
           }
           break;
         case RegularOrderStatus.$Completed:
-          if (widget.onRateVendor != null) {
+          final bool hasReviewed = widget.order.hasReviewed ?? false;
+          if (widget.onRateVendor != null && !hasReviewed) {
             actions.insert(0, CustomTextButton(text: 'Rate vendor', onPressed: widget.onRateVendor!));
           }
           break;
@@ -432,6 +435,11 @@ class _PendingActionBannerState extends State<PendingActionBanner>
         default:
           break;
       }
+    }
+
+    // Dismiss button for completed orders (available to both customer and vendor)
+    if (status == RegularOrderStatus.$Completed && widget.onDismiss != null) {
+      actions.insert(0, CustomTextButton(text: 'Dismiss', onPressed: widget.onDismiss!));
     }
 
     if (_isCustomer &&
@@ -469,7 +477,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer ? 'Payment required' : 'Awaiting payment';
       case RegularOrderStatus.$Completed:
-        return 'Order completed';
+        return _isCustomer ? 'Order Completed!' : 'Order Completed!';
       case RegularOrderStatus.$Rejected:
         return _isCustomer ? 'Request rejected' : 'You rejected';
       case RegularOrderStatus.$Cancelled:
@@ -501,9 +509,14 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             ? 'Service completed successfully. Please process payment to close this order.'
             : 'Service completed. Waiting for customer payment.';
       case RegularOrderStatus.$Completed:
-        return _isCustomer
-            ? 'All done. Thank you for using NaborGo!'
-            : 'Great job. This order is completed.';
+        if (_isCustomer) {
+          final bool hasReviewed = widget.order.hasReviewed ?? false;
+          return hasReviewed
+              ? 'Thank you for using NaborGo! This order is completed.'
+              : 'Thank you for using NaborGo! Help others by rating your experience with this vendor.';
+        } else {
+          return 'Great job! This order is completed and payment has been received.';
+        }
       case RegularOrderStatus.$Rejected:
         return _isCustomer
             ? 'This vendor rejected the request. You can request a new vendor.'
@@ -559,8 +572,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
     case RegularOrderStatus.$Completed:
       return _BannerConfig(
         status: status,
-        color: const Color(0xFF4CAF50),
-        icon: Icons.emoji_events,
+        color: const Color(0xFF10B981), // More vibrant green
+        icon: Icons.check_circle,
         pillLabel: 'Completed',
       );
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/enums.dart';
 import '../../../data/models/documents.dart';
 import '../../../data/models/order_pending_action.dart';
 import '../../../data/models/statistics.dart';
@@ -121,6 +122,16 @@ class _Provider {
         loadingButtons.remove(btn);
         return {...loadingButtons};
       });
+
+  Future<void> onDismissCompletedOrder(String orderId) async {
+    print('🔴 [Vendor] Dismissing completed order: $orderId');
+    // Mark the completed order as seen so it won't show up anymore
+    await PendingActionSeenStorage.markSeen(orderId, RegularOrderStatus.$Completed);
+    print('🔴 [Vendor] Marked order as seen in storage');
+    // Invalidate pending actions to refresh the banner list
+    _ref.invalidate(pendingActionsProvider);
+    print('🔴 [Vendor] Invalidated pendingActionsProvider');
+  }
 
   void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);

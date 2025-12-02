@@ -12,6 +12,7 @@ class OrderPendingAction {
   bool? startAgreed;
   String? lastNegotiatedUserId;
   int? postId;
+  bool? hasReviewed; // Customer has reviewed the vendor
 
   OrderPendingAction({
     required this.id,
@@ -24,6 +25,7 @@ class OrderPendingAction {
     this.lastNegotiatedUserId,
     this.startAgreed,
     this.postId,
+    this.hasReviewed,
   });
 
   factory OrderPendingAction.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,7 @@ class OrderPendingAction {
       ? parseUtcNullable(json['vendorMovementDeadline'])?.toLocal()
       : null,
       vendorWillBeLate: json['vendorWillBeLate'],
+      hasReviewed: json['hasReviewed'],
     );
   }
 }
