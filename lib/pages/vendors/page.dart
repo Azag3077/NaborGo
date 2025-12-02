@@ -19,8 +19,9 @@ class VendorsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final service = ModalRoute.of(context)!.settings.arguments as Service;
     final id = service.id;
-    final stateAsyncValue = ref.watch(vendorsFutureNotifierProvider(id));
-    final notifier = ref.read(vendorsFutureNotifierProvider(id).notifier);
+    final arg = (id, service.agentNoun);
+    final stateAsyncValue = ref.watch(vendorsFutureNotifierProvider(arg));
+    final notifier = ref.read(vendorsFutureNotifierProvider(arg).notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text('${service.name} service')),

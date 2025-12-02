@@ -230,7 +230,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
             title: title,
           ),
           onVendor: (vendor) => pushNamed(context, VendorProfilePage.routeName,
-              arguments: vendor),
+              arguments: (vendor, suggestedVendors.serviceId, suggestedVendors.agentNoun)),
         ),
       );
     }

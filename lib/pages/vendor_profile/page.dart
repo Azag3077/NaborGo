@@ -28,17 +28,17 @@ class VendorProfilePage extends ConsumerWidget {
     final isComplete = ref.watch(isCompleteStateProvider);
     final isSilentlyReloading = ref.watch(isSilentlyReloadingStateProvider);
 
-    final service = ModalRoute.of(context)!.settings.arguments as VendorService;
+    final args = ModalRoute.of(context)!.settings.arguments as (VendorService, int, String);
+    final service = args.$1;
+    final serviceId = args.$2;
+    final agentNoun = args.$3;
     final id = service.id;
 
-    final profileProvider = vendorProfileFutureNotifierProvider(id);
-    final reviewProvider = vendorReviewsFutureNotifierProvider(id);
+    final profileAsyncValue = ref.watch(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)));
+    final reviewAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
 
-    final profileAsyncValue = ref.watch(profileProvider);
-    final reviewAsyncValue = ref.watch(reviewProvider);
-
-    final profileNotifier = ref.read(profileProvider.notifier);
-    final reviewNotifier = ref.read(reviewProvider.notifier);
+    final profileNotifier = ref.read(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)).notifier);
+    final reviewNotifier = ref.read(vendorReviewsFutureNotifierProvider(id).notifier);
 
     final isLoading = profileAsyncValue.isLoading || reviewAsyncValue.isLoading;
     final hasValue = profileAsyncValue.hasValue && reviewAsyncValue.hasValue;
@@ -66,8 +66,8 @@ class VendorProfilePage extends ConsumerWidget {
             stackTrace:
                 profileAsyncValue.stackTrace ?? reviewAsyncValue.stackTrace!,
             actionCallback: () {
-              ref.invalidate(profileProvider);
-              ref.invalidate(reviewProvider);
+              ref.invalidate(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)));
+              ref.invalidate(vendorReviewsFutureNotifierProvider(id));
             },
           ),
         ),
@@ -107,7 +107,7 @@ class VendorProfilePage extends ConsumerWidget {
               totalCount: reviewData.totalCount,
               onFetch: reviewNotifier.onFetch,
               onRefresh: () async {
-                ref.invalidate(profileProvider);
+                ref.invalidate(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)));
                 return reviewNotifier.onRefresh();
               },
               padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),

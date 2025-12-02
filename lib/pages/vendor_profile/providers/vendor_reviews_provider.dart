@@ -28,7 +28,4 @@ class _AsyncNotifier extends PaginatedFamilyAsyncNotifier<Review, String> {
       pageSize: _pageSize,
     );
   }
-
-  void onService(BuildContext context, String id) =>
-      pushNamed(context, VendorProfilePage.routeName, arguments: id);
 }

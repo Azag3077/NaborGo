@@ -11,7 +11,7 @@ import '../../utils/paginated_provider.dart';
 import '../../utils/providers.dart';
 import '../vendor_profile/page.dart';
 
-class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
+class _AsyncNotifier extends PaginatedNotifier<VendorService, (int, String)> {
   @override
   void onResume() => onRefresh();
 
@@ -26,7 +26,7 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
     final longitude = position?.longitude;
 
     return await ServicesController.getVendorServices(
-      serviceId: arg,
+      serviceId: arg.$1,
       latitude: latitude,
       longitude: longitude,
       pageNumber: pageNumber,
@@ -41,11 +41,11 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, int> {
     pushNamed(
       context,
       VendorProfilePage.routeName,
-      arguments: vendorService,
+      arguments: (vendorService, arg.$1, arg.$2), // Pass vendorService, serviceId, and agentNoun
     );
   }
 }
 
 final vendorsFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorService>, int>(
+    AsyncNotifierProviderFamily<_AsyncNotifier, List<VendorService>, (int, String)>(
         _AsyncNotifier.new);

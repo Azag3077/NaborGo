@@ -14,6 +14,16 @@ import '../dio_client.dart';
 import '../../../utils/date_time_utils.dart';
 
 abstract class OrdersController {
+  static Future<ApiResponse<String?>> checkExistingOrder(String serviceId) async {
+    try {
+      final response = await DioClient.dio.get('/orders/$serviceId/existing');
+      final existingOrderId = response.data['existingOrderId'] as String?;
+      return ApiResponse(data: existingOrderId);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<(String, RegularOrder)>> create({
     required String id,
     DateTime? scheduledDate,
