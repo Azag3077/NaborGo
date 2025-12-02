@@ -115,15 +115,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
               if (isAwaitingPayment)
                 Container(
                   height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: <Color>[
-                        epicBlue.withValues(alpha: 0.05),
-                        epicBlue.withValues(alpha: 0.15),
-                        epicBlue.withValues(alpha: 0.05),
-                      ],
-                    ),
-                  ),
+                  color: Colors.grey.shade200,
                 ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,9 +189,11 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   Widget _buildPaymentHeader() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: <Color>[
             const Color(0xFFEA580C),
             const Color(0xFFDC2626),
@@ -213,41 +207,59 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       child: Row(
         children: <Widget>[
           Container(
-            width: 36.w,
-            height: 36.w,
+            width: 42.w,
+            height: 42.w,
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Icon(
               Icons.account_balance_wallet_rounded,
-              size: 20.w,
+              size: 22.w,
               color: const Color(0xFFEA580C),
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 14.w),
           Expanded(
-            child: Text(
-              'Payment Required',
-              style: Work4MeTextStyle.body2SemiBold.copyWith(
-                fontSize: 15.spMin,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Text(
-              'Due',
-              style: Work4MeTextStyle.body3Regular.copyWith(
-                fontSize: 11.spMin,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'Payment Required',
+                  style: Work4MeTextStyle.body2SemiBold.copyWith(
+                    fontSize: 16.spMin,
+                    color: Colors.white,
+                    height: 1.2,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.schedule,
+                      size: 12.w,
+                      color: Colors.white.withValues(alpha: 0.90),
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      'Vendor waiting for payment',
+                      style: Work4MeTextStyle.body3Regular.copyWith(
+                        fontSize: 12.spMin,
+                        color: Colors.white.withValues(alpha: 0.90),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
@@ -486,7 +498,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer
-            ? 'Service is complete. Your vendor is waiting for payment to finalize this order.'
+            ? 'Service completed successfully. Please process payment to close this order.'
             : 'Service completed. Waiting for customer payment.';
       case RegularOrderStatus.$Completed:
         return _isCustomer
