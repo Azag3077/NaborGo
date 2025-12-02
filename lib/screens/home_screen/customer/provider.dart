@@ -22,7 +22,6 @@ import '../../navigation_bar_screen/provider.dart';
 import '../../search_screen/search_screen.dart';
 import '../../search_screen/search_screen_provider.dart';
 import '../ad_provider.dart';
-import '../pending_action_seen_storage.dart';
 import 'notifier.dart';
 
 class _Provider {
@@ -126,13 +125,15 @@ class _Provider {
       });
 
   Future<void> onDismissCompletedOrder(String orderId) async {
-    print('🔴 Dismissing completed order: $orderId');
-    // Mark the completed order as seen so it won't show up anymore
-    await PendingActionSeenStorage.markSeen(orderId, RegularOrderStatus.$Completed);
-    print('🔴 Marked order as seen in storage');
-    // Invalidate pending actions to refresh the banner list
+    final response = await OrdersController.markPendingActionSeen(orderId);
+    
+    if (response.hasError) {
+      showSnackBar(response.error!.message, SnackBarType.error);
+      return;
+    }
+    
+    // Invalidate pending actions to fetch new data
     ref.invalidate(pendingActionsProvider);
-    print('🔴 Invalidated pendingActionsProvider');
   }
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
@@ -164,7 +165,6 @@ class _Provider {
       );
     }
 
-    await PendingActionSeenStorage.markSeen(order.id, order.status);
     ref.invalidate(pendingActionsProvider);
   }
 
