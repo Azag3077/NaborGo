@@ -147,6 +147,7 @@ class _NaborGoState extends ConsumerState<NaborGo> {
         return MaterialApp(
           title: 'NaborGo',
           debugShowCheckedModeBanner: false,
+          restorationScopeId: 'app',
           theme: ThemeData(
             primaryColor: epicBlue,
             useMaterial3: true,
