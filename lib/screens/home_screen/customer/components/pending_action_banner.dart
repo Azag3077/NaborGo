@@ -254,7 +254,17 @@ class _PendingActionBannerState extends State<PendingActionBanner>
           break;
         case RegularOrderStatus.$AwaitingPayment:
           if (widget.onMakePayment != null) {
-            actions.insert(0, CustomTextButton(text: 'Pay now', onPressed: widget.onMakePayment!));
+            actions.insert(
+              0, 
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 150.0.w),
+                child: CustomFilledButton(
+                  text: 'Complete Payment',
+                  onPressed: widget.onMakePayment!,
+                  backgroundColor: const Color(0xFFFF9800),
+                ),
+              ),
+            );
           }
           break;
         case RegularOrderStatus.$Completed:
@@ -306,7 +316,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       case RegularOrderStatus.$Started:
         return _isCustomer ? 'Work in progress' : 'You’re working';
       case RegularOrderStatus.$AwaitingPayment:
-        return 'Awaiting payment';
+        return _isCustomer ? 'Payment required' : 'Awaiting payment';
       case RegularOrderStatus.$Completed:
         return 'Order completed';
       case RegularOrderStatus.$Rejected:
@@ -337,8 +347,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer
-            ? 'Work is complete. Please proceed to payment.'
-            : 'Waiting for customer to make payment.';
+            ? 'Your service is complete. Please complete payment to finalize this order.'
+            : 'Service completed. Waiting for customer payment.';
       case RegularOrderStatus.$Completed:
         return _isCustomer
             ? 'All done. Thank you for using NaborGo!'
@@ -390,9 +400,9 @@ class _PendingActionBannerState extends State<PendingActionBanner>
     case RegularOrderStatus.$AwaitingPayment:
       return _BannerConfig(
         status: status,
-        color: const Color(0xFFFFC107),
-        icon: Icons.payment,
-        pillLabel: 'Awaiting payment',
+        color: const Color(0xFFFF9800),
+        icon: Icons.account_balance_wallet_rounded,
+        pillLabel: 'Payment due',
       );
 
     case RegularOrderStatus.$Completed:
