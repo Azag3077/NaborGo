@@ -253,6 +253,15 @@ abstract class OrdersController {
     return OrderPendingAction.fromJson(response.data);
   }
 
+  static Future<ApiResponse<bool>> markPendingActionSeen(String orderId) async {
+    try {
+      await DioClient.dio.put('$orderEndpoint/$orderId/mark-pending-action-seen');
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ChatScreenArgs> getParticipantNameByOrderId(String id) async {
     final response = await DioClient.dio
         .get('$orderEndpoint/$id/$orderMessagePath/participant');

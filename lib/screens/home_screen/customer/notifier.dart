@@ -111,7 +111,6 @@ class ChatHubNotifier extends StateNotifier<void> {
     ref.invalidate(pendingActionsProvider);
     ref.invalidate(customerOrdersPageProvider);
     ref.invalidate(vendorOrdersPageProvider);
-    ref.invalidate(vendorStatisticsFutureProvider);
 
     final orderId = data['id'] as String?;
     if (orderId == null) {
