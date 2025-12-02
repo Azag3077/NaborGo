@@ -1,5 +1,31 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// Helper function to determine the appropriate error message
+String getErrorMessage(Object? error) {
+  if (error == null) return 'Connection issue. Pull down to refresh.';
+  
+  // Check for actual network issues
+  if (error is SocketException || error is TimeoutException) {
+    return 'No internet connection';
+  }
+  
+  final errorStr = error.toString();
+  
+  // Network-related DioException types
+  if (errorStr.contains('connectionTimeout') ||
+      errorStr.contains('sendTimeout') ||
+      errorStr.contains('receiveTimeout') ||
+      errorStr.contains('connectionError')) {
+    return 'No internet connection';
+  }
+  
+  // Server errors or other issues
+  return 'Something went wrong. Try again soon.';
+}
 
 /// A simple banner that displays at the top of a screen to show connection errors
 /// Similar to Twitter/X style - minimal and auto-dismissing

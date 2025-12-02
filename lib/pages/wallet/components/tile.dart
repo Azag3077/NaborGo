@@ -11,46 +11,34 @@ class TransactionTile extends StatelessWidget {
     required this.amount,
     required this.isIncome,
     required this.onTap,
+    this.date,
   });
   final String uniqueReference;
   final num amount;
   final bool isIncome;
   final VoidCallback onTap;
+  final DateTime? date;
 
-  String _extractDateFromReference() {
-    // uniqueReference format: "prefix-YYYYMMDD-random"
-    try {
-      final parts = uniqueReference.split('-');
-      if (parts.length >= 2) {
-        final dateStr = parts[1];
-        if (dateStr.length == 8) {
-          final year = dateStr.substring(0, 4);
-          final month = dateStr.substring(4, 6);
-          final day = dateStr.substring(6, 8);
-          final date = DateTime(int.parse(year), int.parse(month), int.parse(day));
-          
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
-          final yesterday = today.subtract(const Duration(days: 1));
-          
-          if (date.year == today.year && date.month == today.month && date.day == today.day) {
-            return 'Today • ${DateFormat('h:mm a').format(date)}';
-          } else if (date.year == yesterday.year && date.month == yesterday.month && date.day == yesterday.day) {
-            return 'Yesterday • ${DateFormat('h:mm a').format(date)}';
-          } else {
-            return DateFormat('MMM d, yyyy').format(date);
-          }
-        }
-      }
-    } catch (e) {
-      // If parsing fails, return fallback
+  String _formatDate() {
+    if (date == null) return '';
+    
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final txnDate = DateTime(date!.year, date!.month, date!.day);
+    
+    if (txnDate.isAtSameMomentAs(today)) {
+      return 'Today • ${DateFormat('h:mm a').format(date!)}';
+    } else if (txnDate.isAtSameMomentAs(yesterday)) {
+      return 'Yesterday • ${DateFormat('h:mm a').format(date!)}';
+    } else {
+      return DateFormat('MMM d, yyyy').format(date!);
     }
-    return uniqueReference.split('-').last;
   }
 
   @override
   Widget build(BuildContext context) {
-    final dateText = _extractDateFromReference();
+    final dateText = _formatDate();
     final refId = uniqueReference.split('-').last;
     
     return Container(

@@ -118,7 +118,9 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
             children: <Widget>[
               // ====== ERROR BANNER (if cached data exists) ======
               if (hasAnyErrorWithData)
-                const ErrorBanner(),
+                ErrorBanner(
+                  message: getErrorMessage(statNotifier.lastError ?? commNotifier.lastError),
+                ),
               /// Pending action
               if (pendingAction != null)
                 Padding(

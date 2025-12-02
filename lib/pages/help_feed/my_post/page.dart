@@ -75,7 +75,7 @@ class _MyPostTabState extends ConsumerState<MyPostTab> {
         // Show banner with loading indicator instead of full error screen
         return Column(
           children: [
-            const ErrorBanner(),
+            ErrorBanner(message: getErrorMessage(error)),
             const Expanded(
               child: ServiceLoadingListView(length: 6),
             ),
@@ -94,7 +94,7 @@ class _MyPostTabState extends ConsumerState<MyPostTab> {
           children: [
             // Show error banner if there's an error but we have cached data
             if (hasErrorWithData)
-              const ErrorBanner(),
+              ErrorBanner(message: getErrorMessage(notifier.lastError)),
             Expanded(
               child: PaginatedScrollView(
                 controller: _scrollController,

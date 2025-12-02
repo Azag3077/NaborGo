@@ -78,7 +78,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
           // Show banner with loading indicator instead of full error screen
           return Column(
             children: [
-              const ErrorBanner(),
+              ErrorBanner(message: getErrorMessage(error)),
               const Expanded(
                 child: ServiceLoadingListView(length: 6),
               ),
@@ -100,7 +100,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
               ),
               // Show error banner if there's an error but we have cached data
               if (hasErrorWithData)
-                const ErrorBanner(),
+                ErrorBanner(message: getErrorMessage(notifier.lastError)),
               if (data.data.isEmpty && !hasErrorWithData)
                 EmptyFeedPage(
                   onPostFeed: () => notifier.onPostFeed(context),

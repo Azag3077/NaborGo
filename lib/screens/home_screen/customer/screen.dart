@@ -137,7 +137,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             children: <Widget>[
               // ====== ERROR BANNER (if cached data exists) ======
               if (hasAnyErrorWithData)
-                const ErrorBanner(),
+                ErrorBanner(
+                  message: getErrorMessage(catNotifier.lastError ?? commNotifier.lastError),
+                ),
               // ====== SECTION BAND (pending action on sectionColor) ======
               if (pendingAction != null)
                 Container(
