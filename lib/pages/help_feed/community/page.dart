@@ -114,7 +114,7 @@ class _CommunityTabState extends ConsumerState<CommunityTab> {
                     totalCount: data.totalCount,
                     onRefresh: notifier.onRefresh,
                     onFetch: notifier.onFetch,
-                    padding: EdgeInsets.fromLTRB(0, 8.0.h, 0, 32.0.h),
+                    padding: EdgeInsets.fromLTRB(0, 8.0.h, 0, 8.0.h),
                     separatorGap: 0,
                     itemBuilder: (context, int index) {
                       final details = data.data.elementAt(index);
