@@ -92,6 +92,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
       borderRadius: BorderRadius.circular(16.0.r),
+      orderId: widget.order.id,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 14.0.h),
         child: Container(

@@ -34,7 +34,7 @@ class CategoriesGrid extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: spacing,
         mainAxisSpacing: 8.0.h,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.65, // Increased height for 2-line text
       ),
       children: <Widget>[
         ...categories.map(

@@ -90,6 +90,7 @@ class CustomTextFormField extends StatefulWidget {
 class _CustomTextFormFieldState extends State<CustomTextFormField> {
   late FocusNode _internalFocusNode;
   bool _isFocused = false;
+  FormFieldState<String>? _fieldState;
 
   @override
   void initState() {
@@ -108,9 +109,15 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   }
 
   void _onFocusChange() {
+    final hadFocus = _isFocused;
     setState(() {
       _isFocused = _internalFocusNode.hasFocus;
     });
+    
+    // Validate when focus is lost
+    if (hadFocus && !_isFocused && widget.validator != null && _fieldState != null) {
+      _fieldState!.validate();
+    }
   }
 
   @override
@@ -121,6 +128,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         validator: widget.validator,
         initialValue: widget.controller?.text,
         builder: (FormFieldState<String> state) {
+          // Store the field state for focus change validation
+          _fieldState = state;
+          
           // Determine icon color based on focus and error state
           final Color iconColor = state.hasError
               ? Theme.of(context).colorScheme.error
@@ -347,7 +357,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     state.didChange(value);
     widget.onChanged?.call(value);
 
-    if (state.hasError) {
+    // Validate on every change if there's already an error, otherwise only validate on blur
+    if (state.hasError && widget.validator != null) {
       state.validate();
     }
   }

@@ -9,6 +9,7 @@ import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/string.dart';
+import '../../../utils/validators.dart';
 import '../components/progress_bar.dart';
 import '../providers/base.dart';
 
@@ -52,6 +53,7 @@ class EmailView extends ConsumerWidget {
               initialValue: state.password1,
               obscureText: state.obscurePassword,
               textInputAction: TextInputAction.next,
+              validator: Validator.validatePassword1,
               suffixIcon: IconButton(
                 onPressed: notifier.togglePasswordVisibility,
                 icon: SvgPicture.asset(
@@ -70,6 +72,7 @@ class EmailView extends ConsumerWidget {
               onChanged: notifier.onPassword2Changed,
               obscureText: state.obscurePassword,
               textInputAction: TextInputAction.next,
+              validator: (value) => Validator.validatePassword2(value, state.password1),
               suffixIcon: IconButton(
                 onPressed: notifier.togglePasswordVisibility,
                 icon: SvgPicture.asset(
@@ -89,7 +92,7 @@ class EmailView extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6.0.r),
                 boxShadow: [
                   BoxShadow(
-                    color: (email == null || email.isNotEmail || p1.length < 7 || p1 != p2)
+                    color: (email == null || email.isNotEmail || p1.length < 8 || !p1.hasDigit || p1 != p2)
                         ? Colors.transparent
                         : const Color(0xFF066DD1).withOpacity(0.3),
                     blurRadius: 12,
@@ -98,7 +101,7 @@ class EmailView extends ConsumerWidget {
                 ],
               ),
               child: FilledButton(
-                onPressed: email == null || email.isNotEmail || p1.length < 7 || p1 != p2
+                onPressed: email == null || email.isNotEmail || p1.length < 8 || !p1.hasDigit || p1 != p2
                     ? null
                     : () => notifier.onSendVerification(context, true, true, true),
                 style: FilledButton.styleFrom(

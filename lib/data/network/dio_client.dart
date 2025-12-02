@@ -169,7 +169,15 @@ class DioClient {
         // Notify listeners (e.g., SignalR) that token has been refreshed
         onTokenRefreshed?.call();
       }
-    } on DioException {
+    } on DioException catch (e) {
+      // If server says token hasn't expired, that's actually OK - we can continue using it
+      if (e.response?.statusCode == 400 && 
+          e.response?.data is Map && 
+          e.response?.data['Message']?.toString().contains('has not expired') == true) {
+        debugPrint('[DioClient] Token has not expired according to server, continuing with existing token');
+        return; // Don't rethrow - this is not actually an error
+      }
+      
       debugPrint('[DioClient] Token refresh failed');
       // Let callers handle refresh failures (they may want to clear auth & redirect).
       rethrow;

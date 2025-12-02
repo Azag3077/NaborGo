@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../components/place_holders.dart';
+import '../../../../constants/color_constants.dart';
 import '../../../../constants/text_style_constants.dart';
 
 class QuickRequestCard extends StatelessWidget {
@@ -21,23 +22,6 @@ class QuickRequestCard extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
 
-  Color sharpenColor({
-    double saturationBoost = 0.7,
-    double lightnessDrop = 0.5,
-    //double saturationBoost = 0.5,
-    //double lightnessDrop = 0.3,
-  }) {
-    // Convert to HSL
-    final hsl = HSLColor.fromColor(color);
-
-    // Increase saturation and adjust lightness
-    final saturation = (hsl.saturation + saturationBoost).clamp(0.0, 1.0);
-    final lightness = (hsl.lightness - lightnessDrop).clamp(0.0, 1.0);
-    final sharper = hsl.withSaturation(saturation).withLightness(lightness);
-
-    return sharper.toColor();
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -47,35 +31,47 @@ class QuickRequestCard extends StatelessWidget {
           child: GestureDetector(
             onTap: onPressed,
             child: Column(
-              spacing: 8.0.h,
               children: <Widget>[
-                Flexible(
-                  child: Container(
-                    height: constraints.maxWidth,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5E5EA),
-                      borderRadius: BorderRadius.circular(12.0.r),
-                    ),
+                Container(
+                  width: constraints.maxWidth,
+                  height: constraints.maxWidth,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5E5EA),
+                    borderRadius: BorderRadius.circular(12.0.r),
+                  ),
+                  child: SizedBox(
+                    width: 32.0.w,
+                    height: 32.0.w,
                     child: id == null
-                        ? SvgPicture.asset(iconUrl)
+                        ? SvgPicture.asset(
+                            iconUrl,
+                            fit: BoxFit.contain,
+                          )
                         : CachedSvgImage(
                             iconUrl,
                             width: 32.0.w,
+                            height: 32.0.w,
                             baseColor: color,
-                            iconColor: sharpenColor(),
+                            iconColor: epicBlue,
                           ),
                   ),
                 ),
-                Text(
-                  text,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: Work4MeTextStyle.body2Medium.copyWith(
-                    height: 1.15,
-                    color: Colors.grey.shade800,
-                    fontSize: 12.spMin,
+                SizedBox(height: 8.0.h),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      text,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: Work4MeTextStyle.body2Medium.copyWith(
+                        height: 1.15,
+                        color: Colors.grey.shade800,
+                        fontSize: 12.spMin,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -126,7 +122,7 @@ class QuickRequestLoadingGrid extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: spacing,
         mainAxisSpacing: 8.0.h,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.65,
       ),
       children: List.generate(length, (_) => const QuickRequestLoadingCard()),
     );

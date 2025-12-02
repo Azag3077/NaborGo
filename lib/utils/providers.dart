@@ -30,9 +30,19 @@ final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
 
 final selectedStateProvider = StateProvider<State?>((_) => null);
 
+// Cache for last pending action to prevent banner flickering
+final lastPendingActionProvider = StateProvider<OrderPendingAction?>((ref) => null);
+
 final pendingActionsProvider =
     FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
-  // Remove artificial delay for immediate updates
+  print('PendingActionsProvider: Fetching pending actions...');
   final result = await OrdersController.getPendingAction();
+  print('PendingActionsProvider: Result = ${result?.id ?? "null"}');
+  
+  // Cache the result
+  if (result != null) {
+    ref.read(lastPendingActionProvider.notifier).state = result;
+  }
+  
   return result;
 });

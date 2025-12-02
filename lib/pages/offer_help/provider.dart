@@ -118,10 +118,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     }
 
     ref.invalidate(postAddressAndFilesFutureProvider(postId));
+    
+    // Close the offer help bottom sheet
     pop(context);
 
     if (offer == null) {
-      _handleSuccess(postId, pageIsActive);
+      showSnackBar(
+        'Offer sent successfully',
+        SnackBarType.success,
+      );
     } else {
       showSnackBar(
         'Your post offer was updated successfully.',
