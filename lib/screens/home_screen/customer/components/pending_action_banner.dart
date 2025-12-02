@@ -88,6 +88,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
     final _BannerConfig cfg = _resolveConfig(widget.order.status, _isCustomer);
 
+    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
+
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
@@ -101,62 +103,85 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             borderRadius: BorderRadius.circular(16.0.r),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
             children: <Widget>[
-              _buildLeftStripe(cfg.color),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 12.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          _buildStatusIcon(cfg),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: Text(
-                              _titleText(cfg.status),
-                              style: Work4MeTextStyle.body2SemiBold.copyWith(
-                                fontSize: 15.spMin,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(width: 8.w),
-                          _StatusPill(label: cfg.pillLabel, color: cfg.color),
-                        ],
-                      ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        _descriptionText(cfg.status),
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
-                          color: Colors.grey.shade700,
-                          height: 1.25,
-                        ),
-                      ),
-                      SizedBox(height: 10.h),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Wrap(
-                          spacing: 8.w,
-                          runSpacing: 6.h,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: _buildActions(cfg.status),
-                        ),
-                      ),
-                    ],
+              if (isAwaitingPayment) _buildPaymentHeader(),
+              if (isAwaitingPayment)
+                Container(
+                  height: 1,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: <Color>[
+                        epicBlue.withValues(alpha: 0.05),
+                        epicBlue.withValues(alpha: 0.15),
+                        epicBlue.withValues(alpha: 0.05),
+                      ],
+                    ),
                   ),
                 ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (!isAwaitingPayment) _buildLeftStripe(cfg.color),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        isAwaitingPayment ? 16.w : 12.w,
+                        isAwaitingPayment ? 12.h : 10.h,
+                        12.w,
+                        12.h,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              if (!isAwaitingPayment) _buildStatusIcon(cfg),
+                              if (!isAwaitingPayment) SizedBox(width: 10.w),
+                              Expanded(
+                                child: Text(
+                                  _titleText(cfg.status),
+                                  style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                    fontSize: 15.spMin,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              _StatusPill(label: cfg.pillLabel, color: cfg.color),
+                            ],
+                          ),
+                          SizedBox(height: 6.h),
+                          Text(
+                            _descriptionText(cfg.status),
+                            style: Work4MeTextStyle.body3Regular.copyWith(
+                              fontSize: 13.spMin,
+                              color: Colors.grey.shade700,
+                              height: 1.25,
+                            ),
+                          ),
+                          SizedBox(height: 10.h),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Wrap(
+                              spacing: 8.w,
+                              runSpacing: 6.h,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: _buildActions(cfg.status),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -167,9 +192,71 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   // VISUALS
 
+  Widget _buildPaymentHeader() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: <Color>[
+            const Color(0xFFEA580C),
+            const Color(0xFFDC2626),
+          ],
+        ),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16.r),
+          topRight: Radius.circular(16.r),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 36.w,
+            height: 36.w,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 20.w,
+              color: const Color(0xFFEA580C),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Text(
+              'Payment Required',
+              style: Work4MeTextStyle.body2SemiBold.copyWith(
+                fontSize: 15.spMin,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Text(
+              'Due',
+              style: Work4MeTextStyle.body3Regular.copyWith(
+                fontSize: 11.spMin,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLeftStripe(final Color color) {
     final double width = 4.w;
     final double height = 96.h;
+    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
 
     if (_isAttentionState && widget.stripeEffect == BannerStripeEffect.shimmer) {
       return AnimatedBuilder(
@@ -202,6 +289,28 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       );
     }
 
+    // Special gradient stripe for awaiting payment
+    if (isAwaitingPayment) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              epicBlue, // Blue at top
+              const Color(0xFFEA580C), // Orange at bottom
+            ],
+          ),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16.r),
+            bottomLeft: Radius.circular(16.r),
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: width,
       height: height,
@@ -216,13 +325,30 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   }
 
   Widget _buildStatusIcon(final _BannerConfig cfg) {
+    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
+    
     return Container(
       width: 38.w,
       height: 38.w,
       decoration: BoxDecoration(
-        color: cfg.color.withValues(alpha: 0.10),
+        color: isAwaitingPayment ? null : cfg.color.withValues(alpha: 0.10),
+        gradient: isAwaitingPayment
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[
+                  epicBlue.withValues(alpha: 0.15),
+                  const Color(0xFFEA580C).withValues(alpha: 0.15),
+                ],
+              )
+            : null,
         shape: BoxShape.circle,
-        border: Border.all(color: cfg.color.withValues(alpha: 0.50), width: 1.2),
+        border: Border.all(
+          color: isAwaitingPayment
+              ? epicBlue.withValues(alpha: 0.40)
+              : cfg.color.withValues(alpha: 0.50),
+          width: 1.2,
+        ),
       ),
       child: Center(
         child: Icon(cfg.icon, size: 18.w, color: cfg.color),
@@ -256,12 +382,23 @@ class _PendingActionBannerState extends State<PendingActionBanner>
           if (widget.onMakePayment != null) {
             actions.insert(
               0, 
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 150.0.w),
-                child: CustomFilledButton(
-                  text: 'Complete Payment',
+              Expanded(
+                child: FilledButton.icon(
                   onPressed: widget.onMakePayment!,
-                  backgroundColor: const Color(0xFFFF9800),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: epicBlue,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0.r)),
+                  ),
+                  icon: Icon(Icons.payment, size: 16.w),
+                  label: Text(
+                    'Pay Now',
+                    style: Work4MeTextStyle.body3Regular.copyWith(
+                      fontSize: 13.spMin,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             );
@@ -400,7 +537,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
     case RegularOrderStatus.$AwaitingPayment:
       return _BannerConfig(
         status: status,
-        color: const Color(0xFFFF9800),
+        color: const Color(0xFFEA580C), // Rich orange
         icon: Icons.account_balance_wallet_rounded,
         pillLabel: 'Payment due',
       );
