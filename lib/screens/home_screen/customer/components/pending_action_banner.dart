@@ -486,7 +486,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer
-            ? 'Your service is complete. Please complete payment to finalize this order.'
+            ? 'Service is complete. Your vendor is waiting for payment to finalize this order.'
             : 'Service completed. Waiting for customer payment.';
       case RegularOrderStatus.$Completed:
         return _isCustomer
