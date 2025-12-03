@@ -295,7 +295,7 @@ class VendorProfilePage extends ConsumerWidget {
                         if (reviewData.data.isEmpty)
                           Container(
                             margin: EdgeInsets.only(top: 12.0.h),
-                            padding: EdgeInsets.all(20.0.w),
+                            padding: EdgeInsets.all(16.0.w),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(16.0.r),
@@ -315,15 +315,29 @@ class VendorProfilePage extends ConsumerWidget {
                             child: Row(
                               children: [
                                 Container(
-                                  padding: EdgeInsets.all(14.0.sp),
+                                  padding: EdgeInsets.all(12.0.sp),
                                   decoration: BoxDecoration(
-                                    color: epicBlue.withOpacity(0.1),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.orange.shade400,
+                                        Colors.orange.shade600,
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
                                     borderRadius: BorderRadius.circular(12.0.r),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.orange.withOpacity(0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
                                   ),
                                   child: Icon(
-                                    Icons.rate_review_outlined,
-                                    size: 32.0.sp,
-                                    color: epicBlue,
+                                    Icons.star_rounded,
+                                    size: 28.0.sp,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 16.0.horizontalSpace,
@@ -334,16 +348,16 @@ class VendorProfilePage extends ConsumerWidget {
                                       Text(
                                         'No reviews yet',
                                         style: TextStyle(
+                                          fontSize: 15.sp,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 16.sp,
                                           color: Colors.black87,
                                         ),
                                       ),
                                       4.0.verticalSpace,
                                       Text(
-                                        'Be the first to work with this vendor and share your experience',
+                                        'This vendor is new to our platform.\nBe the first to work with them and share your experience!',
                                         style: TextStyle(
-                                          fontSize: 13.5.sp,
+                                          fontSize: 13.sp,
                                           color: Colors.grey.shade600,
                                           height: 1.4,
                                         ),
