@@ -640,37 +640,52 @@ class _JobsCompletedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 12.0.h),
+      padding: EdgeInsets.all(16.0.w),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            epicBlue.withOpacity(0.08),
-            Colors.white,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.circular(14.0.r),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.0.r),
         border: Border.all(
-          color: epicBlue.withOpacity(0.2),
-          width: 1,
+          color: Colors.grey.shade200,
+          width: 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(8.0.sp),
+            padding: EdgeInsets.all(12.0.sp),
             decoration: BoxDecoration(
-              color: epicBlue.withOpacity(0.15),
-              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [
+                  epicBlue.withOpacity(0.9),
+                  epicBlue,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12.0.r),
+              boxShadow: [
+                BoxShadow(
+                  color: epicBlue.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Icon(
-              Icons.check_circle_outline_rounded,
-              size: 22.0.sp,
-              color: epicBlue,
+              Icons.workspace_premium_rounded,
+              size: 28.0.sp,
+              color: Colors.white,
             ),
           ),
-          12.0.horizontalSpace,
+          16.0.horizontalSpace,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,28 +693,41 @@ class _JobsCompletedCard extends StatelessWidget {
                 Text(
                   'Jobs Completed',
                   style: TextStyle(
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade700,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey.shade600,
+                    letterSpacing: 0.2,
                   ),
                 ),
-                2.0.verticalSpace,
-                Text(
-                  count.toString(),
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w800,
-                    color: epicBlue,
-                    height: 1,
-                  ),
+                4.0.verticalSpace,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      count.toString(),
+                      style: TextStyle(
+                        fontSize: 28.sp,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.black87,
+                        height: 1,
+                      ),
+                    ),
+                    4.0.horizontalSpace,
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 3.0.h),
+                      child: Text(
+                        count == 1 ? 'job' : 'jobs',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-          Icon(
-            Icons.trending_up_rounded,
-            size: 24.0.sp,
-            color: epicBlue.withOpacity(0.5),
           ),
         ],
       ),
