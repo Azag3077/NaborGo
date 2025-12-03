@@ -34,6 +34,7 @@ class VendorProfilePage extends ConsumerWidget {
     final serviceId = args.$2;
     final agentNoun = args.$3;
     final id = service.id;
+    final completedJobCount = service.completedJobCount;
 
     final profileAsyncValue = ref.watch(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)));
     final reviewAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
@@ -161,6 +162,8 @@ class VendorProfilePage extends ConsumerWidget {
                           ],
                         ),
 
+                        12.0.verticalSpace,
+                        _JobsCompletedCard(count: completedJobCount),
                         12.0.verticalSpace,
                         if (profile.vendor.formattedAddress != null)
                           Row(
@@ -623,6 +626,81 @@ class _RatingPill extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _JobsCompletedCard extends StatelessWidget {
+  const _JobsCompletedCard({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 12.0.h),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            epicBlue.withOpacity(0.08),
+            Colors.white,
+          ],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(14.0.r),
+        border: Border.all(
+          color: epicBlue.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(8.0.sp),
+            decoration: BoxDecoration(
+              color: epicBlue.withOpacity(0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.check_circle_outline_rounded,
+              size: 22.0.sp,
+              color: epicBlue,
+            ),
+          ),
+          12.0.horizontalSpace,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Jobs Completed',
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+                2.0.verticalSpace,
+                Text(
+                  count.toString(),
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w800,
+                    color: epicBlue,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.trending_up_rounded,
+            size: 24.0.sp,
+            color: epicBlue.withOpacity(0.5),
+          ),
         ],
       ),
     );
