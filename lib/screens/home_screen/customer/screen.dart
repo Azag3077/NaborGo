@@ -141,7 +141,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   message: getErrorMessage(catNotifier.lastError ?? commNotifier.lastError),
                 ),
               // ====== SECTION BAND (pending action on sectionColor) ======
-              if (pendingAction != null)
+              if (pendingAction != null && pendingAction.id.isNotEmpty)
                 Container(
                   color: sectionColor, // paint ONLY this band
                   child: PendingActionBanner(

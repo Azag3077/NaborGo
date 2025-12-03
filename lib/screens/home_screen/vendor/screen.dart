@@ -121,8 +121,8 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                 ErrorBanner(
                   message: getErrorMessage(statNotifier.lastError ?? commNotifier.lastError),
                 ),
-              /// Pending action
-              if (pendingAction != null)
+              /// Pending action - only show if we have valid data
+              if (pendingAction != null && pendingAction.id.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 12.0.h),
                   child: PendingActionBanner(
