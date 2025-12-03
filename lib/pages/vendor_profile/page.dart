@@ -17,6 +17,7 @@ import 'components/animated_banner.dart';
 import 'components/review_view.dart';
 import 'providers/vendor_profile_provider.dart';
 import 'providers/vendor_reviews_provider.dart';
+import 'vendor_reviews_page.dart';
 
 class VendorProfilePage extends ConsumerWidget {
   const VendorProfilePage({super.key});
@@ -307,12 +308,73 @@ class VendorProfilePage extends ConsumerWidget {
                               ],
                             ),
                           ),
+                        // View More button
+                        if (reviewData.totalCount > 3) ...[
+                          16.0.verticalSpace,
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => VendorReviewsPage(
+                                    vendorId: id,
+                                    totalReviews: reviewData.totalCount,
+                                  ),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 12.h,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    epicBlue.withOpacity(0.08),
+                                    epicBlue.withOpacity(0.04),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(
+                                  color: epicBlue.withOpacity(0.2),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'View all ${reviewData.totalCount} reviews',
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: epicBlue,
+                                    ),
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 18.sp,
+                                    color: epicBlue,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ),
               ],
               itemBuilder: (context, int index) {
+                // Limit to 3 reviews
+                if (index >= 3) {
+                  return const SizedBox.shrink();
+                }
+                
                 final review = reviewData.data.elementAt(index);
 
                 return ReviewCard(
