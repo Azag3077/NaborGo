@@ -163,8 +163,10 @@ class VendorProfilePage extends ConsumerWidget {
                         ),
 
                         12.0.verticalSpace,
-                        _JobsCompletedCard(count: completedJobCount),
-                        12.0.verticalSpace,
+                        if (completedJobCount > 0) ...[
+                          _JobsCompletedCard(count: completedJobCount),
+                          12.0.verticalSpace,
+                        ],
                         if (profile.vendor.formattedAddress != null)
                           Row(
                             children: <Widget>[
