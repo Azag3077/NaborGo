@@ -241,13 +241,50 @@ class VendorProfilePage extends ConsumerWidget {
                         4.0.verticalSpace,
                         ImageGallery(profile.medias),
                         16.0.verticalSpace,
-                        Text(
-                          'Reviews',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 18.0.spMin,
-                            height: 1.2,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Reviews',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18.0.spMin,
+                                height: 1.2,
+                              ),
+                            ),
+                            if (reviewData.totalCount > 3)
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => VendorReviewsPage(
+                                        vendorId: id,
+                                        totalReviews: reviewData.totalCount,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'View all ${reviewData.totalCount}',
+                                      style: TextStyle(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: epicBlue,
+                                      ),
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16.sp,
+                                      color: epicBlue,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                         4.0.verticalSpace,
                         if (reviewData.data.isEmpty)
@@ -308,62 +345,6 @@ class VendorProfilePage extends ConsumerWidget {
                               ],
                             ),
                           ),
-                        // View More button
-                        if (reviewData.totalCount > 3) ...[
-                          16.0.verticalSpace,
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorReviewsPage(
-                                    vendorId: id,
-                                    totalReviews: reviewData.totalCount,
-                                  ),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20.w,
-                                vertical: 12.h,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    epicBlue.withOpacity(0.08),
-                                    epicBlue.withOpacity(0.04),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(12.r),
-                                border: Border.all(
-                                  color: epicBlue.withOpacity(0.2),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'View all ${reviewData.totalCount} reviews',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: epicBlue,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 18.sp,
-                                    color: epicBlue,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
