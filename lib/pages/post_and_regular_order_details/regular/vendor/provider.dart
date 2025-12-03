@@ -148,6 +148,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatus(arg.orderId, status);
     }
+    
+    // Invalidate pending actions to refresh the banner with updated status
+    ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onMarkAsComplete(BuildContext context) async {
@@ -164,6 +167,8 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatus(arg.orderId, status);
     }
+
+    ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onReportIssue(BuildContext context) async {
