@@ -104,7 +104,6 @@ class VendorUser {
     required this.totalReviews,
     required this.trustLevel,
     this.trustMessage,
-    required this.visibilityScore,
     required this.vendorServices,
   });
 
@@ -115,7 +114,6 @@ class VendorUser {
   final int totalReviews;
   final String trustLevel;
   final String? trustMessage;
-  final VisibilityScore visibilityScore;
   final List<VendorUserService> vendorServices;
 
   factory VendorUser.fromJson(Map<String, dynamic> json) {
@@ -128,7 +126,6 @@ class VendorUser {
       totalReviews: json['totalReviews'],
       trustLevel: json['trustLevel'],
       trustMessage: json['trustMessage'],
-      visibilityScore: VisibilityScore.parse(json['visibilityScore']),
       vendorServices: List.from(json['vendorServices'])
           .map((e) => VendorUserService.fromJson(e))
           .toList(),
@@ -143,7 +140,6 @@ class VendorUser {
     int? totalReviews,
     String? trustLevel,
     String? trustMessage,
-    VisibilityScore? visibilityScore,
     List<VendorUserService>? vendorServices,
   }) {
     return VendorUser(
@@ -154,7 +150,6 @@ class VendorUser {
       totalReviews: totalReviews ?? this.totalReviews,
       trustLevel: trustLevel ?? this.trustLevel,
       trustMessage: trustMessage ?? this.trustMessage,
-      visibilityScore: visibilityScore ?? this.visibilityScore,
       vendorServices: vendorServices ?? this.vendorServices,
     );
   }
