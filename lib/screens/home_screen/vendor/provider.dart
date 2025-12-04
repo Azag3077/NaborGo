@@ -44,7 +44,12 @@ class _Provider {
   }
 
   void onViewOrder(BuildContext context, OrderPendingAction order) async {
-    final currentUserId = _ref.read(userProfileProvider)!.id;
+    final userProfile = _ref.read(userProfileProvider);
+    if (userProfile == null) {
+      return;
+    }
+    
+    final currentUserId = userProfile.id;
     final isCurrentUserCustomer = order.customerUserId == currentUserId;
     if (order.postId != null) {
       pushNamed(

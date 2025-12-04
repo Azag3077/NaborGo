@@ -108,10 +108,6 @@ class ChatHubNotifier extends StateNotifier<void> {
   }
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
-    ref.invalidate(pendingActionsProvider);
-    ref.invalidate(customerOrdersPageProvider);
-    ref.invalidate(vendorOrdersPageProvider);
-
     final orderId = data['id'] as String?;
     if (orderId == null) {
       return;
@@ -122,6 +118,16 @@ class ChatHubNotifier extends StateNotifier<void> {
       
       if (currentUser == null) {
         return;
+      }
+      
+      // Always invalidate pending actions
+      ref.invalidate(pendingActionsProvider);
+      
+      // Invalidate the appropriate orders page based on user role
+      if (currentUser.roleNames.first.isVendor) {
+        ref.invalidate(vendorOrdersPageProvider);
+      } else {
+        ref.invalidate(customerOrdersPageProvider);
       }
 
       /// It's a RegularOrder

@@ -121,8 +121,8 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                 ErrorBanner(
                   message: getErrorMessage(statNotifier.lastError ?? commNotifier.lastError),
                 ),
-              /// Pending action
-              if (pendingAction != null)
+              /// Pending action - only show if we have valid data
+              if (pendingAction != null && pendingAction.id.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 12.0.h),
                   child: PendingActionBanner(
@@ -144,7 +144,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                   totalCount: feeds.totalCount,
                   onFetch: commNotifier.onFetch,
                   onRefresh: mainNotifier.refreshState,
-                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 24.0.h),
+                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 80.0.h),
                   slivers: <Widget>[
                     // Pending action
                     if (pendingActionAsync.hasValue && pendingAction == null)

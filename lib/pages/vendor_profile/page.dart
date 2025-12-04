@@ -17,6 +17,7 @@ import 'components/animated_banner.dart';
 import 'components/review_view.dart';
 import 'providers/vendor_profile_provider.dart';
 import 'providers/vendor_reviews_provider.dart';
+import 'vendor_reviews_page.dart';
 
 class VendorProfilePage extends ConsumerWidget {
   const VendorProfilePage({super.key});
@@ -33,6 +34,7 @@ class VendorProfilePage extends ConsumerWidget {
     final serviceId = args.$2;
     final agentNoun = args.$3;
     final id = service.id;
+    final completedJobCount = service.completedJobCount;
 
     final profileAsyncValue = ref.watch(vendorProfileFutureNotifierProvider((id, serviceId, agentNoun)));
     final reviewAsyncValue = ref.watch(vendorReviewsFutureNotifierProvider(id));
@@ -161,6 +163,10 @@ class VendorProfilePage extends ConsumerWidget {
                         ),
 
                         12.0.verticalSpace,
+                        if (completedJobCount > 0) ...[
+                          _JobsCompletedCard(count: completedJobCount),
+                          12.0.verticalSpace,
+                        ],
                         if (profile.vendor.formattedAddress != null)
                           Row(
                             children: <Widget>[
@@ -240,68 +246,123 @@ class VendorProfilePage extends ConsumerWidget {
                         4.0.verticalSpace,
                         ImageGallery(profile.medias),
                         16.0.verticalSpace,
-                        Text(
-                          'Reviews',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 18.0.spMin,
-                            height: 1.2,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Reviews',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18.0.spMin,
+                                height: 1.2,
+                              ),
+                            ),
+                            if (reviewData.totalCount > 3)
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => VendorReviewsPage(
+                                        vendorId: id,
+                                        totalReviews: reviewData.totalCount,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'View all ${reviewData.totalCount}',
+                                      style: TextStyle(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: epicBlue,
+                                      ),
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16.sp,
+                                      color: epicBlue,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                         4.0.verticalSpace,
                         if (reviewData.data.isEmpty)
                           Container(
                             margin: EdgeInsets.only(top: 12.0.h),
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 24.0.w, vertical: 36.0.h),
+                            padding: EdgeInsets.all(16.0.w),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  epicBlue.withOpacity(0.05),
-                                  Colors.white,
-                                ],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(16.0.r),
                               border: Border.all(
-                                color: epicBlue.withOpacity(0.1),
+                                color: Colors.grey.shade200,
                                 width: 1.5,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.04),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
+                            child: Row(
                               children: [
                                 Container(
-                                  padding: EdgeInsets.all(16.r),
+                                  padding: EdgeInsets.all(12.0.sp),
                                   decoration: BoxDecoration(
-                                    color: epicBlue.withOpacity(0.1),
-                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.orange.shade400,
+                                        Colors.orange.shade600,
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12.0.r),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.orange.withOpacity(0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
                                   ),
                                   child: Icon(
                                     Icons.star_rounded,
-                                    size: 40.0.spMin,
-                                    color: epicBlue,
+                                    size: 28.0.sp,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                20.0.verticalSpace,
-                                Text(
-                                  'No reviews yet',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 18.0.spMin,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                                10.0.verticalSpace,
-                                Text(
-                                  'This vendor is new to our platform.\nBe the first to work with them and share your experience!',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 14.0.spMin,
-                                    color: Colors.grey.shade600,
-                                    height: 1.5,
-                                    fontWeight: FontWeight.w400,
+                                16.0.horizontalSpace,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'No reviews yet',
+                                        style: TextStyle(
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                      4.0.verticalSpace,
+                                      Text(
+                                        'This vendor is new to our platform.\nBe the first to work with them and share your experience!',
+                                        style: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: Colors.grey.shade600,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -313,6 +374,11 @@ class VendorProfilePage extends ConsumerWidget {
                 ),
               ],
               itemBuilder: (context, int index) {
+                // Limit to 3 reviews
+                if (index >= 3) {
+                  return const SizedBox.shrink();
+                }
+                
                 final review = reviewData.data.elementAt(index);
 
                 return ReviewCard(
@@ -580,6 +646,109 @@ class _RatingPill extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _JobsCompletedCard extends StatelessWidget {
+  const _JobsCompletedCard({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16.0.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.0.r),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(12.0.sp),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  epicBlue.withOpacity(0.9),
+                  epicBlue,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12.0.r),
+              boxShadow: [
+                BoxShadow(
+                  color: epicBlue.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.workspace_premium_rounded,
+              size: 28.0.sp,
+              color: Colors.white,
+            ),
+          ),
+          16.0.horizontalSpace,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Jobs Completed',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey.shade600,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                4.0.verticalSpace,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      count.toString(),
+                      style: TextStyle(
+                        fontSize: 28.sp,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.black87,
+                        height: 1,
+                      ),
+                    ),
+                    4.0.horizontalSpace,
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 3.0.h),
+                      child: Text(
+                        count == 1 ? 'job' : 'jobs',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

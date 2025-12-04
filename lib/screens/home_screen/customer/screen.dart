@@ -141,7 +141,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   message: getErrorMessage(catNotifier.lastError ?? commNotifier.lastError),
                 ),
               // ====== SECTION BAND (pending action on sectionColor) ======
-              if (pendingAction != null)
+              if (pendingAction != null && pendingAction.id.isNotEmpty)
                 Container(
                   color: sectionColor, // paint ONLY this band
                   child: PendingActionBanner(
@@ -165,7 +165,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   totalCount: feeds.totalCount,
                   onFetch: postNotifier.onFetch,
                   onRefresh: mainNotifier.refreshState,
-                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 6.h),
+                  padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 80.0.h),
                   slivers: <Widget>[
                     // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
                     (() {
