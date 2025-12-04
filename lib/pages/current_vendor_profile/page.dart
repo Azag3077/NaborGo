@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../components/network_error_widget.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/vendor_service.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../utils/providers.dart';
 import 'components/service_card.dart';
@@ -144,38 +145,43 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                               ),
                             ),
                             8.0.horizontalSpace,
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.0.w,
-                                vertical: 5.0.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: data.visibilityScore.bgColor,
-                                borderRadius: BorderRadius.circular(8.0.r),
-                                border: Border.all(
-                                  color: data.visibilityScore.fgColor.withValues(alpha: 0.3),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.verified_rounded,
-                                    color: data.visibilityScore.fgColor,
-                                    size: 14.0.sp,
+                            Builder(
+                              builder: (context) {
+                                final trustScore = VisibilityScore.parse(data.trustLevel);
+                                return Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.0.w,
+                                    vertical: 5.0.h,
                                   ),
-                                  2.0.verticalSpace,
-                                  Text(
-                                    data.visibilityScore.label,
-                                    style: TextStyle(
-                                      fontSize: 10.0.spMin,
-                                      fontWeight: FontWeight.w700,
-                                      color: data.visibilityScore.fgColor,
+                                  decoration: BoxDecoration(
+                                    color: trustScore.bgColor,
+                                    borderRadius: BorderRadius.circular(8.0.r),
+                                    border: Border.all(
+                                      color: trustScore.fgColor.withValues(alpha: 0.3),
+                                      width: 1,
                                     ),
                                   ),
-                                ],
-                              ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.verified_rounded,
+                                        color: trustScore.fgColor,
+                                        size: 14.0.sp,
+                                      ),
+                                      2.0.verticalSpace,
+                                      Text(
+                                        trustScore.label,
+                                        style: TextStyle(
+                                          fontSize: 10.0.spMin,
+                                          fontWeight: FontWeight.w700,
+                                          color: trustScore.fgColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
