@@ -6,6 +6,12 @@ import '../core/extensions/string.dart';
 import '../pages/account/page.dart';
 import '../pages/contact_support/page.dart';
 import '../pages/current_vendor_profile/page.dart';
+import '../pages/customer_identity_verification/page.dart';
+import '../pages/customer_identity_verification/steps/step1_bank_details/page.dart';
+import '../pages/customer_identity_verification/steps/step2_id_capture/page.dart';
+import '../pages/customer_identity_verification/steps/step2_id_document/page.dart';
+import '../pages/customer_identity_verification/steps/step3_face_photo/page.dart';
+import '../pages/customer_identity_verification/steps/step4_bvn/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/helper_profile_preview/page.dart';
@@ -96,6 +102,18 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   HelperProfilePreviewPage.routeName: (context) =>
       HelperProfilePreviewPage(_getArgs(context)),
   SearchScreen.routeName: (_) => const SearchScreen(),
+  CustomerIdentityVerificationPage.routeName: (context) =>
+      CustomerIdentityVerificationPage(_getArgs(context)),
+  CustomerVerificationStep1BankDetailsPage.routeName: (_) =>
+      const CustomerVerificationStep1BankDetailsPage(),
+  CustomerVerificationStep2IdDocumentPage.routeName: (_) =>
+      const CustomerVerificationStep2IdDocumentPage(),
+  CustomerVerificationStep2IdCapturePage.routeName: (_) =>
+      const CustomerVerificationStep2IdCapturePage(),
+  CustomerVerificationStep3FacePhotoPage.routeName: (_) =>
+      const CustomerVerificationStep3FacePhotoPage(),
+  CustomerVerificationStep4BvnPage.routeName: (_) =>
+      const CustomerVerificationStep4BvnPage(),
 
   ///
   AppRoutes.otpVerification.routeName: (context) =>

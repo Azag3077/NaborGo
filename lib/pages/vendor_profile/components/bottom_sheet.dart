@@ -33,9 +33,10 @@ class _DatePickerSheetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     DateTime datetime = _initialDate;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h),
+      padding: EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -99,31 +100,36 @@ class _TimePickerSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        48.0.verticalSpace,
-        const Text(
-          'Enter time',
-          style: TextStyle(
-            fontSize: 32.0,
-            fontWeight: FontWeight.w600,
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          48.0.verticalSpace,
+          const Text(
+            'Enter time',
+            style: TextStyle(
+              fontSize: 32.0,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        16.0.verticalSpace,
-        TimePickerTheme(
-          data: const TimePickerThemeData(
-            padding: EdgeInsets.zero,
-            backgroundColor: Colors.transparent,
-            helpTextStyle: TextStyle(fontSize: 0),
+          16.0.verticalSpace,
+          TimePickerTheme(
+            data: const TimePickerThemeData(
+              padding: EdgeInsets.zero,
+              backgroundColor: Colors.transparent,
+              helpTextStyle: TextStyle(fontSize: 0),
+            ),
+            child: TimePickerDialog(
+              initialTime: initialTime,
+              initialEntryMode: TimePickerEntryMode.input,
+            ),
           ),
-          child: TimePickerDialog(
-            initialTime: initialTime,
-            initialEntryMode: TimePickerEntryMode.input,
-          ),
-        ),
-        24.0.verticalSpace,
-      ],
+          24.0.verticalSpace,
+        ],
+      ),
     );
   }
 }
