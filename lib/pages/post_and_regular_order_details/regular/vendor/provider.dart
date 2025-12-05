@@ -2,12 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
+import '../../../../data/models/documents.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
+import '../../../../data/network/api_services/documents.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../routers/app_routes.dart';
+import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
+import '../../../customer_identity_verification/page.dart';
 import '../../../orders/vendor/provider.dart';
 import '../../providers.dart';
 import 'abs_provider.dart';
@@ -188,5 +195,105 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateOnHold(arg.orderId, true);
     }
+  }
+
+  Future<void> onPostOffer(BuildContext context) async {
+    // Check if user needs to verify identity
+    final needsVerification = await _checkIfVerificationNeeded(context);
+    if (needsVerification) {
+      _showVerificationDialog(context);
+      return;
+    }
+
+    // If verified, show the offer bottom sheet
+    ref
+        .read(navigationScreenProvider.notifier)
+        .showOfferBottomSheet(context, _order!.postId!, false);
+  }
+
+  Future<bool> _checkIfVerificationNeeded(BuildContext context) async {
+    final userProfile = ref.read(userProfileProvider);
+
+    // First check the cached value from login
+    if (userProfile?.isDocumentVerified == true) {
+      return false;
+    }
+
+    // Then check the API to get the latest status
+    try {
+      final document = await DocumentsService.getDocuments();
+
+      // If document exists and all items are uploaded
+      if (document != null &&
+          document.isIdDocUploaded &&
+          document.isPhotoFileUploaded &&
+          document.isBvnUploaded) {
+        return false;
+      }
+    } catch (e) {
+      // If there's an error, allow them to continue
+      debugPrint('Error checking document verification: $e');
+    }
+
+    return true;
+  }
+
+  void _showVerificationDialog(BuildContext context) async {
+    // Fetch document status to pass to verification page
+    Document? document;
+    try {
+      document = await DocumentsService.getDocuments();
+    } catch (e) {
+      debugPrint('Error fetching document: $e');
+    }
+
+    if (!context.mounted) return;
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: Row(
+          children: [
+            Icon(Icons.verified_user, color: epicBlue, size: 28.sp),
+            12.0.horizontalSpace,
+            Expanded(
+              child: Text(
+                'Verify Your Identity',
+                style: TextStyle(fontSize: 18.spMin),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'To help neighbors and receive payments, we need to confirm your identity.\n\n'
+          'This keeps the community safe and ensures your earnings go directly to you.\n\n'
+          'Takes less than 2 minutes.',
+          style: TextStyle(fontSize: 14.spMin, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Not Now'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+              pushNamed(
+                context,
+                CustomerIdentityVerificationPage.routeName,
+                arguments: document,
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: epicBlue,
+            ),
+            child: Text('Verify Now'),
+          ),
+        ],
+      ),
+    );
   }
 }

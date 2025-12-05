@@ -103,7 +103,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       HelperProfilePreviewPage(_getArgs(context)),
   SearchScreen.routeName: (_) => const SearchScreen(),
   CustomerIdentityVerificationPage.routeName: (context) =>
-      CustomerIdentityVerificationPage(_getArgs(context)),
+      CustomerIdentityVerificationPage(initialDocument: _getArgs(context)),
   CustomerVerificationStep1BankDetailsPage.routeName: (_) =>
       const CustomerVerificationStep1BankDetailsPage(),
   CustomerVerificationStep2IdDocumentPage.routeName: (_) =>
