@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/documents.dart';
 import '../../routers/app_routes.dart';
 import 'steps/step1_bank_details/page.dart';
-import 'steps/step2_id_document/page.dart';
 import 'steps/step3_face_photo/page.dart';
 import 'steps/step4_bvn/page.dart';
 
