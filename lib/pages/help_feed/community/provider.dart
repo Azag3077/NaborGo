@@ -187,15 +187,12 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     try {
       final document = await DocumentsService.getDocuments();
 
-      // If document exists and all items are uploaded
-      if (document != null &&
-          document.isIdDocUploaded &&
-          document.isPhotoFileUploaded &&
-          document.isBvnUploaded) {
+      // Check if document exists and is approved
+      if (document != null && document.status.isApproved) {
         return false;
       }
     } catch (e) {
-      // If there's an error, allow them to continue
+      // If there's an error, require verification
       debugPrint('Error checking document verification: $e');
     }
 
@@ -213,6 +210,44 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
 
     if (!context.mounted) return;
 
+    // Check if all documents are uploaded but status is not approved
+    final allDocsUploaded = document != null &&
+        document.isIdDocUploaded &&
+        document.isPhotoFileUploaded &&
+        document.isBvnUploaded &&
+        document.isBankUpdated;
+
+    String title;
+    String content;
+    String primaryButtonText;
+    IconData icon;
+    bool showVerifyButton;
+
+    if (allDocsUploaded && document!.status.isRejected) {
+      // Documents rejected - allow retry
+      title = 'Verification Rejected';
+      content = 'Your identity verification was rejected. Please review your documents and try again with accurate information.';
+      primaryButtonText = 'Start Again';
+      icon = Icons.error_outline;
+      showVerifyButton = true;
+    } else if (allDocsUploaded && !document!.status.isApproved) {
+      // Documents submitted, pending review
+      title = 'Under Review';
+      content = 'Your identity verification documents are currently being reviewed. This usually takes 30 minutes or less.\n\nYou\'ll receive a notification once your documents are approved.';
+      primaryButtonText = 'OK';
+      icon = Icons.schedule;
+      showVerifyButton = false;
+    } else {
+      // No documents or incomplete - start verification
+      title = 'Verify Your Identity';
+      content = 'To help neighbors and receive payments, we need to confirm your identity.\n\n'
+          'This keeps the community safe and ensures your earnings go directly to you.\n\n'
+          'Takes less than 2 minutes.';
+      primaryButtonText = 'Verify Now';
+      icon = Icons.verified_user;
+      showVerifyButton = true;
+    }
+
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -221,40 +256,41 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
         ),
         title: Row(
           children: [
-            Icon(Icons.verified_user, color: epicBlue, size: 28.sp),
+            Icon(icon, color: epicBlue, size: 28.sp),
             12.0.horizontalSpace,
             Expanded(
               child: Text(
-                'Verify Your Identity',
+                title,
                 style: TextStyle(fontSize: 18.spMin),
               ),
             ),
           ],
         ),
         content: Text(
-          'To help neighbors and receive payments, we need to confirm your identity.\n\n'
-          'This keeps the community safe and ensures your earnings go directly to you.\n\n'
-          'Takes less than 2 minutes.',
+          content,
           style: TextStyle(fontSize: 14.spMin, height: 1.5),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Not Now'),
-          ),
+          if (showVerifyButton)
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Not Now'),
+            ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
-              pushNamed(
-                context,
-                CustomerIdentityVerificationPage.routeName,
-                arguments: document,
-              );
+              if (showVerifyButton) {
+                pushNamed(
+                  context,
+                  CustomerIdentityVerificationPage.routeName,
+                  arguments: document,
+                );
+              }
             },
             style: FilledButton.styleFrom(
               backgroundColor: epicBlue,
             ),
-            child: Text('Verify Now'),
+            child: Text(primaryButtonText),
           ),
         ],
       ),

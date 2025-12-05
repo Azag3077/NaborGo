@@ -228,25 +228,8 @@ class CustomerVerificationStep4BvnPage extends ConsumerWidget {
       return;
     }
 
-    // Update user profile to reflect verification status
-    final userProfile = ref.read(userProfileProvider);
-    if (userProfile != null) {
-      ref.read(userProfileProvider.notifier).state = UserProfile(
-        id: userProfile.id,
-        firstName: userProfile.firstName,
-        lastName: userProfile.lastName,
-        email: userProfile.email,
-        isGuest: userProfile.isGuest,
-        phoneNumber: userProfile.phoneNumber,
-        photoFileUri: userProfile.photoFileUri,
-        createdOn: userProfile.createdOn,
-        roleNames: userProfile.roleNames,
-        isDocumentVerified: true,
-      );
-    }
-
     showSnackBar(
-      'Identity verification submitted successfully! You can now offer help.',
+      'Identity verification submitted successfully! We\'ll review your documents and notify you once approved.',
       SnackBarType.success,
     );
 
