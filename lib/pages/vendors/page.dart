@@ -130,9 +130,16 @@ class VendorsPage extends ConsumerWidget {
       },
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text('${service.name} service')),
-      body: stateAsyncValue.when(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          // Reset location when user navigates back
+          ref.read(selectedLocationAddressProvider.notifier).state = null;
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text('${service.name} service')),
+        body: stateAsyncValue.when(
         loading: () {
           return Center(
             child: Padding(
@@ -415,6 +422,7 @@ class VendorsPage extends ConsumerWidget {
             ),
           );
         },
+      ),
       ),
     );
   }
