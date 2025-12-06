@@ -374,7 +374,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     );
 
     final state = ref.read(postRequestPageProvider);
-    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), _selectedAddress);
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), null);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {
@@ -558,51 +558,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               ),
             ],
           ),
-          8.0.verticalSpace,
-
-          // Address link - subtle and optional
-          GestureDetector(
-            onTap: () => _showAddressBottomSheet(),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.0.h),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 14.0.sp,
-                    color: Colors.grey.shade500,
-                  ),
-                  4.0.horizontalSpace,
-                  Flexible(
-                    child: Text(
-                      _selectedAddress ?? 'Deliver to current location',
-                      style: TextStyle(
-                        fontSize: 12.0.spMin,
-                        color: Colors.grey.shade600,
-                        decoration: TextDecoration.underline,
-                        decorationColor: Colors.grey.shade400,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (_selectedAddress != null) ...[
-                    4.0.horizontalSpace,
-                    Text(
-                      '• Change',
-                      style: TextStyle(
-                        fontSize: 11.0.spMin,
-                        color: epicBlue,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          12.0.verticalSpace,
+          16.0.verticalSpace,
 
           CustomTextFormField(
             label: Work4MeText.additionalComments,

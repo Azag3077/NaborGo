@@ -146,12 +146,56 @@ class VendorsPage extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: <Widget>[
                   SliverToBoxAdapter(
-                    child: Text(
-                      '${service.agentNounPlural} near you',
-                      style: const TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${service.agentNounPlural} near you',
+                            style: const TextStyle(
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        8.0.horizontalSpace,
+                        GestureDetector(
+                          onTap: () {
+                            // TODO: Add location picker dialog
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Location picker - coming soon')),
+                            );
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.0.w,
+                              vertical: 6.0.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(16.0.r),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.my_location,
+                                  size: 14.0.sp,
+                                  color: epicBlue,
+                                ),
+                                4.0.horizontalSpace,
+                                Text(
+                                  'Change',
+                                  style: TextStyle(
+                                    fontSize: 12.0.spMin,
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
