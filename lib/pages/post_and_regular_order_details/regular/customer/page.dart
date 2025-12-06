@@ -91,7 +91,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                           pageNotifier.onServiceHasStarted(context),
                     ),
                     PosterProfileAndContactLayout(
-                      userType: 'Vendor',
+                      userType: details?.serviceAgentNoun ?? 'Vendor',
                       imageUrl: profileImage,
                       username: username,
                       showStatus: !isLoading,

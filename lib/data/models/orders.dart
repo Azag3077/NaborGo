@@ -150,6 +150,7 @@ class CustomerOrderDetails {
     this.dispute,
     this.serviceName,
     this.phoneNumber,
+    this.serviceAgentNoun,
   });
 
   final String? serviceName;
@@ -175,6 +176,7 @@ class CustomerOrderDetails {
   final RegularOrderStatus status;
   final RegularOrder? order;
   final String? phoneNumber;
+  final String? serviceAgentNoun;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -203,6 +205,7 @@ class CustomerOrderDetails {
       status: RegularOrderStatus.parse(json['status']),
       order: hasExtra ? RegularOrder.fromJson(json) : null,
       phoneNumber: json['phoneNumber'],
+      serviceAgentNoun: json['serviceAgentNoun'],
     );
   }
 
@@ -230,6 +233,7 @@ class CustomerOrderDetails {
     bool? hasReviewed,
     RegularOrder? order,
     String? phoneNumber,
+    String? serviceAgentNoun,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -258,6 +262,7 @@ class CustomerOrderDetails {
       startedDate: startedDate ?? this.startedDate,
       startDate: startDate ?? this.startDate,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      serviceAgentNoun: serviceAgentNoun ?? this.serviceAgentNoun,
     );
   }
 
@@ -286,6 +291,7 @@ class CustomerOrderDetails {
       startedDate: details.startedDate,
       startDate: details.startDate,
       phoneNumber: details.phoneNumber,
+      serviceAgentNoun: details.serviceAgentNoun,
     );
   }
 }
