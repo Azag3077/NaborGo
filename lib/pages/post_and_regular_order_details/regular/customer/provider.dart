@@ -88,9 +88,10 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
           state.value!.startDate,
           state.value!.requestMessage,
           state.value!.fileUris,
+          state.value!.customerAddress,
         ),
-        onConfirmOrder: (selectedDate, text, filePaths) =>
-            _handleRequest(context, selectedDate, text, filePaths),
+        onConfirmOrder: (selectedDate, text, filePaths, address) =>
+            _handleRequest(context, selectedDate, text, filePaths, address),
       ),
     );
   }
@@ -100,17 +101,20 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     DateTime? scheduledDate,
     String? comment,
     List<String> filePaths,
+    String? address,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
     List<String>? filePaths_;
+    String? address_;
 
     final v = state.value!;
     if (comment != v.requestMessage) comment_ = comment;
     if (scheduledDate != v.startDate) scheduledDate_ = scheduledDate;
     if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
+    if (address != v.customerAddress) address_ = address;
 
-    if (comment_ == null && scheduledDate_ == null && filePaths_ == null) {
+    if (comment_ == null && scheduledDate_ == null && filePaths_ == null && address_ == null) {
       return showSnackBar('No changes made');
     }
 
