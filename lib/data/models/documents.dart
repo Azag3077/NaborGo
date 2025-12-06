@@ -6,6 +6,7 @@ class Document {
     required this.isIdDocUploaded,
     required this.isPhotoFileUploaded,
     required this.isBvnUploaded,
+    required this.isBankUpdated,
     this.updatedOn,
   });
 
@@ -13,6 +14,7 @@ class Document {
   final bool isIdDocUploaded;
   final bool isPhotoFileUploaded;
   final bool isBvnUploaded;
+  final bool isBankUpdated;
   final DateTime? updatedOn;
 
   factory Document.fromJson(Map<String, dynamic> json) {
@@ -21,6 +23,7 @@ class Document {
       isIdDocUploaded: json['isIdentificationDocumentUploaded'],
       isPhotoFileUploaded: json['isPhotoFileUploaded'],
       isBvnUploaded: json['isBvnUploaded'],
+      isBankUpdated: json['isBankUpdated'] ?? false,
       updatedOn: json['updatedOn'] == null
           ? null
           : DateTime.tryParse(json['updatedOn'].toString()),

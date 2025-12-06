@@ -1,14 +1,99 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../components/network_error_widget.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_style_constants.dart';
 import '../../data/models/service.dart';
 import '../../utils/paginated_provider.dart';
+import '../../utils/providers.dart';
 import 'components/cards.dart';
 import 'provider.dart';
+
+// StateProvider to store selected location address (null means use current location)
+final selectedLocationAddressProvider = StateProvider<String?>((ref) => null);
+
+// Provider that returns coordinates based on selected address or current location
+// Using family to force re-computation when location changes
+final selectedLocationCoordinatesProvider = FutureProvider.family.autoDispose<(double?, double?), String?>((ref, selectedAddress) async {
+  debugPrint('DEBUG: Getting location coordinates');
+  debugPrint('  Selected address: $selectedAddress');
+  
+  if (selectedAddress != null && selectedAddress.isNotEmpty) {
+    // User selected a custom address, geocode it to get coordinates
+    try {
+      debugPrint('  Geocoding address: $selectedAddress');
+      final locations = await locationFromAddress(selectedAddress);
+      if (locations.isNotEmpty) {
+        final location = locations.first;
+        debugPrint('  Geocoded coordinates: ${location.latitude}, ${location.longitude}');
+        return (location.latitude, location.longitude);
+      }
+    } catch (e) {
+      debugPrint('Error geocoding address: $e');
+    }
+  }
+  
+  // Use current location
+  final position = ref.read(positionStateProvider);
+  debugPrint('  Using current position: ${position?.latitude}, ${position?.longitude}');
+  return (position?.latitude, position?.longitude);
+});
+
+final currentLocationAddressProvider = FutureProvider.autoDispose<String>((ref) async {
+  try {
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      ),
+    );
+    
+    final placemarks = await placemarkFromCoordinates(
+      position.latitude,
+      position.longitude,
+    );
+    
+    if (placemarks.isEmpty) {
+      return 'Current location';
+    }
+    
+    final place = placemarks.first;
+    final parts = <String>[];
+    
+    // First priority: street field (full address like "31D Sherifat Adenike Animashaun ST" or "Chevy view")
+    if (place.street != null && place.street!.isNotEmpty) {
+      parts.add(place.street!);
+    } 
+    // Second priority: thoroughfare (street name)
+    else if (place.thoroughfare != null && place.thoroughfare!.isNotEmpty) {
+      parts.add(place.thoroughfare!);
+    }
+    // Third priority: subLocality
+    else if (place.subLocality != null && place.subLocality!.isNotEmpty) {
+      parts.add(place.subLocality!);
+    }
+    
+    // Add broader area (locality) as second part
+    if (place.locality != null && place.locality!.isNotEmpty && !parts.contains(place.locality)) {
+      parts.add(place.locality!);
+    }
+    
+    // Return format: "Street Name, Lekki" 
+    return parts.isNotEmpty ? parts.take(2).join(', ') : 'Current location';
+  } on LocationServiceDisabledException {
+    return 'Current location';
+  } on PermissionDeniedException {
+    return 'Current location';
+  } catch (e, stackTrace) {
+    debugPrint('Error getting location: $e');
+    debugPrint('Stack trace: $stackTrace');
+    return 'Current location';
+  }
+});
 
 class VendorsPage extends ConsumerWidget {
   const VendorsPage({super.key});
@@ -19,13 +104,34 @@ class VendorsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final service = ModalRoute.of(context)!.settings.arguments as Service;
     final id = service.id;
+    
     final arg = (id, service.agentNoun);
     final stateAsyncValue = ref.watch(vendorsFutureNotifierProvider(arg));
     final notifier = ref.read(vendorsFutureNotifierProvider(arg).notifier);
+    
+    // Listen to address changes and trigger refresh (but don't rebuild widget)
+    ref.listen<String?>(
+      selectedLocationAddressProvider, 
+      (previous, next) {
+        debugPrint('DEBUG: ref.listen fired - previous: "$previous", next: "$next"');
+        // Only trigger refresh if address actually changed
+        if (previous != next) {
+          debugPrint('DEBUG: Address changed, triggering refresh');
+          notifier.onRefresh(true);
+        }
+      },
+    );
 
-    return Scaffold(
-      appBar: AppBar(title: Text('${service.name} service')),
-      body: stateAsyncValue.when(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          // Reset location when user navigates back
+          ref.read(selectedLocationAddressProvider.notifier).state = null;
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text('${service.name} service')),
+        body: stateAsyncValue.when(
         loading: () {
           return Center(
             child: Padding(
@@ -146,12 +252,119 @@ class VendorsPage extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: <Widget>[
                   SliverToBoxAdapter(
-                    child: Text(
-                      '${service.agentNounPlural} near you',
-                      style: const TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${service.agentNounPlural} near you',
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            8.0.horizontalSpace,
+                            GestureDetector(
+                              onTap: () => _showLocationPicker(context, ref),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.0.w,
+                                  vertical: 6.0.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: epicBlue.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16.0.r),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.my_location,
+                                      size: 14.0.sp,
+                                      color: epicBlue,
+                                    ),
+                                    4.0.horizontalSpace,
+                                    Text(
+                                      'Change',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: epicBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        4.0.verticalSpace,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              size: 12.0.sp,
+                              color: Colors.grey.shade500,
+                            ),
+                            4.0.horizontalSpace,
+                            Expanded(
+                              child: Consumer(
+                                builder: (context, ref, _) {
+                                  final selectedAddress = ref.watch(selectedLocationAddressProvider);
+                                  
+                                  // If user has selected a custom location, show it
+                                  if (selectedAddress != null) {
+                                    return Text(
+                                      selectedAddress,
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    );
+                                  }
+                                  
+                                  // Otherwise show current location
+                                  final addressAsync = ref.watch(currentLocationAddressProvider);
+                                  return addressAsync.when(
+                                    data: (address) => Text(
+                                      address,
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    loading: () => Text(
+                                      'Loading...',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    error: (_, __) => Text(
+                                      'Current location',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 16.0.h)),
@@ -202,6 +415,70 @@ class VendorsPage extends ConsumerWidget {
           );
         },
       ),
+      ),
     );
   }
+}
+
+void _showLocationPicker(BuildContext context, WidgetRef ref) {
+  final controller = TextEditingController();
+  
+  // Get service info to invalidate the correct provider
+  final service = ModalRoute.of(context)!.settings.arguments as Service;
+  final arg = (service.id, service.agentNoun);
+  
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Enter Location'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: controller,
+            decoration: const InputDecoration(
+              hintText: 'e.g., Chevyview Estate, Lekki',
+              border: OutlineInputBorder(),
+            ),
+            autofocus: true,
+          ),
+          SizedBox(height: 16.h),
+          TextButton.icon(
+            onPressed: () {
+              debugPrint('DEBUG: User clicked "Use Current Location"');
+              // Reset to current location and refresh vendors
+              ref.read(selectedLocationAddressProvider.notifier).state = null;
+              debugPrint('DEBUG: Set selectedLocationAddressProvider to null');
+              debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
+              ref.invalidate(vendorsFutureNotifierProvider(arg));
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.my_location),
+            label: const Text('Use Current Location'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            final address = controller.text.trim();
+            debugPrint('DEBUG: User entered address: "$address"');
+            if (address.isNotEmpty) {
+              ref.read(selectedLocationAddressProvider.notifier).state = address;
+              debugPrint('DEBUG: Set selectedLocationAddressProvider to: $address');
+              // Refresh vendors list with new location
+              debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
+              ref.invalidate(vendorsFutureNotifierProvider(arg));
+            }
+            Navigator.pop(context);
+          },
+          child: const Text('Confirm'),
+        ),
+      ],
+    ),
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../components/spinner.dart';
@@ -86,8 +87,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       ),
       isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
-        onConfirmOrder: (selectedDate, text, filePaths) =>
-            _handleRequest(context, selectedDate, text, filePaths),
+        onConfirmOrder: (selectedDate, text, filePaths, address) =>
+            _handleRequest(context, selectedDate, text, filePaths, address),
       ),
     );
   }
@@ -97,6 +98,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     DateTime? scheduledDate,
     String? comment,
     List<String> filePaths,
+    String? address,
   ) async {
     // Check for existing order first using serviceId
     showSpinnerDialog(context, canPop: false);
@@ -115,15 +117,41 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     }
     
     showSpinnerDialog(context, canPop: false);
-    _position ??= await _getUserCurrentPosition();
+    
+    // Get coordinates from address or use current location
+    double latitude;
+    double longitude;
+    
+    if (address != null && address.isNotEmpty) {
+      try {
+        final locations = await locationFromAddress(address);
+        if (locations.isNotEmpty) {
+          latitude = locations.first.latitude;
+          longitude = locations.first.longitude;
+        } else {
+          _position ??= await _getUserCurrentPosition();
+          latitude = _position!.latitude;
+          longitude = _position!.longitude;
+        }
+      } catch (e) {
+        debugPrint('Error geocoding address: $e');
+        _position ??= await _getUserCurrentPosition();
+        latitude = _position!.latitude;
+        longitude = _position!.longitude;
+      }
+    } else {
+      _position ??= await _getUserCurrentPosition();
+      latitude = _position!.latitude;
+      longitude = _position!.longitude;
+    }
 
     final response = await OrdersController.create(
       id: arg.$1,
       comment: comment,
       scheduledDate: scheduledDate,
       filePaths: filePaths,
-      latitude: _position!.latitude,
-      longitude: _position!.longitude,
+      latitude: latitude,
+      longitude: longitude,
     );
 
     if (!context.mounted) return;

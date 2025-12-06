@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 import '../../../components/animated_widgets.dart';
 import '../../../components/bottom_sheet_layout.dart';
@@ -14,6 +16,7 @@ import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../routers/router.dart';
 import '../../post_request/provider.dart';
+import '../../vendors/page.dart';
 
 final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
 
@@ -33,9 +36,10 @@ class _DatePickerSheetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     DateTime datetime = _initialDate;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h),
+      padding: EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -99,31 +103,36 @@ class _TimePickerSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        48.0.verticalSpace,
-        const Text(
-          'Enter time',
-          style: TextStyle(
-            fontSize: 32.0,
-            fontWeight: FontWeight.w600,
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          48.0.verticalSpace,
+          const Text(
+            'Enter time',
+            style: TextStyle(
+              fontSize: 32.0,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        16.0.verticalSpace,
-        TimePickerTheme(
-          data: const TimePickerThemeData(
-            padding: EdgeInsets.zero,
-            backgroundColor: Colors.transparent,
-            helpTextStyle: TextStyle(fontSize: 0),
+          16.0.verticalSpace,
+          TimePickerTheme(
+            data: const TimePickerThemeData(
+              padding: EdgeInsets.zero,
+              backgroundColor: Colors.transparent,
+              helpTextStyle: TextStyle(fontSize: 0),
+            ),
+            child: TimePickerDialog(
+              initialTime: initialTime,
+              initialEntryMode: TimePickerEntryMode.input,
+            ),
           ),
-          child: TimePickerDialog(
-            initialTime: initialTime,
-            initialEntryMode: TimePickerEntryMode.input,
-          ),
-        ),
-        24.0.verticalSpace,
-      ],
+          24.0.verticalSpace,
+        ],
+      ),
     );
   }
 }
@@ -135,8 +144,8 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     required this.onConfirmOrder,
   });
 
-  final Function(DateTime?, String?, List<String>) onConfirmOrder;
-  final (DateTime?, String?, List<String>)? data;
+  final Function(DateTime?, String?, List<String>, String?) onConfirmOrder;
+  final (DateTime?, String?, List<String>, String?)? data;
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -145,11 +154,15 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
 
 class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
   final _commentController = TextEditingController();
+  final _addressController = TextEditingController();
+  String? _selectedAddress;
 
   @override
   void initState() {
     super.initState();
     _commentController.text = widget.data?.$2 ?? '';
+    _addressController.text = widget.data?.$4 ?? '';
+    _selectedAddress = widget.data?.$4;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final startDate = widget.data?.$1;
@@ -162,12 +175,162 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
         final startTime = TimeOfDay.fromDateTime(startDate);
         ref.read(_selectedTimeStateProvider.notifier).state = startTime;
       }
+
     });
+  }
+
+  Future<void> _loadCurrentAddress() async {
+    try {
+      final position = await Geolocator.getCurrentPosition();
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+      if (placemarks.isNotEmpty && mounted) {
+        final place = placemarks.first;
+        final parts = [
+          if (place.street != null && place.street!.isNotEmpty) place.street,
+          if (place.subLocality != null && place.subLocality!.isNotEmpty) place.subLocality,
+          if (place.locality != null && place.locality!.isNotEmpty) place.locality,
+        ];
+        final address = parts.join(', ');
+        setState(() {
+          _addressController.text = address;
+          _selectedAddress = address;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading current address: $e');
+    }
+  }
+
+  void _showAddressBottomSheet() async {
+    String? tempAddress = _selectedAddress;
+    
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0.r),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.0.sp),
+              decoration: BoxDecoration(
+                color: epicBlue.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8.0.r),
+              ),
+              child: Icon(Icons.location_on, color: epicBlue, size: 20.0.sp),
+            ),
+            12.0.horizontalSpace,
+            Text(
+              'Location',
+              style: TextStyle(
+                fontSize: 18.0.spMin,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Enter the address for this request',
+              style: TextStyle(
+                fontSize: 13.0.spMin,
+                color: Colors.grey.shade600,
+              ),
+            ),
+            12.0.verticalSpace,
+            TextField(
+              autofocus: true,
+              maxLines: 3,
+              controller: TextEditingController(text: tempAddress),
+              textCapitalization: TextCapitalization.words,
+              style: TextStyle(fontSize: 14.0.spMin),
+              decoration: InputDecoration(
+                hintText: 'e.g., 15 Allen Avenue, Ikeja, Lagos',
+                hintStyle: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 14.0.spMin,
+                ),
+                filled: true,
+                fillColor: Colors.grey.shade50,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.0.r),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.0.r),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.0.r),
+                  borderSide: BorderSide(color: epicBlue, width: 2),
+                ),
+                contentPadding: EdgeInsets.all(14.0.sp),
+              ),
+              onChanged: (value) => tempAddress = value,
+            ),
+            if (_selectedAddress != null) ...[
+              12.0.verticalSpace,
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, ''),
+                icon: Icon(Icons.my_location, size: 18.0.sp),
+                label: Text('Use current location instead'),
+                style: TextButton.styleFrom(
+                  foregroundColor: epicBlue,
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.grey.shade700,
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, tempAddress),
+            style: FilledButton.styleFrom(
+              backgroundColor: epicBlue,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8.0.r),
+              ),
+            ),
+            child: Text('Save Location'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null) {
+      if (result.isEmpty) {
+        setState(() {
+          _addressController.clear();
+          _selectedAddress = null;
+        });
+        _loadCurrentAddress();
+      } else if (result.trim().isNotEmpty) {
+        setState(() {
+          _addressController.text = result.trim();
+          _selectedAddress = result.trim();
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
     _commentController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
@@ -212,7 +375,11 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     );
 
     final state = ref.read(postRequestPageProvider);
-    widget.onConfirmOrder(datetime, comment, state.filePaths.toList());
+    
+    // Get selected location address if user changed it, otherwise null (will use current location)
+    final selectedAddress = ref.read(selectedLocationAddressProvider);
+    
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), selectedAddress);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {
@@ -396,7 +563,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               ),
             ],
           ),
-          12.0.verticalSpace,
+          16.0.verticalSpace,
 
           CustomTextFormField(
             label: Work4MeText.additionalComments,

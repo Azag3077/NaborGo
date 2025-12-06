@@ -92,9 +92,9 @@ abstract class UserApiService {
         },
       );
       // Extract CodeMinutesToExpire from response and convert to seconds
-      final minutesToExpire = response.data['codeMinutesToExpire'] as int? ?? 
-                             response.data['CodeMinutesToExpire'] as int? ?? 
-                             1; // Default to 1 minute if not provided
+      final minutesToExpire = response.data['codeMinutesToExpire'] as int? ??
+          response.data['CodeMinutesToExpire'] as int? ??
+          1; // Default to 1 minute if not provided
       return ApiResponse(data: minutesToExpire * 60); // Convert to seconds
     } on DioException catch (err) {
       ApiError error = err.error as ApiError;
@@ -147,7 +147,9 @@ abstract class UserApiService {
     try {
       final response = await DioClient.dio.get('/users/me/biometric');
       // Handle both 'isEnabled' and 'IsEnabled' from backend
-      final isEnabled = (response.data['isEnabled'] ?? response.data['IsEnabled']) as bool? ?? false;
+      final isEnabled =
+          (response.data['isEnabled'] ?? response.data['IsEnabled']) as bool? ??
+              false;
       return ApiResponse<bool>(data: isEnabled);
     } on DioException catch (err) {
       return ApiResponse(error: err.error as ApiError);
@@ -192,11 +194,11 @@ abstract class UserApiService {
 
   static Future<ApiResponse<String>> updateProfileImage(String filePath) async {
     const path = '/users/me/photo';
-    
+
     // Empty rawMap since we only have a file field
     final rawMap = <String, dynamic>{};
     final formData = FormData.fromMap(rawMap);
-    
+
     // Add the file to FormData with automatic compression
     final file = await multipartFile(filePath);
     formData.files.add(MapEntry('PhotoFile', file));
@@ -207,7 +209,9 @@ abstract class UserApiService {
         data: formData,
         options: Options(extra: {
           'rawMap': rawMap,
-          'files': {'PhotoFile': [filePath]},
+          'files': {
+            'PhotoFile': [filePath]
+          },
         }),
       );
       return ApiResponse<String>(data: response.data['photoFileUri']);
@@ -247,6 +251,24 @@ abstract class UserApiService {
     }
   }
 
+  static Future<ApiResponse> updateBankAccount({
+    required String bankCode,
+    required String accountNumber,
+  }) async {
+    try {
+      await DioClient.dio.put(
+        '/users/me/bank',
+        data: {
+          'bankCode': bankCode,
+          'accountNumber': accountNumber,
+        },
+      );
+      return ApiResponse(data: true);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
+  }
+
   static Future<void> logout() async {
     // Use centralized auth manager to clear local auth state.
     try {
@@ -262,6 +284,6 @@ abstract class UserApiService {
     {
       // Inline import to avoid analyzer warnings about unused imports at file top
     }
-      await AuthManager.clearLocalAuth();
+    await AuthManager.clearLocalAuth();
   }
 }

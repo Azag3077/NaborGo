@@ -148,7 +148,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
       bottomNavigationBar: ActionButtonsLayout(
         details: details,
         isLoading: mainState.isMarking,
-        onPostOffer: () {},
+        onPostOffer: () => pageNotifier.onPostOffer(context),
         onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),
         onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
       ),

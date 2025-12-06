@@ -183,7 +183,7 @@ class CustomerOrderDetails {
       requestMessage: json['requestMessage'],
       vendorAverageRating: double.tryParse('${json['vendorAverageRating']}'),
       vendorReviewCount: json['vendorReviewCount'],
-      customerAddress: json['customerAddress'],
+      customerAddress: json['customerAddress'] ?? '',
       reference: json['reference'],
       price: json['price'],
       priceAgreed: json['priceAgreed'],

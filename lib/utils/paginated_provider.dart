@@ -26,24 +26,30 @@ abstract class PaginatedNotifier<T, Arg>
 
   @override
   Future<List<T>> build(Arg arg) async {
+    debugPrint('DEBUG: PaginatedNotifier.build called with arg=$arg');
     ref.onResume(onResume);
     
-    // Check if we already have data - if so, return it and refresh in background
-    final cachedData = state.valueOrNull;
-    if (cachedData != null && cachedData.isNotEmpty) {
-      // Refresh in background without blocking
-      Future.microtask(() => onRefresh());
-      return cachedData;
-    }
-    
+    debugPrint('DEBUG: Fetching data');
     return await _fetchData();
   }
 
   Future<List<T>> _fetchData() async {
+    // Prevent concurrent fetches
+    if (_isFetching) {
+      debugPrint('DEBUG: Already fetching, returning current state');
+      return state.valueOrNull ?? [];
+    }
+    
     _isFetching = true;
     
     // Store current data before attempting fetch
     final cachedData = state.valueOrNull;
+    
+    // Capture refresh flag at start of fetch to avoid race conditions
+    final isRefresh = _didRefresh;
+    if (isRefresh) {
+      _didRefresh = false;
+    }
     
     try {
       final result = await fetchData(
@@ -55,13 +61,19 @@ abstract class PaginatedNotifier<T, Arg>
 
       _totalCount = result.totalCount;
 
-      final prevData = state.valueOrNull ?? [];
+      // Create new list to avoid mutations
+      final List<T> newData;
+      if (isRefresh) {
+        // Fresh start - use only new data
+        newData = List.from(result.data);
+      } else {
+        // Pagination - append to existing data
+        final prevData = cachedData ?? [];
+        newData = [...prevData, ...result.data];
+      }
 
-      if (_didRefresh) prevData.clear();
-      _didRefresh = false;
-
-      state = AsyncData([...prevData, ...result.data]);
-      return state.value!;
+      state = AsyncData(newData);
+      return newData;
     } catch (e) {
       _isFetching = false;
       
@@ -96,12 +108,16 @@ abstract class PaginatedNotifier<T, Arg>
   }
 
   Future<void> onRefresh([bool showLoading = false]) async {
+    debugPrint('DEBUG: PaginatedNotifier.onRefresh called with showLoading=$showLoading');
     _pageNumber = 0;
+    _didRefresh = true;
+    
     if (showLoading) {
+      debugPrint('DEBUG: Setting state to AsyncLoading');
       state = const AsyncLoading();
-    } else {
-      _didRefresh = true;
     }
+    
+    debugPrint('DEBUG: Calling ref.invalidateSelf()');
     ref.invalidateSelf();
     // await _fetchData();
   }
