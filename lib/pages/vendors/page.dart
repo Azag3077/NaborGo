@@ -14,19 +14,52 @@ import 'provider.dart';
 
 final currentLocationAddressProvider = FutureProvider.autoDispose<String>((ref) async {
   try {
-    final position = await Geolocator.getCurrentPosition();
-    final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      ),
+    );
     
-    if (placemarks.isNotEmpty) {
-      final place = placemarks.first;
-      final parts = [
-        if (place.subLocality != null && place.subLocality!.isNotEmpty) place.subLocality,
-        if (place.locality != null && place.locality!.isNotEmpty) place.locality,
-      ];
-      return parts.isNotEmpty ? parts.join(', ') : 'Current location';
+    final placemarks = await placemarkFromCoordinates(
+      position.latitude,
+      position.longitude,
+    );
+    
+    if (placemarks.isEmpty) {
+      return 'Current location';
     }
+    
+    final place = placemarks.first;
+    final parts = <String>[];
+    
+    // First priority: street field (full address like "31D Sherifat Adenike Animashaun ST" or "Chevy view")
+    if (place.street != null && place.street!.isNotEmpty) {
+      parts.add(place.street!);
+    } 
+    // Second priority: thoroughfare (street name)
+    else if (place.thoroughfare != null && place.thoroughfare!.isNotEmpty) {
+      parts.add(place.thoroughfare!);
+    }
+    // Third priority: subLocality
+    else if (place.subLocality != null && place.subLocality!.isNotEmpty) {
+      parts.add(place.subLocality!);
+    }
+    
+    // Add broader area (locality) as second part
+    if (place.locality != null && place.locality!.isNotEmpty && !parts.contains(place.locality)) {
+      parts.add(place.locality!);
+    }
+    
+    // Return format: "Street Name, Lekki" 
+    return parts.isNotEmpty ? parts.take(2).join(', ') : 'Current location';
+  } on LocationServiceDisabledException {
     return 'Current location';
-  } catch (e) {
+  } on PermissionDeniedException {
+    return 'Current location';
+  } catch (e, stackTrace) {
+    debugPrint('Error getting location: $e');
+    debugPrint('Stack trace: $stackTrace');
     return 'Current location';
   }
 });
