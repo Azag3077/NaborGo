@@ -308,13 +308,63 @@ class OwnerTaskDetailsCard extends StatelessWidget {
           : status!.isPending
               ? Padding(
                   padding: EdgeInsets.only(top: 4.0.h),
-                  child: Text(
-                    offersCount == 0
-                        ? 'No neighbors offered yet'
-                        : '$offersCount Neighbor${offersCount! > 1 ? 's' : ''} offered to help',
-                    style: Work4MeTextStyle.postFooterAction
-                        .copyWith(letterSpacing: 0),
-                  ),
+                  child: offersCount == 0
+                      ? Text(
+                          'No neighbors offered yet',
+                          style: Work4MeTextStyle.postFooterAction
+                              .copyWith(letterSpacing: 0),
+                        )
+                      : Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 6.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(20.r),
+                            border: Border.all(
+                              color: epicBlue.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 22.w,
+                                height: 22.w,
+                                decoration: BoxDecoration(
+                                  color: epicBlue,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '$offersCount',
+                                  style: TextStyle(
+                                    fontSize: 11.spMin,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              8.horizontalSpace,
+                              Text(
+                                offersCount! > 1 ? 'Offers received' : 'Offer received',
+                                style: TextStyle(
+                                  fontSize: 13.spMin,
+                                  color: epicBlue,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              4.horizontalSpace,
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: 12.sp,
+                                color: epicBlue,
+                              ),
+                            ],
+                          ),
+                        ),
                 )
               : Padding(
                   padding: EdgeInsets.only(top: 4.0.h),
