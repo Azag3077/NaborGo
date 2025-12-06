@@ -233,6 +233,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       },
       onOpenMaps: () => notifier.openUserAddressOnMap(address!),
       onMoreOption: () => notifier.onMoreOption(context, offer, postId),
+      onEditOffer: offer != null ? () => notifier.onEditOffer(context, offer!, postId) : null,
       reference: reference?.split('-').first,
     );
   }

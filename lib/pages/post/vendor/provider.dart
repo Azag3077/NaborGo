@@ -143,4 +143,13 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final notifier = ref.read(communityTabProvider.notifier);
     notifier.onMoreOption(context, details, false, true, postId: postId);
   }
+  
+  void onEditOffer(BuildContext context, Offer offer, int postId) {
+    ref.read(navigationScreenProvider.notifier).showOfferBottomSheet(
+      context, 
+      postId, 
+      true, 
+      offer: offer,
+    );
+  }
 }
