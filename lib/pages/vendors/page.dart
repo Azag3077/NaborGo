@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../components/network_error_widget.dart';
 import '../../constants/color_constants.dart';
@@ -9,6 +11,25 @@ import '../../data/models/service.dart';
 import '../../utils/paginated_provider.dart';
 import 'components/cards.dart';
 import 'provider.dart';
+
+final currentLocationAddressProvider = FutureProvider.autoDispose<String>((ref) async {
+  try {
+    final position = await Geolocator.getCurrentPosition();
+    final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+    
+    if (placemarks.isNotEmpty) {
+      final place = placemarks.first;
+      final parts = [
+        if (place.subLocality != null && place.subLocality!.isNotEmpty) place.subLocality,
+        if (place.locality != null && place.locality!.isNotEmpty) place.locality,
+      ];
+      return parts.isNotEmpty ? parts.join(', ') : 'Current location';
+    }
+    return 'Current location';
+  } catch (e) {
+    return 'Current location';
+  }
+});
 
 class VendorsPage extends ConsumerWidget {
   const VendorsPage({super.key});
@@ -146,54 +167,106 @@ class VendorsPage extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: <Widget>[
                   SliverToBoxAdapter(
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            '${service.agentNounPlural} near you',
-                            style: const TextStyle(
-                              fontSize: 16.0,
-                              fontWeight: FontWeight.w500,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${service.agentNounPlural} near you',
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
-                          ),
+                            8.0.horizontalSpace,
+                            GestureDetector(
+                              onTap: () {
+                                // TODO: Add location picker dialog
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Location picker - coming soon')),
+                                );
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.0.w,
+                                  vertical: 6.0.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: epicBlue.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16.0.r),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.my_location,
+                                      size: 14.0.sp,
+                                      color: epicBlue,
+                                    ),
+                                    4.0.horizontalSpace,
+                                    Text(
+                                      'Change',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: epicBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        8.0.horizontalSpace,
-                        GestureDetector(
-                          onTap: () {
-                            // TODO: Add location picker dialog
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Location picker - coming soon')),
-                            );
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.0.w,
-                              vertical: 6.0.h,
+                        4.0.verticalSpace,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              size: 12.0.sp,
+                              color: Colors.grey.shade500,
                             ),
-                            decoration: BoxDecoration(
-                              color: epicBlue.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(16.0.r),
+                            4.0.horizontalSpace,
+                            Expanded(
+                              child: Consumer(
+                                builder: (context, ref, _) {
+                                  final addressAsync = ref.watch(currentLocationAddressProvider);
+                                  return addressAsync.when(
+                                    data: (address) => Text(
+                                      address,
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    loading: () => Text(
+                                      'Loading...',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    error: (_, __) => Text(
+                                      'Current location',
+                                      style: TextStyle(
+                                        fontSize: 12.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.my_location,
-                                  size: 14.0.sp,
-                                  color: epicBlue,
-                                ),
-                                4.0.horizontalSpace,
-                                Text(
-                                  'Change',
-                                  style: TextStyle(
-                                    fontSize: 12.0.spMin,
-                                    color: epicBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
