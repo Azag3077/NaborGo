@@ -105,27 +105,19 @@ class VendorsPage extends ConsumerWidget {
     final service = ModalRoute.of(context)!.settings.arguments as Service;
     final id = service.id;
     
-    // Watch selected address so provider rebuilds when it changes
-    final selectedAddress = ref.watch(selectedLocationAddressProvider);
-    debugPrint('DEBUG: VendorsPage build - selectedAddress: $selectedAddress');
-    
     final arg = (id, service.agentNoun);
     final stateAsyncValue = ref.watch(vendorsFutureNotifierProvider(arg));
     final notifier = ref.read(vendorsFutureNotifierProvider(arg).notifier);
     
-    // Use effect to handle address changes after first build
+    // Listen to address changes and trigger refresh (but don't rebuild widget)
     ref.listen<String?>(
       selectedLocationAddressProvider, 
       (previous, next) {
         debugPrint('DEBUG: ref.listen fired - previous: "$previous", next: "$next"');
-        // Only trigger refresh if previous is not null (skip initial build)
-        if (previous != null && previous != next) {
+        // Only trigger refresh if address actually changed
+        if (previous != next) {
           debugPrint('DEBUG: Address changed, triggering refresh');
-          // Use a small delay to ensure the provider has updated
-          Future.delayed(const Duration(milliseconds: 100), () {
-            debugPrint('DEBUG: Calling notifier.onRefresh(true)');
-            notifier.onRefresh(true);
-          });
+          notifier.onRefresh(true);
         }
       },
     );
