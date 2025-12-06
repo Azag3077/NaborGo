@@ -277,7 +277,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (!context.mounted) return;
 
     showSnackBar(
-      'Confirmation was success',
+      'Service start confirmed successfully',
       SnackBarType.success,
     );
 
