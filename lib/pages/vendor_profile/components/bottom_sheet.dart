@@ -16,6 +16,7 @@ import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
 import '../../../routers/router.dart';
 import '../../post_request/provider.dart';
+import '../../vendors/page.dart';
 
 final _isNowProvider = StateProvider.autoDispose<bool>((_) => true);
 
@@ -374,7 +375,11 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     );
 
     final state = ref.read(postRequestPageProvider);
-    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), null);
+    
+    // Get selected location address if user changed it, otherwise null (will use current location)
+    final selectedAddress = ref.read(selectedLocationAddressProvider);
+    
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), selectedAddress);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {

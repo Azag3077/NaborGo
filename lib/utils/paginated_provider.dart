@@ -26,16 +26,10 @@ abstract class PaginatedNotifier<T, Arg>
 
   @override
   Future<List<T>> build(Arg arg) async {
+    debugPrint('DEBUG: PaginatedNotifier.build called with arg=$arg');
     ref.onResume(onResume);
     
-    // Check if we already have data - if so, return it and refresh in background
-    final cachedData = state.valueOrNull;
-    if (cachedData != null && cachedData.isNotEmpty) {
-      // Refresh in background without blocking
-      Future.microtask(() => onRefresh());
-      return cachedData;
-    }
-    
+    debugPrint('DEBUG: Fetching data');
     return await _fetchData();
   }
 
@@ -96,12 +90,16 @@ abstract class PaginatedNotifier<T, Arg>
   }
 
   Future<void> onRefresh([bool showLoading = false]) async {
+    debugPrint('DEBUG: PaginatedNotifier.onRefresh called with showLoading=$showLoading');
     _pageNumber = 0;
     if (showLoading) {
+      debugPrint('DEBUG: Setting state to AsyncLoading');
       state = const AsyncLoading();
     } else {
+      debugPrint('DEBUG: Setting _didRefresh = true');
       _didRefresh = true;
     }
+    debugPrint('DEBUG: Calling ref.invalidateSelf()');
     ref.invalidateSelf();
     // await _fetchData();
   }
