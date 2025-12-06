@@ -62,6 +62,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.onEdit,
     this.statusMessage,
     this.onMoreOption,
+    this.onEditOffer,
     required this.onChatUser,
     required this.onCallUser,
     this.imageGridIsExpanded = true,
@@ -116,6 +117,7 @@ class MainDetailsPage extends ConsumerWidget {
   final VoidCallback? onCallUser;
   final VoidCallback? onEdit;
   final VoidCallback? onMoreOption;
+  final VoidCallback? onEditOffer;
   final RefreshCallback onRefresh;
 
   @override
@@ -236,7 +238,7 @@ class MainDetailsPage extends ConsumerWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: onMoreOption,
+                                onTap: onEditOffer ?? onMoreOption,
                                 borderRadius: BorderRadius.circular(8.r),
                                 child: Container(
                                   padding: EdgeInsets.all(6.sp),

@@ -429,56 +429,178 @@ void _showLocationPicker(BuildContext context, WidgetRef ref) {
   
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Enter Location'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: controller,
-            decoration: const InputDecoration(
-              hintText: 'e.g., Chevyview Estate, Lekki',
-              border: OutlineInputBorder(),
-            ),
-            autofocus: true,
-          ),
-          SizedBox(height: 16.h),
-          TextButton.icon(
-            onPressed: () {
-              debugPrint('DEBUG: User clicked "Use Current Location"');
-              // Reset to current location and refresh vendors
-              ref.read(selectedLocationAddressProvider.notifier).state = null;
-              debugPrint('DEBUG: Set selectedLocationAddressProvider to null');
-              debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
-              ref.invalidate(vendorsFutureNotifierProvider(arg));
-              Navigator.pop(context);
-            },
-            icon: const Icon(Icons.my_location),
-            label: const Text('Use Current Location'),
-          ),
-        ],
+    builder: (context) => Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.r),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+      child: Padding(
+        padding: EdgeInsets.all(24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Title with icon
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: epicBlue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    Icons.location_on,
+                    color: epicBlue,
+                    size: 24.sp,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Text(
+                  'Change Location',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 24.h),
+            
+            // Input field
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                hintText: 'Enter address or area name',
+                hintStyle: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 14.sp,
+                ),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Colors.grey.shade400,
+                ),
+                filled: true,
+                fillColor: Colors.grey.shade50,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(color: Colors.grey.shade200),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(color: epicBlue, width: 2),
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                  vertical: 14.h,
+                ),
+              ),
+              autofocus: true,
+            ),
+            SizedBox(height: 16.h),
+            
+            // Use current location button
+            InkWell(
+              onTap: () {
+                debugPrint('DEBUG: User clicked "Use Current Location"');
+                ref.read(selectedLocationAddressProvider.notifier).state = null;
+                debugPrint('DEBUG: Set selectedLocationAddressProvider to null');
+                debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
+                ref.invalidate(vendorsFutureNotifierProvider(arg));
+                Navigator.pop(context);
+              },
+              borderRadius: BorderRadius.circular(12.r),
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.my_location,
+                      size: 20.sp,
+                      color: epicBlue,
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      'Use Current Location',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: epicBlue,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 24.h),
+            
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      side: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final address = controller.text.trim();
+                      debugPrint('DEBUG: User entered address: "$address"');
+                      if (address.isNotEmpty) {
+                        ref.read(selectedLocationAddressProvider.notifier).state = address;
+                        debugPrint('DEBUG: Set selectedLocationAddressProvider to: $address');
+                        debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
+                        ref.invalidate(vendorsFutureNotifierProvider(arg));
+                      }
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: epicBlue,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: Text(
+                      'Confirm',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        TextButton(
-          onPressed: () {
-            final address = controller.text.trim();
-            debugPrint('DEBUG: User entered address: "$address"');
-            if (address.isNotEmpty) {
-              ref.read(selectedLocationAddressProvider.notifier).state = address;
-              debugPrint('DEBUG: Set selectedLocationAddressProvider to: $address');
-              // Refresh vendors list with new location
-              debugPrint('DEBUG: Invalidating vendorsFutureNotifierProvider');
-              ref.invalidate(vendorsFutureNotifierProvider(arg));
-            }
-            Navigator.pop(context);
-          },
-          child: const Text('Confirm'),
-        ),
-      ],
+      ),
     ),
   );
 }
