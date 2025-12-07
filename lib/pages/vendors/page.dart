@@ -19,17 +19,12 @@ final selectedLocationAddressProvider = StateProvider<String?>((ref) => null);
 // Provider that returns coordinates based on selected address or current location
 // Using family to force re-computation when location changes
 final selectedLocationCoordinatesProvider = FutureProvider.family.autoDispose<(double?, double?), String?>((ref, selectedAddress) async {
-  debugPrint('DEBUG: Getting location coordinates');
-  debugPrint('  Selected address: $selectedAddress');
-  
   if (selectedAddress != null && selectedAddress.isNotEmpty) {
     // User selected a custom address, geocode it to get coordinates
     try {
-      debugPrint('  Geocoding address: $selectedAddress');
       final locations = await locationFromAddress(selectedAddress);
       if (locations.isNotEmpty) {
         final location = locations.first;
-        debugPrint('  Geocoded coordinates: ${location.latitude}, ${location.longitude}');
         return (location.latitude, location.longitude);
       }
     } catch (e) {
@@ -39,7 +34,6 @@ final selectedLocationCoordinatesProvider = FutureProvider.family.autoDispose<(d
   
   // Use current location
   final position = ref.read(positionStateProvider);
-  debugPrint('  Using current position: ${position?.latitude}, ${position?.longitude}');
   return (position?.latitude, position?.longitude);
 });
 

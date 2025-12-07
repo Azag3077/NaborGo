@@ -32,12 +32,6 @@ class _AsyncNotifier extends PaginatedNotifier<VendorService, (int, String)> {
     final latitude = coordinates.$1;
     final longitude = coordinates.$2;
 
-    print('DEBUG: Fetching vendors with coordinates:');
-    print('  Selected Address: $selectedAddress');
-    print('  Latitude: $latitude');
-    print('  Longitude: $longitude');
-    print('  Service ID: ${arg.$1}');
-
     return await ServicesController.getVendorServices(
       serviceId: arg.$1,
       latitude: latitude,
