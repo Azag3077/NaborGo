@@ -182,7 +182,10 @@ class OrderCard extends StatelessWidget {
   Widget build(final BuildContext context) {
     final _CardVisuals visuals = _computeVisuals();
 
-    final String counterpartyLabel = isCurrentUserCustomer ? 'Vendor' : 'Customer';
+    // For post orders, use "Helper" instead of "Vendor" and "Neighbor" instead of "Customer"
+    final String counterpartyLabel = isCurrentUserCustomer 
+        ? (isRegularOrder ? 'Vendor' : 'Helper')
+        : (isRegularOrder ? 'Customer' : 'Neighbor');
     final String counterpartyName = name.split(' ').first;
 
     // Base card surface
