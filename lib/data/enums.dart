@@ -159,8 +159,9 @@ enum RegularOrderStatus {
         return const Color(0xFF006064); // Teal
       case $Accepted:
       case $PendingStartConfirmation:
-      case $Started:
         return const Color(0xFF1E63F0); // Blue
+      case $Started:
+        return const Color(0xFF9C27B0); // Purple - service in progress
       case $AwaitingPayment:
         return const Color(0xFFEF6C00); // Orange
       case $Completed:

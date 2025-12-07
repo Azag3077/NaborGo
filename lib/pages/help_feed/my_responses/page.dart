@@ -4,11 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../components/error_banner.dart';
 import '../../../../components/scrollview.dart';
+import '../../../../constants/color_constants.dart';
 import '../../../../screens/home_screen/customer/components/home_card.dart';
 import '../../../../screens/navigation_bar_screen/bottom_nav_visibility_provider.dart';
 import '../../../../utils/providers.dart';
 import '../../unauthenticated/page.dart';
 import '../components/empty_feed.dart';
+import '../providers.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
@@ -84,9 +86,62 @@ class _MyResponseTabState extends ConsumerState<MyResponseTab> {
       },
       data: (data) {
         if (data.data.isEmpty && !hasErrorWithData) {
-          return EmptyFeedPage(
-            onPostFeed: () => notifier.onPostFeed(context),
-            isCustomer: userProfile.roleNames.first.isCurrentUserCustomer,
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 32.w),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(24.r),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.volunteer_activism_rounded,
+                      size: 64.sp,
+                      color: epicBlue,
+                    ),
+                  ),
+                  24.verticalSpace,
+                  Text(
+                    'No Offers Yet',
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey.shade900,
+                    ),
+                  ),
+                  12.verticalSpace,
+                  Text(
+                    'When you offer to help neighbors with their requests, your offers will appear here',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      color: Colors.grey.shade600,
+                      height: 1.5,
+                    ),
+                  ),
+                  32.verticalSpace,
+                  FilledButton.icon(
+                    onPressed: () {
+                      // Switch to Feed tab
+                      ref.read(helpFeedPageTabIndexStateProvider.notifier).state = 0;
+                    },
+                    icon: const Icon(Icons.explore_rounded),
+                    label: const Text('Browse Neighbor Requests'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: epicBlue,
+                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           );
         }
 

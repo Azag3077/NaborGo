@@ -235,6 +235,7 @@ class VendorPostDetails {
       this.vendorPhotoFileUri,
       required this.vendorAverageRating,
       required this.customerAddress,
+      this.vendorUserId,
       required this.createdOn,
       required this.acceptedDate,
       this.completedDate,
@@ -252,6 +253,7 @@ class VendorPostDetails {
   final String? vendorPhotoFileUri;
   final double? vendorAverageRating;
   final String? customerAddress;
+  final String? vendorUserId;
   final DateTime createdOn;
   final DateTime? acceptedDate;
   final DateTime? completedDate;
@@ -271,6 +273,7 @@ class VendorPostDetails {
       vendorPhotoFileUri: json['vendorPhotoFileUri'],
       vendorAverageRating: (json['vendorAverageRating'] as num?)?.toDouble(),
       customerAddress: json['customerAddress'],
+      vendorUserId: json['vendorUserId'],
   content: json['content'],
   createdOn: parseUtcSafe(json['createdOn']),
   acceptedDate: parseUtcNullable(json['acceptedDate']),
@@ -395,6 +398,7 @@ class CustomerPostDetails {
     this.customerPhotoFileUri,
     this.customerAverageRating,
     this.customerAddress,
+    this.customerUserId,
     required this.createdOn,
     required this.acceptedDate,
     this.completedDate,
@@ -411,6 +415,7 @@ class CustomerPostDetails {
   final String? customerPhotoFileUri;
   final double? customerAverageRating;
   final String? customerAddress;
+  final String? customerUserId;
   final DateTime createdOn;
   final DateTime acceptedDate;
   final DateTime? completedDate;
@@ -429,6 +434,7 @@ class CustomerPostDetails {
       customerPhotoFileUri: json['customerPhotoFileUri'],
       customerAverageRating: customerRating == null ? null : (customerRating as num).toDouble(),
       customerAddress: json['customerAddress'],
+      customerUserId: json['customerUserId'],
   createdOn: parseUtcSafe(json['createdOn']),
   acceptedDate: parseUtcSafe(json['acceptedDate']),
   completedDate: parseUtcNullable(json['completedDate']),
@@ -448,6 +454,7 @@ class CustomerPostDetails {
     String? customerPhotoFileUri,
     double? customerAverageRating,
     String? customerAddress,
+    String? customerUserId,
     DateTime? createdOn,
     DateTime? acceptedDate,
     DateTime? completedDate,
@@ -465,6 +472,7 @@ class CustomerPostDetails {
       customerAverageRating:
           customerAverageRating ?? this.customerAverageRating,
       customerAddress: customerAddress ?? this.customerAddress,
+      customerUserId: customerUserId ?? this.customerUserId,
       createdOn: createdOn ?? this.createdOn,
       acceptedDate: acceptedDate ?? this.acceptedDate,
       completedDate: completedDate ?? this.completedDate,

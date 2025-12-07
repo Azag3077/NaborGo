@@ -79,6 +79,8 @@ class OrderCard extends StatelessWidget {
     switch (status) {
       case RegularOrderStatus.$Accepted:
         return const Color(0xFF1E63F0); // blue
+      case RegularOrderStatus.$Started:
+        return const Color(0xFF9C27B0); // purple - service in progress
       case RegularOrderStatus.$Completed:
         return const Color(0xFF1AAE6F); // green
       case RegularOrderStatus.$Cancelled:

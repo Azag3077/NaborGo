@@ -65,6 +65,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.onEditOffer,
     required this.onChatUser,
     required this.onCallUser,
+    this.onTapProfile,
     this.imageGridIsExpanded = true,
     required this.onViewDisputeThread,
     required this.toggleImageGridExpansion,
@@ -92,6 +93,7 @@ class MainDetailsPage extends ConsumerWidget {
   final VoidCallback toggleImageGridExpansion;
   final VoidCallback onOpenMaps;
   final VoidCallback onViewDisputeThread;
+  final VoidCallback? onTapProfile;
 
   /// For customers with pending status
   final List<InterestedHelper>? interestedHelpers;
@@ -345,6 +347,7 @@ class MainDetailsPage extends ConsumerWidget {
                     averageRating: averageRating,
                     onChatUser: onChatUser,
                     onCallUser: onCallUser,
+                    onTapProfile: onTapProfile,
                   ),
                   if (isCurrentUserCustomer &&
                       status.isCompleted &&

@@ -91,8 +91,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     statusDateChanged: statusDateChanged,
                     isCurrentUserCustomer: order.isCurrentUserCustomer,
                     chatCount: unreadChatCount,
-                    // TODO: Replace with real value
-                    averageRating: 2.3,
+                    // TODO: Add customer rating when available from backend
+                    averageRating: null,
                     // TODO: Replace with real value
                     distance: 23,
                     onChatUser: () => mainNotifier.enterUserChatPage(
