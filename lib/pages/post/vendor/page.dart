@@ -235,6 +235,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onMoreOption: () => notifier.onMoreOption(context, offer, postId),
       onEditOffer: offer != null ? () => notifier.onEditOffer(context, offer!, postId) : null,
       reference: reference?.split('-').first,
+      onTapProfile: orderId != null ? () => notifier.onTapCustomerProfile(context) : null,
     );
   }
 }

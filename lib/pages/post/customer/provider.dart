@@ -8,6 +8,7 @@ import '../../../data/models/offer.dart';
 import '../../../data/models/orders.dart';
 import '../../../data/network/api_services/customer_offer.dart';
 import '../../../data/network/api_services/orders.dart';
+import '../../../data/network/api_services/services.dart';
 import '../../../data/network/storage/storage.dart';
 import '../../../routers/router.dart';
 import '../../../screens/navigation_bar_screen/provider.dart';
@@ -167,6 +168,46 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
 
   void onOfferProfile(BuildContext context, InterestedHelper offer) =>
       pushNamed(context, HelperProfilePreviewPage.routeName, arguments: offer);
+
+  Future<void> onTapHelperProfile(BuildContext context) async {
+    final details = ref.read(vendorPostDetailsFutureProvider(arg)).valueOrNull;
+    if (details == null || details.vendorUserId == null) {
+      showSnackBar('Helper profile not available', SnackBarType.info);
+      return;
+    }
+
+    showSpinnerDialog(context, canPop: false);
+
+    try {
+      final userProfile = await ServicesController.getUserProfile(details.vendorUserId!);
+      
+      if (!context.mounted) return;
+      pop(context);
+
+      final helper = InterestedHelper(
+        id: 0,
+        name: details.vendorName,
+        photoFileUri: details.vendorPhotoFileUri ?? '',
+        distanceAwayInMetres: 0,
+        neighborhood: details.customerAddress ?? '',
+        response: null,
+        price: details.price?.toDouble() ?? 0.0,
+        averageRating: userProfile['averageRating'] != null 
+            ? (userProfile['averageRating'] as num).toDouble() 
+            : details.vendorAverageRating,
+        reviewCount: null,
+        completedJobCount: userProfile['completedJobCount'] ?? 0,
+        userId: details.vendorUserId!,
+        createdOn: details.createdOn,
+      );
+      
+      pushNamed(context, HelperProfilePreviewPage.routeName, arguments: helper);
+    } catch (e) {
+      if (!context.mounted) return;
+      pop(context);
+      showSnackBar('Failed to load helper profile', SnackBarType.error);
+    }
+  }
 
   Future<void> onIgnoreOffer(BuildContext context, int offerId) async {
     final userId = ref.read(userProfileProvider)!.id;

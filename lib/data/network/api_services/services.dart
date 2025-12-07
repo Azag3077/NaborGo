@@ -4,6 +4,7 @@ import '../../models/review.dart';
 import '../../models/service.dart';
 import '../../models/vendor_profile.dart';
 import '../../models/vendor_service.dart';
+import '../../models/vendor_service_full_details.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
@@ -69,6 +70,18 @@ abstract class ServicesController {
     final response = await DioClient.dio.get(path);
 
     return VendorProfile.fromJson(response.data);
+  }
+
+  static Future<VendorServiceFullDetails> getVendorServiceFullDetails(String vendorServiceId) async {
+    final path = '$vendorServicesEndpoint/$vendorServiceId/full-details';
+    final response = await DioClient.dio.get(path);
+
+    return VendorServiceFullDetails.fromJson(response.data);
+  }
+
+  static Future<Map<String, dynamic>> getUserProfile(String userId) async {
+    final response = await DioClient.dio.get('/users/$userId');
+    return response.data;
   }
 
   static Future<VendorUser> getVendorUser() async {

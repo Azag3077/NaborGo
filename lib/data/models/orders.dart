@@ -151,6 +151,8 @@ class CustomerOrderDetails {
     this.serviceName,
     this.phoneNumber,
     this.serviceAgentNoun,
+    this.vendorUserId,
+    this.vendorServiceId,
   });
 
   final String? serviceName;
@@ -177,6 +179,8 @@ class CustomerOrderDetails {
   final RegularOrder? order;
   final String? phoneNumber;
   final String? serviceAgentNoun;
+  final String? vendorUserId;
+  final String? vendorServiceId;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -206,6 +210,8 @@ class CustomerOrderDetails {
       order: hasExtra ? RegularOrder.fromJson(json) : null,
       phoneNumber: json['phoneNumber'],
       serviceAgentNoun: json['serviceAgentNoun'],
+      vendorUserId: json['vendorUserId'],
+      vendorServiceId: json['vendorServiceId'],
     );
   }
 
@@ -234,6 +240,8 @@ class CustomerOrderDetails {
     RegularOrder? order,
     String? phoneNumber,
     String? serviceAgentNoun,
+    String? vendorUserId,
+    String? vendorServiceId,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -263,6 +271,8 @@ class CustomerOrderDetails {
       startDate: startDate ?? this.startDate,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       serviceAgentNoun: serviceAgentNoun ?? this.serviceAgentNoun,
+      vendorUserId: vendorUserId ?? this.vendorUserId,
+      vendorServiceId: vendorServiceId ?? this.vendorServiceId,
     );
   }
 
@@ -292,6 +302,8 @@ class CustomerOrderDetails {
       startDate: details.startDate,
       phoneNumber: details.phoneNumber,
       serviceAgentNoun: details.serviceAgentNoun,
+      vendorUserId: details.vendorUserId,
+      vendorServiceId: details.vendorServiceId,
     );
   }
 }

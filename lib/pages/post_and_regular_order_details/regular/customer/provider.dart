@@ -10,13 +10,16 @@ import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../data/network/api_services/services.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/customer/provider.dart';
 import '../../../rate_vendor/page.dart';
+import '../../../vendor_profile/page.dart';
 import '../../../vendor_profile/components/bottom_sheet.dart';
+import '../../../../data/models/vendor_service.dart';
 import '../../providers.dart';
 import 'abs_provider.dart';
 
@@ -415,6 +418,65 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (ref.exists(_stateProvider)) {
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateOnHold(arg.orderId, true);
+    }
+  }
+
+  Future<void> onTapVendorProfile(BuildContext context) async {
+    final details = state.value;
+    if (details == null) return;
+
+    // Check if we have the required data to navigate to vendor profile
+    final vendorServiceId = details.vendorServiceId;
+    
+    if (vendorServiceId == null) {
+      showSnackBar(
+        'Vendor profile not available',
+        SnackBarType.info,
+      );
+      return;
+    }
+
+    // Show loading indicator
+    showSpinnerDialog(context, canPop: false);
+
+    try {
+      // Fetch full vendor service details from the API
+      final vendorProfile = await ServicesController.getVendorServiceFullDetails(vendorServiceId);
+
+      if (!context.mounted) return;
+      pop(context);
+
+      // Create VendorService object from the fetched data
+      final vendorService = VendorService(
+        id: vendorServiceId,
+        name: vendorProfile.name,
+        minutesToArrive: null,
+        rating: vendorProfile.rating,
+        totalReviewCount: vendorProfile.totalReviewCount,
+        photoUri: vendorProfile.photoUri,
+        completedJobCount: vendorProfile.completedJobCount,
+      );
+
+      // Navigate to vendor profile with the vendor service data
+      // The profile page expects (VendorService, serviceId, agentNoun)
+      // Pass -1 for serviceId to indicate read-only mode (no 'Make a request' button)
+      pushNamed(
+        context,
+        VendorProfilePage.routeName,
+        arguments: (
+          vendorService,
+          -1, // Read-only mode - hides 'Make a request' button
+          details.serviceAgentNoun ?? 'Vendor',
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      pop(context);
+      
+      showSnackBar(
+        'Failed to load vendor profile',
+        SnackBarType.error,
+      );
     }
   }
 }

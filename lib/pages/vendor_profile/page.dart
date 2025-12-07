@@ -92,6 +92,30 @@ class VendorProfilePage extends ConsumerWidget {
           totalReviews: service.totalReviewCount,
           isVerified: true,
         ),
+        actions: serviceId == -1 ? [
+          Padding(
+            padding: EdgeInsets.only(right: 8.0.w),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: CloseButton(
+                onPressed: () => pop(context),
+                style: IconButton.styleFrom(
+                  iconSize: 20.0.spMin,
+                ),
+              ),
+            ),
+          ),
+        ] : null,
       ),
       body: Column(
         children: <Widget>[
@@ -393,7 +417,7 @@ class VendorProfilePage extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (!isLoading)
+          if (!isLoading && serviceId != -1)
             SafeArea(
               child: Container(
                 padding: EdgeInsets.all(16.0.sp),

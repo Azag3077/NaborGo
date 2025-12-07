@@ -101,12 +101,12 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       isOnHold: isOnHold,
                       statusDateChanged: statusDateChanged,
                       chatCount: unreadChatCount,
-                      // TODO: Replace with real value
-                      averageRating: 2.3,
+                      averageRating: details?.vendorAverageRating,
                       onChatUser: () => mainNotifier.enterUserChatPage(
                           context, username, profileImage, false, details?.phoneNumber),
                       onCallUser: () => mainNotifier.showCallUserModal(
                           context, username, details?.phoneNumber),
+                      onTapProfile: () => pageNotifier.onTapVendorProfile(context),
                     ),
                     if (status.isCompleted && !(details?.hasReviewed ?? true))
                       ReviewLayout(

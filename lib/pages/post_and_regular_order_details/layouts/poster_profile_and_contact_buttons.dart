@@ -30,6 +30,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
     required this.chatCount,
     this.onChatUser,
     this.onCallUser,
+    this.onTapProfile,
   });
 
   final String userType;
@@ -47,6 +48,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
   final int? chatCount;
   final VoidCallback? onChatUser;
   final VoidCallback? onCallUser;
+  final VoidCallback? onTapProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +66,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
             ProfileImage(
               imageUrl: imageUrl,
               dimension: 48.0.w,
+              onTap: onTapProfile,
             ),
             Expanded(
               child: Column(

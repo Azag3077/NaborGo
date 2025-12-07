@@ -7,6 +7,7 @@ import '../../../data/models/offer.dart';
 import '../../../data/models/orders.dart';
 import '../../../data/network/api_services/dispute.dart';
 import '../../../data/network/api_services/orders.dart';
+import '../../../data/network/api_services/services.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
 import '../../../routers/app_routes.dart';
@@ -16,6 +17,7 @@ import '../../../utils/snack_bar.dart';
 import '../../dispute/page.dart';
 import '../../help_feed/community/provider.dart';
 import '../../help_feed/my_responses/provider.dart';
+import '../../helper_profile_preview/page.dart';
 import '../../issue_report/page.dart';
 import '../../order_details/providers.dart';
 import '../../order_details/regular/customer/provider.dart';
@@ -151,5 +153,45 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       true, 
       offer: offer,
     );
+  }
+
+  Future<void> onTapCustomerProfile(BuildContext context) async {
+    final details = ref.read(customerPostDetailsFutureProvider(arg)).valueOrNull;
+    if (details == null || details.customerUserId == null) {
+      showSnackBar('Customer profile not available', SnackBarType.info);
+      return;
+    }
+
+    showSpinnerDialog(context, canPop: false);
+
+    try {
+      final userProfile = await ServicesController.getUserProfile(details.customerUserId!);
+      
+      if (!context.mounted) return;
+      pop(context);
+
+      final helper = InterestedHelper(
+        id: 0,
+        name: details.customerName,
+        photoFileUri: details.customerPhotoFileUri ?? '',
+        distanceAwayInMetres: 0,
+        neighborhood: details.customerAddress ?? '',
+        response: null,
+        price: 0.0,
+        averageRating: userProfile['averageRating'] != null 
+            ? (userProfile['averageRating'] as num).toDouble() 
+            : details.customerAverageRating,
+        reviewCount: null,
+        completedJobCount: userProfile['completedJobCount'] ?? 0,
+        userId: details.customerUserId!,
+        createdOn: details.createdOn,
+      );
+      
+      pushNamed(context, HelperProfilePreviewPage.routeName, arguments: helper);
+    } catch (e) {
+      if (!context.mounted) return;
+      pop(context);
+      showSnackBar('Failed to load customer profile', SnackBarType.error);
+    }
   }
 }
