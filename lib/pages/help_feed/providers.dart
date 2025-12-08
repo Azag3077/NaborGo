@@ -18,6 +18,7 @@ import '../order_details/providers.dart';
 import 'community/provider.dart';
 import 'components/bottom_sheet.dart';
 import 'my_post/provider.dart';
+import 'my_responses/provider.dart';
 
 abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
   Future<void> onMoreOption(
@@ -62,9 +63,10 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
       case PostAction.delete:
         return _onDelete(
           context,
-          postId ?? details.id,
+          isOwner ? (postId ?? details.id) : details.id,
           isOwner,
           shouldPopPage,
+          postId: postId,
         );
       case PostAction.report:
         return _onReport(context, details);
@@ -109,10 +111,11 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
 
   Future<void> _onDelete(
     BuildContext context,
-    int postId,
+    int id,
     bool isOwner,
-    bool shouldPopPage,
-  ) async {
+    bool shouldPopPage, {
+    int? postId,
+  }) async {
     final name = isOwner ? 'post' : 'offer';
     final canDelete = await showDialog<bool?>(
       context: context,
@@ -128,7 +131,7 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     if (canDelete != true || !context.mounted) return;
 
     showSpinnerDialog(context);
-    final result = await FeedController.deletePostOrOffer(postId, isOwner);
+    final result = await FeedController.deletePostOrOffer(id, isOwner);
 
     if (!context.mounted) return;
 
@@ -141,23 +144,32 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
       );
     }
 
-    if (isOwner) {
-      if (shouldPopPage) {
-        pop(context);
-        await Future.delayed(const Duration(seconds: 1));
-      }
+    // Pop the page if needed (for detail pages)
+    if (shouldPopPage) {
+      pop(context);
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
 
+    if (isOwner) {
       if (ref.exists(myPostTabProvider)) {
-        ref.read(myPostTabProvider.notifier).removeSingle(postId);
+        ref.read(myPostTabProvider.notifier).removeSingle(id);
       }
       if (ref.exists(communityTabProvider)) {
-        ref.read(communityTabProvider.notifier).removeSingle(postId);
+        ref.read(communityTabProvider.notifier).removeSingle(id);
       }
     } else {
-      const status = RegularOrderStatus.$Available;
-      final notifier = ref.read(communityTabProvider.notifier);
-      notifier.updateStatus(postId, status);
-      ref.invalidate(postAddressAndFilesFutureProvider(postId));
+      // When deleting an offer, id is the offer ID
+      if (ref.exists(myResponseTabProvider)) {
+        ref.read(myResponseTabProvider.notifier).removeSingle(id);
+      }
+      // Update community tab with post ID - set hasSubmittedOffer to false
+      if (postId != null && ref.exists(communityTabProvider)) {
+        const status = RegularOrderStatus.$Available;
+        ref.read(communityTabProvider.notifier).updateStatus(postId, status, hasSubmittedOffer: false);
+      }
+      if (postId != null) {
+        ref.invalidate(postAddressAndFilesFutureProvider(postId));
+      }
     }
   }
 

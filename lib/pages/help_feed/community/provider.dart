@@ -97,7 +97,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     controller.animateTo(0, duration: Durations.long2, curve: Curves.linear);
   }
 
-  void updateStatus(int postId, RegularOrderStatus status) {
+  void updateStatus(int postId, RegularOrderStatus status, {bool? hasSubmittedOffer}) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -106,7 +106,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     if (item == null) return;
 
     data[data.indexOf(item)] =
-        item.copyWith(status: status, hasSubmittedOffer: true);
+        item.copyWith(status: status, hasSubmittedOffer: hasSubmittedOffer ?? true);
 
     final value = state.value!.copyWith(data: data);
     state = AsyncData(value);

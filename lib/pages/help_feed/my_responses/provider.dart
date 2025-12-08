@@ -46,6 +46,15 @@ class _AsyncNotifier extends PaginatedAsyncNotifier<FeedResponse> {
     state = AsyncData(value);
   }
 
+  void removeSingle(int offerId) {
+    if (!state.hasValue) return;
+
+    final data = state.value!.data;
+    data.removeWhere((e) => e.id == offerId);
+    final value = state.value!.copyWith(data: [...data]);
+    state = AsyncData(value);
+  }
+
   void onPressed(BuildContext context, FeedResponse feed) {
     pushNamed(
       context,
