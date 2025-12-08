@@ -39,7 +39,7 @@ class EditProfileScreen extends ConsumerWidget {
     final isEmail = ModalRoute.of(context)!.settings.arguments as bool;
 
     if (isEmail) {
-      title = 'Edit email';
+      title = 'Change Email';
       label = 'email address';
       value = userProfile.email ?? '';
       fieldLabel = 'Email';
@@ -48,7 +48,7 @@ class EditProfileScreen extends ConsumerWidget {
       keyboardType = TextInputType.emailAddress;
       validator = Validator.validateEmail;
     } else {
-      title = 'Edit phone number';
+      title = 'Change Phone Number';
       label = 'phone number';
       value = userProfile.phoneNumber;
       fieldLabel = 'Phone number';
