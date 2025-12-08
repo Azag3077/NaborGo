@@ -53,6 +53,15 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
     final currentTabIndex = ref.watch(helpFeedPageTabIndexStateProvider);
     final userRole = ref.read(userProfileProvider)!.roleNames.first;
 
+    // Sync TabController with state provider
+    if (_tabController.index != currentTabIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _tabController.index != currentTabIndex) {
+          _tabController.animateTo(currentTabIndex);
+        }
+      });
+    }
+
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,
@@ -85,7 +94,9 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                     label: 'Feed',
                     icon: Icons.group_rounded,
                     isSelected: currentTabIndex == 0,
-                    onTap: () => _tabController.animateTo(0),
+                    onTap: () {
+                      ref.read(helpFeedPageTabIndexStateProvider.notifier).state = 0;
+                    },
                   ),
                   if (userRole.isCurrentUserCustomer) ...[
                     SizedBox(width: 4.w),
@@ -93,7 +104,9 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                       label: 'My Posts',
                       icon: Icons.edit_note_rounded,
                       isSelected: currentTabIndex == 1,
-                      onTap: () => _tabController.animateTo(1),
+                      onTap: () {
+                        ref.read(helpFeedPageTabIndexStateProvider.notifier).state = 1;
+                      },
                     ),
                   ],
                   SizedBox(width: 4.w),
@@ -101,7 +114,10 @@ class _HelpFeedPageState extends ConsumerState<HelpFeedPage>
                     label: 'Offers',
                     icon: Icons.message_rounded,
                     isSelected: currentTabIndex == (userRole.isCurrentUserCustomer ? 2 : 1),
-                    onTap: () => _tabController.animateTo(userRole.isCurrentUserCustomer ? 2 : 1),
+                    onTap: () {
+                      final targetIndex = userRole.isCurrentUserCustomer ? 2 : 1;
+                      ref.read(helpFeedPageTabIndexStateProvider.notifier).state = targetIndex;
+                    },
                   ),
                 ],
               ),

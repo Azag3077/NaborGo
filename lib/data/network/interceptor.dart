@@ -345,10 +345,17 @@ class CustomInterceptor extends Interceptor {
       case DioExceptionType.badResponse:
         if (err.response?.data is Map) {
           title = err.response?.data['title'] ?? 'Unknown error';
-          message =
-              err.response?.data['Message'] ?? 'An unknown error occurred';
+          final backendMessage = err.response?.data['Message'] ?? 'An unknown error occurred';
           errors = err.response?.data['errors'];
           type = err.response?.data['ErrorType'];
+          
+          // Only show backend message if ErrorType is "Client"
+          // For other error types (ApplicationError, ServerError, etc.), show generic message
+          if (type != null && type.toLowerCase() == 'client') {
+            message = backendMessage;
+          } else {
+            message = 'Something went wrong. Please try again later.';
+          }
         } else {
           final msg = err.response?.data;
           title = 'Unknown error';
