@@ -506,6 +506,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
           break;
       }
     } catch (e) {
+      debugPrint('[${provider.name} Sign-In] Error: $e');
       showSnackBar(
         'Unable to login with ${provider.name} at the'
         'moment, pls login with email and password',
