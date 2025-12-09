@@ -159,16 +159,9 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     );
   }
 
-  Future<void> onOfferHelp(BuildContext context, int postId) async {
+  void onOfferHelp(BuildContext context, int postId) {
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'offer help')) return;
-
-    // Check if user needs to verify identity
-    final needsVerification = await _checkIfVerificationNeeded(context);
-    if (needsVerification) {
-      _showVerificationDialog(context);
-      return;
-    }
 
     ref
         .read(navigationScreenProvider.notifier)

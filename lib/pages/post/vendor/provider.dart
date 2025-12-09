@@ -70,16 +70,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   void toggleImageGridExpansion() =>
       state = state.copyWith(imageGridIsExpanded: !state.imageGridIsExpanded);
 
-  Future<void> onPostOffer(BuildContext context) async {
+  void onPostOffer(BuildContext context) {
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'offer help')) return;
-
-    // Check if user needs to verify identity
-    final needsVerification = await _checkIfVerificationNeeded(context);
-    if (needsVerification) {
-      _showVerificationDialog(context);
-      return;
-    }
 
     ref
         .read(navigationScreenProvider.notifier)
