@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "175301172459-6a25igpdhaq25kkiqmpeh8se1p2q1i7c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inchperfy.naborgo.dev",
+            "certificate_hash": "1168b197a47336b5aee8fdcc57d2f4057e7ec50d"
+          }
+        },
+        {
+          "client_id": "175301172459-kqt5k7osdbprs1hgmltgl2vckjv1eh3h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inchperfy.naborgo.dev",
+            "certificate_hash": "e7dd54946c4bc70ebcb37140e77281c03b1eafa3"
+          }
+        },
+        {
           "client_id": "175301172459-tc3m1u177it7lce6gvths694mu46v08o.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

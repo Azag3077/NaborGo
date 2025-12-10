@@ -97,7 +97,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     controller.animateTo(0, duration: Durations.long2, curve: Curves.linear);
   }
 
-  void updateStatus(int postId, RegularOrderStatus status) {
+  void updateStatus(int postId, RegularOrderStatus status, {bool? hasSubmittedOffer}) {
     if (!state.hasValue) return;
 
     final data = state.value!.data;
@@ -106,7 +106,7 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     if (item == null) return;
 
     data[data.indexOf(item)] =
-        item.copyWith(status: status, hasSubmittedOffer: true);
+        item.copyWith(status: status, hasSubmittedOffer: hasSubmittedOffer ?? true);
 
     final value = state.value!.copyWith(data: data);
     state = AsyncData(value);
@@ -159,44 +159,13 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     );
   }
 
-  Future<void> onOfferHelp(BuildContext context, int postId) async {
+  void onOfferHelp(BuildContext context, int postId) {
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'offer help')) return;
-
-    // Check if user needs to verify identity
-    final needsVerification = await _checkIfVerificationNeeded(context);
-    if (needsVerification) {
-      _showVerificationDialog(context);
-      return;
-    }
 
     ref
         .read(navigationScreenProvider.notifier)
         .showOfferBottomSheet(context, postId, false);
-  }
-
-  Future<bool> _checkIfVerificationNeeded(BuildContext context) async {
-    final userProfile = ref.read(userProfileProvider);
-
-    // First check the cached value from login
-    if (userProfile?.isDocumentVerified == true) {
-      return false;
-    }
-
-    // Then check the API to get the latest status
-    try {
-      final document = await DocumentsService.getDocuments();
-
-      // Check if document exists and is approved
-      if (document != null && document.status.isApproved) {
-        return false;
-      }
-    } catch (e) {
-      // If there's an error, require verification
-      debugPrint('Error checking document verification: $e');
-    }
-
-    return true;
   }
 
   void _showVerificationDialog(BuildContext context) async {
@@ -223,14 +192,14 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     IconData icon;
     bool showVerifyButton;
 
-    if (allDocsUploaded && document!.status.isRejected) {
+    if (allDocsUploaded && document.status.isRejected) {
       // Documents rejected - allow retry
       title = 'Verification Rejected';
       content = 'Your identity verification was rejected. Please review your documents and try again with accurate information.';
       primaryButtonText = 'Start Again';
       icon = Icons.error_outline;
       showVerifyButton = true;
-    } else if (allDocsUploaded && !document!.status.isApproved) {
+    } else if (allDocsUploaded && !document.status.isApproved) {
       // Documents submitted, pending review
       title = 'Under Review';
       content = 'Your identity verification documents are currently being reviewed. This usually takes 30 minutes or less.\n\nYou\'ll receive a notification once your documents are approved.';
