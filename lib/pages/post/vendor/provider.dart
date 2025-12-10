@@ -79,30 +79,6 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
         .showOfferBottomSheet(context, arg, true);
   }
 
-  Future<bool> _checkIfVerificationNeeded(BuildContext context) async {
-    final userProfile = ref.read(userProfileProvider);
-
-    // First check the cached value from login
-    if (userProfile?.isDocumentVerified == true) {
-      return false;
-    }
-
-    // Then check the API to get the latest status
-    try {
-      final document = await DocumentsService.getDocuments();
-
-      // Check if document exists and is approved
-      if (document != null && document.status.isApproved) {
-        return false;
-      }
-    } catch (e) {
-      // If there's an error, require verification
-      debugPrint('Error checking document verification: $e');
-    }
-
-    return true;
-  }
-
   void _showVerificationDialog(BuildContext context) async {
     // Fetch document status to pass to verification page
     Document? document;

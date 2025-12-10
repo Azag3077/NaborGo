@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/animated_widgets.dart';
 import '../../../components/buttons.dart';
+import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/num.dart';
 import '../../../data/enums.dart';
@@ -93,8 +94,69 @@ class ActionButton extends StatelessWidget {
             text = 'Update Offer';
             icon = Icon(Icons.edit_rounded, size: 20.sp);
           } else {
-            text = 'Offer help';
-            icon = Icon(Icons.send_rounded, size: 20.sp);
+            text = 'Offer Help';
+            icon = Icon(Icons.volunteer_activism_rounded, size: 20.sp);
+            extra = Container(
+              padding: EdgeInsets.symmetric(
+                vertical: 12.0.h,
+                horizontal: 16.0.w,
+              ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    epicBlue.withOpacity(0.05),
+                    epicBlue.withOpacity(0.1),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(12.0.r),
+                border: Border.all(
+                  color: epicBlue.withOpacity(0.2),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(8.sp),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 18.sp,
+                      color: epicBlue,
+                    ),
+                  ),
+                  12.0.horizontalSpace,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Help your neighbor earn rewards',
+                          style: TextStyle(
+                            fontSize: 13.5.spMin,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade800,
+                          ),
+                        ),
+                        4.0.verticalSpace,
+                        Text(
+                          'Set your price and offer assistance',
+                          style: TextStyle(
+                            fontSize: 12.spMin,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
           }
           callback = onPostOffer;
 

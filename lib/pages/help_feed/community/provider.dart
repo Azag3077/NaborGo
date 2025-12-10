@@ -168,30 +168,6 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
         .showOfferBottomSheet(context, postId, false);
   }
 
-  Future<bool> _checkIfVerificationNeeded(BuildContext context) async {
-    final userProfile = ref.read(userProfileProvider);
-
-    // First check the cached value from login
-    if (userProfile?.isDocumentVerified == true) {
-      return false;
-    }
-
-    // Then check the API to get the latest status
-    try {
-      final document = await DocumentsService.getDocuments();
-
-      // Check if document exists and is approved
-      if (document != null && document.status.isApproved) {
-        return false;
-      }
-    } catch (e) {
-      // If there's an error, require verification
-      debugPrint('Error checking document verification: $e');
-    }
-
-    return true;
-  }
-
   void _showVerificationDialog(BuildContext context) async {
     // Fetch document status to pass to verification page
     Document? document;
@@ -216,14 +192,14 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     IconData icon;
     bool showVerifyButton;
 
-    if (allDocsUploaded && document!.status.isRejected) {
+    if (allDocsUploaded && document.status.isRejected) {
       // Documents rejected - allow retry
       title = 'Verification Rejected';
       content = 'Your identity verification was rejected. Please review your documents and try again with accurate information.';
       primaryButtonText = 'Start Again';
       icon = Icons.error_outline;
       showVerifyButton = true;
-    } else if (allDocsUploaded && !document!.status.isApproved) {
+    } else if (allDocsUploaded && !document.status.isApproved) {
       // Documents submitted, pending review
       title = 'Under Review';
       content = 'Your identity verification documents are currently being reviewed. This usually takes 30 minutes or less.\n\nYou\'ll receive a notification once your documents are approved.';
