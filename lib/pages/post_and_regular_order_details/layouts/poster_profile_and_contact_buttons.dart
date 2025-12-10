@@ -52,13 +52,40 @@ class PosterProfileAndContactLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Make the label more friendly and neighborly
+    String friendlyLabel = userType;
+    if (userType == 'Poster Details') {
+      friendlyLabel = '👋 Your Neighbor';
+    } else if (userType == 'Helping Neighbor') {
+      friendlyLabel = '🤝 Helping You';
+    } else if (userType == 'My Request') {
+      friendlyLabel = '📝 Your Request';
+    }
+    
     return Column(
       spacing: 6.0.h,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          userType,
-          style: Theme.of(context).textTheme.titleMedium,
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                epicBlue.withOpacity(0.08),
+                epicBlue.withOpacity(0.04),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Text(
+            friendlyLabel,
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: epicBlue,
+              letterSpacing: 0.3,
+            ),
+          ),
         ),
         Row(
           spacing: 8.0.w,
@@ -78,29 +105,45 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       Flexible(
                         child: Text(
                           username,
-                          style: const TextStyle(
+                          style: TextStyle(
                             height: 1.0,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15.sp,
+                            color: Colors.grey.shade800,
                           ),
                         ),
                       ),
                       if (averageRating != null)
-                        Row(
-                          children: <Widget>[
-                            4.0.horizontalSpace,
-                            Icon(
-                              Icons.star,
-                              size: 16.0.sp,
-                              color: Colors.amber.shade700,
+                        Container(
+                          margin: EdgeInsets.only(left: 4.w),
+                          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(4.r),
+                            border: Border.all(
+                              color: Colors.amber.shade200,
+                              width: 0.5,
                             ),
-                            Text(
-                              averageRating.toString(),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 11.0.spMin,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                Icons.star_rounded,
+                                size: 10.0.sp,
+                                color: Colors.amber.shade700,
                               ),
-                            ),
-                          ],
+                              2.0.horizontalSpace,
+                              Text(
+                                averageRating.toString(),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 10.0.spMin,
+                                  color: Colors.amber.shade800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),
@@ -219,7 +262,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       onPressed: onChatUser,
                       style: IconButton.styleFrom(
                         foregroundColor: epicBlue,
-                        backgroundColor: Colors.grey.shade400.withAlpha(50),
+                        backgroundColor: epicBlue.withOpacity(0.1),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0.r),
                         ),
@@ -232,8 +275,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                   IconButton(
                     onPressed: onCallUser,
                     style: IconButton.styleFrom(
-                      foregroundColor: epicBlue,
-                      backgroundColor: Colors.grey.shade400.withAlpha(50),
+                      foregroundColor: Colors.green.shade700,
+                      backgroundColor: Colors.green.withOpacity(0.1),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.0.r),
                       ),
