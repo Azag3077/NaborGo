@@ -123,24 +123,46 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                         ),
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 5.0.w, vertical: 5.0.h),
+                              horizontal: status.isAvailable ? 8.0.w : 5.0.w,
+                              vertical: status.isAvailable ? 6.0.h : 5.0.h),
                           decoration: BoxDecoration(
-                            color: status.bgColor,
-                            borderRadius: BorderRadius.circular(999.0.r),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: status.bgColor.withValues(alpha: 0.28),
-                                blurRadius: 14.0,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
+                            gradient: status.isAvailable
+                                ? LinearGradient(
+                                    colors: [
+                                      Colors.green.shade50,
+                                      Colors.green.shade100.withValues(alpha: 0.5),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                                : null,
+                            color: status.isAvailable ? null : status.bgColor,
+                            borderRadius: BorderRadius.circular(
+                                status.isAvailable ? 10.0.r : 999.0.r),
+                            border: status.isAvailable
+                                ? Border.all(
+                                    color: Colors.green.withValues(alpha: 0.3),
+                                    width: 1.5,
+                                  )
+                                : null,
+                            boxShadow: status.isAvailable
+                                ? null
+                                : <BoxShadow>[
+                                    BoxShadow(
+                                      color: status.bgColor.withValues(alpha: 0.28),
+                                      blurRadius: 14.0,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               Icon(
                                 status.toStatusIcon(isOnHold: isOnHold),
-                                color: status.fgColor,
+                                color: status.isAvailable
+                                    ? Colors.green.shade700
+                                    : status.fgColor,
                                 size: 12.0.sp,
                               ),
                               4.0.horizontalSpace,
@@ -155,7 +177,9 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: status.fgColor,
+                                    color: status.isAvailable
+                                        ? Colors.green.shade700
+                                        : status.fgColor,
                                     fontSize: 11.0.spMin,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.2,
