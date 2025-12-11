@@ -121,22 +121,6 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                 ErrorBanner(
                   message: getErrorMessage(statNotifier.lastError ?? commNotifier.lastError),
                 ),
-              /// Pending action - only show if we have valid data
-              if (pendingAction != null && pendingAction.id.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: 12.0.h),
-                  child: PendingActionBanner(
-                    currentUserId: userProfile.id,
-                    order: pendingAction,
-                    activeOrderId: ref.watch(activeOrderDetailsIdProvider),
-                    onViewOrder: () =>
-                        mainNotifier.onViewOrder(context, pendingAction),
-                    onCancelOrder: () =>
-                        mainNotifier.onCancelOrder(context, pendingAction.id),
-                    onDismiss: () =>
-                        mainNotifier.onDismissCompletedOrder(pendingAction.id),
-                  ),
-                ),
 
               Expanded(
                 child: PaginatedScrollView(
@@ -146,6 +130,24 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                   onRefresh: mainNotifier.refreshState,
                   padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 80.0.h),
                   slivers: <Widget>[
+                    /// Pending action - only show if we have valid data
+                    if (pendingAction != null && pendingAction.id.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 12.0.h),
+                          child: PendingActionBanner(
+                            currentUserId: userProfile.id,
+                            order: pendingAction,
+                            activeOrderId: ref.watch(activeOrderDetailsIdProvider),
+                            onViewOrder: () =>
+                                mainNotifier.onViewOrder(context, pendingAction),
+                            onCancelOrder: () =>
+                                mainNotifier.onCancelOrder(context, pendingAction.id),
+                            onDismiss: () =>
+                                mainNotifier.onDismissCompletedOrder(pendingAction.id),
+                          ),
+                        ),
+                      ),
                     // Pending action
                     if (pendingActionAsync.hasValue && pendingAction == null)
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
