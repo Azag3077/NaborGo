@@ -140,24 +140,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ErrorBanner(
                   message: getErrorMessage(catNotifier.lastError ?? commNotifier.lastError),
                 ),
-              // ====== SECTION BAND (pending action on sectionColor) ======
-              if (pendingAction != null && pendingAction.id.isNotEmpty)
-                Container(
-                  color: sectionColor, // paint ONLY this band
-                  child: PendingActionBanner(
-                    currentUserId: userProfile!.id,
-                    order: pendingAction,
-                    activeOrderId: ref.watch(activeOrderDetailsIdProvider),
-                    onViewOrder: () =>
-                        mainNotifier.onViewOrder(context, pendingAction),
-                    onCancelOrder: () =>
-                        mainNotifier.onCancelOrder(context, pendingAction.id),
-                    onRequestNewVendor: () =>
-                        mainNotifier.onSearchService(context),
-                    onDismiss: () =>
-                        mainNotifier.onDismissCompletedOrder(pendingAction.id),
-                  ),
-                ),
 
               Expanded(
                 child: PaginatedScrollView(
@@ -167,6 +149,26 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   onRefresh: mainNotifier.refreshState,
                   padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 80.0.h),
                   slivers: <Widget>[
+                    // ====== SECTION BAND (pending action on sectionColor) ======
+                    if (pendingAction != null && pendingAction.id.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Container(
+                          color: sectionColor, // paint ONLY this band
+                          child: PendingActionBanner(
+                            currentUserId: userProfile!.id,
+                            order: pendingAction,
+                            activeOrderId: ref.watch(activeOrderDetailsIdProvider),
+                            onViewOrder: () =>
+                                mainNotifier.onViewOrder(context, pendingAction),
+                            onCancelOrder: () =>
+                                mainNotifier.onCancelOrder(context, pendingAction.id),
+                            onRequestNewVendor: () =>
+                                mainNotifier.onSearchService(context),
+                            onDismiss: () =>
+                                mainNotifier.onDismissCompletedOrder(pendingAction.id),
+                          ),
+                        ),
+                      ),
                     // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
                     (() {
                       final AsyncValue<List<AdDto>> asyncAds =
