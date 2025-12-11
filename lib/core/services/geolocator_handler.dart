@@ -15,9 +15,16 @@ class GeolocatorHandler with WidgetsBindingObserver {
   // Stream subscription to hold the position stream reference
   StreamSubscription<Position>? _positionStreamSubscription;
 
+  // Callback to notify position updates
+  ValueChanged<Position?>? _callback;
+
   // Lower the platform distance filter so we receive more frequent updates.
+  // Use a larger distance filter to balance accuracy with battery life
   final _positionStream = Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(distanceFilter: 20),
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.medium,
+      distanceFilter: 100, // Update every 100 meters to save battery
+    ),
   );
 
   Completer<void>? _resumeCompleter;
@@ -25,15 +32,23 @@ class GeolocatorHandler with WidgetsBindingObserver {
   /// Lifecycle event handler to detect when the app is resumed
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _resumeCompleter != null) {
-      _resumeCompleter?.complete();
-      _resumeCompleter = null;
+    if (state == AppLifecycleState.resumed) {
+      if (_resumeCompleter != null) {
+        _resumeCompleter?.complete();
+        _resumeCompleter = null;
+      }
+      
+      // Get fresh location when app resumes
+      if (_callback != null) {
+        debugPrint('[GeolocatorHandler] App resumed - getting fresh location');
+        _getCurrentPositionAndNotify(_callback!);
+      }
     }
 
-    // Handle lifecycle event where app goes to background
+    // Note: We no longer cancel the stream when app goes to background
+    // This allows continuous location updates for accurate vendor positioning
     if (state == AppLifecycleState.paused) {
-      // Cancel the position stream when the app goes into background
-      _positionStreamSubscription?.cancel();
+      debugPrint('[GeolocatorHandler] App paused - location stream continues in background');
     }
   }
 
@@ -42,6 +57,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
     ValueChanged<Position?> callback, [
     bool canRecall = true,
   ]) async {
+    // Store callback for app resume
+    _callback = callback;
+    
     try {
       /// Check the location permission status.
       LocationPermission permission = await Geolocator.checkPermission();
@@ -87,6 +105,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
 
   /// Start streaming user position updates
   Future<void> _getPositionStream(ValueChanged<Position?> callback) async {
+    // Cancel existing subscription to avoid duplicates
+    await _positionStreamSubscription?.cancel();
+    
     /// Temporarily yield the user's last known position.
     try {
       // Try to get a fresh current position first so the server receives an
@@ -114,9 +135,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
           debugPrint('Yielding an updated position. [$distance]');
 
           // Only notify when we have no previous position, or when the
-          // user has moved a sensible distance. Lower threshold to 20m so
-          // updates are more frequent without being noisy.
-          if (distance == null || distance > 20) {
+          // user has moved a sensible distance. Use 50m threshold to balance
+          // accuracy with battery life and reduce unnecessary API calls.
+          if (distance == null || distance > 50) {
             _position = position;
             callback(_position);
           }
@@ -149,6 +170,22 @@ class GeolocatorHandler with WidgetsBindingObserver {
       _position!.latitude,
       _position!.longitude,
     );
+  }
+
+  /// Get current position and notify callback (used when app resumes)
+  Future<void> _getCurrentPositionAndNotify(ValueChanged<Position?> callback) async {
+    try {
+      final current = await Geolocator.getCurrentPosition(
+        timeLimit: const Duration(seconds: 5),
+      );
+      if (current != null) {
+        _position = current;
+        callback(current);
+        debugPrint('[GeolocatorHandler] Fresh position obtained on resume');
+      }
+    } catch (e) {
+      debugPrint('[GeolocatorHandler] Could not get current position on resume: $e');
+    }
   }
 
   /// Dispose method to clean up resources
