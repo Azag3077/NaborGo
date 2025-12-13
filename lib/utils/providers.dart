@@ -32,23 +32,32 @@ final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
 final selectedStateProvider = StateProvider<State?>((_) => null);
 
 // Cache for last pending action to prevent banner flickering
-final lastPendingActionProvider = StateProvider<OrderPendingAction?>((ref) => null);
+final lastPendingActionProvider =
+    StateProvider<OrderPendingAction?>((ref) => null);
 
 final pendingActionsProvider =
     FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
   print('PendingActionsProvider: Fetching pending actions...');
   final result = await OrdersController.getPendingAction();
   print('PendingActionsProvider: Result = ${result?.id ?? "null"}');
-  
+
   // Cache the result
   if (result != null) {
     ref.read(lastPendingActionProvider.notifier).state = result;
   }
-  
+
   return result;
 });
 
 // Provider to check if user has unread notifications
-final hasUnreadNotificationsProvider = FutureProvider.autoDispose<bool>((ref) async {
+final hasUnreadNotificationsProvider =
+    FutureProvider.autoDispose<bool>((ref) async {
   return await NotificationsController.hasUnreadNotifications();
+});
+
+// Provider to get unread notification count for OrderDetails screen
+// ScreenIdentifier.OrderDetails = 2
+final orderDetailsUnreadCountProvider =
+    FutureProvider.autoDispose<int>((ref) async {
+  return await NotificationsController.getUnreadCount(screenIdentifier: 2);
 });

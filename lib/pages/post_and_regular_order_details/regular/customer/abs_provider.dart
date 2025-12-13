@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../data/network/api_services/notifications.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
+import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
@@ -28,8 +30,21 @@ abstract class VendorRegularOrderNotifier<State,
     return result;
   }
 
-  void _onStart() => WidgetsBinding.instance.addPostFrameCallback((_) =>
-      ref.read(activeOrderDetailsIdProvider.notifier).state = arg.orderId);
+  void _onStart() => WidgetsBinding.instance.addPostFrameCallback((_) async {
+        ref.read(activeOrderDetailsIdProvider.notifier).state = arg.orderId;
+
+        // Mark notifications for this order as read
+        try {
+          await NotificationsController.markAsReadByEntity(
+            entityId: arg.orderId,
+            screenIdentifier: 2,
+          );
+        } catch (e) {
+          // Silently fail - marking as read is not critical
+        }
+
+        ref.invalidate(orderDetailsUnreadCountProvider);
+      });
 
   void _onCancel() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -40,7 +55,8 @@ abstract class VendorRegularOrderNotifier<State,
 
   Future<void> _onResume() async {
     _onStart();
-    state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
+    state = await AsyncValue.guard(
+        () async => await fetchData(arg, forceFresh: true));
     _mainNotifier.updateSilentlyReloading(false);
   }
 
@@ -50,11 +66,12 @@ abstract class VendorRegularOrderNotifier<State,
 
   Future<void> updateState() async {
     _mainNotifier.updateSilentlyReloading(true);
-    
+
     // Small delay to let backend process the change
     await Future.delayed(const Duration(milliseconds: 500));
-    
-    state = await AsyncValue.guard(() async => await fetchData(arg, forceFresh: true));
+
+    state = await AsyncValue.guard(
+        () async => await fetchData(arg, forceFresh: true));
     _mainNotifier.updateSilentlyReloading(false);
   }
 

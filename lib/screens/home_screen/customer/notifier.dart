@@ -78,7 +78,8 @@ class ChatHubNotifier extends StateNotifier<void> {
   Future<void> _connectAndRegister() async {
     // Registering these handlers first — They will persist after reconnect
     _chatHub.onUnattendedOrderCountIncremented((orderId) {
-      ref.read(unattendedOrderCountProvider.notifier).increment(orderId);
+      // Invalidate order details unread count when order notification received
+      ref.invalidate(orderDetailsUnreadCountProvider);
     });
 
     _chatHub.onOrderStatusChanged(_onOrderStatusChanged);
@@ -127,6 +128,7 @@ class ChatHubNotifier extends StateNotifier<void> {
       // Invalidate notification providers
       ref.invalidate(hasUnreadNotificationsProvider);
       ref.invalidate(notificationPageProvider(null));
+      ref.invalidate(orderDetailsUnreadCountProvider);
 
       // Invalidate the appropriate orders page based on user role
       if (currentUser.roleNames.first.isVendor) {

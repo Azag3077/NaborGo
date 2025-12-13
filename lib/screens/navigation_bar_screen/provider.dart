@@ -39,7 +39,7 @@ class _Notifier extends Notifier<int> {
   Future<void> _initBackgroundLocationService() async {
     try {
       await _backgroundLocationService.initialize();
-      
+
       // Start background location service for vendors (non-guest users)
       final isGuest = ref.read(userProfileProvider)?.isGuest ?? true;
       if (!isGuest) {
@@ -75,6 +75,8 @@ class _Notifier extends Notifier<int> {
 
     if (index == 4) {
       ref.read(orderTabInitialIndexProvider.notifier).state = tabIndex;
+      // Invalidate the order details unread count when navigating to orders tab
+      ref.invalidate(orderDetailsUnreadCountProvider);
     }
 
     // Always show bottom nav when switching away from community/help feed tab
