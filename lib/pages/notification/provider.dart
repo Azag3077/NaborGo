@@ -12,6 +12,7 @@ import '../../routers/router.dart';
 import '../../screens/chat/chat_screen.dart';
 import '../../screens/chat/chat_screen_args.dart';
 import '../../utils/paginated_provider.dart';
+import '../../utils/providers.dart';
 import '../post_and_regular_order_details/page.dart';
 
 final notificationPageProvider =
@@ -42,6 +43,9 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
 
       // Do not await this.
       NotificationsController.markAsRead(notification.id);
+
+      // Invalidate to refresh hasUnread status
+      ref.invalidate(hasUnreadNotificationsProvider);
     }
 
     state = AsyncData([...state.value!]);
@@ -120,5 +124,27 @@ class _AsyncNotifier extends PaginatedNotifier<Notification, Null> {
     final updatedList = [...currentList];
     updatedList[index] = currentList[index].markAsRead();
     state = AsyncData(updatedList);
+  }
+
+  Future<void> markAllAsRead() async {
+    final currentList = state.value;
+    if (currentList == null || currentList.isEmpty) return;
+
+    // Mark all as read in the UI immediately
+    final updatedList = currentList.map((n) => n.markAsRead()).toList();
+    state = AsyncData(updatedList);
+
+    // Call the API
+    try {
+      await NotificationsController.markAllAsRead();
+      // Invalidate to refresh hasUnread status
+      ref.invalidate(hasUnreadNotificationsProvider);
+      // Refresh the notifications list
+      await onRefresh(true);
+    } catch (e) {
+      // Revert on error
+      state = AsyncData(currentList);
+      rethrow;
+    }
   }
 }

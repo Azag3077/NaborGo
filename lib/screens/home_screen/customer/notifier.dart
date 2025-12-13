@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/network/dio_client.dart';
+import '../../../pages/notification/provider.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -77,7 +78,8 @@ class ChatHubNotifier extends StateNotifier<void> {
   Future<void> _connectAndRegister() async {
     // Registering these handlers first — They will persist after reconnect
     _chatHub.onUnattendedOrderCountIncremented((orderId) {
-      ref.read(unattendedOrderCountProvider.notifier).increment(orderId);
+      // Invalidate order details unread count when order notification received
+      ref.invalidate(orderDetailsUnreadCountProvider);
     });
 
     _chatHub.onOrderStatusChanged(_onOrderStatusChanged);
@@ -112,17 +114,22 @@ class ChatHubNotifier extends StateNotifier<void> {
     if (orderId == null) {
       return;
     }
-    
+
     try {
       final currentUser = ref.read(userProfileProvider);
-      
+
       if (currentUser == null) {
         return;
       }
-      
+
       // Always invalidate pending actions
       ref.invalidate(pendingActionsProvider);
-      
+
+      // Invalidate notification providers
+      ref.invalidate(hasUnreadNotificationsProvider);
+      ref.invalidate(notificationPageProvider(null));
+      ref.invalidate(orderDetailsUnreadCountProvider);
+
       // Invalidate the appropriate orders page based on user role
       if (currentUser.roleNames.first.isVendor) {
         ref.invalidate(vendorOrdersPageProvider);
@@ -135,7 +142,7 @@ class ChatHubNotifier extends StateNotifier<void> {
         // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
         // The arg needs fetchFull=true to force fresh data from API
         final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
-        
+
         if (currentUser.roleNames.first.isVendor) {
           ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
         } else {
@@ -143,9 +150,10 @@ class ChatHubNotifier extends StateNotifier<void> {
         }
       }
 
-    /// It's a PostOrder
+      /// It's a PostOrder
       else {
         final orderOwnerId = data['userId'];
+
         /// Post belongs to current user therefore user is a customer
         if (currentUser.id == orderOwnerId) {
           /// Do the logic for post here
@@ -156,7 +164,6 @@ class ChatHubNotifier extends StateNotifier<void> {
           /// Do the logic for post here
         }
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 }

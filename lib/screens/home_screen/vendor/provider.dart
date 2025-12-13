@@ -48,7 +48,7 @@ class _Provider {
     if (userProfile == null) {
       return;
     }
-    
+
     final currentUserId = userProfile.id;
     final isCurrentUserCustomer = order.customerUserId == currentUserId;
     if (order.postId != null) {
@@ -128,12 +128,12 @@ class _Provider {
 
   Future<void> onDismissCompletedOrder(String orderId) async {
     final response = await OrdersController.markPendingActionSeen(orderId);
-    
+
     if (response.hasError) {
       showSnackBar(response.error!.message, SnackBarType.error);
       return;
     }
-    
+
     // Invalidate pending actions to fetch new data
     _ref.invalidate(pendingActionsProvider);
   }
@@ -143,6 +143,8 @@ class _Provider {
 
   void onAnnouncement(BuildContext context, Document? doc) =>
       pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
+
+  void onBellIcon(BuildContext context) => _switchBottomNavTo(4);
 
   void onExplore() => _switchBottomNavTo(1);
 
@@ -173,7 +175,7 @@ final vendorDocumentFutureProvider = FutureProvider<Document?>((ref) async {
   return await DocumentsService.getDocuments();
 });
 
-final vendorStatisticsFutureProvider = 
+final vendorStatisticsFutureProvider =
     AsyncNotifierProvider<_VendorStatisticsNotifier, VendorStatistics>(
         _VendorStatisticsNotifier.new);
 
@@ -191,17 +193,17 @@ class _VendorStatisticsNotifier extends AsyncNotifier<VendorStatistics> {
     _errorDismissTimer?.cancel();
     _errorDismissTimer = null;
   }
-  
+
   void _setErrorWithAutoDismiss(Object error, StackTrace stackTrace) {
     _lastError = error;
     _lastStackTrace = stackTrace;
-    
+
     // Auto-dismiss error after 3 seconds
     _errorDismissTimer?.cancel();
     _errorDismissTimer = Timer(const Duration(seconds: 3), () {
       _lastError = null;
       _lastStackTrace = null;
-      
+
       // Auto-retry after dismissing error (connection might be restored)
       if (state.hasValue) {
         refresh();
@@ -224,7 +226,7 @@ class _VendorStatisticsNotifier extends AsyncNotifier<VendorStatistics> {
 
   Future<void> refresh() async {
     final cachedData = state.valueOrNull;
-    
+
     try {
       // Don't show loading state if we have cached data
       if (cachedData == null) {

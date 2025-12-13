@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_style_constants.dart';
+import '../../../utils/providers.dart';
 import '../../chat/components/profile_image.dart';
 
 /// A rounded, colored customer header with greeting and a search area that
 /// visually sits on the same background.
-class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CustomerHomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const CustomerHomeAppBar({
     super.key,
     required this.onBellIcon,
@@ -36,14 +38,16 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
       Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 40.h);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasUnreadAsync = ref.watch(hasUnreadNotificationsProvider);
+    final hasUnread = hasUnreadAsync.valueOrNull ?? false;
+
     return AppBar(
       backgroundColor: sectionColor,
       elevation: 0,
       centerTitle: false,
       toolbarHeight: toolbarHeight ?? 92.0.h,
       surfaceTintColor: Colors.transparent,
-
       title: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: onProfile,
@@ -54,8 +58,8 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
               tag: 'UserProfileImageFromHomeToAccountPage',
               child: ProfileImage(
                 imageUrl: imageUrl,
-                  dimension: 40.0.w,
-                  onTap: onProfile,
+                dimension: 40.0.w,
+                onTap: onProfile,
               ),
             ),
             Expanded(
@@ -76,7 +80,9 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
                       GestureDetector(
                         onTap: onProfileName,
                         child: Text(
-                          (firstname?.isNotEmpty ?? false) ? firstname! : 'User',
+                          (firstname?.isNotEmpty ?? false)
+                              ? firstname!
+                              : 'User',
                           style: Work4MeTextStyle.homeHeader.copyWith(
                             color: epicBlue,
                             fontWeight: FontWeight.w700,
@@ -107,22 +113,66 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              IconButton(
-                onPressed: onBellIcon,
-                icon: SvgPicture.asset(
-                  Work4MeSvgAssets.bell,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.black87,
-                    BlendMode.srcIn,
+              Container(
+                decoration: hasUnread
+                    ? BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            epicBlue.withOpacity(0.12),
+                            epicBlue.withOpacity(0.06),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12.r),
+                      )
+                    : null,
+                child: IconButton(
+                  onPressed: onBellIcon,
+                  icon: SvgPicture.asset(
+                    Work4MeSvgAssets.bell,
+                    colorFilter: ColorFilter.mode(
+                      hasUnread ? epicBlue : Colors.black87,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
               ),
+              if (hasUnread)
+                Positioned(
+                  right: 8.w,
+                  top: 8.h,
+                  child: Container(
+                    width: 10.w,
+                    height: 10.h,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.red.shade400,
+                          Colors.red.shade600,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.red.withOpacity(0.4),
+                          blurRadius: 4,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (notificationCount > 0)
                 Positioned(
                   right: 2.w,
                   top: 2.h,
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                     decoration: BoxDecoration(
                       color: Colors.redAccent,
                       borderRadius: BorderRadius.circular(10.r),
@@ -143,7 +193,6 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
           ),
         ),
       ],
-
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(64.h),
         child: Padding(
@@ -172,7 +221,7 @@ class CustomerHomeAppBar extends StatelessWidget implements PreferredSizeWidget 
   }
 }
 
-class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
+class VendorHomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const VendorHomeAppBar({
     super.key,
     required this.firstname,
@@ -182,7 +231,9 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onProfileImage,
     this.onProfileName,
     this.onProfile,
+    this.onBellIcon,
     this.isActive = true,
+    this.notificationCount = 0,
   });
 
   final double? toolbarHeight;
@@ -192,7 +243,9 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileImage;
   final VoidCallback? onProfileName;
   final VoidCallback? onProfile;
+  final VoidCallback? onBellIcon;
   final bool isActive;
+  final int notificationCount;
 
   String get _greeting {
     final hour = DateTime.now().hour;
@@ -202,11 +255,15 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 4.h + (extraChildren.isEmpty ? 0 : 60.h));
+  Size get preferredSize => Size.fromHeight((toolbarHeight ?? kToolbarHeight) +
+      4.h +
+      (extraChildren.isEmpty ? 0 : 60.h));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasUnreadAsync = ref.watch(hasUnreadNotificationsProvider);
+    final hasUnread = hasUnreadAsync.valueOrNull ?? false;
+
     return AppBar(
       surfaceTintColor: Colors.transparent,
       backgroundColor: Colors.transparent,
@@ -259,16 +316,17 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                   10.0.verticalSpace,
                   // Availability badge
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: isActive 
-                        ? const Color(0xFF10B981).withValues(alpha: 0.25)
-                        : Colors.white.withValues(alpha: 0.15),
+                      color: isActive
+                          ? const Color(0xFF10B981).withValues(alpha: 0.25)
+                          : Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
-                        color: isActive 
-                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.3),
+                        color: isActive
+                            ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                            : Colors.white.withValues(alpha: 0.3),
                         width: 1.5,
                       ),
                     ),
@@ -279,15 +337,16 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                           width: 7.w,
                           height: 7.w,
                           decoration: BoxDecoration(
-                            color: isActive 
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFEF4444),
+                            color: isActive
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFFEF4444),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: (isActive 
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFEF4444)).withValues(alpha: 0.5),
+                                color: (isActive
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFFEF4444))
+                                    .withValues(alpha: 0.5),
                                 blurRadius: 4,
                                 spreadRadius: 1,
                               ),
@@ -341,6 +400,96 @@ class VendorHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ),
       ),
+      actions: onBellIcon != null
+          ? <Widget>[
+              Padding(
+                padding: EdgeInsets.only(right: 16.0.w),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Container(
+                      decoration: hasUnread
+                          ? BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.white.withOpacity(0.25),
+                                  Colors.white.withOpacity(0.15),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(12.r),
+                            )
+                          : null,
+                      child: IconButton(
+                        onPressed: onBellIcon,
+                        icon: SvgPicture.asset(
+                          Work4MeSvgAssets.bell,
+                          colorFilter: const ColorFilter.mode(
+                            Colors.white,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (hasUnread)
+                      Positioned(
+                        right: 8.w,
+                        top: 8.h,
+                        child: Container(
+                          width: 10.w,
+                          height: 10.h,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.red.shade400,
+                                Colors.red.shade600,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.red.withOpacity(0.4),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (notificationCount > 0)
+                      Positioned(
+                        right: 2.w,
+                        top: 2.h,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 6.w, vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent,
+                            borderRadius: BorderRadius.circular(10.r),
+                            border: Border.all(color: Colors.white, width: 1.2),
+                          ),
+                          child: Text(
+                            notificationCount > 99
+                                ? '99+'
+                                : '$notificationCount',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ]
+          : null,
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(extraChildren.isEmpty ? 0 : 60.h),
         child: Padding(

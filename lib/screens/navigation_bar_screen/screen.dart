@@ -48,11 +48,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (mounted && state == AppLifecycleState.resumed) {
       _checkAndRestoreUser();
-      
-      if (ref.exists(unattendedOrderCountProvider)) {
-        final notifier = ref.read(unattendedOrderCountProvider.notifier);
-        notifier.loadFromStorage();
-      }
 
       if (ref.exists(unreadOrderChatCountProvider)) {
         final notifier = ref.read(unreadOrderChatCountProvider.notifier);
@@ -64,19 +59,20 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
   Future<void> _checkAndRestoreUser() async {
     final user = ref.read(userProfileProvider);
-    
+
     if (user != null) return; // User is already loaded
-    
+
     try {
       final storedUser = await UserProfile.fromStorage;
-      
+
       if (storedUser != null && mounted) {
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
       } else if (DioClient.tokens != null) {
         // User not in storage but tokens exist
         // Token is still valid, just show loading state - user will be loaded by API calls
-        debugPrint('[NavScreen] User not in storage but tokens exist, will rely on API to restore user');
+        debugPrint(
+            '[NavScreen] User not in storage but tokens exist, will rely on API to restore user');
         // Don't logout - the app will function and user profile will be fetched when needed
         // The token is valid and interceptor will handle any issues
       } else {
@@ -102,7 +98,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final notifier = ref.read(navigationScreenProvider.notifier);
     final user = ref.watch(userProfileProvider);
     final isBottomNavVisible = ref.watch(bottomNavVisibilityProvider);
-    
+
     // Show loading while user is being restored
     if (user == null) {
       return const Scaffold(
@@ -111,14 +107,14 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
       );
     }
-    
+
     final role = user.roleNames.first;
 
     int? badgeCount;
-    final badgeState = ref.watch(unattendedOrderCountProvider);
+    final badgeCountAsync = ref.watch(orderDetailsUnreadCountProvider);
 
     if (!user.isGuest) {
-      badgeCount = badgeState.count;
+      badgeCount = badgeCountAsync.valueOrNull;
     }
 
     final screens = role.isCurrentUserCustomer
@@ -166,40 +162,40 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
                     duration: const Duration(milliseconds: 300),
                     opacity: isBottomNavVisible ? 1.0 : 0.0,
                     child: FloatingActionButton(
-                onPressed: () => notifier.showPostBottomSheet(context),
-                elevation: 0,
-                backgroundColor: Colors.white,
-                heroTag: 'bottom-nav-button-tag',
-                shape: const CircleBorder(),
-                child: Container(
-                  padding: EdgeInsets.all(4.0.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      if (currentPageIndex == 2)
-                        BoxShadow(
-                          offset: const Offset(0, 4.0),
-                          blurRadius: 7.0,
-                          spreadRadius: 7.0,
-                          color: epicBlue.withValues(alpha: .15),
+                      onPressed: () => notifier.showPostBottomSheet(context),
+                      elevation: 0,
+                      backgroundColor: Colors.white,
+                      heroTag: 'bottom-nav-button-tag',
+                      shape: const CircleBorder(),
+                      child: Container(
+                        padding: EdgeInsets.all(4.0.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: <BoxShadow>[
+                            if (currentPageIndex == 2)
+                              BoxShadow(
+                                offset: const Offset(0, 4.0),
+                                blurRadius: 7.0,
+                                spreadRadius: 7.0,
+                                color: epicBlue.withValues(alpha: .15),
+                              ),
+                          ],
+                          border: Border.all(
+                            color: epicBlue,
+                            width: 3.0.w,
+                          ),
                         ),
-                    ],
-                    border: Border.all(
-                      color: epicBlue,
-                      width: 3.0.w,
+                        child: Icon(
+                          Icons.add_circle,
+                          size: 32.0.sp,
+                          color: epicBlue,
+                        ),
+                      ),
                     ),
                   ),
-                  child: Icon(
-                    Icons.add_circle,
-                    size: 32.0.sp,
-                    color: epicBlue,
-                  ),
                 ),
-                  ),
-                ),
-              ),
-            )
+              )
             : null,
         bottomNavigationBar: AnimatedSlide(
           duration: const Duration(milliseconds: 300),
@@ -211,97 +207,97 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
               duration: const Duration(milliseconds: 300),
               opacity: isBottomNavVisible ? 1.0 : 0.0,
               child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
-                  spreadRadius: 0,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 20,
+                      offset: const Offset(0, -4),
+                      spreadRadius: 0,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: SafeArea(
-              child: BottomNavigationBar(
-            onTap: (index) => notifier.updatePageIndex(index, context),
-            currentIndex: currentPageIndex,
-            elevation: 0,
-            backgroundColor: Colors.transparent,
-            selectedItemColor: epicBlue,
-            type: BottomNavigationBarType.fixed,
-            showUnselectedLabels: true,
-            unselectedLabelStyle: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 11.5.sp,
-              letterSpacing: 0.2,
-            ),
-            selectedLabelStyle: TextStyle(
-              height: 1.3,
-              fontSize: 12.0.sp,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-            ),
-            unselectedItemColor: const Color(0xFF9CA3AF),
-          items: <BottomNavigationBarItem>[
-            if (role.isCurrentUserCustomer) ...[
-              CustomBottomNavBarItem(
-                label: 'Home',
-                icon: Work4MeSvgAssets.homeOutline,
-                activeIcon: Work4MeSvgAssets.homeFill,
+                child: SafeArea(
+                  child: BottomNavigationBar(
+                    onTap: (index) => notifier.updatePageIndex(index, context),
+                    currentIndex: currentPageIndex,
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    selectedItemColor: epicBlue,
+                    type: BottomNavigationBarType.fixed,
+                    showUnselectedLabels: true,
+                    unselectedLabelStyle: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11.5.sp,
+                      letterSpacing: 0.2,
+                    ),
+                    selectedLabelStyle: TextStyle(
+                      height: 1.3,
+                      fontSize: 12.0.sp,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
+                    unselectedItemColor: const Color(0xFF9CA3AF),
+                    items: <BottomNavigationBarItem>[
+                      if (role.isCurrentUserCustomer) ...[
+                        CustomBottomNavBarItem(
+                          label: 'Home',
+                          icon: Work4MeSvgAssets.homeOutline,
+                          activeIcon: Work4MeSvgAssets.homeFill,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Community',
+                          icon: Work4MeSvgAssets.groupsOutline,
+                          activeIcon: Work4MeSvgAssets.groupsFill,
+                        ),
+                        const BottomNavigationBarItem(
+                          icon: Icon(null),
+                          label: 'Post',
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Orders',
+                          icon: Work4MeSvgAssets.orderOutline,
+                          activeIcon: Work4MeSvgAssets.orderFill,
+                          badge: badgeCount,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Notifications',
+                          icon: Work4MeSvgAssets.notificationOutline,
+                          activeIcon: Work4MeSvgAssets.notificationFill,
+                        ),
+                      ] else ...[
+                        CustomBottomNavBarItem(
+                          label: 'Home',
+                          icon: Work4MeSvgAssets.homeOutline,
+                          activeIcon: Work4MeSvgAssets.homeFill,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Community',
+                          icon: Work4MeSvgAssets.groupsOutline,
+                          activeIcon: Work4MeSvgAssets.groupsFill,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Earnings',
+                          icon: Work4MeSvgAssets.walletOutline,
+                          activeIcon: Work4MeSvgAssets.walletFill,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Orders',
+                          icon: Work4MeSvgAssets.orderOutline,
+                          activeIcon: Work4MeSvgAssets.orderFill,
+                          badge: badgeCount,
+                        ),
+                        CustomBottomNavBarItem(
+                          label: 'Notifications',
+                          icon: Work4MeSvgAssets.notificationOutline,
+                          activeIcon: Work4MeSvgAssets.notificationFill,
+                        ),
+                      ]
+                    ],
+                  ),
+                ),
               ),
-              CustomBottomNavBarItem(
-                label: 'Community',
-                icon: Work4MeSvgAssets.groupsOutline,
-                activeIcon: Work4MeSvgAssets.groupsFill,
-              ),
-              const BottomNavigationBarItem(
-                icon: Icon(null),
-                label: 'Post',
-              ),
-              CustomBottomNavBarItem(
-                label: 'Orders',
-                icon: Work4MeSvgAssets.orderOutline,
-                activeIcon: Work4MeSvgAssets.orderFill,
-                badge: badgeCount,
-              ),
-              CustomBottomNavBarItem(
-                label: 'Notifications',
-                icon: Work4MeSvgAssets.notificationOutline,
-                activeIcon: Work4MeSvgAssets.notificationFill,
-              ),
-            ] else ...[
-              CustomBottomNavBarItem(
-                label: 'Home',
-                icon: Work4MeSvgAssets.homeOutline,
-                activeIcon: Work4MeSvgAssets.homeFill,
-              ),
-              CustomBottomNavBarItem(
-                label: 'Community',
-                icon: Work4MeSvgAssets.groupsOutline,
-                activeIcon: Work4MeSvgAssets.groupsFill,
-              ),
-              CustomBottomNavBarItem(
-                label: 'Earnings',
-                icon: Work4MeSvgAssets.walletOutline,
-                activeIcon: Work4MeSvgAssets.walletFill,
-              ),
-              CustomBottomNavBarItem(
-                label: 'Orders',
-                icon: Work4MeSvgAssets.orderOutline,
-                activeIcon: Work4MeSvgAssets.orderFill,
-                badge: badgeCount,
-              ),
-              CustomBottomNavBarItem(
-                label: 'Notifications',
-                icon: Work4MeSvgAssets.notificationOutline,
-                activeIcon: Work4MeSvgAssets.notificationFill,
-              ),
-            ]
-          ],
-              ),
-            ),
-          ),
             ),
           ),
         ),

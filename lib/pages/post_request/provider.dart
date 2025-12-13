@@ -222,13 +222,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
         sheetAnimationStyle: AnimationStyle(duration: Durations.long1),
         builder: (_) => SuggestedVendorsBottomSheetContent(
           suggestedVendors: suggestedVendors,
-          onSkip: () => _postRequest(
-            context: context,
-            description: description,
-            showSpinner: true,
-            postId: postId,
-            title: title,
-          ),
+          onSkip: () {
+            pop(context); // Close suggestions modal first
+            _postRequest(
+              context: context,
+              description: description,
+              showSpinner: true,
+              postId: postId,
+              title: title,
+            );
+          },
           onVendor: (vendor) => pushNamed(context, VendorProfilePage.routeName,
               arguments: (vendor, suggestedVendors.serviceId, suggestedVendors.agentNoun)),
         ),
@@ -293,9 +296,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       ref.read(myPostTabProvider.notifier).onRefresh();
     }
 
-    pop(context);
+    pop(context); // Close the post request bottom sheet
+    
     if (postId == null) {
-      if (showSpinner) pop(context);
       return _handleSuccess(result.data!);
     }
 
