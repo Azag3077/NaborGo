@@ -178,11 +178,9 @@ class GeolocatorHandler with WidgetsBindingObserver {
       final current = await Geolocator.getCurrentPosition(
         timeLimit: const Duration(seconds: 5),
       );
-      if (current != null) {
-        _position = current;
-        callback(current);
-        debugPrint('[GeolocatorHandler] Fresh position obtained on resume');
-      }
+      _position = current;
+      callback(current);
+      debugPrint('[GeolocatorHandler] Fresh position obtained on resume');
     } catch (e) {
       debugPrint('[GeolocatorHandler] Could not get current position on resume: $e');
     }

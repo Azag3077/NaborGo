@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import '../data/models/bank.dart';
 import '../data/models/order_pending_action.dart';
 import '../data/models/user.dart';
+import '../data/network/api_services/notifications.dart';
 import '../data/network/api_services/orders.dart';
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
@@ -45,4 +46,9 @@ final pendingActionsProvider =
   }
   
   return result;
+});
+
+// Provider to check if user has unread notifications
+final hasUnreadNotificationsProvider = FutureProvider.autoDispose<bool>((ref) async {
+  return await NotificationsController.hasUnreadNotifications();
 });

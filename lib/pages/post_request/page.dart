@@ -312,14 +312,39 @@ class _PostRequestPageState extends ConsumerState<PostRequestPage> {
                           16.0.verticalSpace,
 
                           if (_descriptionController.text.isNotEmpty || state.showOptionalField) ...[
-                            TextFieldWithImproveWithAi(
-                              type: ImproveType.customerPost,
-                              labelIcon: Icons.chat_bubble_outline_rounded,
-                              hintText: 'Add more details',
-                              controller: _descriptionController,
-                              onChanged: notifier.updateDescription,
-                              maxLength: 400,
-                              maxLines: 3,
+                            Stack(
+                              children: [
+                                TextFieldWithImproveWithAi(
+                                  type: ImproveType.customerPost,
+                                  labelIcon: Icons.chat_bubble_outline_rounded,
+                                  hintText: 'Add more details',
+                                  controller: _descriptionController,
+                                  onChanged: notifier.updateDescription,
+                                  maxLength: 400,
+                                  maxLines: 3,
+                                ),
+                                if (_descriptionController.text.isEmpty)
+                                  Positioned(
+                                    top: 8.h,
+                                    right: 8.w,
+                                    child: Material(
+                                      color: Colors.white.withOpacity(0.9),
+                                      borderRadius: BorderRadius.circular(20.r),
+                                      child: InkWell(
+                                        onTap: () => notifier.toggleOptionalField(),
+                                        borderRadius: BorderRadius.circular(20.r),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(6.sp),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            size: 16.sp,
+                                            color: Colors.grey.shade500,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                             2.0.verticalSpace,
                           ] else ...[

@@ -66,15 +66,18 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
     final commNotifier = ref.read(communityTabProvider.notifier);
     final statNotifier = ref.read(vendorStatisticsFutureProvider.notifier);
-    
+
     // Check if there's an error but we have cached data
-    final hasStatErrorWithData = statAsync.hasValue && statNotifier.lastError != null;
-    final hasCommErrorWithData = commAsync.hasValue && commNotifier.lastError != null;
+    final hasStatErrorWithData =
+        statAsync.hasValue && statNotifier.lastError != null;
+    final hasCommErrorWithData =
+        commAsync.hasValue && commNotifier.lastError != null;
     final hasAnyErrorWithData = hasStatErrorWithData || hasCommErrorWithData;
-    
+
     // Determine availability from vendor services
     final hasActiveService = vendorProfileAsync.value?.vendorServices
-        .any((service) => service.isActive) ?? true;
+            .any((service) => service.isActive) ??
+        true;
 
     return Scaffold(
       appBar: VendorHomeAppBar(
@@ -82,6 +85,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
         firstname: userProfile.firstName,
         imageUrl: userProfile.photoFileUri,
         onProfile: () => mainNotifier.onProfile(context),
+        onBellIcon: () => mainNotifier.onBellIcon(context),
         isActive: hasActiveService,
       ),
       body: Builder(
@@ -95,9 +99,12 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
           if (anyIsLoading && !allHasValue && !hasAnyErrorWithData) {
             return const CustomerHomeLoadingShimmer();
           }
-          
+
           // Only show full error screen if we don't have cached data AND no banner to show
-          if (anyHasError && !anyIsLoading && !hasAnyErrorWithData && !allHasValue) {
+          if (anyHasError &&
+              !anyIsLoading &&
+              !hasAnyErrorWithData &&
+              !allHasValue) {
             final asyncValue = asyncValues.firstWhere((e) {
               return e.error != null && e.stackTrace != null;
             });
@@ -119,7 +126,8 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
               // ====== ERROR BANNER (if cached data exists) ======
               if (hasAnyErrorWithData)
                 ErrorBanner(
-                  message: getErrorMessage(statNotifier.lastError ?? commNotifier.lastError),
+                  message: getErrorMessage(
+                      statNotifier.lastError ?? commNotifier.lastError),
                 ),
 
               Expanded(
@@ -138,13 +146,14 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                           child: PendingActionBanner(
                             currentUserId: userProfile.id,
                             order: pendingAction,
-                            activeOrderId: ref.watch(activeOrderDetailsIdProvider),
-                            onViewOrder: () =>
-                                mainNotifier.onViewOrder(context, pendingAction),
-                            onCancelOrder: () =>
-                                mainNotifier.onCancelOrder(context, pendingAction.id),
-                            onDismiss: () =>
-                                mainNotifier.onDismissCompletedOrder(pendingAction.id),
+                            activeOrderId:
+                                ref.watch(activeOrderDetailsIdProvider),
+                            onViewOrder: () => mainNotifier.onViewOrder(
+                                context, pendingAction),
+                            onCancelOrder: () => mainNotifier.onCancelOrder(
+                                context, pendingAction.id),
+                            onDismiss: () => mainNotifier
+                                .onDismissCompletedOrder(pendingAction.id),
                           ),
                         ),
                       ),

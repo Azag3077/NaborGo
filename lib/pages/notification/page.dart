@@ -31,10 +31,31 @@ class NotificationPage extends ConsumerWidget {
     final stateAsyncValue = ref.watch(notificationPageProvider(null));
     final notifier = ref.read(notificationPageProvider(null).notifier);
 
+    final hasUnreadNotifications =
+        stateAsyncValue.valueOrNull?.any((n) => !n.isRead) ?? false;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        actions: hasUnreadNotifications
+            ? [
+                IconButton(
+                  onPressed: () async {
+                    try {
+                      await notifier.markAllAsRead();
+                    } catch (e) {
+                      // Error is already handled in the provider
+                    }
+                  },
+                  icon: Icon(
+                    Icons.done_all,
+                    color: epicBlue,
+                  ),
+                  tooltip: 'Mark all as read',
+                ),
+              ]
+            : null,
       ),
       body: stateAsyncValue.when(
         loading: () => const ServiceLoadingListView(length: 6),

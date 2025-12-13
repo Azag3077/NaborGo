@@ -34,4 +34,25 @@ abstract class NotificationsController {
       return Future.error(e);
     }
   }
+
+  static Future<bool> hasUnreadNotifications() async {
+    try {
+      final response = await DioClient.dio.get(
+        '$notificationEndpoint/me/has-unread',
+      );
+      return response.data['hasUnread'] as bool? ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<void> markAllAsRead() async {
+    try {
+      await DioClient.dio.put(
+        '$notificationEndpoint/me/read-all',
+      );
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
 }
