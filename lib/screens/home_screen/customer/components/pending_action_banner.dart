@@ -40,7 +40,7 @@ class PendingActionBanner extends StatefulWidget {
   final VoidCallback? onDismiss; // For dismissing completed orders
 
   final BannerStripeEffect stripeEffect;
-  
+
   /// The order ID that the user is currently viewing (if any).
   /// If this matches order.id, the "View Order" button will be hidden.
   final String? activeOrderId;
@@ -59,7 +59,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   bool get _isAttentionState {
     final RegularOrderStatus s = widget.order.status;
     return s == RegularOrderStatus.$PendingStartConfirmation ||
-           s == RegularOrderStatus.$AwaitingPayment;
+        s == RegularOrderStatus.$AwaitingPayment;
   }
 
   @override
@@ -90,7 +90,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
     final _BannerConfig cfg = _resolveConfig(widget.order.status, _isCustomer);
 
-    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
+    final bool isAwaitingPayment =
+        widget.order.status == RegularOrderStatus.$AwaitingPayment;
 
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
@@ -136,7 +137,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                               children: <Widget>[
                                 Text(
                                   _titleText(cfg.status),
-                                  style: Work4MeTextStyle.body2SemiBold.copyWith(
+                                  style:
+                                      Work4MeTextStyle.body2SemiBold.copyWith(
                                     fontSize: 15.spMin,
                                   ),
                                   maxLines: 1,
@@ -155,7 +157,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                                       Flexible(
                                         child: Text(
                                           'Vendor waiting for payment',
-                                          style: Work4MeTextStyle.body3Regular.copyWith(
+                                          style: Work4MeTextStyle.body3Regular
+                                              .copyWith(
                                             fontSize: 11.5.spMin,
                                             color: Colors.grey.shade600,
                                           ),
@@ -208,9 +211,11 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   Widget _buildLeftStripe(final Color color) {
     final double width = 4.w;
     final double height = 96.h;
-    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
+    final bool isAwaitingPayment =
+        widget.order.status == RegularOrderStatus.$AwaitingPayment;
 
-    if (_isAttentionState && widget.stripeEffect == BannerStripeEffect.shimmer) {
+    if (_isAttentionState &&
+        widget.stripeEffect == BannerStripeEffect.shimmer) {
       return AnimatedBuilder(
         animation: _shimmerController,
         builder: (context, child) {
@@ -229,7 +234,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                 begin: begin,
                 end: end,
                 colors: <Color>[
-                  color.withValues(alpha: 0.35), // ↑ a bit stronger so it “reads”
+                  color.withValues(
+                      alpha: 0.35), // ↑ a bit stronger so it “reads”
                   color.withValues(alpha: 1.00),
                   color.withValues(alpha: 0.35),
                 ],
@@ -277,8 +283,9 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   }
 
   Widget _buildStatusIcon(final _BannerConfig cfg) {
-    final bool isAwaitingPayment = widget.order.status == RegularOrderStatus.$AwaitingPayment;
-    
+    final bool isAwaitingPayment =
+        widget.order.status == RegularOrderStatus.$AwaitingPayment;
+
     return Container(
       width: 44.w,
       height: 44.w,
@@ -295,18 +302,20 @@ class _PendingActionBannerState extends State<PendingActionBanner>
               )
             : null,
         shape: BoxShape.circle,
-        boxShadow: isAwaitingPayment ? <BoxShadow>[
-          BoxShadow(
-            color: const Color(0xFFEA580C).withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ] : null,
+        boxShadow: isAwaitingPayment
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: const Color(0xFFEA580C).withValues(alpha: 0.25),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: Center(
         child: Icon(
-          cfg.icon, 
-          size: 20.w, 
+          cfg.icon,
+          size: 20.w,
           color: isAwaitingPayment ? Colors.white : cfg.color,
         ),
       ),
@@ -317,7 +326,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   List<Widget> _buildActions(final RegularOrderStatus status) {
     final List<Widget> actions = <Widget>[];
-    
+
     actions.add(
       ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 150.0.w),
@@ -332,21 +341,26 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       switch (status) {
         case RegularOrderStatus.$PendingStartConfirmation:
           if (widget.onConfirmStart != null) {
-            actions.insert(0, CustomTextButton(text: 'Confirm start', onPressed: widget.onConfirmStart!));
+            actions.insert(
+                0,
+                CustomTextButton(
+                    text: 'Confirm start', onPressed: widget.onConfirmStart!));
           }
           break;
         case RegularOrderStatus.$AwaitingPayment:
           if (widget.onMakePayment != null) {
             actions.insert(
-              0, 
+              0,
               Expanded(
                 child: FilledButton.icon(
                   onPressed: widget.onMakePayment!,
                   style: FilledButton.styleFrom(
                     backgroundColor: epicBlue,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0.r)),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0.r)),
                   ),
                   icon: Icon(Icons.payment, size: 16.w),
                   label: Text(
@@ -364,13 +378,20 @@ class _PendingActionBannerState extends State<PendingActionBanner>
         case RegularOrderStatus.$Completed:
           final bool hasReviewed = widget.order.hasReviewed ?? false;
           if (widget.onRateVendor != null && !hasReviewed) {
-            actions.insert(0, CustomTextButton(text: 'Rate vendor', onPressed: widget.onRateVendor!));
+            actions.insert(
+                0,
+                CustomTextButton(
+                    text: 'Rate vendor', onPressed: widget.onRateVendor!));
           }
           break;
         case RegularOrderStatus.$Rejected:
         case RegularOrderStatus.$Cancelled:
           if (widget.onRequestNewVendor != null) {
-            actions.insert(0, CustomTextButton(text: 'Find new vendor', onPressed: widget.onRequestNewVendor!));
+            actions.insert(
+                0,
+                CustomTextButton(
+                    text: 'Find new vendor',
+                    onPressed: widget.onRequestNewVendor!));
           }
           break;
         default:
@@ -380,14 +401,15 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
     // Dismiss button for completed orders (available to both customer and vendor)
     if (status == RegularOrderStatus.$Completed && widget.onDismiss != null) {
-      actions.insert(0, CustomTextButton(text: 'Dismiss', onPressed: widget.onDismiss!));
+      actions.insert(
+          0, CustomTextButton(text: 'Dismiss', onPressed: widget.onDismiss!));
     }
 
     if (_isCustomer &&
         (status == RegularOrderStatus.$Pending ||
-         status == RegularOrderStatus.$Available ||
-         status == RegularOrderStatus.$Created ||
-         status == RegularOrderStatus.$Active)) {
+            status == RegularOrderStatus.$Available ||
+            status == RegularOrderStatus.$Created ||
+            status == RegularOrderStatus.$Active)) {
       actions.insert(
         0,
         CustomTextButton(
@@ -434,16 +456,19 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Active:
+        final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
         return _isCustomer
-            ? 'Waiting for the vendor to accept your request.'
+            ? 'Waiting for the ${agentNoun.toLowerCase()} to accept your request.'
             : 'Review the details and accept if suitable.';
       case RegularOrderStatus.$PendingStartConfirmation:
+        final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
         return _isCustomer
-            ? 'The vendor requested to start. Please confirm so they can begin.'
+            ? 'The ${agentNoun.toLowerCase()} requested to start. Please confirm so they can begin.'
             : 'Waiting for customer to confirm start.';
       case RegularOrderStatus.$Started:
+        final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
         return _isCustomer
-            ? 'Your neighbor has started working on your request.'
+            ? 'The ${agentNoun.toLowerCase()} has started working on your request.'
             : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer
@@ -452,15 +477,17 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       case RegularOrderStatus.$Completed:
         if (_isCustomer) {
           final bool hasReviewed = widget.order.hasReviewed ?? false;
+          final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
           return hasReviewed
               ? 'Thank you for using NaborGo! This order is completed.'
-              : 'Thank you for using NaborGo! Help others by rating your experience with this vendor.';
+              : 'Thank you for using NaborGo! Help others by rating your experience with this ${agentNoun.toLowerCase()}.';
         } else {
           return 'Great job! This order is completed and payment has been received.';
         }
       case RegularOrderStatus.$Rejected:
+        final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
         return _isCustomer
-            ? 'This vendor rejected the request. You can request a new vendor.'
+            ? 'This ${agentNoun.toLowerCase()} rejected the request. You can request a new ${agentNoun.toLowerCase()}.'
             : 'You rejected this request.';
       case RegularOrderStatus.$Cancelled:
         return 'This order was cancelled.';
@@ -471,79 +498,79 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   // STATUS VISUAL CONFIG
 
-  _BannerConfig _resolveConfig(final RegularOrderStatus status, final bool isCustomer) {
-  switch (status) {
-    // Awaiting vendor / New request → use people/inbox, not hourglass
-    case RegularOrderStatus.$Pending:
-    case RegularOrderStatus.$Created:
-    case RegularOrderStatus.$Available:
-    case RegularOrderStatus.$Active:
-    case RegularOrderStatus.$Lost:
-      return _BannerConfig(
-        status: status,
-        color: epicBlue,
-        icon: isCustomer ? Icons.person_search : Icons.inbox,
-        pillLabel: isCustomer ? 'Pending' : 'New',
-      );
+  _BannerConfig _resolveConfig(
+      final RegularOrderStatus status, final bool isCustomer) {
+    switch (status) {
+      // Awaiting vendor / New request → use people/inbox, not hourglass
+      case RegularOrderStatus.$Pending:
+      case RegularOrderStatus.$Created:
+      case RegularOrderStatus.$Available:
+      case RegularOrderStatus.$Active:
+      case RegularOrderStatus.$Lost:
+        return _BannerConfig(
+          status: status,
+          color: epicBlue,
+          icon: isCustomer ? Icons.person_search : Icons.inbox,
+          pillLabel: isCustomer ? 'Pending' : 'New',
+        );
 
-    case RegularOrderStatus.$PendingStartConfirmation:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFF4293AF),
-        icon: Icons.play_circle_fill,
-        pillLabel: 'Action needed',
-      );
+      case RegularOrderStatus.$PendingStartConfirmation:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF4293AF),
+          icon: Icons.play_circle_fill,
+          pillLabel: 'Action needed',
+        );
 
-    case RegularOrderStatus.$Started:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFF4BAF8E),
-        icon: Icons.work,
-        pillLabel: 'In progress',
-      );
+      case RegularOrderStatus.$Started:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF4BAF8E),
+          icon: Icons.work,
+          pillLabel: 'In progress',
+        );
 
-    case RegularOrderStatus.$AwaitingPayment:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFFEA580C), // Rich orange
-        icon: Icons.account_balance_wallet_rounded,
-        pillLabel: 'Payment due',
-      );
+      case RegularOrderStatus.$AwaitingPayment:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFFEA580C), // Rich orange
+          icon: Icons.account_balance_wallet_rounded,
+          pillLabel: 'Payment due',
+        );
 
-    case RegularOrderStatus.$Completed:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFF10B981), // More vibrant green
-        icon: Icons.check_circle,
-        pillLabel: 'Completed',
-      );
+      case RegularOrderStatus.$Completed:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF10B981), // More vibrant green
+          icon: Icons.check_circle,
+          pillLabel: 'Completed',
+        );
 
-    case RegularOrderStatus.$Rejected:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFFF44336),
-        icon: Icons.close,
-        pillLabel: 'Rejected',
-      );
+      case RegularOrderStatus.$Rejected:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFFF44336),
+          icon: Icons.close,
+          pillLabel: 'Rejected',
+        );
 
-    case RegularOrderStatus.$Cancelled:
-      return _BannerConfig(
-        status: status,
-        color: const Color(0xFF9E9E9E),
-        icon: Icons.cancel,
-        pillLabel: 'Cancelled',
-      );
+      case RegularOrderStatus.$Cancelled:
+        return _BannerConfig(
+          status: status,
+          color: const Color(0xFF9E9E9E),
+          icon: Icons.cancel,
+          pillLabel: 'Cancelled',
+        );
 
-    default:
-      return _BannerConfig(
-        status: status,
-        color: epicBlue,
-        icon: Icons.info_outline,
-        pillLabel: 'Info',
-      );
+      default:
+        return _BannerConfig(
+          status: status,
+          color: epicBlue,
+          icon: Icons.info_outline,
+          pillLabel: 'Info',
+        );
+    }
   }
-}
-
 }
 
 class _BannerConfig {

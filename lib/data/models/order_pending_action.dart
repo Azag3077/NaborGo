@@ -13,6 +13,8 @@ class OrderPendingAction {
   String? lastNegotiatedUserId;
   int? postId;
   bool? hasReviewed; // Customer has reviewed the vendor
+  String?
+      serviceAgentNoun; // e.g., "plumber", "electrician" (for regular orders)
 
   OrderPendingAction({
     required this.id,
@@ -26,6 +28,7 @@ class OrderPendingAction {
     this.startAgreed,
     this.postId,
     this.hasReviewed,
+    this.serviceAgentNoun,
   });
 
   factory OrderPendingAction.fromJson(Map<String, dynamic> json) {
@@ -38,11 +41,12 @@ class OrderPendingAction {
       priceAgreed: json['priceAgreed'],
       startAgreed: json['startAgreed'],
       startAgreementReinitiated: json['startAgreementReinitiated'],
-    vendorMovementDeadline: json['vendorMovementDeadline'] != null
-      ? parseUtcNullable(json['vendorMovementDeadline'])?.toLocal()
-      : null,
+      vendorMovementDeadline: json['vendorMovementDeadline'] != null
+          ? parseUtcNullable(json['vendorMovementDeadline'])?.toLocal()
+          : null,
       vendorWillBeLate: json['vendorWillBeLate'],
       hasReviewed: json['hasReviewed'],
+      serviceAgentNoun: json['serviceAgentNoun'],
     );
   }
 }
