@@ -40,11 +40,18 @@ class _Notifier extends Notifier<int> {
     try {
       await _backgroundLocationService.initialize();
 
-      // Start background location service for vendors (non-guest users)
-      final isGuest = ref.read(userProfileProvider)?.isGuest ?? true;
-      if (!isGuest) {
+      // Start background location service ONLY for vendors (not customers)
+      final userProfile = ref.read(userProfileProvider);
+      final isGuest = userProfile?.isGuest ?? true;
+      final isVendor = userProfile?.roleNames.first.isVendor ?? false;
+
+      if (!isGuest && isVendor) {
         await _backgroundLocationService.startService();
-        debugPrint('[NavigationBar] Background location service started');
+        debugPrint(
+            '[NavigationBar] Background location service started for vendor');
+      } else {
+        debugPrint(
+            '[NavigationBar] Background location service NOT started (customer or guest)');
       }
     } catch (e) {
       debugPrint('[NavigationBar] Failed to init background location: $e');
