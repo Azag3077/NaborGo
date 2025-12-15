@@ -83,8 +83,52 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void toggleOptionalField() => 
       state = state.copyWith(showOptionalField: !state.showOptionalField);
 
-  Future<Position> _getUserCurrentPosition() async =>
-      _position = await Geolocator.getCurrentPosition();
+  Future<Position> _getUserCurrentPosition() async {
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      return position;
+    } catch (e) {
+      debugPrint('Error getting high accuracy position: $e');
+      try {
+        // Try with best accuracy if high fails
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.best,
+          ),
+        );
+        return position;
+      } catch (e) {
+        debugPrint('Error getting best accuracy position: $e');
+        try {
+          // Try to get last known position
+          final lastPosition = await Geolocator.getLastKnownPosition();
+          if (lastPosition != null) {
+            debugPrint('Using last known position');
+            return lastPosition;
+          }
+        } catch (e) {
+          debugPrint('Error getting last known position: $e');
+        }
+        // Use position from state provider as last resort
+        final statePosition = ref.read(positionStateProvider);
+        if (statePosition != null) {
+          debugPrint('Using position from state provider');
+          return statePosition;
+        }
+        // If all else fails, try one more time with medium accuracy
+        return await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+          ),
+        );
+      }
+    }
+  }
 
   Future<void> onPopInvokedWithResult(
     BuildContext context,
@@ -189,7 +233,20 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
-    _position ??= await _getUserCurrentPosition();
+    // Always get fresh position before posting
+    _position = await _getUserCurrentPosition();
+    
+    // Validate coordinates are different (not the same lat/long bug)
+    if (_position?.latitude == _position?.longitude && _position != null) {
+      debugPrint('Warning: Suspicious coordinates detected (lat == long), retrying...');
+      // Try one more time to get valid coordinates
+      await Future.delayed(const Duration(milliseconds: 500));
+      final retryPosition = await _getUserCurrentPosition();
+      // Only use retry if coordinates are different
+      if (retryPosition.latitude != retryPosition.longitude) {
+        _position = retryPosition;
+      }
+    }
 
     if (!isLoadingDialogVisible) return;
 

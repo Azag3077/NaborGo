@@ -51,7 +51,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         title: const Text('Account'),
       ),
       body: ListView(
-        padding: EdgeInsets.all(16.0.sp),
+        padding: EdgeInsets.only(
+          left: 16.0.sp,
+          right: 16.0.sp,
+          top: 16.0.sp,
+          bottom: MediaQuery.of(context).padding.bottom + 16.0.sp,
+        ),
         children: <Widget>[
           if (isSignedIn) ...[
             Center(
