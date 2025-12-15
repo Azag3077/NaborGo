@@ -231,16 +231,21 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                                   onTap: () => handleAdTap(context, ad)))
                               .toList(growable: false);
 
-                          return SwiperView(children: children);
+                          return SwiperView(
+                            children: children,
+                            backgroundColor:
+                                pendingAction != null ? sectionColor : null,
+                          );
                         },
                       );
                     }()),
-                    SliverToBoxAdapter(
-                      child: ColoredBox(
-                        color: sectionColor,
-                        child: SizedBox(height: 12.0.h),
+                    if (pendingAction != null && pendingAction.id.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: ColoredBox(
+                          color: sectionColor,
+                          child: SizedBox(height: 12.0.h),
+                        ),
                       ),
-                    ),
 
                     // ====== From here down: unaffected (no band color) ======
 
@@ -250,7 +255,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                       delegate: StickyHeaderDelegate(
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
-                              16.0.w, 16.0.h, 16.0.w, 8.0.h),
+                              16.0.w,
+                              pendingAction == null ? 8.0.h : 16.0.h,
+                              16.0.w,
+                              8.0.h),
                           child: InkWell(
                             onTap: () =>
                                 mainNotifier.onMoreQuickRequest(context),

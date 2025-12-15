@@ -96,19 +96,33 @@ class _PendingActionBannerState extends State<PendingActionBanner>
     return AnimatedAlertBanner(
       delay: const Duration(milliseconds: 40),
       duration: const Duration(milliseconds: 400),
-      borderRadius: BorderRadius.circular(16.0.r),
+      borderRadius: BorderRadius.circular(20.0.r),
       orderId: widget.order.id,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.0.w, 0, 16.0.w, 14.0.h),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.0.r),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: _getBackgroundGradient(cfg.status),
+            ),
+            borderRadius: BorderRadius.circular(20.0.r),
+            border: Border.all(
+              color: cfg.color.withValues(alpha: 0.15),
+              width: 1.5,
+            ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
+                color: cfg.color.withValues(alpha: 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+                spreadRadius: -2,
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
                 blurRadius: 10,
-                offset: const Offset(0, 4),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -120,9 +134,9 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     isAwaitingPayment ? 16.w : 12.w,
-                    isAwaitingPayment ? 16.h : 10.h,
+                    isAwaitingPayment ? 18.h : 12.h,
                     16.w,
-                    16.h,
+                    18.h,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +153,10 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                                   _titleText(cfg.status),
                                   style:
                                       Work4MeTextStyle.body2SemiBold.copyWith(
-                                    fontSize: 15.spMin,
+                                    fontSize: 16.spMin,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                    height: 1.2,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -180,9 +197,10 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                       Text(
                         _descriptionText(cfg.status),
                         style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
+                          fontSize: 13.5.spMin,
                           color: Colors.grey.shade700,
-                          height: 1.25,
+                          height: 1.4,
+                          letterSpacing: 0.1,
                         ),
                       ),
                       SizedBox(height: 12.h),
@@ -209,8 +227,8 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   // VISUALS
 
   Widget _buildLeftStripe(final Color color) {
-    final double width = 4.w;
-    final double height = 96.h;
+    final double width = 5.w;
+    final double height = 110.h;
     final bool isAwaitingPayment =
         widget.order.status == RegularOrderStatus.$AwaitingPayment;
 
@@ -227,19 +245,18 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             height: height,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(16.r),
-                bottomLeft: Radius.circular(16.r),
+                topLeft: Radius.circular(20.r),
+                bottomLeft: Radius.circular(20.r),
               ),
               gradient: LinearGradient(
                 begin: begin,
                 end: end,
                 colors: <Color>[
-                  color.withValues(
-                      alpha: 0.35), // ↑ a bit stronger so it “reads”
+                  color.withValues(alpha: 0.3),
                   color.withValues(alpha: 1.00),
-                  color.withValues(alpha: 0.35),
+                  color.withValues(alpha: 0.3),
                 ],
-                stops: const <double>[0.1, 0.5, 0.9],
+                stops: const <double>[0.0, 0.5, 1.0],
               ),
             ),
           );
@@ -257,13 +274,13 @@ class _PendingActionBannerState extends State<PendingActionBanner>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: <Color>[
-              epicBlue, // Blue at top
+              const Color(0xFF3B82F6), // Brighter blue at top
               const Color(0xFFEA580C), // Orange at bottom
             ],
           ),
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16.r),
-            bottomLeft: Radius.circular(16.r),
+            topLeft: Radius.circular(20.r),
+            bottomLeft: Radius.circular(20.r),
           ),
         ),
       );
@@ -273,10 +290,17 @@ class _PendingActionBannerState extends State<PendingActionBanner>
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: color,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            color,
+            color.withValues(alpha: 0.7),
+          ],
+        ),
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16.r),
-          bottomLeft: Radius.circular(16.r),
+          topLeft: Radius.circular(20.r),
+          bottomLeft: Radius.circular(20.r),
         ),
       ),
     );
@@ -287,10 +311,10 @@ class _PendingActionBannerState extends State<PendingActionBanner>
         widget.order.status == RegularOrderStatus.$AwaitingPayment;
 
     return Container(
-      width: 44.w,
-      height: 44.w,
+      width: 48.w,
+      height: 48.w,
       decoration: BoxDecoration(
-        color: isAwaitingPayment ? null : cfg.color.withValues(alpha: 0.12),
+        color: isAwaitingPayment ? null : cfg.color.withValues(alpha: 0.15),
         gradient: isAwaitingPayment
             ? LinearGradient(
                 begin: Alignment.topLeft,
@@ -302,20 +326,27 @@ class _PendingActionBannerState extends State<PendingActionBanner>
               )
             : null,
         shape: BoxShape.circle,
-        boxShadow: isAwaitingPayment
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: const Color(0xFFEA580C).withValues(alpha: 0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
+        border: Border.all(
+          color: isAwaitingPayment
+              ? Colors.transparent
+              : cfg.color.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: isAwaitingPayment
+                ? const Color(0xFFEA580C).withValues(alpha: 0.3)
+                : cfg.color.withValues(alpha: 0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+            spreadRadius: -2,
+          ),
+        ],
       ),
       child: Center(
         child: Icon(
           cfg.icon,
-          size: 20.w,
+          size: 22.w,
           color: isAwaitingPayment ? Colors.white : cfg.color,
         ),
       ),
@@ -498,6 +529,36 @@ class _PendingActionBannerState extends State<PendingActionBanner>
 
   // STATUS VISUAL CONFIG
 
+  List<Color> _getBackgroundGradient(RegularOrderStatus status) {
+    switch (status) {
+      case RegularOrderStatus.$AwaitingPayment:
+        return [
+          Colors.white,
+          const Color(0xFFFFF7ED), // Light orange tint
+        ];
+      case RegularOrderStatus.$PendingStartConfirmation:
+        return [
+          Colors.white,
+          const Color(0xFFEFF6FF), // Light blue tint
+        ];
+      case RegularOrderStatus.$Started:
+        return [
+          Colors.white,
+          const Color(0xFFF0FDF4), // Light green tint
+        ];
+      case RegularOrderStatus.$Completed:
+        return [
+          Colors.white,
+          const Color(0xFFF0FDF4), // Light green tint
+        ];
+      default:
+        return [
+          Colors.white,
+          const Color(0xFFFAFAFA), // Very light gray
+        ];
+    }
+  }
+
   _BannerConfig _resolveConfig(
       final RegularOrderStatus status, final bool isCustomer) {
     switch (status) {
@@ -599,11 +660,18 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withOpacity(0.15),
+            color.withOpacity(0.08),
+          ],
+        ),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withOpacity(0.50), width: 1),
+        border: Border.all(color: color.withOpacity(0.35), width: 1.2),
       ),
       child: Text(
         label,
@@ -612,6 +680,7 @@ class _StatusPill extends StatelessWidget {
           fontWeight: FontWeight.w700,
           fontSize: 11.spMin,
           height: 1,
+          letterSpacing: 0.3,
         ),
       ),
     );

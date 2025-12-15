@@ -356,6 +356,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
 
+    // Invalidate pending actions to show the new post order banner
+    ref.invalidate(pendingActionsProvider);
+
     showSnackBar(
       'Post created successfully',
       SnackBarType.success,
