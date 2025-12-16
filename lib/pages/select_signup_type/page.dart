@@ -8,6 +8,7 @@ import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
+import '../login/provider.dart';
 import 'provider.dart';
 
 class SelectSignupType extends ConsumerWidget {
@@ -156,9 +157,13 @@ class SelectSignupType extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Clear pending Firebase signup when user navigates to regular signup
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(pendingFirebaseSignupProvider.notifier).state = null;
+    });
+
     final state = ref.watch(selectSignupTypeProvider);
-    final notifier =
-        ref.read(selectSignupTypeProvider.notifier);
+    final notifier = ref.read(selectSignupTypeProvider.notifier);
     final Role role = ModalRoute.of(context)!.settings.arguments as Role;
 
     return Scaffold(
@@ -235,20 +240,24 @@ class SelectSignupType extends ConsumerWidget {
                 text: 'Continue with Google',
                 asset: ImageAssetNames.google,
                 isLoading: state.googleIsLoading,
-                onTap: () => notifier.handleSignIn(context, AuthType.google, role),
+                onTap: () =>
+                    notifier.handleSignIn(context, AuthType.google, role),
               ),
               _socialRowButton(
                 text: 'Continue with Facebook',
-                asset: ImageAssetNames.facebook, // old/neutral icon (no blue fill)
+                asset:
+                    ImageAssetNames.facebook, // old/neutral icon (no blue fill)
                 isLoading: state.facebookIsLoading,
-                onTap: () => notifier.handleSignIn(context, AuthType.facebook, role),
+                onTap: () =>
+                    notifier.handleSignIn(context, AuthType.facebook, role),
               ),
               if (Platform.isIOS)
                 _socialRowButton(
                   text: 'Continue with Apple',
                   asset: ImageAssetNames.apple,
                   isLoading: state.appleIsLoading,
-                  onTap: () => notifier.handleSignIn(context, AuthType.apple, role),
+                  onTap: () =>
+                      notifier.handleSignIn(context, AuthType.apple, role),
                 ),
 
               _orDivider(),
@@ -312,7 +321,8 @@ class SelectSignupType extends ConsumerWidget {
               InkWell(
                 onTap: () {
                   Navigator.of(context).pop(); // Pop select-signup-type
-                  Navigator.of(context).pop(); // Pop select-user-type if present
+                  Navigator.of(context)
+                      .pop(); // Pop select-user-type if present
                 },
                 borderRadius: BorderRadius.circular(16.r),
                 child: Container(

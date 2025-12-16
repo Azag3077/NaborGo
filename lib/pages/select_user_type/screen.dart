@@ -4,10 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/text_constants.dart';
+import '../login/provider.dart';
 import 'components/card.dart';
 import 'provider.dart';
 
-class SelectUserTypeScreen extends ConsumerWidget {
+class SelectUserTypeScreen extends ConsumerStatefulWidget {
   const SelectUserTypeScreen(this.signingInAsGuest, {super.key});
 
   final bool signingInAsGuest;
@@ -15,11 +16,18 @@ class SelectUserTypeScreen extends ConsumerWidget {
   static const routeName = 'select-user-type';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SelectUserTypeScreen> createState() =>
+      _SelectUserTypeScreenState();
+}
+
+class _SelectUserTypeScreenState extends ConsumerState<SelectUserTypeScreen> {
+  @override
+  Widget build(BuildContext context) {
     final notifier = ref.read(selectUserTypePageProvider.notifier);
 
-    final String title =
-        signingInAsGuest ? 'Continue as a guest' : 'Who are you signing up as?';
+    final String title = widget.signingInAsGuest
+        ? 'Continue as a guest'
+        : 'Who are you signing up as?';
 
     return Scaffold(
       appBar: AppBar(
@@ -53,8 +61,8 @@ class SelectUserTypeScreen extends ConsumerWidget {
                         centerImage: ImageAssetNames.customer,
                         leftImage: ImageAssetNames.customerLeft,
                         rightImage: ImageAssetNames.customerRight,
-                        onPressed: () =>
-                            notifier.onSelect(context, true, signingInAsGuest),
+                        onPressed: () => notifier.onSelect(
+                            context, true, widget.signingInAsGuest),
                       ),
                       20.0.verticalSpace,
                       UserTypeCard(
@@ -64,8 +72,8 @@ class SelectUserTypeScreen extends ConsumerWidget {
                         centerImage: ImageAssetNames.vendor,
                         leftImage: ImageAssetNames.vendorLeft,
                         rightImage: ImageAssetNames.vendorRight,
-                        onPressed: () =>
-                            notifier.onSelect(context, false, signingInAsGuest),
+                        onPressed: () => notifier.onSelect(
+                            context, false, widget.signingInAsGuest),
                       ),
                     ],
                   ),
@@ -78,7 +86,8 @@ class SelectUserTypeScreen extends ConsumerWidget {
                 child: TextButton(
                   onPressed: () => notifier.onSignIn(context),
                   style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                   ),
                   child: RichText(
                     textAlign: TextAlign.center,
