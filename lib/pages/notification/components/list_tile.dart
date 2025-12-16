@@ -20,18 +20,16 @@ class NotificationListTile extends StatelessWidget {
     final bool isViewable = notification.isViewable;
 
     // Visual tokens
-    final Color bg = !isViewable 
+    final Color bg = !isViewable
         ? const Color(0xFFF5F5F5)
         : (isRead ? Colors.white : tileColor);
     final Color iconBg = !isViewable
         ? const Color(0xFFE0E0E0)
         : (isRead ? const Color(0xFFEDEDED) : const Color(0xFFB1CEFB));
-    final Color textPrimary = !isViewable 
-        ? const Color(0xFF9E9E9E)
-        : const Color(0xFF0E0E0E);
-    final Color textSecondary = !isViewable 
-        ? const Color(0xFFBDBDBD)
-        : const Color(0xFF848484);
+    final Color textPrimary =
+        !isViewable ? const Color(0xFF9E9E9E) : const Color(0xFF0E0E0E);
+    final Color textSecondary =
+        !isViewable ? const Color(0xFFBDBDBD) : const Color(0xFF848484);
 
     return Material(
       color: Colors.transparent,
@@ -116,9 +114,22 @@ class NotificationListTile extends StatelessWidget {
                         ],
                       ],
                     ),
-                    4.0.verticalSpace,
+                    2.0.verticalSpace,
+                    // Date/time
+                    Text(
+                      notification.formattedTime,
+                      style: TextStyle(
+                        fontSize: 11.5.spMin,
+                        fontWeight: FontWeight.w500,
+                        color: isRead
+                            ? const Color(0xFFAAAAAA)
+                            : const Color(0xFF5B8FD6),
+                        height: 1.2,
+                      ),
+                    ),
                     if (notification.message != null &&
-                        notification.message!.isNotEmpty)
+                        notification.message!.isNotEmpty) ...[
+                      4.0.verticalSpace,
                       Text(
                         notification.message!,
                         maxLines: 2,
@@ -130,6 +141,7 @@ class NotificationListTile extends StatelessWidget {
                           height: 1.25,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),

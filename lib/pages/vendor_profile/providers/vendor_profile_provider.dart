@@ -13,6 +13,7 @@ import '../../../data/network/api_services/services.dart';
 import '../../../pages/account/provider.dart';
 import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
+import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../orders/customer/provider.dart';
 import '../../post_and_regular_order_details/page.dart';
@@ -194,6 +195,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     );
 
     ref.invalidate(customerOrdersPageProvider);
+    ref.invalidate(pendingActionsProvider);
 
     if (!context.mounted || result is! int) return;
 

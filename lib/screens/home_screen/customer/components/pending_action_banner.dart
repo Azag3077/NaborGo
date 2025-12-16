@@ -429,21 +429,23 @@ class _PendingActionBannerState extends State<PendingActionBanner>
   }
 
   String _descriptionText(final RegularOrderStatus status) {
+    final agentNoun = widget.order.serviceAgentNoun ?? 'vendor';
     switch (status) {
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Active:
+        
         return _isCustomer
-            ? 'Waiting for the vendor to accept your request.'
+            ? 'Waiting for the ${agentNoun.toLowerCase()} to accept your request.'
             : 'Review the details and accept if suitable.';
       case RegularOrderStatus.$PendingStartConfirmation:
         return _isCustomer
-            ? 'The vendor requested to start. Please confirm so they can begin.'
+            ? 'The ${agentNoun.toLowerCase()} requested to start. Please confirm so they can begin.'
             : 'Waiting for customer to confirm start.';
       case RegularOrderStatus.$Started:
         return _isCustomer
-            ? 'Your neighbor has started working on your request.'
+            ? 'The ${agentNoun.toLowerCase()} has started working on your request.'
             : 'Stay focused and keep the customer updated.';
       case RegularOrderStatus.$AwaitingPayment:
         return _isCustomer
@@ -454,13 +456,13 @@ class _PendingActionBannerState extends State<PendingActionBanner>
           final bool hasReviewed = widget.order.hasReviewed ?? false;
           return hasReviewed
               ? 'Thank you for using NaborGo! This order is completed.'
-              : 'Thank you for using NaborGo! Help others by rating your experience with this vendor.';
+              : 'Thank you for using NaborGo! Help others by rating your experience with this ${agentNoun.toLowerCase()}.';
         } else {
           return 'Great job! This order is completed and payment has been received.';
         }
       case RegularOrderStatus.$Rejected:
         return _isCustomer
-            ? 'This vendor rejected the request. You can request a new vendor.'
+            ? 'This ${agentNoun.toLowerCase()} rejected the request. You can request a new ${agentNoun.toLowerCase()}.'
             : 'You rejected this request.';
       case RegularOrderStatus.$Cancelled:
         return 'This order was cancelled.';

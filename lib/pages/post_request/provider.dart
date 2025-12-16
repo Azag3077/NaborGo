@@ -66,12 +66,10 @@ class _State {
 class _Notifier extends AutoDisposeNotifier<_State> {
   Set<String> _initialImages = {};
   bool _isPicking = false;
-  Position? _position;
   final _maxMediaLength = 6;
 
   @override
   _State build() {
-    _getUserCurrentPosition();
     return const _State();
   }
 
@@ -83,8 +81,29 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void toggleOptionalField() => 
       state = state.copyWith(showOptionalField: !state.showOptionalField);
 
-  Future<Position> _getUserCurrentPosition() async =>
-      _position = await Geolocator.getCurrentPosition();
+  Future<Position?> _getFreshPosition() async {
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error getting high accuracy position: $e');
+      try {
+        return await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.best,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+      } catch (e) {
+        debugPrint('Error getting best accuracy position: $e');
+        return null;
+      }
+    }
+  }
 
   Future<void> onPopInvokedWithResult(
     BuildContext context,
@@ -189,15 +208,28 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     showSpinnerDialog(context);
 
-    _position ??= await _getUserCurrentPosition();
+    // Get position from state provider (same as vendors page)
+    var position = ref.read(positionStateProvider);
+    
+    // Validate coordinates are different (not the same lat/long bug)
+    if (position?.latitude == position?.longitude && position != null) {
+      debugPrint('Warning: Suspicious coordinates detected (lat == long), retrying...');
+      // Try one more time to get valid coordinates
+      await Future.delayed(const Duration(milliseconds: 500));
+      final retryPosition = await _getFreshPosition();
+      // Only use retry if coordinates are different
+      if (retryPosition != null && retryPosition.latitude != retryPosition.longitude) {
+        position = retryPosition;
+      }
+    }
 
     if (!isLoadingDialogVisible) return;
 
     final suggestedVendorsResponse = await FeedController.getSuggestedVendors(
       title: title,
       content: description,
-      latitude: _position!.latitude,
-      longitude: _position!.longitude,
+      latitude: position!.latitude,
+      longitude: position!.longitude,
     );
 
     if (!context.mounted) return;
@@ -268,14 +300,17 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
     if (showSpinner) showSpinnerDialog(context);
 
+    // Get position from state provider
+    final position = ref.read(positionStateProvider);
+
     final result = await FeedController.postFeed(
       id: postId,
       title: title,
       content: description,
       isUrgent: state.isUrgent,
       filePaths: state.filePaths.toList(),
-      latitude: _position?.latitude,
-      longitude: _position?.longitude,
+      latitude: position?.latitude,
+      longitude: position?.longitude,
     );
 
     if (!context.mounted) return;
@@ -320,6 +355,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> _handleSuccess((int, String) data) async {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
+
+    // Invalidate pending actions to show the new post order banner
+    ref.invalidate(pendingActionsProvider);
 
     showSnackBar(
       'Post created successfully',
