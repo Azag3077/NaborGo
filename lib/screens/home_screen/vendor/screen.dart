@@ -7,7 +7,6 @@ import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
-import '../../../constants/text_style_constants.dart';
 import '../../../main.dart';
 import '../../../pages/current_vendor_profile/provider.dart';
 import '../../../pages/help_feed/community/provider.dart';
@@ -18,7 +17,6 @@ import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
 import '../customer/components/pending_action_banner.dart';
-import '../customer/components/sticky_header_delegate.dart';
 import '../customer/provider.dart';
 import 'components/announcement_container.dart';
 import 'components/my_activities.dart';
@@ -202,12 +200,9 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                     ),
 
                     /// Earn by helping widget
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: StickyHeaderDelegate(
-                        child: EarnByHelpingBanner(
-                          onExplore: mainNotifier.onExplore,
-                        ),
+                    SliverToBoxAdapter(
+                      child: EarnByHelpingBanner(
+                        onExplore: mainNotifier.onExplore,
                       ),
                     ),
                     SliverToBoxAdapter(child: 12.0.verticalSpace),

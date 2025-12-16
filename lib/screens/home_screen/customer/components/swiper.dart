@@ -10,11 +10,9 @@ class SwiperView extends StatefulWidget {
   const SwiperView({
     super.key,
     required this.children,
-    this.backgroundColor,
   });
 
   final List<Widget> children;
-  final Color? backgroundColor;
 
   @override
   State<SwiperView> createState() => _SwiperViewState();
@@ -88,38 +86,37 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    final child = SizedBox(
-      height: 90.0.h,
-      child: GestureDetector(
-        onPanDown: (_) => _updatePageSnapping(false),
-        onPanCancel: () => _updatePageSnapping(true),
-        onHorizontalDragUpdate: _updateControllerPosition,
-        onHorizontalDragStart: (details) => _updatePageSnapping(false),
-        onHorizontalDragEnd: (details) => _updatePageSnapping(true),
-        child: ValueListenableBuilder<bool>(
-          valueListenable: _pageSnappingValueNotifier,
-          builder: (context, pageSnapping, _) {
-            return PageView.builder(
-              controller: _controller,
-              pageSnapping: pageSnapping,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (BuildContext context, int i) {
-                final index = i % widget.children.length;
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-                  child: widget.children.elementAt(index),
+    return SliverToBoxAdapter(
+      child: ColoredBox(
+        color: sectionColor,
+        child: SizedBox(
+          height: 90.0.h,
+          child: GestureDetector(
+            onPanDown: (_) => _updatePageSnapping(false),
+            onPanCancel: () => _updatePageSnapping(true),
+            onHorizontalDragUpdate: _updateControllerPosition,
+            onHorizontalDragStart: (details) => _updatePageSnapping(false),
+            onHorizontalDragEnd: (details) => _updatePageSnapping(true),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _pageSnappingValueNotifier,
+              builder: (context, pageSnapping, _) {
+                return PageView.builder(
+                  controller: _controller,
+                  pageSnapping: pageSnapping,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (BuildContext context, int i) {
+                    final index = i % widget.children.length;
+                    return Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                      child: widget.children.elementAt(index),
+                    );
+                  },
                 );
               },
-            );
-          },
+            ),
+          ),
         ),
       ),
-    );
-
-    return SliverToBoxAdapter(
-      child: widget.backgroundColor != null
-          ? ColoredBox(color: widget.backgroundColor!, child: child)
-          : child,
     );
   }
 }
