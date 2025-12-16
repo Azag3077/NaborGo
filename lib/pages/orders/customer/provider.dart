@@ -12,8 +12,9 @@ import '../../../screens/navigation_bar_screen/provider.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
 import '../../post_and_regular_order_details/page.dart';
 
-final customerOrdersPageProvider = AsyncNotifierProvider<_Notifier,
-    PaginatedResponse<RegularOrder>>(_Notifier.new);
+final customerOrdersPageProvider =
+    AsyncNotifierProvider<_Notifier, PaginatedResponse<RegularOrder>>(
+        _Notifier.new);
 
 class _Notifier extends PaginatedAsyncNotifier<RegularOrder> {
   final _sizePerPage = 20;
@@ -150,8 +151,9 @@ class _Notifier extends PaginatedAsyncNotifier<RegularOrder> {
     );
   }
 
-  void onRequestVendor(BuildContext context) =>
-      ref.read(navigationScreenProvider.notifier).updatePageIndex(0);
+  void onRequestVendor(BuildContext context) {
+    Navigator.pushNamed(context, 'search');
+  }
 }
 
 final StateProvider<OrderSortMode> customerOrderSortModeProvider =

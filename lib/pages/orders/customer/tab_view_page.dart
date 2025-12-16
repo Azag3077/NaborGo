@@ -32,7 +32,8 @@ class CustomerOrderTabBarView extends ConsumerWidget {
     final OrderSortMode sortMode = ref.watch(customerOrderSortModeProvider);
 
     // Check if we have an error with cached data
-    final hasErrorWithData = stateAsyncValue.hasValue && notifier.lastError != null;
+    final hasErrorWithData =
+        stateAsyncValue.hasValue && notifier.lastError != null;
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 7),
@@ -47,33 +48,75 @@ class CustomerOrderTabBarView extends ConsumerWidget {
         if (state.data.isEmpty) {
           return Column(
             children: [
-              if (hasErrorWithData) ErrorBanner(message: getErrorMessage(notifier.lastError)),
+              if (hasErrorWithData)
+                ErrorBanner(message: getErrorMessage(notifier.lastError)),
               Expanded(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(16.0.sp),
+                    padding: EdgeInsets.symmetric(horizontal: 32.0.w),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const SizedBox(height: 64.0),
-                        Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
-                        SizedBox(height: 8.0.h),
-                        const Text('Your booking history is empty',
-                            textAlign: TextAlign.center),
-                        SizedBox(height: 16.0.h),
+                        Container(
+                          padding: EdgeInsets.all(32.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF066DD1).withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            color: const Color(0xFF066DD1),
+                            size: 80.sp,
+                          ),
+                        ),
+                        SizedBox(height: 32.h),
+                        Text(
+                          'No Orders Yet',
+                          style: TextStyle(
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        Text(
+                          'Your booking history will appear here once you start requesting services from vendors.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w400,
+                            height: 1.5,
+                          ),
+                        ),
+                        SizedBox(height: 32.h),
                         FilledButton(
                           onPressed: () => notifier.onRequestVendor(context),
                           style: FilledButton.styleFrom(
-                            backgroundColor: epicBlue,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4.0.r),
+                            backgroundColor: const Color(0xFF066DD1),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 32.w,
+                              vertical: 16.h,
                             ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            elevation: 0,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              const Icon(Icons.add),
-                              SizedBox(width: 8.0.w),
-                              const Text('Request a vendor now'),
+                              Icon(Icons.search, size: 20.sp),
+                              SizedBox(width: 10.w),
+                              Text(
+                                'Search for Vendors',
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -131,7 +174,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
             itemBuilder: (_, final int index) {
               final _SectionOrOrder item = displayList[index];
-              
+
               if (item.isHeader && item.header == '__error__') {
                 return const ErrorBanner();
               }
@@ -217,7 +260,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
           itemBuilder: (_, final int index) {
             final _SectionOrOrder item = displayList[index];
-            
+
             if (item.isHeader && item.header == '__error__') {
               return ErrorBanner(message: getErrorMessage(notifier.lastError));
             }
