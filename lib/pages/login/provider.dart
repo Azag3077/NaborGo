@@ -21,6 +21,16 @@ import '../reset_password/page.dart';
 import '../select_user_type/screen.dart';
 import 'components/bottom_sheets.dart';
 
+// Provider to store pending Firebase signup info when user tries to login but account doesn't exist
+class _PendingFirebaseSignup {
+  final User firebaseUser;
+  final AuthType authProvider;
+  
+  _PendingFirebaseSignup({required this.firebaseUser, required this.authProvider});
+}
+
+final pendingFirebaseSignupProvider = StateProvider<_PendingFirebaseSignup?>((ref) => null);
+
 class _State {
   _State({
     this.isValidated = false,
@@ -80,6 +90,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
   bool _isInitialized = false;
 
   final _auth = AuthApiService();
+  
+  // Store Firebase user and provider temporarily for signup flow
+  User? _pendingFirebaseUser;
+  AuthType? _pendingAuthProvider;
 
   @override
   void dispose() {
@@ -414,6 +428,27 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (!context.mounted) return;
 
     if (response.hasError) {
+      final errorMessage = response.error!.message.toLowerCase();
+      final errorType = response.error!.errorType?.toLowerCase();
+      
+      // Check if it's a "account not found" error from backend (ErrorType.Client)
+      if (errorType == 'client' && 
+          (errorMessage.contains('google account not found') ||
+           errorMessage.contains('facebook account not found') ||
+           errorMessage.contains('apple account not found'))) {
+        // Store pending Firebase signup info so we can skip the create account screen
+        if (_pendingFirebaseUser != null && _pendingAuthProvider != null) {
+          _ref.read(pendingFirebaseSignupProvider.notifier).state = 
+            _PendingFirebaseSignup(
+              firebaseUser: _pendingFirebaseUser!,
+              authProvider: _pendingAuthProvider!,
+            );
+        }
+        
+        // User doesn't have an account, redirect to registration
+        return onSignUp(context, false);
+      }
+      
       return showSnackBar(
         response.error!.message,
         SnackBarType.error,
@@ -547,6 +582,9 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (!context.mounted) return;
 
     final notifier = _ref.read(loginNotifierProvider.notifier);
+    // Store the Firebase user and provider in case we need it for signup
+    notifier._pendingFirebaseUser = user;
+    notifier._pendingAuthProvider = provider;
     notifier.loginWithFirebase(context, token!);
   }
 

@@ -5,6 +5,8 @@ import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
+import '../login/provider.dart';
+import '../registration/page.dart';
 import '../select_signup_type/page.dart';
 
 final selectUserTypePageProvider =
@@ -20,6 +22,44 @@ class _Notifier extends AutoDisposeNotifier<int> {
     final role = isCurrentUserCustomer ? Role.customer : Role.vendor;
 
     if (signingInAsGuest) return _signInAsGuest(context, role);
+    
+    // Check if there's a pending Firebase signup from login attempt
+    final pendingSignup = ref.read(pendingFirebaseSignupProvider);
+    if (pendingSignup != null) {
+      // Clear the pending signup state
+      ref.read(pendingFirebaseSignupProvider.notifier).state = null;
+      
+      // Extract user info from Firebase user
+      String? firstname;
+      String? lastname;
+      final names = pendingSignup.firebaseUser.displayName?.split(' ');
+
+      if (names != null && names.isNotEmpty) {
+        firstname = names.removeAt(0);
+        if (names.isNotEmpty) {
+          lastname = names.first;
+        }
+      }
+      
+      // Get token
+      pendingSignup.firebaseUser.getIdToken().then((token) {
+        // Go directly to registration page with Firebase info
+        pushNamed(
+          context,
+          RegistrationPage.routeName,
+          arguments: RegPageArgs(
+            role: role,
+            authType: pendingSignup.authProvider,
+            email: pendingSignup.firebaseUser.email,
+            phone: pendingSignup.firebaseUser.phoneNumber,
+            token: token,
+            firstname: firstname,
+            lastname: lastname,
+          ),
+        );
+      });
+      return;
+    }
 
     pushNamed(context, SelectSignupType.routeName, arguments: role);
   }
