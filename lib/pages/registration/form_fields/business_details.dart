@@ -10,8 +10,10 @@ import '../../../components/text_field_with_improve_with_ai.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../../utils/providers.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/service.dart';
 import '../../vendor_profile/components/media_picker.dart';
+import '../components/pricing_section.dart';
 import '../components/services_bottom_sheet.dart';
 import '../providers/base.dart';
 import '../providers/vendor.dart';
@@ -133,8 +135,22 @@ class FormFieldsPage extends ConsumerWidget {
                 onRemoveField: state.services.length == 1
                     ? null
                     : () => vendorNotifier.removeService(entry.key),
-        onMediaChanged: (images) => vendorNotifier.updateService(
-          index: entry.key, images: images),
+                onMediaChanged: (images) => vendorNotifier.updateService(
+                    index: entry.key, images: images),
+                onPricingChanged: ({
+                  VendorServicePricingType? pricingType,
+                  double? startingPrice,
+                  List<String>? priceItemNames,
+                  List<double>? priceItemAmounts,
+                }) {
+                  vendorNotifier.updateService(
+                    index: entry.key,
+                    pricingType: pricingType,
+                    startingPrice: startingPrice,
+                    priceItemNames: priceItemNames,
+                    priceItemAmounts: priceItemAmounts,
+                  );
+                },
               ),
             );
           }).toList(),
@@ -202,6 +218,7 @@ class ServicePicker extends StatefulWidget {
     required this.onDescriptionChanged,
     required this.onServiceSelected,
     this.onMediaChanged,
+    required this.onPricingChanged,
   });
 
   final int count;
@@ -210,6 +227,12 @@ class ServicePicker extends StatefulWidget {
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
   final Function(int id, String name) onServiceSelected;
+  final Function({
+    VendorServicePricingType? pricingType,
+    double? startingPrice,
+    List<String>? priceItemNames,
+    List<double>? priceItemAmounts,
+  }) onPricingChanged;
 
   @override
   State<ServicePicker> createState() => _ServicePickerState();
@@ -315,6 +338,40 @@ class _ServicePickerState extends State<ServicePicker> {
             ],
           ),
         ),
+        
+        // Pricing Section
+        if (widget.service?.id != null)
+          PricingSection(
+            serviceId: widget.service!.id,
+            pricingType: widget.service?.pricingType,
+            startingPrice: widget.service?.startingPrice,
+            priceItemNames: widget.service?.priceItemNames ?? [],
+            priceItemAmounts: widget.service?.priceItemAmounts ?? [],
+            onPricingTypeChanged: (type) {
+              widget.onPricingChanged(
+                pricingType: type,
+                startingPrice: type == VendorServicePricingType.startingFrom 
+                    ? widget.service?.startingPrice 
+                    : null,
+                priceItemNames: type == VendorServicePricingType.fixed 
+                    ? widget.service?.priceItemNames ?? [] 
+                    : [],
+                priceItemAmounts: type == VendorServicePricingType.fixed 
+                    ? widget.service?.priceItemAmounts ?? [] 
+                    : [],
+              );
+            },
+            onStartingPriceChanged: (price) {
+              widget.onPricingChanged(startingPrice: price);
+            },
+            onPriceItemsChanged: (names, amounts) {
+              widget.onPricingChanged(
+                priceItemNames: names,
+                priceItemAmounts: amounts,
+              );
+            },
+          ),
+        
         const Divider(),
       ],
     );
@@ -328,6 +385,10 @@ class SelectedService {
     this.name,
     this.description,
     this.images = const {},
+    this.pricingType,
+    this.startingPrice,
+    this.priceItemNames = const [],
+    this.priceItemAmounts = const [],
   });
 
   final String uid;
@@ -335,6 +396,10 @@ class SelectedService {
   final String? name;
   final String? description;
   final Set<String> images;
+  final VendorServicePricingType? pricingType;
+  final double? startingPrice;
+  final List<String> priceItemNames;
+  final List<double> priceItemAmounts;
 
   SelectedService copyWith({
     String? uid,
@@ -342,6 +407,10 @@ class SelectedService {
     String? name,
     String? description,
     Set<String>? images,
+    VendorServicePricingType? pricingType,
+    double? startingPrice,
+    List<String>? priceItemNames,
+    List<double>? priceItemAmounts,
   }) {
     return SelectedService(
       uid: uid ?? this.uid,
@@ -349,6 +418,11 @@ class SelectedService {
       name: name ?? this.name,
       description: description ?? this.description,
       images: images ?? this.images,
+      pricingType: pricingType ?? this.pricingType,
+      startingPrice: startingPrice ?? this.startingPrice,
+      priceItemNames: priceItemNames ?? this.priceItemNames,
+      priceItemAmounts: priceItemAmounts ?? this.priceItemAmounts,
     );
   }
 }
+

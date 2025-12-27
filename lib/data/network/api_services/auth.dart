@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../pages/registration/form_fields/business_details.dart';
+import '../../enums.dart';
 import '../../models/user.dart';
 import '../../utils.dart';
 import '../api_response.dart';
@@ -105,11 +106,33 @@ class AuthApiService {
       final id = serviceEntry.value.id.toString();
       final description = serviceEntry.value.description;
       final images = serviceEntry.value.images;
+      final pricingType = serviceEntry.value.pricingType;
+      final startingPrice = serviceEntry.value.startingPrice;
+      final priceItemNames = serviceEntry.value.priceItemNames;
+      final priceItemAmounts = serviceEntry.value.priceItemAmounts;
 
       formData.fields.add(MapEntry('ServiceId$key', id));
 
       if (description != null) {
         formData.fields.add(MapEntry('ServiceDescription$key', description));
+      }
+
+      // Add pricing information
+      if (pricingType != null) {
+        formData.fields.add(MapEntry('ServicePricingType$key', pricingType.value.toString()));
+        
+        if (pricingType == VendorServicePricingType.startingFrom && startingPrice != null) {
+          formData.fields.add(MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
+        } else if (pricingType == VendorServicePricingType.fixed) {
+          // Add price item names
+          for (var name in priceItemNames) {
+            formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
+          }
+          // Add price item amounts
+          for (var amount in priceItemAmounts) {
+            formData.fields.add(MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+          }
+        }
       }
 
       // Add service images with compression

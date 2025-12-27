@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/list_view.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/bank.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
@@ -86,6 +87,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     String? name,
     String? description,
     Set<String>? images,
+    VendorServicePricingType? pricingType,
+    double? startingPrice,
+    List<String>? priceItemNames,
+    List<double>? priceItemAmounts,
   }) {
     if (images != null) {
       debugPrint('vendor.updateService index=$index images=${images.length}');
@@ -97,6 +102,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       name: name,
       description: description?.trim(),
       images: images,
+      pricingType: pricingType,
+      startingPrice: startingPrice,
+      priceItemNames: priceItemNames,
+      priceItemAmounts: priceItemAmounts,
     );
     state = state.copyWith(services: [...services]);
   }

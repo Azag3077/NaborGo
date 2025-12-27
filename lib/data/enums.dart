@@ -183,3 +183,15 @@ enum AuthType {
 
   bool get isEmail => this == AuthType.email;
 }
+
+enum VendorServicePricingType {
+  fixed(1),
+  startingFrom(2);
+
+  const VendorServicePricingType(this.value);
+
+  final int value;
+
+  bool get isFixed => this == VendorServicePricingType.fixed;
+  bool get isStartingFrom => this == VendorServicePricingType.startingFrom;
+}

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../models/review.dart';
 import '../../models/service.dart';
+import '../../models/service_price_item_template.dart';
 import '../../models/vendor_profile.dart';
 import '../../models/vendor_service.dart';
 import '../../models/vendor_service_full_details.dart';
@@ -172,6 +173,16 @@ abstract class ServicesController {
       return ApiResponse(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<List<ServicePriceItemTemplate>> getServicePriceItemTemplates(int serviceId) async {
+    try {
+      final response = await DioClient.dio.get('/service-price-item-templates/$serviceId');
+      final List<dynamic> data = response.data as List<dynamic>;
+      return data.map((json) => ServicePriceItemTemplate.fromJson(json)).toList();
+    } catch (e) {
+      return [];
     }
   }
 }
