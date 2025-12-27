@@ -37,9 +37,10 @@ final lastPendingActionProvider =
 
 final pendingActionsProvider =
     FutureProvider.autoDispose<OrderPendingAction?>((ref) async {
-  print('PendingActionsProvider: Fetching pending actions...');
+  final timestamp = DateTime.now().toIso8601String();
+  print('📋 [$timestamp] PendingActionsProvider: FETCHING pending actions...');
   final result = await OrdersController.getPendingAction();
-  print('PendingActionsProvider: Result = ${result?.id ?? "null"}');
+  print('📋 [$timestamp] PendingActionsProvider: Result = ${result?.id ?? "null"} | Status: ${result?.status ?? "N/A"} | ServiceAgent: ${result?.serviceAgentNoun ?? "N/A"}');
 
   // Cache the result
   if (result != null) {

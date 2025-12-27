@@ -28,14 +28,14 @@ abstract class OrdersController {
     required String id,
     DateTime? scheduledDate,
     required String? comment,
-    required double latitude,
-    required double longitude,
+    required double? latitude,
+    required double? longitude,
     required List<String> filePaths,
   }) async {
     final rawMap = {
       'VendorServiceId': id,
-      'Latitude': latitude,
-      'Longitude': longitude,
+      if (latitude != null) 'Latitude': latitude,
+      if (longitude != null) 'Longitude': longitude,
       if (scheduledDate != null) 'StartDate': scheduledDate.toIso8601String(),
       if (comment?.isNotEmpty ?? false) 'RequestMessage': comment,
     };

@@ -65,6 +65,36 @@ class _Notifier extends Notifier<int> {
       await FCMHelper.requestPermission();
 
   Future<void> _updateUserCoordinate(Position? position) async {
+    // Validate coordinates before storing
+    if (position != null && position.latitude == position.longitude) {
+      debugPrint('Warning: Invalid coordinates detected (lat == long), retrying...');
+      
+      // Try to get fresh position
+      await Future.delayed(const Duration(milliseconds: 500));
+      try {
+        final retryPosition = await Geolocator.getCurrentPosition();
+        if (retryPosition.latitude != retryPosition.longitude) {
+          position = retryPosition;
+          debugPrint('Retry successful: Got valid coordinates');
+        } else {
+          // Still invalid, try once more
+          debugPrint('First retry failed, trying again...');
+          await Future.delayed(const Duration(milliseconds: 500));
+          final secondRetry = await Geolocator.getCurrentPosition();
+          if (secondRetry.latitude != secondRetry.longitude) {
+            position = secondRetry;
+            debugPrint('Second retry successful: Got valid coordinates');
+          } else {
+            debugPrint('Error: Still invalid coordinates after 2 retries, skipping update');
+            return;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error getting fresh position: $e, skipping update');
+        return;
+      }
+    }
+    
     ref.read(positionStateProvider.notifier).state = position;
     final isGuest = ref.watch(userProfileProvider)!.isGuest;
     if (isGuest || position == null) return;
