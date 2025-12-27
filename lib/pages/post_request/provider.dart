@@ -220,6 +220,19 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       // Only use retry if coordinates are different
       if (retryPosition != null && retryPosition.latitude != retryPosition.longitude) {
         position = retryPosition;
+      } else {
+        // Still bad after retry, log but continue
+        debugPrint('Error: Unable to get valid coordinates after retry. Proceeding with available data.');
+      }
+    }
+
+    // If position is still null or invalid, try one last time
+    if (position == null || position.latitude == position.longitude) {
+      debugPrint('Warning: Position invalid or null, attempting fresh fetch...');
+      position = await _getFreshPosition();
+      // Log if still bad but continue anyway
+      if (position == null || position.latitude == position.longitude) {
+        debugPrint('Error: Still unable to get valid coordinates. Creating post with current data.');
       }
     }
 
@@ -228,8 +241,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final suggestedVendorsResponse = await FeedController.getSuggestedVendors(
       title: title,
       content: description,
-      latitude: position!.latitude,
-      longitude: position!.longitude,
+      latitude: (position != null && position.latitude != position.longitude) ? position.latitude : null,
+      longitude: (position != null && position.latitude != position.longitude) ? position.longitude : null,
     );
 
     if (!context.mounted) return;
@@ -356,7 +369,10 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
 
+    print('📝 PostRequest: Order created successfully with ID: ${data.$2}');
+    
     // Invalidate pending actions to show the new post order banner
+    print('📝 PostRequest: Invalidating pendingActionsProvider');
     ref.invalidate(pendingActionsProvider);
 
     showSnackBar(
@@ -364,6 +380,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       SnackBarType.success,
     );
 
+    print('📝 PostRequest: Navigating back to home screen');
     popUntil(context, AppRoutes.navigation.routeName);
+    print('📝 PostRequest: Navigation complete');
   }
 }

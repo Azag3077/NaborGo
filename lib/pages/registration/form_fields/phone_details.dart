@@ -59,12 +59,13 @@ class PhoneDetailsView extends ConsumerWidget {
                   ? null
                   : () => notifier.onSendVerification(context, false, true),
               style: FilledButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
+                padding:
+                    EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
                 disabledForegroundColor: Colors.white,
                 backgroundColor: const Color(0xFF066DD1),
                 disabledBackgroundColor: const Color(0xFF8BB7F9),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6.0.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
               child: state.isLoading

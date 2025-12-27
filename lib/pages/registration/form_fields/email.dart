@@ -72,7 +72,8 @@ class EmailView extends ConsumerWidget {
               onChanged: notifier.onPassword2Changed,
               obscureText: state.obscurePassword,
               textInputAction: TextInputAction.next,
-              validator: (value) => Validator.validatePassword2(value, state.password1),
+              validator: (value) =>
+                  Validator.validatePassword2(value, state.password1),
               suffixIcon: IconButton(
                 onPressed: notifier.togglePasswordVisibility,
                 icon: SvgPicture.asset(
@@ -92,7 +93,11 @@ class EmailView extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6.0.r),
                 boxShadow: [
                   BoxShadow(
-                    color: (email == null || email.isNotEmail || p1.length < 8 || !p1.hasDigit || p1 != p2)
+                    color: (email == null ||
+                            email.isNotEmail ||
+                            p1.length < 8 ||
+                            !p1.hasDigit ||
+                            p1 != p2)
                         ? Colors.transparent
                         : const Color(0xFF066DD1).withOpacity(0.3),
                     blurRadius: 12,
@@ -101,16 +106,22 @@ class EmailView extends ConsumerWidget {
                 ],
               ),
               child: FilledButton(
-                onPressed: email == null || email.isNotEmail || p1.length < 8 || !p1.hasDigit || p1 != p2
+                onPressed: email == null ||
+                        email.isNotEmail ||
+                        p1.length < 8 ||
+                        !p1.hasDigit ||
+                        p1 != p2
                     ? null
-                    : () => notifier.onSendVerification(context, true, true, true),
+                    : () =>
+                        notifier.onSendVerification(context, true, true, true),
                 style: FilledButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
                   disabledForegroundColor: Colors.white,
                   backgroundColor: const Color(0xFF066DD1),
                   disabledBackgroundColor: const Color(0xFF8BB7F9),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.0.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
                 child: state.isLoading
@@ -119,7 +130,8 @@ class EmailView extends ConsumerWidget {
                         width: 20.0.w,
                         child: const CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
                     : Row(

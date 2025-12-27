@@ -63,9 +63,10 @@ class BasicDetailsView extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6.0.r),
                 boxShadow: [
                   BoxShadow(
-                    color: ((firstname ?? '').isEmpty || (lastname ?? '').isEmpty)
-                        ? Colors.transparent
-                        : epicBlue.withOpacity(0.3),
+                    color:
+                        ((firstname ?? '').isEmpty || (lastname ?? '').isEmpty)
+                            ? Colors.transparent
+                            : epicBlue.withOpacity(0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -76,12 +77,13 @@ class BasicDetailsView extends ConsumerWidget {
                     ? null
                     : notifier.moveToNext,
                 style: FilledButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
                   disabledForegroundColor: Colors.white,
                   backgroundColor: epicBlue,
                   disabledBackgroundColor: disabledButtonBgColor,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.0.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
                 child: state.isLoading
@@ -90,7 +92,8 @@ class BasicDetailsView extends ConsumerWidget {
                         width: 20.0.w,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
                     : Row(

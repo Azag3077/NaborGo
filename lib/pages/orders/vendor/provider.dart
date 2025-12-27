@@ -10,9 +10,11 @@ import '../../post_and_regular_order_details/page.dart';
 import '../../../providers/pagination.dart';
 import '../../../routers/router.dart';
 import '../../../screens/navigation_bar_screen/unattended_order_count_notifier.dart';
+import '../../../screens/navigation_bar_screen/provider.dart';
 
-final vendorOrdersPageProvider = AsyncNotifierProvider<
-    _Notifier, PaginatedResponse<RegularOrder>>(_Notifier.new);
+final vendorOrdersPageProvider =
+    AsyncNotifierProvider<_Notifier, PaginatedResponse<RegularOrder>>(
+        _Notifier.new);
 
 class _Notifier extends PaginatedAsyncNotifier<RegularOrder> {
   final _sizePerPage = 20;

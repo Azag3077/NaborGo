@@ -15,6 +15,7 @@ import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../core/services/ads_handler.dart';
 import '../../../data/models/ad.dart';
+import '../../../main.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -36,14 +37,48 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
 }
 
-class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
+class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
+    with RouteAware {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
+    print('🏠 CustomerHomeScreen: initState called');
     // Invalidate to fetch fresh pending actions when screen mounts
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      print('🏠 CustomerHomeScreen: initState - invalidating pendingActionsProvider');
       ref.invalidate(pendingActionsProvider);
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    print('🏠 CustomerHomeScreen: didChangeDependencies called');
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      routeObserver.subscribe(this, route);
+      print('🏠 CustomerHomeScreen: RouteObserver subscribed');
+    }
+  }
+
+  @override
+  void dispose() {
+    print('🏠 CustomerHomeScreen: dispose called');
+    routeObserver.unsubscribe(this);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    print('🏠 CustomerHomeScreen: didPopNext called - User returned to home screen');
+    // When returning to this screen (e.g., after creating a post),
+    // scroll to top to ensure all content is visible
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
   }
 
   @override
@@ -58,11 +93,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final postNotifier = ref.read(communityTabProvider.notifier);
     final catNotifier = ref.read(homeServicesFutureProvider.notifier);
     final commNotifier = ref.read(communityTabProvider.notifier);
-    
+
     // Check if there's an error but we have cached data
-    final hasServicesErrorWithData = catAsync.hasValue && catNotifier.lastError != null;
-    final hasCommErrorWithData = commAsync.hasValue && commNotifier.lastError != null;
-    final hasAnyErrorWithData = hasServicesErrorWithData || hasCommErrorWithData;
+    final hasServicesErrorWithData =
+        catAsync.hasValue && catNotifier.lastError != null;
+    final hasCommErrorWithData =
+        commAsync.hasValue && commNotifier.lastError != null;
+    final hasAnyErrorWithData =
+        hasServicesErrorWithData || hasCommErrorWithData;
 
     return Scaffold(
       appBar: CustomerHomeAppBar(
@@ -96,9 +134,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           if (anyIsLoading && !allHasValue && !hasAnyErrorWithData) {
             return const CustomerHomeLoadingShimmer();
           }
-          
+
           // Only show full error screen if we don't have cached data AND no banner to show
-          if (anyHasError && !anyIsLoading && !hasAnyErrorWithData && !allHasValue) {
+          if (anyHasError &&
+              !anyIsLoading &&
+              !hasAnyErrorWithData &&
+              !allHasValue) {
             final asyncValue = asyncValues.firstWhere((e) {
               return e.error != null && e.stackTrace != null;
             });
@@ -120,7 +161,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             loading: () => cachedPendingAction,
             error: (_, __) => cachedPendingAction,
           );
-          
+
           final categories = catAsync.value!;
           final feeds = commAsync.value!;
 
@@ -138,37 +179,44 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               // ====== ERROR BANNER (if cached data exists) ======
               if (hasAnyErrorWithData)
                 ErrorBanner(
-                  message: getErrorMessage(catNotifier.lastError ?? commNotifier.lastError),
+                  message: getErrorMessage(
+                      catNotifier.lastError ?? commNotifier.lastError),
                 ),
 
               Expanded(
                 child: PaginatedScrollView(
+                  controller: _scrollController,
                   data: feeds.data,
                   totalCount: feeds.totalCount,
                   onFetch: postNotifier.onFetch,
                   onRefresh: mainNotifier.refreshState,
                   padding: EdgeInsets.fromLTRB(6.0.w, 0, 6.0.w, 80.0.h),
                   slivers: <Widget>[
-                    // ====== SECTION BAND (pending action on sectionColor) ======
+                    // ====== Pending action banner ======
                     if (pendingAction != null && pendingAction.id.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: Container(
-                          color: sectionColor, // paint ONLY this band
-                          child: PendingActionBanner(
-                            currentUserId: userProfile!.id,
-                            order: pendingAction,
-                            activeOrderId: ref.watch(activeOrderDetailsIdProvider),
-                            onViewOrder: () =>
-                                mainNotifier.onViewOrder(context, pendingAction),
-                            onCancelOrder: () =>
-                                mainNotifier.onCancelOrder(context, pendingAction.id),
-                            onRequestNewVendor: () =>
-                                mainNotifier.onSearchService(context),
-                            onDismiss: () =>
-                                mainNotifier.onDismissCompletedOrder(pendingAction.id),
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: StickyHeaderDelegate(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 12.0.h),
+                            child: PendingActionBanner(
+                              currentUserId: userProfile!.id,
+                              order: pendingAction,
+                              activeOrderId:
+                                  ref.watch(activeOrderDetailsIdProvider),
+                              onViewOrder: () => mainNotifier.onViewOrder(
+                                  context, pendingAction),
+                              onCancelOrder: () => mainNotifier.onCancelOrder(
+                                  context, pendingAction.id),
+                              onRequestNewVendor: () =>
+                                  mainNotifier.onSearchService(context),
+                              onDismiss: () => mainNotifier
+                                  .onDismissCompletedOrder(pendingAction.id),
+                            ),
                           ),
                         ),
                       ),
+
                     // ====== ADVERT (SwiperView) — gutters colored inside SwiperView ======
                     (() {
                       final AsyncValue<List<AdDto>> asyncAds =
@@ -194,39 +242,32 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                         },
                       );
                     }()),
-                    SliverToBoxAdapter(
-                      child: ColoredBox(
-                        color: sectionColor,
-                        child: SizedBox(height: 12.0.h),
-                      ),
-                    ),
 
-                    // ====== From here down: unaffected (no band color) ======
 
                     /// Services and View more row
-                    SliverPersistentHeader(
-                      pinned: pendingAction == null,
-                      delegate: StickyHeaderDelegate(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                              16.0.w, 16.0.h, 16.0.w, 8.0.h),
-                          child: InkWell(
-                            onTap: () =>
-                                mainNotifier.onMoreQuickRequest(context),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Text('Services',
-                                    style: Work4MeTextStyle.body2SemiBold),
-                                Text(
-                                  'View more',
-                                  style: TextStyle(
-                                    color: epicBlue,
-                                    fontSize: 12.0.spMin,
-                                  ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                            16.0.w,
+                            pendingAction == null ? 8.0.h : 16.0.h,
+                            16.0.w,
+                            8.0.h),
+                        child: InkWell(
+                          onTap: () =>
+                              mainNotifier.onMoreQuickRequest(context),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Text('Services',
+                                  style: Work4MeTextStyle.body2SemiBold),
+                              Text(
+                                'View more',
+                                style: TextStyle(
+                                  color: epicBlue,
+                                  fontSize: 12.0.spMin,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -244,72 +285,69 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     SliverToBoxAdapter(child: 8.0.verticalSpace),
 
                     /// Remaining categories
-                    SliverPersistentHeader(
-                      pinned: pendingAction == null,
-                      delegate: StickyHeaderDelegate(
-                        child: CategoriesGrid(
-                          categories: sublist,
-                          onCategory: (service) =>
-                              mainNotifier.onQuickRequest(context, service),
-                          onMore: showMoreButton
-                              ? () => mainNotifier.onMoreQuickRequest(context)
-                              : null,
-                        ),
+                    SliverToBoxAdapter(
+                      child: CategoriesGrid(
+                        categories: sublist,
+                        onCategory: (service) =>
+                            mainNotifier.onQuickRequest(context, service),
+                        onMore: showMoreButton
+                            ? () => mainNotifier.onMoreQuickRequest(context)
+                            : null,
                       ),
                     ),
 
                     /// Earn by helping widget with neighbor posts label
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: StickyHeaderDelegate(
-                        child: Column(
-                          children: [
-                            if (feeds.data.isNotEmpty) ...[
-                              8.verticalSpace,
-                              Container(
-                                color: Colors.white,
-                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Divider(
-                                        thickness: 0.8,
-                                        color: Colors.grey.shade300,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 12.w),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.people_outline_rounded,
-                                            size: 14.sp,
-                                            color: Colors.grey.shade500,
-                                          ),
-                                          6.horizontalSpace,
-                                          Text(
-                                            'See how you can help your neighbors',
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w500,
-                                              color: Colors.grey.shade600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Divider(
-                                        thickness: 0.8,
-                                        color: Colors.grey.shade300,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          if (feeds.data.isNotEmpty) ...[
+                            8.verticalSpace,
                             Container(
+                              color: Colors.white,
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 16.w, vertical: 6.h),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      thickness: 0.8,
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.people_outline_rounded,
+                                          size: 14.sp,
+                                          color: Colors.grey.shade500,
+                                        ),
+                                        6.horizontalSpace,
+                                        Text(
+                                          'See how you can help your neighbors',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      thickness: 0.8,
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          Container(
                               margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
@@ -324,9 +362,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                                   Container(
                                     padding: EdgeInsets.all(8.r),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(8.r)
-                                    ),
+                                        color: Colors.white,
+                                        borderRadius:
+                                            BorderRadius.circular(8.r)),
                                     child: Icon(
                                       Icons.volunteer_activism,
                                       color: epicBlue,
@@ -335,17 +373,16 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                                   12.horizontalSpace,
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Earn by helping',
-                                          style: Work4MeTextStyle.body2SemiBold
-                                        ),
+                                        Text('Earn by helping',
+                                            style:
+                                                Work4MeTextStyle.body2SemiBold),
                                         2.verticalSpace,
-                                        Text(
-                                          'Answer community requests',
-                                          style: Work4MeTextStyle.caption2Regular
-                                        ),
+                                        Text('Answer community requests',
+                                            style: Work4MeTextStyle
+                                                .caption2Regular),
                                       ],
                                     ),
                                   ),
@@ -360,11 +397,13 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: epicBlue,
-                                        borderRadius: BorderRadius.circular(8.r),
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
                                       ),
                                       child: Text(
                                         'Explore>',
-                                        style: Work4MeTextStyle.caption2Regular.copyWith(
+                                        style: Work4MeTextStyle.caption2Regular
+                                            .copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white,
                                         ),
@@ -385,7 +424,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                           ],
                         ),
                       ),
-                    ),
 
                     if (feeds.data.isEmpty)
                       SliverToBoxAdapter(
@@ -438,7 +476,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                             ],
                           ),
                         ),
-                      )
+                      ),
                   ],
                   itemBuilder: (context, int index) {
                     final details = feeds.data.elementAt(index);

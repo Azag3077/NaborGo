@@ -146,13 +146,33 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       longitude = _position!.longitude;
     }
 
+    // Validate coordinates are different (not the same lat/long bug)
+    double? validLatitude = latitude;
+    double? validLongitude = longitude;
+    
+    if (latitude == longitude) {
+      debugPrint('Warning: Suspicious coordinates detected (lat == long), retrying...');
+      await Future.delayed(const Duration(milliseconds: 500));
+      final retryPosition = await _getUserCurrentPosition();
+      // Only use retry if coordinates are different
+      if (retryPosition.latitude != retryPosition.longitude) {
+        validLatitude = retryPosition.latitude;
+        validLongitude = retryPosition.longitude;
+      } else {
+        // Still bad after retry, pass null to backend
+        debugPrint('Error: Unable to get valid coordinates after retry. Passing null to backend.');
+        validLatitude = null;
+        validLongitude = null;
+      }
+    }
+
     final response = await OrdersController.create(
       id: arg.$1,
       comment: comment,
       scheduledDate: scheduledDate,
       filePaths: filePaths,
-      latitude: latitude,
-      longitude: longitude,
+      latitude: validLatitude,
+      longitude: validLongitude,
     );
 
     if (!context.mounted) return;
@@ -179,6 +199,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     if (!context.mounted) return;
 
     final orderRef = data.$1.split('-').first;
+    print('🛒 VendorProfile: Order created successfully with ID: ${data.$2.id}, Ref: $orderRef');
+    
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
@@ -194,12 +216,15 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       ),
     );
 
+    print('🛒 VendorProfile: User action result: $result (0=view order, 1=back to home)');
+    print('🛒 VendorProfile: Invalidating customerOrdersPageProvider and pendingActionsProvider');
     ref.invalidate(customerOrdersPageProvider);
     ref.invalidate(pendingActionsProvider);
 
     if (!context.mounted || result is! int) return;
 
     if (result == 0) {
+      print('🛒 VendorProfile: Navigating to order details');
       return pushNamedAndRemoveUntil(
         context,
         OrderDetailsPageBuilder.routeName,
@@ -214,7 +239,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       );
     }
 
-    if (result == 1) return popUntil(context, AppRoutes.navigation.routeName);
+    if (result == 1) {
+      print('🛒 VendorProfile: Navigating back to home screen');
+      return popUntil(context, AppRoutes.navigation.routeName);
+    }
   }
 
   void updateOrderDetails([RegularOrder? existingOrder]) {

@@ -143,14 +143,14 @@ abstract class FeedController {
   static Future<ApiResponse<SuggestedVendors?>> getSuggestedVendors({
     required String title,
     required String content,
-    required double latitude,
-    required double longitude,
+    required double? latitude,
+    required double? longitude,
   }) async {
     const path = '/posts/suggest-service';
     final data = {
       'title': title,
-      'latitude': latitude,
-      'longitude': longitude,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
     };
 
     if (content.isNotEmpty) data['Content'] = content;

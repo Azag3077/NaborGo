@@ -33,7 +33,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
     final sortMode = ref.watch(vendorOrderSortModeProvider);
 
     // Check if we have an error with cached data
-    final hasErrorWithData = stateAsyncValue.hasValue && notifier.lastError != null;
+    final hasErrorWithData =
+        stateAsyncValue.hasValue && notifier.lastError != null;
 
     return stateAsyncValue.when(
       loading: () => const ServiceLoadingListView(length: 7),
@@ -48,18 +49,49 @@ class VendorOrderTabBarView extends ConsumerWidget {
         if (state.data.isEmpty) {
           return Column(
             children: [
-              if (hasErrorWithData) ErrorBanner(message: getErrorMessage(notifier.lastError)),
+              if (hasErrorWithData)
+                ErrorBanner(message: getErrorMessage(notifier.lastError)),
               Expanded(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(16.0.sp),
+                    padding: EdgeInsets.symmetric(horizontal: 32.0.w),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const SizedBox(height: 64.0),
-                        Icon(Icons.calendar_month, color: epicBlue, size: 96.0),
-                        SizedBox(height: 8.0.h),
-                        const Text('Your booking history is empty', textAlign: TextAlign.center),
-                        SizedBox(height: 16.0.h),
+                        Container(
+                          padding: EdgeInsets.all(32.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF066DD1).withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            color: const Color(0xFF066DD1),
+                            size: 80.sp,
+                          ),
+                        ),
+                        SizedBox(height: 32.h),
+                        Text(
+                          'No Orders Yet',
+                          style: TextStyle(
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        Text(
+                          'Your booking history will appear here once customers start requesting your services.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w400,
+                            height: 1.5,
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
                       ],
                     ),
                   ),
@@ -80,7 +112,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
           final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
           final bool isRegular = order.postId == null;
           if (isAccepted && isRegular) {
-            final bool priceNotSet = order.price == null || !order.priceLastProposedByCurrentUser;
+            final bool priceNotSet =
+                order.price == null || !order.priceLastProposedByCurrentUser;
             if (priceNotSet) attention = true;
           }
 
@@ -111,16 +144,18 @@ class VendorOrderTabBarView extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
             itemBuilder: (_, index) {
               final item = displayList[index];
-              
+
               if (item.isHeader && item.header == '__error__') {
-                return ErrorBanner(message: getErrorMessage(notifier.lastError));
+                return ErrorBanner(
+                    message: getErrorMessage(notifier.lastError));
               }
 
               if (item.isHeader && item.header == '__sort__') {
                 return _VendorSortBar(
                   mode: sortMode,
-                  onChanged: (value) =>
-                      ref.read(vendorOrderSortModeProvider.notifier).state = value,
+                  onChanged: (value) => ref
+                      .read(vendorOrderSortModeProvider.notifier)
+                      .state = value,
                 );
               }
 
@@ -137,7 +172,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 isCurrentUserCustomer: false, // vendor view
                 isRegularOrder: order.postId == null,
                 isAttention: isAttention,
-                priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
+                priceLastProposedByCurrentUser:
+                    order.priceLastProposedByCurrentUser,
                 onPressed: () => notifier.onPressed(context, order),
               );
             },
@@ -192,7 +228,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
           itemBuilder: (_, index) {
             final item = displayList[index];
-            
+
             if (item.isHeader && item.header == '__error__') {
               return ErrorBanner(message: getErrorMessage(notifier.lastError));
             }
@@ -200,8 +236,9 @@ class VendorOrderTabBarView extends ConsumerWidget {
             if (item.isHeader && item.header == '__sort__') {
               return _VendorSortBar(
                 mode: sortMode,
-                onChanged: (value) =>
-                    ref.read(vendorOrderSortModeProvider.notifier).state = value,
+                onChanged: (value) => ref
+                    .read(vendorOrderSortModeProvider.notifier)
+                    .state = value,
               );
             }
 
@@ -232,7 +269,8 @@ class VendorOrderTabBarView extends ConsumerWidget {
               isCurrentUserCustomer: false, // vendor view
               isRegularOrder: order.postId == null,
               isAttention: isAttention,
-              priceLastProposedByCurrentUser: order.priceLastProposedByCurrentUser,
+              priceLastProposedByCurrentUser:
+                  order.priceLastProposedByCurrentUser,
               onPressed: () => notifier.onPressed(context, order),
             );
           },
@@ -251,8 +289,9 @@ class _VendorSortBar extends StatelessWidget {
   String get _label =>
       mode == OrderSortMode.defaultOrder ? 'Default' : 'Updated (Newest)';
 
-  IconData get _labelIcon =>
-      mode == OrderSortMode.defaultOrder ? Icons.tune_rounded : Icons.history_rounded;
+  IconData get _labelIcon => mode == OrderSortMode.defaultOrder
+      ? Icons.tune_rounded
+      : Icons.history_rounded;
 
   @override
   Widget build(BuildContext context) {
@@ -260,8 +299,10 @@ class _VendorSortBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final pillBg = isDark ? const Color(0xFF2B2F33) : Colors.white;
-    final pillBorder = isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
-    final textColor = isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
+    final pillBorder =
+        isDark ? const Color(0xFF3A4046) : const Color(0xFFD7DCE2);
+    final textColor =
+        isDark ? const Color(0xFFE6E8EA) : const Color(0xFF2C3136);
     final subColor = isDark ? const Color(0xFFAAB0B6) : const Color(0xFF61666B);
 
     return Padding(
@@ -310,7 +351,8 @@ class _VendorSortBar extends StatelessWidget {
                 ),
               ],
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
+                padding:
+                    EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 7.0.h),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[

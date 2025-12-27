@@ -273,12 +273,22 @@ class ChatNotifier extends StateNotifier<_State> {
 
     if (canSend || files.isNotEmpty) {
       _position ??= await _getUserCurrentPosition();
+      
+      // Validate coordinates - if latitude equals longitude, likely invalid
+      double? latitude = _position!.latitude;
+      double? longitude = _position!.longitude;
+      if (latitude == longitude) {
+        latitude = null;
+        longitude = null;
+      }
+      
       final newMessageDto = MessageDto(
         orderId: _orderId,
         message: state.message,
         files: files,
-        latitude: _position!.latitude,
-        longitude: _position!.longitude,
+        latitude: latitude,
+        longitude: longitude,
+        isRegularOrder: !_isPost,
       );
 
       try {
