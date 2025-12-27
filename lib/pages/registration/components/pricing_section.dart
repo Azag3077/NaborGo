@@ -331,6 +331,16 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (hasMoreTemplates && !_isLoadingTemplates)
+              TextButton.icon(
+                onPressed: () => _loadTemplates(),
+                icon: Icon(Icons.add_circle_outline, size: 16.r),
+                label: Text('Load More Templates'),
+                style: TextButton.styleFrom(
+                  foregroundColor: epicBlue,
+                  textStyle: _textStyleSmall,
+                ),
+              ),
           ],
         ),
         8.0.verticalSpace,
@@ -348,7 +358,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
             (index) => _buildPriceItemRow(index),
           ),
           
-          16.0.verticalSpace,
+          4.0.verticalSpace,
           TextButton.icon(
             onPressed: _addPriceItem,
             icon: Icon(Icons.add, size: 20.r),
@@ -358,19 +368,6 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
               padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
             ),
           ),
-          
-          if (hasMoreTemplates && !_isLoadingTemplates) ...[
-            8.0.verticalSpace,
-            TextButton.icon(
-              onPressed: () => _loadTemplates(),
-              icon: Icon(Icons.add_circle_outline, size: 16.r),
-              label: Text('Load More Templates'),
-              style: TextButton.styleFrom(
-                foregroundColor: epicBlue,
-                padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-              ),
-            ),
-          ],
         ],
       ],
     );
