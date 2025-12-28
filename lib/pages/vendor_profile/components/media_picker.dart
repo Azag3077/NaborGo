@@ -207,7 +207,7 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
               top: -4.0.h,
               right: -4.0.w,
               child: IconButton(
-                onPressed: () => notifier.removeImage(path),
+                onPressed: () => notifier.removeImage(path, widget.onChanged),
                 icon: Container(
                   decoration: BoxDecoration(
                     color: Colors.red.shade600,

@@ -156,11 +156,17 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
     return false;
   }
 
-  void removeImage(String image) {
+  void removeImage(String image, ValueChanged<Set<String>>? onChanged) {
     final set = {...state.filePaths};
     set.remove(image);
     state = state.copyWith(filePaths: set);
     debugPrint('mediaPicker removeImage: remaining=${set.length}');
+    
+    // Notify parent of the change
+    if (onChanged != null) {
+      debugPrint('mediaPicker removeImage notify parent: files=${set.length}');
+      onChanged.call(set);
+    }
   }
 
   void previewImage(BuildContext context, String image) =>

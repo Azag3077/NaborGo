@@ -13,6 +13,7 @@ import '../../../../utils/providers.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/service.dart';
 import '../../vendor_profile/components/media_picker.dart';
+import '../../vendor_profile/components/media_picker/provider.dart';
 import '../components/pricing_section.dart';
 import '../components/services_bottom_sheet.dart';
 import '../providers/base.dart';
@@ -569,44 +570,52 @@ class _ServicePickerState extends State<ServicePicker> {
         // Step 3: Add Photos/Videos
         _buildStepLabel('Step 3', 'Show your work with photos or videos'),
         8.0.verticalSpace,
-        MediaPickerButton(
-          pickerId: 'service-${widget.service?.uid ?? widget.count}',
-          onChanged: widget.onMediaChanged,
-          // Preserve previously-selected images so the picker shows them
-          // when the user returns to this screen.
-          initialImages: widget.service?.images ?? {},
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.grey.shade300,
-                width: 1.5,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.add_photo_alternate_outlined,
-                  size: 24.0.sp,
-                  color: epicBlue,
-                ),
-                12.0.horizontalSpace,
-                Text(
-                  widget.service?.images.isEmpty ?? true
-                      ? 'Tap to add photos/videos'
-                      : '${widget.service!.images.length} file(s) added',
-                  style: TextStyle(
-                    color: epicBlue,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15.0.spMin,
+        Consumer(
+          builder: (context, ref, child) {
+            final pickerId = 'service-${widget.service?.uid ?? widget.count}';
+            final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
+            final fileCount = mediaState.filePaths.length;
+            
+            return MediaPickerButton(
+              pickerId: pickerId,
+              onChanged: widget.onMediaChanged,
+              // Preserve previously-selected images so the picker shows them
+              // when the user returns to this screen.
+              initialImages: widget.service?.images ?? {},
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                    width: 1.5,
                   ),
                 ),
-              ],
-            ),
-          ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 24.0.sp,
+                      color: epicBlue,
+                    ),
+                    12.0.horizontalSpace,
+                    Text(
+                      fileCount == 0
+                          ? 'Tap to add photos/videos'
+                          : '$fileCount file(s) added',
+                      style: TextStyle(
+                        color: epicBlue,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15.0.spMin,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
         
         // Pricing Section
