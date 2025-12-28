@@ -798,6 +798,263 @@ class _JobsCompletedCard extends StatelessWidget {
   }
 }
 
+void _showPricingDetails(BuildContext context, VendorPricing pricing) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) => Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20.r),
+            topRight: Radius.circular(20.r),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Handle bar
+            Container(
+              margin: EdgeInsets.only(top: 12.h),
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            
+            // Header
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(10.w),
+                    decoration: BoxDecoration(
+                      color: epicBlue.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      pricing.isFixed ? Icons.receipt_long_rounded : Icons.trending_up_rounded,
+                      color: epicBlue,
+                      size: 24.sp,
+                    ),
+                  ),
+                  12.0.horizontalSpace,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Price List',
+                          style: TextStyle(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        2.0.verticalSpace,
+                        Text(
+                          pricing.isFixed ? 'Fixed Price' : 'Starting From',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: epicBlue,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close_rounded, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+            
+            Divider(height: 1, color: Colors.grey.shade200),
+            
+            // Content
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (pricing.isStartingFrom) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(20.w),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              epicBlue.withOpacity(0.1),
+                              epicBlue.withOpacity(0.05),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: epicBlue.withOpacity(0.3)),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Starting From',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                            8.0.verticalSpace,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '₦',
+                                  style: TextStyle(
+                                    fontSize: 24.sp,
+                                    fontWeight: FontWeight.w800,
+                                    color: epicBlue,
+                                  ),
+                                ),
+                                4.0.horizontalSpace,
+                                Text(
+                                  pricing.startingPrice!.toStringAsFixed(0),
+                                  style: TextStyle(
+                                    fontSize: 42.sp,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else if (pricing.isFixed && pricing.priceItems.isNotEmpty) ...[
+                      ...pricing.priceItems.where((item) => item.isActive).map((item) => 
+                        Container(
+                          margin: EdgeInsets.only(bottom: 12.h),
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(color: Colors.grey.shade200),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.03),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 6.w,
+                                height: 50.h,
+                                decoration: BoxDecoration(
+                                  color: epicBlue,
+                                  borderRadius: BorderRadius.circular(3.r),
+                                ),
+                              ),
+                              16.0.horizontalSpace,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    6.0.verticalSpace,
+                                    Text(
+                                      '₦${item.amount.toStringAsFixed(0)}',
+                                      style: TextStyle(
+                                        fontSize: 20.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: epicBlue,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    
+                    // Notes if available
+                    if (pricing.notes != null && pricing.notes!.isNotEmpty) ...[
+                      16.0.verticalSpace,
+                      Container(
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade50,
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: Colors.amber.shade200),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.lightbulb_outline_rounded,
+                              size: 20.sp,
+                              color: Colors.amber.shade700,
+                            ),
+                            12.0.horizontalSpace,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Note',
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                  ),
+                                  4.0.verticalSpace,
+                                  Text(
+                                    pricing.notes!,
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      color: Colors.grey.shade700,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+  );
+}
+
 // Pricing Card Widget
 class _PricingCard extends StatelessWidget {
   const _PricingCard({required this.pricing});
@@ -915,89 +1172,89 @@ class _PricingCard extends StatelessWidget {
                     ],
                   ),
                 ] else if (pricing.isFixed && pricing.priceItems.isNotEmpty) ...[
-                  ...pricing.priceItems.where((item) => item.isActive).map((item) => 
-                    Container(
-                      margin: EdgeInsets.only(bottom: 12.h),
-                      padding: EdgeInsets.all(12.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(color: Colors.grey.shade200),
+                  // Summary for fixed pricing
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(12.w),
+                        decoration: BoxDecoration(
+                          color: epicBlue.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.receipt_long_rounded,
+                          color: epicBlue,
+                          size: 24.sp,
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6.w,
-                            height: 40.h,
-                            decoration: BoxDecoration(
-                              color: epicBlue,
-                              borderRadius: BorderRadius.circular(3.r),
+                      12.0.horizontalSpace,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${pricing.priceItems.where((item) => item.isActive).length} Services',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black87,
+                              ),
                             ),
-                          ),
-                          12.0.horizontalSpace,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.name,
-                                  style: TextStyle(
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                                4.0.verticalSpace,
-                                Text(
-                                  '₦${item.amount.toStringAsFixed(0)}',
-                                  style: TextStyle(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color: epicBlue,
-                                  ),
-                                ),
-                              ],
+                            4.0.verticalSpace,
+                            Text(
+                              'Fixed price list available',
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey.shade600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
                 
-                // Notes if available
-                if (pricing.notes != null && pricing.notes!.isNotEmpty) ...[
-                  8.0.verticalSpace,
-                  Container(
-                    padding: EdgeInsets.all(12.w),
+                16.0.verticalSpace,
+                
+                // View Price List Button
+                GestureDetector(
+                  onTap: () => _showPricingDetails(context, pricing),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
+                      color: epicBlue,
                       borderRadius: BorderRadius.circular(10.r),
-                      border: Border.all(color: Colors.amber.shade200),
+                      boxShadow: [
+                        BoxShadow(
+                          color: epicBlue.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.lightbulb_outline_rounded,
+                          Icons.visibility_rounded,
+                          color: Colors.white,
                           size: 18.sp,
-                          color: Colors.amber.shade700,
                         ),
-                        10.0.horizontalSpace,
-                        Expanded(
-                          child: Text(
-                            pricing.notes!,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: Colors.grey.shade800,
-                              height: 1.5,
-                            ),
+                        8.0.horizontalSpace,
+                        Text(
+                          'View Price List',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ],
             ),
           ),
