@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../components/text_fields.dart';
+import '../../../constants/color_constants.dart';
+import '../../../core/extensions/animation.dart';
 import '../../../utils/validators.dart';
 import '../providers/vendor.dart';
 
@@ -41,13 +42,54 @@ class BankDetailsFormField extends ConsumerWidget {
               maxLength: 10,
             ),
             48.0.verticalSpace,
-            AppButton.filled(
-              onPressed: state.bank == null || state.accountNumber.length != 10
-                  ? null
-                  : () => notifier.createVendorRegister(context),
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              text: 'Continue',
-            ),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.0.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: (state.bank == null || state.accountNumber.length != 10)
+                        ? Colors.transparent
+                        : epicBlue.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: FilledButton(
+                onPressed: state.bank == null || state.accountNumber.length != 10
+                    ? null
+                    : () => notifier.createVendorRegister(context),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
+                  disabledForegroundColor: Colors.white,
+                  backgroundColor: epicBlue,
+                  disabledBackgroundColor: disabledButtonBgColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text(
+                      'Finish',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    SizedBox(width: 8.0.w),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 20.0.sp,
+                    ),
+                  ],
+                ),
+              ),
+            ).animateBaseButton(),
           ],
         ),
       ),

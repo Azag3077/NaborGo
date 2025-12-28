@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../components/app_buttons.dart';
+import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/animation.dart';
 import '../../../../components/text.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
@@ -83,12 +84,45 @@ class KycStep4aCaptureFaceIdIntroPage extends ConsumerWidget {
 
             ///
             32.0.verticalSpace,
-            AppButton.filled(
-              text: 'Continue',
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              mainAxisSize: MainAxisSize.max,
-              onPressed: () => notifier.onContinue(context),
-            ),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.0.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: FilledButton(
+                onPressed: () => notifier.onContinue(context),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
+                  disabledForegroundColor: Colors.white,
+                  backgroundColor: epicBlue,
+                  disabledBackgroundColor: disabledButtonBgColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ).animateBaseButton(),
           ],
         ),
       ),

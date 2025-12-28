@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../components/app_buttons.dart';
 import '../../components/text.dart';
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../core/extensions/animation.dart';
 import '../../data/models/documents.dart';
 import 'provider.dart';
 
@@ -98,11 +98,45 @@ class KycGetStartedPage extends ConsumerWidget {
               ),
             )
           else
-            AppButton.filled(
-              text: 'Continue',
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              onPressed: () => notifier.onContinue(context, document),
-            ),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.0.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: FilledButton(
+                onPressed: () => notifier.onContinue(context, document),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
+                  disabledForegroundColor: Colors.white,
+                  backgroundColor: epicBlue,
+                  disabledBackgroundColor: disabledButtonBgColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ).animateBaseButton(),
         ],
       ),
       bottomNavigationBar: const PrivacyPolicyText(),
