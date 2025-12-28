@@ -64,6 +64,7 @@ class _State {
 class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
   bool _isPicking = false;
   int _maxMediaLength = 6;
+  CameraDevice _preferredCameraDevice = CameraDevice.rear;
   late final String _id;
 
   @override
@@ -72,11 +73,12 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
     return const _State();
   }
 
-  void initialize(Set<String>? images, int maxLength) {
+  void initialize(Set<String>? images, int maxLength, CameraDevice preferredCameraDevice) {
     state = state.copyWith(filePaths: images ?? {});
     _maxMediaLength = maxLength;
+    _preferredCameraDevice = preferredCameraDevice;
     // Debug: log initialization for this family instance
-  debugPrint('mediaPicker[$_id] initialize: images=${(images ?? {}).length}, max=$_maxMediaLength');
+  debugPrint('mediaPicker[$_id] initialize: images=${(images ?? {}).length}, max=$_maxMediaLength, camera=$_preferredCameraDevice');
   }
 
   void onOpened() {
@@ -104,7 +106,7 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
     }
     _isPicking = false;
 
-    final current = state.filePaths;
+    final current = _maxMediaLength == 1 ? <String>{} : state.filePaths;
     final lst = [...current, ...result.map((e) => e.path)];
 
     if (lst.length > _maxMediaLength) {
@@ -126,12 +128,15 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
   Future<void> _takePicture(ValueChanged<Set<String>>? onChanged) async {
     if (_isPicking || !_canPickMoreMedia()) return;
     _isPicking = true;
-    final result = await ImagePicker().pickImage(source: ImageSource.camera);
+    final result = await ImagePicker().pickImage(
+      source: ImageSource.camera,
+      preferredCameraDevice: _preferredCameraDevice,
+    );
     _isPicking = false;
 
     if (result == null) return;
 
-    final current = state.filePaths;
+    final current = _maxMediaLength == 1 ? <String>{} : state.filePaths;
     final lst = [...current, result.path];
     final filePaths = lst.sublist(0, min(_maxMediaLength, lst.length));
 
