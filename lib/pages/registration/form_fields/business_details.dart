@@ -559,6 +559,10 @@ class _ServicePickerState extends State<ServicePicker> {
           hintText: 'Describe you service to attract customers...',
           onChanged: widget.onDescriptionChanged,
           controller: _controller,
+          maxLines: 3,
+          minLines: 2,
+          maxLength: 300,
+          alignLabelWithHint: true,
         ),
         16.0.verticalSpace,
         
