@@ -1073,75 +1073,95 @@ class _PricingCard extends StatelessWidget {
       ),
       child: Row(
         children: [
+          Icon(
+            pricing.isFixed ? Icons.receipt_long_rounded : Icons.trending_up_rounded,
+            color: epicBlue,
+            size: 20.sp,
+          ),
+          12.0.horizontalSpace,
           Expanded(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  pricing.isFixed ? Icons.receipt_long_rounded : Icons.attach_money_rounded,
-                  color: epicBlue,
-                  size: 20.sp,
+                Text(
+                  pricing.isFixed ? 'Fixed Price' : 'Starting From',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey.shade600,
+                  ),
                 ),
-                12.0.horizontalSpace,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                if (pricing.isStartingFrom) ...[
+                  2.0.verticalSpace,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        pricing.isFixed ? 'Fixed Price' : 'Starting From',
+                        '₦',
                         style: TextStyle(
                           fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w700,
+                          color: epicBlue,
                         ),
                       ),
-                      2.0.verticalSpace,
+                      2.0.horizontalSpace,
                       Text(
-                        pricing.isFixed 
-                          ? '${pricing.priceItems.where((item) => item.isActive).length} Services' 
-                          : 'View pricing',
+                        pricing.startingPrice!.toStringAsFixed(0),
                         style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black87,
                         ),
                       ),
                     ],
                   ),
-                ),
+                ] else ...[
+                  2.0.verticalSpace,
+                  Text(
+                    '${pricing.priceItems.where((item) => item.isActive).length} Services',
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          12.0.horizontalSpace,
-          // View Button
-          GestureDetector(
-            onTap: () => _showPricingDetails(context, pricing),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: epicBlue,
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'View',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+          // View Button - only for Fixed pricing
+          if (pricing.isFixed) ...[
+            12.0.horizontalSpace,
+            GestureDetector(
+              onTap: () => _showPricingDetails(context, pricing),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: epicBlue,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'View',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  4.0.horizontalSpace,
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 14.sp,
-                  ),
-                ],
+                    4.0.horizontalSpace,
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 14.sp,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

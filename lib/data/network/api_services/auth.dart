@@ -122,16 +122,21 @@ class AuthApiService {
         formData.fields.add(MapEntry('ServicePricingType$key', pricingType.value.toString()));
         
         if (pricingType == VendorServicePricingType.startingFrom) {
-          // Send 0 if startingPrice is null
-          formData.fields.add(MapEntry('ServiceStartingPrice$key', (startingPrice ?? 0).toString()));
-        } else if (pricingType == VendorServicePricingType.fixed) {
-          // Add price item names
-          for (var name in priceItemNames) {
-            formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
+          // Only send startingPrice if it has a value greater than 0
+          if (startingPrice != null && startingPrice > 0) {
+            formData.fields.add(MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
           }
-          // Add price item amounts (send 0 for null values)
-          for (var amount in priceItemAmounts) {
-            formData.fields.add(MapEntry('ServicePriceItemAmounts$key', (amount ?? 0).toString()));
+        } else if (pricingType == VendorServicePricingType.fixed) {
+          // Add price item names and amounts (skip items with null or 0 amounts)
+          for (var i = 0; i < priceItemNames.length; i++) {
+            final name = priceItemNames[i];
+            final amount = priceItemAmounts.length > i ? priceItemAmounts[i] : null;
+            
+            // Only add if amount is not null and greater than 0
+            if (amount != null && amount > 0) {
+              formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
+              formData.fields.add(MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+            }
           }
         }
       }
