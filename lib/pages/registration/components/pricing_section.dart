@@ -76,8 +76,9 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
         widget.onPricingTypeChanged(defaultPricingType);
       }
     }
-    if (oldWidget.priceItemNames != widget.priceItemNames ||
-        oldWidget.priceItemAmounts != widget.priceItemAmounts) {
+    // Only reinitialize controllers if the list length changed
+    // Don't reinitialize on every value change to preserve typing
+    if (oldWidget.priceItemNames.length != widget.priceItemNames.length) {
       _initializeControllers();
     }
   }
@@ -98,7 +99,9 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
       _nameControllers.add(TextEditingController(text: widget.priceItemNames[i]));
       _amountControllers.add(
         TextEditingController(
-          text: widget.priceItemAmounts[i].toStringAsFixed(0),
+          text: widget.priceItemAmounts[i] > 0 
+              ? widget.priceItemAmounts[i].toStringAsFixed(0)
+              : '',
         ),
       );
     }
@@ -164,7 +167,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
       names.add(template.name);
       amounts.add(0);
       _nameControllers.add(TextEditingController(text: template.name));
-      _amountControllers.add(TextEditingController(text: '0'));
+      _amountControllers.add(TextEditingController(text: ''));
     }
     
     setState(() {
@@ -210,8 +213,13 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
   void _updatePriceItemAmount(int index, String value) {
     final amounts = List<double>.from(widget.priceItemAmounts);
-    amounts[index] = double.tryParse(value) ?? 0;
-    widget.onPriceItemsChanged(widget.priceItemNames, amounts);
+    final newAmount = double.tryParse(value) ?? 0;
+    
+    // Only update if the value actually changed to avoid unnecessary rebuilds
+    if (amounts[index] != newAmount) {
+      amounts[index] = newAmount;
+      widget.onPriceItemsChanged(widget.priceItemNames, amounts);
+    }
   }
 
   @override
@@ -409,12 +417,23 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
           Expanded(
             flex: 2,
             child: CustomTextFormField(
-              label: 'Amount',
               hintText: '0',
               controller: _amountControllers[index],
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (value) => _updatePriceItemAmount(index, value),
+              prefixIcon: Padding(
+                padding: EdgeInsets.only(left: 12.w, right: 4.w),
+                child: Text(
+                  '₦',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    color: Colors.grey.shade700,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
             ),
           ),
           4.0.horizontalSpace,

@@ -59,10 +59,23 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          // Drag handle
+          Center(
+            child: Container(
+              width: 40.w,
+              height: 4.h,
+              margin: EdgeInsets.symmetric(vertical: 12.h),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0.w),
             child: Column(
               children: <Widget>[
+                // Header with title and close button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
@@ -84,6 +97,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                   ],
                 ),
                 16.0.verticalSpace,
+                // Modern search field
                 TextField(
                   onChanged: (value) =>
                       ref.read(_searchStateProvider.notifier).state = value,
@@ -99,17 +113,30 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                     hintStyle: TextStyle(
                       fontSize: 14.0.spMin,
                       fontWeight: FontWeight.normal,
+                      color: Colors.grey.shade500,
                     ),
-                    contentPadding: EdgeInsets.zero,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0.r),
+                    filled: true,
+                    fillColor: Colors.grey.shade50,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0.r),
                       borderSide: BorderSide(
-                        color: Theme.of(context).highlightColor,
-                        width: 1.6.w,
+                        color: Colors.grey.shade200,
+                        width: 1.0.w,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0.r),
+                      borderSide: BorderSide(
+                        color: Colors.grey.shade200,
+                        width: 1.0.w,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0.r),
+                      borderRadius: BorderRadius.circular(12.0.r),
                       borderSide: BorderSide(
                         color: Theme.of(context).primaryColor,
                         width: 1.6.w,
@@ -117,6 +144,7 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                     ),
                   ),
                 ),
+                16.0.verticalSpace,
               ],
             ),
           ),
@@ -148,41 +176,68 @@ class AsyncListViewBottomSheet<T> extends ConsumerWidget {
                         return ListView.builder(
                           itemCount: items.length,
                           controller: scrollController,
-                          padding: EdgeInsets.symmetric(vertical: 8.0.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.0.w,
+                            vertical: 8.0.h,
+                          ),
                           itemBuilder: (BuildContext context, int index) {
                             final item = items.elementAt(index);
+                            final selected = isSelected(item);
 
-                            return ListTile(
-                              key: ValueKey(item),
-                              onTap: () => pop(context, item),
-                              leading: leadingBuilder?.call(item),
-                              title: Text(
-                                textBuilder(item),
-                                style: TextStyle(
-                                  fontSize: 15.0.spMin,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black.withValues(alpha: .7),
-                                ),
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              contentPadding:
-                                  EdgeInsets.symmetric(horizontal: 16.0.w),
-                              trailing: IgnorePointer(
-                                child: Radio(
-                                  value: isSelected(item),
-                                  groupValue: true,
-                                  onChanged: (_) {},
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  activeColor: epicBlue,
-                                  fillColor:
-                                      WidgetStateColor.resolveWith((callback) {
-                                    if (callback
-                                        .contains(WidgetState.selected)) {
-                                      return epicBlue;
-                                    }
-                                    return Colors.blueGrey.shade300;
-                                  }),
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => pop(context, item),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  child: Container(
+                                    padding: EdgeInsets.all(16.w),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? epicBlue.withValues(alpha: 0.08)
+                                          : Colors.grey.shade50,
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      border: Border.all(
+                                        color: selected
+                                            ? epicBlue
+                                            : Colors.grey.shade200,
+                                        width: selected ? 2.w : 1.w,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        // Leading icon if provided
+                                        if (leadingBuilder != null) ...[
+                                          leadingBuilder!(item),
+                                          12.horizontalSpace,
+                                        ],
+                                        // Item text
+                                        Expanded(
+                                          child: Text(
+                                            textBuilder(item),
+                                            style: TextStyle(
+                                              fontSize: 15.0.spMin,
+                                              fontWeight: FontWeight.w500,
+                                              color: selected
+                                                  ? epicBlue
+                                                  : Colors.black
+                                                      .withValues(alpha: 0.8),
+                                            ),
+                                          ),
+                                        ),
+                                        // Check mark if selected
+                                        if (selected) ...[
+                                          8.horizontalSpace,
+                                          Icon(
+                                            Icons.check_circle,
+                                            color: epicBlue,
+                                            size: 24.sp,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             );
