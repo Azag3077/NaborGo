@@ -432,7 +432,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
       final errorType = response.error!.errorType?.toLowerCase();
       
       // Check if it's a "account not found" error from backend (ErrorType.Client)
-      if (errorType == 'client' && 
+      if (errorType == 'needsfurtheraction' && 
           (errorMessage.contains('google account not found') ||
            errorMessage.contains('facebook account not found') ||
            errorMessage.contains('apple account not found'))) {
@@ -444,7 +444,6 @@ class LoginStateNotifier extends StateNotifier<_State> {
               authProvider: _pendingAuthProvider!,
             );
         }
-        
         // User doesn't have an account, redirect to registration
         return onSignUp(context, false);
       }

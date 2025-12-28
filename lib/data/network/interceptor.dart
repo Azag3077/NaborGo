@@ -351,10 +351,12 @@ class CustomInterceptor extends Interceptor {
           
           // Only show backend message if ErrorType is "Client"
           // For other error types (ApplicationError, ServerError, etc.), show generic message
-          if (type != null && type.toLowerCase() == 'client') {
+          if (type != null && type.toLowerCase() == 'needsfurtheraction') {
             message = backendMessage;
           } else {
-            message = 'Something went wrong. Please try again later.';
+            message = backendMessage.isNotEmpty 
+              ? backendMessage 
+              : 'Something went wrong. Please try again later.';
           }
         } else {
           final msg = err.response?.data;
