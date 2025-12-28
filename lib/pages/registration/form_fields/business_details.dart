@@ -29,17 +29,29 @@ class FormFieldsPage extends ConsumerWidget {
     final notifier = ref.read(registrationPageProvider.notifier);
   final statesAsync = ref.watch(statesFutureProvider);
 
-  // Require a minimum number of media files across all services.
-  final totalMediaCount = state.services.fold<int>(
-    0, (sum, s) => sum + (s.images.length));
-  const minRequiredMedia = 3;
+  // Require each service to have minimum 3 photos individually
+  const minPhotosPerService = 3;
+  
+  // Check if any service with an ID selected doesn't have enough photos
+  // We need to check the actual mediaPickerStateProvider for each service
+  bool hasInvalidService = false;
+  for (var service in state.services) {
+    if (service.id != null) {
+      final pickerId = 'service-${service.uid}';
+      final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
+      if (mediaState.filePaths.length < minPhotosPerService) {
+        hasInvalidService = true;
+        break;
+      }
+    }
+  }
 
   final disableActionButton = state.businessName.isEmpty ||
     state.services.toList().any((s) => s.name == null) ||
     state.businessAddress.isEmpty ||
     state.city == null ||
     state.state == null ||
-    totalMediaCount < minRequiredMedia;
+    hasInvalidService;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -100,6 +112,12 @@ class FormFieldsPage extends ConsumerWidget {
                   keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your business name';
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),
@@ -184,6 +202,12 @@ class FormFieldsPage extends ConsumerWidget {
                   textInputAction: TextInputAction.done,
                   textCapitalization: TextCapitalization.sentences,
                   autofillHints: const [AutofillHints.addressCityAndState],
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your business address';
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),
@@ -194,7 +218,7 @@ class FormFieldsPage extends ConsumerWidget {
           _buildSectionHeader(
             icon: Icons.work,
             title: 'Your Services',
-            subtitle: 'Add up to 2 services you offer (at least ${minRequiredMedia} photos required)',
+            subtitle: 'Add up to 2 services you offer (minimum 3 photos per service)',
           ),
           16.0.verticalSpace,
 
@@ -291,40 +315,55 @@ class FormFieldsPage extends ConsumerWidget {
               ),
             ),
           16.0.verticalSpace,
-          // Validation hint: require at least `minRequiredMedia` files across
-          // all services. Show current progress so user knows what's missing.
-          if (totalMediaCount < minRequiredMedia)
-            Container(
-              padding: EdgeInsets.all(12.w),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(
-                  color: Colors.orange.shade300,
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Colors.orange.shade700,
-                    size: 20.r,
+          // Show validation hints for services that need more photos
+          ...state.services.asMap().entries.map((entry) {
+            final service = entry.value;
+            if (service.id == null) return const SizedBox.shrink();
+            
+            final pickerId = 'service-${service.uid}';
+            final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
+            final currentCount = mediaState.filePaths.length;
+            
+            if (currentCount >= minPhotosPerService) return const SizedBox.shrink();
+            
+            final serviceNum = entry.key + 1;
+            final serviceName = service.name ?? 'Service $serviceNum';
+            
+            return Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(
+                    color: Colors.orange.shade300,
+                    width: 1,
                   ),
-                  12.0.horizontalSpace,
-                  Expanded(
-                    child: Text(
-                      'Add at least $minRequiredMedia photos/videos of your work (${totalMediaCount}/$minRequiredMedia)',
-                      style: TextStyle(
-                        color: Colors.orange.shade900,
-                        fontSize: 13.0.spMin,
-                        fontWeight: FontWeight.w500,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.orange.shade700,
+                      size: 20.r,
+                    ),
+                    12.0.horizontalSpace,
+                    Expanded(
+                      child: Text(
+                        '$serviceName needs at least $minPhotosPerService photos (${currentCount}/$minPhotosPerService)',
+                        style: TextStyle(
+                          color: Colors.orange.shade900,
+                          fontSize: 13.0.spMin,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            );
+          }).toList(),
           24.0.verticalSpace,
         ],
       ),
@@ -564,6 +603,15 @@ class _ServicePickerState extends State<ServicePicker> {
           minLines: 2,
           maxLength: 300,
           alignLabelWithHint: true,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Please describe your service';
+            }
+            if (value.trim().length < 20) {
+              return 'Description must be at least 20 characters';
+            }
+            return null;
+          },
         ),
         16.0.verticalSpace,
         
@@ -575,45 +623,66 @@ class _ServicePickerState extends State<ServicePicker> {
             final pickerId = 'service-${widget.service?.uid ?? widget.count}';
             final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
             final fileCount = mediaState.filePaths.length;
+            final minPhotosPerService = 2;
+            final hasError = widget.service?.id != null && fileCount < minPhotosPerService;
             
-            return MediaPickerButton(
-              pickerId: pickerId,
-              onChanged: widget.onMediaChanged,
-              // Preserve previously-selected images so the picker shows them
-              // when the user returns to this screen.
-              initialImages: widget.service?.images ?? {},
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                    width: 1.5,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(
-                      Icons.add_photo_alternate_outlined,
-                      size: 24.0.sp,
-                      color: epicBlue,
-                    ),
-                    12.0.horizontalSpace,
-                    Text(
-                      fileCount == 0
-                          ? 'Tap to add photos/videos'
-                          : '$fileCount file(s) added',
-                      style: TextStyle(
-                        color: epicBlue,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15.0.spMin,
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MediaPickerButton(
+                  pickerId: pickerId,
+                  onChanged: widget.onMediaChanged,
+                  // Preserve previously-selected images so the picker shows them
+                  // when the user returns to this screen.
+                  initialImages: widget.service?.images ?? {},
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                    decoration: BoxDecoration(
+                      color: hasError ? Colors.red.shade50 : Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: hasError ? Colors.red.shade300 : Colors.grey.shade300,
+                        width: 1.5,
                       ),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 24.0.sp,
+                          color: hasError ? Colors.red.shade700 : epicBlue,
+                        ),
+                        12.0.horizontalSpace,
+                        Text(
+                          fileCount == 0
+                              ? 'Tap to add photos/videos'
+                              : '$fileCount file(s) added',
+                          style: TextStyle(
+                            color: hasError ? Colors.red.shade700 : epicBlue,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15.0.spMin,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                if (hasError) ...[
+                  8.0.verticalSpace,
+                  Padding(
+                    padding: EdgeInsets.only(left: 12.w),
+                    child: Text(
+                      'Please add at least $minPhotosPerService photos/videos',
+                      style: TextStyle(
+                        color: Colors.red.shade700,
+                        fontSize: 12.0.spMin,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             );
           },
         ),
