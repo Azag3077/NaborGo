@@ -330,26 +330,45 @@ class FormFieldsPage extends ConsumerWidget {
       bottomNavigationBar: SafeArea(
         child: Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 0),
+          padding: EdgeInsets.fromLTRB(16.0.w, 16.0.h, 16.0.w, 16.0.h),
           decoration: BoxDecoration(
             color: Colors.white,
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: borderColor,
-                spreadRadius: 2,
-                blurRadius: 5,
-                offset: const Offset(0, 3),
+                color: Colors.black.withOpacity(0.05),
+                spreadRadius: 0,
+                blurRadius: 10,
+                offset: const Offset(0, -2),
               ),
             ],
           ),
-          padding: EdgeInsets.fromLTRB(16.0.w, 12.0.h, 16.0.w, 16.0.h),
-          child: AppButton.filled(
+          child: FilledButton(
             onPressed: disableActionButton ? null : notifier.moveToNext,
-            padding: EdgeInsets.symmetric(vertical: 14.0.h),
-            text: 'Continue',
+            style: FilledButton.styleFrom(
+              backgroundColor: epicBlue,
+              disabledBackgroundColor: Colors.grey[300],
+              padding: EdgeInsets.symmetric(vertical: 16.0.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              elevation: 0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Continue',
+                  style: TextStyle(
+                    fontSize: 16.0.spMin,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ).animateBaseButton(),
+      ),
     );
   }
 

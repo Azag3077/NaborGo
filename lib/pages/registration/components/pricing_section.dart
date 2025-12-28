@@ -384,13 +384,13 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             flex: 3,
             child: CustomTextFormField(
-              label: 'Item Name',
-              hintText: 'e.g., Low cut',
+              label: 'Package Name',
+              hintText: 'e.g., Adult Trim, Kids Cut',
               controller: _nameControllers[index],
               onChanged: (value) => _updatePriceItemName(index, value),
               textCapitalization: TextCapitalization.words,
@@ -408,13 +408,15 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
               onChanged: (value) => _updatePriceItemAmount(index, value),
             ),
           ),
-          8.0.horizontalSpace,
+          4.0.horizontalSpace,
           Padding(
-            padding: EdgeInsets.only(top: 32.h),
+            padding: EdgeInsets.only(bottom: 8.h),
             child: IconButton(
               onPressed: () => _removePriceItem(index),
               icon: Icon(Icons.delete_outline, color: Colors.red),
-              iconSize: 24.r,
+              iconSize: 22.r,
+              padding: EdgeInsets.all(8.r),
+              constraints: BoxConstraints(),
             ),
           ),
         ],
