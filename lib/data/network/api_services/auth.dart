@@ -121,16 +121,17 @@ class AuthApiService {
       if (pricingType != null) {
         formData.fields.add(MapEntry('ServicePricingType$key', pricingType.value.toString()));
         
-        if (pricingType == VendorServicePricingType.startingFrom && startingPrice != null) {
-          formData.fields.add(MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
+        if (pricingType == VendorServicePricingType.startingFrom) {
+          // Send 0 if startingPrice is null
+          formData.fields.add(MapEntry('ServiceStartingPrice$key', (startingPrice ?? 0).toString()));
         } else if (pricingType == VendorServicePricingType.fixed) {
           // Add price item names
           for (var name in priceItemNames) {
             formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
           }
-          // Add price item amounts
+          // Add price item amounts (send 0 for null values)
           for (var amount in priceItemAmounts) {
-            formData.fields.add(MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+            formData.fields.add(MapEntry('ServicePriceItemAmounts$key', (amount ?? 0).toString()));
           }
         }
       }

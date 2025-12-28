@@ -10,6 +10,7 @@ class VendorProfile {
     this.serviceAction,
     required this.vendor,
     required this.medias,
+    this.vendorPricing,
   });
 
   final String id;
@@ -19,6 +20,7 @@ class VendorProfile {
   final String? serviceAction;
   final Vendor vendor;
   final List<String> medias;
+  final VendorPricing? vendorPricing;
 
   factory VendorProfile.fromJson(Map<String, dynamic> json) {
     return VendorProfile(
@@ -32,6 +34,9 @@ class VendorProfile {
       vendor: Vendor.fromJson(json['vendor']),
       medias:
           (json['fileUris'] as List?)?.map((e) => e as String).toList() ?? [],
+      vendorPricing: json['vendorPricing'] == null
+          ? null
+          : VendorPricing.fromJson(json['vendorPricing']),
     );
   }
 
@@ -43,6 +48,7 @@ class VendorProfile {
     String? serviceAction,
     Vendor? vendor,
     List<String>? medias,
+    VendorPricing? vendorPricing,
     bool clearOrderDetails = false,
   }) {
     existingOrder ??= this.existingOrder;
@@ -54,6 +60,68 @@ class VendorProfile {
       serviceAction: serviceAction ?? this.serviceAction,
       vendor: vendor ?? this.vendor,
       medias: medias ?? this.medias,
+      vendorPricing: vendorPricing ?? this.vendorPricing,
+    );
+  }
+}
+
+class VendorPricing {
+  VendorPricing({
+    required this.id,
+    required this.vendorServiceId,
+    required this.pricingType,
+    this.startingPrice,
+    this.notes,
+    required this.priceItems,
+  });
+
+  final String id;
+  final String vendorServiceId;
+  final String pricingType; // "Fixed" or "StartingFrom"
+  final double? startingPrice;
+  final String? notes;
+  final List<PriceItem> priceItems;
+
+  bool get isFixed => pricingType == 'Fixed' && priceItems.isNotEmpty;
+  bool get isStartingFrom => pricingType == 'StartingFrom' && startingPrice != null;
+
+  factory VendorPricing.fromJson(Map<String, dynamic> json) {
+    return VendorPricing(
+      id: json['id'] ?? '',
+      vendorServiceId: json['vendorServiceId'] ?? '',
+      pricingType: json['pricingType'] ?? '',
+      startingPrice: json['startingPrice']?.toDouble(),
+      notes: json['notes'],
+      priceItems: (json['priceItems'] as List?)
+              ?.map((e) => PriceItem.fromJson(e))
+              .toList() ??
+          [],
+    );
+  }
+}
+
+class PriceItem {
+  PriceItem({
+    required this.id,
+    required this.name,
+    required this.amount,
+    required this.isActive,
+    required this.sortOrder,
+  });
+
+  final String id;
+  final String name;
+  final double amount;
+  final bool isActive;
+  final int sortOrder;
+
+  factory PriceItem.fromJson(Map<String, dynamic> json) {
+    return PriceItem(
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      amount: (json['amount'] ?? 0).toDouble(),
+      isActive: json['isActive'] ?? true,
+      sortOrder: json['sortOrder'] ?? 0,
     );
   }
 }

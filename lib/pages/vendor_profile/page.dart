@@ -9,6 +9,7 @@ import '../../components/image.dart';
 import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
+import '../../data/models/vendor_profile.dart';
 import '../../data/models/vendor_service.dart';
 import '../../routers/router.dart';
 import '../../screens/image_viewer/page.dart';
@@ -259,6 +260,7 @@ class VendorProfilePage extends ConsumerWidget {
                           ),
                         ),
                         16.0.verticalSpace,
+                        
                         Text(
                           'Media',
                           style: TextStyle(
@@ -270,6 +272,23 @@ class VendorProfilePage extends ConsumerWidget {
                         4.0.verticalSpace,
                         ImageGallery(profile.medias),
                         16.0.verticalSpace,
+                        
+                        // Pricing Section
+                        if (profile.vendorPricing != null && 
+                            (profile.vendorPricing!.isFixed || profile.vendorPricing!.isStartingFrom)) ...[
+                          Text(
+                            'Pricing',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 18.0.spMin,
+                              height: 1.2,
+                            ),
+                          ),
+                          8.0.verticalSpace,
+                          _PricingCard(pricing: profile.vendorPricing!),
+                          16.0.verticalSpace,
+                        ],
+                        
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -773,6 +792,147 @@ class _JobsCompletedCard extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// Pricing Card Widget
+class _PricingCard extends StatelessWidget {
+  const _PricingCard({required this.pricing});
+
+  final VendorPricing pricing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Pricing Type Badge
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: epicBlue.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            child: Text(
+              pricing.isFixed ? 'Fixed Price' : 'Starting From',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: epicBlue,
+              ),
+            ),
+          ),
+          12.0.verticalSpace,
+          
+          // Display pricing based on type
+          if (pricing.isStartingFrom) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '₦',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                    height: 1.2,
+                  ),
+                ),
+                4.0.horizontalSpace,
+                Text(
+                  pricing.startingPrice!.toStringAsFixed(0),
+                  style: TextStyle(
+                    fontSize: 32.sp,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black87,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+            4.0.verticalSpace,
+            Text(
+              'Starting price',
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ] else if (pricing.isFixed && pricing.priceItems.isNotEmpty) ...[
+            ...pricing.priceItems.where((item) => item.isActive).map((item) => 
+              Padding(
+                padding: EdgeInsets.only(bottom: 8.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                    8.0.horizontalSpace,
+                    Text(
+                      '₦${item.amount.toStringAsFixed(0)}',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: epicBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          
+          // Notes if available
+          if (pricing.notes != null && pricing.notes!.isNotEmpty) ...[
+            12.0.verticalSpace,
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16.sp,
+                    color: epicBlue,
+                  ),
+                  8.0.horizontalSpace,
+                  Expanded(
+                    child: Text(
+                      pricing.notes!,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.grey.shade700,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
