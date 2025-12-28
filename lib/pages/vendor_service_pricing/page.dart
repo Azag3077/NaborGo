@@ -30,7 +30,6 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
 
   String _pricingType = 'StartingFrom';
   final TextEditingController _startingPriceController = TextEditingController();
-  final TextEditingController _notesController = TextEditingController();
   final List<PriceItemEdit> _priceItems = [];
 
   @override
@@ -49,7 +48,6 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         _pricing = pricing;
         _pricingType = pricing.pricingType;
         _startingPriceController.text = pricing.startingPrice?.toString() ?? '';
-        _notesController.text = pricing.notes ?? '';
         
         if (pricing.priceItems.isNotEmpty) {
           _priceItems.clear();
@@ -110,7 +108,6 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       startingPrice: _pricingType == 'StartingFrom' 
         ? double.tryParse(_startingPriceController.text) 
         : null,
-      notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
       priceItems: _pricingType == 'Fixed' 
         ? _priceItems.asMap().entries.map((entry) => {
             if (entry.value.id != null) 'id': entry.value.id!,
@@ -154,7 +151,6 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
   @override
   void dispose() {
     _startingPriceController.dispose();
-    _notesController.dispose();
     for (var item in _priceItems) {
       item.dispose();
     }
@@ -166,11 +162,31 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
     return Scaffold(
       appBar: AppBar(
         title: Text('Pricing - ${widget.serviceName}'),
+        actions: [
+          if (_isSaving)
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: SizedBox(
+                height: 24.h,
+                width: 24.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                ),
+              ),
+            )
+          else
+            IconButton(
+              onPressed: _savePricing,
+              icon: const Icon(Icons.check),
+              tooltip: 'Save',
+            ),
+        ],
       ),
       body: _isLoading
         ? const Center(child: CircularProgressIndicator())
         : SingleChildScrollView(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -390,7 +406,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                             8.0.verticalSpace,
                             CustomTextFormField(
                               controller: item.nameController,
-                              hintText: 'Item name',
+                              hintText: 'Package name',
                               labelText: 'Name',
                             ),
                             12.0.verticalSpace,
@@ -416,22 +432,6 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                       );
                     }),
                 ],
-                
-                24.0.verticalSpace,
-                
-                // Notes
-                Text(
-                  'Notes (Optional)',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                8.0.verticalSpace,
-                  CustomTextFormField(
-                  maxLines: 3,
-                ),
                 
                 32.0.verticalSpace,
                 

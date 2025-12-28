@@ -124,47 +124,47 @@ class ServiceCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onEditPricing != null) ...[
+                    Padding(
+                      padding: EdgeInsets.only(top: 10.0.h, left: 8.0.w),
+                      child: InkWell(
+                        onTap: onEditPricing,
+                        borderRadius: BorderRadius.circular(8.0.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 8.0.h),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0.r),
+                            border: Border.all(
+                              color: epicBlue.withValues(alpha: 0.5),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.receipt_long_outlined,
+                                size: 16.0.spMin,
+                                color: epicBlue,
+                              ),
+                              8.0.horizontalSpace,
+                              Text(
+                                'Pricing',
+                                style: TextStyle(
+                                  fontSize: 13.0.spMin,
+                                  fontWeight: FontWeight.w500,
+                                  color: epicBlue,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            if (onEditPricing != null) ...[
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 8.0.h),
-                child: InkWell(
-                  onTap: onEditPricing,
-                  borderRadius: BorderRadius.circular(8.0.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 10.0.h),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8.0.r),
-                      border: Border.all(
-                        color: epicBlue.withValues(alpha: 0.5),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.receipt_long_outlined,
-                          size: 16.0.spMin,
-                          color: epicBlue,
-                        ),
-                        8.0.horizontalSpace,
-                        Text(
-                          'Update Price List',
-                          style: TextStyle(
-                            fontSize: 13.0.spMin,
-                            fontWeight: FontWeight.w500,
-                            color: epicBlue,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
             12.0.verticalSpace,
           ],
         ),
