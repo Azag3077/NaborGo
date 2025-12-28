@@ -185,4 +185,37 @@ abstract class ServicesController {
       return [];
     }
   }
+
+  static Future<VendorPricing?> getVendorServicePricing(String vendorServiceId) async {
+    try {
+      final response = await DioClient.dio.get('/vendor-service-pricings/$vendorServiceId');
+      return VendorPricing.fromJson(response.data);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<ApiResponse<bool>> updateVendorServicePricing({
+    required String vendorServiceId,
+    required String pricingType,
+    double? startingPrice,
+    String? notes,
+    List<Map<String, dynamic>>? priceItems,
+  }) async {
+    try {
+      await DioClient.dio.put(
+        '/vendor-service-pricings',
+        data: {
+          'vendorServiceId': vendorServiceId,
+          'pricingType': pricingType,
+          if (startingPrice != null) 'startingPrice': startingPrice,
+          if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (priceItems != null) 'priceItems': priceItems,
+        },
+      );
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
 }

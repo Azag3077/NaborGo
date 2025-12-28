@@ -11,6 +11,7 @@ import '../../providers/base.dart';
 import '../../routers/app_routes.dart';
 import '../../screens/home_screen/customer/provider.dart' show homeServicesFutureProvider;
 import '../account/page.dart';
+import '../vendor_service_pricing/page.dart';
 import 'components/dialog.dart';
 
 final currentVendorProfilePageProvider =
@@ -23,6 +24,26 @@ class _Notifier extends BaseAsyncNotifier<VendorUser> {
 
   void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);
+
+  Future<void> editServicePricing(
+    BuildContext context,
+    VendorUserService service,
+  ) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VendorServicePricingPage(
+          vendorServiceId: service.id,
+          serviceName: service.name,
+        ),
+      ),
+    );
+
+    // Refresh the profile if pricing was updated
+    if (result == true) {
+      ref.invalidateSelf();
+    }
+  }
 
   void editServiceDescription(
     BuildContext context,
