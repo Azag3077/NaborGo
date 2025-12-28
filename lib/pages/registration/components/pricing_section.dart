@@ -122,8 +122,13 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
         });
         
         // Automatically load first 3 templates if available and no items exist yet
-        if (templates.isNotEmpty && widget.priceItemNames.isEmpty) {
-          _loadTemplates(count: 3);
+        // If no templates, add one empty price item by default
+        if (widget.priceItemNames.isEmpty) {
+          if (templates.isNotEmpty) {
+            _loadTemplates(count: 3);
+          } else {
+            _addPriceItem();
+          }
         }
       }
     } catch (e) {
@@ -268,7 +273,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
       },
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
         decoration: BoxDecoration(
           color: isSelected ? epicBlue.withOpacity(0.1) : Colors.grey[100],
           borderRadius: BorderRadius.circular(8.r),
@@ -283,9 +288,9 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
             Icon(
               isSelected ? Icons.check_circle : Icons.circle_outlined,
               color: isSelected ? epicBlue : Colors.grey[400],
-              size: 20.r,
+              size: 18.r,
             ),
-            8.0.horizontalSpace,
+            6.0.horizontalSpace,
             Flexible(
               child: Text(
                 label,
@@ -294,6 +299,8 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 ),
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
