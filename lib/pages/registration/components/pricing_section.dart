@@ -33,6 +33,7 @@ class PricingSection extends ConsumerStatefulWidget {
     required this.onPricingTypeChanged,
     required this.onStartingPriceChanged,
     required this.onPriceItemsChanged,
+    this.isLikelyFixedPricing,
   });
 
   final int? serviceId;
@@ -43,6 +44,7 @@ class PricingSection extends ConsumerStatefulWidget {
   final Function(VendorServicePricingType?) onPricingTypeChanged;
   final Function(double?) onStartingPriceChanged;
   final Function(List<String> names, List<double> amounts) onPriceItemsChanged;
+  final bool? isLikelyFixedPricing;
 
   @override
   ConsumerState<PricingSection> createState() => _PricingSectionState();
@@ -66,6 +68,13 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.serviceId != widget.serviceId) {
       _fetchTemplates();
+      // Auto-select pricing type based on isLikelyFixedPricing
+      if (widget.pricingType == null && widget.isLikelyFixedPricing != null) {
+        final defaultPricingType = widget.isLikelyFixedPricing == true
+            ? VendorServicePricingType.fixed
+            : VendorServicePricingType.startingFrom;
+        widget.onPricingTypeChanged(defaultPricingType);
+      }
     }
     if (oldWidget.priceItemNames != widget.priceItemNames ||
         oldWidget.priceItemAmounts != widget.priceItemAmounts) {

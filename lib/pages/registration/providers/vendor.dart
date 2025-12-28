@@ -91,6 +91,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     double? startingPrice,
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
+    bool? isLikelyFixedPricing,
   }) {
     if (images != null) {
       debugPrint('vendor.updateService index=$index images=${images.length}');
@@ -106,6 +107,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       startingPrice: startingPrice,
       priceItemNames: priceItemNames,
       priceItemAmounts: priceItemAmounts,
+      isLikelyFixedPricing: isLikelyFixedPricing,
     );
     state = state.copyWith(services: [...services]);
   }

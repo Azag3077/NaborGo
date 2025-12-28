@@ -225,8 +225,8 @@ class FormFieldsPage extends ConsumerWidget {
                   key: ValueKey(stableId),
                   count: entry.key + 1,
                   service: entry.value,
-                  onServiceSelected: (id, name) => vendorNotifier.updateService(
-                      index: entry.key, id: id, name: name),
+                  onServiceSelected: (id, name, isLikelyFixedPricing) => vendorNotifier.updateService(
+                      index: entry.key, id: id, name: name, isLikelyFixedPricing: isLikelyFixedPricing),
                   onDescriptionChanged: (value) => vendorNotifier.updateService(
                       index: entry.key, description: value),
                   onRemoveField: state.services.length == 1
@@ -439,7 +439,7 @@ class ServicePicker extends StatefulWidget {
   final ValueChanged<Set<String>>? onMediaChanged;
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
-  final Function(int id, String name) onServiceSelected;
+  final Function(int id, String name, bool? isLikelyFixedPricing) onServiceSelected;
   final Function({
     VendorServicePricingType? pricingType,
     double? startingPrice,
@@ -481,7 +481,7 @@ class _ServicePickerState extends State<ServicePicker> {
     );
 
     if (!context.mounted || result is! Service) return;
-    widget.onServiceSelected(result.id, result.name);
+    widget.onServiceSelected(result.id, result.name, result.isLikelyFixedPricing);
   }
 
   @override
@@ -613,6 +613,7 @@ class _ServicePickerState extends State<ServicePicker> {
             startingPrice: widget.service?.startingPrice,
             priceItemNames: widget.service?.priceItemNames ?? [],
             priceItemAmounts: widget.service?.priceItemAmounts ?? [],
+            isLikelyFixedPricing: widget.service?.isLikelyFixedPricing,
             onPricingTypeChanged: (type) {
               widget.onPricingChanged(
                 pricingType: type,
@@ -686,6 +687,7 @@ class SelectedService {
     this.startingPrice,
     this.priceItemNames = const [],
     this.priceItemAmounts = const [],
+    this.isLikelyFixedPricing,
   });
 
   final String uid;
@@ -697,6 +699,7 @@ class SelectedService {
   final double? startingPrice;
   final List<String> priceItemNames;
   final List<double> priceItemAmounts;
+  final bool? isLikelyFixedPricing;
 
   SelectedService copyWith({
     String? uid,
@@ -708,6 +711,7 @@ class SelectedService {
     double? startingPrice,
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
+    bool? isLikelyFixedPricing,
   }) {
     return SelectedService(
       uid: uid ?? this.uid,
@@ -719,6 +723,7 @@ class SelectedService {
       startingPrice: startingPrice ?? this.startingPrice,
       priceItemNames: priceItemNames ?? this.priceItemNames,
       priceItemAmounts: priceItemAmounts ?? this.priceItemAmounts,
+      isLikelyFixedPricing: isLikelyFixedPricing ?? this.isLikelyFixedPricing,
     );
   }
 }
