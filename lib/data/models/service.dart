@@ -10,6 +10,7 @@ class Service {
   final String description;
   final String iconUrl;
   final Color iconBgColor;
+  final bool? isLikelyFixedPricing;
 
   Service({
     required this.id,
@@ -19,6 +20,7 @@ class Service {
     required this.description,
     required this.iconUrl,
     required this.iconBgColor,
+    this.isLikelyFixedPricing,
   });
 
   factory Service.fromJson(Map<String, dynamic> json) {
@@ -29,7 +31,8 @@ class Service {
       agentNounPlural: json['agentNounPlural'] ?? json['agentNoun'] ?? '${json['name']}s',
       description: json['description'] ?? '',
       iconUrl: json['iconUrl'] ?? '',
-      iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xFFE8F5FF)
+      iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xFFE8F5FF),
+      isLikelyFixedPricing: json['isLikelyFixedPricing'],
     );
   }
 }

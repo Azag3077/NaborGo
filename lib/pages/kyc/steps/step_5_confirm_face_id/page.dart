@@ -9,6 +9,7 @@ import '../../../../components/layout.dart';
 import '../../../../components/text.dart';
 import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
+import '../../../../core/extensions/animation.dart';
 import '../../components/page_indicator.dart';
 import '../step_4a_capture_face_id_intro/provider.dart';
 import 'provider.dart';
@@ -151,12 +152,50 @@ class KycStep5ConfirmFaceIdPage extends ConsumerWidget {
             ),
             32.0.verticalSpace,
 
-            AppButton.filled(
-              text: 'Confirm',
-              padding: EdgeInsets.symmetric(vertical: 14.0.h),
-              mainAxisSize: MainAxisSize.max,
-              onPressed: () => notifier.onConfirm(context),
-            ),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6.0.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: FilledButton(
+                onPressed: () => notifier.onConfirm(context),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      vertical: 16.0.h, horizontal: 24.0.w),
+                  disabledForegroundColor: Colors.white,
+                  backgroundColor: epicBlue,
+                  disabledBackgroundColor: disabledButtonBgColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text(
+                      'Confirm',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    SizedBox(width: 8.0.w),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 20.0.sp,
+                    ),
+                  ],
+                ),
+              ),
+            ).animateBaseButton(),
             AppButton.text(
               text: 'Retake',
               padding: EdgeInsets.symmetric(vertical: 14.0.h),

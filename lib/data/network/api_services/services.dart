@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../models/review.dart';
 import '../../models/service.dart';
+import '../../models/service_price_item_template.dart';
 import '../../models/vendor_profile.dart';
 import '../../models/vendor_service.dart';
 import '../../models/vendor_service_full_details.dart';
@@ -168,6 +169,49 @@ abstract class ServicesController {
             ? '/vendor-orders/$id/reviews'
             : '/post-orders/$id/reviews',
         data: {'rating': rating, 'comment': comment},
+      );
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<List<ServicePriceItemTemplate>> getServicePriceItemTemplates(int serviceId) async {
+    try {
+      final response = await DioClient.dio.get('/service-price-item-templates/$serviceId');
+      final List<dynamic> data = response.data as List<dynamic>;
+      return data.map((json) => ServicePriceItemTemplate.fromJson(json)).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<VendorPricing?> getVendorServicePricing(String vendorServiceId) async {
+    try {
+      final response = await DioClient.dio.get('/vendor-service-pricings/$vendorServiceId');
+      return VendorPricing.fromJson(response.data);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<ApiResponse<bool>> updateVendorServicePricing({
+    required String vendorServiceId,
+    required String pricingType,
+    double? startingPrice,
+    String? notes,
+    List<Map<String, dynamic>>? priceItems,
+  }) async {
+    try {
+      await DioClient.dio.put(
+        '/vendor-service-pricings',
+        data: {
+          'vendorServiceId': vendorServiceId,
+          'pricingType': pricingType,
+          if (startingPrice != null) 'startingPrice': startingPrice,
+          if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (priceItems != null) 'priceItems': priceItems,
+        },
       );
       return ApiResponse(data: true);
     } on DioException catch (e) {

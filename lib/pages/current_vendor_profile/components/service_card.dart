@@ -12,6 +12,8 @@ class ServiceCard extends StatelessWidget {
     required this.isActive,
     required this.onEdit,
     required this.onToggle,
+    this.onEditPricing,
+    this.vendorServiceId,
   });
 
   final String title;
@@ -19,6 +21,8 @@ class ServiceCard extends StatelessWidget {
   final bool isActive;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
+  final VoidCallback? onEditPricing;
+  final String? vendorServiceId;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +124,44 @@ class ServiceCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onEditPricing != null) ...[
+                    Padding(
+                      padding: EdgeInsets.only(top: 10.0.h, left: 8.0.w),
+                      child: InkWell(
+                        onTap: onEditPricing,
+                        borderRadius: BorderRadius.circular(8.0.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 8.0.h),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0.r),
+                            border: Border.all(
+                              color: epicBlue.withValues(alpha: 0.5),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.receipt_long_outlined,
+                                size: 16.0.spMin,
+                                color: epicBlue,
+                              ),
+                              8.0.horizontalSpace,
+                              Text(
+                                'Pricing',
+                                style: TextStyle(
+                                  fontSize: 13.0.spMin,
+                                  fontWeight: FontWeight.w500,
+                                  color: epicBlue,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

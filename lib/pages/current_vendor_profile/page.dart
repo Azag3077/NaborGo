@@ -271,9 +271,11 @@ class CurrentVendorProfilePage extends ConsumerWidget {
                           title: service.name,
                           description: service.description,
                           isActive: service.isActive,
+                          vendorServiceId: service.id,
                           onEdit: () =>
                               notifier.editServiceDescription(context, service),
                           onToggle: () => notifier.toggleAvailability(service.id),
+                          onEditPricing: () => notifier.editServicePricing(context, service),
                         );
                       }),
                       // Performance Metrics Section

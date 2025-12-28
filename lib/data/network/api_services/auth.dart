@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../pages/registration/form_fields/business_details.dart';
+import '../../enums.dart';
 import '../../models/user.dart';
 import '../../utils.dart';
 import '../api_response.dart';
@@ -105,11 +106,39 @@ class AuthApiService {
       final id = serviceEntry.value.id.toString();
       final description = serviceEntry.value.description;
       final images = serviceEntry.value.images;
+      final pricingType = serviceEntry.value.pricingType;
+      final startingPrice = serviceEntry.value.startingPrice;
+      final priceItemNames = serviceEntry.value.priceItemNames;
+      final priceItemAmounts = serviceEntry.value.priceItemAmounts;
 
       formData.fields.add(MapEntry('ServiceId$key', id));
 
       if (description != null) {
         formData.fields.add(MapEntry('ServiceDescription$key', description));
+      }
+
+      // Add pricing information
+      if (pricingType != null) {
+        formData.fields.add(MapEntry('ServicePricingType$key', pricingType.value.toString()));
+        
+        if (pricingType == VendorServicePricingType.startingFrom) {
+          // Only send startingPrice if it has a value greater than 0
+          if (startingPrice != null && startingPrice > 0) {
+            formData.fields.add(MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
+          }
+        } else if (pricingType == VendorServicePricingType.fixed) {
+          // Add price item names and amounts (skip items with null or 0 amounts)
+          for (var i = 0; i < priceItemNames.length; i++) {
+            final name = priceItemNames[i];
+            final amount = priceItemAmounts.length > i ? priceItemAmounts[i] : null;
+            
+            // Only add if amount is not null and greater than 0
+            if (amount != null && amount > 0) {
+              formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
+              formData.fields.add(MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+            }
+          }
+        }
       }
 
       // Add service images with compression
