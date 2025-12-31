@@ -39,6 +39,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
   final Map<int, Map<String, String?>> _priceItemErrors = {};
   
   final NumberFormat _currencyFormat = NumberFormat('#,##0.00', 'en_US');
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -208,6 +209,17 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       newItem.amountController.addListener(() => _validatePriceItem(_priceItems.indexOf(newItem)));
       _priceItems.add(newItem);
     });
+    
+    // Scroll to the bottom after the new item is added
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
   }
 
   void _removePriceItem(int index) {
@@ -237,6 +249,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
   @override
   void dispose() {
     _startingPriceController.dispose();
+    _scrollController.dispose();
     for (var item in _priceItems) {
       item.dispose();
     }
@@ -275,7 +288,13 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       body: _isLoading
         ? const Center(child: CircularProgressIndicator())
         : SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 40.h),
+            controller: _scrollController,
+            padding: EdgeInsets.fromLTRB(
+              20.w,
+              20.h,
+              20.w,
+              40.h + MediaQuery.of(context).padding.bottom,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
