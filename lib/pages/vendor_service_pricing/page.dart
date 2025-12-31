@@ -248,107 +248,27 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Update Pricing',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF111827),
-              ),
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              widget.serviceName,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w400,
-                color: const Color(0xFF6B7280),
-              ),
-            ),
-          ],
-        ),
-        centerTitle: false,
+        title: Text('Pricing - ${widget.serviceName}'),
         elevation: 0,
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.black.withOpacity(0.05),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(1.h),
-          child: Container(
-            height: 1.h,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withOpacity(0.06),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
         actions: [
           if (_isSaving)
-            Container(
-              margin: EdgeInsets.only(right: 16.w),
-              child: Center(
-                child: SizedBox(
-                  height: 20.h,
-                  width: 20.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
-                  ),
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: SizedBox(
+                height: 24.h,
+                width: 24.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
                 ),
               ),
             )
           else
-            Container(
-              margin: EdgeInsets.only(right: 12.w),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: _savePricing,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [epicBlue, const Color(0xFF0B5AB8)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: epicBlue.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_rounded, size: 18.sp, color: Colors.white),
-                        SizedBox(width: 6.w),
-                        Text(
-                          'Save',
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            IconButton(
+              onPressed: _savePricing,
+              icon: Icon(Icons.check, color: epicBlue),
             ),
         ],
       ),
@@ -417,6 +337,42 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                       child: _pricingType == 'StartingFrom'
                         ? _buildStartingPriceSection()
                         : _buildFixedPriceSection(),
+                    ),
+                    
+                    32.0.verticalSpace,
+                    
+                    // Save Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isSaving ? null : _savePricing,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: epicBlue,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 16.h),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          disabledBackgroundColor: epicBlue.withOpacity(0.5),
+                        ),
+                        child: _isSaving
+                          ? SizedBox(
+                              height: 20.h,
+                              width: 20.w,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              'Save Pricing',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                      ),
                     ),
                   ],
                 ),
