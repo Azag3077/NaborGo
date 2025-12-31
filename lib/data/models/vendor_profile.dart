@@ -75,7 +75,7 @@ class VendorPricing {
     required this.priceItems,
   });
 
-  final String id;
+  final int id;
   final String vendorServiceId;
   final String pricingType; // "Fixed" or "StartingFrom"
   final double? startingPrice;
@@ -87,7 +87,7 @@ class VendorPricing {
 
   factory VendorPricing.fromJson(Map<String, dynamic> json) {
     return VendorPricing(
-      id: json['id'] ?? '',
+      id: json['id'] ?? 0,
       vendorServiceId: json['vendorServiceId'] ?? '',
       pricingType: json['pricingType'] ?? '',
       startingPrice: json['startingPrice']?.toDouble(),
@@ -109,7 +109,7 @@ class PriceItem {
     required this.sortOrder,
   });
 
-  final String id;
+  final int id;
   final String name;
   final double amount;
   final bool isActive;
@@ -117,7 +117,7 @@ class PriceItem {
 
   factory PriceItem.fromJson(Map<String, dynamic> json) {
     return PriceItem(
-      id: json['id'] ?? '',
+      id: json['id'] ?? 0,
       name: json['name'] ?? '',
       amount: (json['amount'] ?? 0).toDouble(),
       isActive: json['isActive'] ?? true,

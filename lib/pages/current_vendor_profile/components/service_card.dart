@@ -149,7 +149,7 @@ class ServiceCard extends StatelessWidget {
                               ),
                               8.0.horizontalSpace,
                               Text(
-                                'Pricing',
+                                'Manage Pricing',
                                 style: TextStyle(
                                   fontSize: 13.0.spMin,
                                   fontWeight: FontWeight.w500,
