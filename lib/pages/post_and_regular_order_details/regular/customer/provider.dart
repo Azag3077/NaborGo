@@ -8,6 +8,7 @@ import '../../../../components/webview.dart';
 import '../../../../core/extensions/list.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
+import '../../../../data/models/vendor_profile.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../data/network/api_services/services.dart';
@@ -39,10 +40,11 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   bool? _wasCanceled;
 
   @override
-  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg, {bool forceFresh = false}) async {
+  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg,
+      {bool forceFresh = false}) async {
     // Force fresh data if explicitly requested (e.g., from SignalR update)
     final shouldFetchFull = forceFresh || (arg.fetchFull && !state.hasValue);
-    
+
     final result = await OrdersController.getCustomerOrderDetails(
         arg.orderId, shouldFetchFull, false);
 
@@ -79,6 +81,21 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onEditOrder(BuildContext context) async {
+    final orderDetails = state.value;
+    if (orderDetails == null) return;
+
+    // Fetch vendor service pricing information
+    VendorPricing? vendorPricing;
+    if (orderDetails.vendorServiceId != null) {
+      try {
+        vendorPricing = await ServicesController.getVendorServicePricing(
+          orderDetails.vendorServiceId!,
+        );
+      } catch (e) {
+        debugPrint('Error fetching vendor service pricing: $e');
+      }
+    }
+
     await showModalBottomSheet(
       context: context,
       sheetAnimationStyle: AnimationStyle(
@@ -93,8 +110,12 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
           state.value!.fileUris,
           state.value!.customerAddress,
         ),
-        onConfirmOrder: (selectedDate, text, filePaths, address) =>
-            _handleRequest(context, selectedDate, text, filePaths, address),
+        vendorPricing: vendorPricing,
+        existingOrderData: orderDetails.priceItems,
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
+                negotiableAmount) =>
+            _handleRequest(context, selectedDate, text, filePaths, address,
+                priceItems, negotiableAmount),
       ),
     );
   }
@@ -105,11 +126,14 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     String? comment,
     List<String> filePaths,
     String? address,
+    List<Map<String, dynamic>>? priceItems,
+    double? negotiableAmount,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
     List<String>? filePaths_;
     String? address_;
+    List<Map<String, dynamic>>? priceItems_;
 
     final v = state.value!;
     if (comment != v.requestMessage) comment_ = comment;
@@ -117,8 +141,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
     if (address != v.customerAddress) address_ = address;
 
-    if (comment_ == null && scheduledDate_ == null && filePaths_ == null && address_ == null) {
-      return showSnackBar('No changes made');
+    // Check if price items changed
+    if (priceItems != null && priceItems.isNotEmpty) {
+      priceItems_ = priceItems;
     }
 
     showSpinnerDialog(context, canPop: false);
@@ -128,6 +153,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       comment: comment_,
       scheduledDate: scheduledDate_,
       filePaths: filePaths_,
+      priceItems: priceItems_,
     );
 
     if (!context.mounted) return;
@@ -146,13 +172,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       SnackBarType.success,
     );
 
-    /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(
-      fileUris: filePaths,
-      requestMessage: comment,
-      startDate: scheduledDate,
-    );
-    state = AsyncData(value);
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
   }
 
   Future<void> onMakePayment(BuildContext context) async {
@@ -379,7 +400,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(priceAgreed: true);
     state = AsyncData(value);
-    
+
     // Invalidate order lists to reflect changes
     ref.invalidate(_stateProvider);
   }
@@ -427,7 +448,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     // Check if we have the required data to navigate to vendor profile
     final vendorServiceId = details.vendorServiceId;
-    
+
     if (vendorServiceId == null) {
       showSnackBar(
         'Vendor profile not available',
@@ -441,7 +462,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     try {
       // Fetch full vendor service details from the API
-      final vendorProfile = await ServicesController.getVendorServiceFullDetails(vendorServiceId);
+      final vendorProfile =
+          await ServicesController.getVendorServiceFullDetails(vendorServiceId);
 
       if (!context.mounted) return;
       pop(context);
@@ -472,7 +494,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     } catch (e) {
       if (!context.mounted) return;
       pop(context);
-      
+
       showSnackBar(
         'Failed to load vendor profile',
         SnackBarType.error,

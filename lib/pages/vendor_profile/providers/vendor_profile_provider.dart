@@ -23,7 +23,8 @@ import 'vendor_reviews_provider.dart';
 final isCompleteStateProvider = StateProvider<bool>((_) => false);
 final isSilentlyReloadingStateProvider = StateProvider<bool>((_) => true);
 
-class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, int, String)> {
+class _AsyncProfileNotifier
+    extends FamilyAsyncNotifier<VendorProfile, (String, int, String)> {
   Position? _position;
 
   @override
@@ -88,8 +89,11 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       ),
       isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
-        onConfirmOrder: (selectedDate, text, filePaths, address) =>
-            _handleRequest(context, selectedDate, text, filePaths, address),
+        vendorPricing: state.value?.vendorPricing,
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
+                negotiableAmount) =>
+            _handleRequest(context, selectedDate, text, filePaths, address,
+                priceItems, negotiableAmount),
       ),
     );
   }
@@ -100,29 +104,34 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     String? comment,
     List<String> filePaths,
     String? address,
+    List<Map<String, dynamic>>? priceItems,
+    double? negotiableAmount,
   ) async {
     // Check for existing order first using serviceId
     showSpinnerDialog(context, canPop: false);
-    final existingOrderCheck = await OrdersController.checkExistingOrder(arg.$2.toString());
-    
+    final existingOrderCheck =
+        await OrdersController.checkExistingOrder(arg.$2.toString());
+
     if (!context.mounted) return;
     pop(context);
-    
+
     if (existingOrderCheck.hasError) {
       // If check fails, proceed with order creation (backward compatibility)
-      debugPrint('Failed to check existing order: ${existingOrderCheck.error!.message}');
+      debugPrint(
+          'Failed to check existing order: ${existingOrderCheck.error!.message}');
     } else if (existingOrderCheck.data != null) {
       // Show dialog if there's an existing order
-      final proceed = await _showExistingOrderDialog(context, existingOrderCheck.data!);
+      final proceed =
+          await _showExistingOrderDialog(context, existingOrderCheck.data!);
       if (!context.mounted || proceed != true) return;
     }
-    
+
     showSpinnerDialog(context, canPop: false);
-    
+
     // Get coordinates from address or use current location
     double latitude;
     double longitude;
-    
+
     if (address != null && address.isNotEmpty) {
       try {
         final locations = await locationFromAddress(address);
@@ -149,9 +158,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     // Validate coordinates are different (not the same lat/long bug)
     double? validLatitude = latitude;
     double? validLongitude = longitude;
-    
+
     if (latitude == longitude) {
-      debugPrint('Warning: Suspicious coordinates detected (lat == long), retrying...');
+      debugPrint(
+          'Warning: Suspicious coordinates detected (lat == long), retrying...');
       await Future.delayed(const Duration(milliseconds: 500));
       final retryPosition = await _getUserCurrentPosition();
       // Only use retry if coordinates are different
@@ -160,7 +170,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
         validLongitude = retryPosition.longitude;
       } else {
         // Still bad after retry, pass null to backend
-        debugPrint('Error: Unable to get valid coordinates after retry. Passing null to backend.');
+        debugPrint(
+            'Error: Unable to get valid coordinates after retry. Passing null to backend.');
         validLatitude = null;
         validLongitude = null;
       }
@@ -173,6 +184,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       filePaths: filePaths,
       latitude: validLatitude,
       longitude: validLongitude,
+      priceItems: priceItems,
+      negotiableAmount: negotiableAmount,
     );
 
     if (!context.mounted) return;
@@ -199,8 +212,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     if (!context.mounted) return;
 
     final orderRef = data.$1.split('-').first;
-    print('🛒 VendorProfile: Order created successfully with ID: ${data.$2.id}, Ref: $orderRef');
-    
+    print(
+        '🛒 VendorProfile: Order created successfully with ID: ${data.$2.id}, Ref: $orderRef');
+
     final result = await showModalBottomSheet<int?>(
       context: context,
       enableDrag: false,
@@ -216,8 +230,10 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       ),
     );
 
-    print('🛒 VendorProfile: User action result: $result (0=view order, 1=back to home)');
-    print('🛒 VendorProfile: Invalidating customerOrdersPageProvider and pendingActionsProvider');
+    print(
+        '🛒 VendorProfile: User action result: $result (0=view order, 1=back to home)');
+    print(
+        '🛒 VendorProfile: Invalidating customerOrdersPageProvider and pendingActionsProvider');
     ref.invalidate(customerOrdersPageProvider);
     ref.invalidate(pendingActionsProvider);
 
@@ -255,7 +271,8 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     state = AsyncData(value);
   }
 
-  Future<bool?> _showExistingOrderDialog(BuildContext context, String existingOrderId) {
+  Future<bool?> _showExistingOrderDialog(
+      BuildContext context, String existingOrderId) {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -280,9 +297,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
                 color: epicBlue,
               ),
             ),
-            
+
             SizedBox(height: 20.h),
-            
+
             // Title
             Text(
               'Existing Order Found',
@@ -293,9 +310,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
                 color: const Color(0xFF0E0E0E),
               ),
             ),
-            
+
             SizedBox(height: 12.h),
-            
+
             // Description
             Text(
               'You already have an active order from a different ${arg.$3.toLowerCase()}. Would you like to view it or continue to create a new order?',
@@ -307,9 +324,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
                 height: 1.4,
               ),
             ),
-            
+
             SizedBox(height: 24.h),
-            
+
             // View Order Button
             SizedBox(
               width: double.infinity,
@@ -344,9 +361,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
                 ),
               ),
             ),
-            
+
             SizedBox(height: 12.h),
-            
+
             // Create New Order Button
             SizedBox(
               width: double.infinity,
@@ -370,9 +387,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
                 ),
               ),
             ),
-            
+
             SizedBox(height: 8.h),
-            
+
             // Cancel Button
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -395,6 +412,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
   }
 }
 
-final vendorProfileFutureNotifierProvider =
-    AsyncNotifierProviderFamily<_AsyncProfileNotifier, VendorProfile, (String, int, String)>(
-        _AsyncProfileNotifier.new);
+final vendorProfileFutureNotifierProvider = AsyncNotifierProviderFamily<
+    _AsyncProfileNotifier,
+    VendorProfile,
+    (String, int, String)>(_AsyncProfileNotifier.new);

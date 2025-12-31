@@ -14,6 +14,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../data/models/vendor_profile.dart';
 import '../../../routers/router.dart';
 import '../../post_request/provider.dart';
 import '../../vendors/page.dart';
@@ -39,7 +40,8 @@ class _DatePickerSheetContent extends StatelessWidget {
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h + bottomPadding),
+      padding:
+          EdgeInsets.fromLTRB(16.0.w, 48.0.h, 16.0.w, 24.0.h + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -104,7 +106,7 @@ class _TimePickerSheetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    
+
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
       child: Column(
@@ -142,27 +144,78 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     super.key,
     this.data,
     required this.onConfirmOrder,
+    this.vendorPricing,
+    this.existingOrderData,
   });
 
-  final Function(DateTime?, String?, List<String>, String?) onConfirmOrder;
+  final Function(DateTime?, String?, List<String>, String?,
+      List<Map<String, dynamic>>?, double?) onConfirmOrder;
   final (DateTime?, String?, List<String>, String?)? data;
+  final VendorPricing? vendorPricing;
+  final List<Map<String, dynamic>>?
+      existingOrderData; // existing price items with quantities
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
       _BookADateBottomSheetState();
 }
 
-class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
+class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
+    with WidgetsBindingObserver {
   final _commentController = TextEditingController();
   final _addressController = TextEditingController();
   String? _selectedAddress;
+  final Map<int, int> _selectedQuantities = {}; // priceItemId -> quantity
+  final Map<int, double> _negotiablePrices =
+      {}; // priceItemId -> negotiable price
+  final Map<int, String?> _negotiablePriceErrors =
+      {}; // priceItemId -> error message
+  final Map<int, TextEditingController> _negotiablePriceControllers =
+      {}; // priceItemId -> text controller
+  int?
+      _expandedNegotiableItemId; // Track which item's negotiable input is expanded
+  final FocusNode _negotiablePriceFocusNode = FocusNode();
+  bool _isKeyboardVisible = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _commentController.text = widget.data?.$2 ?? '';
     _addressController.text = widget.data?.$4 ?? '';
     _selectedAddress = widget.data?.$4;
+
+    // Pre-populate existing order data
+    if (widget.existingOrderData != null) {
+      debugPrint(
+          'Pre-populating ${widget.existingOrderData!.length} order items');
+      for (var item in widget.existingOrderData!) {
+        debugPrint('Order item: $item');
+        final vendorServicePriceItemId = item['vendorServicePriceItemId'];
+        final quantity = item['quantity'];
+        final amount = item['amount'];
+
+        // Parse to int, handling both int and double from JSON
+        final priceItemId = vendorServicePriceItemId is int
+            ? vendorServicePriceItemId
+            : (vendorServicePriceItemId as num?)?.toInt();
+        final qty = quantity is int ? quantity : (quantity as num?)?.toInt();
+        final amt = amount is double ? amount : (amount as num?)?.toDouble();
+
+        debugPrint('Parsed: priceItemId=$priceItemId, qty=$qty, amt=$amt');
+
+        if (priceItemId != null && qty != null) {
+          _selectedQuantities[priceItemId] = qty;
+          if (amt != null) {
+            _negotiablePrices[priceItemId] = amt;
+          }
+        }
+      }
+      debugPrint('Selected quantities: $_selectedQuantities');
+      debugPrint('Negotiable prices: $_negotiablePrices');
+    } else {
+      debugPrint('No existing order data to pre-populate');
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final startDate = widget.data?.$1;
@@ -175,7 +228,6 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
         final startTime = TimeOfDay.fromDateTime(startDate);
         ref.read(_selectedTimeStateProvider.notifier).state = startTime;
       }
-
     });
   }
 
@@ -190,8 +242,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
         final place = placemarks.first;
         final parts = [
           if (place.street != null && place.street!.isNotEmpty) place.street,
-          if (place.subLocality != null && place.subLocality!.isNotEmpty) place.subLocality,
-          if (place.locality != null && place.locality!.isNotEmpty) place.locality,
+          if (place.subLocality != null && place.subLocality!.isNotEmpty)
+            place.subLocality,
+          if (place.locality != null && place.locality!.isNotEmpty)
+            place.locality,
         ];
         final address = parts.join(', ');
         setState(() {
@@ -206,7 +260,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
 
   void _showAddressBottomSheet() async {
     String? tempAddress = _selectedAddress;
-    
+
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -329,9 +383,93 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _commentController.dispose();
     _addressController.dispose();
+    _negotiablePriceFocusNode.dispose();
+    for (var controller in _negotiablePriceControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    final bottomInset = View.of(context).viewInsets.bottom;
+    final isKeyboardVisible = bottomInset > 0;
+
+    // Detect when keyboard is hidden via back button
+    if (_isKeyboardVisible &&
+        !isKeyboardVisible &&
+        _expandedNegotiableItemId != null) {
+      // Validate before closing
+      final controller = _negotiablePriceControllers[_expandedNegotiableItemId];
+      final item = widget.vendorPricing?.priceItems
+          .firstWhere((item) => item.id == _expandedNegotiableItemId);
+
+      if (controller != null && item != null) {
+        final isValid = _validateAndCloseNegotiableInput(
+            item.id, item.amount, controller.text);
+
+        if (isValid) {
+          setState(() {
+            _expandedNegotiableItemId = null;
+          });
+        } else {
+          // Keep focus if invalid
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _negotiablePriceFocusNode.requestFocus();
+          });
+        }
+      }
+    }
+
+    _isKeyboardVisible = isKeyboardVisible;
+  }
+
+  // Validate negotiable price input and return true if valid or empty
+  bool _validateAndCloseNegotiableInput(
+      int itemId, double itemAmount, String value) {
+    final price = double.tryParse(value);
+
+    if (value.isEmpty) {
+      // Allow closing if empty
+      setState(() {
+        _negotiablePriceErrors.remove(itemId);
+      });
+      return true;
+    }
+
+    if (price == null) {
+      setState(() {
+        _negotiablePriceErrors[itemId] = 'Invalid price';
+      });
+      return false;
+    }
+
+    if (price < 1000) {
+      setState(() {
+        _negotiablePriceErrors[itemId] = 'Minimum price is ₦1,000';
+        _negotiablePrices.remove(itemId);
+      });
+      return false;
+    }
+
+    if (price >= itemAmount) {
+      setState(() {
+        _negotiablePriceErrors[itemId] =
+            'Must be less than ₦${itemAmount.toStringAsFixed(0)}';
+        _negotiablePrices.remove(itemId);
+      });
+      return false;
+    }
+
+    // Valid price
+    setState(() {
+      _negotiablePriceErrors.remove(itemId);
+    });
+    return true;
   }
 
   Future<void> _onPickDate(WidgetRef ref) async {
@@ -365,7 +503,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     String? comment;
     final text = _commentController.text.trim();
     if (text.isNotEmpty) comment = text;
-    
+
     final selectedDatetime = ref.read(_selectedDateStateProvider);
     final time = ref.read(_selectedTimeStateProvider);
 
@@ -375,11 +513,26 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     );
 
     final state = ref.read(postRequestPageProvider);
-    
+
     // Get selected location address if user changed it, otherwise null (will use current location)
     final selectedAddress = ref.read(selectedLocationAddressProvider);
-    
-    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), selectedAddress);
+
+    // Build price items list from selected quantities with negotiable prices
+    List<Map<String, dynamic>>? priceItems;
+    if (_selectedQuantities.isNotEmpty) {
+      priceItems = _selectedQuantities.entries
+          .map((e) => {
+                'VendorServicePriceItemId': e.key,
+                'Quantity': e.value,
+                // Include negotiable price if set for this item
+                if (_negotiablePrices.containsKey(e.key))
+                  'NegotiableAmount': _negotiablePrices[e.key],
+              })
+          .toList();
+    }
+
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(),
+        selectedAddress, priceItems, null);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {
@@ -578,7 +731,8 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
             onTap: () => _showAttachmentOptions(context, notifier),
             borderRadius: BorderRadius.circular(12.0.r),
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
+              padding:
+                  EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade300),
                 borderRadius: BorderRadius.circular(12.0.r),
@@ -600,14 +754,14 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
                   12.0.horizontalSpace,
                   Expanded(
                     child: Text(
-                      state.filePaths.isEmpty 
-                          ? 'Attach images (Optional)' 
+                      state.filePaths.isEmpty
+                          ? 'Attach images (Optional)'
                           : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
                       style: TextStyle(
                         fontSize: 14.0.spMin,
                         fontWeight: FontWeight.w500,
-                        color: state.filePaths.isEmpty 
-                            ? Colors.grey.shade600 
+                        color: state.filePaths.isEmpty
+                            ? Colors.grey.shade600
                             : Colors.black87,
                       ),
                     ),
@@ -629,6 +783,399 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               onRemoveImage: (img) => notifier.removeImage(img),
             );
           }),
+
+          // Price Items Selection (for Fixed Pricing)
+          if (widget.vendorPricing?.isFixed == true) ...[
+            16.0.verticalSpace,
+            Text(
+              'Select Services',
+              style: TextStyle(
+                fontSize: 15.0.spMin,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF111827),
+              ),
+            ),
+            8.0.verticalSpace,
+            ...widget.vendorPricing!.priceItems
+                .where((item) => item.isActive)
+                .map((item) {
+              final quantity = _selectedQuantities[item.id] ?? 0;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (quantity > 0) {
+                      // If already selected, unselect (set to 0)
+                      _selectedQuantities.remove(item.id);
+                    } else {
+                      // If not selected, select with quantity 1
+                      _selectedQuantities[item.id] = 1;
+                    }
+                  });
+                },
+                child: Container(
+                  margin: EdgeInsets.only(bottom: 8.0.h),
+                  padding: EdgeInsets.all(12.0.w),
+                  decoration: BoxDecoration(
+                    color: quantity > 0
+                        ? epicBlue.withOpacity(0.05)
+                        : Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(12.0.r),
+                    border: Border.all(
+                      color: quantity > 0 ? epicBlue : Colors.grey.shade300,
+                      width: quantity > 0 ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: TextStyle(
+                                        fontSize: 14.0.spMin,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    if (item.isNegotiable) ...[
+                                      6.0.horizontalSpace,
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 3.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: epicBlue.withOpacity(0.1),
+                                          borderRadius:
+                                              BorderRadius.circular(4.r),
+                                          border: Border.all(
+                                            color: epicBlue.withOpacity(0.4),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Negotiable',
+                                          style: TextStyle(
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: epicBlue,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                4.0.verticalSpace,
+                                // Show negotiable price if entered, otherwise show original price
+                                _negotiablePrices.containsKey(item.id)
+                                    ? Row(
+                                        children: [
+                                          Text(
+                                            '₦${item.amount.toStringAsFixed(0)}',
+                                            style: TextStyle(
+                                              fontSize: 13.0.spMin,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey.shade500,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                            ),
+                                          ),
+                                          8.0.horizontalSpace,
+                                          Text(
+                                            '₦${_negotiablePrices[item.id]!.toStringAsFixed(0)}',
+                                            style: TextStyle(
+                                              fontSize: 15.0.spMin,
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFF10B981),
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : Text(
+                                        '₦${item.amount.toStringAsFixed(0)}',
+                                        style: TextStyle(
+                                          fontSize: 15.0.spMin,
+                                          fontWeight: FontWeight.w700,
+                                          color: epicBlue,
+                                        ),
+                                      ),
+                              ],
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              IconButton(
+                                onPressed: quantity > 0
+                                    ? () {
+                                        setState(() {
+                                          if (quantity == 1) {
+                                            _selectedQuantities.remove(item.id);
+                                          } else {
+                                            _selectedQuantities[item.id] =
+                                                quantity - 1;
+                                          }
+                                        });
+                                      }
+                                    : null,
+                                icon: Icon(
+                                  Icons.remove_circle_outline,
+                                  color: quantity > 0
+                                      ? epicBlue
+                                      : Colors.grey.shade400,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                              Container(
+                                constraints: BoxConstraints(minWidth: 32.w),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  quantity.toString(),
+                                  style: TextStyle(
+                                    fontSize: 16.0.spMin,
+                                    fontWeight: FontWeight.w700,
+                                    color: quantity > 0
+                                        ? epicBlue
+                                        : Colors.grey.shade600,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedQuantities[item.id] = quantity + 1;
+                                  });
+                                },
+                                icon: Icon(
+                                  Icons.add_circle_outline,
+                                  color: epicBlue,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      // Negotiable price input (only if item is negotiable and selected)
+                      if (item.isNegotiable && quantity > 0) ...[
+                        12.0.verticalSpace,
+                        GestureDetector(
+                          onTap: _expandedNegotiableItemId == item.id
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _expandedNegotiableItemId = item.id;
+                                  });
+                                },
+                          child: Container(
+                            padding: EdgeInsets.all(12.w),
+                            decoration: BoxDecoration(
+                              color: epicBlue.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(
+                                color: epicBlue.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _expandedNegotiableItemId == item.id
+                                          ? Icons.edit_note
+                                          : Icons.add_circle_outline,
+                                      size: 18.sp,
+                                      color: epicBlue,
+                                    ),
+                                    8.0.horizontalSpace,
+                                    Expanded(
+                                      child: Text(
+                                        _expandedNegotiableItemId == item.id
+                                            ? 'Propose your price'
+                                            : 'Tap to propose your price',
+                                        style: TextStyle(
+                                          fontSize: 12.5.spMin,
+                                          fontWeight: FontWeight.w600,
+                                          color: epicBlue,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_expandedNegotiableItemId == item.id)
+                                      IconButton(
+                                        onPressed: () {
+                                          final controller =
+                                              _negotiablePriceControllers[
+                                                  item.id];
+                                          if (controller != null &&
+                                              _validateAndCloseNegotiableInput(
+                                                  item.id,
+                                                  item.amount,
+                                                  controller.text)) {
+                                            FocusScope.of(context).unfocus();
+                                            setState(() {
+                                              _expandedNegotiableItemId = null;
+                                            });
+                                          }
+                                        },
+                                        icon: Icon(
+                                          Icons.check_circle,
+                                          color: const Color(0xFF10B981),
+                                          size: 22.sp,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        tooltip: 'Done',
+                                      ),
+                                  ],
+                                ),
+                                if (_expandedNegotiableItemId == item.id) ...[
+                                  8.0.verticalSpace,
+                                  TextField(
+                                    controller:
+                                        _negotiablePriceControllers.putIfAbsent(
+                                      item.id,
+                                      () => TextEditingController(),
+                                    ),
+                                    focusNode: _negotiablePriceFocusNode,
+                                    autofocus: true,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                    textInputAction: TextInputAction.done,
+                                    style: TextStyle(
+                                      fontSize: 14.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    onSubmitted: (value) {
+                                      if (_validateAndCloseNegotiableInput(
+                                          item.id, item.amount, value)) {
+                                        FocusScope.of(context).unfocus();
+                                        setState(() {
+                                          _expandedNegotiableItemId = null;
+                                        });
+                                      }
+                                    },
+                                    onEditingComplete: () {
+                                      final controller =
+                                          _negotiablePriceControllers[item.id];
+                                      if (controller != null &&
+                                          _validateAndCloseNegotiableInput(
+                                              item.id,
+                                              item.amount,
+                                              controller.text)) {
+                                        FocusScope.of(context).unfocus();
+                                        setState(() {
+                                          _expandedNegotiableItemId = null;
+                                        });
+                                      }
+                                    },
+                                    onTapOutside: (event) {
+                                      final controller =
+                                          _negotiablePriceControllers[item.id];
+                                      if (controller != null) {
+                                        final isValid =
+                                            _validateAndCloseNegotiableInput(
+                                                item.id,
+                                                item.amount,
+                                                controller.text);
+
+                                        if (isValid) {
+                                          FocusScope.of(context).unfocus();
+                                          setState(() {
+                                            _expandedNegotiableItemId = null;
+                                          });
+                                        } else {
+                                          // Keep focus if invalid
+                                          _negotiablePriceFocusNode
+                                              .requestFocus();
+                                        }
+                                      }
+                                    },
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter your price',
+                                      hintStyle: TextStyle(
+                                        color: Colors.grey.shade400,
+                                        fontSize: 13.spMin,
+                                      ),
+                                      prefixText: '₦ ',
+                                      prefixStyle: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
+                                      ),
+                                      errorText:
+                                          _negotiablePriceErrors[item.id],
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                            color: Colors.grey.shade300),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                            color: Colors.grey.shade300),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                            color: epicBlue, width: 1.5),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        borderSide: const BorderSide(
+                                            color: Colors.red, width: 1.5),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        borderSide: const BorderSide(
+                                            color: Colors.red, width: 1.5),
+                                      ),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 12.h,
+                                      ),
+                                    ),
+                                    onChanged: (value) {
+                                      final price = double.tryParse(value);
+                                      setState(() {
+                                        if (value.isEmpty) {
+                                          _negotiablePrices.remove(item.id);
+                                        } else if (price != null &&
+                                            price >= 1000 &&
+                                            price < item.amount) {
+                                          _negotiablePrices[item.id] = price;
+                                        }
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
 
           ///
           CustomAnimatedSwitcher(
@@ -672,7 +1219,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
           ),
           16.0.verticalSpace,
           CustomFilledButton(
-            text: Work4MeText.continueStr,
+            text: widget.existingOrderData != null
+                ? 'Update'
+                : Work4MeText.continueStr,
             isDisabled:
                 !isNow && (selectedDate == null || selectedTime == null),
             onPressed: () => _onContinue(ref),

@@ -14,7 +14,8 @@ import '../dio_client.dart';
 import '../../../utils/date_time_utils.dart';
 
 abstract class OrdersController {
-  static Future<ApiResponse<String?>> checkExistingOrder(String serviceId) async {
+  static Future<ApiResponse<String?>> checkExistingOrder(
+      String serviceId) async {
     try {
       final response = await DioClient.dio.get('/orders/$serviceId/existing');
       final existingOrderId = response.data['existingOrderId'] as String?;
@@ -31,6 +32,9 @@ abstract class OrdersController {
     required double? latitude,
     required double? longitude,
     required List<String> filePaths,
+    List<Map<String, dynamic>>?
+        priceItems, // Order items with optional negotiable amounts per item
+    double? negotiableAmount, // Deprecated - kept for backward compatibility
   }) async {
     final rawMap = {
       'VendorServiceId': id,
@@ -41,6 +45,21 @@ abstract class OrdersController {
     };
 
     final formData = FormData.fromMap(rawMap);
+
+    // Add price items if provided (now includes per-item negotiable amounts)
+    if (priceItems != null && priceItems.isNotEmpty) {
+      for (var i = 0; i < priceItems.length; i++) {
+        formData.fields.add(MapEntry('PriceItems[$i].VendorServicePriceItemId',
+            priceItems[i]['VendorServicePriceItemId'].toString()));
+        formData.fields.add(MapEntry(
+            'PriceItems[$i].Quantity', priceItems[i]['Quantity'].toString()));
+        // Add negotiable amount for this specific item if provided
+        if (priceItems[i].containsKey('NegotiableAmount')) {
+          formData.fields.add(MapEntry('PriceItems[$i].Amount',
+              priceItems[i]['NegotiableAmount'].toString()));
+        }
+      }
+    }
 
     for (String path in filePaths) {
       final file = await multipartFile(path);
@@ -70,6 +89,7 @@ abstract class OrdersController {
     String? comment,
     DateTime? scheduledDate,
     List<String>? filePaths,
+    List<Map<String, dynamic>>? priceItems,
   }) async {
     final rawMap = {
       'Id': id,
@@ -84,6 +104,24 @@ abstract class OrdersController {
       } else {
         final file = await multipartFile(path);
         formData.files.add(MapEntry('NewFiles', file));
+      }
+    }
+
+    // Add price items with IDs for update/delete logic
+    if (priceItems != null && priceItems.isNotEmpty) {
+      for (var i = 0; i < priceItems.length; i++) {
+        if (priceItems[i].containsKey('Id')) {
+          formData.fields.add(
+              MapEntry('PriceItems[$i].Id', priceItems[i]['Id'].toString()));
+        }
+        formData.fields.add(MapEntry('PriceItems[$i].VendorServicePriceItemId',
+            priceItems[i]['VendorServicePriceItemId'].toString()));
+        formData.fields.add(MapEntry(
+            'PriceItems[$i].Quantity', priceItems[i]['Quantity'].toString()));
+        if (priceItems[i].containsKey('NegotiableAmount')) {
+          formData.fields.add(MapEntry('PriceItems[$i].Amount',
+              priceItems[i]['NegotiableAmount'].toString()));
+        }
       }
     }
 
@@ -152,7 +190,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.post(path);
 
       final strDate = response.data['statusDateChanged'];
-  final result = parseUtcSafe(strDate);
+      final result = parseUtcSafe(strDate);
 
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
@@ -255,7 +293,8 @@ abstract class OrdersController {
 
   static Future<ApiResponse<bool>> markPendingActionSeen(String orderId) async {
     try {
-      await DioClient.dio.put('$orderEndpoint/$orderId/mark-pending-action-seen');
+      await DioClient.dio
+          .put('$orderEndpoint/$orderId/mark-pending-action-seen');
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -299,7 +338,7 @@ abstract class OrdersController {
       final response = await DioClient.dio.put(path, data: data);
 
       final strDate = response.data['statusDateChanged'];
-  final result = parseUtcSafe(strDate);
+      final result = parseUtcSafe(strDate);
 
       return ApiResponse<DateTime>(data: result);
     } on DioException catch (e) {
@@ -446,6 +485,6 @@ class TxnResponse {
   factory TxnResponse.fromJson(Map<String, dynamic> json) {
     return TxnResponse(
         status: TxnStatus.parse(json['status']),
-  statusDateChanged: parseUtcSafe(json['statusDateChanged']));
+        statusDateChanged: parseUtcSafe(json['statusDateChanged']));
   }
 }

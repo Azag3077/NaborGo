@@ -22,22 +22,25 @@ class VendorServicePricingPage extends ConsumerStatefulWidget {
   final String serviceName;
 
   @override
-  ConsumerState<VendorServicePricingPage> createState() => _VendorServicePricingPageState();
+  ConsumerState<VendorServicePricingPage> createState() =>
+      _VendorServicePricingPageState();
 }
 
-class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingPage> {
+class _VendorServicePricingPageState
+    extends ConsumerState<VendorServicePricingPage> {
   bool _isLoading = true;
   bool _isSaving = false;
   VendorPricing? _pricing;
 
   String _pricingType = 'StartingFrom';
-  final TextEditingController _startingPriceController = TextEditingController();
+  final TextEditingController _startingPriceController =
+      TextEditingController();
   final List<PriceItemEdit> _priceItems = [];
-  
+
   // Validation errors
   String? _startingPriceError;
   final Map<int, Map<String, String?>> _priceItemErrors = {};
-  
+
   final NumberFormat _currencyFormat = NumberFormat('#,##0.00', 'en_US');
   final ScrollController _scrollController = ScrollController();
 
@@ -47,16 +50,16 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
     _loadPricing();
     _startingPriceController.addListener(_validateStartingPrice);
   }
-  
+
   void _validateStartingPrice() {
     if (_pricingType != 'StartingFrom') return;
-    
+
     final text = _startingPriceController.text.trim();
     if (text.isEmpty) {
       setState(() => _startingPriceError = null);
       return;
     }
-    
+
     final value = double.tryParse(text);
     if (value == null) {
       setState(() => _startingPriceError = 'Please enter a valid number');
@@ -66,16 +69,16 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       setState(() => _startingPriceError = null);
     }
   }
-  
+
   void _validatePriceItem(int index) {
     final item = _priceItems[index];
     final errors = <String, String?>{};
-    
+
     final name = item.nameController.text.trim();
     if (name.isEmpty) {
       errors['name'] = 'Name is required';
     }
-    
+
     final amountText = item.amountController.text.trim();
     if (amountText.isEmpty) {
       errors['amount'] = null;
@@ -87,29 +90,32 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         errors['amount'] = 'Must be greater than 0';
       }
     }
-    
+
     setState(() => _priceItemErrors[index] = errors);
   }
 
   Future<void> _loadPricing() async {
     setState(() => _isLoading = true);
-    
-    final pricing = await ServicesController.getVendorServicePricing(widget.vendorServiceId);
-    
+
+    final pricing = await ServicesController.getVendorServicePricing(
+        widget.vendorServiceId);
+
     if (pricing != null) {
       setState(() {
         _pricing = pricing;
         _pricingType = pricing.pricingType;
         _startingPriceController.text = pricing.startingPrice?.toString() ?? '';
-        
+
         if (pricing.priceItems.isNotEmpty) {
           _priceItems.clear();
           for (var item in pricing.priceItems.where((i) => i.isActive)) {
             _priceItems.add(PriceItemEdit(
               id: item.id,
               nameController: TextEditingController(text: item.name),
-              amountController: TextEditingController(text: item.amount.toString()),
+              amountController:
+                  TextEditingController(text: item.amount.toString()),
               sortOrder: item.sortOrder,
+              isNegotiable: item.isNegotiable,
             ));
           }
         }
@@ -120,7 +126,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         _pricingType = 'StartingFrom';
       });
     }
-    
+
     setState(() => _isLoading = false);
   }
 
@@ -141,21 +147,24 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         final hasAmount = item.amountController.text.trim().isNotEmpty;
         return hasName || hasAmount;
       }).toList();
-      
+
       if (validItems.isEmpty) {
-        showSnackBar('Please add at least one price package', SnackBarType.error);
+        showSnackBar(
+            'Please add at least one price package', SnackBarType.error);
         return;
       }
-      
+
       // Validate only non-empty items
       for (var item in validItems) {
         if (item.nameController.text.trim().isEmpty) {
-          showSnackBar('Please enter a name for all packages', SnackBarType.error);
+          showSnackBar(
+              'Please enter a name for all packages', SnackBarType.error);
           return;
         }
         final amount = double.tryParse(item.amountController.text);
         if (amount == null || amount <= 0) {
-          showSnackBar('Please enter valid amounts for all packages', SnackBarType.error);
+          showSnackBar('Please enter valid amounts for all packages',
+              SnackBarType.error);
           return;
         }
       }
@@ -166,23 +175,27 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
     final response = await ServicesController.updateVendorServicePricing(
       vendorServiceId: widget.vendorServiceId,
       pricingType: _pricingType,
-      startingPrice: _pricingType == 'StartingFrom' 
-        ? double.tryParse(_startingPriceController.text) 
-        : null,
-      priceItems: _pricingType == 'Fixed' 
-        ? _priceItems
-            .where((item) => item.nameController.text.trim().isNotEmpty && item.amountController.text.trim().isNotEmpty)
-            .toList()
-            .asMap()
-            .entries
-            .map((entry) => {
-              if (entry.value.id != null) 'id': entry.value.id!,
-              'name': entry.value.nameController.text.trim(),
-              'amount': double.parse(entry.value.amountController.text),
-              'isActive': true,
-              'sortOrder': entry.key,
-            }).toList()
-        : null,
+      startingPrice: _pricingType == 'StartingFrom'
+          ? double.tryParse(_startingPriceController.text)
+          : null,
+      priceItems: _pricingType == 'Fixed'
+          ? _priceItems
+              .where((item) =>
+                  item.nameController.text.trim().isNotEmpty &&
+                  item.amountController.text.trim().isNotEmpty)
+              .toList()
+              .asMap()
+              .entries
+              .map((entry) => {
+                    if (entry.value.id != null) 'id': entry.value.id!,
+                    'name': entry.value.nameController.text.trim(),
+                    'amount': double.parse(entry.value.amountController.text),
+                    'isActive': true,
+                    'sortOrder': entry.key,
+                    'isNegotiable': entry.value.isNegotiable,
+                  })
+              .toList()
+          : null,
     );
 
     setState(() => _isSaving = false);
@@ -193,7 +206,8 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       showSnackBar('Pricing updated successfully', SnackBarType.success);
       Navigator.pop(context, true);
     } else {
-      showSnackBar(response.error?.message ?? 'Failed to update pricing', SnackBarType.error);
+      showSnackBar(response.error?.message ?? 'Failed to update pricing',
+          SnackBarType.error);
     }
   }
 
@@ -205,11 +219,13 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         amountController: TextEditingController(),
         sortOrder: _priceItems.length,
       );
-      newItem.nameController.addListener(() => _validatePriceItem(_priceItems.indexOf(newItem)));
-      newItem.amountController.addListener(() => _validatePriceItem(_priceItems.indexOf(newItem)));
+      newItem.nameController
+          .addListener(() => _validatePriceItem(_priceItems.indexOf(newItem)));
+      newItem.amountController
+          .addListener(() => _validatePriceItem(_priceItems.indexOf(newItem)));
       _priceItems.add(newItem);
     });
-    
+
     // Scroll to the bottom after the new item is added
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -230,15 +246,15 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       _priceItemErrors.remove(index);
     });
   }
-  
+
   void _movePriceItem(int oldIndex, int newIndex) {
     if (newIndex < 0 || newIndex >= _priceItems.length) return;
-    
+
     HapticFeedback.selectionClick();
     setState(() {
       final item = _priceItems.removeAt(oldIndex);
       _priceItems.insert(newIndex, item);
-      
+
       // Update sort orders
       for (int i = 0; i < _priceItems.length; i++) {
         _priceItems[i].sortOrder = i;
@@ -286,102 +302,103 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
         ],
       ),
       body: _isLoading
-        ? const Center(child: CircularProgressIndicator())
-        : SingleChildScrollView(
-            controller: _scrollController,
-            padding: EdgeInsets.fromLTRB(
-              20.w,
-              20.h,
-              20.w,
-              40.h + MediaQuery.of(context).padding.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                    // Pricing Type Selection
-                    Text(
-                      'Pricing Type',
-                      style: TextStyle(
-                        fontSize: 17.sp,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF111827),
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              controller: _scrollController,
+              padding: EdgeInsets.fromLTRB(
+                20.w,
+                20.h,
+                20.w,
+                40.h + MediaQuery.of(context).padding.bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Pricing Type Selection
+                  Text(
+                    'Pricing Type',
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF111827),
+                    ),
+                  ),
+                  16.0.verticalSpace,
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _PricingTypeCard(
+                          title: 'Starting From',
+                          subtitle: 'Show a base price',
+                          icon: Icons.arrow_upward_rounded,
+                          isSelected: _pricingType == 'StartingFrom',
+                          onTap: () => setState(() {
+                            _pricingType = 'StartingFrom';
+                            _startingPriceError = null;
+                          }),
+                        ),
                       ),
-                    ),
-                    16.0.verticalSpace,
-                    
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _PricingTypeCard(
-                            title: 'Starting From',
-                            subtitle: 'Show a base price',
-                            icon: Icons.arrow_upward_rounded,
-                            isSelected: _pricingType == 'StartingFrom',
-                            onTap: () => setState(() {
-                              _pricingType = 'StartingFrom';
-                              _startingPriceError = null;
-                            }),
-                          ),
+                      16.0.horizontalSpace,
+                      Expanded(
+                        child: _PricingTypeCard(
+                          title: 'Fixed Price',
+                          subtitle: 'List specific packages',
+                          icon: Icons.list_alt_rounded,
+                          isSelected: _pricingType == 'Fixed',
+                          onTap: () => setState(() => _pricingType = 'Fixed'),
                         ),
-                        16.0.horizontalSpace,
-                        Expanded(
-                          child: _PricingTypeCard(
-                            title: 'Fixed Price',
-                            subtitle: 'List specific packages',
-                            icon: Icons.list_alt_rounded,
-                            isSelected: _pricingType == 'Fixed',
-                            onTap: () => setState(() => _pricingType = 'Fixed'),
-                          ),
+                      ),
+                    ],
+                  ),
+
+                  32.0.verticalSpace,
+
+                  // Pricing Fields
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.1),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
                         ),
-                      ],
-                    ),
-                    
-                    32.0.verticalSpace,
-                    
-                    // Pricing Fields
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      transitionBuilder: (child, animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0, 0.1),
-                              end: Offset.zero,
-                            ).animate(animation),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: _pricingType == 'StartingFrom'
+                      );
+                    },
+                    child: _pricingType == 'StartingFrom'
                         ? _buildStartingPriceSection()
                         : _buildFixedPriceSection(),
-                    ),
-                    
-                    32.0.verticalSpace,
-                    
-                    // Save Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _isSaving ? null : _savePricing,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: epicBlue,
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(vertical: 16.h),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          disabledBackgroundColor: epicBlue.withOpacity(0.5),
+                  ),
+
+                  32.0.verticalSpace,
+
+                  // Save Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _isSaving ? null : _savePricing,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: epicBlue,
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
-                        child: _isSaving
+                        disabledBackgroundColor: epicBlue.withOpacity(0.5),
+                      ),
+                      child: _isSaving
                           ? SizedBox(
                               height: 20.h,
                               width: 20.w,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.5,
-                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Colors.white),
                               ),
                             )
                           : Text(
@@ -391,14 +408,14 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
     );
   }
-  
+
   Widget _buildStartingPriceSection() {
     return Container(
       key: const ValueKey('starting-price'),
@@ -462,7 +479,8 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             hintText: '10,000.00',
             errorText: _startingPriceError,
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
             radius: 12.0,
             prefixIcon: Container(
               padding: EdgeInsets.only(left: 16.w, right: 8.w),
@@ -487,7 +505,8 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
               ),
             ),
           ),
-          if (_startingPriceController.text.isNotEmpty && _startingPriceError == null) ...[
+          if (_startingPriceController.text.isNotEmpty &&
+              _startingPriceError == null) ...[
             12.0.verticalSpace,
             Container(
               padding: EdgeInsets.all(12.w),
@@ -521,7 +540,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       ),
     );
   }
-  
+
   Widget _buildFixedPriceSection() {
     return Container(
       key: const ValueKey('fixed-price'),
@@ -586,7 +605,8 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                   style: ElevatedButton.styleFrom(
                     backgroundColor: epicBlue,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10.r),
                     ),
@@ -604,9 +624,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
               ],
             ),
           ),
-          
           16.0.verticalSpace,
-          
           if (_priceItems.isEmpty)
             _buildEmptyState()
           else
@@ -619,7 +637,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       ),
     );
   }
-  
+
   Widget _buildEmptyState() {
     return Container(
       padding: EdgeInsets.all(40.w),
@@ -687,10 +705,10 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
       ),
     );
   }
-  
+
   Widget _buildPriceItemCard(int index, PriceItemEdit item) {
     final errors = _priceItemErrors[index] ?? {};
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: EdgeInsets.only(bottom: 12.h),
@@ -700,9 +718,8 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: errors.isNotEmpty 
-              ? Colors.red.shade200 
-              : Colors.grey.shade200,
+            color:
+                errors.isNotEmpty ? Colors.red.shade200 : Colors.grey.shade200,
           ),
           boxShadow: [
             BoxShadow(
@@ -749,14 +766,18 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                 if (_priceItems.length > 1) ...[
                   IconButton(
                     icon: Icon(Icons.arrow_upward, size: 18.sp),
-                    onPressed: index == 0 ? null : () => _movePriceItem(index, index - 1),
+                    onPressed: index == 0
+                        ? null
+                        : () => _movePriceItem(index, index - 1),
                     color: epicBlue,
                     padding: EdgeInsets.all(8.w),
                     constraints: const BoxConstraints(),
                   ),
                   IconButton(
                     icon: Icon(Icons.arrow_downward, size: 18.sp),
-                    onPressed: index == _priceItems.length - 1 ? null : () => _movePriceItem(index, index + 1),
+                    onPressed: index == _priceItems.length - 1
+                        ? null
+                        : () => _movePriceItem(index, index + 1),
                     color: epicBlue,
                     padding: EdgeInsets.all(8.w),
                     constraints: const BoxConstraints(),
@@ -777,17 +798,20 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
               hintText: 'e.g., Basic Package, Premium Package',
               labelText: 'Package Name',
               errorText: errors['name'],
-              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
               radius: 12.0,
             ),
             16.0.verticalSpace,
             CustomTextFormField(
               controller: item.amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               hintText: '10,000.00',
               labelText: 'Price',
               errorText: errors['amount'],
-              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
               radius: 12.0,
               prefixIcon: Container(
                 padding: EdgeInsets.only(left: 16.w, right: 8.w),
@@ -812,14 +836,98 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
                 ),
               ),
             ),
+            16.0.verticalSpace,
+            InkWell(
+              onTap: () {
+                setState(() {
+                  item.isNegotiable = !item.isNegotiable;
+                });
+              },
+              borderRadius: BorderRadius.circular(10.r),
+              child: Container(
+                padding: EdgeInsets.all(14.w),
+                decoration: BoxDecoration(
+                  color: item.isNegotiable
+                      ? epicBlue.withOpacity(0.08)
+                      : Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: item.isNegotiable ? epicBlue : Colors.grey.shade300,
+                    width: 2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: item.isNegotiable
+                            ? epicBlue.withOpacity(0.15)
+                            : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Icon(
+                        item.isNegotiable
+                            ? Icons.handshake
+                            : Icons.handshake_outlined,
+                        color:
+                            item.isNegotiable ? epicBlue : Colors.grey.shade600,
+                        size: 20.sp,
+                      ),
+                    ),
+                    12.0.horizontalSpace,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Price is Negotiable',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              color: item.isNegotiable
+                                  ? epicBlue
+                                  : Colors.grey.shade800,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          3.0.verticalSpace,
+                          Text(
+                            'Allow customers to request a different price',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    12.0.horizontalSpace,
+                    Transform.scale(
+                      scale: 1.15,
+                      child: Checkbox(
+                        value: item.isNegotiable,
+                        onChanged: (value) {
+                          setState(() {
+                            item.isNegotiable = value ?? false;
+                          });
+                        },
+                        activeColor: epicBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
-  
 }
-
 
 class _PricingTypeCard extends StatelessWidget {
   const _PricingTypeCard({
@@ -843,39 +951,35 @@ class _PricingTypeCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: isSelected 
-            ? epicBlue.withOpacity(0.08) 
-            : Colors.white,
+          color: isSelected ? epicBlue.withOpacity(0.08) : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isSelected 
-              ? epicBlue 
-              : Colors.grey.shade300,
+            color: isSelected ? epicBlue : Colors.grey.shade300,
             width: 2.0,
           ),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: epicBlue.withOpacity(0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ] : [],
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.15),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
         ),
         child: Column(
           children: [
             Container(
               padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
-                color: isSelected 
-                  ? epicBlue.withOpacity(0.15) 
-                  : Colors.grey.shade100,
+                color: isSelected
+                    ? epicBlue.withOpacity(0.15)
+                    : Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Icon(
                 icon,
-                color: isSelected 
-                  ? epicBlue 
-                  : Colors.grey.shade600,
+                color: isSelected ? epicBlue : Colors.grey.shade600,
                 size: 28.sp,
               ),
             ),
@@ -885,9 +989,7 @@ class _PricingTypeCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w700,
-                color: isSelected 
-                  ? epicBlue 
-                  : const Color(0xFF374151),
+                color: isSelected ? epicBlue : const Color(0xFF374151),
               ),
             ),
             4.0.verticalSpace,
@@ -917,12 +1019,14 @@ class PriceItemEdit {
   final TextEditingController nameController;
   final TextEditingController amountController;
   int sortOrder;
+  bool isNegotiable;
 
   PriceItemEdit({
     this.id,
     required this.nameController,
     required this.amountController,
     required this.sortOrder,
+    this.isNegotiable = false,
   });
 
   void dispose() {

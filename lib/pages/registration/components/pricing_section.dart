@@ -30,6 +30,7 @@ class PricingSection extends ConsumerStatefulWidget {
     required this.startingPrice,
     required this.priceItemNames,
     required this.priceItemAmounts,
+    required this.priceItemIsNegotiables,
     required this.onPricingTypeChanged,
     required this.onStartingPriceChanged,
     required this.onPriceItemsChanged,
@@ -41,9 +42,12 @@ class PricingSection extends ConsumerStatefulWidget {
   final double? startingPrice;
   final List<String> priceItemNames;
   final List<double> priceItemAmounts;
+  final List<bool> priceItemIsNegotiables;
   final Function(VendorServicePricingType?) onPricingTypeChanged;
   final Function(double?) onStartingPriceChanged;
-  final Function(List<String> names, List<double> amounts) onPriceItemsChanged;
+  final Function(
+          List<String> names, List<double> amounts, List<bool> isNegotiables)
+      onPriceItemsChanged;
   final bool? isLikelyFixedPricing;
 
   @override
@@ -96,10 +100,11 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
     // Create new controllers with current data
     for (int i = 0; i < widget.priceItemNames.length; i++) {
-      _nameControllers.add(TextEditingController(text: widget.priceItemNames[i]));
+      _nameControllers
+          .add(TextEditingController(text: widget.priceItemNames[i]));
       _amountControllers.add(
         TextEditingController(
-          text: widget.priceItemAmounts[i] > 0 
+          text: widget.priceItemAmounts[i] > 0
               ? widget.priceItemAmounts[i].toStringAsFixed(0)
               : '',
         ),
@@ -120,19 +125,20 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
   Future<void> _fetchTemplates() async {
     if (widget.serviceId == null) return;
-    
+
     setState(() {
       _isLoadingTemplates = true;
     });
 
     try {
-      final templates = await ServicesController.getServicePriceItemTemplates(widget.serviceId!);
+      final templates = await ServicesController.getServicePriceItemTemplates(
+          widget.serviceId!);
       if (mounted) {
         setState(() {
           _templates = templates;
           _isLoadingTemplates = false;
         });
-        
+
         // Automatically load first 3 templates if available and no items exist yet
         // If no templates, add one empty price item by default
         if (widget.priceItemNames.isEmpty) {
@@ -154,72 +160,87 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
   void _loadTemplates({int? count}) {
     // Determine how many templates to load
-    final templatesToLoad = count != null 
-        ? _templates.take(count).toList() 
+    final templatesToLoad = count != null
+        ? _templates.take(count).toList()
         : _templates.skip(_loadedTemplateCount).toList();
-    
+
     if (templatesToLoad.isEmpty) return;
-    
+
     final names = List<String>.from(widget.priceItemNames);
     final amounts = List<double>.from(widget.priceItemAmounts);
-    
+    final isNegotiables = List<bool>.from(widget.priceItemIsNegotiables);
+
     for (var template in templatesToLoad) {
       names.add(template.name);
       amounts.add(0);
+      isNegotiables.add(false);
       _nameControllers.add(TextEditingController(text: template.name));
       _amountControllers.add(TextEditingController(text: ''));
     }
-    
+
     setState(() {
       _loadedTemplateCount = count ?? _templates.length;
     });
-    
-    widget.onPriceItemsChanged(names, amounts);
+
+    widget.onPriceItemsChanged(names, amounts, isNegotiables);
   }
 
   void _addPriceItem() {
     final names = List<String>.from(widget.priceItemNames);
     final amounts = List<double>.from(widget.priceItemAmounts);
-    
+    final isNegotiables = List<bool>.from(widget.priceItemIsNegotiables);
+
     names.add('');
     amounts.add(0);
-    
+    isNegotiables.add(false);
+
     _nameControllers.add(TextEditingController());
     _amountControllers.add(TextEditingController());
-    
-    widget.onPriceItemsChanged(names, amounts);
+
+    widget.onPriceItemsChanged(names, amounts, isNegotiables);
   }
 
   void _removePriceItem(int index) {
     final names = List<String>.from(widget.priceItemNames);
     final amounts = List<double>.from(widget.priceItemAmounts);
-    
+    final isNegotiables = List<bool>.from(widget.priceItemIsNegotiables);
+
     names.removeAt(index);
     amounts.removeAt(index);
-    
+    isNegotiables.removeAt(index);
+
     _nameControllers[index].dispose();
     _amountControllers[index].dispose();
     _nameControllers.removeAt(index);
     _amountControllers.removeAt(index);
-    
-    widget.onPriceItemsChanged(names, amounts);
+
+    widget.onPriceItemsChanged(names, amounts, isNegotiables);
   }
 
   void _updatePriceItemName(int index, String value) {
     final names = List<String>.from(widget.priceItemNames);
     names[index] = value;
-    widget.onPriceItemsChanged(names, widget.priceItemAmounts);
+    widget.onPriceItemsChanged(
+        names, widget.priceItemAmounts, widget.priceItemIsNegotiables);
   }
 
   void _updatePriceItemAmount(int index, String value) {
     final amounts = List<double>.from(widget.priceItemAmounts);
     final newAmount = double.tryParse(value) ?? 0;
-    
+
     // Only update if the value actually changed to avoid unnecessary rebuilds
     if (amounts[index] != newAmount) {
       amounts[index] = newAmount;
-      widget.onPriceItemsChanged(widget.priceItemNames, amounts);
+      widget.onPriceItemsChanged(
+          widget.priceItemNames, amounts, widget.priceItemIsNegotiables);
     }
+  }
+
+  void _toggleNegotiable(int index) {
+    final isNegotiables = List<bool>.from(widget.priceItemIsNegotiables);
+    isNegotiables[index] = !isNegotiables[index];
+    widget.onPriceItemsChanged(
+        widget.priceItemNames, widget.priceItemAmounts, isNegotiables);
   }
 
   @override
@@ -243,7 +264,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
           ),
         ),
         16.0.verticalSpace,
-        
+
         // Pricing Type Selection
         Row(
           children: [
@@ -264,7 +285,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
             ),
           ],
         ),
-        
+
         if (widget.pricingType != null) ...[
           16.0.verticalSpace,
           if (widget.pricingType == VendorServicePricingType.startingFrom)
@@ -276,14 +297,16 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
     );
   }
 
-  Widget _buildPricingTypeButton(String label, VendorServicePricingType type, bool isSelected) {
+  Widget _buildPricingTypeButton(
+      String label, VendorServicePricingType type, bool isSelected) {
     return InkWell(
       onTap: () {
         if (isSelected) {
           widget.onPricingTypeChanged(null);
         } else {
           widget.onPricingTypeChanged(type);
-          if (type == VendorServicePricingType.fixed && widget.serviceId != null) {
+          if (type == VendorServicePricingType.fixed &&
+              widget.serviceId != null) {
             _fetchTemplates();
           }
         }
@@ -342,7 +365,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
   Widget _buildFixedPriceItems() {
     final hasMoreTemplates = _loadedTemplateCount < _templates.length;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -368,7 +391,6 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
           ],
         ),
         8.0.verticalSpace,
-        
         if (_isLoadingTemplates)
           Center(
             child: Padding(
@@ -381,7 +403,6 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
             widget.priceItemNames.length,
             (index) => _buildPriceItemRow(index),
           ),
-          
           4.0.verticalSpace,
           TextButton.icon(
             onPressed: _addPriceItem,
@@ -398,53 +419,162 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
   }
 
   Widget _buildPriceItemRow(int index) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            flex: 3,
-            child: CustomTextFormField(
-              label: 'Package Name',
-              hintText: 'e.g., Adult Trim, Kids Cut',
-              controller: _nameControllers[index],
-              onChanged: (value) => _updatePriceItemName(index, value),
-              textCapitalization: TextCapitalization.words,
-            ),
+    final isNegotiable = widget.priceItemIsNegotiables.length > index
+        ? widget.priceItemIsNegotiables[index]
+        : false;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 16.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-          12.0.horizontalSpace,
-          Expanded(
-            flex: 2,
-            child: CustomTextFormField(
-              hintText: '0',
-              controller: _amountControllers[index],
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (value) => _updatePriceItemAmount(index, value),
-              prefixIcon: Padding(
-                padding: EdgeInsets.only(left: 12.w, right: 4.w),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: epicBlue.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
                 child: Text(
-                  '₦',
+                  'Package ${index + 1}',
                   style: TextStyle(
-                    fontSize: 16.sp,
-                    color: Colors.grey.shade700,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
                   ),
                 ),
               ),
-              prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-            ),
+              Spacer(),
+              IconButton(
+                onPressed: () => _removePriceItem(index),
+                icon: Icon(Icons.delete_outline, color: Colors.red),
+                iconSize: 20.r,
+                padding: EdgeInsets.all(8.r),
+                constraints: BoxConstraints(),
+              ),
+            ],
           ),
-          4.0.horizontalSpace,
-          Padding(
-            padding: EdgeInsets.only(bottom: 8.h),
-            child: IconButton(
-              onPressed: () => _removePriceItem(index),
-              icon: Icon(Icons.delete_outline, color: Colors.red),
-              iconSize: 22.r,
-              padding: EdgeInsets.all(8.r),
-              constraints: BoxConstraints(),
+          12.0.verticalSpace,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: CustomTextFormField(
+                  label: 'Package Name',
+                  hintText: 'e.g., Adult Trim, Kids Cut',
+                  controller: _nameControllers[index],
+                  onChanged: (value) => _updatePriceItemName(index, value),
+                  textCapitalization: TextCapitalization.words,
+                ),
+              ),
+              12.0.horizontalSpace,
+              Expanded(
+                flex: 2,
+                child: CustomTextFormField(
+                  label: 'Price',
+                  hintText: '0',
+                  controller: _amountControllers[index],
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (value) => _updatePriceItemAmount(index, value),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.only(left: 12.w, right: 4.w),
+                    child: Text(
+                      '₦',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        color: Colors.grey.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  prefixIconConstraints:
+                      BoxConstraints(minWidth: 0, minHeight: 0),
+                ),
+              ),
+            ],
+          ),
+          12.0.verticalSpace,
+          InkWell(
+            onTap: () => _toggleNegotiable(index),
+            borderRadius: BorderRadius.circular(8.r),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
+              decoration: BoxDecoration(
+                color: isNegotiable
+                    ? epicBlue.withOpacity(0.08)
+                    : Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(
+                  color: isNegotiable ? epicBlue : Colors.grey.shade300,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    isNegotiable ? Icons.handshake : Icons.handshake_outlined,
+                    color: isNegotiable ? epicBlue : Colors.grey.shade600,
+                    size: 20.sp,
+                  ),
+                  10.0.horizontalSpace,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Price is Negotiable',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color:
+                                isNegotiable ? epicBlue : Colors.grey.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        2.0.verticalSpace,
+                        Text(
+                          'Customers can request a different price',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  8.0.horizontalSpace,
+                  Transform.scale(
+                    scale: 1.1,
+                    child: Checkbox(
+                      value: isNegotiable,
+                      onChanged: (value) => _toggleNegotiable(index),
+                      activeColor: epicBlue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

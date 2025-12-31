@@ -81,8 +81,8 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       onCancelOrder: () => pageNotifier.onCancelOrder(context),
                       onProposePrice: () =>
                           pageNotifier.onSetOrderPrice(context, price),
-                      onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false, details?.phoneNumber),
+                      onChatUser: () => mainNotifier.enterUserChatPage(context,
+                          username, profileImage, false, details?.phoneNumber),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
                       onConfirmInProgress: () =>
@@ -102,11 +102,12 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       statusDateChanged: statusDateChanged,
                       chatCount: unreadChatCount,
                       averageRating: details?.vendorAverageRating,
-                      onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false, details?.phoneNumber),
+                      onChatUser: () => mainNotifier.enterUserChatPage(context,
+                          username, profileImage, false, details?.phoneNumber),
                       onCallUser: () => mainNotifier.showCallUserModal(
                           context, username, details?.phoneNumber),
-                      onTapProfile: () => pageNotifier.onTapVendorProfile(context),
+                      onTapProfile: () =>
+                          pageNotifier.onTapVendorProfile(context),
                     ),
                     if (status.isCompleted && !(details?.hasReviewed ?? true))
                       ReviewLayout(
@@ -127,6 +128,9 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                       onOpenMaps: () => mainNotifier
                           .openUserAddressOnMap(details!.customerAddress),
                     ),
+                    if (details?.priceItems != null &&
+                        details!.priceItems!.isNotEmpty)
+                      PriceItemsLayout(priceItems: details?.priceItems),
                     if (details?.priceAgreed == true) PriceLayout(price),
                     if ((details?.fileUris ?? []).isNotEmpty)
                       AttachedImagesLayout(

@@ -86,7 +86,7 @@ class ServiceCard extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(left: 6.0.w, right: 16.0.w),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Transform.scale(
                     scale: .72,
@@ -96,42 +96,40 @@ class ServiceCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 12.0.h),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          const Text(
-                            'Availability',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Text(
+                          'Availability',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
                           ),
-                          CustomAnimatedSwitcher(
-                            value: !isActive,
-                            child: Padding(
-                              padding: EdgeInsets.only(top: 4.0.h),
-                              child: Text(
-                                'You won’t appear in customer searches while this service is unavailable.',
-                                style: TextStyle(
-                                  fontSize: 12.0.spMin,
-                                  color: Colors.grey.shade600,
-                                ),
+                        ),
+                        CustomAnimatedSwitcher(
+                          value: !isActive,
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 4.0.h),
+                            child: Text(
+                              'You won’t appear in customer searches while this service is unavailable.',
+                              style: TextStyle(
+                                fontSize: 12.0.spMin,
+                                color: Colors.grey.shade600,
                               ),
                             ),
-                          )
-                        ],
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (onEditPricing != null) ...[
+                  if (onEditPricing != null)
                     Padding(
-                      padding: EdgeInsets.only(top: 10.0.h, left: 8.0.w),
+                      padding: EdgeInsets.only(left: 8.0.w),
                       child: InkWell(
                         onTap: onEditPricing,
                         borderRadius: BorderRadius.circular(8.0.r),
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12.0.w, vertical: 8.0.h),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 12.0.w, vertical: 8.0.h),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8.0.r),
                             border: Border.all(
@@ -161,7 +159,6 @@ class ServiceCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ],
                 ],
               ),
             ),

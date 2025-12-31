@@ -104,7 +104,7 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
                         style: Work4MeTextStyle.body2SemiBold,
                       ),
                       Text(
-                        'Your account has been approved. You can now access all features.',
+                        'Your account is approved. You will now be visible to customers and ready to start receiving orders.',
                         style: Work4MeTextStyle.caption2Regular,
                       ),
                     ],

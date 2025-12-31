@@ -36,11 +36,10 @@ class AuthApiService {
       String endpoint;
 
       if (token != null && provider != null) {
-         data['accessToken'] = token;
-         data['signInProvider'] = provider;
-         endpoint = customersFirebase;
-      }
-      else{
+        data['accessToken'] = token;
+        data['signInProvider'] = provider;
+        endpoint = customersFirebase;
+      } else {
         endpoint = customersRegular;
       }
 
@@ -54,7 +53,9 @@ class AuthApiService {
 
       // Preserve backend 'validation' error type. For other error types, show generic message.
       if (error.errorType != ErrorType.validation) {
-        error = error.copyWith(message: 'There was an issue creating your account. Try again later.');
+        error = error.copyWith(
+            message:
+                'There was an issue creating your account. Try again later.');
       }
 
       return ApiResponse(error: error);
@@ -94,7 +95,7 @@ class AuthApiService {
       'LastName': lastname,
       'PhoneNumber': phoneNumber,
     });
-    
+
     // Add profile photo with compression if provided
     if (photoFile != null) {
       final file = await multipartFile(photoFile);
@@ -110,6 +111,7 @@ class AuthApiService {
       final startingPrice = serviceEntry.value.startingPrice;
       final priceItemNames = serviceEntry.value.priceItemNames;
       final priceItemAmounts = serviceEntry.value.priceItemAmounts;
+      final priceItemIsNegotiables = serviceEntry.value.priceItemIsNegotiables;
 
       formData.fields.add(MapEntry('ServiceId$key', id));
 
@@ -119,23 +121,32 @@ class AuthApiService {
 
       // Add pricing information
       if (pricingType != null) {
-        formData.fields.add(MapEntry('ServicePricingType$key', pricingType.value.toString()));
-        
+        formData.fields.add(
+            MapEntry('ServicePricingType$key', pricingType.value.toString()));
+
         if (pricingType == VendorServicePricingType.startingFrom) {
           // Only send startingPrice if it has a value greater than 0
           if (startingPrice != null && startingPrice > 0) {
-            formData.fields.add(MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
+            formData.fields.add(
+                MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
           }
         } else if (pricingType == VendorServicePricingType.fixed) {
-          // Add price item names and amounts (skip items with null or 0 amounts)
+          // Add price item names, amounts, and negotiable flags (skip items with null or 0 amounts)
           for (var i = 0; i < priceItemNames.length; i++) {
             final name = priceItemNames[i];
-            final amount = priceItemAmounts.length > i ? priceItemAmounts[i] : null;
-            
+            final amount =
+                priceItemAmounts.length > i ? priceItemAmounts[i] : null;
+            final isNegotiable = priceItemIsNegotiables.length > i
+                ? priceItemIsNegotiables[i]
+                : false;
+
             // Only add if amount is not null and greater than 0
             if (amount != null && amount > 0) {
               formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
-              formData.fields.add(MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+              formData.fields.add(
+                  MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+              formData.fields.add(MapEntry('ServicePriceItemIsNegotiables$key',
+                  isNegotiable.toString()));
             }
           }
         }
@@ -154,8 +165,7 @@ class AuthApiService {
       formData.fields.add(MapEntry('accessToken', token));
       formData.fields.add(MapEntry('signInProvider', provider));
       endpoint = vendorsFirebase;
-    }
-    else{
+    } else {
       endpoint = vendorsRegular;
     }
 
@@ -262,14 +272,15 @@ class AuthApiService {
       ApiError error = e.error as ApiError;
       if (error.message == 'Access token has not expired.') {
         final userString = await DioClient.readStorage(userKey);
-        
+
         // If user data doesn't exist in storage, return error
         if (userString == null || userString.isEmpty || userString == '{}') {
-          return ApiResponse(error: error.copyWith(
+          return ApiResponse(
+              error: error.copyWith(
             message: 'Session expired. Please login again.',
           ));
         }
-        
+
         final user = UserProfile.fromJson(jsonDecode(userString));
         return ApiResponse<UserProfile>(data: user);
       }
@@ -301,7 +312,7 @@ class AuthApiService {
 
   Future<bool> get biometricEnabled async =>
       await DioClient.readStorage(biometricEnabledKey) == 'true';
-  
+
   Future<bool> get hasSavedCredentials async {
     final username = await DioClient.readStorage('biometric_username');
     final password = await DioClient.readStorage('biometric_password');
@@ -324,13 +335,13 @@ class AuthApiService {
       storage.delete(key: 'biometric_password'),
     ]);
   }
-  
+
   Future<Map<String, String>?> getSavedCredentials() async {
     final username = await DioClient.readStorage('biometric_username');
     final password = await DioClient.readStorage('biometric_password');
-    
+
     if (username == null || password == null) return null;
-    
+
     return {'username': username, 'password': password};
   }
 }

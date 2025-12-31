@@ -74,9 +74,10 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       onAcceptOrder: () => pageNotifier.onAcceptOrder(context),
                       onProposePrice: () =>
                           pageNotifier.onSetOrderPrice(context, price),
-                      onChatUser: () => mainNotifier.enterUserChatPage(
-                          context, username, profileImage, false, details?.phoneNumber),
-                      onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
+                      onChatUser: () => mainNotifier.enterUserChatPage(context,
+                          username, profileImage, false, details?.phoneNumber),
+                      onMarkInProgress: () =>
+                          pageNotifier.onMarkAsInProgress(context),
                       onViewDisputeThread: () =>
                           mainNotifier.enterDisputeThreadPage(context, false),
                     ),
@@ -95,8 +96,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     averageRating: null,
                     // TODO: Replace with real value
                     distance: 23,
-                    onChatUser: () => mainNotifier.enterUserChatPage(
-                        context, username, profileImage, false, details?.phoneNumber),
+                    onChatUser: () => mainNotifier.enterUserChatPage(context,
+                        username, profileImage, false, details?.phoneNumber),
                     onCallUser: () => mainNotifier.showCallUserModal(
                         context, username, details?.phoneNumber),
                   ),
@@ -111,6 +112,9 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     onOpenMaps: () => mainNotifier
                         .openUserAddressOnMap(details!.customerAddress),
                   ),
+                  if (details?.priceItems != null &&
+                      details!.priceItems!.isNotEmpty)
+                    PriceItemsLayout(priceItems: details?.priceItems),
                   if (details?.priceAgreed == true) PriceLayout(price),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
