@@ -243,24 +243,13 @@ class ProfileImageView extends ConsumerWidget {
                             AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        Text(
-                          'Continue',
-                          style: TextStyle(
-                            fontSize: 16.0.sp,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        SizedBox(width: 8.0.w),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20.0.sp,
-                        ),
-                      ],
+                  : Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontSize: 16.0.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
                     ),
             ),
           ).animateBaseButton(),
