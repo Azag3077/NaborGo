@@ -39,10 +39,11 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   bool? _wasCanceled;
 
   @override
-  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg, {bool forceFresh = false}) async {
+  Future<CustomerOrderDetails> fetchData(RegularOrderProviderArg arg,
+      {bool forceFresh = false}) async {
     // Force fresh data if explicitly requested (e.g., from SignalR update)
     final shouldFetchFull = forceFresh || (arg.fetchFull && !state.hasValue);
-    
+
     final result = await OrdersController.getCustomerOrderDetails(
         arg.orderId, shouldFetchFull, false);
 
@@ -93,8 +94,10 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
           state.value!.fileUris,
           state.value!.customerAddress,
         ),
-        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems) =>
-            _handleRequest(context, selectedDate, text, filePaths, address, priceItems),
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
+                negotiableAmount) =>
+            _handleRequest(context, selectedDate, text, filePaths, address,
+                priceItems, negotiableAmount),
       ),
     );
   }
@@ -106,6 +109,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     List<String> filePaths,
     String? address,
     List<Map<String, dynamic>>? priceItems,
+    double? negotiableAmount,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
@@ -118,7 +122,10 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
     if (address != v.customerAddress) address_ = address;
 
-    if (comment_ == null && scheduledDate_ == null && filePaths_ == null && address_ == null) {
+    if (comment_ == null &&
+        scheduledDate_ == null &&
+        filePaths_ == null &&
+        address_ == null) {
       return showSnackBar('No changes made');
     }
 
@@ -380,7 +387,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(priceAgreed: true);
     state = AsyncData(value);
-    
+
     // Invalidate order lists to reflect changes
     ref.invalidate(_stateProvider);
   }
@@ -428,7 +435,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     // Check if we have the required data to navigate to vendor profile
     final vendorServiceId = details.vendorServiceId;
-    
+
     if (vendorServiceId == null) {
       showSnackBar(
         'Vendor profile not available',
@@ -442,7 +449,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     try {
       // Fetch full vendor service details from the API
-      final vendorProfile = await ServicesController.getVendorServiceFullDetails(vendorServiceId);
+      final vendorProfile =
+          await ServicesController.getVendorServiceFullDetails(vendorServiceId);
 
       if (!context.mounted) return;
       pop(context);
@@ -473,7 +481,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     } catch (e) {
       if (!context.mounted) return;
       pop(context);
-      
+
       showSnackBar(
         'Failed to load vendor profile',
         SnackBarType.error,
