@@ -55,7 +55,7 @@ abstract class OrdersController {
             'PriceItems[$i].Quantity', priceItems[i]['Quantity'].toString()));
         // Add negotiable amount for this specific item if provided
         if (priceItems[i].containsKey('NegotiableAmount')) {
-          formData.fields.add(MapEntry('PriceItems[$i].NegotiableAmount',
+          formData.fields.add(MapEntry('PriceItems[$i].Amount',
               priceItems[i]['NegotiableAmount'].toString()));
         }
       }
@@ -89,6 +89,7 @@ abstract class OrdersController {
     String? comment,
     DateTime? scheduledDate,
     List<String>? filePaths,
+    List<Map<String, dynamic>>? priceItems,
   }) async {
     final rawMap = {
       'Id': id,
@@ -103,6 +104,24 @@ abstract class OrdersController {
       } else {
         final file = await multipartFile(path);
         formData.files.add(MapEntry('NewFiles', file));
+      }
+    }
+
+    // Add price items with IDs for update/delete logic
+    if (priceItems != null && priceItems.isNotEmpty) {
+      for (var i = 0; i < priceItems.length; i++) {
+        if (priceItems[i].containsKey('Id')) {
+          formData.fields.add(
+              MapEntry('PriceItems[$i].Id', priceItems[i]['Id'].toString()));
+        }
+        formData.fields.add(MapEntry('PriceItems[$i].VendorServicePriceItemId',
+            priceItems[i]['VendorServicePriceItemId'].toString()));
+        formData.fields.add(MapEntry(
+            'PriceItems[$i].Quantity', priceItems[i]['Quantity'].toString()));
+        if (priceItems[i].containsKey('NegotiableAmount')) {
+          formData.fields.add(MapEntry('PriceItems[$i].Amount',
+              priceItems[i]['NegotiableAmount'].toString()));
+        }
       }
     }
 

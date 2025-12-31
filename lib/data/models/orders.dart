@@ -39,8 +39,8 @@ class RegularOrder {
       price: json['price'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
       serviceAction: json['serviceAction'],
-    createdOn: parseUtcSafe(json['createdOn']).toLocal(),
-    statusDateChanged: parseUtcSafe(json['statusDateChanged']).toLocal(),
+      createdOn: parseUtcSafe(json['createdOn']).toLocal(),
+      statusDateChanged: parseUtcSafe(json['statusDateChanged']).toLocal(),
       status: RegularOrderStatus.parse(json['status']),
       postId: json['postId'],
       isCurrentUserCustomer: json['isCurrentUserCustomer'] ?? false,
@@ -49,12 +49,13 @@ class RegularOrder {
   }
 
   factory RegularOrder.fromPartialJson(Map<String, dynamic> json) {
-  final createdOn = parseUtcSafe(json['createdOn']).toLocal();
+    final createdOn = parseUtcSafe(json['createdOn']).toLocal();
     return RegularOrder(
       id: json['id'],
       otherPartyName: json['otherPartyName'],
       otherPartyPhotoFileUri: json['otherPartyPhotoFileUri'],
-      priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'] ?? false,
+      priceLastProposedByCurrentUser:
+          json['priceLastProposedByCurrentUser'] ?? false,
 
       /// Not available at this point
       price: json['price'],
@@ -95,7 +96,8 @@ class RegularOrder {
       id: id ?? this.id,
       otherPartyName: vendorName ?? otherPartyName,
       price: price ?? this.price,
-      priceLastProposedByCurrentUser: priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
+      priceLastProposedByCurrentUser:
+          priceLastProposedByCurrentUser ?? this.priceLastProposedByCurrentUser,
       otherPartyPhotoFileUri: vendorPhotoFileUri ?? otherPartyPhotoFileUri,
       serviceAction: serviceAction ?? this.serviceAction,
       createdOn: createdOn ?? this.createdOn,
@@ -153,6 +155,7 @@ class CustomerOrderDetails {
     this.serviceAgentNoun,
     this.vendorUserId,
     this.vendorServiceId,
+    this.priceItems,
   });
 
   final String? serviceName;
@@ -181,6 +184,7 @@ class CustomerOrderDetails {
   final String? serviceAgentNoun;
   final String? vendorUserId;
   final String? vendorServiceId;
+  final List<Map<String, dynamic>>? priceItems;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -201,10 +205,10 @@ class CustomerOrderDetails {
       hasReviewed: json['hasReviewed'] ?? false,
       isVendorPossiblyAwol: json['isVendorPossiblyAwol'] ?? false,
       startAgreementReinitiated: json['startAgreementReinitiated'],
-  acceptedDate: parseUtcNullable(json['acceptedDate']),
-  completedDate: parseUtcNullable(json['completedDate']),
-  startedDate: parseUtcNullable(json['startedDate']),
-  startDate: parseUtcNullable(json['startDate']),
+      acceptedDate: parseUtcNullable(json['acceptedDate']),
+      completedDate: parseUtcNullable(json['completedDate']),
+      startedDate: parseUtcNullable(json['startedDate']),
+      startDate: parseUtcNullable(json['startDate']),
       fileUris: (json['fileUris'] as List).cast<String>(),
       status: RegularOrderStatus.parse(json['status']),
       order: hasExtra ? RegularOrder.fromJson(json) : null,
@@ -212,6 +216,11 @@ class CustomerOrderDetails {
       serviceAgentNoun: json['serviceAgentNoun'],
       vendorUserId: json['vendorUserId'],
       vendorServiceId: json['vendorServiceId'],
+      priceItems: json['priceItems'] != null
+          ? (json['priceItems'] as List)
+              .map((item) => item as Map<String, dynamic>)
+              .toList()
+          : null,
     );
   }
 
@@ -273,6 +282,7 @@ class CustomerOrderDetails {
       serviceAgentNoun: serviceAgentNoun ?? this.serviceAgentNoun,
       vendorUserId: vendorUserId ?? this.vendorUserId,
       vendorServiceId: vendorServiceId ?? this.vendorServiceId,
+      priceItems: this.priceItems,
     );
   }
 
@@ -304,6 +314,7 @@ class CustomerOrderDetails {
       serviceAgentNoun: details.serviceAgentNoun,
       vendorUserId: details.vendorUserId,
       vendorServiceId: details.vendorServiceId,
+      priceItems: details.priceItems,
     );
   }
 }
@@ -368,11 +379,11 @@ class VendorOrderDetails {
       customerAddress: json['customerAddress'],
       vendorWillBeLate: json['vendorWillBeLate'],
       status: RegularOrderStatus.parse(json['status']),
-    acceptedDate: parseUtcNullable(json['acceptedDate']),
-    completedDate: parseUtcNullable(json['completedDate']),
-    paymentDate: parseUtcNullable(json['paymentDate']),
-    startedDate: parseUtcNullable(json['startedDate']),
-    vendorMovementDeadline: parseUtcNullable(json['vendorMovementDeadline']),
+      acceptedDate: parseUtcNullable(json['acceptedDate']),
+      completedDate: parseUtcNullable(json['completedDate']),
+      paymentDate: parseUtcNullable(json['paymentDate']),
+      startedDate: parseUtcNullable(json['startedDate']),
+      vendorMovementDeadline: parseUtcNullable(json['vendorMovementDeadline']),
       price: json['price'],
       priceAgreed: json['priceAgreed'],
       priceLastProposedByCurrentUser: json['priceLastProposedByCurrentUser'],
@@ -381,7 +392,7 @@ class VendorOrderDetails {
       cancelledByCurrentUser: json['cancelledByCurrentUser'],
       dispute:
           json['dispute'] == null ? null : Dispute.fromJson(json['dispute']),
-  fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
+      fileUris: (json['fileUris'] as List?)?.cast<String>() ?? [],
       amount: json['amount'],
       order: hasExtra ? RegularOrder.fromJson(json) : null,
       phoneNumber: json['phoneNumber'],

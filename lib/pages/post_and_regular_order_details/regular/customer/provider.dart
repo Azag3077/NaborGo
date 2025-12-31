@@ -8,6 +8,7 @@ import '../../../../components/webview.dart';
 import '../../../../core/extensions/list.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
+import '../../../../data/models/vendor_profile.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../data/network/api_services/services.dart';
@@ -80,6 +81,21 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onEditOrder(BuildContext context) async {
+    final orderDetails = state.value;
+    if (orderDetails == null) return;
+
+    // Fetch vendor service pricing information
+    VendorPricing? vendorPricing;
+    if (orderDetails.vendorServiceId != null) {
+      try {
+        vendorPricing = await ServicesController.getVendorServicePricing(
+          orderDetails.vendorServiceId!,
+        );
+      } catch (e) {
+        debugPrint('Error fetching vendor service pricing: $e');
+      }
+    }
+
     await showModalBottomSheet(
       context: context,
       sheetAnimationStyle: AnimationStyle(
@@ -94,6 +110,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
           state.value!.fileUris,
           state.value!.customerAddress,
         ),
+        vendorPricing: vendorPricing,
+        existingOrderData: orderDetails.priceItems,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
                 negotiableAmount) =>
             _handleRequest(context, selectedDate, text, filePaths, address,
@@ -115,6 +133,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     DateTime? scheduledDate_;
     List<String>? filePaths_;
     String? address_;
+    List<Map<String, dynamic>>? priceItems_;
 
     final v = state.value!;
     if (comment != v.requestMessage) comment_ = comment;
@@ -122,11 +141,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (filePaths.differentFrom(v.fileUris)) filePaths_ = filePaths;
     if (address != v.customerAddress) address_ = address;
 
-    if (comment_ == null &&
-        scheduledDate_ == null &&
-        filePaths_ == null &&
-        address_ == null) {
-      return showSnackBar('No changes made');
+    // Check if price items changed
+    if (priceItems != null && priceItems.isNotEmpty) {
+      priceItems_ = priceItems;
     }
 
     showSpinnerDialog(context, canPop: false);
@@ -136,6 +153,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       comment: comment_,
       scheduledDate: scheduledDate_,
       filePaths: filePaths_,
+      priceItems: priceItems_,
     );
 
     if (!context.mounted) return;
@@ -154,13 +172,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       SnackBarType.success,
     );
 
-    /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(
-      fileUris: filePaths,
-      requestMessage: comment,
-      startDate: scheduledDate,
-    );
-    state = AsyncData(value);
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
   }
 
   Future<void> onMakePayment(BuildContext context) async {

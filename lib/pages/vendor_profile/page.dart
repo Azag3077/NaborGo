@@ -1172,13 +1172,41 @@ class _PricingCard extends StatelessWidget {
                   ),
                 ] else ...[
                   2.0.verticalSpace,
-                  Text(
-                    '${pricing.priceItems.where((item) => item.isActive).length} Services',
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        '${pricing.priceItems.where((item) => item.isActive).length} Services',
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (pricing.priceItems.any(
+                          (item) => item.isActive && item.isNegotiable)) ...[
+                        8.0.horizontalSpace,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 6.w, vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4.r),
+                            border: Border.all(
+                              color: epicBlue.withOpacity(0.3),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: Text(
+                            'Negotiable',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w600,
+                              color: epicBlue,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ],

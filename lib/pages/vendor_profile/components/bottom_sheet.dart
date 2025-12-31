@@ -145,12 +145,15 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     this.data,
     required this.onConfirmOrder,
     this.vendorPricing,
+    this.existingOrderData,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
       List<Map<String, dynamic>>?, double?) onConfirmOrder;
   final (DateTime?, String?, List<String>, String?)? data;
   final VendorPricing? vendorPricing;
+  final List<Map<String, dynamic>>?
+      existingOrderData; // existing price items with quantities
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -167,6 +170,8 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
       {}; // priceItemId -> negotiable price
   final Map<int, String?> _negotiablePriceErrors =
       {}; // priceItemId -> error message
+  final Map<int, TextEditingController> _negotiablePriceControllers =
+      {}; // priceItemId -> text controller
   int?
       _expandedNegotiableItemId; // Track which item's negotiable input is expanded
   final FocusNode _negotiablePriceFocusNode = FocusNode();
@@ -179,6 +184,38 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     _commentController.text = widget.data?.$2 ?? '';
     _addressController.text = widget.data?.$4 ?? '';
     _selectedAddress = widget.data?.$4;
+
+    // Pre-populate existing order data
+    if (widget.existingOrderData != null) {
+      debugPrint(
+          'Pre-populating ${widget.existingOrderData!.length} order items');
+      for (var item in widget.existingOrderData!) {
+        debugPrint('Order item: $item');
+        final vendorServicePriceItemId = item['vendorServicePriceItemId'];
+        final quantity = item['quantity'];
+        final amount = item['amount'];
+
+        // Parse to int, handling both int and double from JSON
+        final priceItemId = vendorServicePriceItemId is int
+            ? vendorServicePriceItemId
+            : (vendorServicePriceItemId as num?)?.toInt();
+        final qty = quantity is int ? quantity : (quantity as num?)?.toInt();
+        final amt = amount is double ? amount : (amount as num?)?.toDouble();
+
+        debugPrint('Parsed: priceItemId=$priceItemId, qty=$qty, amt=$amt');
+
+        if (priceItemId != null && qty != null) {
+          _selectedQuantities[priceItemId] = qty;
+          if (amt != null) {
+            _negotiablePrices[priceItemId] = amt;
+          }
+        }
+      }
+      debugPrint('Selected quantities: $_selectedQuantities');
+      debugPrint('Negotiable prices: $_negotiablePrices');
+    } else {
+      debugPrint('No existing order data to pre-populate');
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final startDate = widget.data?.$1;
@@ -350,6 +387,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     _commentController.dispose();
     _addressController.dispose();
     _negotiablePriceFocusNode.dispose();
+    for (var controller in _negotiablePriceControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -359,17 +399,77 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     final bottomInset = View.of(context).viewInsets.bottom;
     final isKeyboardVisible = bottomInset > 0;
 
-    // Detect when keyboard is hidden
+    // Detect when keyboard is hidden via back button
     if (_isKeyboardVisible &&
         !isKeyboardVisible &&
         _expandedNegotiableItemId != null) {
-      // Keyboard was visible and now it's hidden
-      setState(() {
-        _expandedNegotiableItemId = null;
-      });
+      // Validate before closing
+      final controller = _negotiablePriceControllers[_expandedNegotiableItemId];
+      final item = widget.vendorPricing?.priceItems
+          .firstWhere((item) => item.id == _expandedNegotiableItemId);
+
+      if (controller != null && item != null) {
+        final isValid = _validateAndCloseNegotiableInput(
+            item.id, item.amount, controller.text);
+
+        if (isValid) {
+          setState(() {
+            _expandedNegotiableItemId = null;
+          });
+        } else {
+          // Keep focus if invalid
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _negotiablePriceFocusNode.requestFocus();
+          });
+        }
+      }
     }
 
     _isKeyboardVisible = isKeyboardVisible;
+  }
+
+  // Validate negotiable price input and return true if valid or empty
+  bool _validateAndCloseNegotiableInput(
+      int itemId, double itemAmount, String value) {
+    final price = double.tryParse(value);
+
+    if (value.isEmpty) {
+      // Allow closing if empty
+      setState(() {
+        _negotiablePriceErrors.remove(itemId);
+      });
+      return true;
+    }
+
+    if (price == null) {
+      setState(() {
+        _negotiablePriceErrors[itemId] = 'Invalid price';
+      });
+      return false;
+    }
+
+    if (price < 1000) {
+      setState(() {
+        _negotiablePriceErrors[itemId] = 'Minimum price is ₦1,000';
+        _negotiablePrices.remove(itemId);
+      });
+      return false;
+    }
+
+    if (price >= itemAmount) {
+      setState(() {
+        _negotiablePriceErrors[itemId] =
+            'Must be less than ₦${itemAmount.toStringAsFixed(0)}';
+        _negotiablePrices.remove(itemId);
+      });
+      return false;
+    }
+
+    // Valid price
+    setState(() {
+      _negotiablePriceErrors.remove(itemId);
+    });
+    return true;
   }
 
   Future<void> _onPickDate(WidgetRef ref) async {
@@ -912,10 +1012,19 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                     if (_expandedNegotiableItemId == item.id)
                                       IconButton(
                                         onPressed: () {
-                                          FocusScope.of(context).unfocus();
-                                          setState(() {
-                                            _expandedNegotiableItemId = null;
-                                          });
+                                          final controller =
+                                              _negotiablePriceControllers[
+                                                  item.id];
+                                          if (controller != null &&
+                                              _validateAndCloseNegotiableInput(
+                                                  item.id,
+                                                  item.amount,
+                                                  controller.text)) {
+                                            FocusScope.of(context).unfocus();
+                                            setState(() {
+                                              _expandedNegotiableItemId = null;
+                                            });
+                                          }
                                         },
                                         icon: Icon(
                                           Icons.check_circle,
@@ -931,6 +1040,11 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                 if (_expandedNegotiableItemId == item.id) ...[
                                   8.0.verticalSpace,
                                   TextField(
+                                    controller:
+                                        _negotiablePriceControllers.putIfAbsent(
+                                      item.id,
+                                      () => TextEditingController(),
+                                    ),
                                     focusNode: _negotiablePriceFocusNode,
                                     autofocus: true,
                                     keyboardType:
@@ -942,21 +1056,49 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                       fontWeight: FontWeight.w600,
                                     ),
                                     onSubmitted: (value) {
-                                      setState(() {
-                                        _expandedNegotiableItemId = null;
-                                      });
+                                      if (_validateAndCloseNegotiableInput(
+                                          item.id, item.amount, value)) {
+                                        FocusScope.of(context).unfocus();
+                                        setState(() {
+                                          _expandedNegotiableItemId = null;
+                                        });
+                                      }
                                     },
                                     onEditingComplete: () {
-                                      FocusScope.of(context).unfocus();
-                                      setState(() {
-                                        _expandedNegotiableItemId = null;
-                                      });
+                                      final controller =
+                                          _negotiablePriceControllers[item.id];
+                                      if (controller != null &&
+                                          _validateAndCloseNegotiableInput(
+                                              item.id,
+                                              item.amount,
+                                              controller.text)) {
+                                        FocusScope.of(context).unfocus();
+                                        setState(() {
+                                          _expandedNegotiableItemId = null;
+                                        });
+                                      }
                                     },
                                     onTapOutside: (event) {
-                                      FocusScope.of(context).unfocus();
-                                      setState(() {
-                                        _expandedNegotiableItemId = null;
-                                      });
+                                      final controller =
+                                          _negotiablePriceControllers[item.id];
+                                      if (controller != null) {
+                                        final isValid =
+                                            _validateAndCloseNegotiableInput(
+                                                item.id,
+                                                item.amount,
+                                                controller.text);
+
+                                        if (isValid) {
+                                          FocusScope.of(context).unfocus();
+                                          setState(() {
+                                            _expandedNegotiableItemId = null;
+                                          });
+                                        } else {
+                                          // Keep focus if invalid
+                                          _negotiablePriceFocusNode
+                                              .requestFocus();
+                                        }
+                                      }
                                     },
                                     decoration: InputDecoration(
                                       hintText: 'Enter your price',
@@ -1014,24 +1156,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                       setState(() {
                                         if (value.isEmpty) {
                                           _negotiablePrices.remove(item.id);
-                                          _negotiablePriceErrors
-                                              .remove(item.id);
-                                        } else if (price == null) {
-                                          _negotiablePriceErrors[item.id] =
-                                              'Invalid price';
-                                          _negotiablePrices.remove(item.id);
-                                        } else if (price <= 0) {
-                                          _negotiablePriceErrors[item.id] =
-                                              'Must be greater than 0';
-                                          _negotiablePrices.remove(item.id);
-                                        } else if (price >= item.amount) {
-                                          _negotiablePriceErrors[item.id] =
-                                              'Must be less than ₦${item.amount.toStringAsFixed(0)}';
-                                          _negotiablePrices.remove(item.id);
-                                        } else {
+                                        } else if (price != null &&
+                                            price >= 1000 &&
+                                            price < item.amount) {
                                           _negotiablePrices[item.id] = price;
-                                          _negotiablePriceErrors
-                                              .remove(item.id);
                                         }
                                       });
                                     },
@@ -1091,7 +1219,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ),
           16.0.verticalSpace,
           CustomFilledButton(
-            text: Work4MeText.continueStr,
+            text: widget.existingOrderData != null
+                ? 'Update'
+                : Work4MeText.continueStr,
             isDisabled:
                 !isNow && (selectedDate == null || selectedTime == null),
             onPressed: () => _onContinue(ref),
