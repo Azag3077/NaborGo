@@ -91,6 +91,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     double? startingPrice,
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
+    List<bool>? priceItemIsNegotiables,
     bool? isLikelyFixedPricing,
   }) {
     if (images != null) {
@@ -107,13 +108,15 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       startingPrice: startingPrice,
       priceItemNames: priceItemNames,
       priceItemAmounts: priceItemAmounts,
+      priceItemIsNegotiables: priceItemIsNegotiables,
       isLikelyFixedPricing: isLikelyFixedPricing,
     );
     state = state.copyWith(services: [...services]);
   }
 
   void addService() {
-    final newService = SelectedService(uid: DateTime.now().microsecondsSinceEpoch.toString());
+    final newService =
+        SelectedService(uid: DateTime.now().microsecondsSinceEpoch.toString());
     state = state.copyWith(services: [...state.services, newService]);
   }
 

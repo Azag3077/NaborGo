@@ -27,31 +27,31 @@ class FormFieldsPage extends ConsumerWidget {
     final state = ref.watch(vendorRegistrationProvider);
     final vendorNotifier = ref.read(vendorRegistrationProvider.notifier);
     final notifier = ref.read(registrationPageProvider.notifier);
-  final statesAsync = ref.watch(statesFutureProvider);
+    final statesAsync = ref.watch(statesFutureProvider);
 
-  // Require each service to have minimum 3 photos individually
-  const minPhotosPerService = 3;
-  
-  // Check if any service with an ID selected doesn't have enough photos
-  // We need to check the actual mediaPickerStateProvider for each service
-  bool hasInvalidService = false;
-  for (var service in state.services) {
-    if (service.id != null) {
-      final pickerId = 'service-${service.uid}';
-      final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
-      if (mediaState.filePaths.length < minPhotosPerService) {
-        hasInvalidService = true;
-        break;
+    // Require each service to have minimum 3 photos individually
+    const minPhotosPerService = 3;
+
+    // Check if any service with an ID selected doesn't have enough photos
+    // We need to check the actual mediaPickerStateProvider for each service
+    bool hasInvalidService = false;
+    for (var service in state.services) {
+      if (service.id != null) {
+        final pickerId = 'service-${service.uid}';
+        final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
+        if (mediaState.filePaths.length < minPhotosPerService) {
+          hasInvalidService = true;
+          break;
+        }
       }
     }
-  }
 
-  final disableActionButton = state.businessName.isEmpty ||
-    state.services.toList().any((s) => s.name == null) ||
-    state.businessAddress.isEmpty ||
-    state.city == null ||
-    state.state == null ||
-    hasInvalidService;
+    final disableActionButton = state.businessName.isEmpty ||
+        state.services.toList().any((s) => s.name == null) ||
+        state.businessAddress.isEmpty ||
+        state.city == null ||
+        state.state == null ||
+        hasInvalidService;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -80,7 +80,7 @@ class FormFieldsPage extends ConsumerWidget {
             ),
           ),
           24.0.verticalSpace,
-          
+
           // Business Details Section
           _buildSectionHeader(
             icon: Icons.store,
@@ -123,7 +123,7 @@ class FormFieldsPage extends ConsumerWidget {
             ),
           ),
           24.0.verticalSpace,
-          
+
           // Location Section
           _buildSectionHeader(
             icon: Icons.location_on,
@@ -178,19 +178,19 @@ class FormFieldsPage extends ConsumerWidget {
                       ? null
                       : () => vendorNotifier.onTapLocalGovernment(context),
                   leading: ref.watch(citiesFutureProvider).when(
-                    data: (_) => null,
-                    loading: () => SizedBox.square(
-                      dimension: 20.0.w,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 2.0.w),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.0.w,
-                          color: epicBlue,
+                        data: (_) => null,
+                        loading: () => SizedBox.square(
+                          dimension: 20.0.w,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 2.0.w),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.0.w,
+                              color: epicBlue,
+                            ),
+                          ),
                         ),
+                        error: (_, __) => null,
                       ),
-                    ),
-                    error: (_, __) => null,
-                  ),
                 ),
                 CustomTextFormField(
                   labelIcon: Icons.place,
@@ -213,12 +213,13 @@ class FormFieldsPage extends ConsumerWidget {
             ),
           ),
           24.0.verticalSpace,
-          
+
           // Services Section
           _buildSectionHeader(
             icon: Icons.work,
             title: 'Your Services',
-            subtitle: 'Add up to 2 services you offer (minimum 3 photos per service)',
+            subtitle:
+                'Add up to 2 services you offer (minimum 3 photos per service)',
           ),
           16.0.verticalSpace,
 
@@ -250,8 +251,12 @@ class FormFieldsPage extends ConsumerWidget {
                   key: ValueKey(stableId),
                   count: entry.key + 1,
                   service: entry.value,
-                  onServiceSelected: (id, name, isLikelyFixedPricing) => vendorNotifier.updateService(
-                      index: entry.key, id: id, name: name, isLikelyFixedPricing: isLikelyFixedPricing),
+                  onServiceSelected: (id, name, isLikelyFixedPricing) =>
+                      vendorNotifier.updateService(
+                          index: entry.key,
+                          id: id,
+                          name: name,
+                          isLikelyFixedPricing: isLikelyFixedPricing),
                   onDescriptionChanged: (value) => vendorNotifier.updateService(
                       index: entry.key, description: value),
                   onRemoveField: state.services.length == 1
@@ -264,6 +269,7 @@ class FormFieldsPage extends ConsumerWidget {
                     double? startingPrice,
                     List<String>? priceItemNames,
                     List<double>? priceItemAmounts,
+                    List<bool>? priceItemIsNegotiables,
                   }) {
                     vendorNotifier.updateService(
                       index: entry.key,
@@ -271,6 +277,7 @@ class FormFieldsPage extends ConsumerWidget {
                       startingPrice: startingPrice,
                       priceItemNames: priceItemNames,
                       priceItemAmounts: priceItemAmounts,
+                      priceItemIsNegotiables: priceItemIsNegotiables,
                     );
                   },
                 ),
@@ -294,11 +301,13 @@ class FormFieldsPage extends ConsumerWidget {
                   onTap: vendorNotifier.addService,
                   borderRadius: BorderRadius.circular(12.r),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                    padding:
+                        EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_circle_outline, color: epicBlue, size: 24.r),
+                        Icon(Icons.add_circle_outline,
+                            color: epicBlue, size: 24.r),
                         12.0.horizontalSpace,
                         Text(
                           'Add another service (optional)',
@@ -319,16 +328,17 @@ class FormFieldsPage extends ConsumerWidget {
           ...state.services.asMap().entries.map((entry) {
             final service = entry.value;
             if (service.id == null) return const SizedBox.shrink();
-            
+
             final pickerId = 'service-${service.uid}';
             final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
             final currentCount = mediaState.filePaths.length;
-            
-            if (currentCount >= minPhotosPerService) return const SizedBox.shrink();
-            
+
+            if (currentCount >= minPhotosPerService)
+              return const SizedBox.shrink();
+
             final serviceNum = entry.key + 1;
             final serviceName = service.name ?? 'Service $serviceNum';
-            
+
             return Padding(
               padding: EdgeInsets.only(bottom: 8.h),
               child: Container(
@@ -479,12 +489,14 @@ class ServicePicker extends StatefulWidget {
   final ValueChanged<Set<String>>? onMediaChanged;
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
-  final Function(int id, String name, bool? isLikelyFixedPricing) onServiceSelected;
+  final Function(int id, String name, bool? isLikelyFixedPricing)
+      onServiceSelected;
   final Function({
     VendorServicePricingType? pricingType,
     double? startingPrice,
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
+    List<bool>? priceItemIsNegotiables,
   }) onPricingChanged;
 
   @override
@@ -521,7 +533,8 @@ class _ServicePickerState extends State<ServicePicker> {
     );
 
     if (!context.mounted || result is! Service) return;
-    widget.onServiceSelected(result.id, result.name, result.isLikelyFixedPricing);
+    widget.onServiceSelected(
+        result.id, result.name, result.isLikelyFixedPricing);
   }
 
   @override
@@ -575,7 +588,7 @@ class _ServicePickerState extends State<ServicePicker> {
           ],
         ),
         16.0.verticalSpace,
-        
+
         // Step 1: Service Type
         _buildStepLabel('Step 1', 'Choose your service type'),
         8.0.verticalSpace,
@@ -588,7 +601,7 @@ class _ServicePickerState extends State<ServicePicker> {
           onPressed: () => _onTapServiceType(context),
         ),
         16.0.verticalSpace,
-        
+
         // Step 2: Description
         _buildStepLabel('Step 2', 'Describe what you offer'),
         8.0.verticalSpace,
@@ -614,7 +627,7 @@ class _ServicePickerState extends State<ServicePicker> {
           },
         ),
         16.0.verticalSpace,
-        
+
         // Step 3: Add Photos/Videos
         _buildStepLabel('Step 3', 'Show your work with photos or videos'),
         8.0.verticalSpace,
@@ -624,8 +637,9 @@ class _ServicePickerState extends State<ServicePicker> {
             final mediaState = ref.watch(mediaPickerStateProvider(pickerId));
             final fileCount = mediaState.filePaths.length;
             final minPhotosPerService = 2;
-            final hasError = widget.service?.id != null && fileCount < minPhotosPerService;
-            
+            final hasError =
+                widget.service?.id != null && fileCount < minPhotosPerService;
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -636,12 +650,16 @@ class _ServicePickerState extends State<ServicePicker> {
                   // when the user returns to this screen.
                   initialImages: widget.service?.images ?? {},
                   child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                    padding:
+                        EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
                     decoration: BoxDecoration(
-                      color: hasError ? Colors.red.shade50 : Colors.grey.shade50,
+                      color:
+                          hasError ? Colors.red.shade50 : Colors.grey.shade50,
                       borderRadius: BorderRadius.circular(12.r),
                       border: Border.all(
-                        color: hasError ? Colors.red.shade300 : Colors.grey.shade300,
+                        color: hasError
+                            ? Colors.red.shade300
+                            : Colors.grey.shade300,
                         width: 1.5,
                       ),
                     ),
@@ -686,7 +704,7 @@ class _ServicePickerState extends State<ServicePicker> {
             );
           },
         ),
-        
+
         // Pricing Section
         if (widget.service?.id != null)
           PricingSection(
@@ -695,35 +713,41 @@ class _ServicePickerState extends State<ServicePicker> {
             startingPrice: widget.service?.startingPrice,
             priceItemNames: widget.service?.priceItemNames ?? [],
             priceItemAmounts: widget.service?.priceItemAmounts ?? [],
+            priceItemIsNegotiables:
+                widget.service?.priceItemIsNegotiables ?? [],
             isLikelyFixedPricing: widget.service?.isLikelyFixedPricing,
             onPricingTypeChanged: (type) {
               widget.onPricingChanged(
                 pricingType: type,
-                startingPrice: type == VendorServicePricingType.startingFrom 
-                    ? widget.service?.startingPrice 
+                startingPrice: type == VendorServicePricingType.startingFrom
+                    ? widget.service?.startingPrice
                     : null,
-                priceItemNames: type == VendorServicePricingType.fixed 
-                    ? widget.service?.priceItemNames ?? [] 
+                priceItemNames: type == VendorServicePricingType.fixed
+                    ? widget.service?.priceItemNames ?? []
                     : [],
-                priceItemAmounts: type == VendorServicePricingType.fixed 
-                    ? widget.service?.priceItemAmounts ?? [] 
+                priceItemAmounts: type == VendorServicePricingType.fixed
+                    ? widget.service?.priceItemAmounts ?? []
+                    : [],
+                priceItemIsNegotiables: type == VendorServicePricingType.fixed
+                    ? widget.service?.priceItemIsNegotiables ?? []
                     : [],
               );
             },
             onStartingPriceChanged: (price) {
               widget.onPricingChanged(startingPrice: price);
             },
-            onPriceItemsChanged: (names, amounts) {
+            onPriceItemsChanged: (names, amounts, isNegotiables) {
               widget.onPricingChanged(
                 priceItemNames: names,
                 priceItemAmounts: amounts,
+                priceItemIsNegotiables: isNegotiables,
               );
             },
           ),
       ],
     );
   }
-  
+
   Widget _buildStepLabel(String step, String description) {
     return Row(
       children: [
@@ -769,6 +793,7 @@ class SelectedService {
     this.startingPrice,
     this.priceItemNames = const [],
     this.priceItemAmounts = const [],
+    this.priceItemIsNegotiables = const [],
     this.isLikelyFixedPricing,
   });
 
@@ -781,6 +806,7 @@ class SelectedService {
   final double? startingPrice;
   final List<String> priceItemNames;
   final List<double> priceItemAmounts;
+  final List<bool> priceItemIsNegotiables;
   final bool? isLikelyFixedPricing;
 
   SelectedService copyWith({
@@ -793,6 +819,7 @@ class SelectedService {
     double? startingPrice,
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
+    List<bool>? priceItemIsNegotiables,
     bool? isLikelyFixedPricing,
   }) {
     return SelectedService(
@@ -805,8 +832,9 @@ class SelectedService {
       startingPrice: startingPrice ?? this.startingPrice,
       priceItemNames: priceItemNames ?? this.priceItemNames,
       priceItemAmounts: priceItemAmounts ?? this.priceItemAmounts,
+      priceItemIsNegotiables:
+          priceItemIsNegotiables ?? this.priceItemIsNegotiables,
       isLikelyFixedPricing: isLikelyFixedPricing ?? this.isLikelyFixedPricing,
     );
   }
 }
-

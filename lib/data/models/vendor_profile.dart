@@ -83,7 +83,8 @@ class VendorPricing {
   final List<PriceItem> priceItems;
 
   bool get isFixed => pricingType == 'Fixed' && priceItems.isNotEmpty;
-  bool get isStartingFrom => pricingType == 'StartingFrom' && startingPrice != null;
+  bool get isStartingFrom =>
+      pricingType == 'StartingFrom' && startingPrice != null;
 
   factory VendorPricing.fromJson(Map<String, dynamic> json) {
     return VendorPricing(
@@ -107,6 +108,7 @@ class PriceItem {
     required this.amount,
     required this.isActive,
     required this.sortOrder,
+    this.isNegotiable = false,
   });
 
   final int id;
@@ -114,6 +116,7 @@ class PriceItem {
   final double amount;
   final bool isActive;
   final int sortOrder;
+  final bool isNegotiable;
 
   factory PriceItem.fromJson(Map<String, dynamic> json) {
     return PriceItem(
@@ -122,6 +125,7 @@ class PriceItem {
       amount: (json['amount'] ?? 0).toDouble(),
       isActive: json['isActive'] ?? true,
       sortOrder: json['sortOrder'] ?? 0,
+      isNegotiable: json['isNegotiable'] ?? false,
     );
   }
 }
@@ -142,7 +146,8 @@ class Vendor {
   final String? state;
 
   String? get formattedAddress {
-    final parts = [address, city, state].where((e) => e != null && e.isNotEmpty);
+    final parts =
+        [address, city, state].where((e) => e != null && e.isNotEmpty);
     return parts.isEmpty ? null : parts.join(', ');
   }
 
@@ -175,7 +180,7 @@ class User {
       id: json['id'],
       firstName: json['firstName'],
       lastName: json['lastName'],
-  createdOn: parseUtcSafe(json['createdOn']),
+      createdOn: parseUtcSafe(json['createdOn']),
     );
   }
 }
