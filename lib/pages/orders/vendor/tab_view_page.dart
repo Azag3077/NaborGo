@@ -141,7 +141,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
             onFetch: notifier.onFetch,
             data: displayList,
             totalCount: state.totalCount,
-            padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+            padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 80.0.h),
             itemBuilder: (_, index) {
               final item = displayList[index];
 
@@ -225,7 +225,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
           onFetch: notifier.onFetch,
           data: displayList,
           totalCount: state.totalCount,
-          padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 16.0.h),
+          padding: EdgeInsets.fromLTRB(16.0.w, 10.0.h, 16.0.w, 80.0.h),
           itemBuilder: (_, index) {
             final item = displayList[index];
 
