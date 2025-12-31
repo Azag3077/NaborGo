@@ -423,13 +423,57 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
         ? widget.priceItemIsNegotiables[index]
         : false;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
+    return Container(
+      margin: EdgeInsets.only(bottom: 16.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: epicBlue.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
+                child: Text(
+                  'Package ${index + 1}',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+              ),
+              Spacer(),
+              IconButton(
+                onPressed: () => _removePriceItem(index),
+                icon: Icon(Icons.delete_outline, color: Colors.red),
+                iconSize: 20.r,
+                padding: EdgeInsets.all(8.r),
+                constraints: BoxConstraints(),
+              ),
+            ],
+          ),
+          12.0.verticalSpace,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 flex: 3,
@@ -445,6 +489,7 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
               Expanded(
                 flex: 2,
                 child: CustomTextFormField(
+                  label: 'Price',
                   hintText: '0',
                   controller: _amountControllers[index],
                   keyboardType: TextInputType.number,
@@ -465,20 +510,9 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
                       BoxConstraints(minWidth: 0, minHeight: 0),
                 ),
               ),
-              4.0.horizontalSpace,
-              Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: IconButton(
-                  onPressed: () => _removePriceItem(index),
-                  icon: Icon(Icons.delete_outline, color: Colors.red),
-                  iconSize: 22.r,
-                  padding: EdgeInsets.all(8.r),
-                  constraints: BoxConstraints(),
-                ),
-              ),
             ],
           ),
-          8.0.verticalSpace,
+          12.0.verticalSpace,
           InkWell(
             onTap: () => _toggleNegotiable(index),
             borderRadius: BorderRadius.circular(8.r),
