@@ -75,11 +75,11 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     final state = ref.read(registrationPageProvider);
     final args = ModalRoute.of(context)!.settings.arguments as RegPageArgs;
     
-    // Check if we're on the "Add your basic details" screen (first name/last name)
-    // This is index 2 for email auth (after email entry and verification)
-    final isOnBasicDetailsScreen = args.authType.isEmail && state.index == 2;
+    // Determine if we should show abandon dialog
+    // Show it after verification screens and on forms where user is entering data
+    final shouldShowAbandonDialog = _shouldShowAbandonDialog(state.index, args);
     
-    if (isOnBasicDetailsScreen) {
+    if (shouldShowAbandonDialog) {
       // Show confirmation dialog for abandoning registration
       final shouldAbandon = await _showAbandonDialog();
       if (shouldAbandon == true && mounted) {
@@ -94,6 +94,27 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       notifier.moveBack();
     }
     // For verification screens (at popIndex), do nothing (block back navigation)
+  }
+
+  bool _shouldShowAbandonDialog(int index, RegPageArgs args) {
+    // For email auth flow
+    if (args.authType.isEmail) {
+      // Basic details (after email verification) - index 2
+      // Phone number entry - index 3
+      // After phone verification - index 5+ (profile photo, business details, bank details)
+      if (index == 2 || index == 3 || index >= 5) {
+        return true;
+      }
+    } else {
+      // For phone or social auth flow
+      // After phone verification (profile photo for vendors or any post-verification screen)
+      if (args.role.isVendor && index >= 2) {
+        return true; // Profile photo, business details, bank details
+      } else if (args.role.isCurrentUserCustomer && index >= 2) {
+        return true; // Any screen after phone verification for customers
+      }
+    }
+    return false;
   }
 
   Future<bool?> _showAbandonDialog() {
@@ -231,7 +252,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                     ),
                     child: Center(
                       child: Text(
-                        '${((state.index + 1) / children.length * 100).round()}%',
+                        '${children.length > 1 ? (state.index / children.length * 100).round() : 0}%',
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w800,
@@ -254,26 +275,28 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                     ),
                   ),
                   // Progress bar with gradient
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    height: 8.h,
-                    width: MediaQuery.of(context).size.width * (state.index + 1) / children.length,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF066DD1),
-                          Color(0xFF0EA5E9),
+                  FractionallySizedBox(
+                    widthFactor: children.length > 1 ? (state.index / children.length).clamp(0.0, 1.0) : 0,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                      height: 8.h,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF066DD1),
+                            Color(0xFF0EA5E9),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF066DD1).withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(10.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF066DD1).withOpacity(0.3),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
                   ),
                 ],

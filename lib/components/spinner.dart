@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color_constants.dart';
@@ -206,7 +207,7 @@ class SpinnerDialog extends StatelessWidget {
 //   );
 // }
 
-class SuccessDialog extends StatelessWidget {
+class SuccessDialog extends StatefulWidget {
   const SuccessDialog({
     super.key,
     this.image,
@@ -225,93 +226,297 @@ class SuccessDialog extends StatelessWidget {
   final VoidCallback buttonCallback;
 
   @override
+  State<SuccessDialog> createState() => _SuccessDialogState();
+}
+
+class _SuccessDialogState extends State<SuccessDialog>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _checkmarkAnimation;
+  late Animation<double> _circleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    // Add haptic feedback for success celebration
+    HapticFeedback.mediumImpact();
+    
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    _scaleAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.4, curve: Curves.elasticOut),
+    );
+
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
+    );
+
+    _circleAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.2, 0.6, curve: Curves.easeInOut),
+    );
+
+    _checkmarkAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.5, 0.9, curve: Curves.easeOutBack),
+    );
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.0.r),
-        ),
-        content: Column(
-          spacing: 8.0.h,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (image != null) Image.asset(image!),
-            8.0.verticalSpace,
-            if (title != null) ...[
-              Text(
-                title!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: const Color(0xFF0E0E0E),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 22.0.spMin,
-                  height: 1.3,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child: AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0.r),
+            ),
+            elevation: 12,
+            shadowColor: Colors.black.withValues(alpha: 0.15),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 32.w,
+              vertical: 40.h,
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Custom animated checkmark
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    return CustomPaint(
+                      size: Size(100.w, 100.h),
+                      painter: _SuccessCheckmarkPainter(
+                        circleProgress: _circleAnimation.value,
+                        checkmarkProgress: _checkmarkAnimation.value,
+                      ),
+                    );
+                  },
                 ),
-              ),
-              4.0.verticalSpace,
-            ],
-            if (subtitle != null) ...[
-              Text(
-                subtitle!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black.withValues(alpha: .68),
-                  fontSize: 14.0.spMin,
-                  height: 1.4,
-                ),
-              ),
-              24.0.verticalSpace,
-            ],
-            if (child != null) ...[
-              child!,
-              24.0.verticalSpace,
-            ],
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.0.r),
-                gradient: LinearGradient(
-                  colors: [epicBlue, const Color(0xFF0B5AB8)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: epicBlue.withValues(alpha: 0.3),
-                    offset: Offset(0, 4.0.h),
-                    blurRadius: 12.0.r,
+                32.0.verticalSpace,
+                if (widget.title != null)
+                  SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.3),
+                      end: Offset.zero,
+                    ).animate(_fadeAnimation),
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: Text(
+                        widget.title!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: const Color(0xFF0E0E0E),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 26.0.spMin,
+                          height: 1.2,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (widget.subtitle != null) ...[
+                  12.0.verticalSpace,
+                  SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.3),
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: _controller,
+                      curve: const Interval(0.1, 0.4, curve: Curves.easeOut),
+                    )),
+                    child: FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: _controller,
+                        curve: const Interval(0.1, 0.4, curve: Curves.easeOut),
+                      ),
+                      child: Text(
+                        widget.subtitle!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: const Color(0xFF6B7280),
+                          fontSize: 15.5.spMin,
+                          height: 1.5,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: buttonCallback,
-                  borderRadius: BorderRadius.circular(12.0.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 40.0.w,
-                      vertical: 14.0.h,
+                if (widget.child != null) ...[
+                  24.0.verticalSpace,
+                  widget.child!,
+                ],
+                32.0.verticalSpace,
+                SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.5),
+                    end: Offset.zero,
+                  ).animate(CurvedAnimation(
+                    parent: _controller,
+                    curve: const Interval(0.2, 0.5, curve: Curves.easeOut),
+                  )),
+                  child: FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: _controller,
+                      curve: const Interval(0.2, 0.5, curve: Curves.easeOut),
                     ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      buttonText,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15.0.spMin,
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16.0.r),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: const Color(0xFF066DD1).withValues(alpha: 0.35),
+                            offset: Offset(0, 8.0.h),
+                            blurRadius: 20.0.r,
+                            spreadRadius: 2.r,
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: widget.buttonCallback,
+                          borderRadius: BorderRadius.circular(16.0.r),
+                          splashColor: Colors.white.withValues(alpha: 0.2),
+                          highlightColor: Colors.white.withValues(alpha: 0.1),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              vertical: 18.0.h,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              widget.buttonText,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16.5.spMin,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-            16.0.verticalSpace,
-          ],
+          ),
         ),
       ),
     );
+  }
+}
+
+// Custom painter for animated checkmark
+class _SuccessCheckmarkPainter extends CustomPainter {
+  final double circleProgress;
+  final double checkmarkProgress;
+
+  _SuccessCheckmarkPainter({
+    required this.circleProgress,
+    required this.checkmarkProgress,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    // Draw circle background
+    final circlePaint = Paint()
+      ..color = const Color(0xFF066DD1).withValues(alpha: 0.1)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius, circlePaint);
+
+    // Draw animated circle border
+    final circleBorderPaint = Paint()
+      ..color = const Color(0xFF066DD1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round;
+
+    final circleRect = Rect.fromCircle(center: center, radius: radius - 2);
+    canvas.drawArc(
+      circleRect,
+      -90 * (3.14159 / 180), // Start from top
+      360 * circleProgress * (3.14159 / 180),
+      false,
+      circleBorderPaint,
+    );
+
+    // Draw animated checkmark
+    if (checkmarkProgress > 0) {
+      final checkPaint = Paint()
+        ..color = const Color(0xFF066DD1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5.0
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+
+      final checkPath = Path();
+      
+      // Checkmark starting point
+      final startPoint = Offset(size.width * 0.25, size.height * 0.5);
+      final midPoint = Offset(size.width * 0.45, size.height * 0.68);
+      final endPoint = Offset(size.width * 0.75, size.height * 0.35);
+
+      checkPath.moveTo(startPoint.dx, startPoint.dy);
+      
+      if (checkmarkProgress < 0.5) {
+        // Draw first part (to midPoint)
+        final progress = checkmarkProgress * 2;
+        checkPath.lineTo(
+          startPoint.dx + (midPoint.dx - startPoint.dx) * progress,
+          startPoint.dy + (midPoint.dy - startPoint.dy) * progress,
+        );
+      } else {
+        // Draw complete first part
+        checkPath.lineTo(midPoint.dx, midPoint.dy);
+        
+        // Draw second part (to endPoint)
+        final progress = (checkmarkProgress - 0.5) * 2;
+        checkPath.lineTo(
+          midPoint.dx + (endPoint.dx - midPoint.dx) * progress,
+          midPoint.dy + (endPoint.dy - midPoint.dy) * progress,
+        );
+      }
+
+      canvas.drawPath(checkPath, checkPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SuccessCheckmarkPainter oldDelegate) {
+    return oldDelegate.circleProgress != circleProgress ||
+        oldDelegate.checkmarkProgress != checkmarkProgress;
   }
 }
 
