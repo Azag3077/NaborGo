@@ -33,21 +33,17 @@ class PriceItemsLayout extends StatelessWidget {
         Container(
           margin: EdgeInsets.only(bottom: 8.0.h),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.white,
-                epicBlue.withValues(alpha: 0.02),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16.0.r),
-            border: Border.all(color: Colors.grey.shade200, width: 1.5),
+            border: Border.all(
+              color: epicBlue.withValues(alpha: 0.15),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.shade100,
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: epicBlue.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -83,26 +79,26 @@ class PriceItemsLayout extends StatelessWidget {
                     children: [
                       // Service icon/number
                       Container(
-                        width: 32.w,
-                        height: 32.w,
+                        width: 36.w,
+                        height: 36.w,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              epicBlue.withValues(alpha: 0.15),
-                              epicBlue.withValues(alpha: 0.08),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(8.r),
+                          color: epicBlue,
+                          borderRadius: BorderRadius.circular(10.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: epicBlue.withValues(alpha: 0.25),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Center(
                           child: Text(
                             '${index + 1}',
                             style: TextStyle(
-                              fontSize: 14.spMin,
+                              fontSize: 15.spMin,
                               fontWeight: FontWeight.w700,
-                              color: epicBlue,
+                              color: Colors.white,
                               fontFamily: Work4MeAssetsPath.work4MeFont,
                             ),
                           ),
@@ -153,23 +149,8 @@ class PriceItemsLayout extends StatelessWidget {
                                       vertical: 3.h,
                                     ),
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          const Color(0xFF10B981),
-                                          const Color(0xFF059669),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
+                                      color: const Color(0xFF10B981),
                                       borderRadius: BorderRadius.circular(6.r),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF10B981)
-                                              .withOpacity(0.3),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -219,22 +200,15 @@ class PriceItemsLayout extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      epicBlue.withValues(alpha: 0.08),
-                      epicBlueSecondary.withValues(alpha: 0.06),
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
+                  color: epicBlue.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(16.r),
-                    bottomRight: Radius.circular(16.r),
+                    bottomLeft: Radius.circular(15.r),
+                    bottomRight: Radius.circular(15.r),
                   ),
                   border: Border(
                     top: BorderSide(
-                      color: epicBlue.withValues(alpha: 0.15),
-                      width: 1.5,
+                      color: epicBlue.withValues(alpha: 0.1),
+                      width: 1,
                     ),
                   ),
                 ),
@@ -244,19 +218,14 @@ class PriceItemsLayout extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: EdgeInsets.all(6.sp),
+                          padding: EdgeInsets.all(8.sp),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                epicBlue.withValues(alpha: 0.2),
-                                epicBlue.withValues(alpha: 0.12),
-                              ],
-                            ),
+                            color: epicBlue.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: Icon(
                             Icons.receipt_long,
-                            size: 16.sp,
+                            size: 18.sp,
                             color: epicBlue,
                           ),
                         ),
@@ -267,10 +236,10 @@ class PriceItemsLayout extends StatelessWidget {
                             Text(
                               'Total Package Cost',
                               style: TextStyle(
-                                fontSize: 12.5.spMin,
+                                fontSize: 13.spMin,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.grey.shade700,
-                                letterSpacing: 0.1,
+                                color: Colors.grey.shade800,
+                                letterSpacing: 0,
                               ),
                             ),
                             2.0.verticalSpace,
@@ -292,15 +261,11 @@ class PriceItemsLayout extends StatelessWidget {
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [epicBlue, const Color(0xFF0B5AB8)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: epicBlue,
                         borderRadius: BorderRadius.circular(10.r),
                         boxShadow: [
                           BoxShadow(
-                            color: epicBlue.withOpacity(0.3),
+                            color: epicBlue.withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -309,8 +274,8 @@ class PriceItemsLayout extends StatelessWidget {
                       child: Text(
                         grandTotal.toPrice(),
                         style: TextStyle(
-                          fontSize: 17.spMin,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 15.spMin,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           fontFamily: Work4MeAssetsPath.work4MeFont,
                           letterSpacing: -0.3,
