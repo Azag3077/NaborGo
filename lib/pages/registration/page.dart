@@ -231,7 +231,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                     ),
                     child: Center(
                       child: Text(
-                        '${((state.index + 1) / children.length * 100).round()}%',
+                        '${children.length > 1 ? (state.index / (children.length - 1) * 100).round() : 0}%',
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w800,
@@ -258,7 +258,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeInOut,
                     height: 8.h,
-                    width: MediaQuery.of(context).size.width * (state.index + 1) / children.length,
+                    width: children.length > 1 ? MediaQuery.of(context).size.width * state.index / (children.length - 1) : 0,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
