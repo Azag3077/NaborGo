@@ -14,6 +14,7 @@ import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../constants/text_constants.dart';
 import '../../../core/extensions/datetime.dart';
+import '../../../data/models/vendor_profile.dart';
 import '../../../routers/router.dart';
 import '../../post_request/provider.dart';
 import '../../vendors/page.dart';
@@ -142,10 +143,12 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     super.key,
     this.data,
     required this.onConfirmOrder,
+    this.vendorPricing,
   });
 
-  final Function(DateTime?, String?, List<String>, String?) onConfirmOrder;
+  final Function(DateTime?, String?, List<String>, String?, List<Map<String, dynamic>>?) onConfirmOrder;
   final (DateTime?, String?, List<String>, String?)? data;
+  final VendorPricing? vendorPricing;
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -156,6 +159,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
   final _commentController = TextEditingController();
   final _addressController = TextEditingController();
   String? _selectedAddress;
+  final Map<int, int> _selectedQuantities = {}; // priceItemId -> quantity
 
   @override
   void initState() {
@@ -379,7 +383,18 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
     // Get selected location address if user changed it, otherwise null (will use current location)
     final selectedAddress = ref.read(selectedLocationAddressProvider);
     
-    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), selectedAddress);
+    // Build price items list from selected quantities
+    List<Map<String, dynamic>>? priceItems;
+    if (_selectedQuantities.isNotEmpty) {
+      priceItems = _selectedQuantities.entries
+          .map((e) => {
+                'VendorServicePriceItemId': e.key,
+                'Quantity': e.value,
+              })
+          .toList();
+    }
+    
+    widget.onConfirmOrder(datetime, comment, state.filePaths.toList(), selectedAddress, priceItems);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {
@@ -629,6 +644,124 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet> {
               onRemoveImage: (img) => notifier.removeImage(img),
             );
           }),
+          
+          // Price Items Selection (for Fixed Pricing)
+          if (widget.vendorPricing?.isFixed == true) ...[
+            16.0.verticalSpace,
+            Text(
+              'Select Services',
+              style: TextStyle(
+                fontSize: 15.0.spMin,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF111827),
+              ),
+            ),
+            8.0.verticalSpace,
+            ...widget.vendorPricing!.priceItems.where((item) => item.isActive).map((item) {
+              final quantity = _selectedQuantities[item.id] ?? 0;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (quantity > 0) {
+                      // If already selected, unselect (set to 0)
+                      _selectedQuantities.remove(item.id);
+                    } else {
+                      // If not selected, select with quantity 1
+                      _selectedQuantities[item.id] = 1;
+                    }
+                  });
+                },
+                child: Container(
+                  margin: EdgeInsets.only(bottom: 8.0.h),
+                  padding: EdgeInsets.all(12.0.w),
+                  decoration: BoxDecoration(
+                    color: quantity > 0 ? epicBlue.withOpacity(0.05) : Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(12.0.r),
+                    border: Border.all(
+                      color: quantity > 0 ? epicBlue : Colors.grey.shade300,
+                      width: quantity > 0 ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.name,
+                              style: TextStyle(
+                                fontSize: 14.0.spMin,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            4.0.verticalSpace,
+                            Text(
+                              '₦${item.amount.toStringAsFixed(0)}',
+                              style: TextStyle(
+                                fontSize: 15.0.spMin,
+                                fontWeight: FontWeight.w700,
+                                color: epicBlue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: quantity > 0
+                                ? () {
+                                    setState(() {
+                                      if (quantity == 1) {
+                                        _selectedQuantities.remove(item.id);
+                                      } else {
+                                        _selectedQuantities[item.id] = quantity - 1;
+                                      }
+                                    });
+                                  }
+                                : null,
+                            icon: Icon(
+                              Icons.remove_circle_outline,
+                              color: quantity > 0 ? epicBlue : Colors.grey.shade400,
+                            ),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                        Container(
+                          constraints: BoxConstraints(minWidth: 32.w),
+                          alignment: Alignment.center,
+                          child: Text(
+                            quantity.toString(),
+                            style: TextStyle(
+                              fontSize: 16.0.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: quantity > 0 ? epicBlue : Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _selectedQuantities[item.id] = quantity + 1;
+                            });
+                          },
+                          icon: Icon(
+                            Icons.add_circle_outline,
+                            color: epicBlue,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+            }),
+          ],
 
           ///
           CustomAnimatedSwitcher(

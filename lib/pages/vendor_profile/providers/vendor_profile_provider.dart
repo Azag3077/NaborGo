@@ -88,8 +88,9 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       ),
       isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
-        onConfirmOrder: (selectedDate, text, filePaths, address) =>
-            _handleRequest(context, selectedDate, text, filePaths, address),
+        vendorPricing: state.value?.vendorPricing,
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems) =>
+            _handleRequest(context, selectedDate, text, filePaths, address, priceItems),
       ),
     );
   }
@@ -100,6 +101,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
     String? comment,
     List<String> filePaths,
     String? address,
+    List<Map<String, dynamic>>? priceItems,
   ) async {
     // Check for existing order first using serviceId
     showSpinnerDialog(context, canPop: false);
@@ -173,6 +175,7 @@ class _AsyncProfileNotifier extends FamilyAsyncNotifier<VendorProfile, (String, 
       filePaths: filePaths,
       latitude: validLatitude,
       longitude: validLongitude,
+      priceItems: priceItems,
     );
 
     if (!context.mounted) return;

@@ -31,6 +31,7 @@ abstract class OrdersController {
     required double? latitude,
     required double? longitude,
     required List<String> filePaths,
+    List<Map<String, dynamic>>? priceItems, // New parameter for order items
   }) async {
     final rawMap = {
       'VendorServiceId': id,
@@ -41,6 +42,14 @@ abstract class OrdersController {
     };
 
     final formData = FormData.fromMap(rawMap);
+    
+    // Add price items if provided
+    if (priceItems != null && priceItems.isNotEmpty) {
+      for (var i = 0; i < priceItems.length; i++) {
+        formData.fields.add(MapEntry('PriceItems[$i].VendorServicePriceItemId', priceItems[i]['VendorServicePriceItemId'].toString()));
+        formData.fields.add(MapEntry('PriceItems[$i].Quantity', priceItems[i]['Quantity'].toString()));
+      }
+    }
 
     for (String path in filePaths) {
       final file = await multipartFile(path);

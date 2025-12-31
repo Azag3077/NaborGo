@@ -93,8 +93,8 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
           state.value!.fileUris,
           state.value!.customerAddress,
         ),
-        onConfirmOrder: (selectedDate, text, filePaths, address) =>
-            _handleRequest(context, selectedDate, text, filePaths, address),
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems) =>
+            _handleRequest(context, selectedDate, text, filePaths, address, priceItems),
       ),
     );
   }
@@ -105,6 +105,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     String? comment,
     List<String> filePaths,
     String? address,
+    List<Map<String, dynamic>>? priceItems,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
