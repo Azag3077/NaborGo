@@ -474,7 +474,7 @@ class _VendorServicePricingPageState extends ConsumerState<VendorServicePricingP
 }
 
 class PriceItemEdit {
-  final String? id;
+  final int? id;
   final TextEditingController nameController;
   final TextEditingController amountController;
   final int sortOrder;
