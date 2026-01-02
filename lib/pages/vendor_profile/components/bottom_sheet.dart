@@ -520,8 +520,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     final selectedAddress = ref.read(selectedLocationAddressProvider);
 
     // Build price items list from selected quantities with negotiable prices
+    // Only include price items when negotiating or creating new order (not when editing order)
     List<Map<String, dynamic>>? priceItems;
-    if (_selectedQuantities.isNotEmpty) {
+    if (_selectedQuantities.isNotEmpty && 
+        (widget.isNegotiationMode || widget.existingOrderData == null)) {
       priceItems = _selectedQuantities.entries
           .map((e) {
             // Get the existing order item data
@@ -807,7 +809,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ],
 
           // Price Items Selection (for Fixed Pricing)
-          if (widget.vendorPricing?.isFixed == true) ...[
+          // Only show when negotiating or creating new order, not when editing
+          if (widget.vendorPricing?.isFixed == true && 
+              (widget.isNegotiationMode || widget.existingOrderData == null)) ...[
             16.0.verticalSpace,
             Text(
               'Select Services',
