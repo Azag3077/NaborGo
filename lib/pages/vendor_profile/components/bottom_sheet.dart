@@ -521,9 +521,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
 
     // Build price items list from selected quantities with negotiable prices
     // Only include price items when negotiating or creating new order (not when editing order)
+    // widget.data == null means creating new order, not editing
     List<Map<String, dynamic>>? priceItems;
     if (_selectedQuantities.isNotEmpty && 
-        (widget.isNegotiationMode || widget.existingOrderData == null)) {
+        (widget.isNegotiationMode || widget.data == null)) {
       priceItems = _selectedQuantities.entries
           .map((e) {
             // Get the existing order item data
@@ -532,14 +533,22 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
               orElse: () => {},
             );
             
+            // Get default amount from vendor pricing if no negotiated price
+            double? defaultAmount;
+            if (!_negotiablePrices.containsKey(e.key) && widget.vendorPricing != null) {
+              final priceItem = widget.vendorPricing!.priceItems
+                  .firstWhere((item) => item.id == e.key);
+              defaultAmount = priceItem.amount;
+            }
+            
             return {
               // Include existing id if updating
               if (existingItem != null && existingItem.containsKey('id'))
-                'id': existingItem['id'],
-              'vendorServicePriceItemId': e.key,
-              'quantity': e.value,
-              // Use negotiated price or original amount
-              'amount': _negotiablePrices[e.key] ?? existingItem?['amount'] ?? 0,
+                'Id': existingItem['id'],
+              'VendorServicePriceItemId': e.key,
+              'Quantity': e.value,
+              // Use negotiated price, or default amount from vendor pricing
+              'NegotiableAmount': _negotiablePrices[e.key] ?? defaultAmount,
             };
           })
           .toList();
@@ -810,8 +819,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
 
           // Price Items Selection (for Fixed Pricing)
           // Only show when negotiating or creating new order, not when editing
+          // widget.data == null means creating new order, not editing
           if (widget.vendorPricing?.isFixed == true && 
-              (widget.isNegotiationMode || widget.existingOrderData == null)) ...[
+              (widget.isNegotiationMode || widget.data == null)) ...[
             16.0.verticalSpace,
             Text(
               'Select Services',

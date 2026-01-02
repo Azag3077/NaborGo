@@ -49,10 +49,11 @@ class CustomerActionButtonsLayout extends StatelessWidget {
         break;
 
       case RegularOrderStatus.$Created:
-        // Show negotiation buttons if price items exist and not yet agreed
+        // Show negotiation buttons if price items exist, not yet agreed, and not finalized
         if (details.priceItems != null &&
             details.priceItems!.isNotEmpty &&
-            !details.priceAgreed) {
+            !details.priceAgreed &&
+            !(details.pricingItemsFinalized ?? false)) {
           // Only show buttons if vendor proposed (priceLastProposedByCurrentUser is false)
           // If customer proposed (priceLastProposedByCurrentUser is true), wait for vendor
           if (!details.priceLastProposedByCurrentUser) {

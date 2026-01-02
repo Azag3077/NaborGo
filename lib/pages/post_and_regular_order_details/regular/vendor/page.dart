@@ -119,7 +119,14 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                   if ((details?.priceItems != null &&
                           details!.priceItems!.isNotEmpty) ||
                       details?.priceAgreed == true)
-                    PriceLayout(price),
+                    PriceLayout(
+                      price ?? 
+                      // Calculate total from price items if price is null
+                      (details?.priceItems?.fold<num>(
+                        0,
+                        (sum, item) => sum + ((item['total'] as num?) ?? 0),
+                      )),
+                    ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
                     AttachedImagesLayout(
