@@ -737,17 +737,19 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
             16.0.verticalSpace,
           ],
 
-          CustomTextFormField(
-            label: Work4MeText.additionalComments,
-            hintText: Work4MeText.additionalComments,
-            radius: 12.0.r,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            controller: _commentController,
-          ),
-          10.0.verticalSpace,
-          InkWell(
-            onTap: () => _showAttachmentOptions(context, notifier),
+          // Hide comment and attachment fields in negotiation mode
+          if (!widget.isNegotiationMode) ...[
+            CustomTextFormField(
+              label: Work4MeText.additionalComments,
+              hintText: Work4MeText.additionalComments,
+              radius: 12.0.r,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              controller: _commentController,
+            ),
+            10.0.verticalSpace,
+            InkWell(
+              onTap: () => _showAttachmentOptions(context, notifier),
             borderRadius: BorderRadius.circular(12.0.r),
             child: Container(
               padding:
@@ -796,12 +798,13 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ),
           10.0.verticalSpace,
 
-          ...state.filePaths.map((path) {
-            return FileDetailsContainer(
-              image: path,
-              onRemoveImage: (img) => notifier.removeImage(img),
-            );
-          }),
+            ...state.filePaths.map((path) {
+              return FileDetailsContainer(
+                image: path,
+                onRemoveImage: (img) => notifier.removeImage(img),
+              );
+            }),
+          ],
 
           // Price Items Selection (for Fixed Pricing)
           if (widget.vendorPricing?.isFixed == true) ...[
@@ -824,6 +827,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                   setState(() {
                     if (quantity > 0) {
                       // If already selected, unselect (set to 0)
+                      // Don't allow removing the last item when negotiating
+                      if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                        return; // Can't remove last item
+                      }
                       _selectedQuantities.remove(item.id);
                     } else {
                       // If not selected, select with quantity 1
@@ -934,6 +941,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                     ? () {
                                         setState(() {
                                           if (quantity == 1) {
+                                            // Don't allow removing the last item when negotiating
+                                            if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                                              return; // Can't remove last item
+                                            }
                                             _selectedQuantities.remove(item.id);
                                           } else {
                                             _selectedQuantities[item.id] =
