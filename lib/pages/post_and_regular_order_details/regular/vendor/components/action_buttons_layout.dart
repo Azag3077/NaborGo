@@ -14,6 +14,9 @@ class ActionButtonsLayout extends StatelessWidget {
     this.onMarkAsComplete,
     this.onMarkInProgress,
     this.onPostOffer,
+    this.onProposeCounterOffer,
+    this.onAcceptOffer,
+    this.onReject,
   });
 
   final bool isLoading;
@@ -21,14 +24,19 @@ class ActionButtonsLayout extends StatelessWidget {
   final VoidCallback? onMarkAsComplete;
   final VoidCallback? onMarkInProgress;
   final VoidCallback? onPostOffer;
+  final VoidCallback? onProposeCounterOffer;
+  final VoidCallback? onAcceptOffer;
+  final VoidCallback? onReject;
 
   @override
   Widget build(BuildContext context) {
     if (details == null) return const SizedBox.shrink();
 
     String? text;
+    String? secondaryText;
     Widget? icon;
     VoidCallback? callback;
+    VoidCallback? secondaryCallback;
 
     switch (details!.status) {
       case RegularOrderStatus.$Available:
@@ -45,11 +53,36 @@ class ActionButtonsLayout extends StatelessWidget {
           callback = onMarkInProgress;
         }
 
+      case RegularOrderStatus.$Created:
+        // Handle price negotiation for Created status
+        if (details!.priceItems != null && details!.priceItems!.isNotEmpty) {
+          if (!details!.priceAgreed) {
+            if (details!.priceLastProposedByCurrentUser == false) {
+              // Customer proposed, vendor can counter, accept or reject
+              if (!details!.pricingItemsFinalized!) {
+                // Not finalized, vendor can counter
+                text = 'Propose Counter Offer';
+                callback = onProposeCounterOffer;
+                secondaryText = 'Accept Offer';
+                secondaryCallback = onAcceptOffer;
+              } else {
+                // Finalized, vendor can only accept or reject
+                text = 'Accept Offer';
+                callback = onAcceptOffer;
+                secondaryText = 'Reject';
+                secondaryCallback = onReject;
+              }
+            } else if (details!.priceLastProposedByCurrentUser == true) {
+              // Vendor proposed, waiting for customer response
+              text = null; // Show no buttons, waiting for customer
+            }
+          }
+        }
+
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$AwaitingPayment:
       case RegularOrderStatus.$Completed:
       case RegularOrderStatus.$Lost:
-      case RegularOrderStatus.$Created:
       case RegularOrderStatus.$PendingStartConfirmation:
         break;
 
@@ -64,7 +97,7 @@ class ActionButtonsLayout extends StatelessWidget {
       case RegularOrderStatus.$Cancelled:
     }
 
-    if (text == null) return const SizedBox.shrink();
+    if (text == null && secondaryText == null) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(
@@ -76,12 +109,18 @@ class ActionButtonsLayout extends StatelessWidget {
           spacing: 12.0.h,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            CustomFilledButton(
-              isLoading: isLoading,
-              icon: icon,
-              text: text,
-              onPressed: callback,
-            ),
+            if (text != null)
+              CustomFilledButton(
+                isLoading: isLoading,
+                icon: icon,
+                text: text,
+                onPressed: callback,
+              ),
+            if (secondaryText != null)
+              CustomOutlinedButton(
+                text: secondaryText,
+                onPressed: secondaryCallback,
+              ),
           ],
         ),
       ).animateBaseButton(),

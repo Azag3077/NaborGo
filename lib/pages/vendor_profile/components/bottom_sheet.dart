@@ -146,6 +146,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     required this.onConfirmOrder,
     this.vendorPricing,
     this.existingOrderData,
+    this.isNegotiationMode = false,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
@@ -154,6 +155,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
   final VendorPricing? vendorPricing;
   final List<Map<String, dynamic>>?
       existingOrderData; // existing price items with quantities
+  final bool isNegotiationMode; // true when negotiating existing order
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -521,13 +523,23 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     List<Map<String, dynamic>>? priceItems;
     if (_selectedQuantities.isNotEmpty) {
       priceItems = _selectedQuantities.entries
-          .map((e) => {
-                'VendorServicePriceItemId': e.key,
-                'Quantity': e.value,
-                // Include negotiable price if set for this item
-                if (_negotiablePrices.containsKey(e.key))
-                  'NegotiableAmount': _negotiablePrices[e.key],
-              })
+          .map((e) {
+            // Get the existing order item data
+            final existingItem = widget.existingOrderData?.firstWhere(
+              (item) => item['vendorServicePriceItemId'] == e.key,
+              orElse: () => {},
+            );
+            
+            return {
+              // Include existing id if updating
+              if (existingItem != null && existingItem.containsKey('id'))
+                'id': existingItem['id'],
+              'vendorServicePriceItemId': e.key,
+              'quantity': e.value,
+              // Use negotiated price or original amount
+              'amount': _negotiablePrices[e.key] ?? existingItem?['amount'] ?? 0,
+            };
+          })
           .toList();
     }
 
@@ -690,8 +702,11 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
 
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
-      title:
-          widget.data == null ? 'When do you need this service?' : 'Edit Order',
+      title: widget.isNegotiationMode
+          ? 'Propose Counter Offer'
+          : (widget.data == null
+              ? 'When do you need this service?'
+              : 'Edit Order'),
       titleStyle: Theme.of(context).textTheme.titleSmall,
       titlePadding: EdgeInsets.only(top: 0.0.h),
       contentPadding: EdgeInsets.symmetric(horizontal: 18.0.w),
@@ -699,24 +714,28 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            spacing: 12.0.w,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              _buildTabButton(
-                text: 'Now',
-                isActive: isNow,
-                onPressed: () => ref.read(_isNowProvider.notifier).state = true,
-              ),
-              _buildTabButton(
-                text: 'Schedule for later',
-                isActive: !isNow,
-                onPressed: () =>
-                    ref.read(_isNowProvider.notifier).state = false,
-              ),
-            ],
-          ),
-          16.0.verticalSpace,
+          // Hide schedule section in negotiation mode
+          if (!widget.isNegotiationMode) ...[
+            Row(
+              spacing: 12.0.w,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                _buildTabButton(
+                  text: 'Now',
+                  isActive: isNow,
+                  onPressed: () =>
+                      ref.read(_isNowProvider.notifier).state = true,
+                ),
+                _buildTabButton(
+                  text: 'Schedule for later',
+                  isActive: !isNow,
+                  onPressed: () =>
+                      ref.read(_isNowProvider.notifier).state = false,
+                ),
+              ],
+            ),
+            16.0.verticalSpace,
+          ],
 
           CustomTextFormField(
             label: Work4MeText.additionalComments,
@@ -1178,52 +1197,57 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ],
 
           ///
-          CustomAnimatedSwitcher(
-            value: !isNow,
-            child: Padding(
-              padding: EdgeInsets.only(top: 10.0.h),
-              child: Row(
-                spacing: 10.0.w,
-                children: <Widget>[
-                  Expanded(
-                    child: CustomButton(
-                      prefixIcon: Icon(
-                        Icons.calendar_month,
-                        color: textFieldBorderColor,
+          if (!widget.isNegotiationMode) ...[
+            CustomAnimatedSwitcher(
+              value: !isNow,
+              child: Padding(
+                padding: EdgeInsets.only(top: 10.0.h),
+                child: Row(
+                  spacing: 10.0.w,
+                  children: <Widget>[
+                    Expanded(
+                      child: CustomButton(
+                        prefixIcon: Icon(
+                          Icons.calendar_month,
+                          color: textFieldBorderColor,
+                        ),
+                        hintText: 'Choose date',
+                        text: selectedDate?.toStr(),
+                        onPressed: () => _onPickDate(ref),
                       ),
-                      hintText: 'Choose date',
-                      text: selectedDate?.toStr(),
-                      onPressed: () => _onPickDate(ref),
                     ),
-                  ),
-                  Expanded(
-                    child: CustomButton(
-                      prefixIcon: Icon(
-                        Icons.access_time,
-                        color: textFieldBorderColor,
+                    Expanded(
+                      child: CustomButton(
+                        prefixIcon: Icon(
+                          Icons.access_time,
+                          color: textFieldBorderColor,
+                        ),
+                        hintText: 'Choose time',
+                        text: selectedTime == null
+                            ? null
+                            : DateTime.now()
+                                .copyWith(
+                                    hour: selectedTime.hour,
+                                    minute: selectedTime.minute)
+                                .fmtOnlyTime,
+                        onPressed: () => _onPickTime(ref),
                       ),
-                      hintText: 'Choose time',
-                      text: selectedTime == null
-                          ? null
-                          : DateTime.now()
-                              .copyWith(
-                                  hour: selectedTime.hour,
-                                  minute: selectedTime.minute)
-                              .fmtOnlyTime,
-                      onPressed: () => _onPickTime(ref),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          16.0.verticalSpace,
+            16.0.verticalSpace,
+          ],
           CustomFilledButton(
-            text: widget.existingOrderData != null
-                ? 'Update'
-                : Work4MeText.continueStr,
-            isDisabled:
-                !isNow && (selectedDate == null || selectedTime == null),
+            text: widget.isNegotiationMode
+                ? 'Submit Counter Offer'
+                : (widget.existingOrderData != null
+                    ? 'Update'
+                    : Work4MeText.continueStr),
+            isDisabled: !widget.isNegotiationMode &&
+                !isNow &&
+                (selectedDate == null || selectedTime == null),
             onPressed: () => _onContinue(ref),
           )
         ],

@@ -357,6 +357,29 @@ abstract class OrdersController {
     }
   }
 
+  static Future<ApiResponse<bool>> negotiatePriceItems({
+    required String orderId,
+    required List<Map<String, dynamic>> priceItems,
+  }) async {
+    // Build JSON body with price items
+    final data = {
+      'priceItems': priceItems.map((item) {
+        return {
+          'id': item['id'],
+          'quantity': item['quantity'],
+          'amount': item['amount']
+        };
+      }).toList(),
+    };
+
+    try {
+      await DioClient.dio.put('/orders/$orderId/price-items', data: data);
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
   static Future<ApiResponse<OrderStatusDateArgs>> cancelOrderPrice(
       String id) async {
     try {
