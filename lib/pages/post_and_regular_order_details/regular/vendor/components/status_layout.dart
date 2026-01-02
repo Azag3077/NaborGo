@@ -53,6 +53,12 @@ class VendorOrderStatusLayout extends StatelessWidget {
       case RegularOrderStatus.$Created:
         // If price items exist, show Accept/Decline in status banner
         if (details.priceItems != null && details.priceItems!.isNotEmpty) {
+          // Calculate total from price items
+          final total = details.priceItems!.fold<num>(
+            0,
+            (sum, item) => sum + ((item['total'] as num?) ?? 0),
+          );
+          
           // Only show Accept/Decline when customer proposed
           if (!details.priceLastProposedByCurrentUser) {
             return AnimatedStatusBannerWrapper(
@@ -75,14 +81,47 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: <InlineSpan>[
-                        _BoldTextSpan(username),
-                        const TextSpan(text: ' has proposed pricing. Review the details below.'),
+                        const TextSpan(text: 'The customer has proposed pricing. Review the details below.'),
                       ],
                     ),
                     style: TextStyle(
                       fontSize: 14.spMin,
                       color: Colors.black.withValues(alpha: 0.7),
                       height: 1.3,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  // Show total price prominently
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(
+                        color: epicBlue.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Total: ',
+                          style: TextStyle(
+                            fontSize: 13.spMin,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Text(
+                          total.toPrice(),
+                          style: TextStyle(
+                            fontSize: 16.spMin,
+                            fontWeight: FontWeight.w700,
+                            color: epicBlue,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

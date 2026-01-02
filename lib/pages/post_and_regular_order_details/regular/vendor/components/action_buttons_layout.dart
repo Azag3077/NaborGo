@@ -63,7 +63,7 @@ class ActionButtonsLayout extends StatelessWidget {
               // Customer proposed - Accept/Decline in status banner
               // Show counter offer option if not finalized
               if (!details!.pricingItemsFinalized!) {
-                text = 'Propose Counter Offer';
+                text = 'Negotiate Price';
                 callback = onProposeCounterOffer;
               }
             }
