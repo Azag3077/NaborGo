@@ -115,7 +115,10 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                   if (details?.priceItems != null &&
                       details!.priceItems!.isNotEmpty)
                     PriceItemsLayout(priceItems: details?.priceItems),
-                  if (details?.priceAgreed == true) PriceLayout(price),
+                  if ((details?.priceItems != null &&
+                          details!.priceItems!.isNotEmpty) ||
+                      details?.priceAgreed == true)
+                    PriceLayout(price),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
                     AttachedImagesLayout(
