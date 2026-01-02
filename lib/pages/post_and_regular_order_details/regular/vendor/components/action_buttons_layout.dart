@@ -60,26 +60,14 @@ class ActionButtonsLayout extends StatelessWidget {
         if (details!.priceItems != null && details!.priceItems!.isNotEmpty) {
           if (!details!.priceAgreed) {
             if (details!.priceLastProposedByCurrentUser == false) {
-              // Customer proposed, vendor can counter, accept or reject
+              // Customer proposed - Accept/Decline in status banner
+              // Show counter offer option if not finalized
               if (!details!.pricingItemsFinalized!) {
-                // Not finalized, vendor can counter, accept, or reject
                 text = 'Propose Counter Offer';
                 callback = onProposeCounterOffer;
-                secondaryText = 'Accept Offer';
-                secondaryCallback = onAcceptOffer;
-                tertiaryText = 'Reject';
-                tertiaryCallback = onReject;
-              } else {
-                // Finalized, vendor can only accept or reject
-                text = 'Accept Offer';
-                callback = onAcceptOffer;
-                secondaryText = 'Reject';
-                secondaryCallback = onReject;
               }
-            } else if (details!.priceLastProposedByCurrentUser == true) {
-              // Vendor proposed, waiting for customer response
-              text = null; // Show no buttons, waiting for customer
             }
+            // No buttons when vendor proposed (waiting for customer)
           }
         }
 
