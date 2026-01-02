@@ -34,9 +34,11 @@ class ActionButtonsLayout extends StatelessWidget {
 
     String? text;
     String? secondaryText;
+    String? tertiaryText;
     Widget? icon;
     VoidCallback? callback;
     VoidCallback? secondaryCallback;
+    VoidCallback? tertiaryCallback;
 
     switch (details!.status) {
       case RegularOrderStatus.$Available:
@@ -60,11 +62,13 @@ class ActionButtonsLayout extends StatelessWidget {
             if (details!.priceLastProposedByCurrentUser == false) {
               // Customer proposed, vendor can counter, accept or reject
               if (!details!.pricingItemsFinalized!) {
-                // Not finalized, vendor can counter
+                // Not finalized, vendor can counter, accept, or reject
                 text = 'Propose Counter Offer';
                 callback = onProposeCounterOffer;
                 secondaryText = 'Accept Offer';
                 secondaryCallback = onAcceptOffer;
+                tertiaryText = 'Reject';
+                tertiaryCallback = onReject;
               } else {
                 // Finalized, vendor can only accept or reject
                 text = 'Accept Offer';
@@ -97,7 +101,7 @@ class ActionButtonsLayout extends StatelessWidget {
       case RegularOrderStatus.$Cancelled:
     }
 
-    if (text == null && secondaryText == null) return const SizedBox.shrink();
+    if (text == null && secondaryText == null && tertiaryText == null) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(
@@ -120,6 +124,11 @@ class ActionButtonsLayout extends StatelessWidget {
               CustomOutlinedButton(
                 text: secondaryText,
                 onPressed: secondaryCallback,
+              ),
+            if (tertiaryText != null)
+              CustomOutlinedButton(
+                text: tertiaryText,
+                onPressed: tertiaryCallback,
               ),
           ],
         ),

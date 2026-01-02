@@ -356,13 +356,12 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       return;
     }
 
-    // Get vendor service ID from the first price item
-    final firstPriceItem = orderDetails.priceItems!.first;
-    final vendorServiceId = firstPriceItem['vendorServiceId'] as String?;
+    // Get vendor service ID from order details
+    final vendorServiceId = orderDetails.vendorServiceId;
     
     if (vendorServiceId == null) {
       showSnackBar(
-        'Unable to load service information',
+        'Unable to load service information. Please contact support.',
         SnackBarType.error,
       );
       return;
