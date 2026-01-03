@@ -131,23 +131,26 @@ class CustomerOrderTabBarView extends ConsumerWidget {
 
         // --- Helper: single source of truth for "requires attention" ---
         bool requiresAttentionFor(final RegularOrder order) {
-          // Base attention states (customer view)
-          bool attention = order.onHold ||
+          // Always attention
+          if (order.onHold ||
               order.status == RegularOrderStatus.$AwaitingPayment ||
-              order.status == RegularOrderStatus.$PendingStartConfirmation;
+              order.status == RegularOrderStatus.$PendingStartConfirmation) {
+            return true;
+          }
 
-          // Accepted + Regular (not from post):
-          // If vendor proposed a price (price != null & not proposed by current user) and user is customer,
-          // customer needs to respond => attention.
-          final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
-          final bool isRegular = order.postId == null;
-          if (isAccepted && isRegular) {
-            final bool hasPrice = order.price != null;
-            if (hasPrice && !order.priceLastProposedByCurrentUser) {
-              attention = true;
+          // Accepted + Regular (not from post)
+          if (order.status == RegularOrderStatus.$Accepted && order.postId == null) {
+            // Vendor marked as started, customer needs to confirm
+            if (order.startAgreementReinitiated == true) {
+              return true;
+            }
+            // Vendor proposed a price, customer needs to respond
+            if (order.price != null && !order.priceLastProposedByCurrentUser) {
+              return true;
             }
           }
-          return attention;
+
+          return false;
         }
 
         // Sorting helper
@@ -203,6 +206,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
                 isAttention: isAttention,
                 priceLastProposedByCurrentUser:
                     order.priceLastProposedByCurrentUser,
+                priceAgreed: order.priceAgreed ?? false,
                 onPressed: () => notifier.onPressed(context, order),
               );
             },
@@ -303,6 +307,7 @@ class CustomerOrderTabBarView extends ConsumerWidget {
               isAttention: isAttention,
               priceLastProposedByCurrentUser:
                   order.priceLastProposedByCurrentUser,
+              priceAgreed: order.priceAgreed ?? false,
               onPressed: () => notifier.onPressed(context, order),
             );
           },

@@ -102,22 +102,26 @@ class VendorOrderTabBarView extends ConsumerWidget {
         }
 
         bool requiresAttentionFor(RegularOrder order) {
-          // Base attention flags shared with customer view
-          bool attention = order.onHold ||
+          // Always attention
+          if (order.onHold ||
               order.status == RegularOrderStatus.$Created ||
-              order.status == RegularOrderStatus.$Started;
-
-          // Accepted + Regular (not from post)
-          // For vendor, attention typically when a price still needs to be proposed/updated.
-          final bool isAccepted = order.status == RegularOrderStatus.$Accepted;
-          final bool isRegular = order.postId == null;
-          if (isAccepted && isRegular) {
-            final bool priceNotSet =
-                order.price == null || !order.priceLastProposedByCurrentUser;
-            if (priceNotSet) attention = true;
+              order.status == RegularOrderStatus.$Started) {
+            return true;
           }
 
-          return attention;
+          // Accepted + Regular (not from post)
+          if (order.status == RegularOrderStatus.$Accepted && order.postId == null) {
+            // Price agreed but vendor hasn't started yet (needs to mark in progress)
+            if (order.priceAgreed == true && order.startAgreementReinitiated != true) {
+              return true;
+            }
+            // Price not set or vendor needs to respond to customer's price
+            if (order.price == null || !order.priceLastProposedByCurrentUser) {
+              return true;
+            }
+          }
+
+          return false;
         }
 
         int updatedNewest(RegularOrder a, RegularOrder b) =>
@@ -174,6 +178,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 isAttention: isAttention,
                 priceLastProposedByCurrentUser:
                     order.priceLastProposedByCurrentUser,
+                priceAgreed: order.priceAgreed ?? false,
                 onPressed: () => notifier.onPressed(context, order),
               );
             },
@@ -271,6 +276,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
               isAttention: isAttention,
               priceLastProposedByCurrentUser:
                   order.priceLastProposedByCurrentUser,
+              priceAgreed: order.priceAgreed ?? false,
               onPressed: () => notifier.onPressed(context, order),
             );
           },

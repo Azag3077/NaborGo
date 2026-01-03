@@ -39,7 +39,8 @@ class OrderCard extends StatelessWidget {
     this.onPressed,
     this.onChat,
     this.isAttention = false,
-    this.priceLastProposedByCurrentUser, // NEW (optional)
+    this.priceLastProposedByCurrentUser,
+    this.priceAgreed = false,
   });
 
   final String name;
@@ -56,7 +57,10 @@ class OrderCard extends StatelessWidget {
 
   /// Whether the **last** price proposal was made by the **current** user.
   /// When null, we assume unknown and fall back to generic labels.
-  final bool? priceLastProposedByCurrentUser; // NEW
+  final bool? priceLastProposedByCurrentUser;
+  
+  /// Whether both parties have agreed on the price
+  final bool priceAgreed;
 
   // ---------------- Helpers (logic centralized) ----------------
 
@@ -97,6 +101,14 @@ class OrderCard extends StatelessWidget {
     final bool? lastByMe = priceLastProposedByCurrentUser;
     final bool lastByOther = lastByMe == false;
     
+    // Price agreed - waiting for vendor to start
+    if (isRegularOrder && priceAgreed && status == RegularOrderStatus.$Accepted) {
+      return isCurrentUserCustomer
+          ? 'Waiting for vendor to start'
+          : 'Ready to start — tap to begin';
+    }
+    
+    // Price negotiation ongoing
     if (isRegularOrder && hasPrice && lastByOther && status == RegularOrderStatus.$Accepted) {
       if (!isCurrentUserCustomer) {
         return 'Customer proposed ${price!.toPrice()}';

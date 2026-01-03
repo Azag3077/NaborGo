@@ -16,6 +16,8 @@ class RegularOrder {
     required this.postId,
     required this.isCurrentUserCustomer,
     required this.onHold,
+    this.priceAgreed,
+    this.startAgreementReinitiated,
   });
 
   final String id;
@@ -30,6 +32,8 @@ class RegularOrder {
   final int? postId;
   final bool isCurrentUserCustomer;
   final bool onHold;
+  final bool? priceAgreed;
+  final bool? startAgreementReinitiated;
 
   factory RegularOrder.fromJson(Map<String, dynamic> json) {
     return RegularOrder(
@@ -45,6 +49,8 @@ class RegularOrder {
       postId: json['postId'],
       isCurrentUserCustomer: json['isCurrentUserCustomer'] ?? false,
       onHold: json['onHold'] ?? false,
+      priceAgreed: json['priceAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
     );
   }
 
@@ -74,6 +80,8 @@ class RegularOrder {
 
       /// Not available at this point
       onHold: false,
+      priceAgreed: json['priceAgreed'],
+      startAgreementReinitiated: json['startAgreementReinitiated'],
     );
   }
 
@@ -91,6 +99,8 @@ class RegularOrder {
     int? postId,
     bool? isCurrentUserCustomer,
     bool? onHold,
+    bool? priceAgreed,
+    bool? startAgreementReinitiated,
   }) {
     return RegularOrder(
       id: id ?? this.id,
@@ -107,6 +117,8 @@ class RegularOrder {
       isCurrentUserCustomer:
           isCurrentUserCustomer ?? this.isCurrentUserCustomer,
       onHold: onHold ?? this.onHold,
+      priceAgreed: priceAgreed ?? this.priceAgreed,
+      startAgreementReinitiated: startAgreementReinitiated ?? this.startAgreementReinitiated,
     );
   }
 

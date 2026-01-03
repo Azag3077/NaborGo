@@ -273,13 +273,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 4.h),
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        _BoldTextSpan(username),
-                        const TextSpan(text: ' - waiting for customer to respond to your pricing proposal.'),
-                      ],
-                    ),
+                  Text(
+                    'Waiting for the customer to respond to your pricing proposal.',
                     style: TextStyle(
                       fontSize: 14.spMin,
                       color: Colors.black.withValues(alpha: 0.7),
@@ -311,13 +306,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 4.h),
-              Text.rich(
-                TextSpan(
-                  children: <InlineSpan>[
-                    _BoldTextSpan(username),
-                    const TextSpan(text: ' has requested your service.'),
-                  ],
-                ),
+              Text(
+                'The customer has requested your service.',
                 style: TextStyle(
                   fontSize: 14.spMin,
                   color: Colors.black.withValues(alpha: 0.7),
@@ -564,9 +554,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 if (details.priceLastProposedByCurrentUser)
                   Text.rich(
                     TextSpan(
+                      text: 'Customer agreed: ',
                       children: <InlineSpan>[
-                        _BoldTextSpan(username),
-                        const TextSpan(text: ' agreed to your price of '),
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Container(
@@ -599,7 +588,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 else
                   Text.rich(
                     TextSpan(
-                      text: 'You agreed to the price of ',
+                      text: 'You agreed: ',
                       children: <InlineSpan>[
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
@@ -633,7 +622,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 SizedBox(height: 2.h),
                 Text(
-                  'You can start the order once you\'re ready to begin.',
+                  'Start the order soon to avoid cancellation.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
@@ -699,14 +688,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 2.h),
-                Text.rich(
-                  TextSpan(
-                    text: 'Waiting for ',
-                    children: <InlineSpan>[
-                      _BoldTextSpan(username),
-                      const TextSpan(text: ' to review and respond.'),
-                    ],
-                  ),
+                Text(
+                  'Waiting for the customer to review and respond.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
@@ -743,9 +726,8 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 SizedBox(height: 4.h),
                 Text.rich(
                   TextSpan(
+                    text: 'The customer set the price to ',
                     children: <InlineSpan>[
-                      _BoldTextSpan(username),
-                      const TextSpan(text: ' set the price to '),
                       WidgetSpan(
                         alignment: PlaceholderAlignment.middle,
                         child: Container(
