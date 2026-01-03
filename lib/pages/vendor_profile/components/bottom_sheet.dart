@@ -714,7 +714,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
       title: widget.isNegotiationMode
-          ? 'Propose Counter Offer'
+          ? 'Negotiate Price'
           : (widget.data == null
               ? 'When do you need this service?'
               : 'Edit Order'),

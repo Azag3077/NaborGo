@@ -10,7 +10,7 @@ import 'components/status_layout.dart';
 import 'provider.dart';
 
 class MainVendorRegularOrderDetailsPage extends StatelessWidget {
-  const MainVendorRegularOrderDetailsPage({
+  MainVendorRegularOrderDetailsPage({
     super.key,
     required this.order,
     required this.details,
@@ -22,6 +22,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
     required this.pageNotifier,
     required this.onRefresh,
   });
+
+  final GlobalKey priceItemsKey = GlobalKey();
 
   final VendorOrderDetails? details;
   final String currentUserId;
@@ -67,6 +69,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       isAccepting: mainState.isAccepting,
                       isDeclining: mainState.isDeclining,
                       isMarkingInProgress: mainState.isMarking,
+                      priceItemsKey: priceItemsKey,
                       onDeclineOrder: () =>
                           pageNotifier.onDeclineOrder(context),
                       onAcceptPrice: () =>
@@ -115,7 +118,10 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                   // Show price items
                   if (details?.priceItems != null &&
                       details!.priceItems!.isNotEmpty)
-                    PriceItemsLayout(priceItems: details?.priceItems),
+                    PriceItemsLayout(
+                      key: priceItemsKey,
+                      priceItems: details?.priceItems,
+                    ),
                   if ((details?.priceItems != null &&
                           details!.priceItems!.isNotEmpty) ||
                       details?.priceAgreed == true)

@@ -257,8 +257,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const TextSpan(text: ' set by '),
-                        _BoldTextSpan(username),
+                        const TextSpan(text: '.'),
                       ],
                     ),
                     style: TextStyle(

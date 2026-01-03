@@ -270,7 +270,7 @@ class _PriceItemsNegotiationLayoutState
                 ),
               ),
               child: Text(
-                'Propose Counter Offer',
+                'Negotiate Price',
                 style: TextStyle(
                   fontSize: 16.spMin,
                   fontWeight: FontWeight.w600,

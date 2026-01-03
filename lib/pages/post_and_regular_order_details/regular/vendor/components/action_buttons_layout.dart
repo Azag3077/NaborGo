@@ -34,11 +34,9 @@ class ActionButtonsLayout extends StatelessWidget {
 
     String? text;
     String? secondaryText;
-    String? tertiaryText;
     Widget? icon;
     VoidCallback? callback;
     VoidCallback? secondaryCallback;
-    VoidCallback? tertiaryCallback;
 
     switch (details!.status) {
       case RegularOrderStatus.$Available:
@@ -60,26 +58,14 @@ class ActionButtonsLayout extends StatelessWidget {
         if (details!.priceItems != null && details!.priceItems!.isNotEmpty) {
           if (!details!.priceAgreed) {
             if (details!.priceLastProposedByCurrentUser == false) {
-              // Customer proposed, vendor can counter, accept or reject
+              // Customer proposed - Accept/Decline in status banner
+              // Show counter offer option if not finalized
               if (!details!.pricingItemsFinalized!) {
-                // Not finalized, vendor can counter, accept, or reject
-                text = 'Propose Counter Offer';
+                text = 'Negotiate Price';
                 callback = onProposeCounterOffer;
-                secondaryText = 'Accept Offer';
-                secondaryCallback = onAcceptOffer;
-                tertiaryText = 'Reject';
-                tertiaryCallback = onReject;
-              } else {
-                // Finalized, vendor can only accept or reject
-                text = 'Accept Offer';
-                callback = onAcceptOffer;
-                secondaryText = 'Reject';
-                secondaryCallback = onReject;
               }
-            } else if (details!.priceLastProposedByCurrentUser == true) {
-              // Vendor proposed, waiting for customer response
-              text = null; // Show no buttons, waiting for customer
             }
+            // No buttons when vendor proposed (waiting for customer)
           }
         }
 
@@ -99,9 +85,10 @@ class ActionButtonsLayout extends StatelessWidget {
 
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
+        break;
     }
 
-    if (text == null && secondaryText == null && tertiaryText == null) return const SizedBox.shrink();
+    if (text == null && secondaryText == null) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(
@@ -124,11 +111,6 @@ class ActionButtonsLayout extends StatelessWidget {
               CustomOutlinedButton(
                 text: secondaryText,
                 onPressed: secondaryCallback,
-              ),
-            if (tertiaryText != null)
-              CustomOutlinedButton(
-                text: tertiaryText,
-                onPressed: tertiaryCallback,
               ),
           ],
         ),

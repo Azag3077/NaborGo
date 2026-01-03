@@ -157,6 +157,7 @@ class CustomerOrderDetails {
     this.vendorServiceId,
     this.priceItems,
     this.pricingItemsFinalized,
+    this.lastNegotiatedByUserId,
   });
 
   final String? serviceName;
@@ -187,6 +188,7 @@ class CustomerOrderDetails {
   final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
   final bool? pricingItemsFinalized;
+  final String? lastNegotiatedByUserId;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -224,6 +226,7 @@ class CustomerOrderDetails {
               .toList()
           : null,
       pricingItemsFinalized: json['pricingItemsFinalized'],
+      lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
     );
   }
 
@@ -256,6 +259,7 @@ class CustomerOrderDetails {
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
     bool? pricingItemsFinalized,
+    String? lastNegotiatedByUserId,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -290,6 +294,8 @@ class CustomerOrderDetails {
       priceItems: priceItems ?? this.priceItems,
       pricingItemsFinalized:
           pricingItemsFinalized ?? this.pricingItemsFinalized,
+      lastNegotiatedByUserId:
+          lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
     );
   }
 
@@ -322,6 +328,8 @@ class CustomerOrderDetails {
       vendorUserId: details.vendorUserId,
       vendorServiceId: details.vendorServiceId,
       priceItems: details.priceItems,
+      pricingItemsFinalized: details.pricingItemsFinalized,
+      lastNegotiatedByUserId: details.lastNegotiatedByUserId,
     );
   }
 }
@@ -353,6 +361,7 @@ class VendorOrderDetails {
     this.vendorServiceId,
     this.priceItems,
     this.pricingItemsFinalized,
+    this.lastNegotiatedByUserId,
   });
 
   final String reference;
@@ -380,6 +389,7 @@ class VendorOrderDetails {
   final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
   final bool? pricingItemsFinalized;
+  final String? lastNegotiatedByUserId;
 
   factory VendorOrderDetails.fromJson(
     Map<String, dynamic> json,
@@ -416,6 +426,7 @@ class VendorOrderDetails {
               .toList()
           : null,
       pricingItemsFinalized: json['pricingItemsFinalized'],
+      lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
     );
   }
 
@@ -445,6 +456,7 @@ class VendorOrderDetails {
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
     bool? pricingItemsFinalized,
+    String? lastNegotiatedByUserId,
   }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,
@@ -477,6 +489,8 @@ class VendorOrderDetails {
       priceItems: priceItems ?? this.priceItems,
       pricingItemsFinalized:
           pricingItemsFinalized ?? this.pricingItemsFinalized,
+      lastNegotiatedByUserId:
+          lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
     );
   }
 }

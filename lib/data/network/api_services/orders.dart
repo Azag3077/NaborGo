@@ -365,15 +365,16 @@ abstract class OrdersController {
     final data = {
       'priceItems': priceItems.map((item) {
         return {
-          'id': item['id'],
-          'quantity': item['quantity'],
-          'amount': item['amount']
+          if (item['Id'] != null) 'id': item['Id'],
+          'vendorServicePriceItemId': item['VendorServicePriceItemId'],
+          'quantity': item['Quantity'],
+          'amount': item['NegotiableAmount']
         };
       }).toList(),
     };
 
     try {
-      await DioClient.dio.put('/orders/$orderId/price-items', data: data);
+      await DioClient.dio.put('/orders/$orderId/order-price-items', data: data);
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

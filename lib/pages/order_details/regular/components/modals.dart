@@ -150,7 +150,7 @@ class RenegotiateDialog extends StatelessWidget {
                             ),
                             SizedBox(width: 8.w),
                             Text(
-                              'Propose new price',
+                              'Negotiate Price',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 15.0.spMin,

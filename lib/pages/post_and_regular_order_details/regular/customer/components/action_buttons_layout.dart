@@ -58,7 +58,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
           // If customer proposed (priceLastProposedByCurrentUser is true), wait for vendor
           if (!details.priceLastProposedByCurrentUser) {
             // Vendor proposed, customer can counter or accept
-            text = 'Propose Counter Offer';
+            text = 'Negotiate Price';
             callback = onProposeCounterOffer;
             // TODO: Add secondary button for Accept Offer if needed
           }

@@ -24,6 +24,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
     required this.onChatUser,
     required this.onMarkInProgress,
     required this.onViewDisputeThread,
+    this.priceItemsKey,
   });
 
   final VendorOrderDetails details;
@@ -39,6 +40,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
   final VoidCallback onChatUser;
   final VoidCallback onMarkInProgress;
   final VoidCallback onViewDisputeThread;
+  final GlobalKey? priceItemsKey;
 
   @override
   Widget build(BuildContext context) {
@@ -51,45 +53,244 @@ class VendorOrderStatusLayout extends StatelessWidget {
     switch (details.status) {
       // switch (RegularOrderStatus.$Started) {
       case RegularOrderStatus.$Created:
-        // If price items exist, negotiation is handled by bottom action buttons
+        // If price items exist, show Accept/Decline in status banner
         if (details.priceItems != null && details.priceItems!.isNotEmpty) {
-          return AnimatedStatusBannerWrapper(
-            icon: Icons.handshake_rounded,
-            color: epicBlue,
-            bgColor: epicBlueSecondary,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            body: Column(
+          // Calculate total from price items
+          final total = details.priceItems!.fold<num>(
+            0,
+            (sum, item) => sum + ((item['total'] as num?) ?? 0),
+          );
+          
+          // Only show Accept/Decline when customer proposed
+          if (!details.priceLastProposedByCurrentUser) {
+            return AnimatedStatusBannerWrapper(
+              icon: Icons.handshake_rounded,
+              color: epicBlue,
+              bgColor: epicBlueSecondary,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Price Negotiation',
-                  style: TextStyle(
-                    fontSize: 16.spMin,
-                    fontWeight: FontWeight.w700,
-                    color: epicBlue,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Price Negotiation',
+                    style: TextStyle(
+                      fontSize: 16.spMin,
+                      fontWeight: FontWeight.w700,
+                      color: epicBlue,
+                    ),
                   ),
-                ),
-                SizedBox(height: 4.h),
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      _BoldTextSpan(username),
-                      if (!details.priceLastProposedByCurrentUser)
-                        const TextSpan(text: ' has proposed pricing. Review the details below and respond using the action buttons.')
-                      else
-                        const TextSpan(text: ' - waiting for customer to respond to your pricing proposal.'),
+                  SizedBox(height: 4.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                  text: details.lastNegotiatedByUserId != null
+                                      ? 'The customer has proposed pricing. Review the details below.'
+                                      : 'A pricing proposal has been made. Review the details below.'),
+                            ],
+                          ),
+                          style: TextStyle(
+                            fontSize: 14.spMin,
+                            color: Colors.black.withValues(alpha: 0.7),
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      // Compact total price with tap to view details
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () {
+                            if (priceItemsKey?.currentContext != null) {
+                              Scrollable.ensureVisible(
+                                priceItemsKey!.currentContext!,
+                                duration: const Duration(milliseconds: 400),
+                                curve: Curves.easeInOutCubic,
+                                alignment: 0.15,
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(8.r),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10.w, vertical: 6.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(
+                                color: epicBlue.withValues(alpha: 0.3),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: epicBlue.withValues(alpha: 0.08),
+                                  blurRadius: 4.r,
+                                  offset: Offset(0, 2.h),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.visibility_outlined,
+                                  size: 14.sp,
+                                  color: epicBlue,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  total.toPrice(),
+                                  style: TextStyle(
+                                    fontSize: 14.spMin,
+                                    fontWeight: FontWeight.w700,
+                                    color: epicBlue,
+                                  ),
+                                ),
+                                SizedBox(width: 2.w),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 16.sp,
+                                  color: epicBlue.withValues(alpha: 0.6),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  style: TextStyle(
-                    fontSize: 14.spMin,
-                    color: Colors.black.withValues(alpha: 0.7),
-                    height: 1.3,
+                ],
+              ),
+              action: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      gradient: LinearGradient(
+                        colors: [epicBlue, const Color(0xFF0B5AB8)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: epicBlue.withValues(alpha: 0.25),
+                          offset: Offset(0, 3.h),
+                          blurRadius: 8.r,
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: isDeclining ? null : onAcceptOrder,
+                        borderRadius: BorderRadius.circular(12.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                          alignment: Alignment.center,
+                          child: isAccepting
+                              ? SizedBox(
+                                  height: 18.h,
+                                  width: 18.w,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5.w,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: Colors.white,
+                                      size: 18.sp,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'Accept Offer',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15.spMin,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            action: null,
-          );
+                  SizedBox(height: 8.h),
+                  OutlinedButton.icon(
+                    onPressed: isAccepting ? null : onDeclineOrder,
+                    icon: isDeclining
+                        ? SizedBox(
+                            height: 14.h,
+                            width: 14.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.w,
+                              color: pryRed,
+                            ),
+                          )
+                        : Icon(
+                            Icons.close_rounded,
+                            size: 17.sp,
+                          ),
+                    label: const Text('Decline'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pryRed,
+                      side: BorderSide(color: pryRed, width: 1.5),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            // Vendor proposed, waiting for customer
+            return AnimatedStatusBannerWrapper(
+              icon: Icons.handshake_rounded,
+              color: epicBlue,
+              bgColor: epicBlueSecondary,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Price Negotiation',
+                    style: TextStyle(
+                      fontSize: 16.spMin,
+                      fontWeight: FontWeight.w700,
+                      color: epicBlue,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        _BoldTextSpan(username),
+                        const TextSpan(text: ' - waiting for customer to respond to your pricing proposal.'),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14.spMin,
+                      color: Colors.black.withValues(alpha: 0.7),
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+              action: null,
+            );
+          }
         }
         
         // No price items - show Accept/Decline for initial request
@@ -421,8 +622,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const TextSpan(text: ' set by '),
-                        _BoldTextSpan(username),
+                        const TextSpan(text: '.'),
                       ],
                     ),
                     style: TextStyle(
@@ -433,7 +633,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Ready to start? Click below when you begin.',
+                  'You can start the order once you\'re ready to begin.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
@@ -441,62 +641,6 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-            action: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                gradient: LinearGradient(
-                  colors: [epicBlue, const Color(0xFF0B5AB8)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: epicBlue.withValues(alpha: 0.25),
-                    offset: Offset(0, 3.h),
-                    blurRadius: 8.r,
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: isMarkingInProgress ? null : onMarkInProgress,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    alignment: Alignment.center,
-                    child: isMarkingInProgress
-                        ? SizedBox(
-                            height: 18.h,
-                            width: 18.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5.w,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.play_circle_rounded,
-                                color: Colors.white,
-                                size: 18.sp,
-                              ),
-                              SizedBox(width: 6.w),
-                              Text(
-                                'Start Order',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.spMin,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
-                ),
-              ),
             ),
           );
         }
