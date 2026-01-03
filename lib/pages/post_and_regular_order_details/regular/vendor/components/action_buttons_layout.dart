@@ -34,11 +34,9 @@ class ActionButtonsLayout extends StatelessWidget {
 
     String? text;
     String? secondaryText;
-    String? tertiaryText;
     Widget? icon;
     VoidCallback? callback;
     VoidCallback? secondaryCallback;
-    VoidCallback? tertiaryCallback;
 
     switch (details!.status) {
       case RegularOrderStatus.$Available:
@@ -87,9 +85,10 @@ class ActionButtonsLayout extends StatelessWidget {
 
       case RegularOrderStatus.$Rejected:
       case RegularOrderStatus.$Cancelled:
+        break;
     }
 
-    if (text == null && secondaryText == null && tertiaryText == null) return const SizedBox.shrink();
+    if (text == null && secondaryText == null) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(
@@ -112,11 +111,6 @@ class ActionButtonsLayout extends StatelessWidget {
               CustomOutlinedButton(
                 text: secondaryText,
                 onPressed: secondaryCallback,
-              ),
-            if (tertiaryText != null)
-              CustomOutlinedButton(
-                text: tertiaryText,
-                onPressed: tertiaryCallback,
               ),
           ],
         ),

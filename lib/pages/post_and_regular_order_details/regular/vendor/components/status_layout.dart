@@ -24,6 +24,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
     required this.onChatUser,
     required this.onMarkInProgress,
     required this.onViewDisputeThread,
+    this.priceItemsKey,
   });
 
   final VendorOrderDetails details;
@@ -39,6 +40,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
   final VoidCallback onChatUser;
   final VoidCallback onMarkInProgress;
   final VoidCallback onViewDisputeThread;
+  final GlobalKey? priceItemsKey;
 
   @override
   Widget build(BuildContext context) {
@@ -78,51 +80,89 @@ class VendorOrderStatusLayout extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 4.h),
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        const TextSpan(text: 'The customer has proposed pricing. Review the details below.'),
-                      ],
-                    ),
-                    style: TextStyle(
-                      fontSize: 14.spMin,
-                      color: Colors.black.withValues(alpha: 0.7),
-                      height: 1.3,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  // Show total price prominently
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(
-                        color: epicBlue.withValues(alpha: 0.3),
-                        width: 1,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                  text: details.lastNegotiatedByUserId != null
+                                      ? 'The customer has proposed pricing. Review the details below.'
+                                      : 'A pricing proposal has been made. Review the details below.'),
+                            ],
+                          ),
+                          style: TextStyle(
+                            fontSize: 14.spMin,
+                            color: Colors.black.withValues(alpha: 0.7),
+                            height: 1.3,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Total: ',
-                          style: TextStyle(
-                            fontSize: 13.spMin,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black87,
+                      SizedBox(width: 8.w),
+                      // Compact total price with tap to view details
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () {
+                            if (priceItemsKey?.currentContext != null) {
+                              Scrollable.ensureVisible(
+                                priceItemsKey!.currentContext!,
+                                duration: const Duration(milliseconds: 400),
+                                curve: Curves.easeInOutCubic,
+                                alignment: 0.15,
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(8.r),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10.w, vertical: 6.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(
+                                color: epicBlue.withValues(alpha: 0.3),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: epicBlue.withValues(alpha: 0.08),
+                                  blurRadius: 4.r,
+                                  offset: Offset(0, 2.h),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.visibility_outlined,
+                                  size: 14.sp,
+                                  color: epicBlue,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  total.toPrice(),
+                                  style: TextStyle(
+                                    fontSize: 14.spMin,
+                                    fontWeight: FontWeight.w700,
+                                    color: epicBlue,
+                                  ),
+                                ),
+                                SizedBox(width: 2.w),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 16.sp,
+                                  color: epicBlue.withValues(alpha: 0.6),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        Text(
-                          total.toPrice(),
-                          style: TextStyle(
-                            fontSize: 16.spMin,
-                            fontWeight: FontWeight.w700,
-                            color: epicBlue,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -582,8 +622,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const TextSpan(text: ' set by '),
-                        _BoldTextSpan(username),
+                        const TextSpan(text: '.'),
                       ],
                     ),
                     style: TextStyle(
