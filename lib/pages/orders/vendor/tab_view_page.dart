@@ -165,6 +165,10 @@ class VendorOrderTabBarView extends ConsumerWidget {
 
               final order = item.order!;
               final isAttention = requiresAttentionFor(order);
+              
+              // Exception: "Ready to start" orders should not have attention styling
+              final shouldShowAttentionColor = isAttention && 
+                  !(order.priceAgreed == true && order.startAgreementReinitiated != true);
 
               return OrderCard(
                 name: order.otherPartyName,
@@ -175,7 +179,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
                 isOnHold: order.onHold,
                 isCurrentUserCustomer: false, // vendor view
                 isRegularOrder: order.postId == null,
-                isAttention: isAttention,
+                isAttention: shouldShowAttentionColor,
                 priceLastProposedByCurrentUser:
                     order.priceLastProposedByCurrentUser,
                 priceAgreed: order.priceAgreed ?? false,
@@ -263,6 +267,10 @@ class VendorOrderTabBarView extends ConsumerWidget {
 
             final order = item.order!;
             final isAttention = requiresAttentionFor(order);
+            
+            // Exception: "Ready to start" orders should not have attention styling
+            final shouldShowAttentionColor = isAttention && 
+                !(order.priceAgreed == true && order.startAgreementReinitiated != true);
 
             return OrderCard(
               name: order.otherPartyName,
@@ -273,7 +281,7 @@ class VendorOrderTabBarView extends ConsumerWidget {
               isOnHold: order.onHold,
               isCurrentUserCustomer: false, // vendor view
               isRegularOrder: order.postId == null,
-              isAttention: isAttention,
+              isAttention: shouldShowAttentionColor,
               priceLastProposedByCurrentUser:
                   order.priceLastProposedByCurrentUser,
               priceAgreed: order.priceAgreed ?? false,
