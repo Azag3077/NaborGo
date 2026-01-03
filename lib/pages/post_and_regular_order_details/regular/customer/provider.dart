@@ -501,4 +501,133 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
       );
     }
   }
+
+  Future<void> onProposePriceItems(
+    BuildContext context,
+    List<Map<String, dynamic>> priceItems,
+  ) async {
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.negotiatePriceItems(
+      orderId: arg.orderId,
+      priceItems: priceItems,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    showSnackBar(
+      'Counter offer sent successfully',
+      SnackBarType.success,
+    );
+
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
+  }
+
+  Future<void> onNegotiatePriceItems(BuildContext context) async {
+    final orderDetails = state.value;
+    if (orderDetails == null || orderDetails.priceItems == null) return;
+
+    // Fetch vendor service pricing information
+    VendorPricing? vendorPricing;
+    if (orderDetails.vendorServiceId != null) {
+      try {
+        vendorPricing = await ServicesController.getVendorServicePricing(
+          orderDetails.vendorServiceId!,
+        );
+      } catch (e) {
+        debugPrint('Error fetching vendor service pricing: $e');
+      }
+    }
+
+    await showModalBottomSheet(
+      context: context,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 800),
+        reverseDuration: const Duration(milliseconds: 400),
+      ),
+      isScrollControlled: true,
+      builder: (_) => BookADateBottomSheet(
+        data: (
+          state.value!.startDate,
+          state.value!.requestMessage,
+          state.value!.fileUris,
+          state.value!.customerAddress,
+        ),
+        vendorPricing: vendorPricing,
+        existingOrderData: orderDetails.priceItems,
+        isNegotiationMode: true,
+        onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
+                negotiableAmount) =>
+            _handleNegotiation(context, priceItems),
+      ),
+    );
+  }
+
+  Future<void> _handleNegotiation(
+    BuildContext context,
+    List<Map<String, dynamic>>? priceItems,
+  ) async {
+    if (priceItems == null || priceItems.isEmpty) return;
+
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.negotiatePriceItems(
+      orderId: arg.orderId,
+      priceItems: priceItems,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    pop(context);
+
+    showSnackBar(
+      'Counter offer sent successfully',
+      SnackBarType.success,
+    );
+
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
+  }
+
+  Future<void> onAcceptPriceItems(BuildContext context) async {
+    // Use existing accept order logic which handles price acceptance
+    final statusDateChanged = await acceptOrder(context);
+
+    if (statusDateChanged == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Accepted,
+    );
+    state = AsyncData(value);
+
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, value.status);
+      notifier.updateStatusDateChanged(arg.orderId, statusDateChanged);
+    }
+
+    // Refresh order details to get updated price data from backend
+    ref.invalidateSelf();
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
+  }
 }

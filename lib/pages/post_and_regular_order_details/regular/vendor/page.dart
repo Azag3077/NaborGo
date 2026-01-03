@@ -112,10 +112,21 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                     onOpenMaps: () => mainNotifier
                         .openUserAddressOnMap(details!.customerAddress),
                   ),
+                  // Show price items
                   if (details?.priceItems != null &&
                       details!.priceItems!.isNotEmpty)
                     PriceItemsLayout(priceItems: details?.priceItems),
-                  if (details?.priceAgreed == true) PriceLayout(price),
+                  if ((details?.priceItems != null &&
+                          details!.priceItems!.isNotEmpty) ||
+                      details?.priceAgreed == true)
+                    PriceLayout(
+                      price ?? 
+                      // Calculate total from price items if price is null
+                      (details?.priceItems?.fold<num>(
+                        0,
+                        (sum, item) => sum + ((item['total'] as num?) ?? 0),
+                      )),
+                    ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
                     AttachedImagesLayout(
@@ -155,6 +166,9 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
         onPostOffer: () => pageNotifier.onPostOffer(context),
         onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),
         onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
+        onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
+        onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
+        onReject: () => pageNotifier.onRejectPriceItems(context),
       ),
     );
   }

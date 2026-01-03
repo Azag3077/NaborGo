@@ -51,6 +51,48 @@ class VendorOrderStatusLayout extends StatelessWidget {
     switch (details.status) {
       // switch (RegularOrderStatus.$Started) {
       case RegularOrderStatus.$Created:
+        // If price items exist, negotiation is handled by bottom action buttons
+        if (details.priceItems != null && details.priceItems!.isNotEmpty) {
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.handshake_rounded,
+            color: epicBlue,
+            bgColor: epicBlueSecondary,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Price Negotiation',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: epicBlue,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      _BoldTextSpan(username),
+                      if (!details.priceLastProposedByCurrentUser)
+                        const TextSpan(text: ' has proposed pricing. Review the details below and respond using the action buttons.')
+                      else
+                        const TextSpan(text: ' - waiting for customer to respond to your pricing proposal.'),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+            action: null,
+          );
+        }
+        
+        // No price items - show Accept/Decline for initial request
         return AnimatedStatusBannerWrapper(
           icon: Icons.notifications_active_rounded,
           color: epicBlue,

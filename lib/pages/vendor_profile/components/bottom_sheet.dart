@@ -146,6 +146,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     required this.onConfirmOrder,
     this.vendorPricing,
     this.existingOrderData,
+    this.isNegotiationMode = false,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
@@ -154,6 +155,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
   final VendorPricing? vendorPricing;
   final List<Map<String, dynamic>>?
       existingOrderData; // existing price items with quantities
+  final bool isNegotiationMode; // true when negotiating existing order
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -518,16 +520,37 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     final selectedAddress = ref.read(selectedLocationAddressProvider);
 
     // Build price items list from selected quantities with negotiable prices
+    // Only include price items when negotiating or creating new order (not when editing order)
+    // widget.data == null means creating new order, not editing
     List<Map<String, dynamic>>? priceItems;
-    if (_selectedQuantities.isNotEmpty) {
+    if (_selectedQuantities.isNotEmpty && 
+        (widget.isNegotiationMode || widget.data == null)) {
       priceItems = _selectedQuantities.entries
-          .map((e) => {
-                'VendorServicePriceItemId': e.key,
-                'Quantity': e.value,
-                // Include negotiable price if set for this item
-                if (_negotiablePrices.containsKey(e.key))
-                  'NegotiableAmount': _negotiablePrices[e.key],
-              })
+          .map((e) {
+            // Get the existing order item data
+            final existingItem = widget.existingOrderData?.firstWhere(
+              (item) => item['vendorServicePriceItemId'] == e.key,
+              orElse: () => {},
+            );
+            
+            // Get default amount from vendor pricing if no negotiated price
+            double? defaultAmount;
+            if (!_negotiablePrices.containsKey(e.key) && widget.vendorPricing != null) {
+              final priceItem = widget.vendorPricing!.priceItems
+                  .firstWhere((item) => item.id == e.key);
+              defaultAmount = priceItem.amount;
+            }
+            
+            return {
+              // Include existing id if updating
+              if (existingItem != null && existingItem.containsKey('id'))
+                'Id': existingItem['id'],
+              'VendorServicePriceItemId': e.key,
+              'Quantity': e.value,
+              // Use negotiated price, or default amount from vendor pricing
+              'NegotiableAmount': _negotiablePrices[e.key] ?? defaultAmount,
+            };
+          })
           .toList();
     }
 
@@ -690,8 +713,11 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
 
     return BottomSheetLayout(
       constraints: const BoxConstraints(),
-      title:
-          widget.data == null ? 'When do you need this service?' : 'Edit Order',
+      title: widget.isNegotiationMode
+          ? 'Propose Counter Offer'
+          : (widget.data == null
+              ? 'When do you need this service?'
+              : 'Edit Order'),
       titleStyle: Theme.of(context).textTheme.titleSmall,
       titlePadding: EdgeInsets.only(top: 0.0.h),
       contentPadding: EdgeInsets.symmetric(horizontal: 18.0.w),
@@ -699,36 +725,42 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            spacing: 12.0.w,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              _buildTabButton(
-                text: 'Now',
-                isActive: isNow,
-                onPressed: () => ref.read(_isNowProvider.notifier).state = true,
-              ),
-              _buildTabButton(
-                text: 'Schedule for later',
-                isActive: !isNow,
-                onPressed: () =>
-                    ref.read(_isNowProvider.notifier).state = false,
-              ),
-            ],
-          ),
-          16.0.verticalSpace,
+          // Hide schedule section in negotiation mode
+          if (!widget.isNegotiationMode) ...[
+            Row(
+              spacing: 12.0.w,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                _buildTabButton(
+                  text: 'Now',
+                  isActive: isNow,
+                  onPressed: () =>
+                      ref.read(_isNowProvider.notifier).state = true,
+                ),
+                _buildTabButton(
+                  text: 'Schedule for later',
+                  isActive: !isNow,
+                  onPressed: () =>
+                      ref.read(_isNowProvider.notifier).state = false,
+                ),
+              ],
+            ),
+            16.0.verticalSpace,
+          ],
 
-          CustomTextFormField(
-            label: Work4MeText.additionalComments,
-            hintText: Work4MeText.additionalComments,
-            radius: 12.0.r,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            controller: _commentController,
-          ),
-          10.0.verticalSpace,
-          InkWell(
-            onTap: () => _showAttachmentOptions(context, notifier),
+          // Hide comment and attachment fields in negotiation mode
+          if (!widget.isNegotiationMode) ...[
+            CustomTextFormField(
+              label: Work4MeText.additionalComments,
+              hintText: Work4MeText.additionalComments,
+              radius: 12.0.r,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              controller: _commentController,
+            ),
+            10.0.verticalSpace,
+            InkWell(
+              onTap: () => _showAttachmentOptions(context, notifier),
             borderRadius: BorderRadius.circular(12.0.r),
             child: Container(
               padding:
@@ -777,15 +809,19 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ),
           10.0.verticalSpace,
 
-          ...state.filePaths.map((path) {
-            return FileDetailsContainer(
-              image: path,
-              onRemoveImage: (img) => notifier.removeImage(img),
-            );
-          }),
+            ...state.filePaths.map((path) {
+              return FileDetailsContainer(
+                image: path,
+                onRemoveImage: (img) => notifier.removeImage(img),
+              );
+            }),
+          ],
 
           // Price Items Selection (for Fixed Pricing)
-          if (widget.vendorPricing?.isFixed == true) ...[
+          // Only show when negotiating or creating new order, not when editing
+          // widget.data == null means creating new order, not editing
+          if (widget.vendorPricing?.isFixed == true && 
+              (widget.isNegotiationMode || widget.data == null)) ...[
             16.0.verticalSpace,
             Text(
               'Select Services',
@@ -805,6 +841,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                   setState(() {
                     if (quantity > 0) {
                       // If already selected, unselect (set to 0)
+                      // Don't allow removing the last item when negotiating
+                      if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                        return; // Can't remove last item
+                      }
                       _selectedQuantities.remove(item.id);
                     } else {
                       // If not selected, select with quantity 1
@@ -915,6 +955,10 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                     ? () {
                                         setState(() {
                                           if (quantity == 1) {
+                                            // Don't allow removing the last item when negotiating
+                                            if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                                              return; // Can't remove last item
+                                            }
                                             _selectedQuantities.remove(item.id);
                                           } else {
                                             _selectedQuantities[item.id] =
@@ -1178,52 +1222,57 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ],
 
           ///
-          CustomAnimatedSwitcher(
-            value: !isNow,
-            child: Padding(
-              padding: EdgeInsets.only(top: 10.0.h),
-              child: Row(
-                spacing: 10.0.w,
-                children: <Widget>[
-                  Expanded(
-                    child: CustomButton(
-                      prefixIcon: Icon(
-                        Icons.calendar_month,
-                        color: textFieldBorderColor,
+          if (!widget.isNegotiationMode) ...[
+            CustomAnimatedSwitcher(
+              value: !isNow,
+              child: Padding(
+                padding: EdgeInsets.only(top: 10.0.h),
+                child: Row(
+                  spacing: 10.0.w,
+                  children: <Widget>[
+                    Expanded(
+                      child: CustomButton(
+                        prefixIcon: Icon(
+                          Icons.calendar_month,
+                          color: textFieldBorderColor,
+                        ),
+                        hintText: 'Choose date',
+                        text: selectedDate?.toStr(),
+                        onPressed: () => _onPickDate(ref),
                       ),
-                      hintText: 'Choose date',
-                      text: selectedDate?.toStr(),
-                      onPressed: () => _onPickDate(ref),
                     ),
-                  ),
-                  Expanded(
-                    child: CustomButton(
-                      prefixIcon: Icon(
-                        Icons.access_time,
-                        color: textFieldBorderColor,
+                    Expanded(
+                      child: CustomButton(
+                        prefixIcon: Icon(
+                          Icons.access_time,
+                          color: textFieldBorderColor,
+                        ),
+                        hintText: 'Choose time',
+                        text: selectedTime == null
+                            ? null
+                            : DateTime.now()
+                                .copyWith(
+                                    hour: selectedTime.hour,
+                                    minute: selectedTime.minute)
+                                .fmtOnlyTime,
+                        onPressed: () => _onPickTime(ref),
                       ),
-                      hintText: 'Choose time',
-                      text: selectedTime == null
-                          ? null
-                          : DateTime.now()
-                              .copyWith(
-                                  hour: selectedTime.hour,
-                                  minute: selectedTime.minute)
-                              .fmtOnlyTime,
-                      onPressed: () => _onPickTime(ref),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          16.0.verticalSpace,
+            16.0.verticalSpace,
+          ],
           CustomFilledButton(
-            text: widget.existingOrderData != null
-                ? 'Update'
-                : Work4MeText.continueStr,
-            isDisabled:
-                !isNow && (selectedDate == null || selectedTime == null),
+            text: widget.isNegotiationMode
+                ? 'Submit Counter Offer'
+                : (widget.existingOrderData != null
+                    ? 'Update'
+                    : Work4MeText.continueStr),
+            isDisabled: !widget.isNegotiationMode &&
+                !isNow &&
+                (selectedDate == null || selectedTime == null),
             onPressed: () => _onContinue(ref),
           )
         ],

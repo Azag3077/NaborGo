@@ -16,12 +16,16 @@ class CustomerActionButtonsLayout extends StatelessWidget {
     required this.isLoading,
     required this.onMakePayment,
     required this.onWhereIsMyVendor,
+    this.onProposeCounterOffer,
+    this.onAcceptOffer,
   });
 
   final bool isLoading;
   final CustomerOrderDetails? details;
   final VoidCallback onMakePayment;
   final VoidCallback onWhereIsMyVendor;
+  final VoidCallback? onProposeCounterOffer;
+  final VoidCallback? onAcceptOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +44,26 @@ class CustomerActionButtonsLayout extends StatelessWidget {
       case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Available:
-      case RegularOrderStatus.$Created:
       case RegularOrderStatus.$Accepted:
       case RegularOrderStatus.$PendingStartConfirmation:
+        break;
+
+      case RegularOrderStatus.$Created:
+        // Show negotiation buttons if price items exist, not yet agreed, and not finalized
+        if (details.priceItems != null &&
+            details.priceItems!.isNotEmpty &&
+            !details.priceAgreed &&
+            !(details.pricingItemsFinalized ?? false)) {
+          // Only show buttons if vendor proposed (priceLastProposedByCurrentUser is false)
+          // If customer proposed (priceLastProposedByCurrentUser is true), wait for vendor
+          if (!details.priceLastProposedByCurrentUser) {
+            // Vendor proposed, customer can counter or accept
+            text = 'Propose Counter Offer';
+            callback = onProposeCounterOffer;
+            // TODO: Add secondary button for Accept Offer if needed
+          }
+          // else: Customer proposed, show no buttons (waiting for vendor)
+        }
         break;
 
       case RegularOrderStatus.$Started:

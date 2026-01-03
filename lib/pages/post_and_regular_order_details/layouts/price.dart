@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/animated_widgets.dart';
+import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/num.dart';
 
@@ -72,9 +73,11 @@ class PriceLayout extends StatelessWidget {
                 child: Text(
                   price?.toPrice() ?? '',
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18.0.spMin,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20.0.spMin,
                     color: epicBlue,
+                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),

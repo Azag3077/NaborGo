@@ -4,18 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../components/spinner.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/enums.dart';
 import '../../../../data/models/documents.dart';
 import '../../../../data/models/orders.dart';
+import '../../../../data/models/vendor_profile.dart';
 import '../../../../data/network/api_services/dispute.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../data/network/api_services/orders.dart';
+import '../../../../data/network/api_services/services.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
+import '../../../../utils/snack_bar.dart';
 import '../../../customer_identity_verification/page.dart';
 import '../../../orders/vendor/provider.dart';
+import '../../../vendor_profile/components/bottom_sheet.dart';
 import '../../providers.dart';
 import 'abs_provider.dart';
 
@@ -34,10 +39,11 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   RegularOrder? _order;
 
   @override
-  Future<VendorOrderDetails> fetchData(RegularOrderProviderArg arg, {bool forceFresh = false}) async {
+  Future<VendorOrderDetails> fetchData(RegularOrderProviderArg arg,
+      {bool forceFresh = false}) async {
     // Force fresh data if explicitly requested (e.g., from SignalR update)
     final shouldFetchFull = forceFresh || (arg.fetchFull && !state.hasValue);
-    
+
     final result = await OrdersController.getVendorOrderDetails(
         arg.orderId, shouldFetchFull);
 
@@ -113,7 +119,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     /// Update the state of the orderDetails tied to this page.
     final value = state.value!.copyWith(priceAgreed: true);
     state = AsyncData(value);
-    
+
     // Invalidate order lists to reflect changes
     ref.invalidate(_stateProvider);
   }
@@ -147,7 +153,8 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     final value = state.value!.copyWith(
       status: status,
       startAgreed: null, // Reset to null (waiting for customer confirmation)
-      startAgreementReinitiated: currentStartAgreed == false, // true if customer previously said no
+      startAgreementReinitiated:
+          currentStartAgreed == false, // true if customer previously said no
     );
     state = AsyncData(value);
 
@@ -155,7 +162,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatus(arg.orderId, status);
     }
-    
+
     // Invalidate pending actions to refresh the banner with updated status
     ref.invalidate(pendingActionsProvider);
   }
@@ -262,21 +269,24 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     if (allDocsUploaded && document!.status.isRejected) {
       // Documents rejected - allow retry
       title = 'Verification Rejected';
-      content = 'Your identity verification was rejected. Please review your documents and try again with accurate information.';
+      content =
+          'Your identity verification was rejected. Please review your documents and try again with accurate information.';
       primaryButtonText = 'Start Again';
       icon = Icons.error_outline;
       showVerifyButton = true;
     } else if (allDocsUploaded && !document!.status.isApproved) {
       // Documents submitted, pending review
       title = 'Under Review';
-      content = 'Your identity verification documents are currently being reviewed. This usually takes 30 minutes or less.\n\nYou\'ll receive a notification once your documents are approved.';
+      content =
+          'Your identity verification documents are currently being reviewed. This usually takes 30 minutes or less.\n\nYou\'ll receive a notification once your documents are approved.';
       primaryButtonText = 'OK';
       icon = Icons.schedule;
       showVerifyButton = false;
     } else {
       // No documents or incomplete - start verification
       title = 'Verify Your Identity';
-      content = 'To help neighbors and receive payments, we need to confirm your identity.\n\n'
+      content =
+          'To help neighbors and receive payments, we need to confirm your identity.\n\n'
           'This keeps the community safe and ensures your earnings go directly to you.\n\n'
           'Takes less than 2 minutes.';
       primaryButtonText = 'Verify Now';
@@ -331,5 +341,151 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
         ],
       ),
     );
+  }
+
+  Future<void> onNegotiatePriceItems(BuildContext context) async {
+    final orderDetails = state.value;
+    if (orderDetails == null) return;
+
+    // Check if we have price items to negotiate
+    if (orderDetails.priceItems == null || orderDetails.priceItems!.isEmpty) {
+      showSnackBar(
+        'No price items to negotiate',
+        SnackBarType.error,
+      );
+      return;
+    }
+
+    // Get vendor service ID from order details
+    final vendorServiceId = orderDetails.vendorServiceId;
+    
+    if (vendorServiceId == null) {
+      showSnackBar(
+        'Unable to load service information. Please contact support.',
+        SnackBarType.error,
+      );
+      return;
+    }
+
+    // Fetch vendor service pricing information
+    VendorPricing? vendorPricing;
+    try {
+      vendorPricing = await ServicesController.getVendorServicePricing(
+        vendorServiceId,
+      );
+    } catch (e) {
+      debugPrint('Error fetching vendor service pricing: $e');
+      if (!context.mounted) return;
+      showSnackBar(
+        'Unable to load pricing information',
+        SnackBarType.error,
+      );
+      return;
+    }
+
+    if (!context.mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => BookADateBottomSheet(
+        data: (null, null, <String>[], null), // No existing data needed
+        vendorPricing: vendorPricing,
+        existingOrderData: orderDetails.priceItems,
+        isNegotiationMode: true,
+        onConfirmOrder: (
+          DateTime? startDate,
+          String? requestMessage,
+          List<String> fileUris,
+          String? customerAddress,
+          List<Map<String, dynamic>>? priceItems,
+          double? totalDistanceInKm,
+        ) {
+          pop(context);
+          if (priceItems != null && priceItems.isNotEmpty) {
+            _handleNegotiation(context, priceItems);
+          }
+        },
+      ),
+    );
+  }
+
+  Future<void> _handleNegotiation(
+    BuildContext context,
+    List<Map<String, dynamic>> priceItems,
+  ) async {
+    await onProposePriceItems(context, priceItems);
+  }
+
+  Future<void> onProposePriceItems(
+    BuildContext context,
+    List<Map<String, dynamic>> priceItems,
+  ) async {
+    showSpinnerDialog(context, canPop: false);
+
+    final response = await OrdersController.negotiatePriceItems(
+      orderId: arg.orderId,
+      priceItems: priceItems,
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    showSnackBar(
+      'Counter offer sent successfully',
+      SnackBarType.success,
+    );
+
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
+  }
+
+  Future<void> onAcceptPriceItems(BuildContext context) async {
+    // Use existing accept order logic which handles price acceptance
+    final statusDateChanged = await acceptOrder(context);
+
+    if (statusDateChanged == null) return;
+
+    /// Update the state of the orderDetails tied to this page.
+    final value = state.value!.copyWith(
+      status: RegularOrderStatus.$Accepted,
+    );
+    state = AsyncData(value);
+
+    if (ref.exists(_stateProvider)) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, value.status);
+    }
+
+    // Refresh order details to get updated price data from backend
+    ref.invalidateSelf();
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
+  }
+
+  Future<void> onRejectPriceItems(BuildContext context) async {
+    // Use the same rejection endpoint as regular order rejection
+    final didReject = await declineOrder(context);
+
+    if (didReject != true) return;
+
+    showSnackBar(
+      'Price offer rejected',
+      SnackBarType.success,
+    );
+
+    // Refresh order details to get updated data from backend
+    ref.invalidateSelf();
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
   }
 }

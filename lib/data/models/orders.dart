@@ -156,6 +156,7 @@ class CustomerOrderDetails {
     this.vendorUserId,
     this.vendorServiceId,
     this.priceItems,
+    this.pricingItemsFinalized,
   });
 
   final String? serviceName;
@@ -185,6 +186,7 @@ class CustomerOrderDetails {
   final String? vendorUserId;
   final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
+  final bool? pricingItemsFinalized;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -221,6 +223,7 @@ class CustomerOrderDetails {
               .map((item) => item as Map<String, dynamic>)
               .toList()
           : null,
+      pricingItemsFinalized: json['pricingItemsFinalized'],
     );
   }
 
@@ -251,6 +254,8 @@ class CustomerOrderDetails {
     String? serviceAgentNoun,
     String? vendorUserId,
     String? vendorServiceId,
+    List<Map<String, dynamic>>? priceItems,
+    bool? pricingItemsFinalized,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -282,7 +287,9 @@ class CustomerOrderDetails {
       serviceAgentNoun: serviceAgentNoun ?? this.serviceAgentNoun,
       vendorUserId: vendorUserId ?? this.vendorUserId,
       vendorServiceId: vendorServiceId ?? this.vendorServiceId,
-      priceItems: this.priceItems,
+      priceItems: priceItems ?? this.priceItems,
+      pricingItemsFinalized:
+          pricingItemsFinalized ?? this.pricingItemsFinalized,
     );
   }
 
@@ -343,7 +350,9 @@ class VendorOrderDetails {
     required this.vendorMovementDeadline,
     required this.order,
     this.phoneNumber,
+    this.vendorServiceId,
     this.priceItems,
+    this.pricingItemsFinalized,
   });
 
   final String reference;
@@ -368,7 +377,9 @@ class VendorOrderDetails {
   final num? amount;
   final RegularOrder? order;
   final String? phoneNumber;
+  final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
+  final bool? pricingItemsFinalized;
 
   factory VendorOrderDetails.fromJson(
     Map<String, dynamic> json,
@@ -398,11 +409,13 @@ class VendorOrderDetails {
       amount: json['amount'],
       order: hasExtra ? RegularOrder.fromJson(json) : null,
       phoneNumber: json['phoneNumber'],
+      vendorServiceId: json['vendorServiceId'],
       priceItems: json['priceItems'] != null
           ? (json['priceItems'] as List)
               .map((item) => item as Map<String, dynamic>)
               .toList()
           : null,
+      pricingItemsFinalized: json['pricingItemsFinalized'],
     );
   }
 
@@ -429,7 +442,9 @@ class VendorOrderDetails {
     num? amount,
     RegularOrder? order,
     String? phoneNumber,
+    String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
+    bool? pricingItemsFinalized,
   }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,
@@ -458,7 +473,10 @@ class VendorOrderDetails {
       amount: amount ?? this.amount,
       order: order ?? this.order,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      vendorServiceId: vendorServiceId ?? this.vendorServiceId,
       priceItems: priceItems ?? this.priceItems,
+      pricingItemsFinalized:
+          pricingItemsFinalized ?? this.pricingItemsFinalized,
     );
   }
 }
