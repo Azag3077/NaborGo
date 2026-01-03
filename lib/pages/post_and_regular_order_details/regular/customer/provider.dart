@@ -397,9 +397,14 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     if (result == null) return;
 
-    /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(priceAgreed: true);
-    state = AsyncData(value);
+    // Give backend a moment to process then fetch fresh data
+    await Future.delayed(const Duration(milliseconds: 300));
+    
+    // Fetch fresh data from backend with all updated fields
+    _mainNotifier.updateSilentlyReloading(true);
+    state = await AsyncValue.guard(
+        () async => await fetchData(arg, forceFresh: true));
+    _mainNotifier.updateSilentlyReloading(false);
 
     // Invalidate order lists to reflect changes
     ref.invalidate(_stateProvider);

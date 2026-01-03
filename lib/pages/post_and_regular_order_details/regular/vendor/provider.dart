@@ -99,16 +99,22 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
 
     if (statusDateChanged == null) return;
 
-    /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(
-      status: RegularOrderStatus.$Accepted,
-    );
-    state = AsyncData(value);
+    // Give backend a moment to process then fetch fresh data
+    await Future.delayed(const Duration(milliseconds: 300));
+    
+    // Fetch fresh data from backend with all updated fields
+    _mainNotifier.updateSilentlyReloading(true);
+    state = await AsyncValue.guard(
+        () async => await fetchData(arg, forceFresh: true));
+    _mainNotifier.updateSilentlyReloading(false);
 
-    if (ref.exists(_stateProvider)) {
+    if (ref.exists(_stateProvider) && state.hasValue) {
       final notifier = ref.read(_stateProvider.notifier);
-      notifier.updateStatus(arg.orderId, value.status);
+      notifier.updateStatus(arg.orderId, state.value!.status);
     }
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
   }
 
   Future<void> onAcceptOrderPrice(BuildContext context) async {
@@ -448,24 +454,39 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onAcceptPriceItems(BuildContext context) async {
-    // Use existing accept order logic which handles price acceptance
-    final statusDateChanged = await acceptOrder(context);
+    // Use acceptOrderPrice endpoint specifically for price acceptance
+    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
+    final response = await OrdersController.acceptOrderPrice(arg.orderId);
+    _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
+    
+    if (!context.mounted) return;
 
-    if (statusDateChanged == null) return;
-
-    /// Update the state of the orderDetails tied to this page.
-    final value = state.value!.copyWith(
-      status: RegularOrderStatus.$Accepted,
-    );
-    state = AsyncData(value);
-
-    if (ref.exists(_stateProvider)) {
-      final notifier = ref.read(_stateProvider.notifier);
-      notifier.updateStatus(arg.orderId, value.status);
+    if (response.hasError) {
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+      return;
     }
 
-    // Refresh order details to get updated price data from backend
-    ref.invalidateSelf();
+    showSnackBar(
+      'Price accepted successfully!',
+      SnackBarType.success,
+    );
+
+    // Give backend a moment to process then fetch fresh data
+    await Future.delayed(const Duration(milliseconds: 300));
+    
+    // Fetch fresh data from backend with all updated fields
+    _mainNotifier.updateSilentlyReloading(true);
+    state = await AsyncValue.guard(
+        () async => await fetchData(arg, forceFresh: true));
+    _mainNotifier.updateSilentlyReloading(false);
+
+    if (ref.exists(_stateProvider) && state.hasValue) {
+      final notifier = ref.read(_stateProvider.notifier);
+      notifier.updateStatus(arg.orderId, state.value!.status);
+    }
 
     // Invalidate pending actions to refresh home screen
     ref.invalidate(pendingActionsProvider);
