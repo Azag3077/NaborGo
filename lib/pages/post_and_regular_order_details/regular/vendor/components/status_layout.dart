@@ -633,7 +633,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Ready to start? Click below when you begin.',
+                  'You can start the order once you\'re ready to begin.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
@@ -641,62 +641,6 @@ class VendorOrderStatusLayout extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-            action: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                gradient: LinearGradient(
-                  colors: [epicBlue, const Color(0xFF0B5AB8)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: epicBlue.withValues(alpha: 0.25),
-                    offset: Offset(0, 3.h),
-                    blurRadius: 8.r,
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: isMarkingInProgress ? null : onMarkInProgress,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    alignment: Alignment.center,
-                    child: isMarkingInProgress
-                        ? SizedBox(
-                            height: 18.h,
-                            width: 18.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5.w,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.play_circle_rounded,
-                                color: Colors.white,
-                                size: 18.sp,
-                              ),
-                              SizedBox(width: 6.w),
-                              Text(
-                                'Start Order',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.spMin,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
-                ),
-              ),
             ),
           );
         }
