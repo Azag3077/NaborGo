@@ -187,85 +187,45 @@ class CustomerOrderStatusLayout extends StatelessWidget {
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  'Price Agreed',
+                Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      const TextSpan(
+                        text: 'Price agreed: ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: epicBlue.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            details.price!.toPrice(),
+                            style: TextStyle(
+                              fontSize: 13.5.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: epicBlue,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   style: TextStyle(
                     fontSize: 16.spMin,
-                    fontWeight: FontWeight.w700,
                     color: epicBlue,
+                    height: 1.3,
                   ),
                 ),
                 SizedBox(height: 4.h),
-                if (details.priceLastProposedByCurrentUser)
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        _BoldTextSpan(username),
-                        const TextSpan(text: ' agreed to your price of '),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 2.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: epicBlue.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6.r),
-                            ),
-                            child: Text(
-                              details.price!.toPrice(),
-                              style: TextStyle(
-                                fontSize: 13.5.spMin,
-                                fontWeight: FontWeight.w700,
-                                color: epicBlue,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    style: TextStyle(
-                      fontSize: 14.spMin,
-                      color: Colors.black.withValues(alpha: 0.7),
-                      height: 1.3,
-                    ),
-                  )
-                else
-                  Text.rich(
-                    TextSpan(
-                      text: 'You agreed to the price of ',
-                      children: <InlineSpan>[
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 2.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: epicBlue.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6.r),
-                            ),
-                            child: Text(
-                              details.price!.toPrice(),
-                              style: TextStyle(
-                                fontSize: 13.5.spMin,
-                                fontWeight: FontWeight.w700,
-                                color: epicBlue,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const TextSpan(text: '.'),
-                      ],
-                    ),
-                    style: TextStyle(
-                      fontSize: 14.spMin,
-                      color: Colors.black.withValues(alpha: 0.7),
-                      height: 1.3,
-                    ),
-                  ),
                 SizedBox(height: 2.h),
                 Text(
                   'They\'ll mark as in-progress once they arrive.',
