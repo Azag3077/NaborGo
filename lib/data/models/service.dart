@@ -11,6 +11,7 @@ class Service {
   final String iconUrl;
   final Color iconBgColor;
   final bool? isLikelyFixedPricing;
+  final bool? needsPhysicalInspection;
 
   Service({
     required this.id,
@@ -21,6 +22,7 @@ class Service {
     required this.iconUrl,
     required this.iconBgColor,
     this.isLikelyFixedPricing,
+    this.needsPhysicalInspection,
   });
 
   factory Service.fromJson(Map<String, dynamic> json) {
@@ -33,6 +35,7 @@ class Service {
       iconUrl: json['iconUrl'] ?? '',
       iconBgColor: Color(int.tryParse(json['iconBackgroundColorHex'] ?? '')  ?? 0xFFE8F5FF),
       isLikelyFixedPricing: json['isLikelyFixedPricing'],
+      needsPhysicalInspection: json['needsPhysicalInspection'],
     );
   }
 }

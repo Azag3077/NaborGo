@@ -34,7 +34,7 @@ class PricingSection extends ConsumerStatefulWidget {
     required this.onPricingTypeChanged,
     required this.onStartingPriceChanged,
     required this.onPriceItemsChanged,
-    this.isLikelyFixedPricing,
+    this.needsPhysicalInspection,
   });
 
   final int? serviceId;
@@ -48,7 +48,7 @@ class PricingSection extends ConsumerStatefulWidget {
   final Function(
           List<String> names, List<double> amounts, List<bool> isNegotiables)
       onPriceItemsChanged;
-  final bool? isLikelyFixedPricing;
+  final bool? needsPhysicalInspection;
 
   @override
   ConsumerState<PricingSection> createState() => _PricingSectionState();
@@ -71,14 +71,23 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
   void didUpdateWidget(PricingSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.serviceId != widget.serviceId) {
-      _fetchTemplates();
-      // Auto-select pricing type based on isLikelyFixedPricing
-      if (widget.pricingType == null && widget.isLikelyFixedPricing != null) {
-        final defaultPricingType = widget.isLikelyFixedPricing == true
+      // Auto-select pricing type based on needsPhysicalInspection
+      if (widget.pricingType == null &&
+          widget.needsPhysicalInspection != null) {
+        final defaultPricingType = widget.needsPhysicalInspection == true
             ? VendorServicePricingType.fixed
-            : VendorServicePricingType.startingFrom;
-        widget.onPricingTypeChanged(defaultPricingType);
+            : null;
+        if (defaultPricingType != null) {
+          widget.onPricingTypeChanged(defaultPricingType);
+        }
       }
+      // Fetch templates after pricing type is set
+      _fetchTemplates();
+    }
+    // Fetch templates when switching to fixed pricing
+    if (oldWidget.pricingType != widget.pricingType &&
+        widget.pricingType == VendorServicePricingType.fixed) {
+      _fetchTemplates();
     }
     // Only reinitialize controllers if the list length changed
     // Don't reinitialize on every value change to preserve typing
@@ -299,51 +308,60 @@ class _PricingSectionState extends ConsumerState<PricingSection> {
 
   Widget _buildPricingTypeButton(
       String label, VendorServicePricingType type, bool isSelected) {
+    // Disable "Starting From" button if needsPhysicalInspection is true
+    final isDisabled = widget.needsPhysicalInspection == true &&
+        type == VendorServicePricingType.startingFrom;
+
     return InkWell(
-      onTap: () {
-        if (isSelected) {
-          widget.onPricingTypeChanged(null);
-        } else {
-          widget.onPricingTypeChanged(type);
-          if (type == VendorServicePricingType.fixed &&
-              widget.serviceId != null) {
-            _fetchTemplates();
-          }
-        }
-      },
+      onTap: isDisabled
+          ? null
+          : () {
+              if (isSelected) {
+                widget.onPricingTypeChanged(null);
+              } else {
+                widget.onPricingTypeChanged(type);
+                if (type == VendorServicePricingType.fixed &&
+                    widget.serviceId != null) {
+                  _fetchTemplates();
+                }
+              }
+            },
       borderRadius: BorderRadius.circular(8.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
-        decoration: BoxDecoration(
-          color: isSelected ? epicBlue.withOpacity(0.1) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: isSelected ? epicBlue : Colors.grey[300]!,
-            width: isSelected ? 2 : 1,
+      child: Opacity(
+        opacity: isDisabled ? 0.5 : 1.0,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
+          decoration: BoxDecoration(
+            color: isSelected ? epicBlue.withOpacity(0.1) : Colors.grey[100],
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: isSelected ? epicBlue : Colors.grey[300]!,
+              width: isSelected ? 2 : 1,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isSelected ? Icons.check_circle : Icons.circle_outlined,
-              color: isSelected ? epicBlue : Colors.grey[400],
-              size: 18.r,
-            ),
-            6.0.horizontalSpace,
-            Flexible(
-              child: Text(
-                label,
-                style: _textStyleSmall.copyWith(
-                  color: isSelected ? epicBlue : Colors.grey[700],
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? Icons.check_circle : Icons.circle_outlined,
+                color: isSelected ? epicBlue : Colors.grey[400],
+                size: 18.r,
               ),
-            ),
-          ],
+              6.0.horizontalSpace,
+              Flexible(
+                child: Text(
+                  label,
+                  style: _textStyleSmall.copyWith(
+                    color: isSelected ? epicBlue : Colors.grey[700],
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
