@@ -228,7 +228,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                 SizedBox(height: 4.h),
                 SizedBox(height: 2.h),
                 Text(
-                  'They\'ll mark as in-progress once they arrive.',
+                  'The ${details.serviceAgentNoun?.toLowerCase() ?? 'service agent'} will mark as in-progress once they arrive.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
