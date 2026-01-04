@@ -7,7 +7,7 @@ class ServicePriceItemTemplate {
     required this.isActive,
   });
 
-  final String id;
+  final int id;
   final int serviceId;
   final String name;
   final int sortOrder;
