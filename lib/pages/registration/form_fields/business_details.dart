@@ -251,12 +251,13 @@ class FormFieldsPage extends ConsumerWidget {
                   key: ValueKey(stableId),
                   count: entry.key + 1,
                   service: entry.value,
-                  onServiceSelected: (id, name, isLikelyFixedPricing) =>
+                  onServiceSelected: (id, name, needsPhysicalInspection) =>
                       vendorNotifier.updateService(
-                          index: entry.key,
-                          id: id,
-                          name: name,
-                          isLikelyFixedPricing: isLikelyFixedPricing),
+                    index: entry.key,
+                    id: id,
+                    name: name,
+                    needsPhysicalInspection: needsPhysicalInspection,
+                  ),
                   onDescriptionChanged: (value) => vendorNotifier.updateService(
                       index: entry.key, description: value),
                   onRemoveField: state.services.length == 1
@@ -489,7 +490,7 @@ class ServicePicker extends StatefulWidget {
   final ValueChanged<Set<String>>? onMediaChanged;
   final VoidCallback? onRemoveField;
   final ValueChanged<String> onDescriptionChanged;
-  final Function(int id, String name, bool? isLikelyFixedPricing)
+  final Function(int id, String name, bool? needsPhysicalInspection)
       onServiceSelected;
   final Function({
     VendorServicePricingType? pricingType,
@@ -534,7 +535,7 @@ class _ServicePickerState extends State<ServicePicker> {
 
     if (!context.mounted || result is! Service) return;
     widget.onServiceSelected(
-        result.id, result.name, result.isLikelyFixedPricing);
+        result.id, result.name, result.needsPhysicalInspection);
   }
 
   @override
@@ -715,7 +716,7 @@ class _ServicePickerState extends State<ServicePicker> {
             priceItemAmounts: widget.service?.priceItemAmounts ?? [],
             priceItemIsNegotiables:
                 widget.service?.priceItemIsNegotiables ?? [],
-            isLikelyFixedPricing: widget.service?.isLikelyFixedPricing,
+            needsPhysicalInspection: widget.service?.needsPhysicalInspection,
             onPricingTypeChanged: (type) {
               widget.onPricingChanged(
                 pricingType: type,
@@ -794,7 +795,7 @@ class SelectedService {
     this.priceItemNames = const [],
     this.priceItemAmounts = const [],
     this.priceItemIsNegotiables = const [],
-    this.isLikelyFixedPricing,
+    this.needsPhysicalInspection,
   });
 
   final String uid;
@@ -807,7 +808,7 @@ class SelectedService {
   final List<String> priceItemNames;
   final List<double> priceItemAmounts;
   final List<bool> priceItemIsNegotiables;
-  final bool? isLikelyFixedPricing;
+  final bool? needsPhysicalInspection;
 
   SelectedService copyWith({
     String? uid,
@@ -820,7 +821,7 @@ class SelectedService {
     List<String>? priceItemNames,
     List<double>? priceItemAmounts,
     List<bool>? priceItemIsNegotiables,
-    bool? isLikelyFixedPricing,
+    bool? needsPhysicalInspection,
   }) {
     return SelectedService(
       uid: uid ?? this.uid,
@@ -834,7 +835,8 @@ class SelectedService {
       priceItemAmounts: priceItemAmounts ?? this.priceItemAmounts,
       priceItemIsNegotiables:
           priceItemIsNegotiables ?? this.priceItemIsNegotiables,
-      isLikelyFixedPricing: isLikelyFixedPricing ?? this.isLikelyFixedPricing,
+      needsPhysicalInspection:
+          needsPhysicalInspection ?? this.needsPhysicalInspection,
     );
   }
 }
