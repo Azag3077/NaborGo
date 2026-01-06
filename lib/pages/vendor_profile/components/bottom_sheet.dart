@@ -147,6 +147,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     this.vendorPricing,
     this.existingOrderData,
     this.isNegotiationMode = false,
+    this.isEditingExistingOrder = false,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
@@ -156,6 +157,8 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>>?
       existingOrderData; // existing price items with quantities
   final bool isNegotiationMode; // true when negotiating existing order
+  final bool
+      isEditingExistingOrder; // true when editing an existing order (not for pre-selection)
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -523,35 +526,34 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     // Only include price items when negotiating or creating new order (not when editing order)
     // widget.data == null means creating new order, not editing
     List<Map<String, dynamic>>? priceItems;
-    if (_selectedQuantities.isNotEmpty && 
+    if (_selectedQuantities.isNotEmpty &&
         (widget.isNegotiationMode || widget.data == null)) {
-      priceItems = _selectedQuantities.entries
-          .map((e) {
-            // Get the existing order item data
-            final existingItem = widget.existingOrderData?.firstWhere(
-              (item) => item['vendorServicePriceItemId'] == e.key,
-              orElse: () => {},
-            );
-            
-            // Get default amount from vendor pricing if no negotiated price
-            double? defaultAmount;
-            if (!_negotiablePrices.containsKey(e.key) && widget.vendorPricing != null) {
-              final priceItem = widget.vendorPricing!.priceItems
-                  .firstWhere((item) => item.id == e.key);
-              defaultAmount = priceItem.amount;
-            }
-            
-            return {
-              // Include existing id if updating
-              if (existingItem != null && existingItem.containsKey('id'))
-                'Id': existingItem['id'],
-              'VendorServicePriceItemId': e.key,
-              'Quantity': e.value,
-              // Use negotiated price, or default amount from vendor pricing
-              'NegotiableAmount': _negotiablePrices[e.key] ?? defaultAmount,
-            };
-          })
-          .toList();
+      priceItems = _selectedQuantities.entries.map((e) {
+        // Get the existing order item data
+        final existingItem = widget.existingOrderData?.firstWhere(
+          (item) => item['vendorServicePriceItemId'] == e.key,
+          orElse: () => {},
+        );
+
+        // Get default amount from vendor pricing if no negotiated price
+        double? defaultAmount;
+        if (!_negotiablePrices.containsKey(e.key) &&
+            widget.vendorPricing != null) {
+          final priceItem = widget.vendorPricing!.priceItems
+              .firstWhere((item) => item.id == e.key);
+          defaultAmount = priceItem.amount;
+        }
+
+        return {
+          // Include existing id if updating
+          if (existingItem != null && existingItem.containsKey('id'))
+            'Id': existingItem['id'],
+          'VendorServicePriceItemId': e.key,
+          'Quantity': e.value,
+          // Use negotiated price, or default amount from vendor pricing
+          'NegotiableAmount': _negotiablePrices[e.key] ?? defaultAmount,
+        };
+      }).toList();
     }
 
     widget.onConfirmOrder(datetime, comment, state.filePaths.toList(),
@@ -761,54 +763,53 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
             10.0.verticalSpace,
             InkWell(
               onTap: () => _showAttachmentOptions(context, notifier),
-            borderRadius: BorderRadius.circular(12.0.r),
-            child: Container(
-              padding:
-                  EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(12.0.r),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(8.0.sp),
-                    decoration: BoxDecoration(
-                      color: epicBlue.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.attach_file,
-                      size: 20.0.sp,
-                      color: epicBlue,
-                    ),
-                  ),
-                  12.0.horizontalSpace,
-                  Expanded(
-                    child: Text(
-                      state.filePaths.isEmpty
-                          ? 'Attach images (Optional)'
-                          : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
-                      style: TextStyle(
-                        fontSize: 14.0.spMin,
-                        fontWeight: FontWeight.w500,
-                        color: state.filePaths.isEmpty
-                            ? Colors.grey.shade600
-                            : Colors.black87,
+              borderRadius: BorderRadius.circular(12.0.r),
+              child: Container(
+                padding:
+                    EdgeInsets.symmetric(vertical: 12.0.h, horizontal: 14.0.w),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(12.0.r),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(8.0.sp),
+                      decoration: BoxDecoration(
+                        color: epicBlue.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.attach_file,
+                        size: 20.0.sp,
+                        color: epicBlue,
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    size: 14.0.sp,
-                    color: Colors.grey.shade400,
-                  ),
-                ],
+                    12.0.horizontalSpace,
+                    Expanded(
+                      child: Text(
+                        state.filePaths.isEmpty
+                            ? 'Attach images (Optional)'
+                            : '${state.filePaths.length} image${state.filePaths.length > 1 ? 's' : ''} attached',
+                        style: TextStyle(
+                          fontSize: 14.0.spMin,
+                          fontWeight: FontWeight.w500,
+                          color: state.filePaths.isEmpty
+                              ? Colors.grey.shade600
+                              : Colors.black87,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14.0.sp,
+                      color: Colors.grey.shade400,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          10.0.verticalSpace,
-
+            10.0.verticalSpace,
             ...state.filePaths.map((path) {
               return FileDetailsContainer(
                 image: path,
@@ -820,7 +821,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           // Price Items Selection (for Fixed Pricing)
           // Only show when negotiating or creating new order, not when editing
           // widget.data == null means creating new order, not editing
-          if (widget.vendorPricing?.isFixed == true && 
+          if (widget.vendorPricing?.isFixed == true &&
               (widget.isNegotiationMode || widget.data == null)) ...[
             16.0.verticalSpace,
             Text(
@@ -842,7 +843,8 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                     if (quantity > 0) {
                       // If already selected, unselect (set to 0)
                       // Don't allow removing the last item when negotiating
-                      if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                      if (widget.isNegotiationMode &&
+                          _selectedQuantities.length == 1) {
                         return; // Can't remove last item
                       }
                       _selectedQuantities.remove(item.id);
@@ -956,7 +958,9 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                         setState(() {
                                           if (quantity == 1) {
                                             // Don't allow removing the last item when negotiating
-                                            if (widget.isNegotiationMode && _selectedQuantities.length == 1) {
+                                            if (widget.isNegotiationMode &&
+                                                _selectedQuantities.length ==
+                                                    1) {
                                               return; // Can't remove last item
                                             }
                                             _selectedQuantities.remove(item.id);
@@ -1267,7 +1271,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           CustomFilledButton(
             text: widget.isNegotiationMode
                 ? 'Submit Counter Offer'
-                : (widget.existingOrderData != null
+                : (widget.isEditingExistingOrder
                     ? 'Update'
                     : Work4MeText.continueStr),
             isDisabled: !widget.isNegotiationMode &&
