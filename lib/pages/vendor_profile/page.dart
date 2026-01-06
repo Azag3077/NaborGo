@@ -819,13 +819,16 @@ class _JobsCompletedCard extends StatelessWidget {
 
 void _showPricingDetails(BuildContext context, VendorPricing pricing,
     WidgetRef ref, (String, int, String) arg) {
+  // Store the parent context to use after modal is closed
+  final parentContext = context;
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => Container(
+    builder: (modalContext) => Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.8,
+        maxHeight: MediaQuery.of(modalContext).size.height * 0.8,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -893,7 +896,7 @@ void _showPricingDetails(BuildContext context, VendorPricing pricing,
                   ),
                 ),
                 IconButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(modalContext),
                   icon: Icon(Icons.close_rounded, color: Colors.grey.shade600),
                 ),
               ],
@@ -966,12 +969,19 @@ void _showPricingDetails(BuildContext context, VendorPricing pricing,
                       pricing.priceItems.isNotEmpty) ...[
                     ...pricing.priceItems.where((item) => item.isActive).map(
                           (item) => GestureDetector(
-                            onTap: () {
-                              Navigator.pop(context);
-                              ref
-                                  .read(vendorProfileFutureNotifierProvider(arg)
-                                      .notifier)
-                                  .onRequest(context, selectedPriceItem: item);
+                            onTap: () async {
+                              Navigator.pop(modalContext);
+                              // Wait for modal to fully close before opening the next one
+                              await Future.delayed(
+                                  const Duration(milliseconds: 300));
+                              if (parentContext.mounted) {
+                                ref
+                                    .read(
+                                        vendorProfileFutureNotifierProvider(arg)
+                                            .notifier)
+                                    .onRequest(parentContext,
+                                        selectedPriceItem: item);
+                              }
                             },
                             child: Container(
                               margin: EdgeInsets.only(bottom: 12.h),
