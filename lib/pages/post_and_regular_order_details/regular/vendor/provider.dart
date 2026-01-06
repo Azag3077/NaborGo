@@ -101,7 +101,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
 
     // Give backend a moment to process then fetch fresh data
     await Future.delayed(const Duration(milliseconds: 300));
-    
+
     // Fetch fresh data from backend with all updated fields
     _mainNotifier.updateSilentlyReloading(true);
     state = await AsyncValue.guard(
@@ -364,7 +364,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
 
     // Get vendor service ID from order details
     final vendorServiceId = orderDetails.vendorServiceId;
-    
+
     if (vendorServiceId == null) {
       showSnackBar(
         'Unable to load service information. Please contact support.',
@@ -399,6 +399,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
         vendorPricing: vendorPricing,
         existingOrderData: orderDetails.priceItems,
         isNegotiationMode: true,
+        isEditingExistingOrder: true,
         onConfirmOrder: (
           DateTime? startDate,
           String? requestMessage,
@@ -458,7 +459,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
     final response = await OrdersController.acceptOrderPrice(arg.orderId);
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
-    
+
     if (!context.mounted) return;
 
     if (response.hasError) {
@@ -476,7 +477,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
 
     // Give backend a moment to process then fetch fresh data
     await Future.delayed(const Duration(milliseconds: 300));
-    
+
     // Fetch fresh data from backend with all updated fields
     _mainNotifier.updateSilentlyReloading(true);
     state = await AsyncValue.guard(

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:country_state_city/country_state_city.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../data/models/bank.dart';
+import '../data/models/nigerian_location.dart';
 import '../data/models/order_pending_action.dart';
 import '../data/models/user.dart';
 import '../data/network/api_services/notifications.dart';
@@ -15,13 +15,23 @@ final userProfileProvider = StateProvider<UserProfile?>((_) => null);
 
 final positionStateProvider = StateProvider<Position?>((_) => null);
 
-final statesFutureProvider =
-    FutureProvider<List<State>>((_) async => await getStatesOfCountry('NG'));
+final statesFutureProvider = FutureProvider<List<NigerianState>>((_) async {
+  final str = await rootBundle.loadString('assets/jsons/states_lgas.json');
+  final Map<String, dynamic> data = jsonDecode(str);
+  return data.entries
+      .map((entry) => NigerianState.fromJson(entry.key, entry.value))
+      .toList()
+    ..sort((a, b) => a.name.compareTo(b.name));
+});
 
-final citiesFutureProvider = FutureProvider<List<City>>((ref) async {
-  final state = ref.watch(selectedStateProvider);
-  if (state == null) return List.empty();
-  return await getStateCities(state.countryCode, state.isoCode);
+final localGovernmentsFutureProvider =
+    FutureProvider<List<LocalGovernment>>((ref) async {
+  final selectedState = ref.watch(selectedStateProvider);
+  if (selectedState == null) return [];
+  
+  return selectedState.lgas
+      .map((lga) => LocalGovernment(name: lga, state: selectedState.name))
+      .toList();
 });
 
 final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
@@ -29,7 +39,7 @@ final allBanksFutureProvider = FutureProvider<List<Bank>>((_) async {
   return (jsonDecode(str) as Map).entries.map(Bank.fromEntry).toList();
 });
 
-final selectedStateProvider = StateProvider<State?>((_) => null);
+final selectedStateProvider = StateProvider<NigerianState?>((_) => null);
 
 // Cache for last pending action to prevent banner flickering
 final lastPendingActionProvider =

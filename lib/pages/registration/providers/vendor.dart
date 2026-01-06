@@ -1,6 +1,4 @@
-import 'package:country_state_city/models/city.dart';
-import 'package:country_state_city/models/state.dart';
-import 'package:flutter/material.dart' hide State;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/list_view.dart';
@@ -8,6 +6,7 @@ import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/bank.dart';
+import '../../../data/models/nigerian_location.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
 import '../../../routers/router.dart';
@@ -148,27 +147,26 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   }
 
   Future<void> onTapState(BuildContext context) async {
-    final state = await showModalBottomSheet<State?>(
+    final selectedState = await showModalBottomSheet<NigerianState?>(
       context: context,
       elevation: 0,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => AsyncListViewBottomSheet<State>(
+      builder: (_) => AsyncListViewBottomSheet<NigerianState>(
         title: 'Select State',
         provider: statesFutureProvider,
         textBuilder: (state) => state.name,
         isSelected: (state) => state.name == this.state.state,
         filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
-        sort: (a, b) => a.name.compareTo(b.name),
       ),
     );
 
-    if (!context.mounted || state is! State) return;
+    if (!context.mounted || selectedState == null) return;
 
-    if (this.state.state != state.name) {
-      ref.read(selectedStateProvider.notifier).state = state;
-      this.state = this.state.copyWith(state: state.name);
+    if (this.state.state != selectedState.name) {
+      ref.read(selectedStateProvider.notifier).state = selectedState;
+      this.state = this.state.copyWith(state: selectedState.name);
       this.state = this.state.copyWith(removeCity: true);
     }
   }
@@ -178,25 +176,24 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       return showSnackBar('Please select a state first');
     }
 
-    final city = await showModalBottomSheet<City?>(
+    final lga = await showModalBottomSheet<LocalGovernment?>(
       context: context,
       elevation: 0,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => AsyncListViewBottomSheet<City>(
+      builder: (_) => AsyncListViewBottomSheet<LocalGovernment>(
         title: 'Select Local Government',
-        provider: citiesFutureProvider,
-        textBuilder: (city) => city.name,
-        isSelected: (city) => city.name == state.city,
+        provider: localGovernmentsFutureProvider,
+        textBuilder: (lga) => lga.name,
+        isSelected: (lga) => lga.name == state.city,
         filterItems: (e, s) => e.name.toLowerCase().contains(s.toLowerCase()),
-        sort: (a, b) => a.name.compareTo(b.name),
       ),
     );
 
-    if (!context.mounted || city is! City) return;
+    if (!context.mounted || lga == null) return;
 
-    state = state.copyWith(city: city.name);
+    state = state.copyWith(city: lga.name);
   }
 
   Future<void> createVendorRegister(BuildContext context) async {

@@ -177,7 +177,7 @@ class FormFieldsPage extends ConsumerWidget {
                   onPressed: state.state == null
                       ? null
                       : () => vendorNotifier.onTapLocalGovernment(context),
-                  leading: ref.watch(citiesFutureProvider).when(
+                  leading: ref.watch(localGovernmentsFutureProvider).when(
                         data: (_) => null,
                         loading: () => SizedBox.square(
                           dimension: 20.0.w,

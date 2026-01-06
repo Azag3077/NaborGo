@@ -112,6 +112,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
         ),
         vendorPricing: vendorPricing,
         existingOrderData: orderDetails.priceItems,
+        isEditingExistingOrder: true,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
                 negotiableAmount) =>
             _handleRequest(context, selectedDate, text, filePaths, address,
@@ -399,7 +400,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
 
     // Give backend a moment to process then fetch fresh data
     await Future.delayed(const Duration(milliseconds: 300));
-    
+
     // Fetch fresh data from backend with all updated fields
     _mainNotifier.updateSilentlyReloading(true);
     state = await AsyncValue.guard(
