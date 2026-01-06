@@ -57,7 +57,8 @@ class _AsyncProfileNotifier
 
   void onViewOnMap(String address) => openAddressOnMap(address);
 
-  Future<void> onRequest(BuildContext context) async {
+  Future<void> onRequest(BuildContext context,
+      {PriceItem? selectedPriceItem}) async {
     _getUserCurrentPosition();
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'order this service')) return;
@@ -81,6 +82,18 @@ class _AsyncProfileNotifier
       return;
     }
 
+    // If a specific price item was selected, pre-populate it
+    List<Map<String, dynamic>>? preSelectedPriceItems;
+    if (selectedPriceItem != null) {
+      preSelectedPriceItems = [
+        {
+          'vendorServicePriceItemId': selectedPriceItem.id,
+          'quantity': 1,
+          'amount': selectedPriceItem.amount,
+        }
+      ];
+    }
+
     await showModalBottomSheet(
       context: context,
       sheetAnimationStyle: AnimationStyle(
@@ -90,6 +103,7 @@ class _AsyncProfileNotifier
       isScrollControlled: true,
       builder: (_) => BookADateBottomSheet(
         vendorPricing: state.value?.vendorPricing,
+        existingOrderData: preSelectedPriceItems,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
                 negotiableAmount) =>
             _handleRequest(context, selectedDate, text, filePaths, address,

@@ -299,7 +299,11 @@ class VendorProfilePage extends ConsumerWidget {
                             ),
                           ),
                           8.0.verticalSpace,
-                          _PricingCard(pricing: profile.vendorPricing!),
+                          _PricingCard(
+                            pricing: profile.vendorPricing!,
+                            ref: ref,
+                            arg: (id, serviceId, agentNoun),
+                          ),
                           16.0.verticalSpace,
                         ],
 
@@ -813,7 +817,8 @@ class _JobsCompletedCard extends StatelessWidget {
   }
 }
 
-void _showPricingDetails(BuildContext context, VendorPricing pricing) {
+void _showPricingDetails(BuildContext context, VendorPricing pricing,
+    WidgetRef ref, (String, int, String) arg) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -960,92 +965,138 @@ void _showPricingDetails(BuildContext context, VendorPricing pricing) {
                   ] else if (pricing.isFixed &&
                       pricing.priceItems.isNotEmpty) ...[
                     ...pricing.priceItems.where((item) => item.isActive).map(
-                          (item) => Container(
-                            margin: EdgeInsets.only(bottom: 12.h),
-                            padding: EdgeInsets.all(16.w),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12.r),
-                              border: Border.all(color: Colors.grey.shade200),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.03),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 6.w,
-                                  height: 50.h,
-                                  decoration: BoxDecoration(
-                                    color: epicBlue,
-                                    borderRadius: BorderRadius.circular(3.r),
+                          (item) => GestureDetector(
+                            onTap: () {
+                              Navigator.pop(context);
+                              ref
+                                  .read(vendorProfileFutureNotifierProvider(arg)
+                                      .notifier)
+                                  .onRequest(context, selectedPriceItem: item);
+                            },
+                            child: Container(
+                              margin: EdgeInsets.only(bottom: 12.h),
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(color: Colors.grey.shade200),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.03),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
                                   ),
-                                ),
-                                16.0.horizontalSpace,
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              item.name,
-                                              style: TextStyle(
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.black87,
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 6.w,
+                                    height: 50.h,
+                                    decoration: BoxDecoration(
+                                      color: epicBlue,
+                                      borderRadius: BorderRadius.circular(3.r),
+                                    ),
+                                  ),
+                                  16.0.horizontalSpace,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                item.name,
+                                                style: TextStyle(
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.black87,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          if (item.isNegotiable) ...[
-                                            8.0.horizontalSpace,
+                                            if (item.isNegotiable) ...[
+                                              8.0.horizontalSpace,
+                                              Container(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 8.w,
+                                                  vertical: 4.h,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      epicBlue.withOpacity(0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          6.r),
+                                                  border: Border.all(
+                                                    color: epicBlue
+                                                        .withOpacity(0.3),
+                                                    width: 1,
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  'Negotiable',
+                                                  style: TextStyle(
+                                                    fontSize: 11.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: epicBlue,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                        6.0.verticalSpace,
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '₦${item.amount.toStringAsFixed(0)}',
+                                              style: TextStyle(
+                                                fontSize: 20.sp,
+                                                fontWeight: FontWeight.w800,
+                                                color: epicBlue,
+                                              ),
+                                            ),
+                                            const Spacer(),
                                             Container(
                                               padding: EdgeInsets.symmetric(
-                                                horizontal: 8.w,
-                                                vertical: 4.h,
+                                                horizontal: 12.w,
+                                                vertical: 6.h,
                                               ),
                                               decoration: BoxDecoration(
-                                                color:
-                                                    epicBlue.withOpacity(0.1),
+                                                color: epicBlue,
                                                 borderRadius:
-                                                    BorderRadius.circular(6.r),
-                                                border: Border.all(
-                                                  color:
-                                                      epicBlue.withOpacity(0.3),
-                                                  width: 1,
-                                                ),
+                                                    BorderRadius.circular(8.r),
                                               ),
-                                              child: Text(
-                                                'Negotiable',
-                                                style: TextStyle(
-                                                  fontSize: 11.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: epicBlue,
-                                                ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    'Request',
+                                                    style: TextStyle(
+                                                      fontSize: 12.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                  4.0.horizontalSpace,
+                                                  Icon(
+                                                    Icons.arrow_forward_rounded,
+                                                    color: Colors.white,
+                                                    size: 12.sp,
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ],
-                                        ],
-                                      ),
-                                      6.0.verticalSpace,
-                                      Text(
-                                        '₦${item.amount.toStringAsFixed(0)}',
-                                        style: TextStyle(
-                                          fontSize: 20.sp,
-                                          fontWeight: FontWeight.w800,
-                                          color: epicBlue,
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -1109,13 +1160,16 @@ void _showPricingDetails(BuildContext context, VendorPricing pricing) {
 }
 
 // Pricing Card Widget
-class _PricingCard extends StatelessWidget {
-  const _PricingCard({required this.pricing});
+class _PricingCard extends ConsumerWidget {
+  const _PricingCard(
+      {required this.pricing, required this.ref, required this.arg});
 
   final VendorPricing pricing;
+  final WidgetRef ref;
+  final (String, int, String) arg;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
@@ -1216,7 +1270,7 @@ class _PricingCard extends StatelessWidget {
           if (pricing.isFixed) ...[
             12.0.horizontalSpace,
             GestureDetector(
-              onTap: () => _showPricingDetails(context, pricing),
+              onTap: () => _showPricingDetails(context, pricing, ref, arg),
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 decoration: BoxDecoration(
