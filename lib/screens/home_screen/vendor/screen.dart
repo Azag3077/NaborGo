@@ -155,8 +155,8 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                           ),
                         ),
                       ),
-                    // Pending action
-                    if (pendingActionAsync.hasValue && pendingAction == null)
+                    // Pending action - only show "All Caught Up" if documents are verified
+                    if (pendingActionAsync.hasValue && pendingAction == null && doc?.status.isApproved == true)
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
 
                     /// Announcement, MyOrders, MyEarnings, & MyActivities widget
@@ -166,13 +166,14 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            if (doc != null)
-                              AnnouncementContainer(
-                                doc: doc,
-                                userId: userProfile.id,
-                                onPressed: () =>
-                                    mainNotifier.onAnnouncement(context, doc),
-                              ),
+                            // Show banner when doc is null (NotFound) or when doc exists
+                            // This ensures vendors see the verification banner even if they haven't started
+                            AnnouncementContainer(
+                              doc: doc,
+                              userId: userProfile.id,
+                              onPressed: () =>
+                                  mainNotifier.onAnnouncement(context, doc),
+                            ),
 
                             /// My Orders
                             MyOrdersView(

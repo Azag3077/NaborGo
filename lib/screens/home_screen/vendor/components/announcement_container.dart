@@ -61,6 +61,9 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
   Widget build(BuildContext context) {
     final doc = widget.doc;
 
+    // If doc is null, it means the user hasn't started verification (NotFound error)
+    final bool notStarted = doc == null;
+
     final bool allUploaded = (doc?.isIdDocUploaded == true) &&
         (doc?.isPhotoFileUploaded == true) &&
         (doc?.isBvnUploaded == true);
@@ -152,19 +155,23 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    isRejected
-                        ? 'Documents rejected'
-                        : isPending
-                            ? 'Documents under review'
-                            : Work4MeText.announcement,
+                    notStarted
+                        ? 'Verify your identity'
+                        : isRejected
+                            ? 'Documents rejected'
+                            : isPending
+                                ? 'Documents under review'
+                                : Work4MeText.announcement,
                     style: Work4MeTextStyle.body2SemiBold,
                   ),
                   Text(
-                    isRejected
-                        ? 'Some of your documents were rejected. Please re-upload them to continue.'
-                        : isPending
-                            ? 'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.'
-                            : '',
+                    notStarted
+                        ? 'Complete identity verification to receive orders and get paid. Takes less than 2 minutes.'
+                        : isRejected
+                            ? 'Some of your documents were rejected. Please re-upload them to continue.'
+                            : isPending
+                                ? 'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.'
+                                : '',
                     style: Work4MeTextStyle.caption2Regular,
                   ),
                 ],
