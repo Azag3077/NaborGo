@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -541,11 +542,19 @@ class LoginStateNotifier extends StateNotifier<_State> {
       }
     } catch (e) {
       debugPrint('[${provider.name} Sign-In] Error: $e');
-      showSnackBar(
-        'Unable to login with ${provider.name} at the'
-        'moment, pls login with email and password',
-        SnackBarType.error,
-      );
+      
+      // Check if it's a Firebase auth exception with a specific message
+      if (e is FirebaseAuthException && e.code == 'account-exists-with-different-credential') {
+        showSnackBar(
+          e.message!,
+          SnackBarType.error,
+        );
+      } else {
+        showSnackBar(
+          'Unable to login with ${provider.name} at the moment, pls login with email and password',
+          SnackBarType.error,
+        );
+      }
 
       state = state.copyWith(
         googleIsLoading: false,
