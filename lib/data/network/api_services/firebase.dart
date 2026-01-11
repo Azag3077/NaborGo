@@ -48,10 +48,39 @@ class FirebaseAuthService {
   }
 
   Future<User?> _authenticateWithFirebase(AuthCredential credential) async {
-    UserCredential userCredential =
-        await _auth.signInWithCredential(credential);
+    try {
+      UserCredential userCredential =
+          await _auth.signInWithCredential(credential);
+      return userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'account-exists-with-different-credential') {
+        // Get the email from the error
+        final email = e.email;
+        if (email == null) rethrow;
 
-    return userCredential.user;
+        // Fetch sign-in methods for this email
+        final signInMethods = await _auth.fetchSignInMethodsForEmail(email);
+        
+        if (signInMethods.isEmpty) rethrow;
+
+        // Link the accounts
+        final existingUser = _auth.currentUser;
+        if (existingUser != null && existingUser.email == email) {
+          // User is already signed in with a different provider
+          // Link the new credential to the existing account
+          await existingUser.linkWithCredential(credential);
+          return existingUser;
+        } else {
+          // Need to sign in with the existing provider first
+          throw FirebaseAuthException(
+            code: 'account-exists-with-different-credential',
+            message: 'This email is already registered with ${signInMethods.first}. '
+                'Please sign in with that method first.',
+          );
+        }
+      }
+      rethrow;
+    }
   }
 
   Future<void> signOut() async {
