@@ -44,7 +44,7 @@ class OrderDetailsPageBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (pageArgs.isSharedPost) return AzagDeep(pageArgs.postId);
+    if (pageArgs.isSharedPost) return SharedPostDetailsLoader(pageArgs.postId);
 
     if (pageArgs.isRegularOrder) {
       return RegularOrderDetailsPage(
@@ -70,16 +70,16 @@ class OrderDetailsPageBuilder extends StatelessWidget {
   }
 }
 
-class AzagDeep extends ConsumerStatefulWidget {
-  const AzagDeep(this.postId, {super.key});
+class SharedPostDetailsLoader extends ConsumerStatefulWidget {
+  const SharedPostDetailsLoader(this.postId, {super.key});
 
   final int postId;
 
   @override
-  ConsumerState<AzagDeep> createState() => _AzagDeepState();
+  ConsumerState<SharedPostDetailsLoader> createState() => _SharedPostDetailsLoaderState();
 }
 
-class _AzagDeepState extends ConsumerState<AzagDeep> {
+class _SharedPostDetailsLoaderState extends ConsumerState<SharedPostDetailsLoader> {
   @override
   Widget build(BuildContext context) {
     final provider = sharedPostDetailsFutureProvider(widget.postId);
