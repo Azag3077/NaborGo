@@ -30,10 +30,6 @@
 	<string>Work4Me needs access to location when open.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>NaborGo needs access to face id for quick login?</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>NaborGo needs your location to show accurate availability to nearby customers, even when the app is in the background.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>NaborGo needs your location to show accurate availability to nearby customers, even when the app is in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NaborGo needs access to location when open.</string>
 	<key>NSPhotoLibraryUsageDescription </key>

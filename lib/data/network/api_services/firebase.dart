@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -18,7 +20,7 @@ class FirebaseAuthService {
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
-      return await _authenticateWithFirebase(credential);
+      return await _authenticateWithFirebase(credential, 'Google');
     } catch (e) {
       throw Exception('Login failed: $e');
     }
@@ -29,7 +31,7 @@ class FirebaseAuthService {
     if (result.status != LoginStatus.success) return null;
     final AuthCredential credential =
         FacebookAuthProvider.credential(result.accessToken!.tokenString);
-    return _authenticateWithFirebase(credential);
+    return _authenticateWithFirebase(credential, 'Facebook');
   }
 
   Future<User?> signInWithApple() async {
@@ -44,14 +46,31 @@ class FirebaseAuthService {
       idToken: credential.identityToken,
       accessToken: credential.authorizationCode,
     );
-    return _authenticateWithFirebase(appleCredential);
+    return _authenticateWithFirebase(appleCredential, 'Apple');
   }
 
-  Future<User?> _authenticateWithFirebase(AuthCredential credential) async {
-    UserCredential userCredential =
-        await _auth.signInWithCredential(credential);
-
-    return userCredential.user;
+  Future<User?> _authenticateWithFirebase(AuthCredential credential, String currentProvider) async {
+    try {
+      UserCredential userCredential =
+          await _auth.signInWithCredential(credential);
+      return userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'account-exists-with-different-credential') {
+        // User is trying to sign in with a different provider than they originally used
+        // Build list of alternative providers excluding the one they just tried
+        final allProviders = Platform.isAndroid 
+            ? ['Google', 'Facebook'] 
+            : ['Google', 'Facebook', 'Apple'];
+        final alternatives = allProviders.where((p) => p != currentProvider).toList();
+        final providerList = alternatives.join(' or ');
+        
+        throw FirebaseAuthException(
+          code: 'account-exists-with-different-credential',
+          message: 'This email is already registered. Sign in to it with $providerList.',
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<void> signOut() async {
