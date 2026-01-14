@@ -181,10 +181,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
       context: context,
       elevation: 0,
       clipBehavior: Clip.hardEdge,
-      builder: (_) {
+      builder: (bottomSheetContext) {
         return BiometricsBottomSheet(
-          onLater: () => _onLater(context),
-          onEnable: () => _onEnable(context),
+          onLater: () => _onLater(bottomSheetContext, context),
+          onEnable: () => _onEnable(bottomSheetContext, context),
         );
       },
     );
@@ -192,7 +192,10 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   // Signing dialog is provided by shared component `showSigningDialog`.
 
-  Future<void> _onLater(BuildContext context) async {
+  Future<void> _onLater(BuildContext bottomSheetContext, BuildContext parentContext) async {
+    // Close the bottom sheet first
+    pop(bottomSheetContext);
+    
     // User chose to skip biometric - update backend to false
     debugPrint('[Biometric] User skipped biometric setup');
     final response = await UserApiService.updateBiometricSetting(false);
@@ -202,8 +205,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
       debugPrint('[Biometric] Backend updated to disabled (user skipped)');
     }
     
-    if (!context.mounted) return;
-    _gotoHomePage(context);
+    if (!parentContext.mounted) return;
+    _gotoHomePage(parentContext);
   }
 
   void _gotoHomePage(BuildContext context) {
@@ -214,8 +217,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
     pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
   }
 
-  Future<void> _onEnable(BuildContext context) async {
-    pop(context);
+  Future<void> _onEnable(BuildContext bottomSheetContext, BuildContext parentContext) async {
+    pop(bottomSheetContext);
     final result = await authenticate();
 
     // On success, enable biometric and redirect immediately
@@ -235,8 +238,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
         debugPrint('[Biometric] Successfully updated backend');
       }
       
-      if (!context.mounted) return;
-      _gotoHomePage(context);
+      if (!parentContext.mounted) return;
+      _gotoHomePage(parentContext);
       return;
     }
 
@@ -244,8 +247,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
     late final String message;
     String pryActionButtonText = 'Try again';
     String? secActionButtonText = 'Skip for now';
-    Function(BuildContext) pryActionButtonCallback = _onEnable;
-    Function(BuildContext) secActionButtonCallback = _onLater;
+    Function(BuildContext, BuildContext) pryActionButtonCallback = _onEnable;
+    Function(BuildContext, BuildContext) secActionButtonCallback = _onLater;
 
     switch (result) {
       case AuthResult.canNotCheckBiometrics:
@@ -267,14 +270,14 @@ class LoginStateNotifier extends StateNotifier<_State> {
         return;
     }
 
-    if (!context.mounted) return;
+    if (!parentContext.mounted) return;
 
     return showModalBottomSheet(
-      context: context,
+      context: parentContext,
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) {
+      builder: (errorSheetContext) {
         return PopScope(
           canPop: false,
           child: Container(
@@ -353,7 +356,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
                         width: double.infinity,
                         height: 48.0.h,
                         child: ElevatedButton(
-                          onPressed: () => pryActionButtonCallback.call(context),
+                          onPressed: () => pryActionButtonCallback.call(errorSheetContext, parentContext),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: epicBlue,
                             foregroundColor: Colors.white,
@@ -378,7 +381,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
                           height: 48.0.h,
                           child: OutlinedButton(
                             onPressed: () =>
-                                secActionButtonCallback.call(context),
+                                secActionButtonCallback.call(errorSheetContext, parentContext),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.grey.shade700,
                               side: BorderSide(
@@ -551,7 +554,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
         );
       } else {
         showSnackBar(
-          'Unable to login with ${provider.name} at the moment, pls login with email and password',
+          'Unable to login with ${provider.name} at the moment.',
           SnackBarType.error,
         );
       }
