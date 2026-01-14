@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../utils/providers.dart';
-import '../../core/services/background_location_service.dart';
 import '../../core/services/fcm_helper.dart';
 import '../../core/services/geolocator_handler.dart';
 import '../../data/models/offer.dart';
@@ -14,7 +13,6 @@ import 'bottom_nav_visibility_provider.dart';
 
 class _Notifier extends Notifier<int> {
   final _geolocatorHandler = GeolocatorHandler();
-  final _backgroundLocationService = BackgroundLocationService();
 
   @override
   int build() {
@@ -28,34 +26,10 @@ class _Notifier extends Notifier<int> {
     await Future.delayed(const Duration(seconds: 1));
     await notificationPermission();
     await geolocatorPermission();
-    await _initBackgroundLocationService();
   }
 
   void _onDispose() {
     _geolocatorHandler.onDispose();
-    _backgroundLocationService.stopService();
-  }
-
-  Future<void> _initBackgroundLocationService() async {
-    try {
-      await _backgroundLocationService.initialize();
-
-      // Start background location service ONLY for vendors (not customers)
-      final userProfile = ref.read(userProfileProvider);
-      final isGuest = userProfile?.isGuest ?? true;
-      final isVendor = userProfile?.roleNames.first.isVendor ?? false;
-
-      if (!isGuest && isVendor) {
-        await _backgroundLocationService.startService();
-        debugPrint(
-            '[NavigationBar] Background location service started for vendor');
-      } else {
-        debugPrint(
-            '[NavigationBar] Background location service NOT started (customer or guest)');
-      }
-    } catch (e) {
-      debugPrint('[NavigationBar] Failed to init background location: $e');
-    }
   }
 
   Future<void> geolocatorPermission() async =>
