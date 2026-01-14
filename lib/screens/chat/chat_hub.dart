@@ -83,7 +83,6 @@ class ChatHub {
     final state = _connection.state;
     
     if (state == HubConnectionState.Connected) {
-      print('SignalR: Already connected, skipping...');
       return;
     }
     
@@ -94,7 +93,6 @@ class ChatHub {
     
     // If stuck in Disconnecting, wait and rebuild
     if (state == HubConnectionState.Disconnecting) {
-      print('SignalR: Connection stuck in Disconnecting state, rebuilding...');
       await Future.delayed(const Duration(seconds: 1));
       _buildConnection();
     }
@@ -135,7 +133,6 @@ class ChatHub {
     
     if (state == HubConnectionState.Disconnecting || 
         state == HubConnectionState.Disconnected) {
-      print('SignalR: Connection not active ($state). Reconnecting...');
       await reconnectWithNewToken();
     } else if (state != HubConnectionState.Connected && 
                state != HubConnectionState.Connecting) {
@@ -175,10 +172,7 @@ class ChatHub {
       print('SignalR: OrderStatusChangedAsync received - args: $args');
       if (args?.isNotEmpty ?? false) {
         final data = args!.first as Map<String, dynamic>;
-        print('SignalR: OrderStatusChangedAsync data: $data');
         callback(data);
-      } else {
-        print('SignalR: OrderStatusChangedAsync received but args empty');
       }
     });
   }
@@ -216,21 +210,16 @@ class ChatHub {
     _connection.off('IncrementUnattendedOrderCountAsync');
 
     if (_receiveMessageHandler != null) {
-      print('SignalR: Re-registering ReceiveMessage');
       onReceiveMessage(_receiveMessageHandler!);
     }
     if (_orderStatusChangedHandler != null) {
-      print('SignalR: Re-registering OrderStatusChangedAsync');
       onOrderStatusChanged(_orderStatusChangedHandler!);
     }
     if (_postDetailStatusChangedHandler != null) {
-      print('SignalR: Re-registering PostStatusChangedAsync');
       onPostDetailStatusChanged(_postDetailStatusChangedHandler!);
     }
     if (_unattendedOrderIncrementHandler != null) {
-      print('SignalR: Re-registering IncrementUnattendedOrderCountAsync');
       onUnattendedOrderCountIncremented(_unattendedOrderIncrementHandler!);
     }
-    print('SignalR: Handler re-registration complete');
   }
 }
