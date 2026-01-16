@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/network_error_widget.dart';
-import '../../../constants/color_constants.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/offer.dart';
 import '../../../data/models/orders.dart';
@@ -42,10 +39,11 @@ class VendorPostDetailsPage extends ConsumerWidget {
     Offer? offer;
     num? price;
     DateTime? acceptedDate;
-    RefreshCallback onRefresh;
-    bool isLoading;
+    RefreshCallback onRefresh = () async {};
+    bool isLoading = false;
     bool? expandBottomSheet;
     String? statusMessage;
+    bool skipSecondSwitch = false; // Flag to skip redundant fetching
 
     final provider = vendorPostOrderDetailsStateProvider(postId);
     final state = ref.watch(provider);
@@ -85,55 +83,54 @@ class VendorPostDetailsPage extends ConsumerWidget {
 
       case PostOrderDetailsRoutedFrom.notification:
       case PostOrderDetailsRoutedFrom.id:
-        final provider = vendorPostDetailsByIdFutureProvider;
-        final asyncValue = ref.watch(provider(postId));
-        onRefresh = () => ref.refresh(provider(postId).future);
+        // For notifications (including pending action banner) and direct ID navigation,
+        // fetch the order details directly since these are for orders that need action
+        final orderProvider = customerPostDetailsFutureProvider;
+        final orderAsyncValue = ref.watch(orderProvider(postId));
 
-        if (asyncValue.isLoading) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Task Details')),
-            body: Center(
-              child: CircularProgressIndicator(
-                color: epicBlue,
-                strokeCap: StrokeCap.round,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              ),
-            ),
-          );
+        final orderDetails = orderAsyncValue.valueOrNull;
+        orderId = orderDetails?.id;
+        isLoading = orderAsyncValue.isLoading;
+        address = orderDetails?.customerAddress;
+        imageUrls = orderDetails?.fileUris ?? [];
+        username = orderDetails?.customerName ?? '';
+        profileImage = orderDetails?.customerPhotoFileUri;
+        averageRating = orderDetails?.customerAverageRating;
+        createdOn = orderDetails?.createdOn ?? DateTime.now();
+        acceptedDate = orderDetails?.acceptedDate;
+        status = orderDetails?.status ?? RegularOrderStatus.$Active;
+        reference = orderDetails?.reference;
+        price = orderDetails?.price;
+        distance = orderDetails?.distanceAwayInMetres;
+        dispute = orderDetails?.dispute;
+
+        // Also fetch the original post details to get title and content
+        final postProvider = vendorPostDetailsByIdFutureProvider;
+        final postAsyncValue = ref.watch(postProvider(postId));
+        final postDetails = postAsyncValue.valueOrNull;
+        title = postDetails?.title ?? '';
+        content = postDetails?.content;
+
+        onRefresh = () {
+          return Future.wait([
+            ref.refresh(orderProvider(postId).future),
+            ref.refresh(postProvider(postId).future),
+          ]);
+        };
+
+        // Set custom status message for neighborly language
+        if (status == RegularOrderStatus.$AwaitingPayment) {
+          statusMessage = 'Waiting for neighbor\'s payment';
         }
 
-        if (asyncValue.hasError) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Task Details')),
-            body: Padding(
-              padding: EdgeInsets.only(top: 100.0.h),
-              child: NetworkErrorWidget(
-                error: asyncValue.error!,
-                stackTrace: asyncValue.stackTrace!,
-                actionCallback: onRefresh,
-              ),
-            ),
-          );
-        }
-
-        final details = asyncValue.value!;
-        isLoading = asyncValue.isLoading;
-        // id = details.id;
-        // userId = details.userId;
-        // postId = details.postId;
-        title = details.title;
-        content = details.content;
-        username = details.customerName;
-        profileImage = details.customerPhotoFileUri;
-        // distanceAwayInMetres = details.distanceAwayInMetres;
-        createdOn = details.createdOn;
-        imageUrls = details.fileUris;
-        // hasSubmittedOffer = details.hasSubmittedOffer;
-        status = details.status;
+        // Skip the second switch statement since we've already fetched everything
+        skipSecondSwitch = true;
     }
 
-    switch (status) {
-      case RegularOrderStatus.$Active:
+    // Only fetch additional details if not already fetched from notification
+    if (!skipSecondSwitch) {
+      switch (status) {
+        case RegularOrderStatus.$Active:
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Lost:
@@ -179,6 +176,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         price = details?.price ?? price;
         distance = details?.distanceAwayInMetres ?? distance;
         dispute = details?.dispute;
+      }
     }
 
     return MainDetailsPage(
