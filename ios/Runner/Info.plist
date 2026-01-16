@@ -39,14 +39,18 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCameraUsageDescription  </key>
-	<string>Work4Me needs access to location when open.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>NaborGo needs access to your camera to take photos for profile pictures, service documentation, and sharing images in chat conversations.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>NaborGo needs access to face id for quick login?</string>
+	<string>NaborGo uses Face ID for secure and convenient login to your account.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>NaborGo needs access to your location to help you find nearby service providers and to enable location-based features.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>NaborGo needs access to location when open.</string>
-	<key>NSPhotoLibraryUsageDescription </key>
-	<string>Work4Me needs access to location when open.</string>
+	<string>NaborGo needs access to your location to help you find nearby service providers and to enable location-based features.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NaborGo needs access to your microphone to record voice messages and enable voice communication features.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>NaborGo needs access to your photo library to select images for profile pictures, service documentation, and sharing images in chat conversations.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
