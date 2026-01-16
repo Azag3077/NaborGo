@@ -25,6 +25,10 @@ class UnreadOrderChatCountNotifier
   /// Load chat counts from secure storage as a JSON map.
   Future<void> loadFromStorage() async {
     final userId = await _storage.read(key: userIdKey);
+    if (userId == null) {
+      state = <String, int>{};
+      return;
+    }
     final raw = await _storage.read(key: _unseenOrderChatKey + userId!);
 
     if (raw == null || raw.isEmpty) {
