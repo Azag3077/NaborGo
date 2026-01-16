@@ -12,6 +12,7 @@ import '../../../pages/current_vendor_profile/provider.dart';
 import '../../../pages/help_feed/community/provider.dart';
 import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
+import '../../../pages/unauthenticated/page.dart';
 import '../../../utils/providers.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
@@ -54,6 +55,16 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
   @override
   Widget build(BuildContext context) {
     final userProfile = ref.watch(userProfileProvider)!;
+
+    // Guest users can't access vendor-specific features
+    if (userProfile.isGuest) {
+      return const Scaffold(
+        body: Center(
+          child: UnAuthenticatedPage('access vendor features'),
+        ),
+      );
+    }
+
     final mainNotifier = ref.read(vendorHomePageProvider);
     final notifier = ref.read(customerHomePageProvider);
     final pendingActionAsync = ref.watch(pendingActionsProvider);
@@ -156,7 +167,9 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                         ),
                       ),
                     // Pending action - only show "All Caught Up" if documents are verified
-                    if (pendingActionAsync.hasValue && pendingAction == null && doc?.status.isApproved == true)
+                    if (pendingActionAsync.hasValue &&
+                        pendingAction == null &&
+                        doc?.status.isApproved == true)
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
 
                     /// Announcement, MyOrders, MyEarnings, & MyActivities widget
