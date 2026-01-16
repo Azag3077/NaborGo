@@ -22,7 +22,7 @@ class DioClient {
   static CancelToken? cancelToken;
   bool _isInitialized = false;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
-  
+
   // Callback for token refresh - used to reconnect SignalR
   static void Function()? onTokenRefreshed;
 
@@ -39,11 +39,12 @@ class DioClient {
     if (effectiveBaseUrl.isEmpty) {
       if (kReleaseMode) {
         throw StateError(
-          'BASE_URL is not defined. Provide it via --dart-define=BASE_URL=... ' 
+          'BASE_URL is not defined. Provide it via --dart-define=BASE_URL=... '
           'in your run/build command or IDE launch config.',
         );
       } else {
-        debugPrint('[DioClient] BASE_URL not provided. Using devBaseUrl for non-release build.');
+        debugPrint(
+            '[DioClient] BASE_URL not provided. Using devBaseUrl for non-release build.');
         effectiveBaseUrl = devBaseUrl;
       }
     }
@@ -113,7 +114,7 @@ class DioClient {
       refreshTokenKey: tokens!.refresh,
       accessTokenExpirationDateKey: tokens!.expirationDate,
     });
-    
+
     // Reset auth failure flags after successful token update
     CustomInterceptor.resetAuthFlags();
   }
@@ -133,10 +134,7 @@ class DioClient {
 
   static Future<void> updateStorageKeys(Map<String, dynamic> data) async {
     for (var entry in data.entries) {
-      await _secureStorage.write(
-        key: entry.key,
-        value: entry.value.toString()
-      );
+      await _secureStorage.write(key: entry.key, value: entry.value.toString());
     }
   }
 
@@ -145,6 +143,15 @@ class DioClient {
 
   static Future<void> refreshToken({bool forceRefresh = false}) async {
     try {
+      // Don't attempt refresh if tokens are null or empty
+      if (tokens == null || tokens!.access.isEmpty || tokens!.refresh.isEmpty) {
+        debugPrint('[DioClient] No valid tokens to refresh, skipping');
+        throw DioException(
+          requestOptions: RequestOptions(path: refreshTokensEndpoint),
+          message: 'No tokens available for refresh',
+        );
+      }
+
       // Check if token has actually expired before attempting refresh
       // Skip this check if forceRefresh is true (e.g., when backend returns 401)
       if (!forceRefresh && tokens != null && !tokens!.hasExpired) {
@@ -152,32 +159,35 @@ class DioClient {
         return;
       }
 
-      debugPrint('[DioClient] Attempting token refresh${forceRefresh ? ' (forced)' : ''}');
+      debugPrint(
+          '[DioClient] Attempting token refresh${forceRefresh ? ' (forced)' : ''}');
 
       final response = await dio.post(
         refreshTokensEndpoint,
         data: {
-          'accessToken': tokens?.access,
-          'refreshToken': tokens?.refresh,
+          'accessToken': tokens!.access,
+          'refreshToken': tokens!.refresh,
         },
       );
 
       if (response.data is Map && response.data['accessToken'] != null) {
         await updateTokens(response.data as Map<String, dynamic>);
         debugPrint('[DioClient] Token refresh successful');
-        
+
         // Notify listeners (e.g., SignalR) that token has been refreshed
         onTokenRefreshed?.call();
       }
     } on DioException catch (e) {
       // If server says token hasn't expired, that's actually OK - we can continue using it
-      if (e.response?.statusCode == 400 && 
-          e.response?.data is Map && 
-          e.response?.data['Message']?.toString().contains('has not expired') == true) {
-        debugPrint('[DioClient] Token has not expired according to server, continuing with existing token');
+      if (e.response?.statusCode == 400 &&
+          e.response?.data is Map &&
+          e.response?.data['Message']?.toString().contains('has not expired') ==
+              true) {
+        debugPrint(
+            '[DioClient] Token has not expired according to server, continuing with existing token');
         return; // Don't rethrow - this is not actually an error
       }
-      
+
       debugPrint('[DioClient] Token refresh failed');
       // Let callers handle refresh failures (they may want to clear auth & redirect).
       rethrow;
@@ -198,5 +208,5 @@ class Tokens {
 
   DateTime get datetime => parseUtcSafe(expirationDate);
 
-  bool get hasExpired => datetime.isBefore(DateTime.now());
+  bool get hasExpired => datetime.isBefore(DateTime.now().toUtc());
 }
