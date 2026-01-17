@@ -10,8 +10,8 @@ class Work4MeText {
       'plumbers, electricians, and many more services in your neighborhood.';
   static const onboardingSubtitle2 = 'Share what you need and get help '
       'from neighbors in your community who are ready to assist.';
-  static const onboardingSubtitle3 = 'Simple navigation to browse, '
-      'request services, and connect with local professionals in just a few taps.';
+  static const onboardingSubtitle3 = 'Simple navigation to browse '
+      'and request services in just a few taps.';
   static const onboardingSkip = 'Skip';
   static const onboardingNext = 'Next';
 
