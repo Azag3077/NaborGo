@@ -5,13 +5,13 @@ class Work4MeText {
 // *****************  Onboarding Texts *************************
   static const onboardingTitle1 = 'Your *Nearby* Services';
   static const onboardingTitle2 = 'Find What *You* Need';
-  static const onboardingTitle3 = '*Hassle-Free* Booking';
-  static const onboardingSubtitle1 = 'Effortlessly find and connect '
+  static const onboardingTitle3 = '*Easy-to-Use* Platform';
+  static const onboardingSubtitle1 = 'Find and connect '
       'with the best local service providers in your area.';
   static const onboardingSubtitle2 = 'From plumbers to electricians, '
       'discover a range of services in your neighborhood.';
-  static const onboardingSubtitle3 = 'Securely book appointments '
-      'and have a seamless journey from search to service.';
+  static const onboardingSubtitle3 = 'Simple navigation to browse, '
+      'request services, and connect with local professionals in just a few taps.';
   static const onboardingSkip = 'Skip';
   static const onboardingNext = 'Next';
 
