@@ -6,10 +6,10 @@ class Work4MeText {
   static const onboardingTitle1 = 'Your *Nearby* Services';
   static const onboardingTitle2 = 'Post & Get *Offers*';
   static const onboardingTitle3 = '*Easy-to-Use* Platform';
-  static const onboardingSubtitle1 = 'From plumbers to electricians, '
-      'connect with trusted artisans in your neighborhood.';
-  static const onboardingSubtitle2 = 'Share what you need and receive '
-      'proposals from multiple vendors ready to help you.';
+  static const onboardingSubtitle1 = 'Connect with trusted local artisans — '
+      'plumbers, electricians, and many more services in your neighborhood.';
+  static const onboardingSubtitle2 = 'Share what you need and get help '
+      'from neighbors in your community who are ready to assist.';
   static const onboardingSubtitle3 = 'Simple navigation to browse, '
       'request services, and connect with local professionals in just a few taps.';
   static const onboardingSkip = 'Skip';
