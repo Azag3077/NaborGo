@@ -150,7 +150,8 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
 
   bool _canPickMoreMedia() {
     final current = state.filePaths;
-    if (current.length < _maxMediaLength) return true;
+    // Allow picking if under limit OR if maxLength is 1 (replacement mode)
+    if (current.length < _maxMediaLength || _maxMediaLength == 1) return true;
 
     showSnackBar('Can not upload more than $_maxMediaLength media');
     return false;
