@@ -5,6 +5,7 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/duration.dart';
+import '../../../data/network/api_services/verification_codes.dart';
 
 class VerifyOtpView extends StatefulWidget {
   const VerifyOtpView({
@@ -19,6 +20,9 @@ class VerifyOtpView extends StatefulWidget {
     this.isLoading = false,
     this.onSkip,
     this.buttonText,
+    this.phoneVerificationMode,
+    this.onSendWithMode,
+    this.isEmail = false,
   });
 
   final String code;
@@ -31,6 +35,9 @@ class VerifyOtpView extends StatefulWidget {
   final String? buttonText;
   final VoidCallback onSend;
   final VoidCallback? onSkip;
+  final PhoneVerificationMode? phoneVerificationMode;
+  final Function(PhoneVerificationMode)? onSendWithMode;
+  final bool isEmail;
 
   @override
   State<VerifyOtpView> createState() => _VerifyOtpViewState();
@@ -210,51 +217,165 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
                 ),
                 SizedBox(height: 12.h),
                 // Resend Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      "Didn't receive the code?",
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: const Color(0xFF6B7280),
+                if (widget.isEmail || widget.onSendWithMode == null)
+                  // Simple resend for email or when no method selection available
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        "Didn't receive the code?",
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 4.w),
-                    if (widget.isResending)
-                      SizedBox(
-                        width: 16.w,
-                        height: 16.h,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
-                        ),
-                      )
-                    else
-                      TextButton(
-                        onPressed: widget.countdown > 0 ? null : widget.onSend,
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          'Resend Code',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w700,
-                            color: widget.countdown > 0
-                                ? const Color(0xFF9CA3AF)
-                                : const Color(0xFF066DD1),
+                      SizedBox(width: 4.w),
+                      if (widget.isResending)
+                        SizedBox(
+                          width: 16.w,
+                          height: 16.h,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                          ),
+                        )
+                      else
+                        TextButton(
+                          onPressed: widget.countdown > 0 ? null : widget.onSend,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.symmetric(horizontal: 8.0.w, vertical: 4.0.h),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Resend Code',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: widget.countdown > 0
+                                  ? const Color(0xFF9CA3AF)
+                                  : const Color(0xFF066DD1),
+                            ),
                           ),
                         ),
+                    ],
+                  )
+                else
+                  // Smart resend with method selection for phone
+                  Column(
+                    children: [
+                      Text(
+                        "Didn't receive the code?",
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
                       ),
-                  ],
-                ),
+                      SizedBox(height: 12.h),
+                      if (widget.isResending)
+                        SizedBox(
+                          width: 24.w,
+                          height: 24.h,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(epicBlue),
+                          ),
+                        )
+                      else if (widget.countdown > 0)
+                        Text(
+                          'Code sent via ${widget.phoneVerificationMode == PhoneVerificationMode.sms ? "SMS" : "WhatsApp"}',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: const Color(0xFF6B7280),
+                            fontStyle: FontStyle.italic,
+                          ),
+                        )
+                      else
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _ResendMethodButton(
+                              label: widget.phoneVerificationMode == PhoneVerificationMode.sms 
+                                  ? 'Resend SMS' 
+                                  : 'Try SMS',
+                              icon: Icons.sms_outlined,
+                              isPrimary: widget.phoneVerificationMode == PhoneVerificationMode.sms,
+                              onTap: () => widget.onSendWithMode!(PhoneVerificationMode.sms),
+                            ),
+                            SizedBox(width: 12.w),
+                            _ResendMethodButton(
+                              label: widget.phoneVerificationMode == PhoneVerificationMode.whatsapp 
+                                  ? 'Resend WhatsApp' 
+                                  : 'Try WhatsApp',
+                              icon: Icons.chat_outlined,
+                              isPrimary: widget.phoneVerificationMode == PhoneVerificationMode.whatsapp,
+                              onTap: () => widget.onSendWithMode!(PhoneVerificationMode.whatsapp),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ResendMethodButton extends StatelessWidget {
+  const _ResendMethodButton({
+    required this.label,
+    required this.icon,
+    required this.isPrimary,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isPrimary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Flexible(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
+          decoration: BoxDecoration(
+            color: isPrimary ? epicBlue : Colors.white,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: isPrimary ? epicBlue : const Color(0xFFD1D5DB),
+              width: isPrimary ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16.sp,
+                color: isPrimary ? Colors.white : epicBlue,
+              ),
+              SizedBox(width: 6.w),
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: isPrimary ? Colors.white : epicBlue,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

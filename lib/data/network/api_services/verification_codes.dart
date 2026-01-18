@@ -4,11 +4,20 @@ import '../../network/dio_client.dart';
 import '../api_response.dart';
 import '../constants.dart';
 
+enum PhoneVerificationMode {
+  sms(1),
+  whatsapp(2);
+
+  const PhoneVerificationMode(this.value);
+  final int value;
+}
+
 class VerificationCodesController {
   Future<ApiResponse<int>> create({
     required String userName,
     required bool isEmail,
-    required bool forNewUser
+    required bool forNewUser,
+    PhoneVerificationMode phoneVerificationMode = PhoneVerificationMode.sms,
   }) async {
     try {
       var endpoint = forNewUser ? 'new-user' : 'existing-user';
@@ -17,6 +26,7 @@ class VerificationCodesController {
         data: {
           'userName': userName,
           'verificationType': isEmail ? 2 : 1,
+          if (!isEmail) 'phoneVerificationMode': phoneVerificationMode.value,
         },
       );
       

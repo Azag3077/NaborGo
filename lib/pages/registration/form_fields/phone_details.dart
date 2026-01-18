@@ -6,7 +6,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../components/app_buttons.dart';
 import '../../../components/text.dart';
 import '../../../components/text_fields.dart';
+import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
+import '../../../data/network/api_services/verification_codes.dart';
 import '../providers/base.dart';
 
 class PhoneDetailsView extends ConsumerWidget {
@@ -39,6 +41,38 @@ class PhoneDetailsView extends ConsumerWidget {
               onChanged: notifier.onPhoneChanged,
               textInputAction: TextInputAction.next,
             ),
+          ),
+          24.0.verticalSpace,
+          // Verification Method Selector
+          Text(
+            'Send verification code via',
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade700,
+            ),
+          ),
+          12.0.verticalSpace,
+          Row(
+            children: [
+              Expanded(
+                child: _VerificationMethodOption(
+                  label: 'SMS',
+                  icon: Icons.sms_outlined,
+                  isSelected: state.phoneVerificationMode == PhoneVerificationMode.sms,
+                  onTap: () => notifier.updatePhoneVerificationMode(PhoneVerificationMode.sms),
+                ),
+              ),
+              12.0.horizontalSpace,
+              Expanded(
+                child: _VerificationMethodOption(
+                  label: 'WhatsApp',
+                  icon: Icons.chat_outlined,
+                  isSelected: state.phoneVerificationMode == PhoneVerificationMode.whatsapp,
+                  onTap: () => notifier.updatePhoneVerificationMode(PhoneVerificationMode.whatsapp),
+                ),
+              ),
+            ],
           ),
           32.0.verticalSpace,
           Container(
@@ -101,6 +135,58 @@ class PhoneDetailsView extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: const PrivacyPolicyText(),
+    );
+  }
+}
+
+class _VerificationMethodOption extends StatelessWidget {
+  const _VerificationMethodOption({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(vertical: 14.0.h, horizontal: 12.0.w),
+        decoration: BoxDecoration(
+          color: isSelected ? epicBlue.withOpacity(0.1) : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: isSelected ? epicBlue : Colors.grey.shade300,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 20.sp,
+              color: isSelected ? epicBlue : Colors.grey.shade600,
+            ),
+            8.0.horizontalSpace,
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? epicBlue : Colors.grey.shade700,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

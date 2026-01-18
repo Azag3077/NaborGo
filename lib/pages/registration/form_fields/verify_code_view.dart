@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/text.dart';
+import '../../../data/network/api_services/verification_codes.dart';
 import '../../verify_otp/components/otp.dart';
 import '../providers/base.dart';
 
@@ -94,12 +95,17 @@ class VerifyCodeView extends ConsumerWidget {
                     countdown: state.countdown,
                     isLoading: state.isLoading,
                     buttonText: 'Verify Code',
+                    isEmail: isEmail,
+                    phoneVerificationMode: isEmail ? null : state.phoneVerificationMode,
                     onChanged: isEmail
                         ? notifier.onEmailCodeChanged
                         : notifier.onPhoneCodeChanged,
                     onCompleted: (_) =>
                         notifier.onVerifyCode(context, isEmail, shouldRegister),
                     onSend: () => notifier.onSendVerification(context, isEmail),
+                    onSendWithMode: isEmail 
+                        ? null 
+                        : (mode) => notifier.onSendVerification(context, false, false, true, mode),
                     onSkip:
                         canSkip ? () => notifier.onSkip(context, shouldRegister) : null,
                   ),
