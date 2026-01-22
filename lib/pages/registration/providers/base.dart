@@ -29,6 +29,7 @@ class _State {
     this.obscurePassword = true,
     this.isLoading = false,
     this.phoneVerificationMode = PhoneVerificationMode.sms,
+    this.termsAccepted = false,
   });
 
   final int index;
@@ -46,6 +47,7 @@ class _State {
   final bool obscurePassword;
   final bool isLoading;
   final PhoneVerificationMode phoneVerificationMode;
+  final bool termsAccepted;
 
   _State copyWith({
     int? index,
@@ -63,6 +65,7 @@ class _State {
     bool? obscurePassword,
     bool? isLoading,
     PhoneVerificationMode? phoneVerificationMode,
+    bool? termsAccepted,
   }) {
     return _State(
       index: index ?? this.index,
@@ -80,6 +83,7 @@ class _State {
       obscurePassword: obscurePassword ?? this.obscurePassword,
       isLoading: isLoading ?? this.isLoading,
       phoneVerificationMode: phoneVerificationMode ?? this.phoneVerificationMode,
+      termsAccepted: termsAccepted ?? this.termsAccepted,
     );
   }
 }
@@ -180,6 +184,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void updatePhoneVerificationMode(PhoneVerificationMode mode) =>
       state = state.copyWith(phoneVerificationMode: mode);
+
+  void toggleTermsAcceptance() =>
+      state = state.copyWith(termsAccepted: !state.termsAccepted);
 
   void moveToNext() => _updateIndex(1);
 
