@@ -28,6 +28,8 @@ class _State {
     this.profilePhoto,
     this.obscurePassword = true,
     this.isLoading = false,
+    this.phoneVerificationMode = PhoneVerificationMode.sms,
+    this.termsAccepted = false,
   });
 
   final int index;
@@ -44,6 +46,8 @@ class _State {
   final String? profilePhoto;
   final bool obscurePassword;
   final bool isLoading;
+  final PhoneVerificationMode phoneVerificationMode;
+  final bool termsAccepted;
 
   _State copyWith({
     int? index,
@@ -60,6 +64,8 @@ class _State {
     String? profilePhoto,
     bool? obscurePassword,
     bool? isLoading,
+    PhoneVerificationMode? phoneVerificationMode,
+    bool? termsAccepted,
   }) {
     return _State(
       index: index ?? this.index,
@@ -76,6 +82,8 @@ class _State {
       profilePhoto: profilePhoto ?? this.profilePhoto,
       obscurePassword: obscurePassword ?? this.obscurePassword,
       isLoading: isLoading ?? this.isLoading,
+      phoneVerificationMode: phoneVerificationMode ?? this.phoneVerificationMode,
+      termsAccepted: termsAccepted ?? this.termsAccepted,
     );
   }
 }
@@ -174,6 +182,12 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void updateProfilePhoto(String? value) =>
       state = state.copyWith(profilePhoto: value);
 
+  void updatePhoneVerificationMode(PhoneVerificationMode mode) =>
+      state = state.copyWith(phoneVerificationMode: mode);
+
+  void toggleTermsAcceptance() =>
+      state = state.copyWith(termsAccepted: !state.termsAccepted);
+
   void moveToNext() => _updateIndex(1);
 
   void moveBack() => _updateIndex(-1);
@@ -268,18 +282,21 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     BuildContext context,
     bool isEmail, [
     bool navigate = false,
-    bool forNewUser = true
+    bool forNewUser = true,
+    PhoneVerificationMode? mode,
   ]) async {
     state = state.copyWith(
       isLoading: true,
       emailCode: isEmail ? '' : state.emailCode,
       phoneCode: isEmail ? state.phoneCode : '',
+      phoneVerificationMode: mode ?? state.phoneVerificationMode,
     );
 
     final response = await _verificationController.create(
       userName: isEmail ? state.email! : state.phone!,
       isEmail: isEmail,
-      forNewUser: forNewUser
+      forNewUser: forNewUser,
+      phoneVerificationMode: mode ?? state.phoneVerificationMode,
     );
 
     state = state.copyWith(isLoading: false);

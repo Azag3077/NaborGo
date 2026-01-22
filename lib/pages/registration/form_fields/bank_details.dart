@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/in_app_web_view.dart';
+import '../../../components/layout.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
+import '../../../data/network/constants.dart';
+import '../../../routers/router.dart';
 import '../../../utils/validators.dart';
 import '../providers/vendor.dart';
 
@@ -41,6 +45,20 @@ class BankDetailsFormField extends ConsumerWidget {
               onChanged: notifier.onAccountNumber,
               maxLength: 10,
             ),
+            24.0.verticalSpace,
+            TermsAndConditionLayout(
+              value: state.termsAccepted,
+              isValidated: true,
+              onPressed: notifier.toggleTermsAcceptance,
+              onHypertextTap: () => pushNamed(
+                context,
+                InAppWebViewPage.routeName,
+                arguments: InAppWebViewPageArgs(
+                  url: termsOfUseUrl,
+                  title: 'Terms of Use',
+                ),
+              ),
+            ),
             48.0.verticalSpace,
             Container(
               decoration: BoxDecoration(
@@ -56,7 +74,9 @@ class BankDetailsFormField extends ConsumerWidget {
                 ],
               ),
               child: FilledButton(
-                onPressed: state.bank == null || state.accountNumber.length != 10
+                onPressed: state.bank == null || 
+                           state.accountNumber.length != 10 ||
+                           !state.termsAccepted
                     ? null
                     : () => notifier.createVendorRegister(context),
                 style: FilledButton.styleFrom(

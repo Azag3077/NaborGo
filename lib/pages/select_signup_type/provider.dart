@@ -85,6 +85,12 @@ class _Notifier extends Notifier<_State> {
       }
     } catch (e) {
       log(e.toString());
+      if (context.mounted) {
+        showSnackBar(
+          'Unable to sign up with ${provider.name} at the moment. Please try again or use email/password.',
+          SnackBarType.error,
+        );
+      }
     } finally {
       try {
         if (_dialogShown && context.mounted) {

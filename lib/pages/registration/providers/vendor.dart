@@ -28,6 +28,7 @@ class _State {
     this.services = const [],
     this.bank,
     this.accountNumber = '',
+    this.termsAccepted = false,
   });
 
   final String businessName;
@@ -37,6 +38,7 @@ class _State {
   final List<SelectedService> services;
   final Bank? bank;
   final String accountNumber;
+  final bool termsAccepted;
 
   _State copyWith({
     String? businessName,
@@ -47,6 +49,7 @@ class _State {
     String? state,
     Bank? bank,
     String? accountNumber,
+    bool? termsAccepted,
   }) {
     return _State(
       businessName: businessName ?? this.businessName,
@@ -56,6 +59,7 @@ class _State {
       state: state ?? this.state,
       bank: bank ?? this.bank,
       accountNumber: accountNumber ?? this.accountNumber,
+      termsAccepted: termsAccepted ?? this.termsAccepted,
     );
   }
 }
@@ -79,6 +83,9 @@ class _Notifier extends AutoDisposeNotifier<_State> {
 
   void onAccountNumber(String value) =>
       state = state.copyWith(accountNumber: value.trim());
+
+  void toggleTermsAcceptance() =>
+      state = state.copyWith(termsAccepted: !state.termsAccepted);
 
   void updateService({
     required int index,
