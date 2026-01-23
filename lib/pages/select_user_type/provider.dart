@@ -32,14 +32,20 @@ class _Notifier extends AutoDisposeNotifier<int> {
       // Extract user info from Firebase user
       String? firstname;
       String? lastname;
-      final names = pendingSignup.firebaseUser.displayName?.split(' ');
+      final displayName = pendingSignup.firebaseUser.displayName?.trim();
 
-      if (names != null && names.isNotEmpty) {
-        firstname = names.removeAt(0);
+      if (displayName != null && displayName.isNotEmpty) {
+        final names = displayName.split(' ');
         if (names.isNotEmpty) {
-          lastname = names.first;
+          firstname = names.removeAt(0);
+          if (names.isNotEmpty) {
+            lastname = names.join(' '); // Handle multiple last names
+          }
         }
       }
+      
+      // Only pass names if both are non-empty, otherwise let registration flow collect them
+      final hasValidNames = (firstname?.isNotEmpty ?? false) && (lastname?.isNotEmpty ?? false);
       
       // Get token
       pendingSignup.firebaseUser.getIdToken().then((token) {
@@ -53,8 +59,9 @@ class _Notifier extends AutoDisposeNotifier<int> {
             email: pendingSignup.firebaseUser.email,
             phone: pendingSignup.firebaseUser.phoneNumber,
             token: token,
-            firstname: firstname,
-            lastname: lastname,
+            // Only pass names if we have valid ones, otherwise null to show name collection screen
+            firstname: hasValidNames ? firstname : null,
+            lastname: hasValidNames ? lastname : null,
           ),
         );
       });
