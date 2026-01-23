@@ -142,6 +142,10 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     /// Keep it from disposing until this very page is popped off.
     ref.watch(vendorRegistrationProvider);
 
+    // Check if we need to collect names (for social auth without names or email auth)
+    final needsNameCollection = args.authType.isEmail || 
+                                (args.firstname == null || args.lastname == null);
+
     final children = <_PageModel>[
       if (args.authType.isEmail) ...[
         _PageModel(
@@ -152,6 +156,9 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
           title: 'Verify your email',
           widget: VerifyCodeView(isEmail: true, canSkip: false),
         ),
+      ],
+      // Show basic details screen if email auth OR social auth without valid names
+      if (needsNameCollection)
         _PageModel(
           title: 'Add your basic details',
           widget: BasicDetailsView(
@@ -159,7 +166,6 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
             lastname: args.lastname,
           ),
         ),
-      ],
       _PageModel(
         title: 'Add your phone number',
         widget: PhoneDetailsView(args.phone),
