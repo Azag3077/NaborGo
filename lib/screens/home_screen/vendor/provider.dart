@@ -141,8 +141,14 @@ class _Provider {
   void onAccount(BuildContext context) =>
       pushNamed(context, AccountScreen.routeName);
 
-  void onAnnouncement(BuildContext context, Document? doc) =>
-      pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
+  Future<void> onAnnouncement(BuildContext context, Document? doc) async {
+    final result = await pushNamed(context, KycGetStartedPage.routeName, arguments: doc);
+    
+    // Refresh documents after returning from KYC
+    if (result != null && context.mounted) {
+      _ref.invalidate(vendorDocumentFutureProvider);
+    }
+  }
 
   void onBellIcon(BuildContext context) => _switchBottomNavTo(4);
 

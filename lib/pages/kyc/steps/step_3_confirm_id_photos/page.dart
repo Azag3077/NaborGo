@@ -105,7 +105,7 @@ class KycStep3ConfirmYourPhotoPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const KycPageTitle(
-          title: 'Confirm your photo ID',
+          title: 'Confirm your government ID',
           currentStep: 3,
         ),
         elevation: 1,

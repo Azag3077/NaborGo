@@ -68,7 +68,7 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
         (doc?.isPhotoFileUploaded == true) &&
         (doc?.isBvnUploaded == true);
 
-    final bool isPending = allUploaded && (doc?.status.isCreated == true);
+    final bool isPendingReview = allUploaded && (doc?.status.isCreated == true);
     final bool isRejected = doc?.status.isRejected == true;
     final bool isApproved = doc?.status.isApproved == true;
 
@@ -159,9 +159,9 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
                         ? 'Verify your identity'
                         : isRejected
                             ? 'Documents rejected'
-                            : isPending
+                            : isPendingReview
                                 ? 'Documents under review'
-                                : Work4MeText.announcement,
+                                : 'Complete verification',
                     style: Work4MeTextStyle.body2SemiBold,
                   ),
                   Text(
@@ -169,9 +169,9 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
                         ? 'Complete identity verification to receive orders and get paid. Takes less than 2 minutes.'
                         : isRejected
                             ? 'Some of your documents were rejected. Please re-upload them to continue.'
-                            : isPending
+                            : isPendingReview
                                 ? 'Your documents have been uploaded and are being reviewed. We will notify you when the review is complete.'
-                                : '',
+                                : 'Please complete your document uploads to submit for review.',
                     style: Work4MeTextStyle.caption2Regular,
                   ),
                 ],

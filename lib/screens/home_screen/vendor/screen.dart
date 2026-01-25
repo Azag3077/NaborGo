@@ -33,7 +33,13 @@ class VendorHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
-    with RouteAware {
+    with RouteAware, WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -45,12 +51,24 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     routeObserver.unsubscribe(this);
     super.dispose();
   }
 
   @override
-  void didPopNext() => ref.read(vendorHomePageProvider).refreshState(false);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh documents when app comes back to foreground
+      ref.read(vendorHomePageProvider).refreshState(false);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    // Refresh when navigating back to this screen
+    ref.read(vendorHomePageProvider).refreshState(false);
+  }
 
   @override
   Widget build(BuildContext context) {

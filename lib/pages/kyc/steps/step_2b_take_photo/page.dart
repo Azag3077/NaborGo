@@ -22,7 +22,7 @@ class KycStep2bTakePhotoPage extends ConsumerWidget {
     return CameraView(
       appBar: AppBar(
         title: const KycPageTitle(
-          title: 'Upload a photo ID',
+          title: 'Upload a government ID',
           currentStep: 3,
           textColor: Colors.white,
         ),
