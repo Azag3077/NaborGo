@@ -5,6 +5,7 @@ import '../../../../components/spinner.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/snack_bar.dart';
+import '../../utils/kyc_success_handler.dart';
 import '../step_4a_capture_face_id_intro/provider.dart';
 import '../step_6_bvn/page.dart';
 
@@ -36,6 +37,17 @@ class _Provider {
       );
     }
 
-    pushNamed(context, KycStep6BvnPage.routeName);
+    // Fetch fresh document data to check if BVN is already uploaded
+    final freshDoc = await DocumentsService.getDocuments();
+    
+    if (!context.mounted) return;
+
+    // Only navigate to BVN page if BVN is not yet uploaded
+    if (freshDoc == null || !freshDoc.isBvnUploaded) {
+      pushNamed(context, KycStep6BvnPage.routeName);
+    } else {
+      // BVN already uploaded, show success and go to home
+      return showKycSuccessAndNavigateHome(context);
+    }
   }
 }

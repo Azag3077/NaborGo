@@ -5,6 +5,7 @@ import '../../../../components/spinner.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/snack_bar.dart';
+import '../../utils/kyc_success_handler.dart';
 import '../step1_doc_type/provider.dart';
 import '../step_2a_take_photo_intro/provider.dart';
 import '../step_4a_capture_face_id_intro/page.dart';
@@ -42,6 +43,18 @@ class _Provider {
       );
     }
 
-    pushNamed(context, KycStep4aCaptureFaceIdIntroPage.routeName);
+    // Fetch fresh document data to check what's already uploaded
+    final freshDoc = await DocumentsService.getDocuments();
+    
+    if (!context.mounted) return;
+
+    // Check if photo and BVN are already uploaded
+    if (freshDoc != null && freshDoc.isPhotoFileUploaded && freshDoc.isBvnUploaded) {
+      // Everything already uploaded, show success and go to home
+      return showKycSuccessAndNavigateHome(context);
+    } else {
+      // Navigate to face photo step
+      pushNamed(context, KycStep4aCaptureFaceIdIntroPage.routeName);
+    }
   }
 }

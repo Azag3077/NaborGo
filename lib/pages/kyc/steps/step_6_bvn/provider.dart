@@ -8,8 +8,10 @@ import '../../../../constants/asset_path.dart';
 import '../../../../constants/color_constants.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/app_routes.dart';
+import '../../../../routers/router.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../../vendor_profile/components/bottom_sheet.dart';
+import '../../utils/kyc_success_handler.dart';
 
 final kycStep6BvnPageProvider =
     AutoDisposeNotifierProvider<_Notifier, String>(_Notifier.new);
