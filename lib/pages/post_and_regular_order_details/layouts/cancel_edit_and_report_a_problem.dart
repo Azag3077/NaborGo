@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../components/app_buttons.dart';
 import '../../../data/enums.dart';
 
 class CancelEditAndReportAProblemLayout extends StatelessWidget {
@@ -62,21 +63,18 @@ class CancelEditAndReportAProblemLayout extends StatelessWidget {
             )
           else if ((status.isStarted || status.isAwaitingPayment) &&
               !isOnHold) ...[
+            24.0.verticalSpace,
             Center(
-              child: TextButton.icon(
+              child: Text(
+                'Having issue with this order?',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            8.0.verticalSpace,
+            Center(
+              child: AppButton.outlinedPrimary(
+                text: 'Report a Problem',
                 onPressed: onReportIssue,
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.orange.shade700,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                ),
-                icon: Icon(Icons.report_problem_outlined, size: 18.sp),
-                label: Text(
-                  'Report a Problem',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ),
             ),
           ],

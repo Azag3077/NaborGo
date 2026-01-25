@@ -168,7 +168,7 @@ enum RegularOrderStatus {
         return const Color(0xFF1AAE6F); // Green
       case $Rejected:
       case $Cancelled:
-        return const Color(0xFF9AA1A9); 
+        return const Color(0xFF9AA1A9);
       case $Lost:
         return const Color(0xFFB71C1C); // Red
     }
@@ -194,4 +194,16 @@ enum VendorServicePricingType {
 
   bool get isFixed => this == VendorServicePricingType.fixed;
   bool get isStartingFrom => this == VendorServicePricingType.startingFrom;
+}
+
+enum OfferReportType {
+  spam('Spam or misleading offer'),
+  inappropriate('Inappropriate message'),
+  scam('Potential scam or fraud'),
+  harassment('Harassment or abuse'),
+  other('Other');
+
+  const OfferReportType(this.label);
+
+  final String label;
 }

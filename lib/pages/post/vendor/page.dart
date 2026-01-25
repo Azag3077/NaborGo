@@ -25,6 +25,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     String? orderId;
     String? profileImage;
+    String? posterUserId;
     String username;
     DateTime createdOn;
     num? distance;
@@ -56,6 +57,7 @@ class VendorPostDetailsPage extends ConsumerWidget {
         content = item.content;
         username = item.customerName;
         profileImage = item.customerPhotoFileUri;
+        posterUserId = item.userId;
         distance = item.distanceAwayInMetres;
         createdOn = item.createdOn;
         imageUrls = item.fileUris;
@@ -233,7 +235,11 @@ class VendorPostDetailsPage extends ConsumerWidget {
       onMoreOption: () => notifier.onMoreOption(context, offer, postId),
       onEditOffer: offer != null ? () => notifier.onEditOffer(context, offer!, postId) : null,
       reference: reference?.split('-').first,
-      onTapProfile: orderId != null ? () => notifier.onTapCustomerProfile(context) : null,
+      onTapProfile: orderId != null 
+          ? () => notifier.onTapCustomerProfile(context)
+          : posterUserId != null
+              ? () => notifier.onTapPosterProfile(context, posterUserId!, username)
+              : null,
     );
   }
 }

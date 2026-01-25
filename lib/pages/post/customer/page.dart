@@ -35,6 +35,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
     String? orderId;
     String username;
     String? profileImage;
+    String? posterUserId;
     DateTime createdOn;
     RegularOrderStatus status;
     String title;
@@ -81,6 +82,7 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         content = item.content;
         username = item.customerName;
         profileImage = item.customerPhotoFileUri;
+        posterUserId = item.userId;
         createdOn = item.createdOn;
         imageUrls = item.fileUris;
         status = item.status;
@@ -337,7 +339,11 @@ class CustomerPostDetailsPage extends ConsumerWidget {
       onChatUser: () =>
           notifier.onChatUser(context, orderId!, username, profileImage, vendorDetails?.vendorPhoneNumber),
       onCallUser: () => notifier.onCallUser(context, username, vendorDetails?.vendorPhoneNumber),
-      onTapProfile: vendorDetails != null ? () => notifier.onTapHelperProfile(context) : null,
+      onTapProfile: vendorDetails != null 
+          ? () => notifier.onTapHelperProfile(context)
+          : posterUserId != null
+              ? () => notifier.onTapPosterProfile(context, posterUserId!, username)
+              : null,
       onReportIssue: () => notifier.onReportIssue(context, orderId!, onRefresh),
       onMakePayment: () => notifier.onMakePayment(context, onRefresh),
       onReviewOrder: () => notifier.onReviewOrder(context, orderId!, onRefresh),

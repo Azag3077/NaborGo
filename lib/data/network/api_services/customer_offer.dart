@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../enums.dart';
 import '../../models/offer.dart';
 import '../api_response.dart';
 import '../dio_client.dart';
@@ -42,6 +43,27 @@ abstract class CustomerOfferController {
   static Future<ApiResponse<bool>> ignoreCustomerOffer(int id) async {
     try {
       await DioClient.dio.post('/post-offers/$id/ignore');
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  /// Report a post offer for inappropriate content
+  static Future<ApiResponse<bool>> reportOffer({
+    required int offerId,
+    required OfferReportType reportType,
+    String? additionalDetails,
+  }) async {
+    try {
+      await DioClient.dio.post(
+        '/post-offers/$offerId/report',
+        data: {
+          'reportType': reportType.name,
+          if (additionalDetails != null && additionalDetails.isNotEmpty)
+            'details': additionalDetails,
+        },
+      );
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);

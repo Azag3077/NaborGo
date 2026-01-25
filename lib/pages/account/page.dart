@@ -138,6 +138,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
           if (isSignedIn) ...[
             const AccountTitleText('Account Options'),
+            CustomListTile(
+              onTap: () => notifier.onBlockedUsers(context),
+              leadingIconData: Icons.block,
+              titleText: 'Blocked Neighbors',
+            ),
             if (userProfile.roleNames.length > 1)
               CustomListTile(
                 onTap: () => notifier.onLogout(context),

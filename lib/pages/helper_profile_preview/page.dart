@@ -7,10 +7,13 @@ import '../../components/network_error_widget.dart';
 import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/offer.dart';
+import '../../data/network/api_services/user.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../screens/image_viewer/page.dart';
+import '../../utils/providers.dart';
+import '../../utils/snack_bar.dart';
 import '../vendor_profile/components/review_view.dart';
 import 'provider.dart';
 
@@ -27,6 +30,10 @@ class HelperProfilePreviewPage extends ConsumerWidget {
     final notifier = ref.watch(provider.notifier);
     final async = ref.watch(provider);
     final reviewData = async.valueOrNull;
+    
+    // Get current user's ID to prevent blocking themselves
+    final currentUserId = ref.watch(userProfileProvider)?.id;
+    final isOwnProfile = currentUserId == profile.userId;
 
     return Scaffold(
       body: SafeArea(
@@ -55,29 +62,53 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                     ),
                     child: Column(
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Padding(
-                            padding: EdgeInsets.only(right: 12.0.w, top: 8.h),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.08),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
+                        Padding(
+                          padding: EdgeInsets.only(left: 12.0.w, right: 12.0.w, top: 8.h),
+                          child: Row(
+                            mainAxisAlignment: isOwnProfile ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween,
+                            children: [
+                              if (!isOwnProfile)
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.08),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: CloseButton(
-                                onPressed: () => pop(context),
-                                style: IconButton.styleFrom(
-                                  iconSize: 20.0.spMin,
+                                  child: IconButton(
+                                    onPressed: () => _showBlockConfirmation(context, ref, profile),
+                                    style: IconButton.styleFrom(
+                                      iconSize: 20.0.spMin,
+                                    ),
+                                    icon: Icon(Icons.block, color: pryRed),
+                                    tooltip: 'Block Neighbor',
+                                  ),
+                                ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.08),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: CloseButton(
+                                  onPressed: () => pop(context),
+                                  style: IconButton.styleFrom(
+                                    iconSize: 20.0.spMin,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                         8.h.verticalSpace,
@@ -457,4 +488,51 @@ class _ProfileImage extends StatelessWidget {
       ],
     );
   }
+}
+
+void _showBlockConfirmation(
+  BuildContext context,
+  WidgetRef ref,
+  InterestedHelper profile,
+) {
+  showDialog(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Block Neighbor'),
+      content: Text(
+        'Are you sure you want to block ${profile.name}? They won\'t be able to see your posts or offer help.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () async {
+            Navigator.pop(dialogContext); // Close dialog
+            
+            final response = await UserApiService.blockUser(profile.userId);
+            
+            if (!context.mounted) return;
+            
+            if (response.hasError) {
+              showSnackBar(
+                response.error?.message ?? 'Failed to block neighbor',
+                SnackBarType.error,
+              );
+            } else {
+              showSnackBar(
+                '${profile.name} has been blocked',
+                SnackBarType.success,
+              );
+              // Close the profile page and return true to indicate refresh needed
+              Navigator.pop(context, true);
+            }
+          },
+          style: TextButton.styleFrom(foregroundColor: Colors.red),
+          child: const Text('Block'),
+        ),
+      ],
+    ),
+  );
 }

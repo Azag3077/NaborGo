@@ -44,6 +44,7 @@ import '../screens/chat/chat_screen.dart';
 import '../screens/navigation_bar_screen/screen.dart';
 import '../screens/otp_verification_screen/screen.dart';
 import '../screens/search_screen/search_screen.dart';
+import '../screens/blocked_users_screen.dart';
 
 export 'router.dart';
 
@@ -102,6 +103,7 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   HelperProfilePreviewPage.routeName: (context) =>
       HelperProfilePreviewPage(_getArgs(context)),
   SearchScreen.routeName: (_) => const SearchScreen(),
+  BlockedUsersScreen.routeName: (_) => const BlockedUsersScreen(),
   CustomerIdentityVerificationPage.routeName: (context) =>
       CustomerIdentityVerificationPage(initialDocument: _getArgs(context)),
   CustomerVerificationStep1BankDetailsPage.routeName: (_) =>
