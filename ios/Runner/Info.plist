@@ -44,9 +44,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>NaborGo uses Face ID for secure and convenient login to your account.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>NaborGo needs access to your location to help you find nearby service providers and to enable location-based features.</string>
+	<string>NaborGo uses your location to connect you with nearby service providers and neighbors. Location access is essential for finding vendors, viewing neighborhood posts, and enabling our core location-based features.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>NaborGo needs access to your location to help you find nearby service providers and to enable location-based features.</string>
+	<string>NaborGo uses your location to connect you with nearby service providers and neighbors. Location access is essential for finding vendors, viewing neighborhood posts, and enabling our core location-based features.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NaborGo needs access to your microphone to record voice messages and enable voice communication features.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../utils/providers.dart';
-import '../screens/home_screen/customer/provider.dart' show homeServicesFutureProvider;
+import '../screens/home_screen/customer/provider.dart'
+    show homeServicesFutureProvider;
 import '../pages/help_feed/community/provider.dart' show communityTabProvider;
 
 /// A full-screen gate that blocks the app until location permission is granted.
@@ -49,7 +50,8 @@ class _PermissionGateState extends ConsumerState<PermissionGate>
     try {
       final LocationPermission perm = await Geolocator.checkPermission();
       setState(() => _permission = perm);
-      if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
+      if (perm == LocationPermission.whileInUse ||
+          perm == LocationPermission.always) {
         // Ensure we have a current position stored so downstream providers can use it.
         try {
           final pos = await Geolocator.getCurrentPosition();
@@ -87,7 +89,8 @@ class _PermissionGateState extends ConsumerState<PermissionGate>
         return;
       }
 
-      if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
+      if (perm == LocationPermission.whileInUse ||
+          perm == LocationPermission.always) {
         try {
           final pos = await Geolocator.getCurrentPosition();
           ref.read(positionStateProvider.notifier).state = pos;
@@ -117,38 +120,169 @@ class _PermissionGateState extends ConsumerState<PermissionGate>
     // If permission is granted, show the child (normal app UI).
     if (_isGranted) return widget.child;
 
+    final bool isPermanentlyDenied =
+        _permission == LocationPermission.deniedForever;
+
     // Otherwise show a full-screen persistent overlay asking user to enable.
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.location_on_outlined, size: 96, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 18),
-              Text(
-                'Location permission required',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'We need your location to show nearby services and avoid errors. Please grant location access to continue.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: _checking ? null : _requestPermission,
-                child: _checking
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Enable location'),
-              ),
-              const SizedBox(height: 8),
-            ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Location icon with decorative circle
+                Container(
+                  padding: const EdgeInsets.all(24.0),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.location_on,
+                    size: 80,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                // Title
+                Text(
+                  'Location Access Required',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+
+                // Description
+                Text(
+                  isPermanentlyDenied
+                      ? 'Location permission has been permanently denied. Please enable it in Settings to use NaborGo.'
+                      : 'NaborGo needs your location to:',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                  ),
+                ),
+
+                if (!isPermanentlyDenied) ...[
+                  const SizedBox(height: 24),
+                  // Feature list
+                  _FeatureItem(
+                    icon: Icons.search,
+                    title: 'Find nearby vendors and services',
+                  ),
+                  const SizedBox(height: 12),
+                  _FeatureItem(
+                    icon: Icons.people,
+                    title: 'See neighborhood posts and requests',
+                  ),
+                  const SizedBox(height: 12),
+                  _FeatureItem(
+                    icon: Icons.handshake,
+                    title: 'Connect with local helpers',
+                  ),
+                ],
+
+                const SizedBox(height: 32),
+
+                // Action button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _checking ? null : _requestPermission,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: _checking
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            isPermanentlyDenied
+                                ? 'Open Settings'
+                                : 'Enable Location',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Privacy note
+                Text(
+                  'Your location is only used to show nearby services and will never be shared without your permission.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A widget that displays a feature item with an icon and title
+class _FeatureItem extends StatelessWidget {
+  const _FeatureItem({
+    required this.icon,
+    required this.title,
+  });
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
