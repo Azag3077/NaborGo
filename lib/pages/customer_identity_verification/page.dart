@@ -176,7 +176,7 @@ class CustomerIdentityVerificationPage extends ConsumerWidget {
           ),
           _ListTile(
             leadingImage: Work4MeSvgAssets.document,
-            title: 'Photo ID',
+            title: 'Government ID',
             subtitle: 'NIN, passport, or driver\'s license',
             isCompleted: document?.isIdDocUploaded,
           ),

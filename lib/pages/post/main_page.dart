@@ -43,6 +43,7 @@ class MainDetailsPage extends ConsumerWidget {
     this.onAcceptOffer,
     this.onIgnoreOffer,
     this.onOfferProfile,
+    this.onReportOffer,
     this.showInterestedHelpers = false,
 
     ///
@@ -103,6 +104,7 @@ class MainDetailsPage extends ConsumerWidget {
   final ValueChanged<int>? onAcceptOffer;
   final ValueChanged<int>? onIgnoreOffer;
   final ValueChanged<InterestedHelper>? onOfferProfile;
+  final ValueChanged<int>? onReportOffer;
 
   final num? price; // Not in community, response and order
   final DateTime? acceptedDate; // Not in community and response and order
@@ -454,6 +456,7 @@ class MainDetailsPage extends ConsumerWidget {
                       onAcceptOffer: onAcceptOffer!,
                       onIgnoreOffer: onIgnoreOffer!,
                       onOfferProfile: onOfferProfile!,
+                      onReportOffer: onReportOffer,
                     ),
 
                   if ((status.isAccepted || status.isAwaitingPayment) &&

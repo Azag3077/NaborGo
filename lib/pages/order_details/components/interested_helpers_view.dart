@@ -21,6 +21,7 @@ class InterestedHelpersView extends StatelessWidget {
     required this.onAcceptOffer,
     required this.onIgnoreOffer,
     required this.onOfferProfile,
+    this.onReportOffer,
   });
 
   final bool isLoading;
@@ -31,6 +32,7 @@ class InterestedHelpersView extends StatelessWidget {
   final ValueChanged<int> onAcceptOffer;
   final ValueChanged<int> onIgnoreOffer;
   final ValueChanged<InterestedHelper> onOfferProfile;
+  final ValueChanged<int>? onReportOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +158,7 @@ class InterestedHelpersView extends StatelessWidget {
                 onIgnore: () => onIgnoreOffer(id),
                 onAccept: () => onAcceptOffer(id),
                 onOfferProfile: () => onOfferProfile(interestedHelper),
+                onReport: onReportOffer != null ? () => onReportOffer!(id) : null,
               );
             })
 
@@ -300,6 +303,7 @@ class _InterestedHelperCard extends StatelessWidget {
     required this.onIgnore,
     required this.onAccept,
     required this.onOfferProfile,
+    this.onReport,
   });
 
   final InterestedHelper interestedHelper;
@@ -308,6 +312,7 @@ class _InterestedHelperCard extends StatelessWidget {
   final VoidCallback onIgnore;
   final VoidCallback onAccept;
   final VoidCallback onOfferProfile;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -546,6 +551,32 @@ class _InterestedHelperCard extends StatelessWidget {
           Row(
             spacing: 10.w,
             children: <Widget>[
+              /// Report Button (optional)
+              if (onReport != null)
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: pryRed.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onReport,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.all(13.w),
+                        child: Icon(
+                          Icons.flag_outlined,
+                          color: pryRed,
+                          size: 18.sp,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(

@@ -22,7 +22,7 @@ class KycStep2aTakePhotoIntroPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const KycPageTitle(
-          title: 'Upload a photo ID',
+          title: 'Upload a government ID',
           currentStep: 2,
         ),
         elevation: 1,

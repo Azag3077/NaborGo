@@ -93,7 +93,7 @@ class KycGetStartedPage extends ConsumerWidget {
           // Verification Steps Cards
           _VerificationCard(
             leadingImage: ImageAssetNames.idCard,
-            title: 'Photo ID',
+            title: 'Government ID',
             subtitle: 'NIN, passport, or driver\'s license',
             isCompleted: document?.isIdDocUploaded,
             stepNumber: 1,

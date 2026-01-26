@@ -22,6 +22,7 @@ class InterestedHelpersLayout extends StatelessWidget {
     required this.onAcceptOffer,
     required this.onIgnoreOffer,
     required this.onOfferProfile,
+    this.onReportOffer,
   });
 
   final bool isLoading;
@@ -32,6 +33,7 @@ class InterestedHelpersLayout extends StatelessWidget {
   final ValueChanged<int> onAcceptOffer;
   final ValueChanged<int> onIgnoreOffer;
   final ValueChanged<InterestedHelper> onOfferProfile;
+  final ValueChanged<int>? onReportOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +158,7 @@ class InterestedHelpersLayout extends StatelessWidget {
                 isAccepting: isAccepting,
                 onIgnore: () => onIgnoreOffer(id),
                 onAccept: () => onAcceptOffer(id),
-                onOfferProfile: () {},
+                onReport: onReportOffer != null ? () => onReportOffer!(id) : null,
               );
             })
 
@@ -300,7 +302,7 @@ class _InterestedHelperCard extends StatelessWidget {
     required this.isAccepting,
     required this.onIgnore,
     required this.onAccept,
-    required this.onOfferProfile,
+    this.onReport,
   });
 
   final InterestedHelper interestedHelper;
@@ -308,7 +310,7 @@ class _InterestedHelperCard extends StatelessWidget {
   final bool isAccepting;
   final VoidCallback onIgnore;
   final VoidCallback onAccept;
-  final VoidCallback onOfferProfile;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -553,6 +555,27 @@ class _InterestedHelperCard extends StatelessWidget {
           Row(
             spacing: 10.w,
             children: <Widget>[
+              if (onReport != null)
+                InkWell(
+                  onTap: onReport,
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: Colors.red.shade200,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.flag_outlined,
+                      color: Colors.red.shade700,
+                      size: 20.sp,
+                    ),
+                  ),
+                ),
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(

@@ -11,6 +11,7 @@ import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../pages/orders/customer/provider.dart';
 import '../../routers/app_routes.dart';
+import '../../screens/blocked_users_screen.dart';
 import '../../utils/snack_bar.dart';
 import '../contact_support/page.dart';
 import '../current_vendor_profile/provider.dart';
@@ -289,6 +290,9 @@ class _ProfileNotifier extends Notifier<_State> {
       pushNamed(context, InAppWebViewPage.routeName,
           arguments: const InAppWebViewPageArgs(
               url: termsOfUseUrl, title: 'Terms of Use'));
+
+  void onBlockedUsers(BuildContext context) =>
+      pushNamed(context, BlockedUsersScreen.routeName);
 }
 
 final profileNotifierProvider =

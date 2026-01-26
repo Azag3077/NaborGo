@@ -166,8 +166,53 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     );
   }
 
-  void onOfferProfile(BuildContext context, InterestedHelper offer) =>
-      pushNamed(context, HelperProfilePreviewPage.routeName, arguments: offer);
+  Future<void> onOfferProfile(BuildContext context, InterestedHelper offer) async {
+    final result = await pushNamed(context, HelperProfilePreviewPage.routeName, arguments: offer);
+    
+    // If user was blocked, refresh the feed
+    if (result == true && context.mounted) {
+      ref.invalidate(customerPostDetailsFutureProvider(arg));
+    }
+  }
+
+  Future<void> onTapPosterProfile(BuildContext context, String posterUserId, String posterName) async {
+    showSpinnerDialog(context, canPop: false);
+
+    try {
+      final userProfile = await ServicesController.getUserProfile(posterUserId);
+      
+      if (!context.mounted) return;
+      pop(context);
+
+      final helper = InterestedHelper(
+        id: 0,
+        name: posterName,
+        photoFileUri: userProfile['photoFileUri'] ?? '',
+        distanceAwayInMetres: 0,
+        neighborhood: userProfile['address'] ?? '',
+        response: null,
+        price: 0.0,
+        averageRating: userProfile['averageRating'] != null 
+            ? (userProfile['averageRating'] as num).toDouble() 
+            : 0.0,
+        reviewCount: null,
+        completedJobCount: userProfile['completedJobCount'] ?? 0,
+        userId: posterUserId,
+        createdOn: DateTime.now(),
+      );
+      
+      final result = await pushNamed(context, HelperProfilePreviewPage.routeName, arguments: helper);
+      
+      // If user was blocked, refresh the feed
+      if (result == true && context.mounted) {
+        ref.invalidate(customerPostDetailsFutureProvider(arg));
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      pop(context);
+      showSnackBar('Failed to load profile', SnackBarType.error);
+    }
+  }
 
   Future<void> onTapHelperProfile(BuildContext context) async {
     final details = ref.read(vendorPostDetailsFutureProvider(arg)).valueOrNull;
@@ -201,7 +246,12 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
         createdOn: details.createdOn,
       );
       
-      pushNamed(context, HelperProfilePreviewPage.routeName, arguments: helper);
+      final result = await pushNamed(context, HelperProfilePreviewPage.routeName, arguments: helper);
+      
+      // If user was blocked, refresh the feed
+      if (result == true && context.mounted) {
+        ref.invalidate(vendorPostDetailsFutureProvider(arg));
+      }
     } catch (e) {
       if (!context.mounted) return;
       pop(context);

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/extensions/string.dart';
+import '../../models/blocked_user.dart';
 import '../../models/user.dart';
 import '../../utils.dart';
 import '../api_response.dart';
@@ -285,5 +286,50 @@ abstract class UserApiService {
       // Inline import to avoid analyzer warnings about unused imports at file top
     }
     await AuthManager.clearLocalAuth();
+  }
+
+  /// Block a user by their ID
+  static Future<ApiResponse<bool>> blockUser(String userId) async {
+    try {
+      await DioClient.dio.post(
+        '/blocked-users',
+        data: {'blockedUserId': userId},
+      );
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
+  }
+
+  /// Unblock a user by their ID
+  static Future<ApiResponse<bool>> unblockUser(String userId) async {
+    try {
+      await DioClient.dio.post('/blocked-users/$userId/unblock');
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
+  }
+
+  /// Get list of blocked users
+  static Future<ApiResponse<List<BlockedUser>>> getBlockedUsers({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    try {
+      final response = await DioClient.dio.get(
+        '/blocked-users',
+        queryParameters: {
+          'pageNumber': page,
+          'pageSize': pageSize,
+        },
+      );
+      final List<dynamic> data = response.data['data'] ?? [];
+      final blockedUsers =
+          data.map((json) => BlockedUser.fromJson(json)).toList();
+      return ApiResponse<List<BlockedUser>>(data: blockedUsers);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
   }
 }

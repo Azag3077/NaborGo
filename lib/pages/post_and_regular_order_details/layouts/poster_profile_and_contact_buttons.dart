@@ -61,7 +61,7 @@ class PosterProfileAndContactLayout extends StatelessWidget {
     } else if (userType == 'My Request') {
       friendlyLabel = '📝 Your Request';
     }
-    
+
     return Column(
       spacing: 6.0.h,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +116,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                       if (averageRating != null)
                         Container(
                           margin: EdgeInsets.only(left: 4.w),
-                          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 4.w, vertical: 2.h),
                           decoration: BoxDecoration(
                             color: Colors.amber.shade50,
                             borderRadius: BorderRadius.circular(4.r),
@@ -173,7 +174,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                                 ? LinearGradient(
                                     colors: [
                                       Colors.green.shade50,
-                                      Colors.green.shade100.withValues(alpha: 0.5),
+                                      Colors.green.shade100
+                                          .withValues(alpha: 0.5),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -192,7 +194,8 @@ class PosterProfileAndContactLayout extends StatelessWidget {
                                 ? null
                                 : <BoxShadow>[
                                     BoxShadow(
-                                      color: status.bgColor.withValues(alpha: 0.28),
+                                      color: status.bgColor
+                                          .withValues(alpha: 0.28),
                                       blurRadius: 14.0,
                                       offset: const Offset(0, 3),
                                     ),

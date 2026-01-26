@@ -9,9 +9,12 @@ import '../../data/enums.dart';
 import '../../data/models/feed.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/feed.dart';
+import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
 import '../../providers/pagination.dart';
+import '../../routers/app_routes.dart';
 import '../../routers/router.dart';
+import '../../screens/blocked_users_provider.dart';
 import '../../screens/navigation_bar_screen/provider.dart';
 import '../../utils/snack_bar.dart';
 import '../order_details/providers.dart';
@@ -70,6 +73,8 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
         );
       case PostAction.report:
         return _onReport(context, details);
+      case PostAction.block:
+        return _onBlock(context, details);
     }
   }
 
@@ -196,6 +201,55 @@ abstract class FeedBaseNotifier<State> extends PaginatedAsyncNotifier<State> {
     }
 
     onRefresh();
+  }
+
+  Future<void> _onBlock(BuildContext context, PostDetails post) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Block Neighbor'),
+        content: Text(
+          'Are you sure you want to block ${post.customerName}? They won\'t be able to see your posts or offer help.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Block'),
+          ),
+        ],
+      ),
+    );
+
+    if (!context.mounted || confirm != true) return;
+
+    final response = await UserApiService.blockUser(post.userId);
+
+    if (!context.mounted) return;
+
+    if (response.hasError) {
+      showSnackBar(
+        response.error?.message ?? 'Failed to block neighbor',
+        SnackBarType.error,
+      );
+    } else {
+      // Invalidate blocked users list to refresh
+      if (ref.exists(blockedUsersProvider(null))) {
+        ref.invalidate(blockedUsersProvider(null));
+      }
+
+      // Refresh current feed (avoids self-invalidation issue)
+      onRefresh();
+
+      // Navigate back to home/community feed - pop all until we reach navigation screen
+      Navigator.of(context).popUntil((route) {
+        return route.settings.name == AppRoutes.navigation.routeName || route.isFirst;
+      });
+    }
   }
 }
 
