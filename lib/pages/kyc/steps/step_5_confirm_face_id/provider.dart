@@ -23,8 +23,15 @@ class _Provider {
   Future<void> onConfirm(BuildContext context) async {
     final state = _ref.read(kycStep5CaptureFaceIdIntroPageProvider);
 
+    // Check if BVN is already uploaded to determine if this is the last step
+    final freshDoc = await DocumentsService.getDocuments();
+    final isLastStep = freshDoc != null && freshDoc.isBvnUploaded;
+
     showSpinnerDialog(context);
-    final response = await DocumentsService.documentsPhoto(state.imagePath!);
+    final response = await DocumentsService.documentsPhoto(
+      state.imagePath!,
+      resetStatusToPendingVerification: isLastStep ? true : null,
+    );
 
     if (!context.mounted) return;
     pop(context);
@@ -37,17 +44,12 @@ class _Provider {
       );
     }
 
-    // Fetch fresh document data to check if BVN is already uploaded
-    final freshDoc = await DocumentsService.getDocuments();
-    
-    if (!context.mounted) return;
-
-    // Only navigate to BVN page if BVN is not yet uploaded
-    if (freshDoc == null || !freshDoc.isBvnUploaded) {
-      pushNamed(context, KycStep6BvnPage.routeName);
-    } else {
+    if (isLastStep) {
       // BVN already uploaded, show success and go to home
-      return showKycSuccessAndNavigateHome(context);
+      return showKycSuccessAndNavigateHome(context, _ref);
+    } else {
+      // Navigate to BVN page
+      pushNamed(context, KycStep6BvnPage.routeName);
     }
   }
 }

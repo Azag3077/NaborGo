@@ -25,11 +25,16 @@ class _Provider {
     final idState = _ref.read(kycStep2aTakePhotoIntroPageProvider);
     final docType = _ref.read(kycStep1DocTypeSelectionPageProvider);
 
+    // Check what's already uploaded to determine if this is the last step
+    final freshDoc = await DocumentsService.getDocuments();
+    final isLastStep = freshDoc != null && freshDoc.isPhotoFileUploaded && freshDoc.isBvnUploaded;
+
     showSpinnerDialog(context);
     final response = await DocumentsService.uploadDocTypeAndID(
       idType: docType!,
       frontId: idState.frontImagePath!,
       backId: idState.backImagePath!,
+      resetStatusToPendingVerification: isLastStep ? true : null,
     );
 
     if (!context.mounted) return;
@@ -43,15 +48,9 @@ class _Provider {
       );
     }
 
-    // Fetch fresh document data to check what's already uploaded
-    final freshDoc = await DocumentsService.getDocuments();
-    
-    if (!context.mounted) return;
-
-    // Check if photo and BVN are already uploaded
-    if (freshDoc != null && freshDoc.isPhotoFileUploaded && freshDoc.isBvnUploaded) {
+    if (isLastStep) {
       // Everything already uploaded, show success and go to home
-      return showKycSuccessAndNavigateHome(context);
+      return showKycSuccessAndNavigateHome(context, _ref);
     } else {
       // Navigate to face photo step
       pushNamed(context, KycStep4aCaptureFaceIdIntroPage.routeName);

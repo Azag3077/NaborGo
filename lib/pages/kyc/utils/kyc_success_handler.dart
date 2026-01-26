@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../routers/app_routes.dart';
 import '../../../routers/router.dart';
+import '../../../screens/home_screen/vendor/provider.dart';
 import '../../vendor_profile/components/bottom_sheet.dart';
 
-Future<void> showKycSuccessAndNavigateHome(BuildContext context) async {
+Future<void> showKycSuccessAndNavigateHome(BuildContext context, Ref ref) async {
   final result = await showModalBottomSheet<int?>(
     context: context,
     enableDrag: false,
@@ -53,6 +55,9 @@ Future<void> showKycSuccessAndNavigateHome(BuildContext context) async {
   );
 
   if (!context.mounted || result != 0) return;
+
+  // Invalidate document state to fetch fresh data on home screen
+  ref.invalidate(vendorDocumentFutureProvider);
 
   pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
 }
