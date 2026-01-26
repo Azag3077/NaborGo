@@ -6,6 +6,8 @@ import '../constants/color_constants.dart';
 import '../data/models/blocked_user.dart';
 import '../data/network/api_services/user.dart';
 import '../routers/app_routes.dart';
+import '../utils/paginated_provider.dart';
+import 'blocked_users_provider.dart';
 
 class BlockedUsersScreen extends ConsumerStatefulWidget {
   const BlockedUsersScreen({super.key});
@@ -17,38 +19,16 @@ class BlockedUsersScreen extends ConsumerStatefulWidget {
 }
 
 class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
-  List<BlockedUser>? blockedUsers;
-  bool isLoading = true;
-  String? error;
   String? unblockingUserId;
 
   @override
   void initState() {
     super.initState();
-    _loadBlockedUsers();
   }
 
-  Future<void> _loadBlockedUsers() async {
-    setState(() {
-      isLoading = true;
-      error = null;
-    });
-
-    final response = await UserApiService.getBlockedUsers();
-
-    if (!mounted) return;
-
-    if (response.error != null) {
-      setState(() {
-        error = response.error!.message;
-        isLoading = false;
-      });
-    } else {
-      setState(() {
-        blockedUsers = response.data ?? [];
-        isLoading = false;
-      });
-    }
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   Future<void> _unblockUser(BlockedUser user) async {
@@ -90,27 +70,23 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
         ),
       );
     } else {
-      // Remove from list
-      setState(() {
-        blockedUsers?.removeWhere((u) => u.id == user.id);
-      });
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${user.username} has been unblocked'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      // Refresh list
+      ref.read(blockedUsersProvider(null).notifier).onRefresh();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final blockedUsersAsync = ref.watch(blockedUsersProvider(null));
+    final notifier = ref.read(blockedUsersProvider(null).notifier);
+    
+    const ptrId = 'blocked-users-screen';
+    final isPullToRefresh = ref.watch(didPullToRefreshProvider(ptrId));
+
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: const Text('Blocked Users'),
+        title: const Text('Blocked Neighbors'),
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -122,93 +98,58 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
           ),
         ),
       ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator(color: epicBlue))
-          : error != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+      body: blockedUsersAsync.when(
+        data: (blockedUsers) {
+          return RefreshIndicator(
+            notificationPredicate: notifier.onNotification,
+            onRefresh: () => notifier.onPullToRefresh(ptrId),
+            color: epicBlue,
+            child: blockedUsers.isEmpty
+                ? ListView(
                     children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 64.sp,
-                        color: Colors.grey.shade400,
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        'Failed to load blocked neighbors',
-                        style: TextStyle(
-                          fontSize: 16.spMin,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        error!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14.spMin,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      SizedBox(height: 24.h),
-                      ElevatedButton.icon(
-                        onPressed: _loadBlockedUsers,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: epicBlue,
-                          foregroundColor: Colors.white,
+                      SizedBox(height: MediaQuery.of(context).size.height * 0.3),
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.block,
+                              size: 64.sp,
+                              color: Colors.grey.shade300,
+                            ),
+                            SizedBox(height: 16.h),
+                            Text(
+                              'No Blocked Neighbors',
+                              style: TextStyle(
+                                fontSize: 18.spMin,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 48.w),
+                              child: Text(
+                                'You haven\'t blocked anyone yet. Blocked neighbors won\'t be able to see your posts or offer help.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14.spMin,
+                                  color: Colors.grey.shade600,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
-                  ),
-                )
-              : blockedUsers == null || blockedUsers!.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.block,
-                            size: 64.sp,
-                            color: Colors.grey.shade300,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            'No Blocked Neighbors',
-                            style: TextStyle(
-                              fontSize: 18.spMin,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey.shade700,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 48.w),
-                            child: Text(
-                              'You haven\'t blocked anyone yet. Blocked neighbors won\'t be able to see your posts or offer help.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14.spMin,
-                                color: Colors.grey.shade600,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadBlockedUsers,
-                      color: epicBlue,
-                      child: ListView.builder(
-                        padding: EdgeInsets.all(16.w),
-                        itemCount: blockedUsers!.length,
-                        itemBuilder: (context, index) {
-                          final user = blockedUsers![index];
-                          final isUnblocking = unblockingUserId == user.id;
+                  )
+                : ListView.builder(
+                    padding: EdgeInsets.all(16.w),
+                    itemCount: blockedUsers.length,
+                    itemBuilder: (context, index) {
+                      final user = blockedUsers[index];
+                      final isUnblocking = unblockingUserId == user.id;
 
                           return Container(
                             margin: EdgeInsets.only(bottom: 12.h),
@@ -295,7 +236,50 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                           );
                         },
                       ),
-                    ),
+          );
+        },
+        loading: () => Center(child: CircularProgressIndicator(color: epicBlue)),
+        error: (error, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64.sp,
+                color: Colors.grey.shade400,
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Failed to load blocked neighbors',
+                style: TextStyle(
+                  fontSize: 16.spMin,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade700,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                error.toString(),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.spMin,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              ElevatedButton.icon(
+                onPressed: () => ref.read(blockedUsersProvider(null).notifier).onRefresh(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: epicBlue,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

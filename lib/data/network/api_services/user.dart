@@ -312,9 +312,18 @@ abstract class UserApiService {
   }
 
   /// Get list of blocked users
-  static Future<ApiResponse<List<BlockedUser>>> getBlockedUsers() async {
+  static Future<ApiResponse<List<BlockedUser>>> getBlockedUsers({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     try {
-      final response = await DioClient.dio.get('/blocked-users');
+      final response = await DioClient.dio.get(
+        '/blocked-users',
+        queryParameters: {
+          'pageNumber': page,
+          'pageSize': pageSize,
+        },
+      );
       final List<dynamic> data = response.data['data'] ?? [];
       final blockedUsers =
           data.map((json) => BlockedUser.fromJson(json)).toList();
