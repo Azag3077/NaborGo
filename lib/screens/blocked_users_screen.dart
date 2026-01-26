@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color_constants.dart';
 import '../data/models/blocked_user.dart';
 import '../data/network/api_services/user.dart';
+import '../pages/help_feed/community/provider.dart';
 import '../routers/app_routes.dart';
 import '../utils/paginated_provider.dart';
 import 'blocked_users_provider.dart';
@@ -70,7 +71,12 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
         ),
       );
     } else {
-      // Refresh list
+      // Invalidate community feed to refresh
+      if (ref.exists(communityTabProvider)) {
+        ref.invalidate(communityTabProvider);
+      }
+      
+      // Refresh blocked users list
       ref.read(blockedUsersProvider(null).notifier).onRefresh();
     }
   }

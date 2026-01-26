@@ -8,12 +8,14 @@ import '../../components/scrollview.dart';
 import '../../constants/color_constants.dart';
 import '../../data/models/offer.dart';
 import '../../data/network/api_services/user.dart';
+import '../../routers/app_routes.dart';
 import '../../routers/router.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../screens/image_viewer/page.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
+import '../help_feed/community/provider.dart';
 import '../vendor_profile/components/review_view.dart';
 import 'provider.dart';
 
@@ -71,7 +73,7 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                                 Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    shape: BoxShape.circle,
+                                    borderRadius: BorderRadius.circular(20.r),
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withValues(alpha: 0.08),
@@ -80,13 +82,20 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                                       ),
                                     ],
                                   ),
-                                  child: IconButton(
+                                  child: TextButton.icon(
                                     onPressed: () => _showBlockConfirmation(context, ref, profile),
-                                    style: IconButton.styleFrom(
-                                      iconSize: 20.0.spMin,
+                                    icon: Icon(Icons.block, color: pryRed, size: 18.sp),
+                                    label: Text(
+                                      'Block',
+                                      style: TextStyle(
+                                        color: pryRed,
+                                        fontSize: 14.spMin,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                    icon: Icon(Icons.block, color: pryRed),
-                                    tooltip: 'Block Neighbor',
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                                    ),
                                   ),
                                 ),
                               Container(
@@ -521,12 +530,15 @@ void _showBlockConfirmation(
                 SnackBarType.error,
               );
             } else {
-              showSnackBar(
-                '${profile.name} has been blocked',
-                SnackBarType.success,
-              );
-              // Close the profile page and return true to indicate refresh needed
-              Navigator.pop(context, true);
+              // Invalidate community feed to refresh
+              if (ref.exists(communityTabProvider)) {
+                ref.invalidate(communityTabProvider);
+              }
+              
+              // Navigate back to home/community feed - pop all until we reach navigation screen
+              Navigator.of(context).popUntil((route) {
+                return route.settings.name == AppRoutes.navigation.routeName || route.isFirst;
+              });
             }
           },
           style: TextButton.styleFrom(foregroundColor: Colors.red),
