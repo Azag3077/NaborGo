@@ -10,6 +10,7 @@ import '../../data/models/offer.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../routers/router.dart';
+import '../../screens/blocked_users_provider.dart';
 import '../../screens/chat/components/profile_image.dart';
 import '../../screens/home_screen/customer/components/home_card.dart';
 import '../../screens/image_viewer/page.dart';
@@ -73,7 +74,7 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                                 Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20.r),
+                                    shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withValues(alpha: 0.08),
@@ -82,19 +83,11 @@ class HelperProfilePreviewPage extends ConsumerWidget {
                                       ),
                                     ],
                                   ),
-                                  child: TextButton.icon(
+                                  child: IconButton(
                                     onPressed: () => _showBlockConfirmation(context, ref, profile),
-                                    icon: Icon(Icons.block, color: pryRed, size: 18.sp),
-                                    label: Text(
-                                      'Block',
-                                      style: TextStyle(
-                                        color: pryRed,
-                                        fontSize: 14.spMin,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                                    icon: Icon(Icons.block, color: pryRed),
+                                    style: IconButton.styleFrom(
+                                      iconSize: 20.0.spMin,
                                     ),
                                   ),
                                 ),
@@ -533,6 +526,11 @@ void _showBlockConfirmation(
               // Invalidate community feed to refresh
               if (ref.exists(communityTabProvider)) {
                 ref.invalidate(communityTabProvider);
+              }
+              
+              // Invalidate blocked users list to refresh
+              if (ref.exists(blockedUsersProvider(null))) {
+                ref.invalidate(blockedUsersProvider(null));
               }
               
               // Navigate back to home/community feed - pop all until we reach navigation screen

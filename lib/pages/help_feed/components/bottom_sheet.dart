@@ -10,6 +10,7 @@ enum PostAction {
   edit,
   delete,
   report,
+  block,
 }
 
 class _ListTile extends StatelessWidget {
@@ -101,6 +102,13 @@ class PostMoreOptionsBottomSheetContent extends StatelessWidget {
               iconData: CupertinoIcons.exclamationmark_octagon,
               text: 'Report as spam',
               onTap: () => pop(context, PostAction.report),
+            ),
+            _ListTile(
+              key: const ValueKey(PostAction.block),
+              iconData: Icons.block,
+              text: 'Block',
+              fgColor: pryRed,
+              onTap: () => pop(context, PostAction.block),
             ),
             if (showEditOffer)
               _ListTile(
