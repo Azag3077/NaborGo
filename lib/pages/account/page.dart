@@ -8,7 +8,9 @@ import '../../components/list_tile.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/app_version.dart';
+import '../../routers/router.dart';
 import '../../utils/providers.dart';
+import '../account_deletion/page.dart';
 import '../unauthenticated/page.dart';
 import 'components/account_title_text.dart';
 import 'components/profile_image.dart';
@@ -142,6 +144,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               onTap: () => notifier.onBlockedUsers(context),
               leadingIconData: Icons.block,
               titleText: 'Blocked Neighbors',
+            ),
+            CustomListTile(
+              onTap: () {
+                pushNamed(context, AccountDeletionPage.routeName);
+              },
+              leadingIconData: Icons.delete_forever,
+              titleText: 'Delete Account',
+              textColor: Colors.red,
             ),
             if (userProfile.roleNames.length > 1)
               CustomListTile(

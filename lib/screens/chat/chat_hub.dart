@@ -97,14 +97,14 @@ class ChatHub {
       _buildConnection();
     }
 
-    print('SignalR: Attempting to connect... (current state: $state)');
+    //print('SignalR: Attempting to connect... (current state: $state)');
     _isConnecting = true;
     try {
       await _connection.start();
       print('SignalR: Connection started successfully');
       _registerHandlers();
     } catch (e) {
-      print('SignalR: Connection failed: $e, retrying in 5 seconds...');
+      //print('SignalR: Connection failed: $e, retrying in 5 seconds...');
       Future.delayed(const Duration(seconds: 5), connect);
     } finally {
       _isConnecting = false;

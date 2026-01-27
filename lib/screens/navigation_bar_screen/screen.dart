@@ -19,7 +19,6 @@ import '../home_screen/vendor/screen.dart';
 import '../../components/permission_gate.dart';
 import 'components/bottom_nav_bar_item.dart';
 import 'provider.dart';
-import 'unattended_order_count_notifier.dart';
 import 'bottom_nav_visibility_provider.dart';
 
 class NavigationScreen extends ConsumerStatefulWidget {
