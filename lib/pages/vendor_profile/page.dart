@@ -206,49 +206,56 @@ class VendorProfilePage extends ConsumerWidget {
                         ],
                         if (profile.vendor.formattedAddress != null)
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Expanded(
-                                child: Row(
-                                  spacing: 4.0.w,
-                                  children: <Widget>[
-                                    Icon(
-                                      Icons.location_on_rounded,
-                                      color: epicBlue,
-                                      size: 18.0.sp,
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        profile.vendor.formattedAddress!,
-                                        style: TextStyle(
-                                          fontSize: 12.0.spMin,
-                                          fontWeight: FontWeight.w400,
-                                          color: Colors.grey.shade600,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              Icon(
+                                Icons.location_on_rounded,
+                                color: epicBlue,
+                                size: 18.0.sp,
                               ),
-                              TextButton(
-                                onPressed: () => profileNotifier.onViewOnMap(
-                                    profile.vendor.formattedAddress!),
-                                style: TextButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8.0.w,
-                                    vertical: 3.0.h,
-                                  ),
-                                  minimumSize: Size.zero,
-                                ),
+                              6.0.horizontalSpace,
+                              Expanded(
                                 child: Text(
-                                  'View on map',
+                                  profile.vendor.formattedAddress!,
                                   style: TextStyle(
                                     fontSize: 12.0.spMin,
-                                    fontWeight: FontWeight.w500,
-                                    color: epicBlue,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              8.0.horizontalSpace,
+                              InkWell(
+                                onTap: () => profileNotifier.onViewOnMap(
+                                    profile.vendor.formattedAddress!),
+                                borderRadius: BorderRadius.circular(6.0.r),
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    left: 8.0.w,
+                                    right: 8.0.w,
+                                    top: 0,
+                                    bottom: 4.0.h,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.map_outlined,
+                                        color: epicBlue,
+                                        size: 16.0.sp,
+                                      ),
+                                      4.0.horizontalSpace,
+                                      Text(
+                                        'View on map',
+                                        style: TextStyle(
+                                          fontSize: 12.0.spMin,
+                                          fontWeight: FontWeight.w600,
+                                          color: epicBlue,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
