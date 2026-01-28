@@ -5,6 +5,7 @@ import '../../components/spinner.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/user.dart';
+import '../../routers/app_routes.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
@@ -85,27 +86,36 @@ class _Notifier extends StateNotifier<_State> {
         response.error!.message,
         SnackBarType.error,
       );
+      return;
     }
 
     if (response.hasData) {
-      return _handleSuccess(context, response.data!, email != null);
+      _handleSuccess(context, response.data!, email != null);
     }
   }
 
   void _handleSuccess(
     BuildContext context,
     UserProfile user,
-    bool popAgain,
+    bool isReset,
   ) {
     _ref.read(userProfileProvider.notifier).state = user;
 
     showSnackBar(
-      'Password change successfully',
+      'Password changed successfully',
       SnackBarType.success,
     );
-    pop(context);
 
-    if (popAgain) pop(context);
+    if (isReset) {
+      // For password reset, navigate to main app and clear the stack
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.navigation.routeName,
+        (route) => false,
+      );
+    } else {
+      // For password change, just pop back to previous screen
+      pop(context);
+    }
   }
 
   void onForgotPassword(BuildContext context) =>
