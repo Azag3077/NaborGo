@@ -18,6 +18,7 @@ class ChatHubNotifier extends StateNotifier<void> {
   final Ref ref;
   final ChatHub _chatHub;
   Timer? _healthCheckTimer;
+  Timer? _invalidationDebounceTimer;
   bool _isInitialized = false;
 
   ChatHubNotifier(this.ref, String hubUrl)
@@ -71,6 +72,7 @@ class ChatHubNotifier extends StateNotifier<void> {
   @override
   void dispose() {
     _healthCheckTimer?.cancel();
+    _invalidationDebounceTimer?.cancel();
     DioClient.onTokenRefreshed = null;
     super.dispose();
   }
@@ -115,55 +117,68 @@ class ChatHubNotifier extends StateNotifier<void> {
       return;
     }
 
-    try {
-      final currentUser = ref.read(userProfileProvider);
+    // Debounce invalidations to avoid overwhelming the main thread
+    // Cancel any pending invalidations
+    _invalidationDebounceTimer?.cancel();
+    
+    // Schedule invalidations to run after a short delay
+    // This allows multiple rapid updates to be batched together
+    _invalidationDebounceTimer = Timer(const Duration(milliseconds: 300), () {
+      // Run invalidations in a microtask to avoid blocking
+      Future.microtask(() {
+        try {
+          final currentUser = ref.read(userProfileProvider);
 
-      if (currentUser == null) {
-        return;
-      }
+          if (currentUser == null) {
+            return;
+          }
 
-      // Always invalidate pending actions
-      ref.invalidate(pendingActionsProvider);
+          // Always invalidate pending actions
+          ref.invalidate(pendingActionsProvider);
 
-      // Invalidate notification providers
-      ref.invalidate(hasUnreadNotificationsProvider);
-      ref.invalidate(notificationPageProvider(null));
-      ref.invalidate(orderDetailsUnreadCountProvider);
+          // Invalidate notification providers
+          ref.invalidate(hasUnreadNotificationsProvider);
+          ref.invalidate(notificationPageProvider(null));
+          ref.invalidate(orderDetailsUnreadCountProvider);
 
-      // Invalidate the appropriate orders page based on user role
-      if (currentUser.roleNames.first.isVendor) {
-        ref.invalidate(vendorOrdersPageProvider);
-      } else {
-        ref.invalidate(customerOrdersPageProvider);
-      }
+          // Invalidate the appropriate orders page based on user role
+          if (currentUser.roleNames.first.isVendor) {
+            ref.invalidate(vendorOrdersPageProvider);
+          } else {
+            ref.invalidate(customerOrdersPageProvider);
+          }
 
-      /// It's a RegularOrder
-      if (data['postId'] == null) {
-        // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
-        // The arg needs fetchFull=true to force fresh data from API
-        final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
+          /// It's a RegularOrder
+          if (data['postId'] == null) {
+            // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
+            // The arg needs fetchFull=true to force fresh data from API
+            final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
 
-        if (currentUser.roleNames.first.isVendor) {
-          ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
-        } else {
-          ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+            if (currentUser.roleNames.first.isVendor) {
+              ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
+            } else {
+              ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
+            }
+          }
+
+          /// It's a PostOrder
+          else {
+            final orderOwnerId = data['userId'];
+
+            /// Post belongs to current user therefore user is a customer
+            if (currentUser.id == orderOwnerId) {
+              /// Do the logic for post here
+            }
+
+            /// Post doesn't belongs to current user therefore user is an helper.
+            else {
+              /// Do the logic for post here
+            }
+          }
+        } catch (e) {
+          print('_onOrderStatusChanged error: $e');
         }
-      }
-
-      /// It's a PostOrder
-      else {
-        final orderOwnerId = data['userId'];
-
-        /// Post belongs to current user therefore user is a customer
-        if (currentUser.id == orderOwnerId) {
-          /// Do the logic for post here
-        }
-
-        /// Post doesn't belongs to current user therefore user is an helper.
-        else {
-          /// Do the logic for post here
-        }
-      }
-    } catch (e) {}
+      });
+    });
   }
 }
