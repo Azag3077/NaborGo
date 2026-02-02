@@ -6,7 +6,6 @@ import '../../data/models/user.dart';
 import '../../data/network/api_response.dart';
 import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
-import '../../routers/router.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
 import '../reset_password/page.dart';
