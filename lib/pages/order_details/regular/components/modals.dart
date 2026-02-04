@@ -19,12 +19,16 @@ class RenegotiateDialog extends StatelessWidget {
     required this.notifier,
     required this.onCancelOrder,
     required this.onProposePrice,
+    this.serviceMayRequireMaterialCost = false,
+    this.initialRequireMaterialCost = false,
   });
 
   final num price;
   final ValueNotifier<bool> notifier;
   final Future Function(BuildContext) onCancelOrder;
-  final Future Function(BuildContext, num) onProposePrice;
+  final Future Function(BuildContext, num, bool) onProposePrice;
+  final bool serviceMayRequireMaterialCost;
+  final bool initialRequireMaterialCost;
 
   Future<void> _onCancelOrder(BuildContext context) async =>
       await onCancelOrder(context);
@@ -36,7 +40,9 @@ class RenegotiateDialog extends StatelessWidget {
       builder: (_) => ProposePriceDialog(
         price: price,
         notifier: notifier,
-        callback: (context, price) => onProposePrice(context, price),
+        serviceMayRequireMaterialCost: serviceMayRequireMaterialCost,
+        initialRequireMaterialCost: initialRequireMaterialCost,
+        callback: (context, price, requireMaterialCost) => onProposePrice(context, price, requireMaterialCost),
       ),
     );
     notifier.dispose();
@@ -182,36 +188,52 @@ class RenegotiateDialog extends StatelessWidget {
   }
 }
 
-class ProposePriceDialog extends StatelessWidget {
+class ProposePriceDialog extends StatefulWidget {
   const ProposePriceDialog({
     super.key,
     this.price,
     required this.notifier,
     required this.callback,
+    this.serviceMayRequireMaterialCost = false,
+    this.initialRequireMaterialCost = false,
   });
 
   final num? price;
   final ValueNotifier<bool> notifier;
-  final Future Function(BuildContext, num) callback;
+  final Future Function(BuildContext, num, bool) callback;
+  final bool serviceMayRequireMaterialCost;
+  final bool initialRequireMaterialCost;
 
+  @override
+  State<ProposePriceDialog> createState() => _ProposePriceDialogState();
+}
+
+class _ProposePriceDialogState extends State<ProposePriceDialog> {
   static final _formKey = GlobalKey<FormState>();
   static String _text = '';
+  late bool _requireMaterialCost;
+
+  @override
+  void initState() {
+    super.initState();
+    _requireMaterialCost = widget.initialRequireMaterialCost;
+  }
 
   Future<void> _onValidate(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return HapticFeedback.vibrate();
-    notifier.value = true;
+    widget.notifier.value = true;
 
     final price = num.parse(_text.replaceAll(',', ''));
-    await callback(context, price);
+    await widget.callback(context, price, _requireMaterialCost);
 
-    if (context.mounted) notifier.value = false;
+    if (context.mounted) widget.notifier.value = false;
   }
 
   @override
   Widget build(BuildContext context) {
     return BlurryBackground(
       child: ValueListenableBuilder<bool>(
-        valueListenable: notifier,
+        valueListenable: widget.notifier,
         builder: (context, isLoading, __) {
           return PopScope(
             canPop: !isLoading,
@@ -221,10 +243,11 @@ class ProposePriceDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.0.r),
               ),
               contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
                   // Icon with background
                   Center(
                     child: Container(
@@ -246,7 +269,7 @@ class ProposePriceDialog extends StatelessWidget {
                   // Title
                   Center(
                     child: Text(
-                      'Propose ${price == null ? '' : 'New '}Price',
+                      'Propose ${widget.price == null ? '' : 'New '}Price',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -259,7 +282,7 @@ class ProposePriceDialog extends StatelessWidget {
                   
                   SizedBox(height: 16.h),
                   
-                  if (price != null) ...[
+                  if (widget.price != null) ...[
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(
@@ -279,7 +302,7 @@ class ProposePriceDialog extends StatelessWidget {
                           ),
                           children: <InlineSpan>[
                             TextSpan(
-                              text: price!.toPrice(),
+                              text: widget.price!.toPrice(),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14.spMin,
@@ -299,13 +322,87 @@ class ProposePriceDialog extends StatelessWidget {
                       label: 'Enter your price (₦)',
                       hintText: '0.0',
                       validator: (value) => Validator.amount(value,
-                          minValue: 1000, prevValue: price),
+                          minValue: 1000, prevValue: widget.price),
                       inputFormatters: const [NumberInputFormatter()],
                       keyboardType: TextInputType.number,
                       margin: EdgeInsets.zero,
                       onChanged: (value) => _text = value,
                     ),
                   ),
+                  
+                  if (widget.serviceMayRequireMaterialCost) ...[
+                    SizedBox(height: 16.h),
+                    
+                    // Material Cost Checkbox
+                    InkWell(
+                      onTap: () => setState(() => _requireMaterialCost = !_requireMaterialCost),
+                      borderRadius: BorderRadius.circular(10.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 12.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F9FA),
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: _requireMaterialCost 
+                                ? epicBlue.withValues(alpha: 0.3)
+                                : Colors.grey.shade300,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 20.w,
+                              height: 20.h,
+                              decoration: BoxDecoration(
+                                color: _requireMaterialCost ? epicBlue : Colors.white,
+                                borderRadius: BorderRadius.circular(4.r),
+                                border: Border.all(
+                                  color: _requireMaterialCost ? epicBlue : Colors.grey.shade400,
+                                  width: 2,
+                                ),
+                              ),
+                              child: _requireMaterialCost
+                                  ? Icon(
+                                      Icons.check,
+                                      size: 14.sp,
+                                      color: Colors.white,
+                                    )
+                                  : null,
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Require Material Cost',
+                                    style: TextStyle(
+                                      fontSize: 14.spMin,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF0E0E0E),
+                                    ),
+                                  ),
+                                  SizedBox(height: 2.h),
+                                  Text(
+                                    'Request upfront cost for materials after order starts',
+                                    style: TextStyle(
+                                      fontSize: 12.spMin,
+                                      color: Colors.black.withValues(alpha: 0.6),
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   
                   SizedBox(height: 24.h),
                   
@@ -392,6 +489,7 @@ class ProposePriceDialog extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           );
         },
       ),
@@ -937,6 +1035,261 @@ class WhereIsMyVendorModal extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class RequestMaterialCostDialog extends StatefulWidget {
+  const RequestMaterialCostDialog({
+    super.key,
+    required this.notifier,
+    required this.callback,
+    this.maximumAmount,
+  });
+
+  final ValueNotifier<bool> notifier;
+  final Future Function(BuildContext, num) callback;
+  final num? maximumAmount;
+
+  @override
+  State<RequestMaterialCostDialog> createState() => _RequestMaterialCostDialogState();
+}
+
+class _RequestMaterialCostDialogState extends State<RequestMaterialCostDialog> {
+  final _formKey = GlobalKey<FormState>();
+  String _text = '';
+
+  Future<void> _onValidate(BuildContext context) async {
+    if (!_formKey.currentState!.validate()) return HapticFeedback.vibrate();
+    widget.notifier.value = true;
+
+    final amount = num.parse(_text.replaceAll(',', ''));
+    await widget.callback(context, amount);
+
+    if (context.mounted) widget.notifier.value = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlurryBackground(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: widget.notifier,
+        builder: (context, isLoading, __) {
+          return PopScope(
+            canPop: !isLoading,
+            child: AlertDialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.0.r),
+              ),
+              contentPadding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Icon with background
+                    Center(
+                      child: Container(
+                        padding: EdgeInsets.all(14.r),
+                        decoration: BoxDecoration(
+                          color: epicBlueSecondary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.construction,
+                          size: 32.sp,
+                          color: epicBlue,
+                        ),
+                      ),
+                    ),
+                    
+                    SizedBox(height: 20.h),
+                    
+                    // Title
+                    Center(
+                      child: Text(
+                        'Request Material Cost',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20.0.spMin,
+                          color: const Color(0xFF0E0E0E),
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    
+                    SizedBox(height: 12.h),
+                    
+                    // Description
+                    Center(
+                      child: Text(
+                        'Enter the amount you need for materials to complete this order',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13.5.spMin,
+                          color: Colors.black.withValues(alpha: 0.7),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    
+                    SizedBox(height: 16.h),
+                    
+                    Form(
+                      key: _formKey,
+                      child: CustomTextFormField(
+                        label: 'Material cost amount (₦)',
+                        hintText: '0.0',
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter an amount';
+                          }
+                          final amount = num.tryParse(value.replaceAll(',', ''));
+                          if (amount == null || amount <= 0) {
+                            return 'Please enter a valid amount';
+                          }
+                          if (widget.maximumAmount != null && amount > widget.maximumAmount!) {
+                            return 'Amount cannot exceed ${widget.maximumAmount!.toPrice()}';
+                          }
+                          return null;
+                        },
+                        inputFormatters: const [NumberInputFormatter()],
+                        keyboardType: TextInputType.number,
+                        margin: EdgeInsets.zero,
+                        onChanged: (value) => _text = value,
+                      ),
+                    ),
+                    
+                    if (widget.maximumAmount != null) ...[
+                      SizedBox(height: 12.h),
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 10.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: Colors.orange.shade200,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 16.sp,
+                              color: Colors.orange.shade700,
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                'Maximum allowed: ${widget.maximumAmount!.toPrice()}',
+                                style: TextStyle(
+                                  fontSize: 12.spMin,
+                                  color: Colors.orange.shade700,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    
+                    SizedBox(height: 24.h),
+                    
+                    // Submit button
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.0.r),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: epicBlue.withValues(alpha: 0.25),
+                            offset: Offset(0, 3.h),
+                            blurRadius: 8.r,
+                          ),
+                        ],
+                      ),
+                      width: double.infinity,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: isLoading ? null : () => _onValidate(context),
+                          borderRadius: BorderRadius.circular(12.0.r),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
+                            alignment: Alignment.center,
+                            child: isLoading
+                                ? SizedBox(
+                                    height: 20.h,
+                                    width: 20.w,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5.w,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.send_rounded,
+                                        color: Colors.white,
+                                        size: 18.sp,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Text(
+                                        'Send Request',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15.0.spMin,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    
+                    SizedBox(height: 12.h),
+                    
+                    OutlinedButton(
+                      onPressed: isLoading ? null : () => pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: epicBlue,
+                        side: BorderSide(color: epicBlue, width: 1.5),
+                        minimumSize: Size(double.infinity, 48.h),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: 15.spMin,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

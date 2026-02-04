@@ -346,8 +346,11 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> setOrderPrice(String id, num amount) async {
-    final data = {'amount': amount};
+  static Future<ApiResponse<bool>> setOrderPrice(String id, num amount, {bool? requireMaterialCost}) async {
+    final data = {
+      'amount': amount,
+      if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
+    };
     try {
       await DioClient.dio.put('/invoices/$id/order/price', data: data);
 
@@ -376,6 +379,36 @@ abstract class OrdersController {
     try {
       await DioClient.dio.put('/orders/$orderId/order-price-items', data: data);
       return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> requestMaterialCost({
+    required String orderId,
+    required num amount,
+  }) async {
+    final data = {
+      'orderId': orderId,
+      'amount': amount,
+    };
+
+    try {
+      await DioClient.dio.put('/orders/$orderId/material-cost/request', data: data);
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<MaterialCostDisbursementResponse>> disburseMaterialCost({
+    required String orderId,
+  }) async {
+    try {
+      final response = await DioClient.dio.post('/orders/$orderId/material-cost/disburse');
+      return ApiResponse<MaterialCostDisbursementResponse>(
+        data: MaterialCostDisbursementResponse.fromJson(response.data),
+      );
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -510,5 +543,25 @@ class TxnResponse {
     return TxnResponse(
         status: TxnStatus.parse(json['status']),
         statusDateChanged: parseUtcSafe(json['statusDateChanged']));
+  }
+}
+
+class MaterialCostDisbursementResponse {
+  const MaterialCostDisbursementResponse({
+    required this.materialCostAmount,
+    required this.remainingBalance,
+    required this.paymentLink,
+  });
+
+  final num materialCostAmount;
+  final num remainingBalance;
+  final String paymentLink;
+
+  factory MaterialCostDisbursementResponse.fromJson(Map<String, dynamic> json) {
+    return MaterialCostDisbursementResponse(
+      materialCostAmount: json['materialCostAmount'],
+      remainingBalance: json['remainingBalance'],
+      paymentLink: json['paymentLink'],
+    );
   }
 }

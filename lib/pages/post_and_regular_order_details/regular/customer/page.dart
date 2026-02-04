@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../constants/color_constants.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../components/progress_indicator.dart';
 import '../../layouts/layouts.dart';
@@ -31,7 +33,7 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
   final OrderDetailsPageState mainState;
   final RegularOrder order;
   final OrderDetailsPageNotifier mainNotifier;
-  final CustomerRegularOrderNotifier pageNotifier;
+  final CustomerRegularOrderDetailsNotifier pageNotifier;
   final RefreshCallback onRefresh;
   final bool isLatestOrder;
 
@@ -168,14 +170,95 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: CustomerActionButtonsLayout(
-          details: details,
-          isLoading: mainState.isMarking,
-          onMakePayment: () => pageNotifier.onMakePayment(context),
-          onWhereIsMyVendor: () =>
-              pageNotifier.onWhereIsMyVendor(context, username),
-          onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
-          onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Show material cost info banner when vendor has requested material cost
+            if (details != null &&
+                details!.status == RegularOrderStatus.$Started &&
+                details!.materialCostRequestedAmount != null &&
+                details!.materialCostRequestedAmount! > 0 &&
+                (details!.materialCostDisbursedAmount == null ||
+                    details!.materialCostDisbursedAmount == 0))
+              Container(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      offset: Offset(0, -2.h),
+                      blurRadius: 8.r,
+                    ),
+                  ],
+                ),
+                child: Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: Colors.orange.shade200,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.r),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade100,
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Icon(
+                          Icons.build_circle,
+                          color: Colors.orange.shade700,
+                          size: 20.sp,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Material Cost Payment Required',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0E0E0E),
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              'Your vendor needs ₦${details!.materialCostRequestedAmount!.toStringAsFixed(0)} for materials',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.black.withOpacity(0.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            CustomerActionButtonsLayout(
+              details: details,
+              isLoading: mainState.isMarking,
+              onMakePayment: () => pageNotifier.onMakePayment(context),
+              onWhereIsMyVendor: () =>
+                  pageNotifier.onWhereIsMyVendor(context, username),
+              onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
+              onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
+              onPayMaterialCost: () {
+                print('🟢 Pay Material Cost callback invoked from page');
+                pageNotifier.onPayMaterialCost(context);
+              },
+            ),
+          ],
         ),
       ),
     );

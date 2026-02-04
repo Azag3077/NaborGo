@@ -36,6 +36,7 @@ class _VendorServicePricingPageState
   final TextEditingController _startingPriceController =
       TextEditingController();
   final List<PriceItemEdit> _priceItems = [];
+  bool _requireMaterialCost = false;
 
   // Validation errors
   String? _startingPriceError;
@@ -105,6 +106,7 @@ class _VendorServicePricingPageState
         _pricing = pricing;
         _pricingType = pricing.pricingType;
         _startingPriceController.text = pricing.startingPrice?.toString() ?? '';
+        _requireMaterialCost = pricing.requireMaterialCost ?? false;
 
         if (pricing.priceItems.isNotEmpty) {
           _priceItems.clear();
@@ -178,6 +180,7 @@ class _VendorServicePricingPageState
       startingPrice: _pricingType == 'StartingFrom'
           ? double.tryParse(_startingPriceController.text)
           : null,
+      requireMaterialCost: _requireMaterialCost,
       priceItems: _pricingType == 'Fixed'
           ? _priceItems
               .where((item) =>
@@ -350,6 +353,57 @@ class _VendorServicePricingPageState
                         ),
                       ),
                     ],
+                  ),
+
+                  32.0.verticalSpace,
+
+                  // Material Cost Option
+                  Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: Colors.grey.shade200,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Require Material Cost',
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF111827),
+                                ),
+                              ),
+                              4.0.verticalSpace,
+                              Text(
+                                'Allow requesting upfront material cost after order starts',
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  color: const Color(0xFF6B7280),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        12.0.horizontalSpace,
+                        Switch(
+                          value: _requireMaterialCost,
+                          onChanged: (value) {
+                            setState(() => _requireMaterialCost = value);
+                          },
+                          activeColor: epicBlue,
+                        ),
+                      ],
+                    ),
                   ),
 
                   32.0.verticalSpace,

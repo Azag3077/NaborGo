@@ -170,6 +170,11 @@ class CustomerOrderDetails {
     this.priceItems,
     this.pricingItemsFinalized,
     this.lastNegotiatedByUserId,
+    this.serviceMayRequireMaterialCost,
+    this.requiresMaterialCost,
+    this.materialCostRequestedAmount,
+    this.materialCostDisbursedAmount,
+    this.maximumMaterialCostValue,
   });
 
   final String? serviceName;
@@ -201,6 +206,11 @@ class CustomerOrderDetails {
   final List<Map<String, dynamic>>? priceItems;
   final bool? pricingItemsFinalized;
   final String? lastNegotiatedByUserId;
+  final bool? serviceMayRequireMaterialCost;
+  final bool? requiresMaterialCost;
+  final num? materialCostRequestedAmount;
+  final num? materialCostDisbursedAmount;
+  final num? maximumMaterialCostValue;
 
   factory CustomerOrderDetails.fromJson(
       Map<String, dynamic> json, bool hasExtra) {
@@ -239,6 +249,11 @@ class CustomerOrderDetails {
           : null,
       pricingItemsFinalized: json['pricingItemsFinalized'],
       lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
+      serviceMayRequireMaterialCost: json['serviceMayRequireMaterialCost'],
+      requiresMaterialCost: json['requiresMaterialCost'],
+      materialCostRequestedAmount: json['materialCostRequestedAmount'],
+      materialCostDisbursedAmount: json['materialCostDisbursedAmount'],
+      maximumMaterialCostValue: json['maximumMaterialCostValue'],
     );
   }
 
@@ -272,6 +287,11 @@ class CustomerOrderDetails {
     List<Map<String, dynamic>>? priceItems,
     bool? pricingItemsFinalized,
     String? lastNegotiatedByUserId,
+    bool? serviceMayRequireMaterialCost,
+    bool? requiresMaterialCost,
+    num? materialCostRequestedAmount,
+    num? materialCostDisbursedAmount,
+    num? maximumMaterialCostValue,
   }) {
     return CustomerOrderDetails(
       serviceName: serviceName ?? this.serviceName,
@@ -308,6 +328,15 @@ class CustomerOrderDetails {
           pricingItemsFinalized ?? this.pricingItemsFinalized,
       lastNegotiatedByUserId:
           lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
+      serviceMayRequireMaterialCost:
+          serviceMayRequireMaterialCost ?? this.serviceMayRequireMaterialCost,
+      requiresMaterialCost: requiresMaterialCost ?? this.requiresMaterialCost,
+      materialCostRequestedAmount:
+          materialCostRequestedAmount ?? this.materialCostRequestedAmount,
+      materialCostDisbursedAmount:
+          materialCostDisbursedAmount ?? this.materialCostDisbursedAmount,
+      maximumMaterialCostValue:
+          maximumMaterialCostValue ?? this.maximumMaterialCostValue,
     );
   }
 
@@ -342,6 +371,11 @@ class CustomerOrderDetails {
       priceItems: details.priceItems,
       pricingItemsFinalized: details.pricingItemsFinalized,
       lastNegotiatedByUserId: details.lastNegotiatedByUserId,
+      serviceMayRequireMaterialCost: details.serviceMayRequireMaterialCost,
+      requiresMaterialCost: details.requiresMaterialCost,
+      materialCostRequestedAmount: details.materialCostRequestedAmount,
+      materialCostDisbursedAmount: details.materialCostDisbursedAmount,
+      maximumMaterialCostValue: details.maximumMaterialCostValue,
     );
   }
 }
@@ -374,6 +408,11 @@ class VendorOrderDetails {
     this.priceItems,
     this.pricingItemsFinalized,
     this.lastNegotiatedByUserId,
+    this.serviceMayRequireMaterialCost,
+    this.requiresMaterialCost,
+    this.materialCostRequestedAmount,
+    this.materialCostDisbursedAmount,
+    this.maximumMaterialCostValue,
   });
 
   final String reference;
@@ -402,6 +441,11 @@ class VendorOrderDetails {
   final List<Map<String, dynamic>>? priceItems;
   final bool? pricingItemsFinalized;
   final String? lastNegotiatedByUserId;
+  final bool? serviceMayRequireMaterialCost;
+  final bool? requiresMaterialCost;
+  final num? materialCostRequestedAmount;
+  final num? materialCostDisbursedAmount;
+  final num? maximumMaterialCostValue;
 
   factory VendorOrderDetails.fromJson(
     Map<String, dynamic> json,
@@ -439,6 +483,11 @@ class VendorOrderDetails {
           : null,
       pricingItemsFinalized: json['pricingItemsFinalized'],
       lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
+      serviceMayRequireMaterialCost: json['serviceMayRequireMaterialCost'],
+      requiresMaterialCost: json['requiresMaterialCost'],
+      materialCostRequestedAmount: json['materialCostRequestedAmount'],
+      materialCostDisbursedAmount: json['materialCostDisbursedAmount'],
+      maximumMaterialCostValue: json['maximumMaterialCostValue'],
     );
   }
 
@@ -468,8 +517,11 @@ class VendorOrderDetails {
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
     bool? pricingItemsFinalized,
-    String? lastNegotiatedByUserId,
-  }) {
+    String? lastNegotiatedByUserId,    bool? serviceMayRequireMaterialCost,
+    bool? requiresMaterialCost,
+    num? materialCostRequestedAmount,
+    num? materialCostDisbursedAmount,
+    num? maximumMaterialCostValue,  }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,
       serviceName: serviceName ?? this.serviceName,
@@ -503,6 +555,15 @@ class VendorOrderDetails {
           pricingItemsFinalized ?? this.pricingItemsFinalized,
       lastNegotiatedByUserId:
           lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
+      serviceMayRequireMaterialCost:
+          serviceMayRequireMaterialCost ?? this.serviceMayRequireMaterialCost,
+      requiresMaterialCost: requiresMaterialCost ?? this.requiresMaterialCost,
+      materialCostRequestedAmount:
+          materialCostRequestedAmount ?? this.materialCostRequestedAmount,
+      materialCostDisbursedAmount:
+          materialCostDisbursedAmount ?? this.materialCostDisbursedAmount,
+      maximumMaterialCostValue:
+          maximumMaterialCostValue ?? this.maximumMaterialCostValue,
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../../customer_identity_verification/page.dart';
+import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/vendor/provider.dart';
 import '../../../vendor_profile/components/bottom_sheet.dart';
 import '../../providers.dart';
@@ -189,6 +190,51 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     }
 
     ref.invalidate(pendingActionsProvider);
+  }
+
+  Future<void> onRequestMaterialCost(BuildContext context) async {
+    final notifier = ValueNotifier<bool>(false);
+    final details = state.value;
+
+    num? requestedAmount;
+    await showDialog<bool?>(
+      context: context,
+      builder: (_) => RequestMaterialCostDialog(
+        notifier: notifier,
+        maximumAmount: details?.maximumMaterialCostValue,
+        callback: (context, amount) async {
+          final response = await OrdersController.requestMaterialCost(
+            orderId: arg.orderId,
+            amount: amount,
+          );
+
+          if (!context.mounted) return;
+
+          if (response.hasError) {
+            showSnackBar(
+              response.error!.message,
+              SnackBarType.error,
+            );
+            return;
+          }
+
+          requestedAmount = amount;
+          showSnackBar(
+            'Material cost request sent successfully',
+            SnackBarType.success,
+          );
+          pop(context);
+        },
+      ),
+    );
+
+    // Update local state if request was successful
+    if (requestedAmount != null && details != null) {
+      final value = details.copyWith(
+        materialCostRequestedAmount: requestedAmount,
+      );
+      state = AsyncData(value);
+    }
   }
 
   Future<void> onReportIssue(BuildContext context) async {

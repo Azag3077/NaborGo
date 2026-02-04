@@ -201,6 +201,7 @@ abstract class ServicesController {
     double? startingPrice,
     String? notes,
     List<Map<String, dynamic>>? priceItems,
+    bool? requireMaterialCost,
   }) async {
     try {
       await DioClient.dio.put(
@@ -211,6 +212,7 @@ abstract class ServicesController {
           if (startingPrice != null) 'startingPrice': startingPrice,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
           if (priceItems != null) 'priceItems': priceItems,
+          if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
         },
       );
       return ApiResponse(data: true);

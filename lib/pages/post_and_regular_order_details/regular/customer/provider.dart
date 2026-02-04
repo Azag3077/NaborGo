@@ -26,11 +26,11 @@ import 'abs_provider.dart';
 
 final customerRegularOrderDetailsAsyncNotifierProvider =
     AsyncNotifierProviderFamily<
-        CustomerRegularOrderNotifier,
+        CustomerRegularOrderDetailsNotifier,
         CustomerOrderDetails,
-        RegularOrderProviderArg>(CustomerRegularOrderNotifier.new);
+        RegularOrderProviderArg>(CustomerRegularOrderDetailsNotifier.new);
 
-class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
+class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     CustomerOrderDetails, RegularOrderProviderArg> {
   final _stateProvider = customerOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
@@ -241,6 +241,79 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (ref.exists(_stateProvider)) {
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatusDateChanged(arg.orderId, data.statusDateChanged);
+    }
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
+  }
+
+  Future<void> onPayMaterialCost(BuildContext context) async {
+    print('🔵 onPayMaterialCost called');
+    showSpinnerDialog(context);
+    final result =
+        await OrdersController.disburseMaterialCost(orderId: arg.orderId);
+    print('🔵 disburseMaterialCost result: hasError=${result.hasError}');
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (result.hasError) {
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    final data = result.data!;
+
+    // Open payment link in WebView
+    final queryParams = await pushNamed(
+      context,
+      WebViewPage.routeName,
+      arguments: data.paymentLink,
+    );
+
+    if (queryParams is! Map) return;
+
+    if (!context.mounted) return;
+    showSpinnerDialog(context);
+    final response = await OrdersController.verifyTransactions(
+      transactionId: queryParams['transaction_id'],
+      uniqueReference: queryParams['tx_ref'],
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    final transactionData = response.data!;
+
+    if (!transactionData.status.isSuccessful) {
+      showSnackBar(
+        'Your transaction is ${transactionData.status.label}',
+        SnackBarType.success,
+      );
+      return;
+    }
+
+    showSnackBar(
+      'Material cost payment successful!',
+      SnackBarType.success,
+    );
+
+    /// Update the state of the orderDetails tied to this page.
+    final details = state.value;
+    if (details != null) {
+      final value = details.copyWith(
+        materialCostDisbursedAmount: data.materialCostAmount,
+      );
+      state = AsyncData(value);
     }
 
     // Invalidate pending actions to refresh home screen
