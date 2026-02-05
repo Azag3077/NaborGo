@@ -26,11 +26,13 @@ import 'components/bottom_sheets.dart';
 class _PendingFirebaseSignup {
   final User firebaseUser;
   final AuthType authProvider;
-  
-  _PendingFirebaseSignup({required this.firebaseUser, required this.authProvider});
+
+  _PendingFirebaseSignup(
+      {required this.firebaseUser, required this.authProvider});
 }
 
-final pendingFirebaseSignupProvider = StateProvider<_PendingFirebaseSignup?>((ref) => null);
+final pendingFirebaseSignupProvider =
+    StateProvider<_PendingFirebaseSignup?>((ref) => null);
 
 class _State {
   _State({
@@ -91,7 +93,7 @@ class LoginStateNotifier extends StateNotifier<_State> {
   bool _isInitialized = false;
 
   final _auth = AuthApiService();
-  
+
   // Store Firebase user and provider temporarily for signup flow
   User? _pendingFirebaseUser;
   AuthType? _pendingAuthProvider;
@@ -112,12 +114,13 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
     final biometricEnabled = await _auth.biometricEnabled;
     final hasSavedCredentials = await _auth.hasSavedCredentials;
-    
-    debugPrint('[Biometric] biometricEnabled: $biometricEnabled, hasSavedCredentials: $hasSavedCredentials');
-    
+
+    debugPrint(
+        '[Biometric] biometricEnabled: $biometricEnabled, hasSavedCredentials: $hasSavedCredentials');
+
     final showBioSignInButton = biometricEnabled && hasSavedCredentials;
     state = state.copyWith(showBioSignInButton: showBioSignInButton);
-    
+
     debugPrint('[Biometric] showBioSignInButton: $showBioSignInButton');
 
     await Future.delayed(const Duration(milliseconds: 600));
@@ -192,19 +195,21 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
   // Signing dialog is provided by shared component `showSigningDialog`.
 
-  Future<void> _onLater(BuildContext bottomSheetContext, BuildContext parentContext) async {
+  Future<void> _onLater(
+      BuildContext bottomSheetContext, BuildContext parentContext) async {
     // Close the bottom sheet first
     pop(bottomSheetContext);
-    
+
     // User chose to skip biometric - update backend to false
     debugPrint('[Biometric] User skipped biometric setup');
     final response = await UserApiService.updateBiometricSetting(false);
     if (response.hasError) {
-      debugPrint('[Biometric] Failed to update backend (skip): ${response.error?.message}');
+      debugPrint(
+          '[Biometric] Failed to update backend (skip): ${response.error?.message}');
     } else {
       debugPrint('[Biometric] Backend updated to disabled (user skipped)');
     }
-    
+
     if (!parentContext.mounted) return;
     _gotoHomePage(parentContext);
   }
@@ -217,7 +222,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
     pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
   }
 
-  Future<void> _onEnable(BuildContext bottomSheetContext, BuildContext parentContext) async {
+  Future<void> _onEnable(
+      BuildContext bottomSheetContext, BuildContext parentContext) async {
     pop(bottomSheetContext);
     final result = await authenticate();
 
@@ -228,16 +234,17 @@ class LoginStateNotifier extends StateNotifier<_State> {
         nameController.text.trim(),
         passwordController.text.trim(),
       );
-      
+
       // Update backend
       debugPrint('[Biometric] Updating backend setting to enabled');
       final response = await UserApiService.updateBiometricSetting(true);
       if (response.hasError) {
-        debugPrint('[Biometric] Failed to update backend: ${response.error?.message}');
+        debugPrint(
+            '[Biometric] Failed to update backend: ${response.error?.message}');
       } else {
         debugPrint('[Biometric] Successfully updated backend');
       }
-      
+
       if (!parentContext.mounted) return;
       _gotoHomePage(parentContext);
       return;
@@ -252,19 +259,23 @@ class LoginStateNotifier extends StateNotifier<_State> {
 
     switch (result) {
       case AuthResult.canNotCheckBiometrics:
-        message = 'Unable to check biometrics right now. Please try again or skip for now.';
+        message =
+            'Unable to check biometrics right now. Please try again or skip for now.';
       case AuthResult.deviceNotSupported:
         message = 'Your device doesn\'t support biometric authentication.';
         pryActionButtonText = 'Continue';
         pryActionButtonCallback = _onLater; // Update backend to disabled
         secActionButtonText = null;
       case AuthResult.noBiometricsAvailable:
-        message = 'No biometrics found on your device. Set up fingerprint or face recognition in your device settings first.';
+        message =
+            'No biometrics found on your device. Set up fingerprint or face recognition in your device settings first.';
       case AuthResult.canceled:
-        message = 'You canceled biometric setup. You can enable it later in account settings.';
+        message =
+            'You canceled biometric setup. You can enable it later in account settings.';
         pryActionButtonText = 'Try again';
       case AuthResult.failed:
-        message = 'Something went wrong while setting up biometrics. Please try again.';
+        message =
+            'Something went wrong while setting up biometrics. Please try again.';
       case AuthResult.success:
         // Already handled above
         return;
@@ -356,7 +367,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
                         width: double.infinity,
                         height: 48.0.h,
                         child: ElevatedButton(
-                          onPressed: () => pryActionButtonCallback.call(errorSheetContext, parentContext),
+                          onPressed: () => pryActionButtonCallback.call(
+                              errorSheetContext, parentContext),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: epicBlue,
                             foregroundColor: Colors.white,
@@ -380,8 +392,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
                           width: double.infinity,
                           height: 48.0.h,
                           child: OutlinedButton(
-                            onPressed: () =>
-                                secActionButtonCallback.call(errorSheetContext, parentContext),
+                            onPressed: () => secActionButtonCallback.call(
+                                errorSheetContext, parentContext),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.grey.shade700,
                               side: BorderSide(
@@ -434,24 +446,24 @@ class LoginStateNotifier extends StateNotifier<_State> {
     if (response.hasError) {
       final errorMessage = response.error!.message.toLowerCase();
       final errorType = response.error!.errorType?.toLowerCase();
-      
+
       // Check if it's a "account not found" error from backend (ErrorType.Client)
-      if (errorType == 'needsfurtheraction' && 
+      if (errorType == 'needsfurtheraction' &&
           (errorMessage.contains('google account not found') ||
-           errorMessage.contains('facebook account not found') ||
-           errorMessage.contains('apple account not found'))) {
+              errorMessage.contains('facebook account not found') ||
+              errorMessage.contains('apple account not found'))) {
         // Store pending Firebase signup info so we can skip the create account screen
         if (_pendingFirebaseUser != null && _pendingAuthProvider != null) {
-          _ref.read(pendingFirebaseSignupProvider.notifier).state = 
-            _PendingFirebaseSignup(
-              firebaseUser: _pendingFirebaseUser!,
-              authProvider: _pendingAuthProvider!,
-            );
+          _ref.read(pendingFirebaseSignupProvider.notifier).state =
+              _PendingFirebaseSignup(
+            firebaseUser: _pendingFirebaseUser!,
+            authProvider: _pendingAuthProvider!,
+          );
         }
         // User doesn't have an account, redirect to registration
         return onSignUp(context, false);
       }
-      
+
       return showSnackBar(
         response.error!.message,
         SnackBarType.error,
@@ -515,7 +527,8 @@ class LoginStateNotifier extends StateNotifier<_State> {
           // show blocking progress dialog so user sees clear feedback
           showSigningDialog(navigatorKey.currentContext!, provider);
           dialogShown = true;
-          user = await authService.signInWithApple();
+          final appleResult = await authService.signInWithApple();
+          user = appleResult.user;
           state = state.copyWith(appleIsLoading: false);
           break;
 
@@ -531,23 +544,24 @@ class LoginStateNotifier extends StateNotifier<_State> {
         case AuthType.google:
           state = state.copyWith(googleIsLoading: true);
           // show blocking progress dialog so user sees clear feedback
-          
+
           showSigningDialog(navigatorKey.currentContext!, provider);
           dialogShown = true;
-          
+
           user = await authService.signInWithGoogle();
           state = state.copyWith(googleIsLoading: false);
           break;
 
         case AuthType.email:
-        //   return _onContinueWithEmail(context);
+          //   return _onContinueWithEmail(context);
           break;
       }
     } catch (e) {
       debugPrint('[${provider.name} Sign-In] Error: $e');
-      
+
       // Check if it's a Firebase auth exception with a specific message
-      if (e is FirebaseAuthException && e.code == 'account-exists-with-different-credential') {
+      if (e is FirebaseAuthException &&
+          e.code == 'account-exists-with-different-credential') {
         showSnackBar(
           e.message!,
           SnackBarType.error,

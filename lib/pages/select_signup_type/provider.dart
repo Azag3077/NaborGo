@@ -50,8 +50,12 @@ class _Notifier extends Notifier<_State> {
     AuthType provider,
     Role role,
   ) async {
+
     final authService = FirebaseAuthService();
     User? user;
+    String? appleGivenName;
+    String? appleFamilyName;
+    String? appleEmail;
     bool _dialogShown = false;
     try {
       switch (provider) {
@@ -59,7 +63,11 @@ class _Notifier extends Notifier<_State> {
           state = state.copyWith(appleIsLoading: true);
           showSigningDialog(context, provider, action: 'Signing up');
           _dialogShown = true;
-          user = await authService.signInWithApple();
+          final appleResult = await authService.signInWithApple();
+          user = appleResult.user;
+          appleGivenName = appleResult.givenName;
+          appleFamilyName = appleResult.familyName;
+          appleEmail = appleResult.email;
           state = state.copyWith(appleIsLoading: false);
           break;
 
@@ -84,7 +92,7 @@ class _Notifier extends Notifier<_State> {
           break;
       }
     } catch (e) {
-      log(e.toString());
+      log('❌ Sign In Error: $e');
       if (context.mounted) {
         showSnackBar(
           'Unable to sign up with ${provider.name} at the moment. Please try again or use email/password.',
@@ -107,10 +115,13 @@ class _Notifier extends Notifier<_State> {
     }
 
     // If user cancelled (null), treat as no-op and return silently
-    if (!provider.isEmail && user == null) return;
+    if (!provider.isEmail && user == null) {
+      return;
+    }
 
     final token = await user?.getIdToken();
     if (!context.mounted) return;
+
 
     // Check if user already exists in backend
     if (user != null && !provider.isEmail) {
@@ -120,6 +131,7 @@ class _Notifier extends Notifier<_State> {
       );
 
       if (existsResponse.hasError) {
+        log('❌ Error checking user existence: ${existsResponse.error?.message}');
         // Error checking user existence, show error
         showSnackBar(
           'Unable to verify account status. Please try again.',
@@ -141,18 +153,40 @@ class _Notifier extends Notifier<_State> {
         }
         return;
       }
+
     }
 
     String? firstname;
     String? lastname;
-    final names = user?.displayName?.split(' ');
 
-    if (names != null && names.isNotEmpty) {
-      firstname = names.removeAt(0);
-      if (names.isNotEmpty) {
-        lastname = names.first;
+    // For Apple Sign In, use the credential info directly (available on first sign-in)
+    if (provider == AuthType.apple &&
+        (appleGivenName != null || appleFamilyName != null)) {
+      firstname = appleGivenName;
+      lastname = appleFamilyName;
+    } else if (provider == AuthType.apple) {
+      // Fallback to Firebase displayName for other providers or subsequent Apple sign-ins
+      final names = user?.displayName?.split(' ');
+      if (names != null && names.isNotEmpty) {
+        firstname = names.removeAt(0);
+        if (names.isNotEmpty) {
+          lastname = names.first;
+        }
+      } 
+    } else {
+      // Fallback to Firebase displayName for other providers or subsequent Apple sign-ins
+      final names = user?.displayName?.split(' ');
+      if (names != null && names.isNotEmpty) {
+        firstname = names.removeAt(0);
+        if (names.isNotEmpty) {
+          lastname = names.first;
+        }
       }
     }
+
+    final finalEmail = provider == AuthType.apple && appleEmail != null
+        ? appleEmail
+        : user?.email;
 
     pushNamed(
       context,
@@ -160,7 +194,7 @@ class _Notifier extends Notifier<_State> {
       arguments: RegPageArgs(
         role: role,
         authType: provider,
-        email: user?.email,
+        email: finalEmail,
         phone: user?.phoneNumber,
         token: token,
         firstname: firstname,

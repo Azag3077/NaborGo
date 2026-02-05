@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +101,7 @@ class _MyImageItemState extends State<MyImageItem>
   bool get wantKeepAlive => true;
 }
 
-final _svgFutureProvider = FutureProvider.family<File, String>(
+final _svgFutureProvider = FutureProvider.family<io.File, String>(
     (_, url) => DefaultCacheManager().getSingleFile(url));
 
 class CachedSvgImage extends ConsumerWidget {
