@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:io' as io;
 import 'dart:math';
 
 import 'package:extended_image/extended_image.dart';
@@ -103,7 +103,7 @@ class _PhotoPreviewPageState extends State<PhotoPreviewPage> {
                         },
                       )
                     : ExtendedImage.file(
-                        File(url),
+                        io.File(url),
                         fit: BoxFit.contain,
                         mode: ExtendedImageMode.gesture,
                         enableSlideOutPage: true,

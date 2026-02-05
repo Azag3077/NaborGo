@@ -142,9 +142,15 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     /// Keep it from disposing until this very page is popped off.
     ref.watch(vendorRegistrationProvider);
 
-    // Check if we need to collect names (for social auth without names or email auth)
-    final needsNameCollection = args.authType.isEmail || 
-                                (args.firstname == null || args.lastname == null);
+    // Check if we have valid names from social auth
+    final hasFirstName = args.firstname != null && args.firstname!.trim().isNotEmpty;
+    final hasLastName = args.lastname != null && args.lastname!.trim().isNotEmpty;
+    final hasValidNames = hasFirstName && hasLastName;
+    
+    // Show name collection screen ONLY if:
+    // 1. Email auth (always need to collect), OR
+    // 2. Social auth but names are missing/empty
+    final needsNameCollection = args.authType.isEmail || !hasValidNames;
 
     final children = <_PageModel>[
       if (args.authType.isEmail) ...[
