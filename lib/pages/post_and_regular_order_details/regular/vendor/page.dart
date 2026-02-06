@@ -135,6 +135,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                         (sum, item) => sum + ((item['total'] as num?) ?? 0),
                       )),
                       materialCostDisbursed: details?.materialCostDisbursedAmount,
+                      status: status,
                     ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)

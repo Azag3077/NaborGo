@@ -5,16 +5,19 @@ import '../../../components/animated_widgets.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/num.dart';
+import '../../../data/enums.dart';
 
 class PriceLayout extends StatelessWidget {
   const PriceLayout(
     this.price, {
     super.key,
     this.materialCostDisbursed,
+    this.status,
   });
 
   final num? price;
   final num? materialCostDisbursed;
+  final RegularOrderStatus? status;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +104,7 @@ class PriceLayout extends StatelessWidget {
                       ],
                     ),
                     Divider(height: 16.h, thickness: 1),
-                    // Remaining Balance row
+                    // Remaining Balance / Total Paid row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -121,7 +124,9 @@ class PriceLayout extends StatelessWidget {
                             ),
                             10.0.horizontalSpace,
                             Text(
-                              'Remaining Balance',
+                              status == RegularOrderStatus.$Completed
+                                  ? 'Total Paid'
+                                  : 'Remaining Balance',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14.0.spMin,

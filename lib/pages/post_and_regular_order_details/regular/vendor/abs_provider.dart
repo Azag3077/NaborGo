@@ -257,6 +257,16 @@ Future<num?> _setOrderPrice(BuildContext context, num price, bool requireMateria
   }
 
   Future<DateTime?> markAsComplete(BuildContext context) async {
+    // Show confirmation dialog
+    final didConfirm = await showModalBottomSheet<bool?>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const CompleteOrderModal(),
+    );
+
+    if (didConfirm != true) return null;
+
+    if (!context.mounted) return null;
     showSpinnerDialog(context);
     final result = await OrdersController.completeOrder(arg.orderId, false);
     if (!context.mounted) return null;

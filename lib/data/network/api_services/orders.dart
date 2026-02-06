@@ -406,6 +406,19 @@ abstract class OrdersController {
   }) async {
     try {
       final response = await DioClient.dio.post('/orders/$orderId/material-cost/disburse');
+      
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+      
       return ApiResponse<MaterialCostDisbursementResponse>(
         data: MaterialCostDisbursementResponse.fromJson(response.data),
       );
@@ -474,6 +487,18 @@ abstract class OrdersController {
     try {
       final response = await DioClient.dio.post(path);
 
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+
       return ApiResponse(data: response.data['paymentUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -486,6 +511,18 @@ abstract class OrdersController {
     try {
       final response = await DioClient.dio.post(path);
 
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+
       return ApiResponse(data: response.data['paymentUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -493,12 +530,10 @@ abstract class OrdersController {
   }
 
   static Future<ApiResponse<TxnResponse>> verifyTransactions({
-    required String transactionId,
     required String uniqueReference,
   }) async {
     const path = '/transactions/status';
     final data = {
-      'transactionId': transactionId,
       'uniqueReference': uniqueReference
     };
 

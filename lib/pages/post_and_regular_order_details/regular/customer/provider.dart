@@ -186,6 +186,13 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     pop(context);
 
     if (result.hasError) {
+      // Check if payment already exists (NeedsFurtherAction means payment was already made)
+      if (result.error!.errorType?.toLowerCase() == 'needsfurtheraction') {
+        // Refresh order data to show latest state
+        ref.invalidateSelf();
+        ref.invalidate(pendingActionsProvider);
+        return;
+      }
       return showSnackBar(
         result.error!.message,
         SnackBarType.error,
@@ -203,8 +210,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     if (!context.mounted) return;
     showSpinnerDialog(context);
     final response = await OrdersController.verifyTransactions(
-      transactionId: queryParams['transaction_id'],
-      uniqueReference: queryParams['tx_ref'],
+      uniqueReference: queryParams['paymentReference'],
     );
 
     if (!context.mounted) return;
@@ -258,6 +264,13 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     pop(context);
 
     if (result.hasError) {
+      // Check if payment already exists (NeedsFurtherAction means payment was already made)
+      if (result.error!.errorType?.toLowerCase() == 'needsfurtheraction') {
+        // Refresh order data to show latest state
+        ref.invalidateSelf();
+        ref.invalidate(pendingActionsProvider);
+        return;
+      }
       return showSnackBar(
         result.error!.message,
         SnackBarType.error,
@@ -278,8 +291,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     if (!context.mounted) return;
     showSpinnerDialog(context);
     final response = await OrdersController.verifyTransactions(
-      transactionId: queryParams['transaction_id'],
-      uniqueReference: queryParams['tx_ref'],
+      uniqueReference: queryParams['paymentReference'],
     );
 
     if (!context.mounted) return;

@@ -1293,3 +1293,146 @@ class _RequestMaterialCostDialogState extends State<RequestMaterialCostDialog> {
     );
   }
 }
+
+class CompleteOrderModal extends StatelessWidget {
+  const CompleteOrderModal({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          16.0.verticalSpace,
+          // Icon with background
+          Container(
+            padding: EdgeInsets.all(14.r),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.check_circle_rounded,
+              size: 32.sp,
+              color: const Color(0xFF10B981),
+            ),
+          ),
+          
+          20.0.verticalSpace,
+          
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Text(
+                    'Mark Job as Complete?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20.0.spMin,
+                      color: const Color(0xFF0E0E0E),
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                16.0.verticalSpace,
+                Text(
+                  "By marking this job as complete, you confirm that the work has been finished to the customer's satisfaction and is ready for final payment.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.0.spMin,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        
+        24.0.verticalSpace,
+        
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.r),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.25),
+                      offset: Offset(0, 3.h),
+                      blurRadius: 8.r,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => pop(context, true),
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.white,
+                            size: 18.sp,
+                          ),
+                          8.0.horizontalSpace,
+                          Text(
+                            'Yes, Mark as Complete',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15.0.spMin,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              
+              12.0.verticalSpace,
+              
+              TextButton(
+                onPressed: () => pop(context, false),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: Colors.grey.shade700,
+                    fontSize: 15.0.spMin,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        
+        16.0.verticalSpace,
+      ],
+      ),
+    );
+  }
+}
