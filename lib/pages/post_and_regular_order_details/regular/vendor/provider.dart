@@ -446,6 +446,8 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
         existingOrderData: orderDetails.priceItems,
         isNegotiationMode: true,
         isEditingExistingOrder: true,
+        serviceMayRequireMaterialCost: orderDetails.serviceMayRequireMaterialCost ?? false,
+        initialRequireMaterialCost: orderDetails.requiresMaterialCost ?? false,
         onConfirmOrder: (
           DateTime? startDate,
           String? requestMessage,
@@ -453,10 +455,11 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
           String? customerAddress,
           List<Map<String, dynamic>>? priceItems,
           double? totalDistanceInKm,
+          bool? requireMaterialCost,
         ) {
           pop(context);
           if (priceItems != null && priceItems.isNotEmpty) {
-            _handleNegotiation(context, priceItems);
+            _handleNegotiation(context, priceItems, requireMaterialCost);
           }
         },
       ),
@@ -466,19 +469,22 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   Future<void> _handleNegotiation(
     BuildContext context,
     List<Map<String, dynamic>> priceItems,
+    bool? requireMaterialCost,
   ) async {
-    await onProposePriceItems(context, priceItems);
+    await onProposePriceItems(context, priceItems, requireMaterialCost);
   }
 
   Future<void> onProposePriceItems(
     BuildContext context,
     List<Map<String, dynamic>> priceItems,
+    bool? requireMaterialCost,
   ) async {
     showSpinnerDialog(context, canPop: false);
 
     final response = await OrdersController.negotiatePriceItems(
       orderId: arg.orderId,
       priceItems: priceItems,
+      requireMaterialCost: requireMaterialCost,
     );
 
     if (!context.mounted) return;

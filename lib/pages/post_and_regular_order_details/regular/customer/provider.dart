@@ -114,9 +114,9 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
         existingOrderData: orderDetails.priceItems,
         isEditingExistingOrder: true,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
-                negotiableAmount) =>
+                negotiableAmount, requireMaterialCost) =>
             _handleRequest(context, selectedDate, text, filePaths, address,
-                priceItems, negotiableAmount),
+                priceItems, negotiableAmount, requireMaterialCost),
       ),
     );
   }
@@ -129,6 +129,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     String? address,
     List<Map<String, dynamic>>? priceItems,
     double? negotiableAmount,
+    bool? requireMaterialCost,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
@@ -656,9 +657,11 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
         vendorPricing: vendorPricing,
         existingOrderData: orderDetails.priceItems,
         isNegotiationMode: true,
+        serviceMayRequireMaterialCost: orderDetails.serviceMayRequireMaterialCost ?? false,
+        initialRequireMaterialCost: orderDetails.requiresMaterialCost ?? false,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
-                negotiableAmount) =>
-            _handleNegotiation(context, priceItems),
+                negotiableAmount, requireMaterialCost) =>
+            _handleNegotiation(context, priceItems, requireMaterialCost),
       ),
     );
   }
@@ -666,6 +669,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
   Future<void> _handleNegotiation(
     BuildContext context,
     List<Map<String, dynamic>>? priceItems,
+    bool? requireMaterialCost,
   ) async {
     if (priceItems == null || priceItems.isEmpty) return;
 
@@ -674,6 +678,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     final response = await OrdersController.negotiatePriceItems(
       orderId: arg.orderId,
       priceItems: priceItems,
+      requireMaterialCost: requireMaterialCost,
     );
 
     if (!context.mounted) return;

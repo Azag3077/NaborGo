@@ -363,6 +363,7 @@ abstract class OrdersController {
   static Future<ApiResponse<bool>> negotiatePriceItems({
     required String orderId,
     required List<Map<String, dynamic>> priceItems,
+    bool? requireMaterialCost,
   }) async {
     // Build JSON body with price items
     final data = {
@@ -374,6 +375,7 @@ abstract class OrdersController {
           'amount': item['NegotiableAmount']
         };
       }).toList(),
+      if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
     };
 
     try {
@@ -561,7 +563,7 @@ enum TxnStatus {
   String get label => name.replaceAll(r'$', '');
 
   static TxnStatus parse(String str) {
-    return TxnStatus.values.singleWhere((e) => e.label == str);
+    return TxnStatus.values.singleWhere((e) => e.label.toLowerCase() == str.toLowerCase());
   }
 }
 

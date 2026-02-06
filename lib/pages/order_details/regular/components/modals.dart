@@ -1308,13 +1308,13 @@ class CompleteOrderModal extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(14.r),
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+              color: epicBlueSecondary,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.check_circle_rounded,
               size: 32.sp,
-              color: const Color(0xFF10B981),
+              color: epicBlue,
             ),
           ),
           
@@ -1362,14 +1362,14 @@ class CompleteOrderModal extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  gradient: LinearGradient(
+                    colors: [epicBlue, const Color(0xFF0B5AB8)],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.25),
+                      color: epicBlue.withValues(alpha: 0.25),
                       offset: Offset(0, 3.h),
                       blurRadius: 8.r,
                     ),
