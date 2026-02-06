@@ -144,7 +144,9 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                           0,
                           (sum, item) => sum + ((item['total'] as num?) ?? 0),
                         )),
+                        materialCostDisbursed: details?.materialCostDisbursedAmount,
                       ),
+
                     if ((details?.fileUris ?? []).isNotEmpty)
                       AttachedImagesLayout(
                         imagesUrl: details!.fileUris,

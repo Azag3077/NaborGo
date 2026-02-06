@@ -381,6 +381,9 @@ class CustomInterceptor extends Interceptor {
           // For other error types (ApplicationError, ServerError, etc.), show generic message
           if (type != null && type.toLowerCase() == 'needsfurtheraction') {
             message = backendMessage;
+          }
+          else if (type != null && type.toLowerCase() == 'notfound') {
+            message = 'Something went wrong. Please try again.';
           } else {
             message = backendMessage.isNotEmpty
                 ? backendMessage
@@ -390,7 +393,7 @@ class CustomInterceptor extends Interceptor {
           final msg = err.response?.data;
           title = 'Unknown error';
           message = 'An unknown error occurred';
-
+          
           if (msg is String && !msg.startsWith(r'<!DOCTYPE html>')) {
             message = msg;
           }

@@ -134,6 +134,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                         0,
                         (sum, item) => sum + ((item['total'] as num?) ?? 0),
                       )),
+                      materialCostDisbursed: details?.materialCostDisbursedAmount,
                     ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
@@ -233,10 +234,13 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            (details!.materialCostRequestedAmount != null &&
-                                    details!.materialCostRequestedAmount! > 0)
-                                ? 'Material Cost Requested'
-                                : 'Material Cost Required',
+                            (details!.materialCostDisbursedAmount != null &&
+                                    details!.materialCostDisbursedAmount! > 0)
+                                ? 'Material Cost Disbursed'
+                                : (details!.materialCostRequestedAmount != null &&
+                                        details!.materialCostRequestedAmount! > 0)
+                                    ? 'Material Cost Requested'
+                                    : 'Material Cost Required',
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
