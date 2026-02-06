@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../constants/color_constants.dart';
+import '../../../../data/enums.dart';
 import '../../../../data/models/orders.dart';
 import '../../components/progress_indicator.dart';
 import '../../layouts/layouts.dart';
@@ -132,6 +134,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                         0,
                         (sum, item) => sum + ((item['total'] as num?) ?? 0),
                       )),
+                      materialCostDisbursed: details?.materialCostDisbursedAmount,
+                      status: status,
                     ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
@@ -166,15 +170,142 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: ActionButtonsLayout(
-        details: details,
-        isLoading: mainState.isMarking,
-        onPostOffer: () => pageNotifier.onPostOffer(context),
-        onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),
-        onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
-        onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
-        onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
-        onReject: () => pageNotifier.onRejectPriceItems(context),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Show material cost banner when service requires it and order has started
+          if (details != null &&
+              details!.status == RegularOrderStatus.$Started &&
+              details!.requiresMaterialCost == true)
+            Container(
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    offset: Offset(0, -2.h),
+                    blurRadius: 8.r,
+                  ),
+                ],
+              ),
+              child: Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: (details!.materialCostRequestedAmount != null &&
+                          details!.materialCostRequestedAmount! > 0)
+                      ? Colors.orange.shade50
+                      : epicBlueSecondary,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: (details!.materialCostRequestedAmount != null &&
+                            details!.materialCostRequestedAmount! > 0)
+                        ? Colors.orange.shade200
+                        : epicBlue.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(8.r),
+                      decoration: BoxDecoration(
+                        color: (details!.materialCostRequestedAmount != null &&
+                                details!.materialCostRequestedAmount! > 0)
+                            ? Colors.orange.shade100
+                            : epicBlue.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Icon(
+                        (details!.materialCostRequestedAmount != null &&
+                                details!.materialCostRequestedAmount! > 0)
+                            ? Icons.pending_actions
+                            : Icons.construction,
+                        color: (details!.materialCostRequestedAmount != null &&
+                                details!.materialCostRequestedAmount! > 0)
+                            ? Colors.orange.shade700
+                            : epicBlue,
+                        size: 20.sp,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            (details!.materialCostDisbursedAmount != null &&
+                                    details!.materialCostDisbursedAmount! > 0)
+                                ? 'Material Cost Disbursed'
+                                : (details!.materialCostRequestedAmount != null &&
+                                        details!.materialCostRequestedAmount! > 0)
+                                    ? 'Material Cost Requested'
+                                    : 'Material Cost Required',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0E0E0E),
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            (details!.materialCostRequestedAmount != null &&
+                                    details!.materialCostRequestedAmount! > 0)
+                                ? (details!.materialCostDisbursedAmount != null &&
+                                        details!.materialCostDisbursedAmount! > 0)
+                                    ? '₦${details!.materialCostDisbursedAmount!.toStringAsFixed(0)} disbursed'
+                                    : '₦${details!.materialCostRequestedAmount!.toStringAsFixed(0)} - Awaiting customer payment'
+                                : 'Request upfront material costs',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.black.withOpacity(0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Only show Request button if not yet requested
+                    if (details!.materialCostRequestedAmount == null ||
+                        details!.materialCostRequestedAmount == 0) ...[
+                      SizedBox(width: 8.w),
+                      OutlinedButton(
+                        onPressed: () => pageNotifier.onRequestMaterialCost(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: epicBlue,
+                          side: BorderSide(color: epicBlue, width: 1.5),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 10.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                        ),
+                        child: Text(
+                          'Request',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ActionButtonsLayout(
+            details: details,
+            isLoading: mainState.isMarking,
+            onPostOffer: () => pageNotifier.onPostOffer(context),
+            onMarkAsComplete: () => pageNotifier.onMarkAsComplete(context),
+            onMarkInProgress: () => pageNotifier.onMarkAsInProgress(context),
+            onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
+            onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
+            onReject: () => pageNotifier.onRejectPriceItems(context),
+          ),
+        ],
       ),
     );
   }

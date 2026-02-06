@@ -73,6 +73,7 @@ class VendorPricing {
     this.startingPrice,
     this.notes,
     required this.priceItems,
+    this.requireMaterialCost,
   });
 
   final int id;
@@ -81,6 +82,7 @@ class VendorPricing {
   final double? startingPrice;
   final String? notes;
   final List<PriceItem> priceItems;
+  final bool? requireMaterialCost;
 
   bool get isFixed => pricingType == 'Fixed' && priceItems.isNotEmpty;
   bool get isStartingFrom =>
@@ -93,6 +95,7 @@ class VendorPricing {
       pricingType: json['pricingType'] ?? '',
       startingPrice: json['startingPrice']?.toDouble(),
       notes: json['notes'],
+      requireMaterialCost: json['requireMaterialCost'],
       priceItems: (json['priceItems'] as List?)
               ?.map((e) => PriceItem.fromJson(e))
               .toList() ??

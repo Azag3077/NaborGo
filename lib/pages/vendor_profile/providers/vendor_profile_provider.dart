@@ -105,9 +105,9 @@ class _AsyncProfileNotifier
         vendorPricing: state.value?.vendorPricing,
         existingOrderData: preSelectedPriceItems,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
-                negotiableAmount) =>
+                negotiableAmount, requireMaterialCost) =>
             _handleRequest(context, selectedDate, text, filePaths, address,
-                priceItems, negotiableAmount),
+                priceItems, negotiableAmount, requireMaterialCost),
       ),
     );
   }
@@ -120,6 +120,7 @@ class _AsyncProfileNotifier
     String? address,
     List<Map<String, dynamic>>? priceItems,
     double? negotiableAmount,
+    bool? requireMaterialCost,
   ) async {
     // Check for existing order first using serviceId
     showSpinnerDialog(context, canPop: false);

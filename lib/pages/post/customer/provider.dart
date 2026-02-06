@@ -373,8 +373,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     if (queryParams is! Map) return;
 
     final result1 = await OrdersController.verifyTransactions(
-      transactionId: queryParams['transaction_id'],
-      uniqueReference: queryParams['tx_ref'],
+      uniqueReference: queryParams['paymentReference'],
     );
 
     if (result.hasError) {

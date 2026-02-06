@@ -30,7 +30,7 @@ class _WebViewPageState extends State<WebViewPage> {
           onNavigationRequest: (NavigationRequest request) {
             final queryParams = Uri.parse(request.url).queryParameters;
 
-            if (queryParams.containsKey('status')) {
+            if (queryParams.containsKey('paymentReference')) {
               _exit(queryParams);
               return NavigationDecision.prevent;
             }

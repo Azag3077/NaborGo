@@ -148,10 +148,12 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     this.existingOrderData,
     this.isNegotiationMode = false,
     this.isEditingExistingOrder = false,
+    this.serviceMayRequireMaterialCost = false,
+    this.initialRequireMaterialCost = false,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
-      List<Map<String, dynamic>>?, double?) onConfirmOrder;
+      List<Map<String, dynamic>>?, double?, bool?) onConfirmOrder;
   final (DateTime?, String?, List<String>, String?)? data;
   final VendorPricing? vendorPricing;
   final List<Map<String, dynamic>>?
@@ -159,6 +161,8 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
   final bool isNegotiationMode; // true when negotiating existing order
   final bool
       isEditingExistingOrder; // true when editing an existing order (not for pre-selection)
+  final bool serviceMayRequireMaterialCost;
+  final bool initialRequireMaterialCost;
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -181,6 +185,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
       _expandedNegotiableItemId; // Track which item's negotiable input is expanded
   final FocusNode _negotiablePriceFocusNode = FocusNode();
   bool _isKeyboardVisible = false;
+  late bool _requireMaterialCost;
 
   @override
   void initState() {
@@ -189,6 +194,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     _commentController.text = widget.data?.$2 ?? '';
     _addressController.text = widget.data?.$4 ?? '';
     _selectedAddress = widget.data?.$4;
+    _requireMaterialCost = widget.initialRequireMaterialCost;
 
     // Pre-populate existing order data
     if (widget.existingOrderData != null) {
@@ -557,7 +563,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
     }
 
     widget.onConfirmOrder(datetime, comment, state.filePaths.toList(),
-        selectedAddress, priceItems, null);
+        selectedAddress, priceItems, null, widget.isNegotiationMode ? _requireMaterialCost : null);
   }
 
   void _showAttachmentOptions(BuildContext context, dynamic notifier) {
@@ -1225,6 +1231,80 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
             }),
           ],
 
+          
+          // Material Cost Checkbox (for negotiation mode)
+          if (widget.isNegotiationMode && widget.serviceMayRequireMaterialCost) ...[
+            16.0.verticalSpace,
+            InkWell(
+              onTap: () => setState(() => _requireMaterialCost = !_requireMaterialCost),
+              borderRadius: BorderRadius.circular(10.r),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.w,
+                  vertical: 12.h,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F9FA),
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: _requireMaterialCost 
+                        ? epicBlue.withValues(alpha: 0.3)
+                        : Colors.grey.shade300,
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 20.w,
+                      height: 20.h,
+                      decoration: BoxDecoration(
+                        color: _requireMaterialCost ? epicBlue : Colors.white,
+                        borderRadius: BorderRadius.circular(4.r),
+                        border: Border.all(
+                          color: _requireMaterialCost ? epicBlue : Colors.grey.shade400,
+                          width: 2,
+                        ),
+                      ),
+                      child: _requireMaterialCost
+                          ? Icon(
+                              Icons.check,
+                              size: 14.sp,
+                              color: Colors.white,
+                            )
+                          : null,
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Require Material Cost',
+                            style: TextStyle(
+                              fontSize: 14.spMin,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0E0E0E),
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            'Request upfront cost for materials after order starts',
+                            style: TextStyle(
+                              fontSize: 12.spMin,
+                              color: Colors.black.withValues(alpha: 0.6),
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          
           ///
           if (!widget.isNegotiationMode) ...[
             CustomAnimatedSwitcher(
@@ -1268,6 +1348,7 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
             ),
             16.0.verticalSpace,
           ],
+          if (widget.isNegotiationMode) 16.0.verticalSpace,
           CustomFilledButton(
             text: widget.isNegotiationMode
                 ? 'Submit Counter Offer'

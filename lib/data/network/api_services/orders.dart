@@ -346,8 +346,11 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<bool>> setOrderPrice(String id, num amount) async {
-    final data = {'amount': amount};
+  static Future<ApiResponse<bool>> setOrderPrice(String id, num amount, {bool? requireMaterialCost}) async {
+    final data = {
+      'amount': amount,
+      if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
+    };
     try {
       await DioClient.dio.put('/invoices/$id/order/price', data: data);
 
@@ -360,6 +363,7 @@ abstract class OrdersController {
   static Future<ApiResponse<bool>> negotiatePriceItems({
     required String orderId,
     required List<Map<String, dynamic>> priceItems,
+    bool? requireMaterialCost,
   }) async {
     // Build JSON body with price items
     final data = {
@@ -371,11 +375,55 @@ abstract class OrdersController {
           'amount': item['NegotiableAmount']
         };
       }).toList(),
+      if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
     };
 
     try {
       await DioClient.dio.put('/orders/$orderId/order-price-items', data: data);
       return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> requestMaterialCost({
+    required String orderId,
+    required num amount,
+  }) async {
+    final data = {
+      'orderId': orderId,
+      'amount': amount,
+    };
+
+    try {
+      await DioClient.dio.put('/orders/$orderId/material-cost/request', data: data);
+      return ApiResponse<bool>(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<MaterialCostDisbursementResponse>> disburseMaterialCost({
+    required String orderId,
+  }) async {
+    try {
+      final response = await DioClient.dio.post('/orders/$orderId/material-cost/disburse');
+      
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+      
+      return ApiResponse<MaterialCostDisbursementResponse>(
+        data: MaterialCostDisbursementResponse.fromJson(response.data),
+      );
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
     }
@@ -441,6 +489,18 @@ abstract class OrdersController {
     try {
       final response = await DioClient.dio.post(path);
 
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+
       return ApiResponse(data: response.data['paymentUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -453,6 +513,18 @@ abstract class OrdersController {
     try {
       final response = await DioClient.dio.post(path);
 
+      // Check if response has ErrorType field (payment already exists)
+      if (response.data is Map && response.data['ErrorType'] != null) {
+        return ApiResponse(
+          error: ApiError(
+            title: 'Already Processed',
+            message: response.data['Message'] ?? 'This action has already been completed',
+            type: DioExceptionType.badResponse,
+            errorType: response.data['ErrorType'],
+          ),
+        );
+      }
+
       return ApiResponse(data: response.data['paymentUri']);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -460,12 +532,10 @@ abstract class OrdersController {
   }
 
   static Future<ApiResponse<TxnResponse>> verifyTransactions({
-    required String transactionId,
     required String uniqueReference,
   }) async {
     const path = '/transactions/status';
     final data = {
-      'transactionId': transactionId,
       'uniqueReference': uniqueReference
     };
 
@@ -493,7 +563,7 @@ enum TxnStatus {
   String get label => name.replaceAll(r'$', '');
 
   static TxnStatus parse(String str) {
-    return TxnStatus.values.singleWhere((e) => e.label == str);
+    return TxnStatus.values.singleWhere((e) => e.label.toLowerCase() == str.toLowerCase());
   }
 }
 
@@ -510,5 +580,25 @@ class TxnResponse {
     return TxnResponse(
         status: TxnStatus.parse(json['status']),
         statusDateChanged: parseUtcSafe(json['statusDateChanged']));
+  }
+}
+
+class MaterialCostDisbursementResponse {
+  const MaterialCostDisbursementResponse({
+    required this.materialCostAmount,
+    required this.remainingBalance,
+    required this.paymentLink,
+  });
+
+  final num materialCostAmount;
+  final num remainingBalance;
+  final String paymentLink;
+
+  factory MaterialCostDisbursementResponse.fromJson(Map<String, dynamic> json) {
+    return MaterialCostDisbursementResponse(
+      materialCostAmount: json['materialCostAmount'],
+      remainingBalance: json['remainingBalance'],
+      paymentLink: json['paymentLink'],
+    );
   }
 }

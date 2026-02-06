@@ -26,11 +26,11 @@ import 'abs_provider.dart';
 
 final customerRegularOrderDetailsAsyncNotifierProvider =
     AsyncNotifierProviderFamily<
-        CustomerRegularOrderNotifier,
+        CustomerRegularOrderDetailsNotifier,
         CustomerOrderDetails,
-        RegularOrderProviderArg>(CustomerRegularOrderNotifier.new);
+        RegularOrderProviderArg>(CustomerRegularOrderDetailsNotifier.new);
 
-class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
+class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
     CustomerOrderDetails, RegularOrderProviderArg> {
   final _stateProvider = customerOrdersPageProvider;
   late final OrderDetailsPageNotifier _mainNotifier =
@@ -114,9 +114,9 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
         existingOrderData: orderDetails.priceItems,
         isEditingExistingOrder: true,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
-                negotiableAmount) =>
+                negotiableAmount, requireMaterialCost) =>
             _handleRequest(context, selectedDate, text, filePaths, address,
-                priceItems, negotiableAmount),
+                priceItems, negotiableAmount, requireMaterialCost),
       ),
     );
   }
@@ -129,6 +129,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     String? address,
     List<Map<String, dynamic>>? priceItems,
     double? negotiableAmount,
+    bool? requireMaterialCost,
   ) async {
     String? comment_;
     DateTime? scheduledDate_;
@@ -186,6 +187,13 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     pop(context);
 
     if (result.hasError) {
+      // Check if payment already exists (NeedsFurtherAction means payment was already made)
+      if (result.error!.errorType?.toLowerCase() == 'needsfurtheraction') {
+        // Refresh order data to show latest state
+        ref.invalidateSelf();
+        ref.invalidate(pendingActionsProvider);
+        return;
+      }
       return showSnackBar(
         result.error!.message,
         SnackBarType.error,
@@ -203,8 +211,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (!context.mounted) return;
     showSpinnerDialog(context);
     final response = await OrdersController.verifyTransactions(
-      transactionId: queryParams['transaction_id'],
-      uniqueReference: queryParams['tx_ref'],
+      uniqueReference: queryParams['paymentReference'],
     );
 
     if (!context.mounted) return;
@@ -241,6 +248,85 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     if (ref.exists(_stateProvider)) {
       final notifier = ref.read(_stateProvider.notifier);
       notifier.updateStatusDateChanged(arg.orderId, data.statusDateChanged);
+    }
+
+    // Invalidate pending actions to refresh home screen
+    ref.invalidate(pendingActionsProvider);
+  }
+
+  Future<void> onPayMaterialCost(BuildContext context) async {
+    print('🔵 onPayMaterialCost called');
+    showSpinnerDialog(context);
+    final result =
+        await OrdersController.disburseMaterialCost(orderId: arg.orderId);
+    print('🔵 disburseMaterialCost result: hasError=${result.hasError}');
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (result.hasError) {
+      // Check if payment already exists (NeedsFurtherAction means payment was already made)
+      if (result.error!.errorType?.toLowerCase() == 'needsfurtheraction') {
+        // Refresh order data to show latest state
+        ref.invalidateSelf();
+        ref.invalidate(pendingActionsProvider);
+        return;
+      }
+      return showSnackBar(
+        result.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    final data = result.data!;
+
+    // Open payment link in WebView
+    final queryParams = await pushNamed(
+      context,
+      WebViewPage.routeName,
+      arguments: data.paymentLink,
+    );
+
+    if (queryParams is! Map) return;
+
+    if (!context.mounted) return;
+    showSpinnerDialog(context);
+    final response = await OrdersController.verifyTransactions(
+      uniqueReference: queryParams['paymentReference'],
+    );
+
+    if (!context.mounted) return;
+    pop(context);
+
+    if (response.hasError) {
+      return showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+    }
+
+    final transactionData = response.data!;
+
+    if (!transactionData.status.isSuccessful) {
+      showSnackBar(
+        'Your transaction is ${transactionData.status.label}',
+        SnackBarType.success,
+      );
+      return;
+    }
+
+    showSnackBar(
+      'Material cost payment successful!',
+      SnackBarType.success,
+    );
+
+    /// Update the state of the orderDetails tied to this page.
+    final details = state.value;
+    if (details != null) {
+      final value = details.copyWith(
+        materialCostDisbursedAmount: data.materialCostAmount,
+      );
+      state = AsyncData(value);
     }
 
     // Invalidate pending actions to refresh home screen
@@ -571,9 +657,11 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
         vendorPricing: vendorPricing,
         existingOrderData: orderDetails.priceItems,
         isNegotiationMode: true,
+        serviceMayRequireMaterialCost: orderDetails.serviceMayRequireMaterialCost ?? false,
+        initialRequireMaterialCost: orderDetails.requiresMaterialCost ?? false,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
-                negotiableAmount) =>
-            _handleNegotiation(context, priceItems),
+                negotiableAmount, requireMaterialCost) =>
+            _handleNegotiation(context, priceItems, requireMaterialCost),
       ),
     );
   }
@@ -581,6 +669,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
   Future<void> _handleNegotiation(
     BuildContext context,
     List<Map<String, dynamic>>? priceItems,
+    bool? requireMaterialCost,
   ) async {
     if (priceItems == null || priceItems.isEmpty) return;
 
@@ -589,6 +678,7 @@ class CustomerRegularOrderNotifier extends VendorRegularOrderNotifier<
     final response = await OrdersController.negotiatePriceItems(
       orderId: arg.orderId,
       priceItems: priceItems,
+      requireMaterialCost: requireMaterialCost,
     );
 
     if (!context.mounted) return;

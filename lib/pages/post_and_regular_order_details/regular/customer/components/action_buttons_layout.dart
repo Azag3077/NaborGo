@@ -18,6 +18,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
     required this.onWhereIsMyVendor,
     this.onProposeCounterOffer,
     this.onAcceptOffer,
+    this.onPayMaterialCost,
   });
 
   final bool isLoading;
@@ -26,6 +27,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
   final VoidCallback onWhereIsMyVendor;
   final VoidCallback? onProposeCounterOffer;
   final VoidCallback? onAcceptOffer;
+  final VoidCallback? onPayMaterialCost;
 
   @override
   Widget build(BuildContext context) {
@@ -73,15 +75,28 @@ class CustomerActionButtonsLayout extends StatelessWidget {
         break;
 
       case RegularOrderStatus.$Started:
-        if (details.isVendorPossiblyAwol && details.dispute == null) {
+        // Show material cost payment button if vendor has requested and not yet disbursed
+        if (details.materialCostRequestedAmount != null &&
+            details.materialCostRequestedAmount! > 0 &&
+            (details.materialCostDisbursedAmount == null ||
+                details.materialCostDisbursedAmount == 0)) {
+          print('🔴 Setting Pay Material Cost button');
+          print('🔴 onPayMaterialCost is null: ${onPayMaterialCost == null}');
+          text = 'Pay Material Cost ${details.materialCostRequestedAmount!.toPrice()}';
+          callback = onPayMaterialCost;
+          icon = const Icon(Icons.build_circle);
+        } else if (details.isVendorPossiblyAwol && details.dispute == null) {
           icon = const Icon(Icons.location_pin);
           text = 'Where is my vendor?';
           callback = onWhereIsMyVendor;
         }
 
       case RegularOrderStatus.$AwaitingPayment:
-        // isLoading = price == null;
-        text = price == null ? 'Pay' : 'Pay ${price.toPrice()} Now';
+        // Calculate remaining balance after material cost disbursement
+        final remainingBalance = (price ?? 0) - (details.materialCostDisbursedAmount ?? 0);
+        text = remainingBalance <= 0
+            ? 'Pay'
+            : 'Pay ${remainingBalance.toPrice()} Now';
         callback = onMakePayment;
         extra = CustomAnimatedSwitcher(
           value: price != null,
@@ -118,14 +133,43 @@ class CustomerActionButtonsLayout extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 8.h),
-                      Text(
-                        'Amount: ${price.toPrice()}',
-                        style: TextStyle(
-                          fontSize: 16.0.sp,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF066DD1),
+                      if (details.materialCostDisbursedAmount != null &&
+                          details.materialCostDisbursedAmount! > 0) ...[
+                        Text(
+                          'Total: ${price.toPrice()}',
+                          style: TextStyle(
+                            fontSize: 14.0.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF6B7280),
+                          ),
                         ),
-                      ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          'Material Cost Paid: ${details.materialCostDisbursedAmount!.toPrice()}',
+                          style: TextStyle(
+                            fontSize: 14.0.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF10B981),
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          'Remaining: ${remainingBalance.toPrice()}',
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF066DD1),
+                          ),
+                        ),
+                      ] else
+                        Text(
+                          'Amount: ${price.toPrice()}',
+                          style: TextStyle(
+                            fontSize: 16.0.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF066DD1),
+                          ),
+                        ),
                       SizedBox(height: 6.h),
                       Text(
                         'Confirm payment to complete this order and support your vendor.',

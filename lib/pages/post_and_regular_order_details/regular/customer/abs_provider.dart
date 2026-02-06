@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../data/models/orders.dart';
 import '../../../../data/network/api_services/notifications.dart';
 import '../../../../data/network/api_services/orders.dart';
 import '../../../../routers/app_routes.dart';
@@ -11,7 +12,7 @@ import '../../../../utils/snack_bar.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../providers.dart';
 
-abstract class VendorRegularOrderNotifier<State,
+abstract class CustomerRegularOrderNotifier<State,
         Arg extends RegularOrderProviderArg>
     extends FamilyAsyncNotifier<State, Arg> {
   late final OrderDetailsPageNotifier _mainNotifier =
@@ -178,14 +179,17 @@ abstract class VendorRegularOrderNotifier<State,
     num? setPriceResult;
     DateTime? cancelResult;
     final notifier = ValueNotifier<bool>(false);
+    final details = state.value;
 
     if (price == null) {
       await showDialog<bool?>(
         context: context,
         builder: (_) => ProposePriceDialog(
           notifier: notifier,
-          callback: (context, price) async =>
-              setPriceResult = await _setOrderPrice(context, price),
+          serviceMayRequireMaterialCost: false,
+          callback: (context, price, requireMaterialCost) async {
+            return setPriceResult = await _setOrderPrice(context, price, requireMaterialCost);
+          },
         ),
       );
     } else {
@@ -194,8 +198,10 @@ abstract class VendorRegularOrderNotifier<State,
         builder: (_) => RenegotiateDialog(
           price: price,
           notifier: notifier,
-          onProposePrice: (context, price) async =>
-              setPriceResult = await _setOrderPrice(context, price),
+          serviceMayRequireMaterialCost: false,
+          onProposePrice: (context, price, requireMaterialCost) async {
+            return setPriceResult = await _setOrderPrice(context, price, requireMaterialCost);
+          },
           onCancelOrder: (context) async {
             cancelResult = await _mainNotifier.cancelOrder(context);
             if (context.mounted) pop(context);
@@ -207,8 +213,8 @@ abstract class VendorRegularOrderNotifier<State,
     return (setPriceResult, cancelResult);
   }
 
-  Future<num?> _setOrderPrice(BuildContext context, num price) async {
-    final response = await OrdersController.setOrderPrice(arg.orderId, price);
+  Future<num?> _setOrderPrice(BuildContext context, num price, bool requireMaterialCost) async {
+    final response = await OrdersController.setOrderPrice(arg.orderId, price, requireMaterialCost: requireMaterialCost);
     if (!context.mounted) return null;
 
     if (response.hasError) {

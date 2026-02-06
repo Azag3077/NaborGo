@@ -17,6 +17,7 @@ class ActionButtonsLayout extends StatelessWidget {
     this.onProposeCounterOffer,
     this.onAcceptOffer,
     this.onReject,
+    this.onRequestMaterialCost,
   });
 
   final bool isLoading;
@@ -27,6 +28,7 @@ class ActionButtonsLayout extends StatelessWidget {
   final VoidCallback? onProposeCounterOffer;
   final VoidCallback? onAcceptOffer;
   final VoidCallback? onReject;
+  final VoidCallback? onRequestMaterialCost;
 
   @override
   Widget build(BuildContext context) {
