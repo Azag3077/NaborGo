@@ -14,7 +14,7 @@ class RateVendorPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rating = ref.watch(rateVendorPageProvider);
+    final (rating, showError) = ref.watch(rateVendorPageProvider);
     final notifier = ref.read(rateVendorPageProvider.notifier);
 
     return GestureDetector(
@@ -99,22 +99,32 @@ class RateVendorPage extends ConsumerWidget {
                   SizedBox(height: 24.h),
                   AnimatedStarRating(
                     rating: rating,
-                    onTap: notifier.updateState,
+                    onTap: (value) => notifier.updateState(context, value),
                   ),
                   SizedBox(height: 12.h),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
-                    child: rating > 0
+                    child: showError && rating == 0
                         ? Text(
-                            _getRatingText(rating),
-                            key: ValueKey(rating),
+                            'Please select a rating',
+                            key: const ValueKey('error'),
                             style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w600,
-                              color: epicBlue,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.red.shade600,
                             ),
                           )
-                        : const SizedBox.shrink(),
+                        : rating > 0
+                            ? Text(
+                                _getRatingText(rating),
+                                key: ValueKey(rating),
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: epicBlue,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                   ),
                 ],
               ),
@@ -257,7 +267,7 @@ class RateVendorPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 80.h), // Extra space to prevent snackbar overlap
                 ],
               ),
             ),

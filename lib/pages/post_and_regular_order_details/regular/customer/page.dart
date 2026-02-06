@@ -176,6 +176,62 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Show info when customer indicated they will need material cost (only for Accepted or PendingStartConfirmation status)
+            if (details != null &&
+                details!.requiresMaterialCost == true &&
+                (details!.status == RegularOrderStatus.$Accepted ||
+                    details!.status == RegularOrderStatus.$PendingStartConfirmation))
+              Container(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      offset: Offset(0, -2.h),
+                      blurRadius: 8.r,
+                    ),
+                  ],
+                ),
+                child: Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: epicBlueSecondary,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: epicBlue.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.r),
+                        decoration: BoxDecoration(
+                          color: epicBlue.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          color: epicBlue,
+                          size: 20.sp,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Text(
+                          'You indicated that materials will be needed during the process of this work',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: Colors.black.withOpacity(0.7),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             // Show material cost info banner when vendor has requested material cost
             if (details != null &&
                 details!.status == RegularOrderStatus.$Started &&
