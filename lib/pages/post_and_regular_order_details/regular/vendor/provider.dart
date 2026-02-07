@@ -96,9 +96,74 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onAcceptOrder(BuildContext context) async {
-    final statusDateChanged = await acceptOrder(context);
+    final details = state.value;
+    
+    // Show confirmation modal with requireMaterialCost if:
+    // 1. Order has price items
+    // 2. Vendor hasn't negotiated yet (lastNegotiatedByUserId is null or empty)
+    // 3. Service may require material cost
+    final shouldShowMaterialCostOption = details != null &&
+        details.priceItems != null &&
+        details.priceItems!.isNotEmpty &&
+        (details.lastNegotiatedByUserId == null || details.lastNegotiatedByUserId!.isEmpty) &&
+        (details.serviceMayRequireMaterialCost ?? false);
 
-    if (statusDateChanged == null) return;
+    print('DEBUG onAcceptOrder:');
+    print('  details != null: ${details != null}');
+    print('  priceItems != null: ${details?.priceItems != null}');
+    print('  priceItems!.isNotEmpty: ${details?.priceItems?.isNotEmpty}');
+    print('  lastNegotiatedByUserId: ${details?.lastNegotiatedByUserId}');
+    print('  serviceMayRequireMaterialCost: ${details?.serviceMayRequireMaterialCost}');
+    print('  shouldShowMaterialCostOption: $shouldShowMaterialCostOption');
+
+    DateTime? statusDateChanged;
+    
+    if (shouldShowMaterialCostOption) {
+      // Show confirmation modal with requireMaterialCost checkbox
+      final requireMaterialCost = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => AcceptPriceWithMaterialCostModal(
+          serviceMayRequireMaterialCost: details.serviceMayRequireMaterialCost ?? false,
+          initialRequireMaterialCost: details.requiresMaterialCost ?? false,
+          onAccept: (requireMaterialCost) {
+            Navigator.pop(context, requireMaterialCost);
+          },
+        ),
+      );
+      
+      // User cancelled
+      if (requireMaterialCost == null) return;
+      
+      // Use acceptOrder with requireMaterialCost
+      _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
+      final response = await OrdersController.acceptOrder(
+        arg.orderId,
+        requireMaterialCost: requireMaterialCost,
+      );
+      _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
+
+      if (!context.mounted) return;
+
+      if (response.hasError) {
+        showSnackBar(
+          response.error!.message,
+          SnackBarType.error,
+        );
+        return;
+      }
+
+      showSnackBar(
+        'Order accepted successfully!',
+        SnackBarType.success,
+      );
+      
+      statusDateChanged = response.data;
+    } else {
+      // No price items or already negotiated - use regular accept
+      statusDateChanged = await acceptOrder(context);
+      if (statusDateChanged == null) return;
+    }
 
     // Give backend a moment to process then fetch fresh data
     await Future.delayed(const Duration(milliseconds: 300));
@@ -507,9 +572,52 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
   }
 
   Future<void> onAcceptPriceItems(BuildContext context) async {
+    final details = state.value;
+    
+    // Show confirmation modal with requireMaterialCost if:
+    // 1. Order has price items
+    // 2. Vendor hasn't negotiated yet (lastNegotiatedByUserId is null or empty)
+    // 3. Service may require material cost
+    final shouldShowMaterialCostOption = details != null &&
+        details.priceItems != null &&
+        details.priceItems!.isNotEmpty &&
+        (details.lastNegotiatedByUserId == null || details.lastNegotiatedByUserId!.isEmpty) &&
+        (details.serviceMayRequireMaterialCost ?? false);
+
+    print('DEBUG onAcceptPriceItems:');
+    print('  details != null: ${details != null}');
+    print('  priceItems != null: ${details?.priceItems != null}');
+    print('  priceItems!.isNotEmpty: ${details?.priceItems?.isNotEmpty}');
+    print('  lastNegotiatedByUserId: ${details?.lastNegotiatedByUserId}');
+    print('  serviceMayRequireMaterialCost: ${details?.serviceMayRequireMaterialCost}');
+    print('  shouldShowMaterialCostOption: $shouldShowMaterialCostOption');
+
+    bool? requireMaterialCost;
+    
+    if (shouldShowMaterialCostOption) {
+      // Show confirmation modal with requireMaterialCost checkbox
+      requireMaterialCost = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => AcceptPriceWithMaterialCostModal(
+          serviceMayRequireMaterialCost: details.serviceMayRequireMaterialCost ?? false,
+          initialRequireMaterialCost: details.requiresMaterialCost ?? false,
+          onAccept: (requireMaterialCost) {
+            Navigator.pop(context, requireMaterialCost);
+          },
+        ),
+      );
+      
+      // User cancelled
+      if (requireMaterialCost == null) return;
+    }
+    
     // Use acceptOrderPrice endpoint specifically for price acceptance
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
-    final response = await OrdersController.acceptOrderPrice(arg.orderId);
+    final response = await OrdersController.acceptOrderPrice(
+      arg.orderId,
+      requireMaterialCost: requireMaterialCost,
+    );
     _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, false);
 
     if (!context.mounted) return;

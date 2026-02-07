@@ -1300,138 +1300,317 @@ class CompleteOrderModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          16.0.verticalSpace,
-          // Icon with background
-          Container(
-            padding: EdgeInsets.all(14.r),
-            decoration: BoxDecoration(
-              color: epicBlueSecondary,
-              shape: BoxShape.circle,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 20.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Drag handle
+            Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
             ),
-            child: Icon(
-              Icons.check_circle_rounded,
-              size: 32.sp,
-              color: epicBlue,
-            ),
-          ),
-          
-          20.0.verticalSpace,
-          
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Center(
-                  child: Text(
-                    'Mark Job as Complete?',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 20.0.spMin,
-                      color: const Color(0xFF0E0E0E),
-                      height: 1.2,
-                    ),
-                  ),
+            
+            20.0.verticalSpace,
+            
+            // Success icon with gradient background
+            Container(
+              width: 64.w,
+              height: 64.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [epicBlue.withOpacity(0.15), epicBlue.withOpacity(0.05)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                16.0.verticalSpace,
-                Text(
-                  "By marking this job as complete, you confirm that the work has been finished to the customer's satisfaction and is ready for final payment.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14.0.spMin,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.black.withValues(alpha: 0.7),
-                    height: 1.5,
-                  ),
-                ),
-              ],
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.task_alt_rounded,
+                size: 36.sp,
+                color: epicBlue,
+              ),
             ),
-          ),
-        
-        24.0.verticalSpace,
-        
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Container(
-                decoration: BoxDecoration(
+            
+            16.0.verticalSpace,
+            
+            Text(
+              'Complete Job',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 20.spMin,
+                color: const Color(0xFF0E0E0E),
+                letterSpacing: -0.5,
+              ),
+            ),
+            
+            10.0.verticalSpace,
+            
+            Text(
+              "Confirm that all work is finished and ready for final payment",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.spMin,
+                color: Colors.grey.shade600,
+                height: 1.4,
+              ),
+            ),
+            
+            24.0.verticalSpace,
+            
+            // Confirm button with gradient
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                gradient: LinearGradient(
+                  colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.3),
+                    offset: Offset(0, 4.h),
+                    blurRadius: 12.r,
+                  ),
+                ],
+              ),
+              width: double.infinity,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => pop(context, true),
                   borderRadius: BorderRadius.circular(12.r),
-                  gradient: LinearGradient(
-                    colors: [epicBlue, const Color(0xFF0B5AB8)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: epicBlue.withValues(alpha: 0.25),
-                      offset: Offset(0, 3.h),
-                      blurRadius: 8.r,
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => pop(context, true),
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.check_circle_rounded,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 13.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        10.0.horizontalSpace,
+                        Text(
+                          'Complete Job',
+                          style: TextStyle(
                             color: Colors.white,
-                            size: 18.sp,
+                            fontSize: 15.spMin,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
                           ),
-                          8.0.horizontalSpace,
-                          Text(
-                            'Yes, Mark as Complete',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.0.spMin,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-              
-              12.0.verticalSpace,
-              
-              TextButton(
-                onPressed: () => pop(context, false),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
+            ),
+            
+            10.0.verticalSpace,
+            
+            TextButton(
+              onPressed: () => pop(context, false),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 10.h),
+                minimumSize: Size(double.infinity, 40.h),
+              ),
+              child: Text(
+                'Not Yet',
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 15.spMin,
+                  fontWeight: FontWeight.w600,
                 ),
-                child: Text(
-                  'Cancel',
-                  style: TextStyle(
-                    color: Colors.grey.shade700,
-                    fontSize: 15.0.spMin,
-                    fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AcceptPriceWithMaterialCostModal extends StatefulWidget {
+  const AcceptPriceWithMaterialCostModal({
+    super.key,
+    required this.serviceMayRequireMaterialCost,
+    required this.initialRequireMaterialCost,
+    required this.onAccept,
+  });
+
+  final bool serviceMayRequireMaterialCost;
+  final bool initialRequireMaterialCost;
+  final Function(bool requireMaterialCost) onAccept;
+
+  @override
+  State<AcceptPriceWithMaterialCostModal> createState() => _AcceptPriceWithMaterialCostModalState();
+}
+
+class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMaterialCostModal> {
+  late bool _requireMaterialCost;
+
+  @override
+  void initState() {
+    super.initState();
+    _requireMaterialCost = widget.initialRequireMaterialCost;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            
+            20.0.verticalSpace,
+            
+            Text(
+              'Accept Price Offer',
+              style: TextStyle(
+                fontSize: 18.spMin,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF0E0E0E),
+              ),
+            ),
+            
+            if (widget.serviceMayRequireMaterialCost) ...[
+              20.0.verticalSpace,
+              
+              InkWell(
+                onTap: () => setState(() => _requireMaterialCost = !_requireMaterialCost),
+                borderRadius: BorderRadius.circular(8.r),
+                child: Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: _requireMaterialCost 
+                        ? epicBlue.withOpacity(0.08)
+                        : Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: _requireMaterialCost 
+                          ? epicBlue.withOpacity(0.3)
+                          : Colors.grey.shade300,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 18.w,
+                        height: 18.h,
+                        decoration: BoxDecoration(
+                          color: _requireMaterialCost ? epicBlue : Colors.white,
+                          borderRadius: BorderRadius.circular(3.r),
+                          border: Border.all(
+                            color: _requireMaterialCost ? epicBlue : Colors.grey.shade400,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: _requireMaterialCost
+                            ? Icon(
+                                Icons.check,
+                                size: 12.sp,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Require Material Cost',
+                              style: TextStyle(
+                                fontSize: 13.spMin,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0E0E0E),
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              'Request upfront cost for materials',
+                              style: TextStyle(
+                                fontSize: 11.spMin,
+                                color: Colors.black.withOpacity(0.5),
+                                height: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
-          ),
+            
+            20.0.verticalSpace,
+            
+            // Accept button
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => widget.onAccept(_requireMaterialCost),
+                style: FilledButton.styleFrom(
+                  backgroundColor: epicBlue,
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                child: Text(
+                  'Accept Offer',
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            
+            8.0.verticalSpace,
+            
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 10.h),
+              ),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 14.spMin,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
         ),
-        
-        16.0.verticalSpace,
-      ],
       ),
     );
   }
