@@ -141,12 +141,13 @@ abstract class OrdersController {
     }
   }
 
-  static Future<ApiResponse<DateTime>> acceptOrder(String id) async {
+  static Future<ApiResponse<DateTime>> acceptOrder(String id, {bool? requireMaterialCost}) async {
     try {
       final position = await Geolocator.getCurrentPosition();
       final data = {
         'latitude': position.latitude,
-        'longitude': position.longitude
+        'longitude': position.longitude,
+        if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
       };
       final path = '$orderEndpoint/$id/accept';
       final response = await DioClient.dio.put(path, data: data);
@@ -307,9 +308,11 @@ abstract class OrdersController {
     return ChatScreenArgs.fromJson(response.data);
   }
 
-  static Future<ApiResponse<bool>> acceptOrderPrice(String id) async {
+  static Future<ApiResponse<bool>> acceptOrderPrice(String id, {bool? requireMaterialCost}) async {
     try {
-      await DioClient.dio.put('/orders/$id/agree-price');
+      await DioClient.dio.put('/orders/$id/agree-price', data: {
+        if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
+      });
 
       return ApiResponse<bool>(data: true);
     } on DioException catch (e) {

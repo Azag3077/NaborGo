@@ -168,7 +168,7 @@ class CustomerOrderDetails {
     this.vendorUserId,
     this.vendorServiceId,
     this.priceItems,
-    this.pricingItemsFinalized,
+    this.negotiationFinalized,
     this.lastNegotiatedByUserId,
     this.serviceMayRequireMaterialCost,
     this.requiresMaterialCost,
@@ -204,7 +204,7 @@ class CustomerOrderDetails {
   final String? vendorUserId;
   final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
-  final bool? pricingItemsFinalized;
+  final bool? negotiationFinalized;
   final String? lastNegotiatedByUserId;
   final bool? serviceMayRequireMaterialCost;
   final bool? requiresMaterialCost;
@@ -247,7 +247,7 @@ class CustomerOrderDetails {
               .map((item) => item as Map<String, dynamic>)
               .toList()
           : null,
-      pricingItemsFinalized: json['pricingItemsFinalized'],
+      negotiationFinalized: json['negotiationFinalized'],
       lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
       serviceMayRequireMaterialCost: json['serviceMayRequireMaterialCost'],
       requiresMaterialCost: json['requiresMaterialCost'],
@@ -285,7 +285,7 @@ class CustomerOrderDetails {
     String? vendorUserId,
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
-    bool? pricingItemsFinalized,
+    bool? negotiationinalized,
     String? lastNegotiatedByUserId,
     bool? serviceMayRequireMaterialCost,
     bool? requiresMaterialCost,
@@ -324,8 +324,8 @@ class CustomerOrderDetails {
       vendorUserId: vendorUserId ?? this.vendorUserId,
       vendorServiceId: vendorServiceId ?? this.vendorServiceId,
       priceItems: priceItems ?? this.priceItems,
-      pricingItemsFinalized:
-          pricingItemsFinalized ?? this.pricingItemsFinalized,
+      negotiationFinalized:
+          negotiationFinalized ?? this.negotiationFinalized,
       lastNegotiatedByUserId:
           lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
       serviceMayRequireMaterialCost:
@@ -369,7 +369,7 @@ class CustomerOrderDetails {
       vendorUserId: details.vendorUserId,
       vendorServiceId: details.vendorServiceId,
       priceItems: details.priceItems,
-      pricingItemsFinalized: details.pricingItemsFinalized,
+      negotiationFinalized: details.negotiationFinalized,
       lastNegotiatedByUserId: details.lastNegotiatedByUserId,
       serviceMayRequireMaterialCost: details.serviceMayRequireMaterialCost,
       requiresMaterialCost: details.requiresMaterialCost,
@@ -406,7 +406,7 @@ class VendorOrderDetails {
     this.phoneNumber,
     this.vendorServiceId,
     this.priceItems,
-    this.pricingItemsFinalized,
+    this.negotiationFinalized,
     this.lastNegotiatedByUserId,
     this.serviceMayRequireMaterialCost,
     this.requiresMaterialCost,
@@ -439,7 +439,7 @@ class VendorOrderDetails {
   final String? phoneNumber;
   final String? vendorServiceId;
   final List<Map<String, dynamic>>? priceItems;
-  final bool? pricingItemsFinalized;
+  final bool? negotiationFinalized;
   final String? lastNegotiatedByUserId;
   final bool? serviceMayRequireMaterialCost;
   final bool? requiresMaterialCost;
@@ -481,7 +481,7 @@ class VendorOrderDetails {
               .map((item) => item as Map<String, dynamic>)
               .toList()
           : null,
-      pricingItemsFinalized: json['pricingItemsFinalized'],
+      negotiationFinalized: json['negotiationFinalized'],
       lastNegotiatedByUserId: json['lastNegotiatedByUserId'],
       serviceMayRequireMaterialCost: json['serviceMayRequireMaterialCost'],
       requiresMaterialCost: json['requiresMaterialCost'],
@@ -516,7 +516,7 @@ class VendorOrderDetails {
     String? phoneNumber,
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
-    bool? pricingItemsFinalized,
+    bool? negotiationFinalized,
     String? lastNegotiatedByUserId,    bool? serviceMayRequireMaterialCost,
     bool? requiresMaterialCost,
     num? materialCostRequestedAmount,
@@ -551,8 +551,8 @@ class VendorOrderDetails {
       phoneNumber: phoneNumber ?? this.phoneNumber,
       vendorServiceId: vendorServiceId ?? this.vendorServiceId,
       priceItems: priceItems ?? this.priceItems,
-      pricingItemsFinalized:
-          pricingItemsFinalized ?? this.pricingItemsFinalized,
+      negotiationFinalized:
+          negotiationFinalized ?? this.negotiationFinalized,
       lastNegotiatedByUserId:
           lastNegotiatedByUserId ?? this.lastNegotiatedByUserId,
       serviceMayRequireMaterialCost:

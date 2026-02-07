@@ -12,7 +12,7 @@ class PriceItemsNegotiationLayout extends StatefulWidget {
     super.key,
     required this.priceItems,
     required this.priceLastProposedByCurrentUser,
-    required this.pricingItemsFinalized,
+    required this.negotiationFinalized,
     required this.isVendor,
     required this.onProposeCounterOffer,
     required this.onAccept,
@@ -21,7 +21,7 @@ class PriceItemsNegotiationLayout extends StatefulWidget {
 
   final List<Map<String, dynamic>> priceItems;
   final bool priceLastProposedByCurrentUser;
-  final bool pricingItemsFinalized;
+  final bool negotiationFinalized;
   final bool isVendor;
   final Function(List<Map<String, dynamic>>) onProposeCounterOffer;
   final VoidCallback onAccept;
@@ -170,7 +170,7 @@ class _PriceItemsNegotiationLayoutState
     }
 
     final canPropose = !widget.priceLastProposedByCurrentUser &&
-        (!widget.isVendor || !widget.pricingItemsFinalized);
+        (!widget.isVendor || !widget.negotiationFinalized);
     final canAcceptOrReject =
         widget.priceLastProposedByCurrentUser && widget.isVendor;
 
@@ -337,7 +337,7 @@ class _PriceItemsNegotiationLayoutState
     if (widget.priceLastProposedByCurrentUser) {
       text = 'Waiting for response';
       backgroundColor = Colors.orange;
-    } else if (widget.isVendor && widget.pricingItemsFinalized) {
+    } else if (widget.isVendor && widget.negotiationFinalized) {
       text = 'Final offer';
       backgroundColor = Colors.red;
     } else {

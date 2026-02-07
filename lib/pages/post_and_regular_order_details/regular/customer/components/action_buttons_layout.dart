@@ -55,7 +55,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
         if (details.priceItems != null &&
             details.priceItems!.isNotEmpty &&
             !details.priceAgreed &&
-            !(details.pricingItemsFinalized ?? false)) {
+            !(details.negotiationFinalized ?? false)) {
           // Only show buttons if vendor proposed (priceLastProposedByCurrentUser is false)
           // If customer proposed (priceLastProposedByCurrentUser is true), wait for vendor
           if (!details.priceLastProposedByCurrentUser) {
