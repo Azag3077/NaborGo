@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
+import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/user.dart';
 import '../../../data/network/api_services/auth.dart';
@@ -34,8 +35,8 @@ class _Provider {
     final state = _ref.read(registrationPageProvider);
 
     final response = await AuthApiService.customerRegistration(
-      firstName: state.firstname!,
-      lastName: state.lastname!,
+      firstName: state.firstname!.toSentenceCase,
+      lastName: state.lastname!.toSentenceCase,
       email: state.email!,
       phoneNumber: state.phone!,
       password: state.password1,
