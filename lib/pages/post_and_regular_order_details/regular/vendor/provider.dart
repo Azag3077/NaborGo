@@ -108,18 +108,9 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
         (details.lastNegotiatedByUserId == null || details.lastNegotiatedByUserId!.isEmpty) &&
         (details.serviceMayRequireMaterialCost ?? false);
 
-    print('DEBUG onAcceptOrder:');
-    print('  details != null: ${details != null}');
-    print('  priceItems != null: ${details?.priceItems != null}');
-    print('  priceItems!.isNotEmpty: ${details?.priceItems?.isNotEmpty}');
-    print('  lastNegotiatedByUserId: ${details?.lastNegotiatedByUserId}');
-    print('  serviceMayRequireMaterialCost: ${details?.serviceMayRequireMaterialCost}');
-    print('  shouldShowMaterialCostOption: $shouldShowMaterialCostOption');
-
     DateTime? statusDateChanged;
     
     if (shouldShowMaterialCostOption) {
-      // Show confirmation modal with requireMaterialCost checkbox
       final requireMaterialCost = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
@@ -135,7 +126,6 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
       // User cancelled
       if (requireMaterialCost == null) return;
       
-      // Use acceptOrder with requireMaterialCost
       _mainNotifier.updateLoadingButton(BtnLoadingStates.accept, true);
       final response = await OrdersController.acceptOrder(
         arg.orderId,

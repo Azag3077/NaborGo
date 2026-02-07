@@ -1469,14 +1469,15 @@ class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMateri
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h),
+        padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 20.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Drag handle
             Container(
               width: 40.w,
               height: 4.h,
@@ -1488,12 +1489,34 @@ class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMateri
             
             20.0.verticalSpace,
             
+            // Icon with gradient background
+            Container(
+              width: 64.w,
+              height: 64.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [epicBlue.withOpacity(0.15), epicBlue.withOpacity(0.05)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.handshake_rounded,
+                size: 32.sp,
+                color: epicBlue,
+              ),
+            ),
+            
+            16.0.verticalSpace,
+            
             Text(
-              'Accept Price Offer',
+              'Accept Offer',
               style: TextStyle(
-                fontSize: 18.spMin,
-                fontWeight: FontWeight.w600,
+                fontSize: 20.spMin,
+                fontWeight: FontWeight.w700,
                 color: const Color(0xFF0E0E0E),
+                letterSpacing: -0.5,
               ),
             ),
             
@@ -1502,43 +1525,43 @@ class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMateri
               
               InkWell(
                 onTap: () => setState(() => _requireMaterialCost = !_requireMaterialCost),
-                borderRadius: BorderRadius.circular(8.r),
+                borderRadius: BorderRadius.circular(12.r),
                 child: Container(
-                  padding: EdgeInsets.all(12.w),
+                  padding: EdgeInsets.all(14.w),
                   decoration: BoxDecoration(
                     color: _requireMaterialCost 
                         ? epicBlue.withOpacity(0.08)
                         : Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(8.r),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: _requireMaterialCost 
-                          ? epicBlue.withOpacity(0.3)
+                          ? epicBlue.withOpacity(0.4)
                           : Colors.grey.shade300,
-                      width: 1,
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        width: 18.w,
-                        height: 18.h,
+                        width: 22.w,
+                        height: 22.h,
                         decoration: BoxDecoration(
                           color: _requireMaterialCost ? epicBlue : Colors.white,
-                          borderRadius: BorderRadius.circular(3.r),
+                          borderRadius: BorderRadius.circular(6.r),
                           border: Border.all(
                             color: _requireMaterialCost ? epicBlue : Colors.grey.shade400,
-                            width: 1.5,
+                            width: 2,
                           ),
                         ),
                         child: _requireMaterialCost
                             ? Icon(
-                                Icons.check,
-                                size: 12.sp,
+                                Icons.check_rounded,
+                                size: 14.sp,
                                 color: Colors.white,
                               )
                             : null,
                       ),
-                      SizedBox(width: 10.w),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1546,18 +1569,18 @@ class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMateri
                             Text(
                               'Require Material Cost',
                               style: TextStyle(
-                                fontSize: 13.spMin,
+                                fontSize: 14.spMin,
                                 fontWeight: FontWeight.w600,
                                 color: const Color(0xFF0E0E0E),
                               ),
                             ),
-                            SizedBox(height: 2.h),
+                            SizedBox(height: 3.h),
                             Text(
-                              'Request upfront cost for materials',
+                              'Do you need upfront payment for materials?',
                               style: TextStyle(
-                                fontSize: 11.spMin,
-                                color: Colors.black.withOpacity(0.5),
-                                height: 1.2,
+                                fontSize: 12.spMin,
+                                color: Colors.grey.shade600,
+                                height: 1.3,
                               ),
                             ),
                           ],
@@ -1569,43 +1592,72 @@ class _AcceptPriceWithMaterialCostModalState extends State<AcceptPriceWithMateri
               ),
             ],
             
-            20.0.verticalSpace,
+            24.0.verticalSpace,
             
-            // Accept button
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => widget.onAccept(_requireMaterialCost),
-                style: FilledButton.styleFrom(
-                  backgroundColor: epicBlue,
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
+            // Accept button with gradient
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                gradient: LinearGradient(
+                  colors: [Color(0xFF066DD1), Color(0xFF0B5AB8)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                child: Text(
-                  'Accept Offer',
-                  style: TextStyle(
-                    fontSize: 14.spMin,
-                    fontWeight: FontWeight.w600,
+                boxShadow: [
+                  BoxShadow(
+                    color: epicBlue.withOpacity(0.3),
+                    offset: Offset(0, 4.h),
+                    blurRadius: 12.r,
+                  ),
+                ],
+              ),
+              width: double.infinity,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => widget.onAccept(_requireMaterialCost),
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 13.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        10.0.horizontalSpace,
+                        Text(
+                          'Accept Offer',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15.spMin,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
             
-            8.0.verticalSpace,
+            10.0.verticalSpace,
             
             TextButton(
               onPressed: () => Navigator.pop(context),
               style: TextButton.styleFrom(
                 padding: EdgeInsets.symmetric(vertical: 10.h),
+                minimumSize: Size(double.infinity, 40.h),
               ),
               child: Text(
                 'Cancel',
                 style: TextStyle(
                   color: Colors.grey.shade600,
-                  fontSize: 14.spMin,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 15.spMin,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
