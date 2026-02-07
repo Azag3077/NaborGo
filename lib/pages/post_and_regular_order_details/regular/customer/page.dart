@@ -296,8 +296,8 @@ class MainCustomerRegularOrderPage extends StatelessWidget {
                     pageNotifier.onWhereIsMyVendor(context, username),
                 onProposeCounterOffer: () => pageNotifier.onNegotiatePriceItems(context),
                 onAcceptOffer: () => pageNotifier.onAcceptPriceItems(context),
+                onRenegotiatePrice: () => pageNotifier.onSetOrderPrice(context, details?.price),
                 onPayMaterialCost: () {
-                  print('🟢 Pay Material Cost callback invoked from page');
                   pageNotifier.onPayMaterialCost(context);
                 },
               ),

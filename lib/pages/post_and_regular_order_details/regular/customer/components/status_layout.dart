@@ -247,26 +247,29 @@ class CustomerOrderStatusLayout extends StatelessWidget {
         /// Customer proposed a price of their choice,
         /// negotiated the price previously set by the vendor.
         else if (details.priceLastProposedByCurrentUser) {
+          // Check if this is the final negotiation round
+          final isFinalRound = details.negotiationFinalized == true;
+          
           return AnimatedStatusBannerWrapper(
-            icon: Icons.hourglass_bottom_rounded,
-            color: epicBlue,
-            bgColor: epicBlueSecondary,
+            icon: isFinalRound ? Icons.gavel_rounded : Icons.hourglass_bottom_rounded,
+            color: isFinalRound ? btnOutlineColor : epicBlue,
+            bgColor: isFinalRound ? btnOutlineColor.withValues(alpha: 0.08) : epicBlueSecondary,
             crossAxisAlignment: CrossAxisAlignment.start,
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Price Proposal Sent',
+                  isFinalRound ? 'Final Price Proposal Sent' : 'Price Proposal Sent',
                   style: TextStyle(
                     fontSize: 16.spMin,
                     fontWeight: FontWeight.w700,
-                    color: epicBlue,
+                    color: isFinalRound ? btnOutlineColor : epicBlue,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text.rich(
                   TextSpan(
-                    text: 'You proposed a new price of ',
+                    text: isFinalRound ? 'You submitted your final price of ' : 'You proposed a new price of ',
                     children: <InlineSpan>[
                       WidgetSpan(
                         alignment: PlaceholderAlignment.middle,
@@ -276,7 +279,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: epicBlue.withValues(alpha: 0.12),
+                            color: (isFinalRound ? btnOutlineColor : epicBlue).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6.r),
                           ),
                           child: Text(
@@ -284,7 +287,7 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13.5.spMin,
                               fontWeight: FontWeight.w700,
-                              color: epicBlue,
+                              color: isFinalRound ? btnOutlineColor : epicBlue,
                             ),
                           ),
                         ),
@@ -300,10 +303,11 @@ class CustomerOrderStatusLayout extends StatelessWidget {
                 SizedBox(height: 2.h),
                 Text.rich(
                   TextSpan(
-                    text: 'Waiting for ',
+                    text: isFinalRound ? 'This is the last negotiation round. ' : '',
                     children: <InlineSpan>[
+                      const TextSpan(text: 'Waiting for '),
                       _BoldTextSpan(username),
-                      const TextSpan(text: ' to review and respond.'),
+                      TextSpan(text: isFinalRound ? ' to accept or decline.' : ' to review and respond.'),
                     ],
                   ),
                   style: TextStyle(
