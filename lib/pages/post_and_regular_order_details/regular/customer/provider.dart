@@ -15,6 +15,7 @@ import '../../../../data/network/api_services/services.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
+import '../../../../utils/terms_checker.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/customer/provider.dart';
 import '../../../rate_vendor/page.dart';

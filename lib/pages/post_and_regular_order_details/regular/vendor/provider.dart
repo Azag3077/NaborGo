@@ -18,6 +18,7 @@ import '../../../../routers/app_routes.dart';
 import '../../../../screens/navigation_bar_screen/provider.dart';
 import '../../../../utils/providers.dart';
 import '../../../../utils/snack_bar.dart';
+import '../../../../utils/terms_checker.dart';
 import '../../../customer_identity_verification/page.dart';
 import '../../../order_details/regular/components/modals.dart';
 import '../../../orders/vendor/provider.dart';
