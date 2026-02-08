@@ -54,7 +54,7 @@ class BankDetailsFormField extends ConsumerWidget {
                 context,
                 InAppWebViewPage.routeName,
                 arguments: InAppWebViewPageArgs(
-                  url: termsOfUseUrl,
+                  url: vendorTermsUrl,
                   title: 'Terms of Use',
                 ),
               ),

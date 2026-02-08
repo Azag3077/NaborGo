@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../components/text.dart';
 import '../../../constants/color_constants.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../routers/app_routes.dart';
 import '../../../screens/chat/components/profile_image.dart';
@@ -13,9 +15,10 @@ import '../../vendor_profile/components/media_picker.dart';
 import '../providers/base.dart';
 
 class ProfileImageView extends ConsumerWidget {
-  const ProfileImageView(this.profilePhoto, {super.key});
+  const ProfileImageView(this.profilePhoto, {super.key, required this.role});
 
   final String? profilePhoto;
+  final Role role;
 
   void _onPreviewImage(BuildContext context) =>
       navigateWithFade(context, PhotoPreviewPage(imageUrls: [profilePhoto!]));
@@ -256,7 +259,9 @@ class ProfileImageView extends ConsumerWidget {
         ],
         ),
       ),
-      bottomNavigationBar: const PrivacyPolicyText(),
+      bottomNavigationBar: PrivacyPolicyText(
+        termsUrl: role.isVendor ? vendorTermsUrl : customerTermsUrl,
+      ),
     );
   }
 }

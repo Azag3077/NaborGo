@@ -1,5 +1,6 @@
 // data/network/api_services/ads.dart
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../models/ad.dart';
 import '../constants.dart';
@@ -31,5 +32,15 @@ abstract class AdsController {
         .toList(growable: false);
 
     return ads;
+  }
+
+  /// Track ad impression when user sees an ad
+  static Future<void> trackImpression(int adId) async {
+    try {
+      await DioClient.dio.post('/ads/$adId/impression');
+    } catch (e) {
+      // Silently fail - impression tracking shouldn't block the user
+      debugPrint('Failed to track ad impression: $e');
+    }
   }
 }

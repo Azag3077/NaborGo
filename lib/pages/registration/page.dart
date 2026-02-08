@@ -156,11 +156,11 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       if (args.authType.isEmail) ...[
         _PageModel(
           title: 'Add your email',
-          widget: EmailView(args.email),
+          widget: EmailView(args.email, role: args.role),
         ),
-        const _PageModel(
+        _PageModel(
           title: 'Verify your email',
-          widget: VerifyCodeView(isEmail: true, canSkip: false),
+          widget: VerifyCodeView(isEmail: true, canSkip: false, role: args.role),
         ),
       ],
       // Show basic details screen if email auth OR social auth without valid names
@@ -174,7 +174,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         ),
       _PageModel(
         title: 'Add your phone number',
-        widget: PhoneDetailsView(args.phone),
+        widget: PhoneDetailsView(args.phone, role: args.role),
       ),
       _PageModel(
         title: 'Verify your phone number',
@@ -183,6 +183,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
           // Do not allow skipping verification
           canSkip: false,
           shouldRegister: args.role.isCurrentUserCustomer,
+          role: args.role,
         ),
       ),
 
@@ -190,7 +191,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       if (args.role.isVendor)
         _PageModel(
           title: 'Add your profile photo',
-          widget: ProfileImageView(args.profilePhoto),
+          widget: ProfileImageView(args.profilePhoto, role: args.role),
         ),
       if (args.role.isVendor) ...[
         const _PageModel(

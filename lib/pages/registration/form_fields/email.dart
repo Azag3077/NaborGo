@@ -3,20 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../components/text.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/asset_path.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../core/extensions/string.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/constants.dart';
 import '../../../utils/validators.dart';
 import '../components/progress_bar.dart';
 import '../providers/base.dart';
 
 class EmailView extends ConsumerWidget {
-  const EmailView(this.email, {super.key});
+  const EmailView(this.email, {super.key, required this.role});
 
   final String? email;
+  final Role role;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,7 +160,9 @@ class EmailView extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const PrivacyPolicyText(),
+      bottomNavigationBar: PrivacyPolicyText(
+        termsUrl: role.isVendor ? vendorTermsUrl : customerTermsUrl,
+      ),
     );
   }
 }

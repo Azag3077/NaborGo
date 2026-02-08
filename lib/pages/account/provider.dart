@@ -286,10 +286,25 @@ class _ProfileNotifier extends Notifier<_State> {
           arguments: const InAppWebViewPageArgs(
               url: privacyPolicyUrl, title: 'Privacy Policy'));
 
-  void onTermsOfUse(BuildContext context) =>
+  void onTermsOfUse(BuildContext context) {
+    final userProfile = ref.read(userProfileProvider);
+    
+    // Use generic terms URL if user is guest/logged out
+    if (userProfile == null || userProfile.isGuest) {
       pushNamed(context, InAppWebViewPage.routeName,
           arguments: const InAppWebViewPageArgs(
               url: termsOfUseUrl, title: 'Terms of Use'));
+      return;
+    }
+    
+    // Use role-specific terms URL for logged-in users
+    final isVendor = userProfile.roleNames.firstOrNull?.isVendor ?? false;
+    final url = isVendor ? vendorTermsUrl : customerTermsUrl;
+    
+    pushNamed(context, InAppWebViewPage.routeName,
+        arguments: InAppWebViewPageArgs(
+            url: url, title: 'Terms of Use'));
+  }
 
   void onBlockedUsers(BuildContext context) =>
       pushNamed(context, BlockedUsersScreen.routeName);

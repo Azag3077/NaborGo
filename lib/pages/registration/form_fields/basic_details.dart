@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../components/in_app_web_view.dart';
 import '../../../components/layout.dart';
 import '../../../components/text.dart';
@@ -70,7 +69,7 @@ class BasicDetailsView extends ConsumerWidget {
                 context,
                 InAppWebViewPage.routeName,
                 arguments: InAppWebViewPageArgs(
-                  url: termsOfUseUrl,
+                  url: customerTermsUrl,
                   title: 'Terms of Use',
                 ),
               ),
@@ -140,7 +139,7 @@ class BasicDetailsView extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const PrivacyPolicyText(),
+      bottomNavigationBar: const PrivacyPolicyText(termsUrl: customerTermsUrl),
     );
   }
 }

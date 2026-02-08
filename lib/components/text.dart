@@ -127,17 +127,24 @@ class _ReadMoreTextState extends State<ReadMoreText> {
 }
 
 class PrivacyPolicyText extends StatelessWidget {
-  const PrivacyPolicyText({super.key});
+  const PrivacyPolicyText({super.key, this.termsUrl});
+
+  /// Optional specific terms URL (e.g., customerTermsUrl or vendorTermsUrl)
+  /// If not provided, defaults to generic termsOfUseUrl
+  final String? termsUrl;
 
   void _onPressed(
     BuildContext context, [
-    String url = termsOfUseUrl,
+    String? url,
     String title = 'Terms of Use',
   ]) =>
       pushNamed(
         context,
         InAppWebViewPage.routeName,
-        arguments: InAppWebViewPageArgs(url: url, title: title),
+        arguments: InAppWebViewPageArgs(
+          url: url ?? termsUrl ?? termsOfUseUrl,
+          title: title,
+        ),
       );
 
   @override

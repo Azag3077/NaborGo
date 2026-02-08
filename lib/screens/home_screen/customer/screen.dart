@@ -238,7 +238,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                                   onTap: () => handleAdTap(context, ad)))
                               .toList(growable: false);
 
-                          return SwiperView(children: children);
+                          return SwiperView(children: children, ads: ads);
                         },
                       );
                     }()),

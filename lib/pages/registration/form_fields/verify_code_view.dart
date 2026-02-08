@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../components/text.dart';
-import '../../../data/network/api_services/verification_codes.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/constants.dart';
 import '../../verify_otp/components/otp.dart';
 import '../providers/base.dart';
 
@@ -13,11 +14,13 @@ class VerifyCodeView extends ConsumerWidget {
     required this.isEmail,
     required this.canSkip,
     this.shouldRegister = false,
+    required this.role,
   });
 
   final bool isEmail;
   final bool canSkip;
   final bool shouldRegister;
+  final Role role;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,7 +116,9 @@ class VerifyCodeView extends ConsumerWidget {
               ),
             ),
           ),
-          const PrivacyPolicyText(),
+          PrivacyPolicyText(
+            termsUrl: role.isVendor ? vendorTermsUrl : customerTermsUrl,
+          ),
         ],
       ),
       bottomNavigationBar: Container(

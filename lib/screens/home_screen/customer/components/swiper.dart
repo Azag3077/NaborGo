@@ -4,15 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../constants/color_constants.dart';
+import '../../../../data/models/ad.dart';
+import '../../../../data/network/api_services/ads.dart';
 import '../../../../main.dart';
 
 class SwiperView extends StatefulWidget {
   const SwiperView({
     super.key,
     required this.children,
+    this.ads,
   });
 
   final List<Widget> children;
+  final List<AdDto>? ads;
 
   @override
   State<SwiperView> createState() => _SwiperViewState();
@@ -24,6 +28,7 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
   late final PageController _controller;
   final _pageSnappingValueNotifier = ValueNotifier<bool>(false);
   final _swipeDuration = const Duration(seconds: 5);
+  final Set<int> _trackedImpressions = {};
 
   @override
   void didChangeDependencies() {
@@ -58,6 +63,11 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
     _index = widget.children.length * 1000;
     _controller = PageController(initialPage: _index);
     _startAutoScroll();
+    
+    // Track impression for the first ad
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _trackCurrentAdImpression();
+    });
   }
 
   void _startAutoScroll() => _timer = Timer.periodic(_swipeDuration, _callback);
@@ -70,6 +80,22 @@ class _SwiperViewState extends State<SwiperView> with RouteAware {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeIn,
     );
+    
+    // Track impression when ad changes
+    _trackCurrentAdImpression();
+  }
+
+  void _trackCurrentAdImpression() {
+    if (widget.ads == null || widget.ads!.isEmpty) return;
+    
+    final currentIndex = _index % widget.children.length;
+    final ad = widget.ads![currentIndex];
+    
+    // Only track each ad impression once per session
+    if (!_trackedImpressions.contains(ad.id)) {
+      _trackedImpressions.add(ad.id);
+      AdsController.trackImpression(ad.id);
+    }
   }
 
   void _updatePageSnapping(bool value) {
