@@ -503,6 +503,7 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
         isEditingExistingOrder: true,
         serviceMayRequireMaterialCost: orderDetails.serviceMayRequireMaterialCost ?? false,
         initialRequireMaterialCost: orderDetails.requiresMaterialCost ?? false,
+        isVendor: true,
         onConfirmOrder: (
           DateTime? startDate,
           String? requestMessage,

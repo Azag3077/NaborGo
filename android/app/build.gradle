@@ -150,3 +150,21 @@ play {
     track.set(System.getenv("PLAY_TRACK") ?: "internal")
     defaultToAppBundles.set(true)
 }
+
+// Fix for Flutter not finding APK when using product flavors
+tasks.whenTaskAdded { task ->
+    if (task.name == 'assembleRelease') {
+        task.doLast {
+            // Copy the first flavor's APK to the expected location
+            def devApk = file("${buildDir}/outputs/flutter-apk/app-dev-release.apk")
+            def expectedApk = file("${buildDir}/outputs/flutter-apk/app-release.apk")
+            if (devApk.exists() && !expectedApk.exists()) {
+                copy {
+                    from devApk
+                    into expectedApk.parent
+                    rename 'app-dev-release.apk', 'app-release.apk'
+                }
+            }
+        }
+    }
+}

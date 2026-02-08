@@ -659,6 +659,7 @@ class CustomerRegularOrderDetailsNotifier extends CustomerRegularOrderNotifier<
         isNegotiationMode: true,
         serviceMayRequireMaterialCost: orderDetails.serviceMayRequireMaterialCost ?? false,
         initialRequireMaterialCost: orderDetails.requiresMaterialCost ?? false,
+        isVendor: false,
         onConfirmOrder: (selectedDate, text, filePaths, address, priceItems,
                 negotiableAmount, requireMaterialCost) =>
             _handleNegotiation(context, priceItems, requireMaterialCost),

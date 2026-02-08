@@ -150,6 +150,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
     this.isEditingExistingOrder = false,
     this.serviceMayRequireMaterialCost = false,
     this.initialRequireMaterialCost = false,
+    this.isVendor = false,
   });
 
   final Function(DateTime?, String?, List<String>, String?,
@@ -163,6 +164,7 @@ class BookADateBottomSheet extends ConsumerStatefulWidget {
       isEditingExistingOrder; // true when editing an existing order (not for pre-selection)
   final bool serviceMayRequireMaterialCost;
   final bool initialRequireMaterialCost;
+  final bool isVendor; // true when used by vendor, false for customer
 
   @override
   ConsumerState<BookADateBottomSheet> createState() =>
@@ -830,17 +832,28 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           if (widget.vendorPricing?.isFixed == true &&
               (widget.isNegotiationMode || widget.data == null)) ...[
             16.0.verticalSpace,
-            Text(
-              'Select Services',
-              style: TextStyle(
-                fontSize: 15.0.spMin,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF111827),
+            // Only show "Select Services" label for non-vendors (customers)
+            if (!(widget.isNegotiationMode && widget.isVendor)) ...[
+              Text(
+                'Select Services',
+                style: TextStyle(
+                  fontSize: 15.0.spMin,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF111827),
+                ),
               ),
-            ),
-            8.0.verticalSpace,
+              8.0.verticalSpace,
+            ],
             ...widget.vendorPricing!.priceItems
-                .where((item) => item.isActive)
+                .where((item) {
+                  // Only show active items
+                  if (!item.isActive) return false;
+                  // For vendors in negotiation mode, only show selected items (quantity > 0)
+                  if (widget.isNegotiationMode && widget.isVendor) {
+                    return (_selectedQuantities[item.id] ?? 0) > 0;
+                  }
+                  return true;
+                })
                 .map((item) {
               final quantity = _selectedQuantities[item.id] ?? 0;
               return GestureDetector(
@@ -1001,14 +1014,18 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
                                 ),
                               ),
                               IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _selectedQuantities[item.id] = quantity + 1;
-                                  });
-                                },
+                                onPressed: (widget.isNegotiationMode && widget.isVendor)
+                                    ? null // Vendors cannot increase quantity during negotiation
+                                    : () {
+                                        setState(() {
+                                          _selectedQuantities[item.id] = quantity + 1;
+                                        });
+                                      },
                                 icon: Icon(
                                   Icons.add_circle_outline,
-                                  color: epicBlue,
+                                  color: (widget.isNegotiationMode && widget.isVendor)
+                                      ? Colors.grey.shade400
+                                      : epicBlue,
                                 ),
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -1232,8 +1249,8 @@ class _BookADateBottomSheetState extends ConsumerState<BookADateBottomSheet>
           ],
 
           
-          // Material Cost Checkbox (for negotiation mode)
-          if (widget.isNegotiationMode && widget.serviceMayRequireMaterialCost) ...[
+          // Material Cost Checkbox (for negotiation mode - vendor only)
+          if (widget.isNegotiationMode && widget.isVendor && widget.serviceMayRequireMaterialCost) ...[
             16.0.verticalSpace,
             InkWell(
               onTap: () => setState(() => _requireMaterialCost = !_requireMaterialCost),
