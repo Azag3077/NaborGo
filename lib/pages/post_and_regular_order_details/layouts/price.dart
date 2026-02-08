@@ -13,11 +13,15 @@ class PriceLayout extends StatelessWidget {
     super.key,
     this.materialCostDisbursed,
     this.status,
+    this.commissionAmount,
+    this.isVendor = false,
   });
 
   final num? price;
   final num? materialCostDisbursed;
   final RegularOrderStatus? status;
+  final num? commissionAmount;
+  final bool isVendor;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,13 @@ class PriceLayout extends StatelessWidget {
         ? (price ?? 0) - materialCostDisbursed!
         : price;
     final isCompleted = status == RegularOrderStatus.$Completed;
+    final showCommissionBreakdown = isVendor && 
+        commissionAmount != null && 
+        commissionAmount! > 0 && 
+        (status == RegularOrderStatus.$AwaitingPayment || status == RegularOrderStatus.$Completed);
+    final vendorEarnings = showCommissionBreakdown
+        ? (price ?? 0) - commissionAmount!
+        : null;
 
     return Column(
       children: <Widget>[
@@ -89,6 +100,76 @@ class PriceLayout extends StatelessWidget {
                       ],
                     ),
                     Divider(height: 16.h, thickness: 1),
+                    if (showCommissionBreakdown) ...[                      // Platform Fee row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: 14.sp,
+                                color: Colors.orange.shade700,
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                'Platform Fee',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.0.spMin,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            '- ${commissionAmount!.toPrice()}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15.0.spMin,
+                              color: Colors.orange.shade700,
+                              fontFamily: Work4MeAssetsPath.work4MeFont,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                      // Vendor Earnings row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.account_balance_wallet,
+                                size: 14.sp,
+                                color: const Color(0xFF10B981),
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                'Your Earnings',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.0.spMin,
+                                  color: const Color(0xFF10B981),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            vendorEarnings?.toPrice() ?? '',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.0.spMin,
+                              color: const Color(0xFF10B981),
+                              fontFamily: Work4MeAssetsPath.work4MeFont,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 12.h),
+                      Divider(height: 16.h, thickness: 1),
+                    ],
                     // Material Cost Paid row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

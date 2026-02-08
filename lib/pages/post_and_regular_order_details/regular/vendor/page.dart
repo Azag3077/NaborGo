@@ -136,6 +136,8 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       )),
                       materialCostDisbursed: details?.materialCostDisbursedAmount,
                       status: status,
+                      commissionAmount: details?.commissionAmount,
+                      isVendor: true,
                     ),
 
                   if ((details?.fileUris ?? []).isNotEmpty)
