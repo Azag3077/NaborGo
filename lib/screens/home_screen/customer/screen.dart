@@ -200,7 +200,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                         collapsedHeight: 200,
                         expandedHeight: 200,
                         automaticallyImplyLeading: false,
-                        backgroundColor: Colors.transparent,
+                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                         elevation: 0,
                         flexibleSpace: Padding(
                           padding: EdgeInsets.only(top: 12.0.h),
