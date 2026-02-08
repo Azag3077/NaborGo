@@ -14,7 +14,7 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 0;
 
   @override
-  double get maxExtent => 300;
+  double get maxExtent => 250;
 
   @override
   Widget build(
@@ -22,13 +22,9 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return SizedBox(
-      height: maxExtent,
-      child: OverflowBox(
-        minHeight: 0,
-        maxHeight: double.infinity,
-        alignment: Alignment.topCenter,
-        child: Container(
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
             boxShadow: <BoxShadow>[
@@ -42,8 +38,8 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
             ],
           ),
           child: child,
-        ),
-      ),
+        );
+      },
     );
   }
 

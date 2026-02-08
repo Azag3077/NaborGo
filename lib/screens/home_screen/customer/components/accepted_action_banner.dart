@@ -178,7 +178,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
               _buildLeftStripe(),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,7 +216,7 @@ class _AcceptedOrderBannerState extends State<AcceptedOrderBanner>
                         ),
                       ],
 
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 7.h),
 
                       // Countdown / overdue line
                       if (_hasDeadline)

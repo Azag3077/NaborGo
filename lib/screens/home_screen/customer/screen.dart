@@ -194,8 +194,15 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   slivers: <Widget>[
                     // ====== Pending action banner ======
                     if (pendingAction != null && pendingAction.id.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: Padding(
+                      SliverAppBar(
+                        pinned: true,
+                        toolbarHeight: 0,
+                        collapsedHeight: 200,
+                        expandedHeight: 200,
+                        automaticallyImplyLeading: false,
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        flexibleSpace: Padding(
                           padding: EdgeInsets.only(top: 12.0.h),
                           child: PendingActionBanner(
                             currentUserId: userProfile!.id,
