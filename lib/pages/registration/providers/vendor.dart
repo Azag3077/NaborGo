@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/list_view.dart';
 import '../../../components/spinner.dart';
 import '../../../constants/asset_path.dart';
+import '../../../core/extensions/string.dart';
 import '../../../data/enums.dart';
 import '../../../data/models/bank.dart';
 import '../../../data/models/nigerian_location.dart';
@@ -214,8 +215,8 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       city: state.city!,
       email: regState.email!,
       emailCode: regState.emailCode,
-      lastname: regState.lastname!,
-      firstname: regState.firstname!,
+      lastname: regState.lastname!.toSentenceCase,
+      firstname: regState.firstname!.toSentenceCase,
       password: regState.password1,
       phoneNumber: regState.phone!,
       phoneCode: regState.phoneCode,

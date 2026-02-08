@@ -18,6 +18,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
     required this.onWhereIsMyVendor,
     this.onProposeCounterOffer,
     this.onAcceptOffer,
+    this.onRenegotiatePrice,
     this.onPayMaterialCost,
   });
 
@@ -27,6 +28,7 @@ class CustomerActionButtonsLayout extends StatelessWidget {
   final VoidCallback onWhereIsMyVendor;
   final VoidCallback? onProposeCounterOffer;
   final VoidCallback? onAcceptOffer;
+  final VoidCallback? onRenegotiatePrice;
   final VoidCallback? onPayMaterialCost;
 
   @override
@@ -71,6 +73,24 @@ class CustomerActionButtonsLayout extends StatelessWidget {
             );
           }
           // else: Customer proposed, show no buttons (waiting for vendor)
+        }
+        // Set price negotiation (no price items) - show buttons if not finalized
+        else if (details.priceItems == null || details.priceItems!.isEmpty) {
+          if (details.price != null && !details.priceAgreed && !details.priceLastProposedByCurrentUser) {
+            // Vendor proposed a price, customer can accept or counter
+            text = 'Accept Price';
+            callback = onAcceptOffer;
+            // Only show negotiate option if not finalized
+            if (!(details.negotiationFinalized ?? false)) {
+              extra = TextButton(
+                onPressed: onRenegotiatePrice,
+                child: Text(
+                  'Negotiate Price',
+                  style: TextStyle(fontSize: 15.sp),
+                ),
+              );
+            }
+          }
         }
         break;
 

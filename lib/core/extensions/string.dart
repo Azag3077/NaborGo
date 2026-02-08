@@ -99,4 +99,15 @@ extension StringUtils on String {
   }
 
   String get formatToString => replaceAll(',', '');
+
+  /// Converts a string to sentence case where each word starts with a capital letter
+  /// Example: "tolu ade" -> "Tolu Ade"
+  String get toSentenceCase {
+    if (isEmpty) return this;
+    return trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .map((word) => word[0].toUpperCase() + word.substring(1).toLowerCase())
+        .join(' ');
+  }
 }

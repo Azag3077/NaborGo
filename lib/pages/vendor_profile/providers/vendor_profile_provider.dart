@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../components/spinner.dart';
 import '../../../constants/color_constants.dart';
+import '../../../data/enums.dart';
 import '../../../data/models/orders.dart';
 import '../../../data/models/vendor_profile.dart';
 import '../../../data/network/api_services/orders.dart';
@@ -15,6 +16,7 @@ import '../../../routers/app_routes.dart';
 import '../../../utils/dail_contact.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
+import '../../../utils/terms_checker.dart';
 import '../../orders/customer/provider.dart';
 import '../../post_and_regular_order_details/page.dart';
 import '../components/bottom_sheet.dart';

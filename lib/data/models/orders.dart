@@ -413,6 +413,7 @@ class VendorOrderDetails {
     this.materialCostRequestedAmount,
     this.materialCostDisbursedAmount,
     this.maximumMaterialCostValue,
+    this.commissionAmount,
   });
 
   final String reference;
@@ -446,6 +447,7 @@ class VendorOrderDetails {
   final num? materialCostRequestedAmount;
   final num? materialCostDisbursedAmount;
   final num? maximumMaterialCostValue;
+  final num? commissionAmount;
 
   factory VendorOrderDetails.fromJson(
     Map<String, dynamic> json,
@@ -517,11 +519,14 @@ class VendorOrderDetails {
     String? vendorServiceId,
     List<Map<String, dynamic>>? priceItems,
     bool? negotiationFinalized,
-    String? lastNegotiatedByUserId,    bool? serviceMayRequireMaterialCost,
+    String? lastNegotiatedByUserId,
+    bool? serviceMayRequireMaterialCost,
     bool? requiresMaterialCost,
     num? materialCostRequestedAmount,
     num? materialCostDisbursedAmount,
-    num? maximumMaterialCostValue,  }) {
+    num? maximumMaterialCostValue,
+    num? commissionAmount,
+  }) {
     return VendorOrderDetails(
       reference: reference ?? this.reference,
       serviceName: serviceName ?? this.serviceName,
@@ -564,6 +569,7 @@ class VendorOrderDetails {
           materialCostDisbursedAmount ?? this.materialCostDisbursedAmount,
       maximumMaterialCostValue:
           maximumMaterialCostValue ?? this.maximumMaterialCostValue,
+      commissionAmount: commissionAmount ?? this.commissionAmount,
     );
   }
 }

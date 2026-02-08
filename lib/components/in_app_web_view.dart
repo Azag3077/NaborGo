@@ -29,6 +29,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   late final WebViewController _controller;
   final _isInitializedNotifier = ValueNotifier<bool>(false);
   final _canPopNotifier = ValueNotifier<bool>(true);
+  final _isLoadingNotifier = ValueNotifier<bool>(true);
 
   @override
   void initState() {
@@ -41,6 +42,13 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
+          onPageStarted: (url) {
+            _isLoadingNotifier.value = true;
+          },
+          onPageFinished: (url) {
+            _isLoadingNotifier.value = false;
+            _updateCanGoBack();
+          },
           onNavigationRequest: (NavigationRequest request) {
             _updateCanGoBack();
 
@@ -109,17 +117,39 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               child: ValueListenableBuilder<bool>(
                 valueListenable: _isInitializedNotifier,
                 builder: (context, isInitialized, _) {
-                  if (isInitialized) {
-                    return WebViewWidget(controller: _controller);
+                  if (!isInitialized) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: epicBlue,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                      ),
+                    );
                   }
 
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: epicBlue,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor:
-                          Theme.of(context).colorScheme.primaryContainer,
-                    ),
+                  return Stack(
+                    children: [
+                      WebViewWidget(controller: _controller),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _isLoadingNotifier,
+                        builder: (context, isLoading, _) {
+                          if (!isLoading) return const SizedBox.shrink();
+                          
+                          return Container(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: epicBlue,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.primaryContainer,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   );
                 },
               ),

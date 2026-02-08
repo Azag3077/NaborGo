@@ -705,8 +705,163 @@ class VendorOrderStatusLayout extends StatelessWidget {
           );
         }
 
+        /// Customer made final counter-offer (negotiation finalized), vendor must accept or decline
+        else if (!details.priceLastProposedByCurrentUser && details.negotiationFinalized == true && details.price != null) {
+          return AnimatedStatusBannerWrapper(
+            icon: Icons.gavel_rounded,
+            color: btnOutlineColor,
+            bgColor: btnOutlineColor.withValues(alpha: 0.08),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Final Price Proposal',
+                  style: TextStyle(
+                    fontSize: 16.spMin,
+                    fontWeight: FontWeight.w700,
+                    color: btnOutlineColor,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text.rich(
+                  TextSpan(
+                    text: 'Customer proposed a final price of ',
+                    children: <InlineSpan>[
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: btnOutlineColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            details.price!.toPrice(),
+                            style: TextStyle(
+                              fontSize: 13.5.spMin,
+                              fontWeight: FontWeight.w700,
+                              color: btnOutlineColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 14.spMin,
+                    color: Colors.black.withValues(alpha: 0.7),
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'This is the final negotiation round. Accept to proceed or decline the order.',
+                  style: TextStyle(
+                    fontSize: 13.5.spMin,
+                    color: Colors.black.withValues(alpha: 0.65),
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    gradient: LinearGradient(
+                      colors: [epicBlue, const Color(0xFF0B5AB8)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: epicBlue.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: isAccepting ? null : onAcceptPrice,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        child: isAccepting
+                            ? SizedBox(
+                                height: 18.h,
+                                width: 18.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5.w,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Accept Price',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.spMin,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                OutlinedButton.icon(
+                  onPressed: isAccepting ? null : onDeclineOrder,
+                  icon: isDeclining
+                      ? SizedBox(
+                          height: 14.h,
+                          width: 14.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.w,
+                            color: pryRed,
+                          ),
+                        )
+                      : Icon(
+                          Icons.close_rounded,
+                          size: 17.sp,
+                        ),
+                  label: const Text('Decline Order'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: pryRed,
+                    side: BorderSide(color: pryRed, width: 1.5),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
         /// Customer proposed a price and vendor needs to accept.
         else {
+          // Check if negotiation finalized to hide negotiate button
+          final canNegotiate = !(details.negotiationFinalized ?? false);
+          
           return AnimatedStatusBannerWrapper(
             icon: Icons.sell_rounded,
             color: epicBlue,
@@ -759,7 +914,7 @@ class VendorOrderStatusLayout extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Accept or propose a new price.',
+                  canNegotiate ? 'Accept or propose a new price.' : 'Accept the price to proceed.',
                   style: TextStyle(
                     fontSize: 13.5.spMin,
                     color: Colors.black.withValues(alpha: 0.65),
@@ -827,23 +982,25 @@ class VendorOrderStatusLayout extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 8.h),
-                OutlinedButton.icon(
-                  onPressed: isAccepting ? null : onProposePrice,
-                  icon: Icon(
-                    Icons.edit_rounded,
-                    size: 17.sp,
-                  ),
-                  label: const Text('Negotiate'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: epicBlue,
-                    side: BorderSide(color: epicBlue, width: 1.5),
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
+                if (canNegotiate) ...[
+                  SizedBox(height: 8.h),
+                  OutlinedButton.icon(
+                    onPressed: isAccepting ? null : onProposePrice,
+                    icon: Icon(
+                      Icons.edit_rounded,
+                      size: 17.sp,
+                    ),
+                    label: const Text('Negotiate'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: epicBlue,
+                      side: BorderSide(color: epicBlue, width: 1.5),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           );

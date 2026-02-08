@@ -75,6 +75,8 @@ const accessTokenExpirationDateKey = 'access-token-expiration-date';
 // Web URL paths
 const naborGoWebUrl = 'https://www.naborgo.com';
 const termsOfUseUrl = '$naborGoWebUrl/terms';
+const customerTermsUrl = '$naborGoWebUrl/terms/customer';
+const vendorTermsUrl = '$naborGoWebUrl/terms/vendor';
 const privacyPolicyUrl = '$naborGoWebUrl/privacy-policy';
 const aboutUrl = '$naborGoWebUrl/about';
 

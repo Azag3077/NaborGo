@@ -4,13 +4,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/asset_path.dart';
 import '../../constants/color_constants.dart';
+import '../../data/enums.dart';
 import '../../data/models/user.dart';
+import '../../data/network/api_services/terms.dart';
 import '../../data/network/dio_client.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/login/page.dart';
 import '../../pages/notification/page.dart';
 import '../../pages/order_details/regular/customer/unread_chat_count_notifier.dart';
 import '../../pages/orders/page.dart';
+import '../../pages/terms_acceptance/terms_acceptance_screen.dart';
 import '../../pages/wallet/page.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
@@ -30,6 +33,8 @@ class NavigationScreen extends ConsumerStatefulWidget {
 
 class _NavigationScreenState extends ConsumerState<NavigationScreen>
     with WidgetsBindingObserver {
+  bool _hasCheckedTerms = false; // Track if we've already checked terms this session
+
   @override
   void initState() {
     super.initState();
@@ -59,7 +64,15 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
   Future<void> _checkAndRestoreUser() async {
     final user = ref.read(userProfileProvider);
 
-    if (user != null) return; // User is already loaded
+    if (user != null) {
+      // User is already loaded, check terms if not already checked
+      if (!_hasCheckedTerms) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _checkTermsUpdate(user);
+        });
+      }
+      return;
+    }
 
     try {
       final storedUser = await UserProfile.fromStorage;
@@ -67,6 +80,13 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       if (storedUser != null && mounted) {
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
+        
+        // Check terms after user is restored
+        if (!_hasCheckedTerms) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _checkTermsUpdate(storedUser);
+          });
+        }
       } else if (DioClient.tokens != null) {
         // User not in storage but tokens exist
         // Token is still valid, just show loading state - user will be loaded by API calls
@@ -82,6 +102,47 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       // Error occurred, clear auth and go to login
       await _logout();
     }
+  }
+
+  Future<void> _checkTermsUpdate(UserProfile user) async {
+    if (!mounted || _hasCheckedTerms) return;
+    
+    _hasCheckedTerms = true; // Mark as checked to prevent duplicate checks
+    
+    // Determine user role
+    final userRole = user.roleNames.firstOrNull;
+    if (userRole == null) return;
+
+    // Get terms status based on user role
+    final response = userRole.isVendor
+        ? await TermsController.getVendorTermsStatus()
+        : await TermsController.getCustomerTermsStatus();
+
+    if (response.hasError) {
+      // If we can't check terms, allow to proceed (fail open)
+      debugPrint('Failed to check terms status: ${response.error?.message}');
+      return;
+    }
+
+    final termsStatus = response.data!;
+
+    // If no update required, continue normally
+    if (!termsStatus.requiresUpdate) {
+      return;
+    }
+
+    // Show terms acceptance screen
+    if (!mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TermsAcceptanceScreen(
+          termsStatus: termsStatus,
+          userRole: userRole,
+        ),
+      ),
+    );
   }
 
   Future<void> _logout() async {
