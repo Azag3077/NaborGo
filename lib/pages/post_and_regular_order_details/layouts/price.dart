@@ -14,6 +14,7 @@ class PriceLayout extends StatelessWidget {
     this.materialCostDisbursed,
     this.status,
     this.commissionAmount,
+    this.paymentFee,
     this.isVendor = false,
   });
 
@@ -21,6 +22,7 @@ class PriceLayout extends StatelessWidget {
   final num? materialCostDisbursed;
   final RegularOrderStatus? status;
   final num? commissionAmount;
+  final num? paymentFee;
   final bool isVendor;
 
   @override
@@ -34,8 +36,9 @@ class PriceLayout extends StatelessWidget {
         commissionAmount != null && 
         commissionAmount! > 0 && 
         (status == RegularOrderStatus.$AwaitingPayment || status == RegularOrderStatus.$Completed);
+    // Vendor earnings = remaining balance (after material cost) minus commission and payment fee (only on completed)
     final vendorEarnings = showCommissionBreakdown
-        ? (price ?? 0) - commissionAmount!
+        ? (remainingBalance ?? 0) - commissionAmount! - (isCompleted ? (paymentFee ?? 0) : 0)
         : null;
 
     return Column(
@@ -134,6 +137,42 @@ class PriceLayout extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 8.h),
+                      // Payment Fee row
+                      if (isCompleted && paymentFee != null && paymentFee! > 0) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.credit_card,
+                                  size: 14.sp,
+                                  color: Colors.orange.shade700,
+                                ),
+                                SizedBox(width: 6.w),
+                                Text(
+                                  'Payment Fee',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13.0.spMin,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              '- ${paymentFee!.toPrice()}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15.0.spMin,
+                                color: Colors.orange.shade700,
+                                fontFamily: Work4MeAssetsPath.work4MeFont,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
+                      ],
                       // Vendor Earnings row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -299,8 +338,79 @@ class PriceLayout extends StatelessWidget {
                             ),
                           ],
                         ),
+                        if (showCommissionBreakdown) ...[
+                          SizedBox(height: 8.h),
+                          // Platform Fee row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline,
+                                    size: 14.sp,
+                                    color: Colors.orange.shade700,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Platform Fee',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.0.spMin,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                '- ${commissionAmount!.toPrice()}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15.0.spMin,
+                                  color: Colors.orange.shade700,
+                                  fontFamily: Work4MeAssetsPath.work4MeFont,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 8.h),
+                          // Payment Fee row
+                          if (isCompleted && paymentFee != null && paymentFee! > 0)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.credit_card,
+                                      size: 14.sp,
+                                      color: Colors.orange.shade700,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'Payment Fee',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.0.spMin,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '- ${paymentFee!.toPrice()}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15.0.spMin,
+                                    color: Colors.orange.shade700,
+                                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                         Divider(height: 16.h, thickness: 1),
-                        // Remaining Balance row
+                      // Remaining Balance row
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -320,11 +430,11 @@ class PriceLayout extends StatelessWidget {
                                 ),
                                 10.0.horizontalSpace,
                                 Text(
-                                  'Remaining Balance',
+                                  showCommissionBreakdown ? 'Your Earnings' : 'Remaining Balance',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14.0.spMin,
-                                    color: Colors.grey.shade900,
+                                    color: showCommissionBreakdown ? const Color(0xFF10B981) : Colors.grey.shade900,
                                   ),
                                 ),
                               ],
@@ -342,11 +452,13 @@ class PriceLayout extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                remainingBalance?.toPrice() ?? '',
+                                showCommissionBreakdown 
+                                  ? (vendorEarnings?.toPrice() ?? '')
+                                  : (remainingBalance?.toPrice() ?? ''),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 20.0.spMin,
-                                  color: epicBlue,
+                                  color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
                                   fontFamily: Work4MeAssetsPath.work4MeFont,
                                   letterSpacing: -0.5,
                                 ),
@@ -356,7 +468,106 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ],
                     )
-                  : Row(
+                  : Column(
+                      children: [
+                        if (showCommissionBreakdown) ...[
+                          // Total row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Total',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.0.spMin,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                              Text(
+                                price?.toPrice() ?? '',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18.0.spMin,
+                                  color: Colors.grey.shade900,
+                                  fontFamily: Work4MeAssetsPath.work4MeFont,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 12.h),
+                          // Platform Fee row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline,
+                                    size: 14.sp,
+                                    color: Colors.orange.shade700,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    'Platform Fee',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.0.spMin,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                '- ${commissionAmount!.toPrice()}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15.0.spMin,
+                                  color: Colors.orange.shade700,
+                                  fontFamily: Work4MeAssetsPath.work4MeFont,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 12.h),
+                          // Payment Fee row
+                          if (isCompleted && paymentFee != null && paymentFee! > 0)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.credit_card,
+                                      size: 14.sp,
+                                      color: Colors.orange.shade700,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'Payment Fee',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.0.spMin,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '- ${paymentFee!.toPrice()}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15.0.spMin,
+                                    color: Colors.orange.shade700,
+                                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          Divider(height: 16.h, thickness: 1),
+                        ],
+                        // Final amount row
+                        Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Row(
@@ -364,22 +575,24 @@ class PriceLayout extends StatelessWidget {
                         Container(
                           padding: EdgeInsets.all(6.0.sp),
                           decoration: BoxDecoration(
-                            color: epicBlue.withValues(alpha: 0.15),
+                            color: showCommissionBreakdown 
+                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                                : epicBlue.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8.0.r),
                           ),
                           child: Icon(
-                            Icons.payments_outlined,
+                            showCommissionBreakdown ? Icons.account_balance_wallet : Icons.payments_outlined,
                             size: 16.0.sp,
-                            color: epicBlue,
+                            color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
                           ),
                         ),
                         10.0.horizontalSpace,
                         Text(
-                          'Total Cost',
+                          showCommissionBreakdown ? 'Your Earnings' : 'Total Cost',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14.0.spMin,
-                            color: Colors.grey.shade800,
+                            color: showCommissionBreakdown ? const Color(0xFF10B981) : Colors.grey.shade800,
                           ),
                         ),
                       ],
@@ -397,11 +610,13 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        price?.toPrice() ?? '',
+                        showCommissionBreakdown 
+                            ? (vendorEarnings?.toPrice() ?? '')
+                            : (price?.toPrice() ?? ''),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 20.0.spMin,
-                          color: epicBlue,
+                          color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
                           fontFamily: Work4MeAssetsPath.work4MeFont,
                           letterSpacing: -0.5,
                         ),
@@ -409,6 +624,8 @@ class PriceLayout extends StatelessWidget {
                     ),
                   ],
                 ),
+                      ],
+                    ),
         ),
         const Divider(),
       ],
