@@ -8,13 +8,16 @@ import '../../../components/text.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
+import '../../../data/enums.dart';
+import '../../../data/network/constants.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../providers/base.dart';
 
 class PhoneDetailsView extends ConsumerWidget {
-  const PhoneDetailsView(this.phone, {super.key});
+  const PhoneDetailsView(this.phone, {super.key, required this.role});
 
   final String? phone;
+  final Role role;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,7 +137,9 @@ class PhoneDetailsView extends ConsumerWidget {
           ).animateBaseButton(),
         ],
       ),
-      bottomNavigationBar: const PrivacyPolicyText(),
+      bottomNavigationBar: PrivacyPolicyText(
+        termsUrl: role.isVendor ? vendorTermsUrl : customerTermsUrl,
+      ),
     );
   }
 }
