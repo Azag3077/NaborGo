@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
+import '../../components/in_app_web_view.dart';
 import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../data/network/api_services/terms.dart';
+import '../../data/network/constants.dart';
+import '../../routers/router.dart';
 
 class TermsAcceptanceScreen extends StatefulWidget {
   const TermsAcceptanceScreen({
@@ -193,10 +196,14 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                       // View Terms Link
                       InkWell(
                         onTap: () {
-                          // TODO: Navigate to terms page or open URL
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Opening terms & conditions...'),
+                          pushNamed(
+                            context,
+                            InAppWebViewPage.routeName,
+                            arguments: InAppWebViewPageArgs(
+                              url: widget.userRole.isVendor 
+                                  ? vendorTermsUrl 
+                                  : customerTermsUrl,
+                              title: 'Terms & Conditions',
                             ),
                           );
                         },
