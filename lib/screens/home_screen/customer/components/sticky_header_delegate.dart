@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   StickyHeaderDelegate({
@@ -9,15 +10,11 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
   final bool showShadow;
 
-  final _key = GlobalKey();
-
-  double _childHeight = 0;
+  @override
+  double get minExtent => 0;
 
   @override
-  double get minExtent => _childHeight;
-
-  @override
-  double get maxExtent => _childHeight;
+  double get maxExtent => 300;
 
   @override
   Widget build(
@@ -25,21 +22,13 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final renderBox = _key.currentContext?.findRenderObject() as RenderBox?;
-      final height = renderBox?.size.height;
-
-      if (height != null && _childHeight != height) {
-        _childHeight = height;
-        if (context is Element) context.markNeedsBuild();
-      }
-    });
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          key: _key,
+    return SizedBox(
+      height: maxExtent,
+      child: OverflowBox(
+        minHeight: 0,
+        maxHeight: double.infinity,
+        alignment: Alignment.topCenter,
+        child: Container(
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
             boxShadow: <BoxShadow>[
@@ -54,13 +43,12 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
           ),
           child: child,
         ),
-      ],
+      ),
     );
   }
 
   @override
   bool shouldRebuild(covariant StickyHeaderDelegate oldDelegate) {
-    _childHeight = oldDelegate._childHeight;
-    return _childHeight == 0;
+    return child != oldDelegate.child || showShadow != oldDelegate.showShadow;
   }
 }
