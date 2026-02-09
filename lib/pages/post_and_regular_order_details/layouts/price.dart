@@ -475,27 +475,44 @@ class PriceLayout extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Total',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14.0.spMin,
-                                  color: Colors.grey.shade700,
-                                ),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(6.0.sp),
+                                    decoration: BoxDecoration(
+                                      color: epicBlue.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(8.0.r),
+                                    ),
+                                    child: Icon(
+                                      Icons.payments_outlined,
+                                      size: 16.0.sp,
+                                      color: epicBlue,
+                                    ),
+                                  ),
+                                  10.0.horizontalSpace,
+                                  Text(
+                                    'Total',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14.0.spMin,
+                                      color: Colors.grey.shade900,
+                                    ),
+                                  ),
+                                ],
                               ),
                               Text(
                                 price?.toPrice() ?? '',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18.0.spMin,
-                                  color: Colors.grey.shade900,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 20.0.spMin,
+                                  color: epicBlue,
                                   fontFamily: Work4MeAssetsPath.work4MeFont,
                                   letterSpacing: -0.5,
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: 12.h),
+                          Divider(height: 16.h, thickness: 1),
                           // Platform Fee row
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
