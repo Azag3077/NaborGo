@@ -14,7 +14,7 @@ class PriceLayout extends StatelessWidget {
     this.materialCostDisbursed,
     this.status,
     this.commissionAmount,
-    this.paymentFee,
+    this.transactionFee,
     this.isVendor = false,
   });
 
@@ -22,7 +22,7 @@ class PriceLayout extends StatelessWidget {
   final num? materialCostDisbursed;
   final RegularOrderStatus? status;
   final num? commissionAmount;
-  final num? paymentFee;
+  final num? transactionFee;
   final bool isVendor;
 
   @override
@@ -35,10 +35,10 @@ class PriceLayout extends StatelessWidget {
     final showCommissionBreakdown = isVendor && 
         commissionAmount != null && 
         commissionAmount! > 0 && 
-        (status == RegularOrderStatus.$AwaitingPayment || status == RegularOrderStatus.$Completed);
-    // Vendor earnings = remaining balance (after material cost) minus commission and payment fee (only on completed)
+        status == RegularOrderStatus.$Completed;
+    // Vendor earnings = remaining balance (after material cost) minus commission and transaction fee
     final vendorEarnings = showCommissionBreakdown
-        ? (remainingBalance ?? 0) - commissionAmount! - (isCompleted ? (paymentFee ?? 0) : 0)
+        ? (remainingBalance ?? 0) - commissionAmount! - (transactionFee ?? 0)
         : null;
 
     return Column(
@@ -138,7 +138,7 @@ class PriceLayout extends StatelessWidget {
                       ),
                       SizedBox(height: 8.h),
                       // Payment Fee row
-                      if (isCompleted && paymentFee != null && paymentFee! > 0) ...[
+                      if (isCompleted && transactionFee != null && transactionFee! > 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -151,7 +151,7 @@ class PriceLayout extends StatelessWidget {
                                 ),
                                 SizedBox(width: 6.w),
                                 Text(
-                                  'Payment Fee',
+                                  'Transaction Fee',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13.0.spMin,
@@ -161,7 +161,7 @@ class PriceLayout extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              '- ${paymentFee!.toPrice()}',
+                              '- ${transactionFee!.toPrice()}',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15.0.spMin,
@@ -375,7 +375,7 @@ class PriceLayout extends StatelessWidget {
                           ),
                           SizedBox(height: 8.h),
                           // Payment Fee row
-                          if (isCompleted && paymentFee != null && paymentFee! > 0)
+                          if (isCompleted && transactionFee != null && transactionFee! > 0)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -388,7 +388,7 @@ class PriceLayout extends StatelessWidget {
                                     ),
                                     SizedBox(width: 6.w),
                                     Text(
-                                      'Payment Fee',
+                                      'Transaction Fee',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13.0.spMin,
@@ -398,7 +398,7 @@ class PriceLayout extends StatelessWidget {
                                   ],
                                 ),
                                 Text(
-                                  '- ${paymentFee!.toPrice()}',
+                                  '- ${transactionFee!.toPrice()}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15.0.spMin,
@@ -430,11 +430,11 @@ class PriceLayout extends StatelessWidget {
                                 ),
                                 10.0.horizontalSpace,
                                 Text(
-                                  showCommissionBreakdown ? 'Your Earnings' : 'Remaining Balance',
+                                  (showCommissionBreakdown && isCompleted) ? 'Your Earnings' : 'Remaining Balance',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14.0.spMin,
-                                    color: showCommissionBreakdown ? const Color(0xFF10B981) : Colors.grey.shade900,
+                                    color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : Colors.grey.shade900,
                                   ),
                                 ),
                               ],
@@ -452,13 +452,13 @@ class PriceLayout extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                showCommissionBreakdown 
+                                (showCommissionBreakdown && isCompleted)
                                   ? (vendorEarnings?.toPrice() ?? '')
                                   : (remainingBalance?.toPrice() ?? ''),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 20.0.spMin,
-                                  color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
+                                  color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : epicBlue,
                                   fontFamily: Work4MeAssetsPath.work4MeFont,
                                   letterSpacing: -0.5,
                                 ),
@@ -531,7 +531,7 @@ class PriceLayout extends StatelessWidget {
                           ),
                           SizedBox(height: 12.h),
                           // Payment Fee row
-                          if (isCompleted && paymentFee != null && paymentFee! > 0)
+                          if (isCompleted && transactionFee != null && transactionFee! > 0)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -544,7 +544,7 @@ class PriceLayout extends StatelessWidget {
                                     ),
                                     SizedBox(width: 6.w),
                                     Text(
-                                      'Payment Fee',
+                                      'Transaction Fee',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13.0.spMin,
@@ -554,7 +554,7 @@ class PriceLayout extends StatelessWidget {
                                   ],
                                 ),
                                 Text(
-                                  '- ${paymentFee!.toPrice()}',
+                                  '- ${transactionFee!.toPrice()}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15.0.spMin,
@@ -588,11 +588,11 @@ class PriceLayout extends StatelessWidget {
                         ),
                         10.0.horizontalSpace,
                         Text(
-                          showCommissionBreakdown ? 'Your Earnings' : 'Total Cost',
+                          showCommissionBreakdown ? (isCompleted ? 'Your Earnings' : 'Remaining Balance') : 'Total Cost',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14.0.spMin,
-                            color: showCommissionBreakdown ? const Color(0xFF10B981) : Colors.grey.shade800,
+                            color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : Colors.grey.shade800,
                           ),
                         ),
                       ],
@@ -611,12 +611,12 @@ class PriceLayout extends StatelessWidget {
                       ),
                       child: Text(
                         showCommissionBreakdown 
-                            ? (vendorEarnings?.toPrice() ?? '')
+                            ? (isCompleted ? (vendorEarnings?.toPrice() ?? '') : (((price ?? 0) - commissionAmount!).toPrice()))
                             : (price?.toPrice() ?? ''),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 20.0.spMin,
-                          color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
+                          color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : epicBlue,
                           fontFamily: Work4MeAssetsPath.work4MeFont,
                           letterSpacing: -0.5,
                         ),

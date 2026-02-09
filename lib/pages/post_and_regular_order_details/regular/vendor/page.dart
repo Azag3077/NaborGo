@@ -137,7 +137,7 @@ class MainVendorRegularOrderDetailsPage extends StatelessWidget {
                       materialCostDisbursed: details?.materialCostDisbursedAmount,
                       status: status,
                       commissionAmount: details?.commissionAmount,
-                      paymentFee: details?.paymentFee,
+                      transactionFee: details?.transactionFee,
                       isVendor: true,
                     ),
 
