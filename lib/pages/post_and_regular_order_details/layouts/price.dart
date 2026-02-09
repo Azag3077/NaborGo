@@ -60,8 +60,9 @@ class PriceLayout extends StatelessWidget {
           ),
           child: (hasMaterialCost && isCompleted)
               ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Total row
+                    // Customer Paid row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -80,13 +81,26 @@ class PriceLayout extends StatelessWidget {
                               ),
                             ),
                             10.0.horizontalSpace,
-                            Text(
-                              'Total',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14.0.spMin,
-                                color: Colors.grey.shade900,
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Customer Paid',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14.0.spMin,
+                                    color: Colors.grey.shade900,
+                                  ),
+                                ),
+                                Text(
+                                  'Total amount paid by the customer',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 11.0.spMin,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -102,139 +116,13 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Divider(height: 16.h, thickness: 1),
-                    if (showCommissionBreakdown) ...[
-                      // Platform Fee row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                size: 14.sp,
-                                color: Colors.orange.shade700,
-                              ),
-                              SizedBox(width: 6.w),
-                              Text(
-                                'Platform Fee',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13.0.spMin,
-                                  color: Colors.grey.shade700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '- ${commissionAmount!.toPrice()}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15.0.spMin,
-                              color: Colors.orange.shade700,
-                              fontFamily: Work4MeAssetsPath.work4MeFont,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 8.h),
-                      // Transaction Fee row
-                      if (transactionFee != null && transactionFee! > 0) ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.credit_card,
-                                  size: 14.sp,
-                                  color: Colors.orange.shade700,
-                                ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  'Transaction Fee',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13.0.spMin,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              '- ${transactionFee!.toPrice()}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15.0.spMin,
-                                color: Colors.orange.shade700,
-                                fontFamily: Work4MeAssetsPath.work4MeFont,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8.h),
-                      ],
-                      Divider(height: 16.h, thickness: 1),
-                      // Your Earnings row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(6.0.sp),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(8.0.r),
-                                ),
-                                child: Icon(
-                                  Icons.account_balance_wallet,
-                                  size: 16.0.sp,
-                                  color: const Color(0xFF10B981),
-                                ),
-                              ),
-                              10.0.horizontalSpace,
-                              Text(
-                                'Your Earnings',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14.0.spMin,
-                                  color: const Color(0xFF10B981),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            vendorEarnings?.toPrice() ?? '',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 20.0.spMin,
-                              color: const Color(0xFF10B981),
-                              fontFamily: Work4MeAssetsPath.work4MeFont,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 8.h),
-                      // Breakdown text
-                      Text(
-                        'Breakdown:',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.0.spMin,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                    ],
-                    // Material Cost row
+                    SizedBox(height: 12.h),
+                    // Materials row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
-                            SizedBox(width: showCommissionBreakdown ? 16.w : 0),
                             Icon(
                               Icons.construction,
                               size: 14.sp,
@@ -263,13 +151,12 @@ class PriceLayout extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 8.h),
-                    // Workmanship row
+                    // Workmanship row (as deduction)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
-                            SizedBox(width: showCommissionBreakdown ? 16.w : 0),
                             Icon(
                               Icons.handyman,
                               size: 14.sp,
@@ -287,7 +174,7 @@ class PriceLayout extends StatelessWidget {
                           ],
                         ),
                         Text(
-                          remainingBalance?.toPrice() ?? '',
+                          '- ${remainingBalance?.toPrice() ?? ''}',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 15.0.spMin,
@@ -297,6 +184,186 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (showCommissionBreakdown) ...[
+                      SizedBox(height: 12.h),
+                      // Platform & Payment Fees section (white background)
+                      Container(
+                        padding: EdgeInsets.all(12.sp),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Platform & Payment Fees section header
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  size: 14.sp,
+                                  color: Colors.grey.shade600,
+                                ),
+                                SizedBox(width: 6.w),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Platform & Payment Fees',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.0.spMin,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Applied to full payment',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 11.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            // Platform Fee row
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline,
+                                      size: 14.sp,
+                                      color: Colors.orange.shade700,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'NaborGo Platform Fee',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.0.spMin,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '- ${commissionAmount!.toPrice()}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15.0.spMin,
+                                    color: Colors.orange.shade700,
+                                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            // Transaction Fee row
+                            if (transactionFee != null && transactionFee! > 0) ...[
+                              SizedBox(height: 8.h),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.credit_card,
+                                        size: 14.sp,
+                                        color: Colors.orange.shade700,
+                                      ),
+                                      SizedBox(width: 6.w),
+                                      Text(
+                                        'Transaction Fee',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13.0.spMin,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    '- ${transactionFee!.toPrice()}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15.0.spMin,
+                                      color: Colors.orange.shade700,
+                                      fontFamily: Work4MeAssetsPath.work4MeFont,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      // You Receive section (green background)
+                      Container(
+                        padding: EdgeInsets.all(12.sp),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(6.0.sp),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(8.0.r),
+                                  ),
+                                  child: Icon(
+                                    Icons.account_balance_wallet,
+                                    size: 16.0.sp,
+                                    color: const Color(0xFF10B981),
+                                  ),
+                                ),
+                                10.0.horizontalSpace,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'You Receive',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14.0.spMin,
+                                        color: const Color(0xFF10B981),
+                                      ),
+                                    ),
+                                    Text(
+                                      'Paid directly to your account',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 11.0.spMin,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            Text(
+                              vendorEarnings?.toPrice() ?? '',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 20.0.spMin,
+                                color: const Color(0xFF10B981),
+                                fontFamily: Work4MeAssetsPath.work4MeFont,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 )
               : hasMaterialCost
@@ -490,9 +557,10 @@ class PriceLayout extends StatelessWidget {
                       ],
                     )
                   : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (showCommissionBreakdown) ...[
-                          // Total row
+                        if (showCommissionBreakdown && isCompleted) ...[
+                          // Customer Paid row
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -511,13 +579,26 @@ class PriceLayout extends StatelessWidget {
                                     ),
                                   ),
                                   10.0.horizontalSpace,
-                                  Text(
-                                    'Total',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14.0.spMin,
-                                      color: Colors.grey.shade900,
-                                    ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Customer Paid',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14.0.spMin,
+                                          color: Colors.grey.shade900,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Total amount paid by the customer',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 11.0.spMin,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -533,56 +614,28 @@ class PriceLayout extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Divider(height: 16.h, thickness: 1),
-                          // Platform Fee row
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline,
-                                    size: 14.sp,
-                                    color: Colors.orange.shade700,
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  Text(
-                                    'Platform Fee',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13.0.spMin,
-                                      color: Colors.grey.shade700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '- ${commissionAmount!.toPrice()}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15.0.spMin,
-                                  color: Colors.orange.shade700,
-                                  fontFamily: Work4MeAssetsPath.work4MeFont,
-                                ),
-                              ),
-                            ],
-                          ),
                           SizedBox(height: 12.h),
-                          // Payment Fee row
-                          if (isCompleted && transactionFee != null && transactionFee! > 0)
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // Platform & Payment Fees section (white background)
+                          Container(
+                            padding: EdgeInsets.all(12.sp),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // Platform & Payment Fees section header
                                 Row(
                                   children: [
                                     Icon(
-                                      Icons.credit_card,
+                                      Icons.info_outline,
                                       size: 14.sp,
-                                      color: Colors.orange.shade700,
+                                      color: Colors.grey.shade600,
                                     ),
                                     SizedBox(width: 6.w),
                                     Text(
-                                      'Transaction Fee',
+                                      'Platform & Payment Fees',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13.0.spMin,
@@ -591,77 +644,199 @@ class PriceLayout extends StatelessWidget {
                                     ),
                                   ],
                                 ),
+                                SizedBox(height: 8.h),
+                                // Platform Fee row
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.info_outline,
+                                          size: 14.sp,
+                                          color: Colors.orange.shade700,
+                                        ),
+                                        SizedBox(width: 6.w),
+                                        Text(
+                                          'NaborGo Platform Fee',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13.0.spMin,
+                                            color: Colors.grey.shade700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '- ${commissionAmount!.toPrice()}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 15.0.spMin,
+                                        color: Colors.orange.shade700,
+                                        fontFamily: Work4MeAssetsPath.work4MeFont,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                // Transaction Fee row
+                                if (transactionFee != null && transactionFee! > 0) ...[
+                                  SizedBox(height: 8.h),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.credit_card,
+                                            size: 14.sp,
+                                            color: Colors.orange.shade700,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Text(
+                                            'Transaction Fee',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13.0.spMin,
+                                              color: Colors.grey.shade700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        '- ${transactionFee!.toPrice()}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 15.0.spMin,
+                                          color: Colors.orange.shade700,
+                                          fontFamily: Work4MeAssetsPath.work4MeFont,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          // You Receive section (green background)
+                          Container(
+                            padding: EdgeInsets.all(12.sp),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(6.0.sp),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                                        borderRadius: BorderRadius.circular(8.0.r),
+                                      ),
+                                      child: Icon(
+                                        Icons.account_balance_wallet,
+                                        size: 16.0.sp,
+                                        color: const Color(0xFF10B981),
+                                      ),
+                                    ),
+                                    10.0.horizontalSpace,
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'You Receive',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14.0.spMin,
+                                            color: const Color(0xFF10B981),
+                                          ),
+                                        ),
+                                        Text(
+                                          'Paid directly to your account',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 11.0.spMin,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                                 Text(
-                                  '- ${transactionFee!.toPrice()}',
+                                  vendorEarnings?.toPrice() ?? '',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15.0.spMin,
-                                    color: Colors.orange.shade700,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 20.0.spMin,
+                                    color: const Color(0xFF10B981),
                                     fontFamily: Work4MeAssetsPath.work4MeFont,
+                                    letterSpacing: -0.5,
                                   ),
                                 ),
                               ],
                             ),
-                          Divider(height: 16.h, thickness: 1),
+                          ),
+                        ] else ...[
+                          // For non-completed or non-commission breakdown
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(6.0.sp),
+                                    decoration: BoxDecoration(
+                                      color: epicBlue.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(8.0.r),
+                                    ),
+                                    child: Icon(
+                                      Icons.payments_outlined,
+                                      size: 16.0.sp,
+                                      color: epicBlue,
+                                    ),
+                                  ),
+                                  10.0.horizontalSpace,
+                                  Text(
+                                    showCommissionBreakdown ? 'Remaining Balance' : 'Total Cost',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14.0.spMin,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              CustomAnimatedSwitcher(
+                                value: price != null,
+                                axis: Axis.horizontal,
+                                placeholder: SizedBox.square(
+                                  dimension: 16.0.w,
+                                  child: CircularProgressIndicator(
+                                    color: epicBlue,
+                                    strokeWidth: 2.0.w,
+                                    strokeCap: StrokeCap.round,
+                                    backgroundColor: epicBlueSecondary,
+                                  ),
+                                ),
+                                child: Text(
+                                  showCommissionBreakdown 
+                                      ? (((price ?? 0) - commissionAmount!).toPrice())
+                                      : (price?.toPrice() ?? ''),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 20.0.spMin,
+                                    color: epicBlue,
+                                    fontFamily: Work4MeAssetsPath.work4MeFont,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
-                        // Final amount row
-                        Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(6.0.sp),
-                          decoration: BoxDecoration(
-                            color: showCommissionBreakdown 
-                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                : epicBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8.0.r),
-                          ),
-                          child: Icon(
-                            showCommissionBreakdown ? Icons.account_balance_wallet : Icons.payments_outlined,
-                            size: 16.0.sp,
-                            color: showCommissionBreakdown ? const Color(0xFF10B981) : epicBlue,
-                          ),
-                        ),
-                        10.0.horizontalSpace,
-                        Text(
-                          showCommissionBreakdown ? (isCompleted ? 'Your Earnings' : 'Remaining Balance') : 'Total Cost',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.0.spMin,
-                            color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : Colors.grey.shade800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    CustomAnimatedSwitcher(
-                      value: price != null,
-                      axis: Axis.horizontal,
-                      placeholder: SizedBox.square(
-                        dimension: 16.0.w,
-                        child: CircularProgressIndicator(
-                          color: epicBlue,
-                          strokeWidth: 2.0.w,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor: epicBlueSecondary,
-                        ),
-                      ),
-                      child: Text(
-                        showCommissionBreakdown 
-                            ? (isCompleted ? (vendorEarnings?.toPrice() ?? '') : (((price ?? 0) - commissionAmount!).toPrice()))
-                            : (price?.toPrice() ?? ''),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 20.0.spMin,
-                          color: (showCommissionBreakdown && isCompleted) ? const Color(0xFF10B981) : epicBlue,
-                          fontFamily: Work4MeAssetsPath.work4MeFont,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
                       ],
                     ),
         ),
