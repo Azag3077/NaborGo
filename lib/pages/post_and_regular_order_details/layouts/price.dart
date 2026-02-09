@@ -116,7 +116,10 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: 12.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                      child: Divider(height: 1, thickness: 1, color: Colors.grey.shade200),
+                    ),
                     // Materials row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -150,7 +153,10 @@ class PriceLayout extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: 8.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8.h),
+                      child: Divider(height: 1, thickness: 1, color: Colors.grey.shade200),
+                    ),
                     // Workmanship row (as deduction)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -188,47 +194,45 @@ class PriceLayout extends StatelessWidget {
                       SizedBox(height: 12.h),
                       // Platform & Payment Fees section (white background)
                       Container(
-                        padding: EdgeInsets.all(12.sp),
+                        padding: EdgeInsets.all(14.sp),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(8.r),
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: Colors.grey.shade200,
+                            width: 1.5,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Platform & Payment Fees section header
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.info_outline,
-                                  size: 14.sp,
-                                  color: Colors.grey.shade600,
-                                ),
-                                SizedBox(width: 6.w),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Platform & Payment Fees',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13.0.spMin,
-                                        color: Colors.grey.shade700,
-                                      ),
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 14.h),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Platform & Payment Fees',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14.5.spMin,
+                                      color: Colors.grey.shade900,
+                                      letterSpacing: -0.2,
                                     ),
-                                    Text(
-                                      'Applied to full payment',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 11.0.spMin,
-                                        color: Colors.grey.shade600,
-                                      ),
+                                  ),
+                                  SizedBox(height: 3.h),
+                                  Text(
+                                    'Applied to full payment',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 11.0.spMin,
+                                      color: Colors.grey.shade600,
                                     ),
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
-                            SizedBox(height: 8.h),
                             // Platform Fee row
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -264,7 +268,10 @@ class PriceLayout extends StatelessWidget {
                             ),
                             // Transaction Fee row
                             if (transactionFee != null && transactionFee! > 0) ...[
-                              SizedBox(height: 8.h),
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8.h),
+                                child: Divider(height: 1, thickness: 0.5, color: Colors.grey.shade200),
+                              ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -304,10 +311,14 @@ class PriceLayout extends StatelessWidget {
                       SizedBox(height: 12.h),
                       // You Receive section (green background)
                       Container(
-                        padding: EdgeInsets.all(12.sp),
+                        padding: EdgeInsets.all(14.sp),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8.r),
+                          color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                            width: 1.5,
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -617,34 +628,31 @@ class PriceLayout extends StatelessWidget {
                           SizedBox(height: 12.h),
                           // Platform & Payment Fees section (white background)
                           Container(
-                            padding: EdgeInsets.all(12.sp),
+                            padding: EdgeInsets.all(14.sp),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(8.r),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: Colors.grey.shade200,
+                                width: 1.5,
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // Platform & Payment Fees section header
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.info_outline,
-                                      size: 14.sp,
-                                      color: Colors.grey.shade600,
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 14.h),
+                                  child: Text(
+                                    'Platform & Payment Fees',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14.5.spMin,
+                                      color: Colors.grey.shade900,
+                                      letterSpacing: -0.2,
                                     ),
-                                    SizedBox(width: 6.w),
-                                    Text(
-                                      'Platform & Payment Fees',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13.0.spMin,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                                SizedBox(height: 8.h),
                                 // Platform Fee row
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -680,7 +688,10 @@ class PriceLayout extends StatelessWidget {
                                 ),
                                 // Transaction Fee row
                                 if (transactionFee != null && transactionFee! > 0) ...[
-                                  SizedBox(height: 8.h),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8.h),
+                                    child: Divider(height: 1, thickness: 0.5, color: Colors.grey.shade200),
+                                  ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -720,10 +731,14 @@ class PriceLayout extends StatelessWidget {
                           SizedBox(height: 12.h),
                           // You Receive section (green background)
                           Container(
-                            padding: EdgeInsets.all(12.sp),
+                            padding: EdgeInsets.all(14.sp),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8.r),
+                              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                width: 1.5,
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
