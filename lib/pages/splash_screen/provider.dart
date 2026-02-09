@@ -8,6 +8,7 @@ import '../../main.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/deep_link.dart';
 import '../../utils/providers.dart';
+import '../../utils/version_checker.dart';
 import '../login/page.dart';
 import '../onboarding/page.dart';
 
@@ -24,6 +25,17 @@ class _Provider {
 
     // Initialize DioClient to load tokens from storage
     await DioClient().initializeClient();
+
+    // Check app version and handle force update if needed
+    var context = navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final canProceed = await checkAppVersion(context);
+      if (!canProceed) {
+        // Force update dialog is blocking - user cannot proceed
+        // Keep them on splash screen until they update
+        return;
+      }
+    }
 
     if (DioClient.tokens != null) {
       final user = await UserProfile.fromStorage;
@@ -46,7 +58,7 @@ class _Provider {
     final delay = const Duration(seconds: 2) - stopwatch.elapsed;
     if (!delay.isNegative) await Future.delayed(delay);
 
-    final context = navigatorKey.currentContext;
+    context = navigatorKey.currentContext;
 
     if (context == null || !context.mounted) return;
 

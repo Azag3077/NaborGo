@@ -80,6 +80,10 @@ const vendorTermsUrl = '$naborGoWebUrl/terms/vendor';
 const privacyPolicyUrl = '$naborGoWebUrl/privacy-policy';
 const aboutUrl = '$naborGoWebUrl/about';
 
+// App Store URLs
+const androidStoreUrl = 'https://play.google.com/store/apps/details?id=com.inchperfy.naborgo';
+const iosStoreUrl = 'https://apps.apple.com/app/naborgo/id6738693711';
+
 // // USER KEYS // //
 const userKey = 'user';
 const userIdKey = 'userId';
