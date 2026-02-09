@@ -85,7 +85,7 @@ class PriceLayout extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Customer Paid',
+                                  isVendor ? 'Customer Paid' : 'Total Cost',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14.0.spMin,
@@ -93,7 +93,7 @@ class PriceLayout extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Total amount paid by the customer',
+                                  isVendor ? 'Total amount paid by the customer' : 'Total amount for this order',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w400,
                                     fontSize: 11.0.spMin,
@@ -594,7 +594,7 @@ class PriceLayout extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Customer Paid',
+                                        isVendor ? 'Customer Paid' : 'Total Cost',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 14.0.spMin,
@@ -602,7 +602,7 @@ class PriceLayout extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        'Total amount paid by the customer',
+                                        isVendor ? 'Total amount paid by the customer' : 'Total amount for this order',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w400,
                                           fontSize: 11.0.spMin,
