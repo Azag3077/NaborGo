@@ -7,6 +7,8 @@ import '../../../components/network_error_widget.dart';
 import '../../../components/scrollview.dart';
 import '../../../constants/asset_path.dart';
 import '../../../constants/color_constants.dart';
+import '../../../core/services/ads_handler.dart';
+import '../../../data/models/ad.dart';
 import '../../../main.dart';
 import '../../../pages/current_vendor_profile/provider.dart';
 import '../../../pages/help_feed/community/provider.dart';
@@ -14,10 +16,13 @@ import '../../../pages/help_feed/components/card.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
 import '../../../pages/unauthenticated/page.dart';
 import '../../../utils/providers.dart';
+import '../ad_provider.dart';
+import '../ad_skeleton.dart';
 import '../components/app_bar.dart';
 import '../components/earn_by_helping_banner.dart';
 import '../components/loading_shimmer.dart';
 import '../customer/components/pending_action_banner.dart';
+import '../customer/components/swiper.dart';
 import '../customer/provider.dart';
 import 'components/announcement_container.dart';
 import 'components/my_activities.dart';
@@ -189,7 +194,31 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                         pendingAction == null &&
                         doc?.status.isApproved == true)
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
+                    // ====== ADVERT (SwiperView) ======
+                    (() {
+                      final AsyncValue<List<AdDto>> asyncAds =
+                          ref.watch(homeSwiperAdsProvider);
+                      return asyncAds.when(
+                        loading: () => SliverToBoxAdapter(
+                            child: AdSkeleton(height: 140.0.h)),
+                        error: (Object err, StackTrace st) =>
+                            const SliverToBoxAdapter(child: SizedBox.shrink()),
+                        data: (List<AdDto> ads) {
+                          if (ads.isEmpty) {
+                            return const SliverToBoxAdapter(
+                                child: SizedBox.shrink());
+                          }
 
+                          final List<Widget> children = ads
+                              .map((AdDto ad) => AdCard(
+                                  ad: ad,
+                                  onTap: () => handleAdTap(context, ad)))
+                              .toList(growable: false);
+
+                          return SwiperView(children: children, ads: ads);
+                        },
+                      );
+                    })(),
                     /// Announcement, MyOrders, MyEarnings, & MyActivities widget
                     SliverToBoxAdapter(
                       child: Padding(

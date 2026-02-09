@@ -21,6 +21,7 @@ import '../../../routers/app_routes.dart';
 import '../../../utils/providers.dart';
 import '../../../utils/snack_bar.dart';
 import '../../navigation_bar_screen/provider.dart';
+import '../ad_provider.dart';
 
 class _Provider {
   _Provider(this._ref);
@@ -29,6 +30,7 @@ class _Provider {
 
   Future<void> refreshState([bool refreshFeeds = true]) async {
     _ref.invalidate(vendorDocumentFutureProvider);
+    _ref.invalidate(homeSwiperAdsProvider);
     await _ref.read(vendorStatisticsFutureProvider.notifier).refresh();
 
     if (refreshFeeds) {

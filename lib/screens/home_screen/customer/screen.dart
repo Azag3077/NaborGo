@@ -194,25 +194,29 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                   slivers: <Widget>[
                     // ====== Pending action banner ======
                     if (pendingAction != null && pendingAction.id.isNotEmpty)
-                      SliverPersistentHeader(
+                      SliverAppBar(
                         pinned: true,
-                        delegate: StickyHeaderDelegate(
-                          child: Padding(
-                            padding: EdgeInsets.only(top: 12.0.h),
-                            child: PendingActionBanner(
-                              currentUserId: userProfile!.id,
-                              order: pendingAction,
-                              activeOrderId:
-                                  ref.watch(activeOrderDetailsIdProvider),
-                              onViewOrder: () => mainNotifier.onViewOrder(
-                                  context, pendingAction),
-                              onCancelOrder: () => mainNotifier.onCancelOrder(
-                                  context, pendingAction.id),
-                              onRequestNewVendor: () =>
-                                  mainNotifier.onSearchService(context),
-                              onDismiss: () => mainNotifier
-                                  .onDismissCompletedOrder(pendingAction.id),
-                            ),
+                        toolbarHeight: 0,
+                        collapsedHeight: 200,
+                        expandedHeight: 200,
+                        automaticallyImplyLeading: false,
+                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                        elevation: 0,
+                        flexibleSpace: Padding(
+                          padding: EdgeInsets.only(top: 12.0.h),
+                          child: PendingActionBanner(
+                            currentUserId: userProfile!.id,
+                            order: pendingAction,
+                            activeOrderId:
+                                ref.watch(activeOrderDetailsIdProvider),
+                            onViewOrder: () => mainNotifier.onViewOrder(
+                                context, pendingAction),
+                            onCancelOrder: () => mainNotifier.onCancelOrder(
+                                context, pendingAction.id),
+                            onRequestNewVendor: () =>
+                                mainNotifier.onSearchService(context),
+                            onDismiss: () => mainNotifier
+                                .onDismissCompletedOrder(pendingAction.id),
                           ),
                         ),
                       ),

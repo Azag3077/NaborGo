@@ -124,6 +124,7 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                     16.h,
                   ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Row(
@@ -174,12 +175,14 @@ class _PendingActionBannerState extends State<PendingActionBanner>
                         ],
                       ),
                       SizedBox(height: 8.h),
-                      Text(
-                        _descriptionText(cfg.status),
-                        style: Work4MeTextStyle.body3Regular.copyWith(
-                          fontSize: 13.spMin,
-                          color: Colors.grey.shade700,
-                          height: 1.25,
+                      Flexible(
+                        child: Text(
+                          _descriptionText(cfg.status),
+                          style: Work4MeTextStyle.body3Regular.copyWith(
+                            fontSize: 13.spMin,
+                            color: Colors.grey.shade700,
+                            height: 1.2,
+                          ),
                         ),
                       ),
                       SizedBox(height: 12.h),
