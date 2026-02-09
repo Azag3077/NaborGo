@@ -36,9 +36,9 @@ class PriceLayout extends StatelessWidget {
         commissionAmount != null && 
         commissionAmount! > 0 && 
         status == RegularOrderStatus.$Completed;
-    // Vendor earnings = remaining balance (after material cost) minus commission and transaction fee
+    // Vendor earnings = total minus commission and transaction fee (includes materials)
     final vendorEarnings = showCommissionBreakdown
-        ? (remainingBalance ?? 0) - commissionAmount! - (transactionFee ?? 0)
+        ? (price ?? 0) - commissionAmount! - (transactionFee ?? 0)
         : null;
 
     return Column(
@@ -103,7 +103,8 @@ class PriceLayout extends StatelessWidget {
                       ],
                     ),
                     Divider(height: 16.h, thickness: 1),
-                    if (showCommissionBreakdown) ...[                      // Platform Fee row
+                    if (showCommissionBreakdown) ...[
+                      // Platform Fee row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -137,8 +138,8 @@ class PriceLayout extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 8.h),
-                      // Payment Fee row
-                      if (isCompleted && transactionFee != null && transactionFee! > 0) ...[
+                      // Transaction Fee row
+                      if (transactionFee != null && transactionFee! > 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -173,23 +174,31 @@ class PriceLayout extends StatelessWidget {
                         ),
                         SizedBox(height: 8.h),
                       ],
-                      // Vendor Earnings row
+                      Divider(height: 16.h, thickness: 1),
+                      // Your Earnings row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.account_balance_wallet,
-                                size: 14.sp,
-                                color: const Color(0xFF10B981),
+                              Container(
+                                padding: EdgeInsets.all(6.0.sp),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8.0.r),
+                                ),
+                                child: Icon(
+                                  Icons.account_balance_wallet,
+                                  size: 16.0.sp,
+                                  color: const Color(0xFF10B981),
+                                ),
                               ),
-                              SizedBox(width: 6.w),
+                              10.0.horizontalSpace,
                               Text(
                                 'Your Earnings',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 13.0.spMin,
+                                  fontSize: 14.0.spMin,
                                   color: const Color(0xFF10B981),
                                 ),
                               ),
@@ -198,27 +207,38 @@ class PriceLayout extends StatelessWidget {
                           Text(
                             vendorEarnings?.toPrice() ?? '',
                             style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16.0.spMin,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 20.0.spMin,
                               color: const Color(0xFF10B981),
                               fontFamily: Work4MeAssetsPath.work4MeFont,
+                              letterSpacing: -0.5,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: 12.h),
-                      Divider(height: 16.h, thickness: 1),
+                      SizedBox(height: 8.h),
+                      // Breakdown text
+                      Text(
+                        'Breakdown:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.0.spMin,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      SizedBox(height: 8.h),
                     ],
-                    // Material Cost Paid row
+                    // Material Cost row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
+                            SizedBox(width: showCommissionBreakdown ? 16.w : 0),
                             Icon(
-                              Icons.check_circle,
+                              Icons.construction,
                               size: 14.sp,
-                              color: const Color(0xFF10B981),
+                              color: Colors.grey.shade600,
                             ),
                             SizedBox(width: 6.w),
                             Text(
@@ -249,10 +269,11 @@ class PriceLayout extends StatelessWidget {
                       children: [
                         Row(
                           children: [
+                            SizedBox(width: showCommissionBreakdown ? 16.w : 0),
                             Icon(
-                              Icons.check_circle,
+                              Icons.handyman,
                               size: 14.sp,
-                              color: const Color(0xFF10B981),
+                              color: Colors.grey.shade600,
                             ),
                             SizedBox(width: 6.w),
                             Text(
