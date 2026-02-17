@@ -90,10 +90,21 @@ class DioClient {
     final expirationDate =
         await _secureStorage.read(key: accessTokenExpirationDateKey);
 
+    // Validate tokens before using them
+    if (accessToken == null || accessToken.isEmpty ||
+        refreshToken == null || refreshToken.isEmpty ||
+        expirationDate == null || expirationDate.isEmpty) {
+      debugPrint('[DioClient] Invalid tokens in storage, clearing');
+      await _secureStorage.delete(key: accessTokenKey);
+      await _secureStorage.delete(key: refreshTokenKey);
+      await _secureStorage.delete(key: accessTokenExpirationDateKey);
+      return;
+    }
+
     tokens = Tokens(
-      access: accessToken!,
-      refresh: refreshToken!,
-      expirationDate: expirationDate!,
+      access: accessToken,
+      refresh: refreshToken,
+      expirationDate: expirationDate,
     );
     _isInitialized = true;
   }
@@ -141,7 +152,9 @@ class DioClient {
   static Future<String?> readStorage(String key) async =>
       await _secureStorage.read(key: key);
 
-  static Future<void> refreshToken({bool forceRefresh = false}) async {
+  static Future<void> refreshToken({bool forceRefresh = false, int retryCount = 0}) async {
+    const maxRetries = 2;
+    
     try {
       // Don't attempt refresh if tokens are null or empty
       if (tokens == null || tokens!.access.isEmpty || tokens!.refresh.isEmpty) {
@@ -160,7 +173,7 @@ class DioClient {
       }
 
       debugPrint(
-          '[DioClient] Attempting token refresh${forceRefresh ? ' (forced)' : ''}');
+          '[DioClient] Attempting token refresh${forceRefresh ? ' (forced)' : ''}${retryCount > 0 ? ' (retry $retryCount/$maxRetries)' : ''}');
 
       final response = await dio.post(
         refreshTokensEndpoint,
@@ -176,6 +189,12 @@ class DioClient {
 
         // Notify listeners (e.g., SignalR) that token has been refreshed
         onTokenRefreshed?.call();
+      } else {
+        debugPrint('[DioClient] ⚠️ Refresh response missing accessToken');
+        throw DioException(
+          requestOptions: RequestOptions(path: refreshTokensEndpoint),
+          message: 'Invalid refresh response',
+        );
       }
     } on DioException catch (e) {
       // If server says token hasn't expired, that's actually OK - we can continue using it
@@ -188,8 +207,24 @@ class DioClient {
         return; // Don't rethrow - this is not actually an error
       }
 
-      debugPrint('[DioClient] Token refresh failed');
+      // Retry on network failures (but not on 401/403 which indicate invalid tokens)
+      final shouldRetry = retryCount < maxRetries && 
+          (e.type == DioExceptionType.connectionTimeout ||
+           e.type == DioExceptionType.receiveTimeout ||
+           e.type == DioExceptionType.connectionError ||
+           e.type == DioExceptionType.unknown);
+      
+      if (shouldRetry) {
+        debugPrint('[DioClient] Network error during refresh, retrying...');
+        await Future.delayed(Duration(seconds: retryCount + 1));
+        return refreshToken(forceRefresh: forceRefresh, retryCount: retryCount + 1);
+      }
+
+      debugPrint('[DioClient] Token refresh failed: ${e.type} - ${e.message}');
       // Let callers handle refresh failures (they may want to clear auth & redirect).
+      rethrow;
+    } catch (e) {
+      debugPrint('[DioClient] Unexpected error during token refresh: $e');
       rethrow;
     }
   }
