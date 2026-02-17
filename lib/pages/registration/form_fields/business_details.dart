@@ -112,6 +112,7 @@ class FormFieldsPage extends ConsumerWidget {
                   keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
+                  maxLength: 100,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your business name';

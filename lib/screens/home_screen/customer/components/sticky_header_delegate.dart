@@ -14,7 +14,7 @@ class StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 0;
 
   @override
-  double get maxExtent => 250;
+  double get maxExtent => 320; // Increased to prevent content cutoff for taller banners
 
   @override
   Widget build(
