@@ -74,6 +74,7 @@ class CustomInterceptor extends Interceptor {
       try {
         await DioClient.refreshToken(forceRefresh: true);
         _isRefreshing = false;
+        debugPrint('[Interceptor] Proactive refresh completed successfully');
       } catch (e) {
         _isRefreshing = false;
         debugPrint('[Interceptor] Proactive refresh failed: $e');
@@ -139,11 +140,15 @@ class CustomInterceptor extends Interceptor {
       if (_isRefreshing) {
         debugPrint('[Interceptor] Refresh already in progress, waiting...');
 
-        // Wait for refresh to complete (max 5 seconds)
+        // Wait for refresh to complete (max 10 seconds - increased from 5)
         int waitCount = 0;
-        while (_isRefreshing && waitCount < 50) {
+        while (_isRefreshing && waitCount < 100) {
           await Future.delayed(const Duration(milliseconds: 100));
           waitCount++;
+        }
+
+        if (waitCount >= 100) {
+          debugPrint('[Interceptor] ⚠️ Timeout waiting for concurrent refresh');
         }
 
         // Check if refresh succeeded and token is valid
@@ -151,7 +156,7 @@ class CustomInterceptor extends Interceptor {
             !DioClient.tokens!.hasExpired &&
             !_hasFailedRefresh) {
           debugPrint(
-              '[Interceptor] Refresh completed successfully, retrying request');
+              '[Interceptor] Refresh completed successfully after ${waitCount * 100}ms, retrying request');
           requestOptions.headers['Authorization'] =
               'Bearer ${DioClient.tokens!.access}';
 
