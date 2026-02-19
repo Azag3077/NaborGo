@@ -33,7 +33,8 @@ class NavigationScreen extends ConsumerStatefulWidget {
 
 class _NavigationScreenState extends ConsumerState<NavigationScreen>
     with WidgetsBindingObserver {
-  bool _hasCheckedTerms = false; // Track if we've already checked terms this session
+  bool _hasCheckedTerms =
+      false; // Track if we've already checked terms this session
 
   @override
   void initState() {
@@ -80,7 +81,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       if (storedUser != null && mounted) {
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
-        
+
         // Check terms after user is restored
         if (!_hasCheckedTerms) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -106,9 +107,9 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
   Future<void> _checkTermsUpdate(UserProfile user) async {
     if (!mounted || _hasCheckedTerms) return;
-    
+
     _hasCheckedTerms = true; // Mark as checked to prevent duplicate checks
-    
+
     // Determine user role
     final userRole = user.roleNames.firstOrNull;
     if (userRole == null) return;
@@ -126,23 +127,19 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
     final termsStatus = response.data!;
 
-    // If no update required, continue normally
-    if (!termsStatus.requiresUpdate) {
-      return;
-    }
+    if (termsStatus.requiresUpdate) {
+      if (!mounted) return;
 
-    // Show terms acceptance screen
-    if (!mounted) return;
-
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TermsAcceptanceScreen(
-          termsStatus: termsStatus,
-          userRole: userRole,
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TermsAcceptanceScreen(
+            termsStatus: termsStatus,
+            userRole: userRole,
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   Future<void> _logout() async {
