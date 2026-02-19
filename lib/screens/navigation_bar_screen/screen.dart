@@ -72,6 +72,10 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
           _checkTermsUpdate(user);
         });
       }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppReviewService.maybePrompt(user);
+      });
       return;
     }
 
@@ -88,6 +92,10 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
             _checkTermsUpdate(storedUser);
           });
         }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppReviewService.maybePrompt(storedUser);
+        });
       } else if (DioClient.tokens != null) {
         // User not in storage but tokens exist
         // Token is still valid, just show loading state - user will be loaded by API calls
@@ -112,10 +120,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     
     // Determine user role
     final userRole = user.roleNames.firstOrNull;
-    if (userRole == null) {
-      await AppReviewService.maybePrompt(user);
-      return;
-    }
+    if (userRole == null) return;
 
     // Get terms status based on user role
     final response = userRole.isVendor
@@ -125,7 +130,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     if (response.hasError) {
       // If we can't check terms, allow to proceed (fail open)
       debugPrint('Failed to check terms status: ${response.error?.message}');
-      await AppReviewService.maybePrompt(user);
       return;
     }
 
@@ -145,8 +149,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       );
     }
 
-    if (!mounted) return;
-    await AppReviewService.maybePrompt(user);
   }
 
   Future<void> _logout() async {
