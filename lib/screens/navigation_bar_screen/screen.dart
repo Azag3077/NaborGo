@@ -8,6 +8,7 @@ import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/terms.dart';
 import '../../data/network/dio_client.dart';
+import '../../core/services/app_review_service.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/login/page.dart';
 import '../../pages/notification/page.dart';
@@ -111,7 +112,10 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     
     // Determine user role
     final userRole = user.roleNames.firstOrNull;
-    if (userRole == null) return;
+    if (userRole == null) {
+      await AppReviewService.maybePrompt(user);
+      return;
+    }
 
     // Get terms status based on user role
     final response = userRole.isVendor
@@ -121,28 +125,28 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     if (response.hasError) {
       // If we can't check terms, allow to proceed (fail open)
       debugPrint('Failed to check terms status: ${response.error?.message}');
+      await AppReviewService.maybePrompt(user);
       return;
     }
 
     final termsStatus = response.data!;
 
-    // If no update required, continue normally
-    if (!termsStatus.requiresUpdate) {
-      return;
+    if (termsStatus.requiresUpdate) {
+      if (!mounted) return;
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TermsAcceptanceScreen(
+            termsStatus: termsStatus,
+            userRole: userRole,
+          ),
+        ),
+      );
     }
 
-    // Show terms acceptance screen
     if (!mounted) return;
-
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TermsAcceptanceScreen(
-          termsStatus: termsStatus,
-          userRole: userRole,
-        ),
-      ),
-    );
+    await AppReviewService.maybePrompt(user);
   }
 
   Future<void> _logout() async {
