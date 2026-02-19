@@ -3,35 +3,42 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:in_app_review/in_app_review.dart';
 
-import '../../data/models/user.dart';
-
 class AppReviewService {
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
   static final InAppReview _inAppReview = InAppReview.instance;
 
-  static const String _openCountPrefix = 'app_review_open_count_';
+  static const String _completedCountPrefix = 'app_review_completed_count_';
+  static const String _completedOrderPrefix = 'app_review_completed_order_';
   static const String _lastPromptPrefix = 'app_review_last_prompt_';
   static const String _promptCountPrefix = 'app_review_prompt_count_';
 
-  static const int _minimumOpensBeforePrompt = 6;
-  static const int _cooldownDays = 30;
+  static const int _minimumCompletedBeforePrompt = 2;
+  static const int _completedPromptInterval = 3;
+  static const int _cooldownDays = 45;
   static const int _maxPromptsPerUser = 3;
   static const double _promptProbability = 0.3;
 
-  static bool _sessionChecked = false;
+  static Future<void> markCompletedOrderAndMaybePrompt({
+    required String userId,
+    required String orderId,
+    required bool isCurrentUserCustomer,
+  }) async {
+    if (!isCurrentUserCustomer) return;
+    if (userId.isEmpty || userId == 'guestUser') return;
 
-  static Future<void> maybePrompt(UserProfile user) async {
-    if (_sessionChecked) return;
-    _sessionChecked = true;
+    final processedOrderKey = '$_completedOrderPrefix${userId}_$orderId';
+    final alreadyProcessed =
+        await _storage.read(key: processedOrderKey) == 'true';
+    if (alreadyProcessed) return;
 
-    if (user.isGuest) return;
-    if (user.roleNames.isEmpty || !user.roleNames.first.isCurrentUserCustomer) {
-      return;
-    }
+    await _storage.write(key: processedOrderKey, value: 'true');
 
-    final userId = user.id;
-    final openCount = await _incrementOpenCount(userId);
-    if (openCount < _minimumOpensBeforePrompt) return;
+    final completedCount = await _incrementCompletedCount(userId);
+    final isMilestone = completedCount >= _minimumCompletedBeforePrompt &&
+        (completedCount - _minimumCompletedBeforePrompt) %
+                _completedPromptInterval ==
+            0;
+    if (!isMilestone) return;
 
     final promptCount =
         await _readInt(key: '$_promptCountPrefix$userId', fallback: 0);
@@ -61,8 +68,8 @@ class AppReviewService {
     );
   }
 
-  static Future<int> _incrementOpenCount(String userId) async {
-    final key = '$_openCountPrefix$userId';
+  static Future<int> _incrementCompletedCount(String userId) async {
+    final key = '$_completedCountPrefix$userId';
     final current = await _readInt(key: key, fallback: 0);
     final updated = current + 1;
     await _storage.write(key: key, value: updated.toString());

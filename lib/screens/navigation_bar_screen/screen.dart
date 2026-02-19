@@ -8,7 +8,6 @@ import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/terms.dart';
 import '../../data/network/dio_client.dart';
-import '../../core/services/app_review_service.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/login/page.dart';
 import '../../pages/notification/page.dart';
@@ -34,7 +33,8 @@ class NavigationScreen extends ConsumerStatefulWidget {
 
 class _NavigationScreenState extends ConsumerState<NavigationScreen>
     with WidgetsBindingObserver {
-  bool _hasCheckedTerms = false; // Track if we've already checked terms this session
+  bool _hasCheckedTerms =
+      false; // Track if we've already checked terms this session
 
   @override
   void initState() {
@@ -72,10 +72,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
           _checkTermsUpdate(user);
         });
       }
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        AppReviewService.maybePrompt(user);
-      });
       return;
     }
 
@@ -85,17 +81,13 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       if (storedUser != null && mounted) {
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
-        
+
         // Check terms after user is restored
         if (!_hasCheckedTerms) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _checkTermsUpdate(storedUser);
           });
         }
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          AppReviewService.maybePrompt(storedUser);
-        });
       } else if (DioClient.tokens != null) {
         // User not in storage but tokens exist
         // Token is still valid, just show loading state - user will be loaded by API calls
@@ -115,9 +107,9 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
   Future<void> _checkTermsUpdate(UserProfile user) async {
     if (!mounted || _hasCheckedTerms) return;
-    
+
     _hasCheckedTerms = true; // Mark as checked to prevent duplicate checks
-    
+
     // Determine user role
     final userRole = user.roleNames.firstOrNull;
     if (userRole == null) return;
@@ -148,7 +140,6 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
         ),
       );
     }
-
   }
 
   Future<void> _logout() async {
