@@ -8,6 +8,7 @@ import '../../../components/text.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
+import '../../../data/enums.dart';
 import '../../../data/network/constants.dart';
 import '../../../routers/router.dart';
 import '../providers/base.dart';
@@ -15,10 +16,12 @@ import '../providers/base.dart';
 class BasicDetailsView extends ConsumerWidget {
   const BasicDetailsView({
     super.key,
+    required this.role,
     this.firstname,
     this.lastname,
   });
 
+  final Role role;
   final String? firstname;
   final String? lastname;
 
@@ -26,6 +29,7 @@ class BasicDetailsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
+    final termsUrl = role.isVendor ? vendorTermsUrl : customerTermsUrl;
 
     final firstname = state.firstname ?? this.firstname;
     final lastname = state.lastname ?? this.lastname;
@@ -69,7 +73,7 @@ class BasicDetailsView extends ConsumerWidget {
                 context,
                 InAppWebViewPage.routeName,
                 arguments: InAppWebViewPageArgs(
-                  url: customerTermsUrl,
+                  url: termsUrl,
                   title: 'Terms of Use',
                 ),
               ),
@@ -139,7 +143,7 @@ class BasicDetailsView extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const PrivacyPolicyText(termsUrl: customerTermsUrl),
+      bottomNavigationBar: PrivacyPolicyText(termsUrl: termsUrl),
     );
   }
 }

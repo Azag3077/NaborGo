@@ -97,23 +97,25 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
   }
 
   bool _shouldShowAbandonDialog(int index, RegPageArgs args) {
-    // For email auth flow
-    if (args.authType.isEmail) {
-      // Basic details (after email verification) - index 2
-      // Phone number entry - index 3
-      // After phone verification - index 5+ (profile photo, business details, bank details)
-      if (index == 2 || index == 3 || index >= 5) {
-        return true;
+    if (args.role.isVendor) {
+      if (args.authType.isEmail) {
+        // Email vendors: show abandon on early onboarding gates only.
+        // Later vendor steps should allow stepping back (e.g. step 8 -> step 7).
+        return index == 2 || index == 3 || index == 5;
       }
-    } else {
-      // For phone or social auth flow
-      // After phone verification (profile photo for vendors or any post-verification screen)
-      if (args.role.isVendor && index >= 2) {
-        return true; // Profile photo, business details, bank details
-      } else if (args.role.isCurrentUserCustomer && index >= 2) {
-        return true; // Any screen after phone verification for customers
-      }
+
+      // Social/phone vendors: show abandon only on first post-verification step.
+      return index == 2;
     }
+
+    if (args.authType.isEmail) {
+      // Email customers have no multi-step vendor tail.
+      return index == 2 || index == 3;
+    }
+
+    // Social/phone customers: keep existing behavior for post-verification.
+    if (args.role.isCurrentUserCustomer && index >= 2) return true;
+
     return false;
   }
 
@@ -168,6 +170,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
         _PageModel(
           title: 'Add your basic details',
           widget: BasicDetailsView(
+            role: args.role,
             firstname: args.firstname,
             lastname: args.lastname,
           ),
