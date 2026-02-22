@@ -171,7 +171,10 @@ class ProfileImageView extends ConsumerWidget {
                     ],
                   ),
                 ),
-                onChanged: (value) => notifier.updateProfilePhoto(value.last),
+                onChanged: (value) {
+                  if (value.isEmpty) return;
+                  notifier.updateProfilePhoto(value.last);
+                },
               ),
             ),
             
