@@ -106,6 +106,8 @@ class _Notifier extends AutoDisposeFamilyNotifier<_State, String> {
     }
     _isPicking = false;
 
+    if (result.isEmpty) return;
+
     final current = _maxMediaLength == 1 ? <String>{} : state.filePaths;
     final lst = [...current, ...result.map((e) => e.path)];
 
