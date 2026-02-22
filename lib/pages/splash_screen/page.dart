@@ -127,7 +127,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               ),
                             ],
                           ),
-                          child: Image.asset(ImageAssetNames.appLogo),
+                          child: Image.asset('assets/icons/logo.png'),
                         ),
                       ),
                       22.verticalSpace,
