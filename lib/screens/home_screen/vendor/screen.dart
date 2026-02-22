@@ -89,7 +89,6 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
     }
 
     final mainNotifier = ref.read(vendorHomePageProvider);
-    final notifier = ref.read(customerHomePageProvider);
     final pendingActionAsync = ref.watch(pendingActionsProvider);
     final docAsync = ref.watch(vendorDocumentFutureProvider);
     final statAsync = ref.watch(vendorStatisticsFutureProvider);
@@ -285,14 +284,14 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                                 ),
                               ),
                               Text(
-                                'Find people’s post or create your own',
+                                'Find people’s posts to offer help',
                                 style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   fontSize: 14.0.spMin,
                                 ),
                               ),
                               FilledButton(
-                                onPressed: () => notifier.onPostFeed(context),
+                                onPressed: mainNotifier.onExplore,
                                 style: FilledButton.styleFrom(
                                   backgroundColor: epicBlue,
                                   tapTargetSize:
@@ -311,7 +310,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                                       ImageAssetNames.postEdit,
                                       width: 20.0.w,
                                     ),
-                                    const Text('Post on your feed'),
+                                    const Text('Explore posts'),
                                   ],
                                 ),
                               ),

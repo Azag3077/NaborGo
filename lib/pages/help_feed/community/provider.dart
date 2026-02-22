@@ -267,6 +267,9 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
   }
 
   void onPostFeed(BuildContext context) {
+    final profile = ref.read(userProfileProvider);
+    if (profile == null || profile.roleNames.first.isVendor) return;
+
     final notifier = ref.read(profileNotifierProvider.notifier);
     if (notifier.isGuestUser(context, 'post your request')) return;
 
