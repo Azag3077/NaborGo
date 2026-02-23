@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/spinner.dart';
+import '../../../core/extensions/string.dart';
 import '../../../data/models/vendor_service.dart';
 import '../../../data/network/api_services/services.dart';
 import '../../screens/home_screen/vendor/provider.dart';
 import '../../../utils/snack_bar.dart';
 import '../../providers/base.dart';
 import '../../routers/app_routes.dart';
-import '../../screens/home_screen/customer/provider.dart' show homeServicesFutureProvider;
+import '../../screens/home_screen/customer/provider.dart'
+    show homeServicesFutureProvider;
 import '../account/page.dart';
 import '../vendor_service_pricing/page.dart';
 import 'components/dialog.dart';
@@ -59,6 +62,37 @@ class _Notifier extends BaseAsyncNotifier<VendorUser> {
     );
   }
 
+  Future<void> editServiceMedia(
+    BuildContext context,
+    VendorUserService service,
+  ) async {
+    showSpinnerDialog(context, canPop: false);
+
+    try {
+      final details =
+          await ServicesController.getVendorServiceFullDetails(service.id);
+
+      if (!context.mounted) return;
+      pop(context);
+
+      showDialog(
+        context: context,
+        builder: (_) => EditServiceMediaDialog(
+          serviceName: service.name,
+          initialFiles: details.fileUris.toSet(),
+          onSave: (files) => _editServiceMedia(service.id, files),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      pop(context);
+      showSnackBar(
+        'Unable to load service media right now',
+        SnackBarType.error,
+      );
+    }
+  }
+
   Future<bool> _editServiceDescription(String id, String description) async {
     final response =
         await ServicesController.updateDescription(id, description);
@@ -81,6 +115,37 @@ class _Notifier extends BaseAsyncNotifier<VendorUser> {
       ref.read(vendorHomePageProvider).refreshState(false);
       // Also invalidate the customer home services so customer home reflects
       // the latest services list (Find a service & Home should be in sync).
+      ref.invalidate(homeServicesFutureProvider);
+    } catch (_) {}
+
+    return true;
+  }
+
+  Future<bool> _editServiceMedia(String id, Set<String> files) async {
+    final currentFileUris = files.where((path) => path.isUrl).toList();
+    final newFiles = files.where((path) => path.isNotUrl).toList();
+
+    final response = await ServicesController.updateMedia(
+      id,
+      currentFileUris: currentFileUris,
+      newFiles: newFiles,
+    );
+
+    if (response.hasError) {
+      showSnackBar(
+        response.error!.message,
+        SnackBarType.error,
+      );
+      return false;
+    }
+
+    showSnackBar(
+      'Service media updated successfully',
+      SnackBarType.success,
+    );
+
+    try {
+      ref.read(vendorHomePageProvider).refreshState(false);
       ref.invalidate(homeServicesFutureProvider);
     } catch (_) {}
 

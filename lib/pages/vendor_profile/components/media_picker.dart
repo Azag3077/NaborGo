@@ -189,34 +189,42 @@ class _MediaPickerButtonState extends ConsumerState<MediaPickerButton> {
     dynamic notifier,
   ) {
     return Wrap(
-      spacing: 12.0.w,
-      runSpacing: 12.0.h,
+      spacing: 10.0.w,
+      runSpacing: 10.0.h,
       children: filePaths.map((path) {
         return Stack(
+          clipBehavior: Clip.none,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8.0.r),
+              borderRadius: BorderRadius.circular(12.0.r),
               child: ImageLoader1(
                 path,
-                width: 42.0.w,
-                height: 42.0.w,
+                width: 80.0.w,
+                height: 80.0.w,
                 fit: BoxFit.cover,
               ),
             ),
             Positioned(
-              top: -4.0.h,
-              right: -4.0.w,
-              child: IconButton(
-                onPressed: () => notifier.removeImage(path, widget.onChanged),
-                icon: Container(
+              top: -6.0.h,
+              right: -6.0.w,
+              child: GestureDetector(
+                onTap: () => notifier.removeImage(path, widget.onChanged),
+                child: Container(
                   decoration: BoxDecoration(
                     color: Colors.red.shade600,
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  padding: EdgeInsets.all(4.0.sp),
+                  padding: EdgeInsets.all(6.0.sp),
                   child: Icon(
                     Icons.close,
-                    size: 14.0.sp,
+                    size: 16.0.sp,
                     color: Colors.white,
                   ),
                 ),

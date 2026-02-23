@@ -13,6 +13,7 @@ class ServiceCard extends StatelessWidget {
     required this.onEdit,
     required this.onToggle,
     this.onEditPricing,
+    this.onEditMedia,
     this.vendorServiceId,
   });
 
@@ -22,6 +23,7 @@ class ServiceCard extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onEdit;
   final VoidCallback? onEditPricing;
+  final VoidCallback? onEditMedia;
   final String? vendorServiceId;
 
   @override
@@ -68,7 +70,24 @@ class ServiceCard extends StatelessWidget {
                           padding: EdgeInsets.all(8.0.w),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                      )
+                      ),
+                      if (onEditMedia != null) ...[
+                        8.0.horizontalSpace,
+                        IconButton(
+                          onPressed: onEditMedia,
+                          icon: Icon(
+                            Icons.photo_library_outlined,
+                            size: 16.0.spMin,
+                            color: epicBlue,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: tileColor,
+                            minimumSize: Size.zero,
+                            padding: EdgeInsets.all(8.0.w),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                   if (description != null) ...[
