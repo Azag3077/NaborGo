@@ -6,6 +6,7 @@ import '../../models/service_price_item_template.dart';
 import '../../models/vendor_profile.dart';
 import '../../models/vendor_service.dart';
 import '../../models/vendor_service_full_details.dart';
+import '../../utils.dart';
 import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
@@ -73,7 +74,8 @@ abstract class ServicesController {
     return VendorProfile.fromJson(response.data);
   }
 
-  static Future<VendorServiceFullDetails> getVendorServiceFullDetails(String vendorServiceId) async {
+  static Future<VendorServiceFullDetails> getVendorServiceFullDetails(
+      String vendorServiceId) async {
     final path = '$vendorServicesEndpoint/$vendorServiceId/full-details';
     final response = await DioClient.dio.get(path);
 
@@ -113,6 +115,31 @@ abstract class ServicesController {
     final data = {'description': description};
     try {
       await DioClient.dio.put(path, data: data);
+      return ApiResponse(data: true);
+    } on DioException catch (e) {
+      return ApiResponse(error: e.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<bool>> updateMedia(
+    String id, {
+    required List<String> currentFileUris,
+    required List<String> newFiles,
+  }) async {
+    final path = '$vendorServicesEndpoint/$id/media';
+    final formData = FormData();
+
+    for (final uri in currentFileUris) {
+      formData.fields.add(MapEntry('Args.CurrentFileUris', uri));
+    }
+
+    for (final filePath in newFiles) {
+      final file = await multipartFile(filePath);
+      formData.files.add(MapEntry('Args.NewFiles', file));
+    }
+
+    try {
+      await DioClient.dio.put(path, data: formData);
       return ApiResponse(data: true);
     } on DioException catch (e) {
       return ApiResponse(error: e.error as ApiError);
@@ -176,19 +203,25 @@ abstract class ServicesController {
     }
   }
 
-  static Future<List<ServicePriceItemTemplate>> getServicePriceItemTemplates(int serviceId) async {
+  static Future<List<ServicePriceItemTemplate>> getServicePriceItemTemplates(
+      int serviceId) async {
     try {
-      final response = await DioClient.dio.get('/service-price-item-templates/$serviceId');
+      final response =
+          await DioClient.dio.get('/service-price-item-templates/$serviceId');
       final List<dynamic> data = response.data as List<dynamic>;
-      return data.map((json) => ServicePriceItemTemplate.fromJson(json)).toList();
+      return data
+          .map((json) => ServicePriceItemTemplate.fromJson(json))
+          .toList();
     } catch (e) {
       return [];
     }
   }
 
-  static Future<VendorPricing?> getVendorServicePricing(String vendorServiceId) async {
+  static Future<VendorPricing?> getVendorServicePricing(
+      String vendorServiceId) async {
     try {
-      final response = await DioClient.dio.get('/vendor-service-pricings/$vendorServiceId');
+      final response =
+          await DioClient.dio.get('/vendor-service-pricings/$vendorServiceId');
       return VendorPricing.fromJson(response.data);
     } catch (e) {
       return null;
@@ -212,7 +245,8 @@ abstract class ServicesController {
           if (startingPrice != null) 'startingPrice': startingPrice,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
           if (priceItems != null) 'priceItems': priceItems,
-          if (requireMaterialCost != null) 'requireMaterialCost': requireMaterialCost,
+          if (requireMaterialCost != null)
+            'requireMaterialCost': requireMaterialCost,
         },
       );
       return ApiResponse(data: true);
