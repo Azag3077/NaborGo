@@ -321,9 +321,10 @@ abstract class UserApiService {
 
   static Future<ApiResponse<bool>> setLastViewedRole(Role role) async {
     try {
+      final roleValue = role.isVendor ? 'Vendor' : 'Customer';
       await DioClient.dio.post(
         usersLastViewedRoleEndpoint,
-        data: {'role': role.name},
+        data: {'role': roleValue},
       );
       return ApiResponse<bool>(data: true);
     } on DioException catch (err) {

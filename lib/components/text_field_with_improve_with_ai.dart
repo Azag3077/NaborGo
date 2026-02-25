@@ -131,7 +131,7 @@ class _TextInputWithImproveWithAiState
     );
     if (mounted) setState(() => _isImproving = false);
 
-    if (!context.mounted || result.hasError) return;
+    if (!mounted || result.hasError) return;
 
     // Only update if the improved text is different
     final improvedText = result.data!.trim();
@@ -172,7 +172,7 @@ class _TextInputWithImproveWithAiState
     );
     if (mounted) setState(() => _isImproving = false);
 
-    if (!context.mounted || result.hasError) return;
+    if (!mounted || result.hasError) return;
 
     // Only update if the improved text is different
     final improvedText = result.data!.trim();

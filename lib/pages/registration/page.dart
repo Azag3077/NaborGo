@@ -113,7 +113,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
 
   bool _shouldShowAbandonDialog(int index, RegPageArgs args) {
     if (args.isBecomeVendor) {
-      return index > 0;
+      return index >= 2;
     }
 
     if (args.role.isVendor) {
