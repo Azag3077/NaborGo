@@ -6,6 +6,7 @@ import '../../../utils/providers.dart';
 import '../../components/in_app_web_view.dart';
 import '../../constants/text_constants.dart';
 import '../../core/services/fcm_helper.dart';
+import '../../data/enums.dart';
 import '../../data/network/api_services/auth.dart';
 import '../../data/network/api_services/user.dart';
 import '../../data/network/constants.dart';
@@ -23,6 +24,7 @@ import '../login/page.dart';
 import '../orders/vendor/provider.dart';
 import '../password_manager/page.dart';
 import '../profile/page.dart';
+import '../registration/page.dart';
 import '../wallet/provider.dart';
 import 'components/dialog.dart';
 
@@ -222,17 +224,23 @@ class _ProfileNotifier extends Notifier<_State> {
     pushNamed(context, EditProfileScreen.routeName, arguments: true);
   }
 
-  Future<void> switchAccount(BuildContext context) async {
-    // return
-    final result = await showModalBottomSheet<bool?>(
-      context: context,
-      builder: (_) => const LogoutBottomSheetContent(),
-    );
+  Future<void> onSwitchAccount(BuildContext context) async {
+    final user = ref.read(userProfileProvider);
+    if (user == null || user.isGuest || user.roleNames.length < 2) return;
 
-    if (!context.mounted || result != true) return;
+    final currentRole = ref.read(activeUserRoleProvider) ?? user.roleNames.first;
+    final targetRole = currentRole.isCurrentUserCustomer ? Role.vendor : Role.customer;
 
-    pushNamedAndRemoveUntil(context, LoginScreen.routeName);
-    UserApiService.logout();
+    final response = await UserApiService.setLastViewedRole(targetRole);
+    if (!context.mounted) return;
+
+    if (response.hasError) {
+      showSnackBar(response.error!.message, SnackBarType.error);
+      return;
+    }
+
+    ref.read(activeUserRoleProvider.notifier).state = targetRole;
+    pushNamedAndRemoveUntil(context, AppRoutes.navigation.routeName);
   }
 
   Future<void> onLogout(BuildContext context) async {
@@ -308,6 +316,31 @@ class _ProfileNotifier extends Notifier<_State> {
 
   void onBlockedUsers(BuildContext context) =>
       pushNamed(context, BlockedUsersScreen.routeName);
+
+  Future<void> onBecomeVendor(BuildContext context) async {
+    if (isGuestUser(context, 'become a vendor')) return;
+
+    final user = ref.read(userProfileProvider);
+    if (user == null || user.isGuest) return;
+
+    final bankDetailsResponse = await UserApiService.getBankDetails();
+    final bankDetails = bankDetailsResponse.data;
+    final hasConnectedBank = bankDetails?.hasConnectedBank ?? false;
+
+    pushNamed(
+      context,
+      RegistrationPage.routeName,
+      arguments: RegPageArgs(
+        role: Role.vendor,
+        authType: AuthType.email,
+        isBecomeVendor: true,
+        shouldShowBankDetailsStep: !hasConnectedBank,
+        initialBankCode: bankDetails?.bankCode,
+        initialBankAccountNumber: bankDetails?.bankAccountNumber,
+        profilePhoto: user.photoFileUri,
+      ),
+    );
+  }
 }
 
 final profileNotifierProvider =

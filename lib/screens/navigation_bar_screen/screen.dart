@@ -7,6 +7,7 @@ import '../../constants/color_constants.dart';
 import '../../data/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/network/api_services/terms.dart';
+import '../../data/network/api_services/user.dart';
 import '../../data/network/dio_client.dart';
 import '../../pages/help_feed/page.dart';
 import '../../pages/login/page.dart';
@@ -35,6 +36,13 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     with WidgetsBindingObserver {
   bool _hasCheckedTerms =
       false; // Track if we've already checked terms this session
+
+  void _setActiveRoleDeferred(Role? role) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(activeUserRoleProvider.notifier).state = role;
+    });
+  }
 
   @override
   void initState() {
@@ -66,10 +74,12 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     final user = ref.read(userProfileProvider);
 
     if (user != null) {
+      final resolvedRole = await _resolveActiveRole(user);
+      _setActiveRoleDeferred(resolvedRole);
       // User is already loaded, check terms if not already checked
       if (!_hasCheckedTerms) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          _checkTermsUpdate(user);
+          _checkTermsUpdate(resolvedRole);
         });
       }
       return;
@@ -81,11 +91,13 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       if (storedUser != null && mounted) {
         // User found in storage, restore to provider
         ref.read(userProfileProvider.notifier).state = storedUser;
+        final resolvedRole = await _resolveActiveRole(storedUser);
+        _setActiveRoleDeferred(resolvedRole);
 
         // Check terms after user is restored
         if (!_hasCheckedTerms) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            _checkTermsUpdate(storedUser);
+            _checkTermsUpdate(resolvedRole);
           });
         }
       } else if (DioClient.tokens != null) {
@@ -105,14 +117,29 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
     }
   }
 
-  Future<void> _checkTermsUpdate(UserProfile user) async {
+  Future<Role> _resolveActiveRole(UserProfile user) async {
+    if (user.roleNames.isEmpty) {
+      return Role.customer;
+    }
+
+    if (user.roleNames.length == 1 || user.isGuest) {
+      return user.roleNames.first;
+    }
+
+    final response = await UserApiService.getLastViewedRole();
+    final apiRole = response.data;
+    final resolvedRole =
+        apiRole != null && user.roleNames.contains(apiRole)
+            ? apiRole
+            : user.roleNames.first;
+
+    return resolvedRole;
+  }
+
+  Future<void> _checkTermsUpdate(Role userRole) async {
     if (!mounted || _hasCheckedTerms) return;
 
     _hasCheckedTerms = true; // Mark as checked to prevent duplicate checks
-
-    // Determine user role
-    final userRole = user.roleNames.firstOrNull;
-    if (userRole == null) return;
 
     // Get terms status based on user role
     final response = userRole.isVendor
@@ -144,6 +171,7 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
 
   Future<void> _logout() async {
     await DioClient().clearToken();
+    _setActiveRoleDeferred(null);
     if (mounted) {
       pushNamedAndRemoveUntil(context, LoginScreen.routeName);
     }
@@ -165,7 +193,16 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen>
       );
     }
 
-    final role = user.roleNames.first;
+    final resolvedRole = ref.watch(activeUserRoleProvider);
+    if (user.roleNames.length > 1 && resolvedRole == null) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    final role = resolvedRole ?? user.roleNames.first;
 
     int? badgeCount;
     final badgeCountAsync = ref.watch(orderDetailsUnreadCountProvider);

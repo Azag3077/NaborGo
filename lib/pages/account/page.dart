@@ -7,6 +7,7 @@ import '../../components/custom_switch.dart';
 import '../../components/list_tile.dart';
 import '../../constants/color_constants.dart';
 import '../../constants/text_constants.dart';
+import '../../data/enums.dart';
 import '../../core/services/app_version.dart';
 import '../../routers/router.dart';
 import '../../utils/providers.dart';
@@ -46,6 +47,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final appInfo = ref.watch(appInfoFutureProvider).valueOrNull;
 
     final isSignedIn = !userProfile.isGuest;
+    final hasVendorRole = userProfile.roleNames.any((role) => role.isVendor);
+    final hasCustomerRole =
+      userProfile.roleNames.any((role) => role.isCurrentUserCustomer);
+    final activeRole = ref.watch(activeUserRoleProvider) ??
+      (userProfile.roleNames.isNotEmpty
+        ? userProfile.roleNames.first
+        : Role.customer);
 
     return Scaffold(
       appBar: AppBar(
@@ -153,11 +161,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               titleText: 'Delete Account',
               textColor: Colors.red,
             ),
+            if (hasCustomerRole && !hasVendorRole)
+              CustomListTile(
+                onTap: () => notifier.onBecomeVendor(context),
+                leadingIconData: Icons.storefront,
+                titleText: Work4MeText.becomeVendor,
+              ),
             if (userProfile.roleNames.length > 1)
               CustomListTile(
-                onTap: () => notifier.onLogout(context),
+                onTap: () => notifier.onSwitchAccount(context),
                 leadingIconData: Icons.logout,
-                titleText: Work4MeText.switchToVendor,
+                titleText: activeRole.isCurrentUserCustomer
+                    ? Work4MeText.switchToVendor
+                    : Work4MeText.switchToCustomer,
               ),
             CustomListTile(
               onTap: () => notifier.onLogout(context),

@@ -255,7 +255,9 @@ class Work4MeText {
   static const passwordManager = 'Password manager';
   static const contactSupport1 = 'Contact Support';
   static const about = 'About NaborGo';
+  static const becomeVendor = 'Become a vendor';
   static const switchToVendor = 'Switch to vendor';
+  static const switchToCustomer = 'Switch to customer';
   static const logout = 'Logout';
   static const aboutWork4Me =
       'NaborGo is a registered company recognized by the necessary bodies in Nigeria to protect consumers rights.';

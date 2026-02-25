@@ -28,8 +28,10 @@ class _State {
     this.businessAddress = '',
     this.services = const [],
     this.bank,
+    this.bankCode,
     this.accountNumber = '',
     this.termsAccepted = false,
+    this.isBecomeVendor = false,
   });
 
   final String businessName;
@@ -38,8 +40,10 @@ class _State {
   final String businessAddress;
   final List<SelectedService> services;
   final Bank? bank;
+  final String? bankCode;
   final String accountNumber;
   final bool termsAccepted;
+  final bool isBecomeVendor;
 
   _State copyWith({
     String? businessName,
@@ -49,8 +53,10 @@ class _State {
     bool removeCity = false,
     String? state,
     Bank? bank,
+    String? bankCode,
     String? accountNumber,
     bool? termsAccepted,
+    bool? isBecomeVendor,
   }) {
     return _State(
       businessName: businessName ?? this.businessName,
@@ -59,8 +65,10 @@ class _State {
       city: removeCity ? null : city ?? this.city,
       state: state ?? this.state,
       bank: bank ?? this.bank,
+      bankCode: bankCode ?? this.bankCode,
       accountNumber: accountNumber ?? this.accountNumber,
       termsAccepted: termsAccepted ?? this.termsAccepted,
+      isBecomeVendor: isBecomeVendor ?? this.isBecomeVendor,
     );
   }
 }
@@ -74,6 +82,24 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       uid: DateTime.now().microsecondsSinceEpoch.toString(),
     );
     return _State(services: [initialService]);
+  }
+
+  void initializeMode({required bool isBecomeVendor}) {
+    if (state.isBecomeVendor == isBecomeVendor) return;
+    state = state.copyWith(isBecomeVendor: isBecomeVendor);
+  }
+
+  void initializeBankDetails({String? bankCode, String? accountNumber}) {
+    final hasBankCode = (bankCode ?? '').trim().isNotEmpty;
+    final hasAccountNumber = (accountNumber ?? '').trim().isNotEmpty;
+
+    if (!hasBankCode && !hasAccountNumber) return;
+
+    state = state.copyWith(
+      bankCode: hasBankCode ? bankCode!.trim() : state.bankCode,
+      accountNumber:
+          hasAccountNumber ? accountNumber!.trim() : state.accountNumber,
+    );
   }
 
   void onBusinessNameChanged(String value) =>
@@ -151,7 +177,7 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     );
 
     if (!context.mounted || bank is! Bank) return;
-    state = state.copyWith(bank: bank);
+    state = state.copyWith(bank: bank, bankCode: bank.code);
   }
 
   Future<void> onTapState(BuildContext context) async {
@@ -207,28 +233,39 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   Future<void> createVendorRegister(BuildContext context) async {
     final regState = ref.read(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
+    final resolvedBankCode = state.bank?.code ?? state.bankCode;
 
     showSpinnerDialog(context, canPop: false);
     FocusManager.instance.primaryFocus?.unfocus();
-    final response = await AuthApiService.vendorRegistration(
-      address: state.businessAddress,
-      city: state.city!,
-      email: regState.email!,
-      emailCode: regState.emailCode,
-      lastname: regState.lastname!.toSentenceCase,
-      firstname: regState.firstname!.toSentenceCase,
-      password: regState.password1,
-      phoneNumber: regState.phone!,
-      phoneCode: regState.phoneCode,
-      state: state.state!,
-      bankAccountNumber: state.accountNumber,
-      bankCode: state.bank!.code,
-      vendorName: state.businessName,
-      photoFile: regState.profilePhoto,
-      services: state.services,
-      provider: notifier.authType.name,
-      token: notifier.token,
-    );
+    final response = state.isBecomeVendor
+        ? await AuthApiService.becomeVendor(
+            address: state.businessAddress,
+            city: state.city!,
+            state: state.state!,
+            bankAccountNumber: state.accountNumber,
+            bankCode: resolvedBankCode!,
+            vendorName: state.businessName,
+            services: state.services,
+          )
+        : await AuthApiService.vendorRegistration(
+            address: state.businessAddress,
+            city: state.city!,
+            email: regState.email!,
+            emailCode: regState.emailCode,
+            lastname: regState.lastname!.toSentenceCase,
+            firstname: regState.firstname!.toSentenceCase,
+            password: regState.password1,
+            phoneNumber: regState.phone!,
+            phoneCode: regState.phoneCode,
+            state: state.state!,
+            bankAccountNumber: state.accountNumber,
+            bankCode: resolvedBankCode!,
+            vendorName: state.businessName,
+            photoFile: regState.profilePhoto,
+            services: state.services,
+            provider: notifier.authType.name,
+            token: notifier.token,
+          );
 
     if (!context.mounted) return;
     pop(context);

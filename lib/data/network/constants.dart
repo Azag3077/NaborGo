@@ -38,6 +38,7 @@ const customersRegular = '/customers/regular';
 const customersFirebase = '/customers/firebase';
 const vendorsRegular = '/vendors/regular';
 const vendorsFirebase = '/vendors/firebase';
+const vendorsBecomeVendor = '/vendors/become-vendor';
 const authenticateRegular = '/authenticate/regular';
 const authenticateFirebase = '/authenticate/firebase';
 const deviceTokens = '/device-tokens';
@@ -48,6 +49,8 @@ const vendorReviewsEndpoint = '/vendor-service/reviews';
 const coordinatesEndpoint = '/users/me/coordinates';
 const changePasswordEndpoint = '/users/me/change-password';
 const resetPasswordEndpoint = '/users/me/reset-password';
+const usersLastViewedRoleEndpoint = '/users/me/last-viewed-role';
+const usersBankDetailsEndpoint = '/users/me/bank-details';
 
 // ORDER ENDPOINTS
 const orderEndpoint = '/orders';

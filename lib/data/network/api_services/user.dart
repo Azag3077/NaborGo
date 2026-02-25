@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/extensions/string.dart';
+import '../../enums.dart';
 import '../../models/blocked_user.dart';
 import '../../models/user.dart';
 import '../../utils.dart';
@@ -11,6 +12,19 @@ import '../api_response.dart';
 import '../constants.dart';
 import '../dio_client.dart';
 import '../../../core/services/auth_manager.dart';
+
+class UserBankDetails {
+  const UserBankDetails({
+    required this.bankCode,
+    required this.bankAccountNumber,
+  });
+
+  final String bankCode;
+  final String bankAccountNumber;
+
+  bool get hasConnectedBank =>
+      bankCode.trim().isNotEmpty && bankAccountNumber.trim().isNotEmpty;
+}
 
 abstract class UserApiService {
   static Future<ApiResponse> updateCoordinates(Position? position) async {
@@ -265,6 +279,53 @@ abstract class UserApiService {
         },
       );
       return ApiResponse(data: true);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<UserBankDetails>> getBankDetails() async {
+    try {
+      final response = await DioClient.dio.get(usersBankDetailsEndpoint);
+      final data = response.data as Map<String, dynamic>;
+      final details = UserBankDetails(
+        bankCode: (data['bankCode'] ?? '').toString(),
+        bankAccountNumber: (data['bankAccountNumber'] ?? '').toString(),
+      );
+      return ApiResponse<UserBankDetails>(data: details);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    }
+  }
+
+  static Future<ApiResponse<Role>> getLastViewedRole() async {
+    try {
+      final response = await DioClient.dio.get(usersLastViewedRoleEndpoint);
+      final roleValue = (response.data['role'] ?? '').toString().toLowerCase();
+      final role = Role.values.singleWhere(
+        (e) => e.name.toLowerCase() == roleValue,
+      );
+      return ApiResponse<Role>(data: role);
+    } on DioException catch (err) {
+      return ApiResponse(error: err.error as ApiError);
+    } catch (e) {
+      return ApiResponse(
+        error: ApiError(
+          title: 'Invalid role',
+          message: 'Could not parse last viewed role',
+          type: DioExceptionType.unknown,
+        ),
+      );
+    }
+  }
+
+  static Future<ApiResponse<bool>> setLastViewedRole(Role role) async {
+    try {
+      await DioClient.dio.post(
+        usersLastViewedRoleEndpoint,
+        data: {'role': role.name},
+      );
+      return ApiResponse<bool>(data: true);
     } on DioException catch (err) {
       return ApiResponse(error: err.error as ApiError);
     }
