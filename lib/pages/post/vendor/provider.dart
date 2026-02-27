@@ -258,6 +258,8 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     notifier2.updateStatus(arg, status);
     ref.read(cOrderListProvider.notifier).updateStatus(orderId, status);
     ref.read(vOrderListProvider.notifier).updateStatus(orderId, status);
+    ref.invalidate(cOrderListProvider);
+    ref.invalidate(vOrderListProvider);
 
     /// Find and update orderDetails (if exists)
     /// from the 'ALL' and 'Active' tab.
@@ -274,6 +276,9 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final prevValue = ref.read(mainPageProvider).value!;
     final value = prevValue.copyWith(status: status);
     ref.read(mainPageProvider.notifier).updateState(value);
+    ref.invalidate(mainPageProvider);
+    ref.invalidate(vendorPostDetailsFutureProvider(arg));
+    ref.invalidate(vendorPostDetailsByIdFutureProvider(arg));
   }
 
   void onMoreOption(BuildContext context, Offer? offer, int postId) {

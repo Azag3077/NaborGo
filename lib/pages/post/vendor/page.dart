@@ -120,11 +120,6 @@ class VendorPostDetailsPage extends ConsumerWidget {
           ]);
         };
 
-        // Set custom status message for neighborly language
-        if (status == RegularOrderStatus.$AwaitingPayment) {
-          statusMessage = 'Waiting for neighbor\'s payment';
-        }
-
         // Skip the second switch statement since we've already fetched everything
         skipSecondSwitch = true;
     }
@@ -183,11 +178,6 @@ class VendorPostDetailsPage extends ConsumerWidget {
         final asyncValue = ref.watch(provider(postId));
         onRefresh = () => ref.refresh(provider(postId).future);
 
-        // Set custom status message for neighborly language
-        if (status == RegularOrderStatus.$AwaitingPayment) {
-          statusMessage = 'Waiting for neighbor\'s payment';
-        }
-
         final details = asyncValue.valueOrNull;
         orderId = details?.id ?? orderId;
         isLoading = asyncValue.isLoading;
@@ -206,6 +196,10 @@ class VendorPostDetailsPage extends ConsumerWidget {
         dispute = details?.dispute;
       }
     }
+
+    statusMessage = status == RegularOrderStatus.$AwaitingPayment
+        ? 'Waiting for neighbor\'s payment'
+        : null;
 
     return MainDetailsPage(
       profileImage: profileImage,

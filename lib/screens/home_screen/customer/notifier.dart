@@ -148,12 +148,9 @@ class ChatHubNotifier extends StateNotifier<void> {
           ref.invalidate(notificationPageProvider(null));
           ref.invalidate(orderDetailsUnreadCountProvider);
 
-          // Invalidate the appropriate orders page based on user role
-          if (currentUser.roleNames.first.isVendor) {
-            ref.invalidate(vendorOrdersPageProvider);
-          } else {
-            ref.invalidate(customerOrdersPageProvider);
-          }
+          // Invalidate both order lists because users can act in both flows.
+          ref.invalidate(vendorOrdersPageProvider);
+          ref.invalidate(customerOrdersPageProvider);
 
           /// It's a RegularOrder
           if (postId == null) {
@@ -163,11 +160,8 @@ class ChatHubNotifier extends StateNotifier<void> {
             // The arg needs fetchFull=true to force fresh data from API
             final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
 
-            if (currentUser.roleNames.first.isVendor) {
-              ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
-            } else {
-              ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
-            }
+            ref.invalidate(vendorRegularOrderDetailsAsyncNotifierProvider(arg));
+            ref.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(arg));
           }
 
           /// It's a PostOrder
