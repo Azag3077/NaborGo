@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/network/dio_client.dart';
 import '../../../pages/notification/provider.dart';
+import '../../../pages/order_details/providers.dart';
 import '../../../pages/orders/customer/provider.dart';
 import '../../../pages/orders/vendor/provider.dart';
 import '../../../pages/post_and_regular_order_details/providers.dart';
@@ -87,7 +88,11 @@ class ChatHubNotifier extends StateNotifier<void> {
     _chatHub.onOrderStatusChanged(_onOrderStatusChanged);
 
     _chatHub.onPostDetailStatusChanged((data) {
-      //ref.invalidate(customerPendingActionsProvider);
+      final postId = _extractPostId(data);
+      if (postId == null) return;
+
+      final orderId = data['id'] as String?;
+      _invalidatePostDetails(postId, orderId: orderId);
     });
 
     _chatHub.setOnReconnected(() {
@@ -113,7 +118,9 @@ class ChatHubNotifier extends StateNotifier<void> {
 
   void _onOrderStatusChanged(Map<String, dynamic> data) {
     final orderId = data['id'] as String?;
-    if (orderId == null) {
+    final postId = _extractPostId(data);
+
+    if (orderId == null && postId == null) {
       return;
     }
 
@@ -149,7 +156,9 @@ class ChatHubNotifier extends StateNotifier<void> {
           }
 
           /// It's a RegularOrder
-          if (data['postId'] == null) {
+          if (postId == null) {
+            if (orderId == null) return;
+
             // Simply invalidate the provider - if user is viewing, page will rebuild with fresh data
             // The arg needs fetchFull=true to force fresh data from API
             final arg = RegularOrderProviderArg(orderId: orderId, fetchFull: true);
@@ -163,22 +172,31 @@ class ChatHubNotifier extends StateNotifier<void> {
 
           /// It's a PostOrder
           else {
-            final orderOwnerId = data['userId'];
-
-            /// Post belongs to current user therefore user is a customer
-            if (currentUser.id == orderOwnerId) {
-              /// Do the logic for post here
-            }
-
-            /// Post doesn't belongs to current user therefore user is an helper.
-            else {
-              /// Do the logic for post here
-            }
+            _invalidatePostDetails(postId, orderId: orderId);
           }
         } catch (e) {
           print('_onOrderStatusChanged error: $e');
         }
       });
     });
+  }
+
+  int? _extractPostId(Map<String, dynamic> data) {
+    final rawPostId = data['postId'] ?? data['id'];
+    if (rawPostId is int) return rawPostId;
+    if (rawPostId is String) return int.tryParse(rawPostId);
+    return null;
+  }
+
+  void _invalidatePostDetails(int postId, {String? orderId}) {
+    ref.invalidate(postAddressAndFilesFutureProvider(postId));
+    ref.invalidate(postOffersFutureProvider(postId));
+    ref.invalidate(customerPostDetailsFutureProvider(postId));
+    ref.invalidate(vendorPostDetailsFutureProvider(postId));
+    ref.invalidate(vendorPostDetailsByIdFutureProvider(postId));
+
+    if (orderId != null && orderId.isNotEmpty) {
+      ref.invalidate(customerPostOrderDetailsFutureProvider(orderId));
+    }
   }
 }

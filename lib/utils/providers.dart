@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../data/enums.dart';
 import '../data/models/bank.dart';
 import '../data/models/nigerian_location.dart';
 import '../data/models/order_pending_action.dart';
@@ -12,6 +13,8 @@ import '../data/network/api_services/notifications.dart';
 import '../data/network/api_services/orders.dart';
 
 final userProfileProvider = StateProvider<UserProfile?>((_) => null);
+
+final activeUserRoleProvider = StateProvider<Role?>((_) => null);
 
 final positionStateProvider = StateProvider<Position?>((_) => null);
 

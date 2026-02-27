@@ -185,6 +185,88 @@ class AuthApiService {
     }
   }
 
+  static Future<ApiResponse<UserProfile>> becomeVendor({
+    required String address,
+    required String city,
+    required String state,
+    required String bankAccountNumber,
+    required String bankCode,
+    required String vendorName,
+    required List<SelectedService> services,
+  }) async {
+    final formData = FormData.fromMap({
+      'VendorName': vendorName,
+      'Address': address,
+      'City': city,
+      'State': state,
+      'BankAccountNumber': bankAccountNumber,
+      'BankCode': bankCode,
+    });
+
+    for (var serviceEntry in services.asMap().entries) {
+      final key = serviceEntry.key + 1;
+      final id = serviceEntry.value.id.toString();
+      final description = serviceEntry.value.description;
+      final images = serviceEntry.value.images;
+      final pricingType = serviceEntry.value.pricingType;
+      final startingPrice = serviceEntry.value.startingPrice;
+      final priceItemNames = serviceEntry.value.priceItemNames;
+      final priceItemAmounts = serviceEntry.value.priceItemAmounts;
+      final priceItemIsNegotiables = serviceEntry.value.priceItemIsNegotiables;
+
+      formData.fields.add(MapEntry('ServiceId$key', id));
+
+      if (description != null) {
+        formData.fields.add(MapEntry('ServiceDescription$key', description));
+      }
+
+      if (pricingType != null) {
+        formData.fields.add(
+            MapEntry('ServicePricingType$key', pricingType.value.toString()));
+
+        if (pricingType == VendorServicePricingType.startingFrom) {
+          if (startingPrice != null && startingPrice > 0) {
+            formData.fields.add(
+                MapEntry('ServiceStartingPrice$key', startingPrice.toString()));
+          }
+        } else if (pricingType == VendorServicePricingType.fixed) {
+          for (var i = 0; i < priceItemNames.length; i++) {
+            final name = priceItemNames[i];
+            final amount =
+                priceItemAmounts.length > i ? priceItemAmounts[i] : null;
+            final isNegotiable = priceItemIsNegotiables.length > i
+                ? priceItemIsNegotiables[i]
+                : false;
+
+            if (amount != null && amount > 0) {
+              formData.fields.add(MapEntry('ServicePriceItemNames$key', name));
+              formData.fields.add(
+                  MapEntry('ServicePriceItemAmounts$key', amount.toString()));
+              formData.fields.add(MapEntry('ServicePriceItemIsNegotiables$key',
+                  isNegotiable.toString()));
+            }
+          }
+        }
+      }
+
+      for (var image in images) {
+        final file = await multipartFile(image);
+        formData.files.add(MapEntry('ServiceMediaFiles$key', file));
+      }
+    }
+
+    try {
+      final response = await DioClient.dio.post(vendorsBecomeVendor, data: formData);
+      _handleUserAndTokens(response);
+
+      final user = UserProfile.fromJson(response.data['user']);
+      return ApiResponse<UserProfile>(data: user);
+    } on DioException catch (e) {
+      ApiError error = e.error as ApiError;
+      return ApiResponse(error: error);
+    }
+  }
+
   static Future<ApiResponse<UserProfile>> loginWithCredentials({
     required String username,
     required String password,

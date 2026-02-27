@@ -20,14 +20,15 @@ class ProfileImageView extends ConsumerWidget {
   final String? profilePhoto;
   final Role role;
 
-  void _onPreviewImage(BuildContext context) =>
-      navigateWithFade(context, PhotoPreviewPage(imageUrls: [profilePhoto!]));
+    void _onPreviewImage(BuildContext context, String imageUrl) =>
+      navigateWithFade(context, PhotoPreviewPage(imageUrls: [imageUrl]));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
-    final profilePhoto = state.profilePhoto ?? this.profilePhoto;
+    final profilePhoto = state.profilePhoto;
+    final hasPhoto = profilePhoto?.trim().isNotEmpty == true;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -74,7 +75,7 @@ class ProfileImageView extends ConsumerWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: profilePhoto != null 
+                        color: hasPhoto
                             ? epicBlue.withOpacity(0.2)
                             : Colors.grey.shade200,
                         width: 2.0,
@@ -85,14 +86,16 @@ class ProfileImageView extends ConsumerWidget {
                   Hero(
                     tag: profilePhoto ?? '',
                     child: GestureDetector(
-                      onTap: profilePhoto != null ? () => _onPreviewImage(context) : null,
+                      onTap: hasPhoto
+                          ? () => _onPreviewImage(context, profilePhoto!)
+                          : null,
                       child: Container(
                         width: 200.0.w,
                         height: 200.0.w,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.grey.shade100,
-                          boxShadow: profilePhoto != null ? [
+                          boxShadow: hasPhoto ? [
                             BoxShadow(
                               color: epicBlue.withOpacity(0.15),
                               blurRadius: 20,
@@ -101,7 +104,7 @@ class ProfileImageView extends ConsumerWidget {
                           ] : [],
                         ),
                         child: ClipOval(
-                          child: profilePhoto != null
+                          child: hasPhoto
                               ? ProfileImage(
                                   imageUrl: profilePhoto,
                                   dimension: 200.0.w,
@@ -127,19 +130,19 @@ class ProfileImageView extends ConsumerWidget {
                 maxLength: 1,
                 displayImage: false,
                 preferredCameraDevice: CameraDevice.front,
-                initialImages: profilePhoto != null ? {profilePhoto} : {},
+                initialImages: const {},
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     vertical: 14.0.h,
                     horizontal: 24.0.w,
                   ),
                   decoration: BoxDecoration(
-                    color: profilePhoto != null 
+                    color: hasPhoto
                         ? Colors.grey.shade50
                         : epicBlue.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(30.r),
                     border: Border.all(
-                      color: profilePhoto != null 
+                      color: hasPhoto
                           ? Colors.grey.shade300
                           : epicBlue.withOpacity(0.3),
                       width: 1.5,
@@ -149,21 +152,21 @@ class ProfileImageView extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Icon(
-                        profilePhoto != null 
+                        hasPhoto
                             ? Icons.edit_outlined
                             : Icons.upload_outlined,
                         size: 20.0.sp,
-                        color: profilePhoto != null 
+                        color: hasPhoto
                             ? Colors.grey.shade700
                             : epicBlue,
                       ),
                       8.0.horizontalSpace,
                       Text(
-                        profilePhoto != null ? 'Change Photo' : 'Upload Photo',
+                        hasPhoto ? 'Change Photo' : 'Upload Photo',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15.0.spMin,
-                          color: profilePhoto != null 
+                          color: hasPhoto
                               ? Colors.grey.shade700
                               : epicBlue,
                         ),
@@ -178,7 +181,7 @@ class ProfileImageView extends ConsumerWidget {
               ),
             ),
             
-            if (profilePhoto == null) ...[
+            if (!hasPhoto) ...[
               16.0.verticalSpace,
               Container(
                 padding: EdgeInsets.all(14.0.sp),
@@ -219,7 +222,7 @@ class ProfileImageView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12.r),
               boxShadow: [
                 BoxShadow(
-                  color: (profilePhoto == null || state.isLoading)
+                  color: (!hasPhoto || state.isLoading)
                       ? Colors.transparent
                       : epicBlue.withOpacity(0.3),
                   blurRadius: 12,
@@ -228,7 +231,7 @@ class ProfileImageView extends ConsumerWidget {
               ],
             ),
             child: FilledButton(
-              onPressed: profilePhoto == null ? null : notifier.moveToNext,
+              onPressed: hasPhoto ? notifier.moveToNext : null,
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.symmetric(
                     vertical: 16.0.h, horizontal: 24.0.w),

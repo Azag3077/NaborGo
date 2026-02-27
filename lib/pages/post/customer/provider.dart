@@ -332,7 +332,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     }
     if (ref.exists(communityTabProvider)) {
-      ref.read(communityTabProvider.notifier).updateStatus(arg, status);
+      ref.read(communityTabProvider.notifier).removeSingle(arg);
     }
   }
 
@@ -358,6 +358,15 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     pop(context);
 
     if (result.hasError) {
+      // Match regular-order behavior: backend indicates payment already completed
+      if (result.error!.errorType?.toLowerCase() == 'needsfurtheraction') {
+        ref.read(myPostTabProvider.notifier).onRefresh();
+        ref.read(customerOrdersPageProvider.notifier).onRefresh();
+        ref.invalidate(pendingActionsProvider);
+        refreshCallback.call();
+        return;
+      }
+
       return showSnackBar(
         result.error!.message,
         SnackBarType.error,
@@ -376,7 +385,15 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       uniqueReference: queryParams['paymentReference'],
     );
 
-    if (result.hasError) {
+    if (result1.hasError) {
+      if (result1.error?.errorType?.toLowerCase() == 'needsfurtheraction') {
+        ref.read(myPostTabProvider.notifier).onRefresh();
+        ref.read(customerOrdersPageProvider.notifier).onRefresh();
+        ref.invalidate(pendingActionsProvider);
+        refreshCallback.call();
+        return;
+      }
+
       return showSnackBar(result1.error!.message, SnackBarType.error);
     }
 

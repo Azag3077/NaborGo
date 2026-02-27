@@ -79,7 +79,9 @@ class _Notifier extends Notifier<int> {
   void updatePageIndex(int index, [BuildContext? context, int tabIndex = 0]) {
     if (index == 2) {
       final userProfile = ref.read(userProfileProvider);
-      if (userProfile!.roleNames.first.isCurrentUserCustomer) {
+      final activeRole =
+          ref.read(activeUserRoleProvider) ?? userProfile!.roleNames.first;
+      if (activeRole.isCurrentUserCustomer) {
         return showPostBottomSheet(context!).ignore();
       }
     }

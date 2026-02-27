@@ -20,6 +20,10 @@ class RegPageArgs {
   const RegPageArgs({
     required this.role,
     required this.authType,
+    this.isBecomeVendor = false,
+    this.shouldShowBankDetailsStep = true,
+    this.initialBankCode,
+    this.initialBankAccountNumber,
     this.phone,
     this.email,
     this.token,
@@ -30,6 +34,10 @@ class RegPageArgs {
 
   final Role role;
   final AuthType authType;
+  final bool isBecomeVendor;
+  final bool shouldShowBankDetailsStep;
+  final String? initialBankCode;
+  final String? initialBankAccountNumber;
   final String? phone;
   final String? email;
   final String? token;
@@ -62,6 +70,13 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       notifier.updateProfilePhoto(args.profilePhoto);
       notifier.initializeAuthType(args.authType);
       notifier.initializeToken(args.token);
+      ref
+          .read(vendorRegistrationProvider.notifier)
+          .initializeMode(isBecomeVendor: args.isBecomeVendor);
+      ref.read(vendorRegistrationProvider.notifier).initializeBankDetails(
+        bankCode: args.initialBankCode,
+        accountNumber: args.initialBankAccountNumber,
+          );
     });
   }
 
@@ -97,6 +112,10 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
   }
 
   bool _shouldShowAbandonDialog(int index, RegPageArgs args) {
+    if (args.isBecomeVendor) {
+      return index >= 2;
+    }
+
     if (args.role.isVendor) {
       if (args.authType.isEmail) {
         // Email vendors: show abandon on early onboarding gates only.
@@ -140,6 +159,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
 
     final state = ref.watch(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
+    final isBecomeVendorFlow = args.isBecomeVendor && args.role.isVendor;
 
     /// Keep it from disposing until this very page is popped off.
     ref.watch(vendorRegistrationProvider);
@@ -152,10 +172,11 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     // Show name collection screen ONLY if:
     // 1. Email auth (always need to collect), OR
     // 2. Social auth but names are missing/empty
-    final needsNameCollection = args.authType.isEmail || !hasValidNames;
+    final needsNameCollection =
+        !isBecomeVendorFlow && (args.authType.isEmail || !hasValidNames);
 
     final children = <_PageModel>[
-      if (args.authType.isEmail) ...[
+      if (!isBecomeVendorFlow && args.authType.isEmail) ...[
         _PageModel(
           title: 'Add your email',
           widget: EmailView(args.email, role: args.role),
@@ -175,20 +196,22 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
             lastname: args.lastname,
           ),
         ),
-      _PageModel(
-        title: 'Add your phone number',
-        widget: PhoneDetailsView(args.phone, role: args.role),
-      ),
-      _PageModel(
-        title: 'Verify your phone number',
-        widget: VerifyCodeView(
-          isEmail: false,
-          // Do not allow skipping verification
-          canSkip: false,
-          shouldRegister: args.role.isCurrentUserCustomer,
-          role: args.role,
+      if (!isBecomeVendorFlow) ...[
+        _PageModel(
+          title: 'Add your phone number',
+          widget: PhoneDetailsView(args.phone, role: args.role),
         ),
-      ),
+        _PageModel(
+          title: 'Verify your phone number',
+          widget: VerifyCodeView(
+            isEmail: false,
+            // Do not allow skipping verification
+            canSkip: false,
+            shouldRegister: args.role.isCurrentUserCustomer,
+            role: args.role,
+          ),
+        ),
+      ],
 
       /// Show only for vendor
       if (args.role.isVendor)
@@ -197,14 +220,17 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
           widget: ProfileImageView(args.profilePhoto, role: args.role),
         ),
       if (args.role.isVendor) ...[
-        const _PageModel(
+        _PageModel(
           title: 'Add your business details',
-          widget: FormFieldsPage(),
+          widget: FormFieldsPage(
+            isFinalStep: !args.shouldShowBankDetailsStep,
+          ),
         ),
-        const _PageModel(
-          title: 'Add your bank details',
-          widget: BankDetailsFormField(),
-        ),
+        if (args.shouldShowBankDetailsStep)
+          const _PageModel(
+            title: 'Add your bank details',
+            widget: BankDetailsFormField(),
+          ),
       ]
     ];
 

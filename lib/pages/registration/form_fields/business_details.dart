@@ -20,7 +20,9 @@ import '../providers/base.dart';
 import '../providers/vendor.dart';
 
 class FormFieldsPage extends ConsumerWidget {
-  const FormFieldsPage({super.key});
+  const FormFieldsPage({super.key, this.isFinalStep = false});
+
+  final bool isFinalStep;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -395,7 +397,15 @@ class FormFieldsPage extends ConsumerWidget {
             ],
           ),
           child: FilledButton(
-            onPressed: disableActionButton ? null : notifier.moveToNext,
+            onPressed: disableActionButton
+                ? null
+                : () {
+                    if (isFinalStep) {
+                      vendorNotifier.createVendorRegister(context);
+                    } else {
+                      notifier.moveToNext();
+                    }
+                  },
             style: FilledButton.styleFrom(
               backgroundColor: epicBlue,
               disabledBackgroundColor: Colors.grey[300],
@@ -409,7 +419,7 @@ class FormFieldsPage extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Continue',
+                  isFinalStep ? 'Finish' : 'Continue',
                   style: TextStyle(
                     fontSize: 16.0.spMin,
                     fontWeight: FontWeight.w600,

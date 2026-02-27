@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
+import 'dart:async';
 
 import '../../../core/extensions/string.dart';
 import '../../../pages/order_details/regular/customer/provider.dart';
@@ -538,17 +539,41 @@ abstract class OrdersController {
     required String uniqueReference,
   }) async {
     const path = '/transactions/status';
-    final data = {
-      'uniqueReference': uniqueReference
-    };
+    const pollInterval = Duration(seconds: 5);
+    const maxPollingDuration = Duration(minutes: 1);
 
-    try {
-      final response = await DioClient.dio.post(path, data: data);
+    Future<ApiResponse<TxnResponse>> fetchStatus() async {
+      final data = {
+        'uniqueReference': uniqueReference,
+      };
 
-      return ApiResponse(data: TxnResponse.fromJson(response.data));
-    } on DioException catch (e) {
-      return ApiResponse(error: e.error as ApiError);
+      try {
+        final response = await DioClient.dio.post(path, data: data);
+        return ApiResponse(data: TxnResponse.fromJson(response.data));
+      } on DioException catch (e) {
+        return ApiResponse(error: e.error as ApiError);
+      }
     }
+
+    var lastResult = await fetchStatus();
+    if (lastResult.hasError || lastResult.data?.status.isSuccessful == true) {
+      return lastResult;
+    }
+
+    final stopwatch = Stopwatch()..start();
+    while (stopwatch.elapsed < maxPollingDuration) {
+      await Future.delayed(pollInterval);
+
+      final response = await fetchStatus();
+      if (response.hasError) continue;
+
+      lastResult = response;
+      if (response.data?.status.isSuccessful == true) {
+        break;
+      }
+    }
+
+    return lastResult;
   }
 }
 
