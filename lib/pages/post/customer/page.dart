@@ -70,22 +70,57 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         final item = data.where((e) => e.id == postId).firstOrNull;
         
         if (item == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Post Details')),
-            body: const Center(
-              child: Text('Post not found'),
-            ),
-          );
+          final provider = vendorPostDetailsByIdFutureProvider;
+          final asyncValue = ref.watch(provider(postId));
+          onRefresh = () => ref.refresh(provider(postId).future);
+
+          if (asyncValue.isLoading) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Post Details')),
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: epicBlue,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
+                ),
+              ),
+            );
+          }
+
+          if (asyncValue.hasError) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Post Details')),
+              body: Padding(
+                padding: EdgeInsets.only(top: 100.0.h),
+                child: NetworkErrorWidget(
+                  error: asyncValue.error!,
+                  stackTrace: asyncValue.stackTrace!,
+                  actionCallback: onRefresh,
+                ),
+              ),
+            );
+          }
+
+          final details = asyncValue.value!;
+          title = details.title;
+          content = details.content;
+          username = details.customerName;
+          profileImage = details.customerPhotoFileUri;
+          posterUserId = details.userId;
+          createdOn = details.createdOn;
+          imageUrls = details.fileUris;
+          status = details.status;
+        } else {
+          title = item.title;
+          content = item.content;
+          username = item.customerName;
+          profileImage = item.customerPhotoFileUri;
+          posterUserId = item.userId;
+          createdOn = item.createdOn;
+          imageUrls = item.fileUris;
+          status = item.status;
         }
-        
-        title = item.title;
-        content = item.content;
-        username = item.customerName;
-        profileImage = item.customerPhotoFileUri;
-        posterUserId = item.userId;
-        createdOn = item.createdOn;
-        imageUrls = item.fileUris;
-        status = item.status;
 
       case PostOrderDetailsRoutedFrom.myOrMyPostResponse:
         final userprofile = ref.watch(userProfileProvider)!;
@@ -93,23 +128,58 @@ class CustomerPostDetailsPage extends ConsumerWidget {
         final item = data.where((e) => e.id == postId).firstOrNull;
         
         if (item == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Task Details')),
-            body: const Center(
-              child: Text('Task not found'),
-            ),
-          );
+          final provider = vendorPostDetailsByIdFutureProvider;
+          final asyncValue = ref.watch(provider(postId));
+          onRefresh = () => ref.refresh(provider(postId).future);
+
+          if (asyncValue.isLoading) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Task Details')),
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: epicBlue,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
+                ),
+              ),
+            );
+          }
+
+          if (asyncValue.hasError) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Task Details')),
+              body: Padding(
+                padding: EdgeInsets.only(top: 100.0.h),
+                child: NetworkErrorWidget(
+                  error: asyncValue.error!,
+                  stackTrace: asyncValue.stackTrace!,
+                  actionCallback: onRefresh,
+                ),
+              ),
+            );
+          }
+
+          final details = asyncValue.value!;
+          username = userprofile.fullName;
+          title = details.title;
+          content = details.content;
+          status = details.status;
+          createdOn = details.createdOn;
+          imageUrls = details.fileUris;
+          imageGridIsExpanded =
+              state.imageGridIsExpanded;
+        } else {
+          username = userprofile.fullName;
+          title = item.title;
+          content = item.content;
+          status = item.status;
+          createdOn = item.createdOn;
+          imageUrls = item.fileUris;
+          imageGridIsExpanded = item.offersCount > 0 && item.status.isPending
+              ? !state.imageGridIsExpanded
+              : state.imageGridIsExpanded;
         }
-        
-        username = userprofile.fullName;
-        title = item.title;
-        content = item.content;
-        status = item.status;
-        createdOn = item.createdOn;
-        imageUrls = item.fileUris;
-        imageGridIsExpanded = item.offersCount > 0 && item.status.isPending
-            ? !state.imageGridIsExpanded
-            : state.imageGridIsExpanded;
 
       case PostOrderDetailsRoutedFrom.myOrders:
         final item = notifier.getPostOrderFromOrderTabView();
