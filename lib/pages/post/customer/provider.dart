@@ -81,6 +81,13 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
   void _onResume() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       state = state.copyWith(isLoadingSilently: true);
+      ref.invalidate(communityTabProvider);
+      ref.invalidate(myPostTabProvider);
+      ref.invalidate(postOffersFutureProvider(arg));
+      ref.invalidate(postAddressAndFilesFutureProvider(arg));
+      ref.invalidate(vendorPostDetailsByIdFutureProvider(arg));
+      ref.invalidate(vendorPostDetailsFutureProvider(arg));
+      ref.invalidate(customerPostDetailsFutureProvider(arg));
       await Future.delayed(const Duration(seconds: 1)); // FIXME::
       state = state.copyWith(isLoadingSilently: false);
     });

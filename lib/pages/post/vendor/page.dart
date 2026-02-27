@@ -136,14 +136,40 @@ class VendorPostDetailsPage extends ConsumerWidget {
       case RegularOrderStatus.$Available:
       case RegularOrderStatus.$Pending:
       case RegularOrderStatus.$Lost:
-        final provider = postAddressAndFilesFutureProvider;
-        final asyncValue = ref.watch(provider(postId));
-        onRefresh = () => ref.refresh(provider(postId).future);
+        final orderProvider = customerPostDetailsFutureProvider;
+        final orderAsyncValue = ref.watch(orderProvider(postId));
+        final orderDetails = orderAsyncValue.valueOrNull;
 
-        isLoading = asyncValue.isLoading;
-        address = asyncValue.valueOrNull?.customerAddress ?? address;
-        imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
-        offer = asyncValue.valueOrNull?.offer;
+        if (orderDetails != null) {
+          onRefresh = () => ref.refresh(orderProvider(postId).future);
+
+          orderId = orderDetails.id;
+          isLoading = orderAsyncValue.isLoading;
+          address = orderDetails.customerAddress ?? address;
+          imageUrls = orderDetails.fileUris.isNotEmpty
+              ? orderDetails.fileUris
+              : imageUrls;
+          username = orderDetails.customerName;
+          profileImage = orderDetails.customerPhotoFileUri ?? profileImage;
+          averageRating = orderDetails.customerAverageRating;
+          createdOn = orderDetails.createdOn;
+          acceptedDate = orderDetails.acceptedDate;
+          status = orderDetails.status;
+          reference = orderDetails.reference;
+          price = orderDetails.price;
+          distance = orderDetails.distanceAwayInMetres ?? distance;
+          dispute = orderDetails.dispute;
+          offer = null;
+        } else {
+          final provider = postAddressAndFilesFutureProvider;
+          final asyncValue = ref.watch(provider(postId));
+          onRefresh = () => ref.refresh(provider(postId).future);
+
+          isLoading = asyncValue.isLoading;
+          address = asyncValue.valueOrNull?.customerAddress ?? address;
+          imageUrls = asyncValue.valueOrNull?.fileUris ?? imageUrls;
+          offer = asyncValue.valueOrNull?.offer;
+        }
 
       case RegularOrderStatus.$Created:
       case RegularOrderStatus.$PendingStartConfirmation:
