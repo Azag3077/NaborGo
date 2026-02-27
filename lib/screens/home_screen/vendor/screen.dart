@@ -149,6 +149,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
           final pendingAction = pendingActionAsync.valueOrNull;
           final doc = docAsync.value;
+          final isDocumentVerified = userProfile.isDocumentVerified == true;
           final stat = statAsync.value!;
           final feeds = commAsync.value!;
 
@@ -191,7 +192,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                     // Pending action - only show "All Caught Up" if documents are verified
                     if (pendingActionAsync.hasValue &&
                         pendingAction == null &&
-                        doc?.status.isApproved == true)
+                        (doc?.status.isApproved == true || isDocumentVerified))
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
                     // ====== ADVERT (SwiperView) ======
                     (() {
@@ -229,6 +230,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                             // This ensures vendors see the verification banner even if they haven't started
                             AnnouncementContainer(
                               doc: doc,
+                              isDocumentVerified: isDocumentVerified,
                               userId: userProfile.id,
                               onPressed: () =>
                                   mainNotifier.onAnnouncement(context, doc),
