@@ -332,7 +332,7 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
       ref.read(myPostTabProvider.notifier).updateStatus(arg, status);
     }
     if (ref.exists(communityTabProvider)) {
-      ref.read(communityTabProvider.notifier).updateStatus(arg, status);
+      ref.read(communityTabProvider.notifier).removeSingle(arg);
     }
   }
 
