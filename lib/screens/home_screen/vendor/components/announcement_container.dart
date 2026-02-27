@@ -16,11 +16,13 @@ class AnnouncementContainer extends StatefulWidget {
   const AnnouncementContainer({
     super.key,
     this.doc,
+    this.isDocumentVerified = false,
     required this.onPressed,
     required this.userId,
   });
 
   final Document? doc;
+  final bool isDocumentVerified;
   final VoidCallback onPressed;
   final String userId;
 
@@ -60,8 +62,14 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
   @override
   Widget build(BuildContext context) {
     final doc = widget.doc;
+    final isVerifiedFromProfile = widget.isDocumentVerified;
 
-    // If doc is null, it means the user hasn't started verification (NotFound error)
+    // If verified from profile, treat as approved regardless of doc payload.
+    if (isVerifiedFromProfile) {
+      return const SizedBox.shrink();
+    }
+
+    // If doc is null and not verified from profile, user hasn't started verification.
     final bool notStarted = doc == null;
 
     final bool allUploaded = (doc?.isIdDocUploaded == true) &&

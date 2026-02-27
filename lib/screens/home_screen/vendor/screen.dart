@@ -149,8 +149,12 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
           final pendingAction = pendingActionAsync.valueOrNull;
           final doc = docAsync.value;
+          final isDocumentVerified = userProfile.isDocumentVerified == true;
           final stat = statAsync.value!;
           final feeds = commAsync.value!;
+            final vendorVisibleFeeds = feeds.data
+              .where((feed) => feed.userId != userProfile.id)
+              .toList(growable: false);
 
           return Column(
             children: <Widget>[
@@ -163,7 +167,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
 
               Expanded(
                 child: PaginatedScrollView(
-                  data: feeds.data,
+                  data: vendorVisibleFeeds,
                   totalCount: feeds.totalCount,
                   onFetch: commNotifier.onFetch,
                   onRefresh: mainNotifier.refreshState,
@@ -191,7 +195,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                     // Pending action - only show "All Caught Up" if documents are verified
                     if (pendingActionAsync.hasValue &&
                         pendingAction == null &&
-                        doc?.status.isApproved == true)
+                        (doc?.status.isApproved == true || isDocumentVerified))
                       const SliverToBoxAdapter(child: VendorNoOrdersBanner()),
                     // ====== ADVERT (SwiperView) ======
                     (() {
@@ -229,6 +233,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                             // This ensures vendors see the verification banner even if they haven't started
                             AnnouncementContainer(
                               doc: doc,
+                              isDocumentVerified: isDocumentVerified,
                               userId: userProfile.id,
                               onPressed: () =>
                                   mainNotifier.onAnnouncement(context, doc),
@@ -268,7 +273,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                     SliverToBoxAdapter(child: 12.0.verticalSpace),
 
                     /// Feeds empty state
-                    if (feeds.data.isEmpty)
+                    if (vendorVisibleFeeds.isEmpty)
                       SliverToBoxAdapter(
                         child: Center(
                           child: Column(
@@ -321,7 +326,7 @@ class _VendorHomeScreenState extends ConsumerState<VendorHomeScreen>
                       )
                   ],
                   itemBuilder: (context, int index) {
-                    final details = feeds.data.elementAt(index);
+                    final details = vendorVisibleFeeds.elementAt(index);
 
                     return ViewerTaskDetailsCard(
                       taskDetails: details,

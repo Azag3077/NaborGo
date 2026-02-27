@@ -160,15 +160,9 @@ class FCMHelper {
         if (ctx != null) {
           final container = ProviderScope.containerOf(ctx, listen: false);
           
-          // Invalidate order list based on user role
-          final currentUser = container.read(userProfileProvider);
-          if (currentUser != null) {
-            if (currentUser.roleNames.first.isVendor) {
-              container.invalidate(vendorOrdersPageProvider);
-            } else {
-              container.invalidate(customerOrdersPageProvider);
-            }
-          }
+          // Invalidate both order lists because users can act in both flows.
+          container.invalidate(vendorOrdersPageProvider);
+          container.invalidate(customerOrdersPageProvider);
           
           final activeOrderId = container.read(activeOrderDetailsIdProvider);
           
@@ -199,7 +193,7 @@ class FCMHelper {
     final notifier = container.read(orderDetailsPageStateProvider(orderId).notifier);
     notifier.updateSilentlyReloading(true);
     
-    // Refresh the provider to fetch latest data
+    // Refresh providers to fetch latest data
     container.invalidate(customerRegularOrderDetailsAsyncNotifierProvider(
       RegularOrderProviderArg(orderId: orderId, fetchFull: false),
     ));
