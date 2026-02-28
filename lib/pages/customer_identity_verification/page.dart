@@ -74,9 +74,9 @@ class CustomerIdentityVerificationPage extends ConsumerWidget {
     dynamic notifier,
     Document? document,
   ) {
-    final bool allUploaded = (document?.isIdDocUploaded == true) &&
-        (document?.isPhotoFileUploaded == true) &&
-        (document?.isBvnUploaded == true);
+    final bool allUploaded = (document?.isBankUpdated == true) &&
+      (document?.isIdDocUploaded == true) &&
+      (document?.isPhotoFileUploaded == true);
 
     final bool isPending = allUploaded && (document?.status.isCreated == true);
 
@@ -132,7 +132,7 @@ class CustomerIdentityVerificationPage extends ConsumerWidget {
                     ),
                     4.0.verticalSpace,
                     Text(
-                      'Complete 4 quick steps to start helping',
+                      'Complete 3 quick steps to start helping',
                       style: TextStyle(
                         fontSize: 13.0.sp,
                         color: const Color(0xFF6B7280),
@@ -185,12 +185,6 @@ class CustomerIdentityVerificationPage extends ConsumerWidget {
             title: 'Face Photo',
             subtitle: 'Quick selfie verification',
             isCompleted: document?.isPhotoFileUploaded,
-          ),
-          _ListTile(
-            leadingImage: ImageAssetNames.idCard,
-            title: 'BVN',
-            subtitle: 'Bank Verification Number',
-            isCompleted: document?.isBvnUploaded,
           ),
           24.0.verticalSpace,
 

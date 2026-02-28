@@ -27,7 +27,7 @@ class _Provider {
 
     // Check what's already uploaded to determine if this is the last step
     final freshDoc = await DocumentsService.getDocuments();
-    final isLastStep = freshDoc != null && freshDoc.isPhotoFileUploaded && freshDoc.isBvnUploaded;
+    final isLastStep = freshDoc != null && freshDoc.isPhotoFileUploaded;
 
     showSpinnerDialog(context);
     final response = await DocumentsService.uploadDocTypeAndID(

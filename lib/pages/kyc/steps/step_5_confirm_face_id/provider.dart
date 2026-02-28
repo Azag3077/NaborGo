@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/spinner.dart';
-import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/router.dart';
 import '../../../../utils/snack_bar.dart';
 import '../../utils/kyc_success_handler.dart';
 import '../step_4a_capture_face_id_intro/provider.dart';
-import '../step_6_bvn/page.dart';
+import '../../../../data/network/api_services/documents.dart';
 
 final kycStep5ConfirmFaceIdPageProvider = Provider((ref) => _Provider(ref));
 
@@ -23,14 +22,10 @@ class _Provider {
   Future<void> onConfirm(BuildContext context) async {
     final state = _ref.read(kycStep5CaptureFaceIdIntroPageProvider);
 
-    // Check if BVN is already uploaded to determine if this is the last step
-    final freshDoc = await DocumentsService.getDocuments();
-    final isLastStep = freshDoc != null && freshDoc.isBvnUploaded;
-
     showSpinnerDialog(context);
     final response = await DocumentsService.documentsPhoto(
       state.imagePath!,
-      resetStatusToPendingVerification: isLastStep ? true : null,
+      resetStatusToPendingVerification: true,
     );
 
     if (!context.mounted) return;
@@ -44,12 +39,6 @@ class _Provider {
       );
     }
 
-    if (isLastStep) {
-      // BVN already uploaded, show success and go to home
-      return showKycSuccessAndNavigateHome(context, _ref);
-    } else {
-      // Navigate to BVN page
-      pushNamed(context, KycStep6BvnPage.routeName);
-    }
+    return showKycSuccessAndNavigateHome(context, _ref);
   }
 }

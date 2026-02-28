@@ -100,7 +100,6 @@ class _Notifier extends PostOrderDetailsBaseFamilyNotifier<_State, int> {
     final allDocsUploaded = document != null &&
         document.isIdDocUploaded &&
         document.isPhotoFileUploaded &&
-        document.isBvnUploaded &&
         document.isBankUpdated;
 
     String title;

@@ -21,8 +21,7 @@ class KycGetStartedPage extends ConsumerWidget {
     final notifier = ref.read(kycGetStartedPageProvider);
 
     final bool allUploaded = (document?.isIdDocUploaded == true) &&
-        (document?.isPhotoFileUploaded == true) &&
-        (document?.isBvnUploaded == true);
+        (document?.isPhotoFileUploaded == true);
 
     final bool isPending = allUploaded && (document?.status.isCreated == true);
 
@@ -84,8 +83,6 @@ class KycGetStartedPage extends ConsumerWidget {
               _ProgressDot(isCompleted: document?.isIdDocUploaded ?? false),
               _ProgressLine(isCompleted: document?.isIdDocUploaded ?? false),
               _ProgressDot(isCompleted: document?.isPhotoFileUploaded ?? false),
-              _ProgressLine(isCompleted: document?.isPhotoFileUploaded ?? false),
-              _ProgressDot(isCompleted: document?.isBvnUploaded ?? false),
             ],
           ),
           20.0.verticalSpace,
@@ -107,13 +104,6 @@ class KycGetStartedPage extends ConsumerWidget {
             stepNumber: 2,
           ),
           12.0.verticalSpace,
-          _VerificationCard(
-            leadingImage: ImageAssetNames.idCard,
-            title: 'Bank Verification Number',
-            subtitle: 'Verify your BVN for final confirmation',
-            isCompleted: document?.isBvnUploaded,
-            stepNumber: 3,
-          ),
           24.0.verticalSpace,
           
           if (isPending)

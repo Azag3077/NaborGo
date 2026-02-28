@@ -12,7 +12,6 @@ import '../pages/customer_identity_verification/steps/step1_bank_details/page.da
 import '../pages/customer_identity_verification/steps/step2_id_capture/page.dart';
 import '../pages/customer_identity_verification/steps/step2_id_document/page.dart';
 import '../pages/customer_identity_verification/steps/step3_face_photo/page.dart';
-import '../pages/customer_identity_verification/steps/step4_bvn/page.dart';
 import '../pages/dispute/page.dart';
 import '../pages/edit_profile/page.dart';
 import '../pages/helper_profile_preview/page.dart';
@@ -25,7 +24,6 @@ import '../pages/kyc/steps/step_3_confirm_id_photos/page.dart';
 import '../pages/kyc/steps/step_4a_capture_face_id_intro/page.dart';
 import '../pages/kyc/steps/step_4b_capture_face/page.dart';
 import '../pages/kyc/steps/step_5_confirm_face_id/page.dart';
-import '../pages/kyc/steps/step_6_bvn/page.dart';
 import '../pages/login/page.dart';
 import '../pages/notification/page.dart';
 import '../pages/onboarding/page.dart';
@@ -77,7 +75,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
   VerifyOtpPage.routeName: (context) => const VerifyOtpPage(),
   KycStep5ConfirmFaceIdPage.routeName: (context) =>
       const KycStep5ConfirmFaceIdPage(),
-  KycStep6BvnPage.routeName: (context) => const KycStep6BvnPage(),
   NotificationPage.routeName: (context) => const NotificationPage(),
   EditProfileScreen.routeName: (context) => const EditProfileScreen(),
   ProfileScreen.routeName: (context) => const ProfileScreen(),
@@ -116,8 +113,6 @@ Map<String, WidgetBuilder> appRoutes = <String, WidgetBuilder>{
       const CustomerVerificationStep2IdCapturePage(),
   CustomerVerificationStep3FacePhotoPage.routeName: (_) =>
       const CustomerVerificationStep3FacePhotoPage(),
-  CustomerVerificationStep4BvnPage.routeName: (_) =>
-      const CustomerVerificationStep4BvnPage(),
 
   ///
   AppRoutes.otpVerification.routeName: (context) =>

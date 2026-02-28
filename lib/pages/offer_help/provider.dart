@@ -188,7 +188,6 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     final allDocsUploaded = document != null &&
         document.isIdDocUploaded &&
         document.isPhotoFileUploaded &&
-        document.isBvnUploaded &&
         document.isBankUpdated;
 
     String title;

@@ -12,7 +12,6 @@ import '../../../../core/extensions/animation.dart';
 import '../../../../data/network/api_services/documents.dart';
 import '../../../../routers/app_routes.dart';
 import '../../../../utils/snack_bar.dart';
-import '../step4_bvn/page.dart';
 
 final _photoPathProvider = StateProvider.autoDispose<String?>((_) => null);
 
@@ -37,7 +36,7 @@ class CustomerVerificationStep3FacePhotoPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Step 3 of 4',
+                        'Step 3 of 3',
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w500,
@@ -81,7 +80,7 @@ class CustomerVerificationStep3FacePhotoPage extends ConsumerWidget {
                   ),
                   child: Center(
                     child: Text(
-                      '75%',
+                      '100%',
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w800,
@@ -103,7 +102,7 @@ class CustomerVerificationStep3FacePhotoPage extends ConsumerWidget {
                   ),
                 ),
                 FractionallySizedBox(
-                  widthFactor: 0.75,
+                  widthFactor: 1.0,
                   child: Container(
                     height: 8.h,
                     decoration: BoxDecoration(
@@ -269,7 +268,10 @@ class CustomerVerificationStep3FacePhotoPage extends ConsumerWidget {
   ) async {
     showSpinnerDialog(context);
 
-    final result = await DocumentsService.documentsPhoto(photoPath);
+    final result = await DocumentsService.documentsPhoto(
+      photoPath,
+      resetStatusToPendingVerification: true,
+    );
 
     if (!context.mounted) return;
     pop(context);
@@ -279,6 +281,11 @@ class CustomerVerificationStep3FacePhotoPage extends ConsumerWidget {
       return;
     }
 
-    pushNamed(context, CustomerVerificationStep4BvnPage.routeName);
+    showSnackBar(
+      'Identity verification submitted successfully! We\'ll review your documents and notify you once approved.',
+      SnackBarType.success,
+    );
+
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }

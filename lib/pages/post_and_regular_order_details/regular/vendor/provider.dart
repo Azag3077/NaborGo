@@ -365,7 +365,6 @@ class VendorRegularOrderDetailsNotifier extends VendorRegularOrderNotifier<
     final allDocsUploaded = document != null &&
         document.isIdDocUploaded &&
         document.isPhotoFileUploaded &&
-        document.isBvnUploaded &&
         document.isBankUpdated;
 
     String title;

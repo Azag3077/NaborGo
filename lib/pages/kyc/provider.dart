@@ -5,7 +5,6 @@ import '../../data/models/documents.dart';
 import '../../routers/app_routes.dart';
 import 'steps/step1_doc_type/page.dart';
 import 'steps/step_4a_capture_face_id_intro/page.dart';
-import 'steps/step_6_bvn/page.dart';
 
 final kycGetStartedPageProvider = Provider((_) => _Provider());
 
@@ -18,7 +17,7 @@ class _Provider {
     } else if (!document.isPhotoFileUploaded) {
       routeName = KycStep4aCaptureFaceIdIntroPage.routeName;
     } else {
-      routeName = KycStep6BvnPage.routeName;
+      routeName = KycStep4aCaptureFaceIdIntroPage.routeName;
     }
 
     pushNamed(context, routeName);

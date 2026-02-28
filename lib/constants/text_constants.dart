@@ -283,7 +283,6 @@ class Work4MeText {
   static const bankAccountDetails = 'Bank Account Details';
   static const bankAccountDetailsSub =
       'Please enter your account details for payments.';
-  static const bvn = 'BVN';
   static const accountName = 'Account Name';
   static const bankName = 'Bank Name';
 
