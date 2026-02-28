@@ -61,17 +61,6 @@ class Validator {
     return null;
   }
 
-  static String? validateBVN(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter bank verification number';
-    }
-
-    if (value.trim().length != 11) {
-      return 'Bank verification number should be 11 in length';
-    }
-    return null;
-  }
-
   static String? validateAccountNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your account number';
@@ -163,16 +152,6 @@ class Validator {
       return 'Amount cannot be the same with previous value';
     }
 
-    return null;
-  }
-
-  static String? bvn(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your BVN';
-    }
-    if (value.length != 11) {
-      return 'BVN should be 11 in length';
-    }
     return null;
   }
 

@@ -5,7 +5,6 @@ import '../../data/models/documents.dart';
 import '../../routers/app_routes.dart';
 import 'steps/step1_bank_details/page.dart';
 import 'steps/step3_face_photo/page.dart';
-import 'steps/step4_bvn/page.dart';
 
 final customerVerificationProvider = Provider((_) => _Provider());
 
@@ -20,11 +19,8 @@ class _Provider {
       routeName = CustomerVerificationStep1BankDetailsPage.routeName;
     } else if (!document.isPhotoFileUploaded) {
       routeName = CustomerVerificationStep3FacePhotoPage.routeName;
-    } else if (!document.isBvnUploaded) {
-      routeName = CustomerVerificationStep4BvnPage.routeName;
     } else {
-      // All documents uploaded, shouldn't reach here but default to bank
-      routeName = CustomerVerificationStep1BankDetailsPage.routeName;
+      routeName = CustomerVerificationStep3FacePhotoPage.routeName;
     }
 
     pushNamed(context, routeName);

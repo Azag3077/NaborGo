@@ -73,8 +73,7 @@ class _AnnouncementContainerState extends State<AnnouncementContainer> {
     final bool notStarted = doc == null;
 
     final bool allUploaded = (doc?.isIdDocUploaded == true) &&
-        (doc?.isPhotoFileUploaded == true) &&
-        (doc?.isBvnUploaded == true);
+      (doc?.isPhotoFileUploaded == true);
 
     final bool isPendingReview = allUploaded && (doc?.status.isCreated == true);
     final bool isRejected = doc?.status.isRejected == true;

@@ -18,7 +18,7 @@ class KycPageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const totalSteps = 6;
+    const totalSteps = 5;
 
     return Column(
       spacing: 4.0.w,

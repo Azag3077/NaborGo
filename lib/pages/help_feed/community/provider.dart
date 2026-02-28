@@ -183,7 +183,6 @@ class _AsyncNotifier extends FeedBaseNotifier<PostDetails> {
     final allDocsUploaded = document != null &&
         document.isIdDocUploaded &&
         document.isPhotoFileUploaded &&
-        document.isBvnUploaded &&
         document.isBankUpdated;
 
     String title;

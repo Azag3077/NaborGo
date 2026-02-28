@@ -40,22 +40,6 @@ abstract class DocumentsService {
     }
   }
 
-  static Future<ApiResponse> documentsBvn(
-    String bvn, {
-    bool? resetStatusToPendingVerification,
-  }) async {
-    try {
-      await DioClient.dio.put('/documents/me/bvn', data: {
-        'bvn': bvn,
-        if (resetStatusToPendingVerification != null)
-          'ResetStatusToPendingVerification': resetStatusToPendingVerification,
-      });
-      return ApiResponse(data: true);
-    } on DioException catch (err) {
-      return ApiResponse(error: err.error as ApiError);
-    }
-  }
-
   static Future<ApiResponse> documentsPhoto(
     String filePath, {
     bool? resetStatusToPendingVerification,

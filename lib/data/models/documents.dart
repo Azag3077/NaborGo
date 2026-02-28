@@ -5,7 +5,6 @@ class Document {
     required this.status,
     required this.isIdDocUploaded,
     required this.isPhotoFileUploaded,
-    required this.isBvnUploaded,
     required this.isBankUpdated,
     this.updatedOn,
   });
@@ -13,7 +12,6 @@ class Document {
   final ApprovalStatus status;
   final bool isIdDocUploaded;
   final bool isPhotoFileUploaded;
-  final bool isBvnUploaded;
   final bool isBankUpdated;
   final DateTime? updatedOn;
 
@@ -22,7 +20,6 @@ class Document {
       status: ApprovalStatus.parse(json['approvalStatus']),
       isIdDocUploaded: json['isIdentificationDocumentUploaded'],
       isPhotoFileUploaded: json['isPhotoFileUploaded'],
-      isBvnUploaded: json['isBvnUploaded'],
       isBankUpdated: json['isBankUpdated'] ?? false,
       updatedOn: json['updatedOn'] == null
           ? null
