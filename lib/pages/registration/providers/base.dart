@@ -9,6 +9,7 @@ import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
 import '../../../main.dart';
+import '../../../utils/validators.dart';
 import '../../../utils/snack_bar.dart';
 import 'customer.dart';
 
@@ -292,8 +293,27 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       phoneVerificationMode: mode ?? state.phoneVerificationMode,
     );
 
+    String? normalizedPhone;
+    if (!isEmail) {
+      normalizedPhone = Validator.normalizeNigerianPhone(state.phone);
+      if (normalizedPhone == null) {
+        state = state.copyWith(isLoading: false);
+        if (context.mounted) {
+          showSnackBar(
+            'Enter a valid Nigerian phone number',
+            SnackBarType.error,
+          );
+        }
+        return;
+      }
+
+      if (normalizedPhone != state.phone) {
+        state = state.copyWith(phone: normalizedPhone);
+      }
+    }
+
     final response = await _verificationController.create(
-      userName: isEmail ? state.email! : state.phone!,
+      userName: isEmail ? state.email! : normalizedPhone!,
       isEmail: isEmail,
       forNewUser: forNewUser,
       phoneVerificationMode: mode ?? state.phoneVerificationMode,

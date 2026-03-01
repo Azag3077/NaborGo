@@ -3,6 +3,29 @@
 import '../core/extensions/string.dart';
 
 class Validator {
+  static int nigerianPhoneMaxLength(String? value) {
+    final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('0')) {
+      return 11;
+    }
+    return 10;
+  }
+
+  static String? normalizeNigerianPhone(String? value) {
+    final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return null;
+
+    if (digits.length == 10 && !digits.startsWith('0')) {
+      return '0$digits';
+    }
+
+    if (digits.length == 11 && digits.startsWith('0')) {
+      return digits;
+    }
+
+    return null;
+  }
+
   static String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
@@ -55,8 +78,8 @@ class Validator {
       return 'Please enter your phone number';
     }
 
-    if (value.trim().length != 11) {
-      return 'Phone number should be 11 in length';
+    if (normalizeNigerianPhone(value) == null) {
+      return 'Enter a valid Nigerian phone number';
     }
     return null;
   }

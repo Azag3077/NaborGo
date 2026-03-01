@@ -119,8 +119,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     if (args.role.isVendor) {
       if (args.authType.isEmail) {
         // Email vendors: show abandon on early onboarding gates only.
-        // Later vendor steps should allow stepping back (e.g. step 8 -> step 7).
-        return index == 2 || index == 3 || index == 5;
+        // Later vendor steps should allow stepping back (e.g. phone -> basic details).
+        return index == 2 || index == 5;
       }
 
       // Social/phone vendors: show abandon only on first post-verification step.
@@ -128,8 +128,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
     }
 
     if (args.authType.isEmail) {
-      // Email customers have no multi-step vendor tail.
-      return index == 2 || index == 3;
+      // For email customers, phone step should allow navigating back to basic details.
+      return index == 2;
     }
 
     // Social/phone customers: keep existing behavior for post-verification.

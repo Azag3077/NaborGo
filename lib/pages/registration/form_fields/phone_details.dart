@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../components/app_buttons.dart';
 import '../../../components/text.dart';
 import '../../../components/text_fields.dart';
 import '../../../constants/color_constants.dart';
 import '../../../core/extensions/animation.dart';
 import '../../../data/enums.dart';
-import '../../../data/network/constants.dart';
 import '../../../data/network/api_services/verification_codes.dart';
+import '../../../data/network/constants.dart';
+import '../../../utils/validators.dart';
 import '../providers/base.dart';
 
 class PhoneDetailsView extends ConsumerWidget {
@@ -23,6 +23,10 @@ class PhoneDetailsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(registrationPageProvider);
     final notifier = ref.read(registrationPageProvider.notifier);
+    final currentPhoneInput = state.phone ?? phone;
+    final normalizedPhone = Validator.normalizeNigerianPhone(currentPhoneInput);
+    final phoneMaxLength = Validator.nigerianPhoneMaxLength(currentPhoneInput);
+    final canContinue = normalizedPhone != null;
 
     return Scaffold(
       body: ListView(
@@ -34,10 +38,11 @@ class PhoneDetailsView extends ConsumerWidget {
           AutofillGroup(
             child: CustomTextFormField(
               label: 'Phone',
-              hintText: 'Enter phone',
-              labelIcon: Icons.phone,
+              hintText: '8012345678',
+              showFixedPrefix: true,
+              fixedPrefixText: '+234',
               keyboardType: TextInputType.phone,
-              maxLength: 11,
+              maxLength: phoneMaxLength,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               autofillHints: const [AutofillHints.telephoneNumber],
               initialValue: state.phone ?? phone,
@@ -46,7 +51,6 @@ class PhoneDetailsView extends ConsumerWidget {
             ),
           ),
           24.0.verticalSpace,
-          // Verification Method Selector
           Text(
             'Send verification code via',
             style: TextStyle(
@@ -63,7 +67,8 @@ class PhoneDetailsView extends ConsumerWidget {
                   label: 'SMS',
                   icon: Icons.sms_outlined,
                   isSelected: state.phoneVerificationMode == PhoneVerificationMode.sms,
-                  onTap: () => notifier.updatePhoneVerificationMode(PhoneVerificationMode.sms),
+                  onTap: () =>
+                      notifier.updatePhoneVerificationMode(PhoneVerificationMode.sms),
                 ),
               ),
               12.0.horizontalSpace,
@@ -72,7 +77,8 @@ class PhoneDetailsView extends ConsumerWidget {
                   label: 'WhatsApp',
                   icon: Icons.chat_outlined,
                   isSelected: state.phoneVerificationMode == PhoneVerificationMode.whatsapp,
-                  onTap: () => notifier.updatePhoneVerificationMode(PhoneVerificationMode.whatsapp),
+                  onTap: () => notifier
+                      .updatePhoneVerificationMode(PhoneVerificationMode.whatsapp),
                 ),
               ),
             ],
@@ -83,7 +89,7 @@ class PhoneDetailsView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(6.0.r),
               boxShadow: [
                 BoxShadow(
-                  color: (state.phone ?? phone)?.length != 11
+                  color: !canContinue
                       ? Colors.transparent
                       : const Color(0xFF066DD1).withOpacity(0.3),
                   blurRadius: 12,
@@ -92,9 +98,12 @@ class PhoneDetailsView extends ConsumerWidget {
               ],
             ),
             child: FilledButton(
-              onPressed: (state.phone ?? phone)?.length != 11
+              onPressed: !canContinue
                   ? null
-                  : () => notifier.onSendVerification(context, false, true),
+                  : () {
+                      notifier.onPhoneChanged(normalizedPhone!);
+                      notifier.onSendVerification(context, false, true);
+                    },
               style: FilledButton.styleFrom(
                 padding:
                     EdgeInsets.symmetric(vertical: 16.0.h, horizontal: 24.0.w),

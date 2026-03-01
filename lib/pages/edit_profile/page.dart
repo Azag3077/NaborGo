@@ -54,7 +54,7 @@ class EditProfileScreen extends ConsumerWidget {
       fieldLabel = 'Phone number';
       fieldHintText = 'Enter ${value.isEmpty ? '' : 'new '}phone number';
       keyboardType = TextInputType.phone;
-      maxLength = 11;
+      maxLength = Validator.nigerianPhoneMaxLength(state.text);
       inputFormatters = [FilteringTextInputFormatter.digitsOnly];
       validator = Validator.validatePhoneNumber;
     }
@@ -142,6 +142,8 @@ class EditProfileScreen extends ConsumerWidget {
               labelIcon: isEmail ? Icons.email_outlined : Icons.phone_outlined,
               hintText: fieldHintText,
               keyboardType: keyboardType,
+              showFixedPrefix: !isEmail,
+              fixedPrefixText: '+234',
               autofillHints: autofillHints,
               maxLength: maxLength,
               inputFormatters: inputFormatters,

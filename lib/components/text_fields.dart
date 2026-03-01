@@ -46,6 +46,9 @@ class CustomTextFormField extends StatefulWidget {
     this.contentPadding,
     this.autofillHints = const <String>[],
     this.alignLabelWithHint = false,
+    this.showFixedPrefix = false,
+    this.fixedPrefixText = '+234',
+    this.fixedPrefixHelperText = 'Nigeria only for now',
   }) : margin = margin ?? const EdgeInsets.only(bottom: 16);
   final FocusNode? focusNode;
   final Color? borderColor;
@@ -82,6 +85,9 @@ class CustomTextFormField extends StatefulWidget {
   final IconData? labelIcon;
   final Iterable<String>? autofillHints;
   final bool alignLabelWithHint;
+  final bool showFixedPrefix;
+  final String fixedPrefixText;
+  final String? fixedPrefixHelperText;
   
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -231,43 +237,82 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     letterSpacing: 0.3,
                     height: 1.5,
                   ),
-                  prefixIcon: widget.prefixIcon ?? (widget.labelIcon != null 
-                    ? Padding(
-                        padding: EdgeInsets.only(left: 12.0.w, right: 12.0.w),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
-                          padding: EdgeInsets.all(8.0.w),
-                          decoration: BoxDecoration(
-                            color: _isFocused 
-                                ? epicBlue.withOpacity(0.08)
-                                : const Color(0xFFF3F4F6),
-                            borderRadius: BorderRadius.circular(10.0.r),
-                            border: Border.all(
-                              color: _isFocused
-                                  ? epicBlue.withOpacity(0.15)
-                                  : Colors.transparent,
-                              width: 1.5.w,
-                            ),
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: Icon(
-                              widget.labelIcon,
-                              key: ValueKey(_isFocused),
-                              size: 20.0.sp,
-                              color: iconColor,
-                            ),
-                          ),
-                        ),
-                      )
-                    : null),
+                  prefixIcon: widget.prefixIcon ??
+                      (widget.showFixedPrefix
+                          ? Padding(
+                              padding: EdgeInsets.only(left: 10.0.w, right: 8.0.w),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10.0.r),
+                                  onTap: widget.fixedPrefixHelperText == null
+                                      ? null
+                                      : () => _showFixedPrefixHelper(context),
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.0.w,
+                                      vertical: 10.0.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF3F4F6),
+                                      borderRadius: BorderRadius.circular(10.0.r),
+                                      border: Border.all(
+                                        color: const Color(0xFFE5E7EB),
+                                        width: 1.0.w,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      widget.fixedPrefixText,
+                                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                                        color: const Color(0xFF6B7280),
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14.0.spMin,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : (widget.labelIcon != null
+                              ? Padding(
+                                  padding: EdgeInsets.only(left: 12.0.w, right: 12.0.w),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeInOut,
+                                    padding: EdgeInsets.all(8.0.w),
+                                    decoration: BoxDecoration(
+                                      color: _isFocused
+                                          ? epicBlue.withOpacity(0.08)
+                                          : const Color(0xFFF3F4F6),
+                                      borderRadius: BorderRadius.circular(10.0.r),
+                                      border: Border.all(
+                                        color: _isFocused
+                                            ? epicBlue.withOpacity(0.15)
+                                            : Colors.transparent,
+                                        width: 1.5.w,
+                                      ),
+                                    ),
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 200),
+                                      child: Icon(
+                                        widget.labelIcon,
+                                        key: ValueKey(_isFocused),
+                                        size: 20.0.sp,
+                                        color: iconColor,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : null)),
                   suffixIcon: widget.suffixIcon,
                   prefixIconConstraints:
-                      widget.prefixIconConstraints ?? BoxConstraints(minWidth: 48.0.w),
+                      widget.prefixIconConstraints ??
+                          BoxConstraints(minWidth: widget.showFixedPrefix ? 86.0.w : 48.0.w),
                   suffixIconConstraints: BoxConstraints(minWidth: 48.0.w),
                   contentPadding: widget.contentPadding ?? EdgeInsets.symmetric(
-                    horizontal: widget.labelIcon != null ? 0 : 18.0.w,
+                    horizontal:
+                        (widget.labelIcon != null || widget.showFixedPrefix) ? 0 : 18.0.w,
                     vertical: 17.0.h,
                   ),
                   filled: true,
@@ -366,6 +411,55 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   void _onSubmitted(FormFieldState<String> state) => state.validate();
 
   void _onTapOutside() => FocusManager.instance.primaryFocus?.unfocus();
+
+  void _showFixedPrefixHelper(BuildContext context) {
+    final helperText = widget.fixedPrefixHelperText;
+    if (helperText == null || helperText.trim().isEmpty) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          elevation: 0,
+          backgroundColor: const Color(0xFF111827),
+          margin: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 12.0.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0.r),
+          ),
+          duration: const Duration(seconds: 2),
+          content: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(4.0.w),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(999.0.r),
+                ),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 14.0.sp,
+                  color: Colors.white,
+                ),
+              ),
+              SizedBox(width: 8.0.w),
+              Expanded(
+                child: Text(
+                  helperText,
+                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13.0.spMin,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+  }
 }
 
 class ChevronButton extends StatelessWidget {
