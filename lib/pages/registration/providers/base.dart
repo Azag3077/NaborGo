@@ -328,8 +328,18 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
 
     if (response.hasError) {
+      final backendMessage = response.error!.message.trim();
+      final lowerMessage = backendMessage.toLowerCase();
+
+      final message =
+          lowerMessage.contains('the email or phone number is invalid')
+              ? (isEmail
+                  ? 'The email address is invalid.'
+                  : 'The phone number is invalid.')
+              : backendMessage;
+
       return showSnackBar(
-        response.error!.message,
+        message,
         SnackBarType.error,
       );
     }

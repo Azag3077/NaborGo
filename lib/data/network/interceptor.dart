@@ -376,23 +376,27 @@ class CustomInterceptor extends Interceptor {
 
       case DioExceptionType.badResponse:
         if (err.response?.data is Map) {
-          title = err.response?.data['title'] ?? 'Unknown error';
-          final backendMessage =
-              err.response?.data['Message'] ?? 'An unknown error occurred';
-          errors = err.response?.data['errors'];
-          type = err.response?.data['ErrorType'];
+          final data = Map<String, dynamic>.from(err.response!.data as Map);
+          title = data['title']?.toString() ?? 'Unknown error';
+          final backendMessage = _extractBackendMessage(data);
+          errors = _extractErrors(data);
+          type = data['ErrorType']?.toString();
+          final validationMessage = _extractValidationMessage(errors);
 
           // Only show backend message if ErrorType is "Client"
           // For other error types (ApplicationError, ServerError, etc.), show generic message
           if (type != null && type.toLowerCase() == 'needsfurtheraction') {
-            message = backendMessage;
-          }
-          else if (type != null && type.toLowerCase() == 'notfound') {
+            message = backendMessage ??
+                validationMessage ??
+                (title.isNotEmpty ? title : 'Something went wrong. Please try again.');
+          } else if (type != null && type.toLowerCase() == 'notfound') {
             message = 'Something went wrong. Please try again.';
           } else {
-            message = backendMessage.isNotEmpty
-                ? backendMessage
-                : 'Something went wrong. Please try again later.';
+            message = backendMessage ??
+                validationMessage ??
+                (title.isNotEmpty
+                    ? title
+                    : 'Something went wrong. Please try again later.');
           }
         } else {
           final msg = err.response?.data;
@@ -427,5 +431,54 @@ class CustomInterceptor extends Interceptor {
     );
 
     return error;
+  }
+
+  String? _extractBackendMessage(Map<String, dynamic> data) {
+    final candidates = [
+      data['Message'],
+      data['message'],
+      data['detail'],
+      data['Detail'],
+    ];
+
+    for (final candidate in candidates) {
+      if (candidate is String) {
+        final text = candidate.trim();
+        if (text.isNotEmpty) return text;
+      }
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic>? _extractErrors(Map<String, dynamic> data) {
+    final rawErrors = data['errors'];
+    if (rawErrors is Map) {
+      return Map<String, dynamic>.from(rawErrors);
+    }
+
+    return null;
+  }
+
+  String? _extractValidationMessage(Map<String, dynamic>? errors) {
+    if (errors == null || errors.isEmpty) return null;
+
+    for (final value in errors.values) {
+      if (value is String) {
+        final msg = value.trim();
+        if (msg.isNotEmpty) return msg;
+      }
+
+      if (value is List) {
+        for (final item in value) {
+          if (item is String) {
+            final msg = item.trim();
+            if (msg.isNotEmpty) return msg;
+          }
+        }
+      }
+    }
+
+    return null;
   }
 }
