@@ -165,11 +165,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void togglePasswordVisibility() =>
       state = state.copyWith(obscurePassword: !state.obscurePassword);
 
-  void onEmailCodeChanged(String text) =>
-      state = state.copyWith(emailCode: text);
+  void onEmailCodeChanged(String text) {
+    if (text == state.emailCode) return;
+    state = state.copyWith(emailCode: text);
+  }
 
-  void onPhoneCodeChanged(String? value) =>
-      state = state.copyWith(phoneCode: value?.trim());
+  void onPhoneCodeChanged(String? value) {
+    final phoneCode = value?.trim() ?? '';
+    if (phoneCode == state.phoneCode) return;
+    state = state.copyWith(phoneCode: phoneCode);
+  }
 
   void onFirstnameChanged(String? value) =>
       state = state.copyWith(firstname: value?.trim());
