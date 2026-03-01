@@ -9,6 +9,7 @@ import '../../../data/enums.dart';
 import '../../../data/network/api_services/verification_codes.dart';
 import '../../../routers/router.dart';
 import '../../../main.dart';
+import '../../../utils/validators.dart';
 import '../../../utils/snack_bar.dart';
 import 'customer.dart';
 
@@ -164,11 +165,16 @@ class _Notifier extends AutoDisposeNotifier<_State> {
   void togglePasswordVisibility() =>
       state = state.copyWith(obscurePassword: !state.obscurePassword);
 
-  void onEmailCodeChanged(String text) =>
-      state = state.copyWith(emailCode: text);
+  void onEmailCodeChanged(String text) {
+    if (text == state.emailCode) return;
+    state = state.copyWith(emailCode: text);
+  }
 
-  void onPhoneCodeChanged(String? value) =>
-      state = state.copyWith(phoneCode: value?.trim());
+  void onPhoneCodeChanged(String? value) {
+    final phoneCode = value?.trim() ?? '';
+    if (phoneCode == state.phoneCode) return;
+    state = state.copyWith(phoneCode: phoneCode);
+  }
 
   void onFirstnameChanged(String? value) =>
       state = state.copyWith(firstname: value?.trim());
@@ -292,8 +298,27 @@ class _Notifier extends AutoDisposeNotifier<_State> {
       phoneVerificationMode: mode ?? state.phoneVerificationMode,
     );
 
+    String? normalizedPhone;
+    if (!isEmail) {
+      normalizedPhone = Validator.normalizeNigerianPhone(state.phone);
+      if (normalizedPhone == null) {
+        state = state.copyWith(isLoading: false);
+        if (context.mounted) {
+          showSnackBar(
+            'Enter a valid Nigerian phone number',
+            SnackBarType.error,
+          );
+        }
+        return;
+      }
+
+      if (normalizedPhone != state.phone) {
+        state = state.copyWith(phone: normalizedPhone);
+      }
+    }
+
     final response = await _verificationController.create(
-      userName: isEmail ? state.email! : state.phone!,
+      userName: isEmail ? state.email! : normalizedPhone!,
       isEmail: isEmail,
       forNewUser: forNewUser,
       phoneVerificationMode: mode ?? state.phoneVerificationMode,
@@ -303,8 +328,18 @@ class _Notifier extends AutoDisposeNotifier<_State> {
     if (!context.mounted) return;
 
     if (response.hasError) {
+      final backendMessage = response.error!.message.trim();
+      final lowerMessage = backendMessage.toLowerCase();
+
+      final message =
+          lowerMessage.contains('the email or phone number is invalid')
+              ? (isEmail
+                  ? 'The email address is invalid.'
+                  : 'The phone number is invalid.')
+              : backendMessage;
+
       return showSnackBar(
-        response.error!.message,
+        message,
         SnackBarType.error,
       );
     }

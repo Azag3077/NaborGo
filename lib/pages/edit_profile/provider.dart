@@ -8,6 +8,7 @@ import '../../data/network/api_services/user.dart';
 import '../../routers/app_routes.dart';
 import '../../utils/providers.dart';
 import '../../utils/snack_bar.dart';
+import '../../utils/validators.dart';
 import '../verify_otp/page.dart';
 
 class _State {
@@ -50,11 +51,23 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
     GlobalKey<FormState> formKey,
   ) async {
     if (!formKey.currentState!.validate()) return;
+    final isEmail = state.text.isEmail;
+    final normalizedText = isEmail
+        ? state.text.trim()
+        : Validator.normalizeNigerianPhone(state.text);
+
+    if (!isEmail && normalizedText == null) {
+      showSnackBar(
+        'Enter a valid Nigerian phone number',
+        SnackBarType.error,
+      );
+      return;
+    }
 
     showSpinnerDialog(context, canPop: false);
 
     final response = await UserApiService.changeEmailOrPhoneNumber(
-      text: state.text,
+      text: normalizedText!,
       password: state.password,
     );
 
@@ -73,7 +86,7 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
         context,
         VerifyOtpPage.routeName,
         arguments: VerifyOtpPageArgs(
-          provider: state.text,
+          provider: normalizedText,
           password: state.password,
           forNewUser: false,
           expirationSeconds: response.data ?? 60, // Use server value or default to 60s
@@ -85,7 +98,7 @@ class CustomerEditProfileNotifier extends StateNotifier<_State> {
       // Only show success and update if OTP was verified
       if (user is! UserProfile) return;
 
-      final name = state.text.isEmail ? 'Email' : 'Phone number';
+      final name = isEmail ? 'Email' : 'Phone number';
       
       // Update the user profile first
       _ref.read(userProfileProvider.notifier).state = user;
