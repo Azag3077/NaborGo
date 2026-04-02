@@ -11,11 +11,40 @@ void handleDeepLink(Uri? uri) {
 
   final segments = uri.pathSegments;
   if (segments.isEmpty) return;
-  // 'posts' or 'orders'
-  final id = segments[0]; // Could be int (post) or string (UUID for orders)
 
-  if (uri.host == 'item') {
-    final postId = int.tryParse(id);
+  String? postIdRaw;
+  String? orderId;
+
+  // Supports custom-scheme forms like myapp://item/:id and myapp://order/:id.
+  if (uri.host == 'item' || uri.host == 'order') {
+    final id = segments.first;
+    if (uri.host == 'item') {
+      postIdRaw = id;
+    }
+    if (uri.host == 'order') {
+      orderId = id;
+    }
+  }
+
+  // Supports app/universal links like https://<domain>/deeplinks/posts/:id
+  // and https://<domain>/deeplinks/orders/:id where host is the web domain.
+  if (postIdRaw == null &&
+      orderId == null &&
+      segments.length >= 3 &&
+      segments[0] == 'deeplinks') {
+    final type = segments[1];
+    final id = segments[2];
+
+    if (type == 'posts') {
+      postIdRaw = id;
+    }
+    if (type == 'orders') {
+      orderId = id;
+    }
+  }
+
+  if (postIdRaw != null) {
+    final postId = int.tryParse(postIdRaw);
     if (postId == null) return;
 
     pushNamed(
@@ -31,14 +60,15 @@ void handleDeepLink(Uri? uri) {
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
-  } else if (uri.host == 'order') {
+  } else if (orderId != null) {
     pushNamed(
       ctx,
       OrderDetailsPageBuilder.routeName,
       arguments: OrderDetailsPageBuilderArgs(
-        postId: id,
+        postId: orderId,
         isRegularOrder: true,
-        isOwnedByCurrentUser: true,
+        // UNKNOWN AT THIS POINT
+        isOwnedByCurrentUser: false,
         routedFrom: PostOrderDetailsRoutedFrom.notification,
       ),
     );
