@@ -33,6 +33,13 @@ class CustomerHomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final VoidCallback onBellIcon;
   final int notificationCount;
 
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
   @override
   Size get preferredSize =>
       Size.fromHeight((toolbarHeight ?? kToolbarHeight) + 40.h);

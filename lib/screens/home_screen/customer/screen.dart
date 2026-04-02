@@ -331,7 +331,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                                         ),
                                         6.horizontalSpace,
                                         Text(
-                                          'See how you can help your neighbors',
+                                          'Neighbor requests near you',
                                           style: TextStyle(
                                             fontSize: 12.sp,
                                             fontWeight: FontWeight.w500,
@@ -384,7 +384,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                                             style:
                                                 Work4MeTextStyle.body2SemiBold),
                                         2.verticalSpace,
-                                        Text('Answer community requests',
+                                        Text('Answer requests & get paid',
                                             style: Work4MeTextStyle
                                                 .caption2Regular),
                                       ],
