@@ -304,7 +304,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen>
                     SliverToBoxAdapter(
                       child: Column(
                         children: [
-                          if (feeds.data.isNotEmpty) ...[
+                          ...[
                             8.verticalSpace,
                             Container(
                               color: Colors.white,
