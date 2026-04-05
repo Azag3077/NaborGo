@@ -23,8 +23,17 @@ class VendorServiceCard extends StatelessWidget {
     final int jobs = vendorService.completedJobCount;
     final double? rating = vendorService.rating;
     final int reviewCount = vendorService.totalReviewCount;
-    final String? etaText = vendorService.minutesToArrive?.toFormattedString();
     final bool isExperienced = jobs > 20;
+    final bool isVeryStale = vendorService.isLocationVeryStale;
+    final String? locationAge = vendorService.locationAgeText;
+    final Duration? mta = vendorService.minutesToArrive;
+    final String? etaText = mta == null
+        ? null
+        : isVeryStale
+            ? null
+            : locationAge != null
+                ? mta.toFormattedString()
+                : mta.toFormattedString();
 
     return Material(
       color: Colors.transparent,
@@ -220,34 +229,99 @@ class VendorServiceCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                        if (etaText != null && etaText.isNotEmpty)
+                        if (isVeryStale && locationAge != null)
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                             decoration: BoxDecoration(
-                              color: epicBlue.withOpacity(0.12),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFE8F5E9), Color(0xFFF1F8F2)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               borderRadius: BorderRadius.circular(10.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF34A852).withOpacity(0.12),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.schedule_rounded,
+                                  Icons.near_me_rounded,
                                   size: 14.sp,
-                                  color: epicBlue,
+                                  color: const Color(0xFF2E7D32),
                                 ),
                                 SizedBox(width: 4.w),
-                                Flexible(
-                                  child: Text(
-                                    etaText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Work4MeTextStyle.caption1Regular.copyWith(
-                                      color: epicBlue,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12.sp,
-                                    ),
+                                Text(
+                                  'Near you',
+                                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                                    color: const Color(0xFF2E7D32),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12.sp,
                                   ),
                                 ),
+                              ],
+                            ),
+                          )
+                        else if (etaText != null && etaText.isNotEmpty)
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  epicBlue.withOpacity(0.12),
+                                  epicBlue.withOpacity(0.07),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(10.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: epicBlue.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.schedule_rounded,
+                                      size: 14.sp,
+                                      color: epicBlue,
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Text(
+                                      etaText,
+                                      style: Work4MeTextStyle.caption1Regular.copyWith(
+                                        color: epicBlue,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12.sp,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (locationAge != null) ...[
+                                  SizedBox(height: 2.h),
+                                  Text(
+                                    'updated $locationAge',
+                                    style: Work4MeTextStyle.caption1Regular.copyWith(
+                                      color: epicBlue.withOpacity(0.6),
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 10.sp,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

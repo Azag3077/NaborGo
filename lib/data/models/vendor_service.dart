@@ -9,6 +9,7 @@ class VendorService {
     required this.totalReviewCount,
     required this.photoUri,
     required this.completedJobCount,
+    this.coordinatesUpdatedOn,
   });
 
   final String id;
@@ -18,6 +19,25 @@ class VendorService {
   final int totalReviewCount;
   final String photoUri;
   final int completedJobCount;
+  final DateTime? coordinatesUpdatedOn;
+
+  bool get isLocationVeryStale {
+    if (coordinatesUpdatedOn == null) return false;
+    return DateTime.now().difference(coordinatesUpdatedOn!) >=
+        const Duration(hours: 24);
+  }
+
+  String? get locationAgeText {
+    if (coordinatesUpdatedOn == null) return null;
+    final diff = DateTime.now().difference(coordinatesUpdatedOn!);
+    if (diff.inMinutes < 1) return 'just now';
+    if (diff.inMinutes < 60) {
+      return '${diff.inMinutes} min${diff.inMinutes == 1 ? '' : 's'} ago';
+    }
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    final days = diff.inDays;
+    return '${days}d ago';
+  }
 
   factory VendorService.fromJson(Map<String, dynamic> json) {
     final mta = json['minutesToArrive'];
@@ -30,6 +50,8 @@ class VendorService {
       totalReviewCount: json['totalReviewCount'],
       photoUri: json['photoUri'],
       completedJobCount: json['completedJobCount'],
+      coordinatesUpdatedOn:
+          DateTime.tryParse(json['coordinatesUpdatedOn'] ?? ''),
     );
   }
 }
