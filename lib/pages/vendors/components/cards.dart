@@ -288,37 +288,31 @@ class VendorServiceCard extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.schedule_rounded,
-                                      size: 14.sp,
-                                      color: epicBlue,
-                                    ),
-                                    SizedBox(width: 4.w),
-                                    Text(
-                                      etaText,
-                                      style: Work4MeTextStyle.caption1Regular.copyWith(
-                                        color: epicBlue,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 12.sp,
-                                      ),
-                                    ),
-                                  ],
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 14.sp,
+                                  color: epicBlue,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  etaText,
+                                  style: Work4MeTextStyle.caption1Regular.copyWith(
+                                    color: epicBlue,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12.sp,
+                                  ),
                                 ),
                                 if (locationAge != null) ...[
-                                  SizedBox(height: 2.h),
+                                  SizedBox(width: 4.w),
                                   Text(
-                                    'updated $locationAge',
+                                    '· $locationAge',
                                     style: Work4MeTextStyle.caption1Regular.copyWith(
                                       color: epicBlue.withOpacity(0.6),
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 10.sp,
+                                      fontSize: 12.sp,
                                     ),
                                   ),
                                 ],
